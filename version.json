@@ -1,1 +1,10 @@
-
+{
+  "version": "12.3.0",
+  "build": "2026-12-04",
+  "page": "https://www.rustore.ru/catalog/app/ru.smartbrain.umnymozg",
+  "html": "https://grexov2017-sys.github.io/lgra/ru.umnymozg.html",
+  "notes": [
+    "Починена работа поддержки: письма уходят мгновенно.",
+    "Добавлена кнопка Telegram."
+  ]
+}

@@ -1,10 +1,13 @@
+
 {
   "version": "12.4.0",
   "build": "2026-12-05",
   "page": "https://www.rustore.ru/catalog/app/ru.smartbrain.umnymozg",
-  "html": "https://grexov2017-sys.github.io/Igra/ru.umnymozg.html",
+  "html": "https://grexov2017-sys.github.io/Igra/umny-mozg-12.4.0.html",
   "notes": [
-    "Починена работа поддержки.",
-    "Добавлена кнопка Telegram."
+    "Обновление проверяется через пять зеркал GitHub подряд.",
+    "Поддержка: пять каналов доставки, офлайн-очередь и sendBeacon.",
+    "Морской бой: раунд завершается, реванш идёт без нового кода.",
+    "Исправлены рекорд 2048, обрезка криптограммы и раскладка 5 букв."
   ]
 }

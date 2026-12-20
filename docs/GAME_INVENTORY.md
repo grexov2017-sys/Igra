@@ -77,6 +77,16 @@ This is an inventory of the 32 entries registered in the existing `META` catalog
 - Achievements and daily tasks grant local XP and coins. The achievement registry contains 38 entries (including game-specific milestones); daily tasks are selected from a pool of 22 task types, three per date.
 - Chess has an additional separate shop module for 3D chess cosmetics; it is not the same as a portal-wide collection system.
 
+
+### More precise shop findings
+
+- The shared `UMX` module provides the wallet, transaction history (`um16.tx`, capped at 200 entries), daily economy counters (`um16.day`), spending/reward helpers and cosmetic ownership helpers.
+- The common UMX cosmetic catalog contains 5 chessboard skins (0–260 coins) and 5 chess-piece sets (0–320 coins). Their equipped selections are stored in UMX options; ownership flags are stored in `um13.profile.unl`.
+- The global theme catalog is separate from UMX and has 15 themes. The global theme purchase path spends coins through `UMX.spend()`.
+- A separate 3D chess shop exists inside the chess renderer and depends on WebGL/CDN availability. It is not a general portal shop.
+- `UMX.shop` is explicitly initialized as an empty function in the screen setup. There is currently no unified shop screen wired into the main navigation.
+- Therefore, the earlier description of “a shop module” means economy and individual cosmetic purchase helpers exist; it does **not** mean a complete shared shop UI is already implemented.
+
 ### Gaps versus the agreed future shop
 
 - No evidence yet of a single normalized inventory with categories for avatars, profile frames, card backs, table designs, interface themes and victory effects.

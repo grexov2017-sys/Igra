@@ -134,6 +134,8 @@ jobs:
           assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
           assert 'function launchLevel(level)' in shell and 'W.askName(function(){P.startLevel(level);})' in shell, "Marathon launch must preserve first-player name onboarding"
+          assert 'Не удалось открыть игру");try{S.games();}catch(e2){}' in shell, "Failed free-game launch must restore the game catalogue"
+          assert 'Не удалось продолжить марафон");try{S.menu();}catch(e2){}' in shell, "Failed marathon launch must restore the portal home screen"
           assert 'function(){launchLevel(save.level||1);}' in shell, "Home marathon action must use the guarded launch path"
           shop_start = shell.find('function shop(){')
           shop_end = shell.find('function profile(){', shop_start)

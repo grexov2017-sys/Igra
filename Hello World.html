@@ -13384,7 +13384,7 @@ if(!el&&!forced&&doc.body.classList.contains("fs"))doc.body.classList.remove("fs
 fsSync();
 wait(90,function(){if(reflow)try{reflow();}catch(e){}try{SeaWater.sizeAll();}catch(e2){}});});});
 function openRules(){
-var t=Play.type,g=G[t];
+var t=Play.stateType||Play.type,g=G[t];
 if(!Play.state||!g){toast("Сначала начни задание");return;}
 Snd.click();
 help((META[t]?META[t].n:"Игра")+" -- правила",g.help||"Правила для этой игры не заданы.");}
@@ -15535,7 +15535,7 @@ lockStage(false);
 try{fsSync();}catch(e3){}
 try{UMFIX.refresh();}catch(e4){}};
 on(stage,"touchmove",function(e){
-if(Play.type==="wordle"&&!doc.body.classList.contains("fs"))e.stopPropagation();},true);
+if((Play.stateType||Play.type)==="wordle"&&!doc.body.classList.contains("fs"))e.stopPropagation();},true);
 var _set=Screens.settings;
 Screens.settings=function(){
 _set.call(Screens);

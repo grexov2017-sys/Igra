@@ -4059,7 +4059,7 @@ function closeLand(){
 if(!landOpen)return;
 landOpen=false;$("#ovLand").classList.remove("on");
 try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
-if(Play.state&&Play.type==="matches"&&!Play._won){Play.state._land=null;G.matches.draw(Play.state);}}
+if(Play.state&&(Play.stateType||Play.type)==="matches"&&!Play._won){Play.state._land=null;G.matches.draw(Play.state);}}
 /* [MATCHES_V1_DISABLED] заменён модулем GAME_MATCHES_LOCKED -- см. #matchesLockedJS */
 var MATCHES_LEGACY_V1={
 gen:function(c){
@@ -4097,7 +4097,7 @@ hint:function(S){S.show=true;Snd.hint();syncMatches(S);toast("Красным -- 
 help:"Равенство неверно. Переложи ровно одну спичку так, чтобы оно стало верным: тап по спичке выбирает её, тап по пустому месту кладёт. Каждая задача проверена полным перебором; принимается и альтернативное верное равенство. R -- сброс, L -- альбомный вид."};
 on($("#landClose"),"click",function(){Snd.click();closeLand();});
 on($("#landSound"),"click",toggleSound);
-on($("#landReset"),"click",function(){var S=Play.state;if(!S||Play.type!=="matches")return;G.matches.reset(S);});
+on($("#landReset"),"click",function(){var S=Play.state;if(!S||(Play.stateType||Play.type)!=="matches")return;G.matches.reset(S);});
 on($("#landHint"),"click",function(){Play.hint();});
 /* === [LOCKED_GAME: SLOVOLOV] ЗАМОК: НЕ ИЗМЕНЯТЬ ПРИ РЕДАКТИРОВАНИИ ДРУГИХ ИГР === */
 /* Мост СловоЛов 2.0: ключ G.wordsearch сохранён для меню, марафона, HUD и umFit.
@@ -6495,8 +6495,8 @@ help:"Классический русский бой: 1 линкор (4), 2 кр
 (function(){
 var seaResizeT=0;
 var onSeaResize=function(){
-if(Play.type!=="sea"||!Play.state)return;seaResizeT=wait(150,function(){
-if(Play.type!=="sea"||!Play.state)return;
+if((Play.stateType||Play.type)!=="sea"||!Play.state)return;seaResizeT=wait(150,function(){
+if((Play.stateType||Play.type)!=="sea"||!Play.state)return;
 var S=Play.state;
 if(!S.ui||!S.ui.boards)return;
 S.ui._bw=0;S.ui._bh=0;
@@ -12831,7 +12831,7 @@ host.appendChild(wrap);
 var tapCb=null,sigs=new Array(64).fill("");
 function boardSide(){
 var desk=UM13.desk();
-if(doc.body.classList.contains("fs")&&(Play.type==="chess"||Play.type==="checkers")){
+if(doc.body.classList.contains("fs")&&((Play.stateType||Play.type)==="chess"||(Play.stateType||Play.type)==="checkers")){
 var lab0=26;
 var iw=(stage.clientWidth||win.innerWidth)-lab0*2-12;
 var ih=(stage.clientHeight||win.innerHeight)-lab0*2-12;

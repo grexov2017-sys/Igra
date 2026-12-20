@@ -6,7 +6,7 @@ var S=W.Screens,P=W.Play;
 if(!S||!P||!W.META||!W.ORDER)return;
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
-var nav=null,active="home",filter="Все",query="";
+var nav=null,active="home",filter="Все",query="",returnToMore=false;
 var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
 
 var PORTAL_COSMETICS={
@@ -57,7 +57,7 @@ active=which;D.body.classList.add("um-portal-on");
 if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
 nav.innerHTML="";
 var items=[["home","⌂","Главная"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
-items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){S[it[0]]();});nav.appendChild(b);});
+items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){returnToMore=false;S[it[0]]();});nav.appendChild(b);});
 nav.hidden=!!P.state;
 }
 function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
@@ -160,10 +160,10 @@ edit.appendChild(button("Достижения и задания",function(){if(W
 function more(){
 var r=frame("more"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">Ещё</span></div><div class="um-h1">Инструменты</div><div class="um-muted">Статистика, настройки, новости и служебные разделы проекта.</div>';
 var a=el("div","um-actions");
-[["📊","Статистика",function(){S.stats();}],["⚙️","Настройки",function(){S.settings();}],["📰","Новости",function(){if(W.News)W.News.open();}],["ℹ️","Об игре",function(){if(W.openAbout)W.openAbout();}]].forEach(function(x){a.appendChild(button("<i>"+x[0]+"</i>"+x[1],x[2],"um-action"));});
+[["📊","Статистика",function(){returnToMore=true;S.stats();}],["⚙️","Настройки",function(){returnToMore=true;S.settings();}],["📰","Новости",function(){if(W.News)W.News.open();}],["ℹ️","Об игре",function(){if(W.openAbout)W.openAbout();}]].forEach(function(x){a.appendChild(button("<i>"+x[0]+"</i>"+x[1],x[2],"um-action"));});
 c.appendChild(a);c.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(c);
 }
-S.menu=home;S.games=games;S.shop=shop;S.profile=profile;S.more=more;
+S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();};S.games=games;S.shop=shop;S.profile=profile;S.more=more;
 var startFree=P.startFree,startLevel=P.startLevel;
 if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply(this,arguments);};P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};P.__umPortalWrapped=true;}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();

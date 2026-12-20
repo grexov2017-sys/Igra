@@ -45,6 +45,9 @@ jobs:
           shell = js.read_text(encoding="utf-8")
           assert 'D.getElementById("stage")' in shell, "Portal screens must mount into the existing stage"
           assert 'b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true")' in shell, "Portal navigation must expose text labels without announcing decorative icons"
+          assert 'returnToMore=true;S.stats();' in shell and 'returnToMore=true;S.settings();' in shell, "More section statistics and settings must remember their return destination"
+          assert 'S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();}' in shell, "Back from More subpages must return to More without leaking stale navigation state"
+          assert 'returnToMore=false;S[it[0]]();' in shell, "Selecting a new portal destination must clear the More return target"
           assert 'var d=W.Achiev.daily(),done=0' in shell and 'taskButton.addEventListener("click",function(){if(valid&&!x.cl)launch(x.t);})' in shell, "Home daily tasks must open only available, incomplete games"
           assert 'var valid=!!W.META[x.t],goal=Math.max(1,Math.floor(+x.goal||1))' in shell and 'taskButton.disabled=!!x.cl||!valid' in shell, "Daily tasks must guard unavailable games and normalize progress values"
           assert 'Игра временно недоступна' in shell and 'taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress' in shell, "Daily task availability and progress must be announced accessibly"

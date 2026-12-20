@@ -47,6 +47,7 @@ jobs:
           assert 'for(var j=i;j<keys.length;j++)self._dirty[keys[j]]=1;' in html, "Async storage failure must retain the unprocessed save queue"
           assert 'if(saved)self.mirrorBatch(keys.slice(0,saved));' in html, "Async successful writes must be mirrored to IndexedDB"
           assert 'p.coins=Math.max(+p.coins||0,Math.max(0,Math.floor(+o.profile.coins||0)));' in html, "UM2 restore must not add the same backup coins repeatedly"
+          assert 'var fields=["save","stat","ledger","profile","wl","tz","sb","g2","snake","react","snakeRound","sch","mem","board","gems","exp"],valid=false;' in html, "UM2 recognized payload validation is missing"
           assert 'if(saved)this.mirrorBatch(keys.slice(0,saved));' in html, "Successfully flushed writes are not mirrored to IndexedDB"
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.

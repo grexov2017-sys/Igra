@@ -1605,7 +1605,8 @@ var G={};
 // stroop      var STRP=[               → до function mazeGen(
 // maze        function mazeGen(        → до function crossBuild(
 // cross       function crossBuild(     → до function chainHide(
-// chain       function chainHide(      → до G.react={
+// chain       function chainHide(      → до function reactWait(S,ms,fn){var token=S._lifeToken||0;return reactWait(S,ms,function(){if(Play.state!==S||S.over||token!==(S._lifeToken||0))return;fn();});}
+G.react={
 // react       G.react={                → до «ШАХМАТЫ 3D»
 // chess       var Chess3D=(function(){ → до var CheckersCore=(function(){
 // checkers    var CheckersCore=        → до «ОБОЛОЧКА»
@@ -1656,7 +1657,7 @@ if(prev===s)return;
 this._dirty[k]=1;
 if(!this._flushT){
 var self=this;
-this._flushT=wait(0,function(){
+this._flushT=reactWait(S,0,function(){
 self._flushT=0;
 var keys=Object.keys(self._dirty);self._dirty={};
 if(!self.ok){for(var q=0;q<keys.length;q++)self._dirty[keys[q]]=1;return;}
@@ -1698,7 +1699,7 @@ openIDB:function(){
 if(!HAS_IDB||this._idbFailed)return;
 var self=this;
 try{var rq=indexedDB.open("um15vault",1);
-var guard=wait(6000,function(){if(!self._idb){self._idbFailed=true;self._idbQ=[];}});
+var guard=reactWait(S,6000,function(){if(!self._idb){self._idbFailed=true;self._idbQ=[];}});
 rq.onupgradeneeded=function(ev){var db=ev.target.result;
 if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv",{keyPath:"k"});
 if(!db.objectStoreNames.contains("imgs"))db.createObjectStore("imgs",{keyPath:"id"});};
@@ -1743,7 +1744,7 @@ rq.onerror=function(){finish();};
 cq.onsuccess=function(ev){var cur=ev.target.result;
 if(cur){rows.push(cur.value);cur["continue"]();}else apply(rows);};
 cq.onerror=function(){finish();};}});
-wait(4000,finish);},
+reactWait(S,4000,finish);},
 wipeGame:function(){
 var keepPid="",keepName="",keepEmail="";
 try{var pr=this.parse(localStorage.getItem("um13.profile"),null);
@@ -1767,7 +1768,7 @@ localStorage.setItem("um11.save",JSON.stringify({name:keepName,email:keepEmail,l
 localStorage.setItem("um13.profile",JSON.stringify({xp:0,coins:0,unl:{},theme:"night",daily:null,flash:{},c:{},pid:keepPid||("P"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*46656).toString(36).toUpperCase())}));
 }catch(e6){}
 try{location.reload();}catch(e7){try{location.href=location.href;}catch(e8){}}}
-var guard=wait(1600,finish);
+var guard=reactWait(S,1600,finish);
 if(HAS_IDB&&this._idb){
 try{
 var tx=this._idb.transaction(["kv","imgs"],"readwrite");
@@ -1870,7 +1871,7 @@ clean[t]=o;});
 this.d.used=clean;},
 put:function(){var self=this;
 if(this._pt)return;
-this._pt=wait(400,function(){self._pt=0;DB.set(self.K,self.d);});},
+this._pt=reactWait(S,400,function(){self._pt=0;DB.set(self.K,self.d);});},
 flush:function(){if(this._pt){clearTimeout(this._pt);this._pt=0;}DB.set(this.K,this.d);},
 key:function(t,k){k=String(k==null?"":k);
 if(k.length<=24)return k;
@@ -14532,7 +14533,7 @@ var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
 if(activeType==="snake"&&S._alive&&!S._paused)G.snake.pause(S);
-if(activeType==="react"&&S.phase!=="idle"){clearTimeout(S.timer);S.phase="idle";G.react.draw(S);}
+if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;if(S.phase!=="idle"){S.phase="idle";G.react.draw(S);}}
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
 if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
 if(activeType==="maze"&&!S.over){clearInterval(S.tmr);clearTimeout(S.hintT);}

@@ -57,6 +57,8 @@ jobs:
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
           assert 'Категория «"+tab+"» пока не продаёт предметы' in shell, "Unsupported shop categories must remain non-purchasable"
           assert 'b.setAttribute("aria-pressed",tab===name?"true":"false")' in shell, "Shop category selection must expose its pressed state"
+          assert 'filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям")' in shell, "Game category filters must have an accessible group name"
+          assert 'tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина")' in shell, "Shop category filters must have an accessible group name"
           assert 'b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus' in shell, "Shop item cards must expose their ownership/price status to assistive technology"
           assert 'b.setAttribute("aria-pressed",it.selected?"true":"false")' in shell, "Shop item cards must expose their currently equipped/applied state"
           assert 'selected:!!(W.UM13&&W.UM13.profile&&W.UM13.profile.theme===t.id)' in shell, "Shop must identify the currently applied theme"

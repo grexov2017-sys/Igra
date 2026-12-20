@@ -44,6 +44,8 @@ jobs:
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"
           assert 'if(doc.hidden)DB.flushLocal();' in html, "Background save flush is missing"
           assert 'for(var j=i;j<keys.length;j++)this._dirty[keys[j]]=1;' in html, "Pending saves are not retained after a storage write failure"
+          assert 'for(var j=i;j<keys.length;j++)self._dirty[keys[j]]=1;' in html, "Async storage failure must retain the unprocessed save queue"
+          assert 'if(saved)self.mirrorBatch(keys.slice(0,saved));' in html, "Async successful writes must be mirrored to IndexedDB"
           assert 'if(saved)this.mirrorBatch(keys.slice(0,saved));' in html, "Successfully flushed writes are not mirrored to IndexedDB"
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.

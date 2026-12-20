@@ -28,7 +28,7 @@ function frame(which){showNav(which);var root=el("div");if(typeof W.mount==="fun
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
 function launch(key){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startFree(key);});else P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");}}
 function home(){
-if(P.state&&oldMenu){oldMenu();}
+if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
 var hero=card("um-home-hero");
 hero.innerHTML='<div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
@@ -47,6 +47,7 @@ try{var d=W.Achiev.daily();var done=0;d.tasks.forEach(function(x){if(x.cl)done++
 r.appendChild(daily);
 }
 function games(){
+if(oldGames)oldGames();
 var r=frame("games"),box=card();
 box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});

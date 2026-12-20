@@ -13373,7 +13373,7 @@ try{SeaWater.sizeAll();}catch(e5){}});}
 on($("#btnFS"),"click",function(){Snd.click();setFS(!doc.body.classList.contains("fs"));});
 on($("#fsExit"),"click",function(){
 Snd.click();
-if(Play.state&&(Play.type==="tetris"||Play.type==="snake")){Screens.games();return;}
+if(Play.state&&((Play.stateType||Play.type)==="tetris"||(Play.stateType||Play.type)==="snake")){Screens.games();return;}
 setFS(false);});
 ["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"].forEach(function(ev){
 on(doc,ev,function(){
@@ -13887,7 +13887,7 @@ if(ov.id==="ovWin"||ov.id==="ovName"){e.preventDefault();return;}
 ov.classList.remove("on");Snd.click();e.preventDefault();return;}
 if(landOpen){closeLand();e.preventDefault();return;}
 if(doc.body.classList.contains("fs")){
-if(Play.state&&(Play.type==="tetris"||Play.type==="snake")){
+if(Play.state&&((Play.stateType||Play.type)==="tetris"||(Play.stateType||Play.type)==="snake")){
 var gf=G[Play.type];
 if(gf&&gf.key){try{gf.key(Play.state,e);}catch(er){}e.preventDefault();return;}}
 setFS(false);e.preventDefault();return;}

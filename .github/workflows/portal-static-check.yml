@@ -105,6 +105,10 @@ jobs:
           assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"
           name_flow = html[html.find("function askName(cb){"):html.find("function topOverlay()", html.find("function askName(cb){"))]
           assert "var done=false,go=function(){" in name_flow and "if(done)return;done=true;" in name_flow, "Name onboarding must invoke its launch callback at most once"
+          play_start = html.find("var Play={")
+          play_end = html.find('on($("#winNext")', play_start)
+          play_flow = html[play_start:play_end]
+          assert "var self=this,gameState=this.state;" in play_flow and play_flow.count("if(Play.state!==gameState)return;") == 2, "Win/lose result callbacks must not open an overlay after leaving the game"
           assert 'if(old&&ot&&G[ot]&&G[ot].stop)' in html, "Game stop hook is missing from screen cleanup"
           assert 'this.set(this.make(t,1+Math.floor(Math.random()*MAXLV),0));' in html, "Free-game launch contract changed"
           assert 'this.set(this.make(this.type,n,0));' in html, "Marathon launch contract changed"

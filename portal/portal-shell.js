@@ -103,7 +103,7 @@ c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span>
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
 function draw(){
-tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";tabs.appendChild(b);});
+tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";b.setAttribute("aria-pressed",tab===name?"true":"false");tabs.appendChild(b);});
 items.innerHTML="";
 var data=[],kind="";
 if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),desc:"Тема интерфейса"};});kind="theme";}
@@ -117,6 +117,8 @@ return;
 }
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
+var itemStatus=it.selected?"Надето":it.owned?"Открыто":it.c+" игровых монет";
+b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));
 b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?"Надето":it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){

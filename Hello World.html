@@ -7471,14 +7471,16 @@ b.type="button";
 b.style.width=px+"px";b.style.height=px+"px";
 b.setAttribute("aria-label","Клетка "+(r+1)+","+(x+1));
 var lt=0,fired=false;
+var untrackPress=function(){if(!lt)return;var ti=S._pressTimers.indexOf(lt);if(ti>=0)S._pressTimers.splice(ti,1);lt=0;};
+var cancelPress=function(){if(lt)clearTimeout(lt);untrackPress();};
 if(HAS_PE){
 on(b,"pointerdown",function(){
 fired=false;S.cur=r*n+x;
-clearTimeout(lt);
-lt=wait(430,function(){fired=true;lt=0;G.nono.put(S,r,x,true);});S._pressTimers.push(lt);});
-on(b,"pointerup",function(){if(lt){clearTimeout(lt);lt=0;}});
-on(b,"pointerleave",function(){if(lt){clearTimeout(lt);lt=0;}});
-on(b,"pointercancel",function(){if(lt){clearTimeout(lt);lt=0;}});}
+cancelPress();
+lt=wait(430,function(){fired=true;untrackPress();G.nono.put(S,r,x,true);});S._pressTimers.push(lt);});
+on(b,"pointerup",cancelPress);
+on(b,"pointerleave",cancelPress);
+on(b,"pointercancel",cancelPress);}
 on(b,"contextmenu",function(e){e.preventDefault();G.nono.put(S,r,x,true);});
 b.onclick=function(){
 if(fired){fired=false;return;}
@@ -7523,7 +7525,7 @@ if(S.ui&&S.ui.chip){
 var f=0;
 for(var r=0;r<S.n;r++)for(var x=0;x<S.n;x++)if(S.grid[r][x]===1)f++;
 txt(S.ui.chip,"Закрашено: "+f+" · ⏱ "+fmtTime(Date.now()-S.t0));}},1000);},
-stop:function(S){if(S)clearInterval(S.tmr);},
+stop:function(S){if(S){clearInterval(S.tmr);(S._pressTimers||[]).forEach(function(t){clearTimeout(t);});S._pressTimers=[];}},
 key:function(S,e){
 var n=S.n,r=(S.cur/n)|0,c=S.cur%n,k=e.key;
 var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];

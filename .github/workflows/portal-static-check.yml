@@ -42,6 +42,8 @@ jobs:
           assert css.is_file() and js.is_file(), "Portal assets are missing"
           shell = js.read_text(encoding="utf-8")
           assert 'D.getElementById("stage")' in shell, "Portal screens must mount into the existing stage"
+          assert 'b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true")' in shell, "Portal navigation must expose text labels without announcing decorative icons"
+          assert 'if(which===it[0])b.setAttribute("aria-current","page")' in shell, "Current portal destination must be exposed to assistive technology"
           assert 'W.mount' not in shell, "Portal must not depend on the private legacy mount function"
           for screen in ("home", "games", "shop", "profile", "more"):
               assert f'["{screen}"' in shell, f"Missing primary navigation destination: {screen}"

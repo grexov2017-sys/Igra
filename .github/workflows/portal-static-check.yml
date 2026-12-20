@@ -72,6 +72,8 @@ jobs:
           assert 'if(Play.state){Screens.games();e.preventDefault();}' in html, "Keyboard return-to-catalog path is missing"
           assert 'state:null,stateType:null,lock:false' in html, "Play must track the adapter that owns the current state"
           assert '(Play.stateType||Play.type)==="tetris"||(Play.stateType||Play.type)==="snake"' in html, "Forced fullscreen must follow the active game adapter owner"
+          keyboard = html[html.find('on(doc,"keydown",function(e){'):html.find('on(doc,"click",function(e){', html.find('on(doc,"keydown",function(e){'))]
+          assert 'var activeType=Play.stateType||Play.type;' in keyboard and 'var g=G[activeType];' in keyboard and 'var gf=G[activeType];' in keyboard, "Keyboard dispatch must use the active game adapter owner"
           assert 'var old=this.state,ot=this.stateType||this.type;' in html and 'this.state=S;this.stateType=this.type;' in html, "Play.set must stop the previous adapter before adopting the new state"
           assert 'var old=Play.state,ot=Play.stateType||Play.type;' in html and 'Play.state=null;Play.stateType=null;' in html, "Screen exit must stop and clear the adapter associated with the active state"
           lifecycle = html[html.find('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]

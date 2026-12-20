@@ -2,7 +2,7 @@
 
 ## Status
 
-This document records the first source-level implementation audit for the mobile portal redesign. It is not a claim that the redesigned interface is already integrated or runtime-tested.
+This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 
 Target branch: `redesign/portal-foundation`
 Legacy entry point: `Hello World.html`

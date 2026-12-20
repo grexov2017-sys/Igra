@@ -33,8 +33,8 @@ if(!p.c||typeof p.c!=="object")p.c={};
 return p;
 }
 function cosmeticOwned(kind,id){var p=cosmeticProfile();return id==="mind"||id==="basic"||!!(p&&p.unl["portal:"+kind+":"+id]);}
-function cosmeticSelected(kind){var p=cosmeticProfile();return p&&p.unl["portal:selected:"+kind]||(kind==="avatar"?"mind":"basic");}
-function cosmeticEquip(kind,id){var p=cosmeticProfile();if(!p)return false;p.unl["portal:selected:"+kind]=id;W.UM13.putProfile();return true;}
+function cosmeticSelected(kind){var p=cosmeticProfile(),list=kind==="avatar"?PORTAL_COSMETICS.avatars:kind==="frame"?PORTAL_COSMETICS.frames:[],fallback=kind==="avatar"?"mind":"basic",id=p&&p.unl["portal:selected:"+kind];if(!list.length)return fallback;var item=list.filter(function(x){return x.id===id;})[0];return item&&cosmeticOwned(kind,id)?id:fallback;}
+function cosmeticEquip(kind,id){var p=cosmeticProfile(),list=kind==="avatar"?PORTAL_COSMETICS.avatars:kind==="frame"?PORTAL_COSMETICS.frames:[];if(!p||!list.some(function(x){return x.id===id;})||!cosmeticOwned(kind,id))return false;p.unl["portal:selected:"+kind]=id;W.UM13.putProfile();return true;}
 function cosmeticBuy(kind,item){
 var p=cosmeticProfile();
 if(!p||cosmeticOwned(kind,item.id))return !!p;
@@ -68,8 +68,8 @@ function launchLevel(level){hideNav();function start(){try{P.startLevel(level);}
 function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
-var hero=card("um-home-hero");
-hero.innerHTML='<div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
+var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
+hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
 r.appendChild(heading("Продолжить"));
 r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){launchLevel(save.level||1);},"um-portal-btn primary"));

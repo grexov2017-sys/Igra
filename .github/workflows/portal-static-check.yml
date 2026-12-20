@@ -61,7 +61,7 @@ jobs:
           assert 'if(old&&ot&&G[ot]&&G[ot].stop)' in html, "Game stop hook is missing from screen cleanup"
           assert 'this.set(this.make(t,1+Math.floor(Math.random()*MAXLV),0));' in html, "Free-game launch contract changed"
           assert 'this.set(this.make(this.type,n,0));' in html, "Marathon launch contract changed"
-          assert 'S.games();e.preventDefault();' in html, "Keyboard return-to-catalog path is missing"
+          assert 'if(Play.state){Screens.games();e.preventDefault();}' in html, "Keyboard return-to-catalog path is missing"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
 
           # Complex adapters must release their asynchronous and visual resources on exit.

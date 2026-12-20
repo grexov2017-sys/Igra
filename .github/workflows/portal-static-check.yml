@@ -77,6 +77,11 @@ jobs:
           assert lifecycle.count('activeType=Play.stateType||Play.type') == 2, "Background and resume lifecycle paths must resolve the active state owner"
           assert 'if(activeType==="tetris"' in lifecycle and 'if(activeType==="snake"' in lifecycle and 'indexOf(activeType)>=0' in lifecycle, "Lifecycle pause/cleanup must use the active state owner"
           assert 'saveFull();Music.suspend();SeaWater.suspend();' in lifecycle, "SeaWater animation must be suspended when the document backgrounds"
+          assert 'S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;' in lifecycle, "Reaction test must invalidate pending round callbacks when backgrounded"
+          react_start = html.find("function reactWait(S,ms,fn)")
+          react_end = html.find("/* ============================================================", react_start)
+          react = html[react_start:react_end]
+          assert react_start >= 0 and "token!==(S._lifeToken||0)" in react and "reactWait(S," in react, "Reaction test delayed callbacks must be lifecycle-token guarded"
           assert 'suspend:function(){' in html and 'running=false;clsLive();}' in html, "SeaWater must reset its RAF running state so resume can restart it"
           assert 'if(activeType==="chess"&&!S.over){S._chessAIjob=' in lifecycle and 'ChessBrain.cancel();S.thinking=false;' in lifecycle, "Chess AI work must be invalidated when the app backgrounds"
           assert 'if(activeType==="checkers"&&!S.over){S._checkersAIjob=' in lifecycle and 'S._checkersAItoken.cancel()' in lifecycle, "Checkers AI work must be cancelled when the app backgrounds"

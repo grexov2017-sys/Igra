@@ -13378,7 +13378,7 @@ setFS(false);});
 ["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"].forEach(function(ev){
 on(doc,ev,function(){
 var el=UMFIX.fsElement();
-var forced=!!(Play.state&&(Play.type==="tetris"||Play.type==="snake"));
+var fsType=Play.stateType||Play.type;var forced=!!(Play.state&&(fsType==="tetris"||fsType==="snake"));
 if(el&&Play.state&&!doc.body.classList.contains("fs"))doc.body.classList.add("fs");
 if(!el&&!forced&&doc.body.classList.contains("fs"))doc.body.classList.remove("fs");
 fsSync();
@@ -13887,8 +13887,9 @@ if(ov.id==="ovWin"||ov.id==="ovName"){e.preventDefault();return;}
 ov.classList.remove("on");Snd.click();e.preventDefault();return;}
 if(landOpen){closeLand();e.preventDefault();return;}
 if(doc.body.classList.contains("fs")){
-if(Play.state&&((Play.stateType||Play.type)==="tetris"||(Play.stateType||Play.type)==="snake")){
-var gf=G[Play.type];
+var activeType=Play.stateType||Play.type;
+if(Play.state&&(activeType==="tetris"||activeType==="snake")){
+var gf=G[activeType];
 if(gf&&gf.key){try{gf.key(Play.state,e);}catch(er){}e.preventDefault();return;}}
 setFS(false);e.preventDefault();return;}
 if(Play.state){Screens.games();e.preventDefault();}
@@ -13903,12 +13904,13 @@ if(!Play.state)return;
 if(k==="F1"||k==="?"){e.preventDefault();openRules();return;}
 if(k==="F11"){e.preventDefault();setFS(!doc.body.classList.contains("fs"));return;}
 if((k==="f"||k==="F"||k==="а"||k==="А")&&e.altKey){e.preventDefault();setFS(!doc.body.classList.contains("fs"));return;}
-var g=G[Play.type];
+var activeType=Play.stateType||Play.type;
+var g=G[activeType];
 if(g&&g.key){
 var h=false;
 try{h=g.key(Play.state,e);}catch(err){try{console.warn(err);}catch(_){}}
 if(h){e.preventDefault();return;}}
-if(k===" "&&(Play.type==="react"||Play.type==="tetris"||Play.type==="snake"||Play.type==="chain"))e.preventDefault();});
+if(k===" "&&(activeType==="react"||activeType==="tetris"||activeType==="snake"||activeType==="chain"))e.preventDefault();});
 on(doc,"click",function(e){
 var t=e.target;
 if(t&&t.classList&&t.classList.contains("ov")&&t.classList.contains("on")){

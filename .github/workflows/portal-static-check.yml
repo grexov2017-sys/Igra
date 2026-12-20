@@ -24,6 +24,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           html = Path("Hello World.html").read_text(encoding="utf-8")
           assert 'href="portal/portal-shell.css"' in html, "Portal CSS is not linked"
           script = '<script src="portal/portal-shell.js"></script>'

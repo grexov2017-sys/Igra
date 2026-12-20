@@ -3584,7 +3584,7 @@ function lockStage(v){stage.setAttribute("data-lock",v?"1":"0");}
 function width(){return stage.clientWidth||win.innerWidth-24;}
 function stageH(){return stage.clientHeight||win.innerHeight-160;}
 function panel(task,chip){var c=E("div","card rise");if(chip!=null&&chip!==""){var ch=E("div","chips");var s=E("span","chip acc",esc(chip));ch.appendChild(s);c.appendChild(ch);c._chip=s;}if(task){var t=E("div","task",esc(task));c.appendChild(t);c._task=t;}return c;}
-function view(S,build,sync){if(!S.ui)S.ui={};var g=G[Play.type],key=null;if(g&&typeof g.viewKey==="function"){try{key=g.viewKey(S);}catch(e){}}var stale=(key!==null&&S.ui._key!==key);if(!S.ui.root||!S.ui.root.parentNode||stale){try{if(S.ui.board&&S.ui.board.destroy)S.ui.board.destroy();}catch(e){}S.ui={};S.ui._key=key;build();mount(S.ui.root);}if(sync)sync();}
+function view(S,build,sync){if(!S.ui)S.ui={};var g=G[Play.stateType||Play.type],key=null;if(g&&typeof g.viewKey==="function"){try{key=g.viewKey(S);}catch(e){}}var stale=(key!==null&&S.ui._key!==key);if(!S.ui.root||!S.ui.root.parentNode||stale){try{if(S.ui.board&&S.ui.board.destroy)S.ui.board.destroy();}catch(e){}S.ui={};S.ui._key=key;build();mount(S.ui.root);}if(sync)sync();}
 function live(S){return Play.state===S&&!Play.lock&&!Play._won;}
 function bad(el,msg){Snd.bad();vibe(45);if(msg)toast(msg,2400);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");wait(360,function(){if(el)el.classList.remove("shake");});}}
 function vibe(p){if(!Save.d.vib)return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}

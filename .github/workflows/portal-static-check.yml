@@ -73,6 +73,12 @@ jobs:
           assert 'state:null,stateType:null,lock:false' in html, "Play must track the adapter that owns the current state"
           assert 'var old=this.state,ot=this.stateType||this.type;' in html and 'this.state=S;this.stateType=this.type;' in html, "Play.set must stop the previous adapter before adopting the new state"
           assert 'var old=Play.state,ot=Play.stateType||Play.type;' in html and 'Play.state=null;Play.stateType=null;' in html, "Screen exit must stop and clear the adapter associated with the active state"
+          lifecycle = html[html.find('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]
+          assert lifecycle.count('activeType=Play.stateType||Play.type') == 2, "Background and resume lifecycle paths must resolve the active state owner"
+          assert 'if(activeType==="tetris"' in lifecycle and 'if(activeType==="snake"' in lifecycle and 'indexOf(activeType)>=0' in lifecycle, "Lifecycle pause/cleanup must use the active state owner"
+          play_start = html[html.find('startLevel:function(n)'):html.find('startFree:function(t)')]
+          assert 'Save.d.level=n;Save.put();' in play_start and 'this.set(this.make(this.type,n,0));' in play_start, "Marathon resume level must be persisted before deterministic generation"
+          assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
 
           # Complex adapters must release their asynchronous and visual resources on exit.

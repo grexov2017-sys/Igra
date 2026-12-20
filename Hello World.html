@@ -15782,7 +15782,7 @@ var card=S.ui&&S.ui.root;if(!card)return;
 var b=S._netBar;
 if(!b||!b.parentNode){b=E("div","net-bar");card.insertBefore(b,card.children[1]||null);S._netBar=b;}
 var h="";
-if(!active()||N.game!==Play.type){
+if(!active()||N.game!==(Play.stateType||Play.type)){
 h='<button type="button" class="net-btn acc" data-a="lobby">🌐 Онлайн-комната</button>';}
 else if(!N.match){
 h='<span class="chip gold">Код: <span class="net-code">'+esc(N.room.code)+'</span></span>'+
@@ -15800,7 +15800,7 @@ b.onclick=function(e){
 var t=e.target;while(t&&t!==b){if(t.getAttribute&&t.getAttribute("data-a"))break;t=t.parentNode;}
 if(!t||t===b)return;
 var a=t.getAttribute("data-a");
-if(a==="lobby")lobby(Play.type);
+if(a==="lobby")lobby(Play.stateType||Play.type);
 else if(a==="copy")copyText(N.room.code).then(function(){toast("📋 Код скопирован: "+N.room.code);});
 else if(a==="leave")leave(false,false);
 else if(a==="rematch")rematch();};}
@@ -17191,7 +17191,7 @@ function badgePaint(){
 $$(".chesspro-badge").forEach(function(b){
 if(badgeN>0){b.textContent=badgeN;b.classList.remove("hide");}else b.classList.add("hide");});}
 function socialPoll(S){
-if(!A||Play.type!=="chess")return;
+if(!A||(Play.stateType||Play.type)!=="chess")return;
 rq("GET","chesspro_friends?b=eq."+encodeURIComponent(pid())+"&status=eq.pending&select=id").then(function(r){
 var n=(r||[]).length;
 return rq("GET","chesspro_invites?to_pid=eq."+encodeURIComponent(pid())+"&status=eq.pending&select=*").then(function(iv){
@@ -17357,7 +17357,7 @@ rq("POST","chesspro_games",{id:gid,white:mySide==="w"?pid():inv.from_pid,black:m
 }).catch(function(){});}
 function joinGame(gid,side){
 pendOnline={id:gid,side:side};
-if(Play.type==="chess"&&Play.state){Play.restart();}
+if((Play.stateType||Play.type)==="chess"&&Play.state){Play.restart();}
 else Play.startFree("chess");
 toast("🌐 Вход в онлайн-партию…",2000);}
 function tx(fn,cb){

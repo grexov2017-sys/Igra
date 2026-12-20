@@ -118,6 +118,8 @@ jobs:
           assert 'Save.d.level=n;Save.put();' in play_start and 'this.set(this.make(this.type,n,0));' in play_start, "Marathon resume level must be persisted before deterministic generation"
           assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
+          assert 'function launchLevel(level)' in shell and 'W.askName(function(){P.startLevel(level);})' in shell, "Marathon launch must preserve first-player name onboarding"
+          assert 'function(){launchLevel(save.level||1);}' in shell, "Home marathon action must use the guarded launch path"
           assert 'b.setAttribute("aria-pressed",filter===c?"true":"false")' in shell, "Game category filters must expose their selected state"
           assert 'empty.setAttribute("role","status");empty.setAttribute("aria-live","polite")' in shell, "Empty game search results must be announced to assistive technology"
           assert 'nameLabel.htmlFor="umProfileName"' in shell and 'inp.id="umProfileName"' in shell, "Profile nickname input must have a programmatically associated label"

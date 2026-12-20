@@ -61,7 +61,7 @@ items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span
 nav.hidden=!!P.state;
 }
 function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
-function frame(which){showNav(which);var root=el("div");if(typeof W.mount==="function")W.mount(root);return root;}
+function frame(which){showNav(which);var root=el("div");var stage=D.getElementById("stage");if(stage){stage.innerHTML="";stage.appendChild(root);stage.scrollTop=0;}return root;}
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
 function launch(key){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startFree(key);});else P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");}}
 function home(){

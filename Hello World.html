@@ -1699,7 +1699,7 @@ openIDB:function(){
 if(!HAS_IDB||this._idbFailed)return;
 var self=this;
 try{var rq=indexedDB.open("um15vault",1);
-var guard=reactWait(S,6000,function(){if(!self._idb){self._idbFailed=true;self._idbQ=[];}});
+var guard=wait(6000,function(){if(!self._idb){self._idbFailed=true;self._idbQ=[];}});
 rq.onupgradeneeded=function(ev){var db=ev.target.result;
 if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv",{keyPath:"k"});
 if(!db.objectStoreNames.contains("imgs"))db.createObjectStore("imgs",{keyPath:"id"});};
@@ -1744,7 +1744,7 @@ rq.onerror=function(){finish();};
 cq.onsuccess=function(ev){var cur=ev.target.result;
 if(cur){rows.push(cur.value);cur["continue"]();}else apply(rows);};
 cq.onerror=function(){finish();};}});
-reactWait(S,4000,finish);},
+wait(4000,finish);},
 wipeGame:function(){
 var keepPid="",keepName="",keepEmail="";
 try{var pr=this.parse(localStorage.getItem("um13.profile"),null);
@@ -1768,7 +1768,7 @@ localStorage.setItem("um11.save",JSON.stringify({name:keepName,email:keepEmail,l
 localStorage.setItem("um13.profile",JSON.stringify({xp:0,coins:0,unl:{},theme:"night",daily:null,flash:{},c:{},pid:keepPid||("P"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*46656).toString(36).toUpperCase())}));
 }catch(e6){}
 try{location.reload();}catch(e7){try{location.href=location.href;}catch(e8){}}}
-var guard=reactWait(S,1600,finish);
+var guard=wait(1600,finish);
 if(HAS_IDB&&this._idb){
 try{
 var tx=this._idb.transaction(["kv","imgs"],"readwrite");
@@ -1871,7 +1871,7 @@ clean[t]=o;});
 this.d.used=clean;},
 put:function(){var self=this;
 if(this._pt)return;
-this._pt=reactWait(S,400,function(){self._pt=0;DB.set(self.K,self.d);});},
+this._pt=wait(400,function(){self._pt=0;DB.set(self.K,self.d);});},
 flush:function(){if(this._pt){clearTimeout(this._pt);this._pt=0;}DB.set(this.K,this.d);},
 key:function(t,k){k=String(k==null?"":k);
 if(k.length<=24)return k;

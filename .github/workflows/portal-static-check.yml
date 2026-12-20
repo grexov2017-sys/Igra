@@ -76,6 +76,8 @@ jobs:
           lifecycle = html[html.find('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]
           assert lifecycle.count('activeType=Play.stateType||Play.type') == 2, "Background and resume lifecycle paths must resolve the active state owner"
           assert 'if(activeType==="tetris"' in lifecycle and 'if(activeType==="snake"' in lifecycle and 'indexOf(activeType)>=0' in lifecycle, "Lifecycle pause/cleanup must use the active state owner"
+          assert 'if(activeType==="chess"&&!S.over){S._chessAIjob=' in lifecycle and 'ChessBrain.cancel();S.thinking=false;' in lifecycle, "Chess AI work must be invalidated when the app backgrounds"
+          assert 'if(activeType==="checkers"&&!S.over){S._checkersAIjob=' in lifecycle and 'S._checkersAItoken.cancel()' in lifecycle, "Checkers AI work must be cancelled when the app backgrounds"
           play_start = html[html.find('startLevel:function(n)'):html.find('startFree:function(t)')]
           assert 'Save.d.level=n;Save.put();' in play_start and 'this.set(this.make(this.type,n,0));' in play_start, "Marathon resume level must be persisted before deterministic generation"
           assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"

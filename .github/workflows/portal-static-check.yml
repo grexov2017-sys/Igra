@@ -61,6 +61,8 @@ jobs:
           assert 'selected:!!(W.UM13&&W.UM13.profile&&W.UM13.profile.theme===t.id)' in shell, "Shop must identify the currently applied theme"
           assert 'selected:W.UMX.board().id===t.id' in shell and 'selected:W.UMX.pieceSet().id===t.id' in shell, "Shop must identify the resolved equipped chess board and piece set"
           assert 'var selectedStatus=kind==="theme"?"Применена":"Экипирована"' in shell and 'it.selected?selectedStatus' in shell, "Selected shop items must show their applied/equipped state"
+          assert 'return item&&cosmeticOwned(kind,id)?id:fallback' in shell and '!list.some(function(x){return x.id===id;})||!cosmeticOwned(kind,id)' in shell, "Cosmetic selection must fall back from invalid/unowned IDs and reject invalid equips"
+          assert 'homeAvatar=PORTAL_COSMETICS.avatars.filter' in shell and 'homeFrame=PORTAL_COSMETICS.frames.filter' in shell and 'esc(homeAvatar.n)' in shell and 'esc(homeFrame.n)' in shell, "Home identity preview must use the same selected avatar and frame as the profile"
           assert 'id="stage"' in html, "The existing game stage is missing"
           order_match = re.search(r'var ORDER=\[([^\]]+)\]', html)
           assert order_match, "The game launch order is missing"

@@ -13849,8 +13849,8 @@ i.checked=false;
 i.onchange=function(){
 if(rated)return;rated=true;
 Stat.rate(+i.value);Snd.reveal();toast("Спасибо за оценку!");};});
-var self=this;
-wait(620,function(){$("#ovWin").classList.add("on");self.lock=false;});},
+var self=this,gameState=this.state;
+wait(620,function(){if(Play.state!==gameState)return;$("#ovWin").classList.add("on");self.lock=false;});},
 lose:function(title,text){
 if(this.lock||this._won)return;
 this._won=true;this.lock=true;
@@ -13860,8 +13860,8 @@ txt($("#winS"),"Ничего страшного -- попробуй ещё");
 txt($("#winX"),text);txt($("#winR"),"");
 txt($("#winNext"),"🎲 Новое задание");
 $$('input[name="rate"]').forEach(function(i){i.checked=false;i.onchange=null;});
-var self=this;
-wait(520,function(){$("#ovWin").classList.add("on");self.lock=false;});}};
+var self=this,gameState=this.state;
+wait(520,function(){if(Play.state!==gameState)return;$("#ovWin").classList.add("on");self.lock=false;});}};
 on($("#winNext"),"click",function(){Play.next();});
 on($("#winAgain"),"click",function(){$("#ovWin").classList.remove("on");Play.restart();});
 on($("#winMenu"),"click",function(){$("#ovWin").classList.remove("on");Screens.menu();});

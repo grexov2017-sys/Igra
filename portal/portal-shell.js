@@ -63,7 +63,9 @@ nav.hidden=!!P.state;
 function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
 function frame(which){showNav(which);var root=el("div");var stage=D.getElementById("stage");if(stage){stage.innerHTML="";stage.appendChild(root);stage.scrollTop=0;}return root;}
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
-function launch(key){function start(){try{P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
+function recentGames(){try{var a=W.DB&&W.DB.get("umPortal.recentGames",[]);return Array.isArray(a)?a.filter(function(k){return !!W.META[k];}).slice(0,5):[];}catch(e){return[];}}
+function rememberGame(key){try{if(!W.DB||!W.META[key])return;var a=recentGames().filter(function(k){return k!==key;});a.unshift(key);W.DB.set("umPortal.recentGames",a.slice(0,5));}catch(e){}}
+function launch(key){function start(){try{P.startFree(key);rememberGame(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
 function launchLevel(level){function start(){try{P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}
 function home(){
 if(oldMenu)oldMenu();
@@ -80,6 +82,10 @@ actions.appendChild(button("<i>🏆</i>Достижения",function(){if(W.Ach
 actions.appendChild(button("<i>📰</i>Новости",function(){if(W.News)W.News.open();},"um-action"));
 actions.appendChild(button("<i>📊</i>Статистика",function(){if(S.stats)S.stats();},"um-action"));
 r.appendChild(actions);
+r.appendChild(heading("Недавно играли"));
+var recent=recentGames();
+if(recent.length){var recentGrid=el("div","um-game-grid");recent.forEach(function(k){var m=W.META[k],b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';b.addEventListener("click",function(){launch(k);});recentGrid.appendChild(b);});r.appendChild(recentGrid);}
+else r.appendChild(el("div","um-empty","Здесь появятся игры, которые ты запускал. Открой любую игру из каталога."));
 var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Выбери задание, чтобы сразу открыть нужную игру.</div>';
 try{var d=W.Achiev.daily(),done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));var taskList=el("div","um-daily-list");d.tasks.forEach(function(x){var taskButton=el("button","um-daily-task");taskButton.type="button";var valid=!!W.META[x.t],goal=Math.max(1,Math.floor(+x.goal||1)),got=Math.max(0,Math.min(goal,Math.floor(+x.got||0))),reward=Math.max(0,Math.floor(+x.reward||0)),progress=got+"/"+goal,rewardText=x.cl?"Награда получена +"+reward+" монет":"Награда "+reward+" монет";taskButton.innerHTML='<span class="um-daily-mark" aria-hidden="true">' +(x.cl?"✓":valid?"›":"!")+'</span><span class="um-daily-copy"><b>'+esc(x.name||"Задание")+'</b><small>'+progress+(x.cl?" · Выполнено":valid?" · Нажми, чтобы играть":" · Игра временно недоступна")+" · "+rewardText+"</small></span>";taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress+". "+rewardText+(x.cl?". Выполнено":valid?". Открыть игру":". Игра временно недоступна"));taskButton.disabled=!!x.cl||!valid;taskButton.addEventListener("click",function(){if(valid&&!x.cl)launch(x.t);});taskList.appendChild(taskButton);});daily.appendChild(taskList);}catch(e){daily.appendChild(el("div","um-muted","Ежедневные задания временно недоступны."));}
 r.appendChild(daily);

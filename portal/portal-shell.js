@@ -89,7 +89,7 @@ if(oldGames)oldGames();
 var r=frame("games"),box=card();
 box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
-box.appendChild(inp);var filt=el("div","um-filter");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
+box.appendChild(inp);var filt=el("div","um-filter");filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
 function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
 W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k).toLowerCase();if(query&&hay.indexOf(query.toLowerCase())<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
 var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';b.addEventListener("click",function(){launch(k);});list.appendChild(b);shown++;});
@@ -102,7 +102,7 @@ function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
 var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы"];
 c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
-var tabs=el("div","um-filter"),items=el("div","um-game-grid");
+var tabs=el("div","um-filter"),items=el("div","um-game-grid");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
 function draw(){
 var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);

@@ -53,6 +53,16 @@ This is an inventory of the 32 entries registered in the existing `META` catalog
 - The code contains direct Supabase REST and Realtime integration. Do not remove or alter it during the HTML-first phase; map each dependency before any later migration.
 - The source has a campaign/level framework and game-specific generators. The advertised total number of levels must be verified from actual constants and generators, not inferred from the catalog count.
 
+
+## Shared architecture confirmed
+
+- `ORDER` contains the same 32 keys as `META`; this is the intended catalog order.
+- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 32 games independently contains 3,000 authored levels**.
+- The common game registry is `G`; game implementations/adapters are registered against these keys. A separate `Play` controller generates and starts games through `G[type]`.
+- Main profile settings are loaded from `um11.save`; aggregate statistics use `um11.stat`. The shared `DB` wrapper reads/writes localStorage and also initializes IndexedDB. This means a redesign must preserve existing storage keys and migration compatibility.
+- The source has a shared `UMX` module described in its own header as economy, shop, skins and appearance settings. Its actual purchase, ownership, equip and reward flows need a separate audit before redesign.
+- Difficulty tiers are shared (easy/medium/hard); the campaign progression helper changes difficulty bands at levels 400 and 1400.
+
 ## Audit checklist for each game
 
 - [ ] Entry point and adapter registered correctly

@@ -1993,7 +1993,7 @@ if(hash(json).toString(36)!==sum)throw new Error("контрольная сум�
 var raw;try{raw=JSON.parse(json);}catch(e){throw new Error("код повреждён");}
 var o=sanitize(raw,0);if(!isObj(o))throw new Error("пустой код");
 var fields=["save","stat","ledger","profile","wl","tz","sb","g2","snake","react","snakeRound","sch","mem","board","gems","exp"],valid=false;
-for(var fi=0;fi<fields.length;fi++)if(Object.prototype.hasOwnProperty.call(o,fields[fi])){valid=true;break;}
+for(var fi=0;fi<fields.length;fi++)if(Object.prototype.hasOwnProperty.call(o,fields[fi])&&o[fields[fi]]!==null){valid=true;break;}
 if(!valid)throw new Error("в коде нет данных прогресса");
 return o;},
 parts:function(code){var chunk=700,total=Math.ceil(code.length/chunk),out=[];

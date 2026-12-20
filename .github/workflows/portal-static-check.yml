@@ -187,7 +187,7 @@ jobs:
           assert 'function toggleFavorite(key)' in shell and 'function gameCard(key,onFavoriteChange)' in shell, "Game favorites must have a shared toggle and accessible card renderer"
           assert 'heading("Избранное")' in shell and 'Нажми ☆ на карточке игры, чтобы добавить её сюда.' in shell, "Home must show favorites and a first-use empty state"
           assert 'fav.setAttribute("aria-pressed",active?"true":"false")' in shell and 'fav.setAttribute("aria-label",(active?"Убрать из избранного ":"Добавить в избранное ")+m.n)' in shell, "Favorite controls must announce their state and action accessibly"
-          assert '.um-fav-toggle{position:absolute;top:7px;right:7px;z-index:1;width:36px;height:36px;min-width:36px;min-height:36px;' in css_text, "Favorite controls must provide a 36px minimum touch target"
+          assert '.um-fav-toggle{position:absolute;top:7px;right:7px;z-index:1;width:44px;height:44px;min-width:44px;min-height:44px;' in css_text, "Favorite controls must provide a 36px minimum touch target"
           assert 'nameLabel.htmlFor="umProfileName"' in shell and 'inp.id="umProfileName"' in shell, "Profile nickname input must have a programmatically associated label"
           assert 'inp.autocomplete="nickname"' in shell and 'inp.setAttribute("enterkeyhint","done")' in shell, "Profile nickname input should expose mobile autofill and keyboard hints"
           assert 'inp.addEventListener("keydown",function(e){if(e.key==="Enter")' in shell and 'edit.appendChild(button("Сохранить имя",saveName' in shell, "Profile nickname must save from both the action button and the mobile keyboard"

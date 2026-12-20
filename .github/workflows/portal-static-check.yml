@@ -60,6 +60,7 @@ jobs:
           assert 'var selectedStatus=kind==="theme"?"Применена":"Экипирована"' in shell and 'it.selected?selectedStatus' in shell, "Selected shop items must show their applied/equipped state"
           assert 'id="stage"' in html, "The existing game stage is missing"
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
+          assert 'this._flushT=wait(0,function(){' in html and 'this._flushT=reactWait(S,0,function(){' not in html, "Database deferred writes must use the storage timer, not the reaction-game callback guard"
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"
           assert 'if(doc.hidden)DB.flushLocal();' in html, "Background save flush is missing"
           assert 'for(var j=i;j<keys.length;j++)this._dirty[keys[j]]=1;' in html, "Pending saves are not retained after a storage write failure"

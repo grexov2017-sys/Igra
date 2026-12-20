@@ -14534,6 +14534,8 @@ if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
 if(activeType==="maze"&&!S.over){clearInterval(S.tmr);clearTimeout(S.hintT);}
 if(["schulte","mines","nono","cross"].indexOf(activeType)>=0)clearInterval(S.tmr);
 if(activeType==="sea"){clearTimeout(S._t);clearTimeout(S._fitT);}
+if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);}
+if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);}
 if(activeType==="pattern"){clearTimeout(S.t);clearTimeout(S.wt);clearTimeout(S.ft);S.playingSeq=false;}
 if(activeType==="memory")clearTimeout(S.peekT);
 if(activeType==="gems")clearTimeout(S._hintT);}catch(e){}});

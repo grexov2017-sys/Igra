@@ -43,6 +43,8 @@ jobs:
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"
           assert 'if(doc.hidden)DB.flushLocal();' in html, "Background save flush is missing"
+          assert 'for(var j=i;j<keys.length;j++)this._dirty[keys[j]]=1;' in html, "Pending saves are not retained after a storage write failure"
+          assert 'if(saved)this.mirrorBatch(keys.slice(0,saved));' in html, "Successfully flushed writes are not mirrored to IndexedDB"
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.
           import re

@@ -75,6 +75,8 @@ jobs:
           keyboard = html[html.find('on(doc,"keydown",function(e){'):html.find('on(doc,"click",function(e){', html.find('on(doc,"keydown",function(e){'))]
           assert 'var activeType=Play.stateType||Play.type;' in keyboard and 'var g=G[activeType];' in keyboard and 'var gf=G[activeType];' in keyboard, "Keyboard dispatch must use the active game adapter owner"
           assert 'var g=G[Play.stateType||Play.type],key=null;' in html, "Shared game view must resolve the adapter that owns the current state"
+          assert 'var t=Play.stateType||Play.type,g=G[t];' in html, "Rules dialog must use the active game owner"
+          assert 'if((Play.stateType||Play.type)==="wordle"&&!doc.body.classList.contains("fs"))e.stopPropagation();' in html, "Wordle touch handling must follow the active game owner"
           assert 'var old=this.state,ot=this.stateType||this.type;' in html and 'this.state=S;this.stateType=this.type;' in html, "Play.set must stop the previous adapter before adopting the new state"
           assert 'var old=Play.state,ot=Play.stateType||Play.type;' in html and 'Play.state=null;Play.stateType=null;' in html, "Screen exit must stop and clear the adapter associated with the active state"
           lifecycle = html[html.find('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]

@@ -1992,6 +1992,9 @@ var json;try{json=this.b64d(body);}catch(e){throw new Error("код не чит�
 if(hash(json).toString(36)!==sum)throw new Error("контрольная сумма не совпала");
 var raw;try{raw=JSON.parse(json);}catch(e){throw new Error("код повреждён");}
 var o=sanitize(raw,0);if(!isObj(o))throw new Error("пустой код");
+var fields=["save","stat","ledger","profile","wl","tz","sb","g2","snake","react","snakeRound","sch","mem","board","gems","exp"],valid=false;
+for(var fi=0;fi<fields.length;fi++)if(Object.prototype.hasOwnProperty.call(o,fields[fi])){valid=true;break;}
+if(!valid)throw new Error("в коде нет данных прогресса");
 return o;},
 parts:function(code){var chunk=700,total=Math.ceil(code.length/chunk),out=[];
 for(var i=0;i<total;i++)out.push("UM2#"+(i+1)+"/"+total+":"+code.slice(i*chunk,(i+1)*chunk));

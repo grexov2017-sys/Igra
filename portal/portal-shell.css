@@ -2,7 +2,7 @@
 body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 #umPortalNav{position:fixed;z-index:85;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(576px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(9,15,32,.92);box-shadow:0 12px 34px rgba(0,0,0,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #umPortalNav[hidden]{display:none!important}
-#umPortalNav button{min-width:0;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:14px;background:transparent;color:#9aa8ca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 10px/1.1 inherit}
+#umPortalNav button{min-width:0;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:14px;background:transparent;color:#9aa8ca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:inherit;font-size:10px;font-weight:700;line-height:1.1}
 #umPortalNav button span:first-child{font-size:19px;line-height:1.1}
 #umPortalNav button[aria-current="page"]{color:#f3f6ff;background:linear-gradient(145deg,rgba(34,211,238,.18),rgba(167,139,250,.2));border-color:rgba(167,139,250,.35)}
 .um-home-hero{padding:20px 17px;background:radial-gradient(120% 130% at 100% 0%,rgba(34,211,238,.18),transparent 58%),linear-gradient(145deg,#172448,#0d1429)}
@@ -44,3 +44,7 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 
 /* Prevent iOS input zoom and keep the game search focus visible. */
 #stage .um-search:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}
+
+/* Keep narrow catalog cards readable without horizontal overflow. */
+#stage .um-game{overflow-wrap:anywhere}
+#stage .um-game b{line-height:1.3}

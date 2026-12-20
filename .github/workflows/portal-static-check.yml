@@ -113,6 +113,9 @@ jobs:
           assert 'Save.d.level=n;Save.put();' in play_start and 'this.set(this.make(this.type,n,0));' in play_start, "Marathon resume level must be persisted before deterministic generation"
           assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
+          assert 'nameLabel.htmlFor="umProfileName"' in shell and 'inp.id="umProfileName"' in shell, "Profile nickname input must have a programmatically associated label"
+          assert 'inp.autocomplete="nickname"' in shell and 'inp.setAttribute("enterkeyhint","done")' in shell, "Profile nickname input should expose mobile autofill and keyboard hints"
+          assert 'inp.addEventListener("keydown",function(e){if(e.key==="Enter")' in shell and 'edit.appendChild(button("Сохранить имя",saveName' in shell, "Profile nickname must save from both the action button and the mobile keyboard"
 
           # Complex adapters must release their asynchronous and visual resources on exit.
           chess_start = html.find('G.chess=(function(){')

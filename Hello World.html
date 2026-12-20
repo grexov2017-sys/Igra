@@ -2045,7 +2045,7 @@ for(var i=0;i<ks.length-5000;i++)delete u[ks[i]];}});}
 if(isObj(o.profile)){
 var p=this.profile;
 p.xp=Math.max(+p.xp||0,Math.max(0,Math.floor(+o.profile.xp||0)));
-p.coins=(+p.coins||0)+Math.max(0,Math.floor(+o.profile.coins||0));
+p.coins=Math.max(+p.coins||0,Math.max(0,Math.floor(+o.profile.coins||0)));
 if(isObj(o.profile.unl))Object.keys(o.profile.unl).forEach(function(q){
 if(!BAD_KEYS[q]&&q.length<64)p.unl[q]=1;});
 if(isObj(o.profile.c))Object.keys(o.profile.c).forEach(function(c){

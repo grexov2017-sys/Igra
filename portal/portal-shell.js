@@ -89,10 +89,11 @@ if(oldGames)oldGames();
 var r=frame("games"),box=card();
 box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
-box.appendChild(inp);var filt=el("div","um-filter");box.appendChild(filt);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
-function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";
+box.appendChild(inp);var filt=el("div","um-filter");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
+function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
 W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k).toLowerCase();if(query&&hay.indexOf(query.toLowerCase())<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
-var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';b.addEventListener("click",function(){launch(k);});list.appendChild(b);});
+var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';b.addEventListener("click",function(){launch(k);});list.appendChild(b);shown++;});
+resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length;
 if(!list.children.length){var empty=el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию.");empty.setAttribute("role","status");empty.setAttribute("aria-live","polite");list.appendChild(empty);}
 }
 drawList();

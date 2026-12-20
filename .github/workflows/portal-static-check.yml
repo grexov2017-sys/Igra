@@ -43,11 +43,11 @@ jobs:
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.
           import re
-          order_match = re.search(r'var ORDER=\\[([^\\]]+)\\]', html)
-          groups_match = re.search(r'var groups=\\{([^}]+)\\};', shell)
+          order_match = re.search(r'var ORDER=\[([^\]]+)\]', html)
+          groups_match = re.search(r'var groups=\{([^}]+)\};', shell)
           assert order_match and groups_match, "Game catalogue metadata could not be inspected"
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
-          group_keys = re.findall(r'([a-z0-9]+)\\s*:', groups_match.group(1))
+          group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
           assert len(order_keys) == 32, f"Expected 32 legacy games, found {len(order_keys)}"
           assert set(order_keys) == set(group_keys), "Portal categories do not cover the exact 32-game catalogue"
 

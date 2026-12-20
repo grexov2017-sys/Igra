@@ -67,5 +67,17 @@ jobs:
           assert checkers_start >= 0 and 'stop:function(S)' in html[checkers_start:checkers_start+18000], "Checkers stop hook is missing"
           assert 'Этап 1: каркас и изоляция установлены' in html, "Matches staged status marker changed; review readiness manually"
           assert 'function stop(S)' in html or 'stop:function(S)' in html, "No game stop-hook implementation found"
+          # Representative timed and animated games must expose cleanup for their owned handles.
+          cleanup_contracts = (
+              'stop:function(S){if(S)clearInterval(S.tmr);}',  # Minesweeper, Nonogram, Schulte and Crossword use this timer shape.
+              'stop:function(S){if(S)clearInterval(S.timer);}', # Stroop timer.
+              'stop:function(S){if(S){clearInterval(S.tmr);clearTimeout(S.hintT);}}', # Maze.
+              'stop:function(S){if(S){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}}',
+              'if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}', # Snake/Tetris-style animation loops.
+              'if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}'
+          )
+          for contract in cleanup_contracts:
+              assert contract in html, f"Timed/animated game cleanup contract missing: {contract[:70]}"
+
           print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY

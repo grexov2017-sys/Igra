@@ -32,5 +32,13 @@ jobs:
           css = Path("portal/portal-shell.css")
           js = Path("portal/portal-shell.js")
           assert css.is_file() and js.is_file(), "Portal assets are missing"
-          print("Portal asset links and files: OK")
+          shell = js.read_text(encoding="utf-8")
+          assert 'D.getElementById("stage")' in shell, "Portal screens must mount into the existing stage"
+          assert 'W.mount' not in shell, "Portal must not depend on the private legacy mount function"
+          for screen in ("home", "games", "shop", "profile", "more"):
+              assert f'["{screen}"' in shell, f"Missing primary navigation destination: {screen}"
+          assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
+          assert 'Категория «"+tab+"» пока не продаёт предметы' in shell, "Unsupported shop categories must remain non-purchasable"
+          assert 'id="stage"' in html, "The existing game stage is missing"
+          print("Portal assets, stage mounting, navigation and launch adapters: OK")
           PY

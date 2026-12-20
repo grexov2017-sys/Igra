@@ -40,6 +40,9 @@ jobs:
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
           assert 'Категория «"+tab+"» пока не продаёт предметы' in shell, "Unsupported shop categories must remain non-purchasable"
           assert 'id="stage"' in html, "The existing game stage is missing"
+          assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
+          assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"
+          assert 'if(doc.hidden)DB.flushLocal();' in html, "Background save flush is missing"
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.
           import re

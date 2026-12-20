@@ -40,5 +40,23 @@ jobs:
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
           assert 'Категория «"+tab+"» пока не продаёт предметы' in shell, "Unsupported shop categories must remain non-purchasable"
           assert 'id="stage"' in html, "The existing game stage is missing"
-          print("Portal assets, stage mounting, navigation and launch adapters: OK")
+
+          # Verify every legacy game key has a portal category, without renaming catalogue entries.
+          import re
+          order_match = re.search(r'var ORDER=\\[([^\\]]+)\\]', html)
+          groups_match = re.search(r'var groups=\\{([^}]+)\\};', shell)
+          assert order_match and groups_match, "Game catalogue metadata could not be inspected"
+          order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
+          group_keys = re.findall(r'([a-z0-9]+)\\s*:', groups_match.group(1))
+          assert len(order_keys) == 32, f"Expected 32 legacy games, found {len(order_keys)}"
+          assert set(order_keys) == set(group_keys), "Portal categories do not cover the exact 32-game catalogue"
+
+          # Check source-level return/cleanup contracts; these are not browser tests.
+          assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"
+          assert 'if(old&&ot&&G[ot]&&G[ot].stop)' in html, "Game stop hook is missing from screen cleanup"
+          assert 'this.set(this.make(t,1+Math.floor(Math.random()*MAXLV),0));' in html, "Free-game launch contract changed"
+          assert 'this.set(this.make(this.type,n,0));' in html, "Marathon launch contract changed"
+          assert 'S.games();e.preventDefault();' in html, "Keyboard return-to-catalog path is missing"
+          assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
+          print("Portal assets, lifecycle contracts and exact 32-game catalogue coverage: OK")
           PY

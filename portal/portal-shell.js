@@ -1,0 +1,85 @@
+(function(){
+"use strict";
+var W=window,D=document;
+if(W.__UM_PORTAL_SHELL__)return;
+var S=W.Screens,P=W.Play;
+if(!S||!P||!W.META||!W.ORDER)return;
+W.__UM_PORTAL_SHELL__=true;
+var oldMenu=S.menu,oldGames=S.games;
+var nav=null,active="home",filter="Все",query="";
+var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
+var groups={
+lights:"Логика",rebus:"Слова",anagram:"Слова",riddles:"Слова",quiz:"Логика",pattern:"Память",matches:"Головоломки",wordsearch:"Слова",wordle:"Слова",sudoku:"Логика",cryptogram:"Слова",g2048:"Аркады",tetris:"Аркады",sea:"Настольные",mines:"Логика",p15:"Головоломки",memory:"Память",hanoi:"Головоломки",bulls:"Логика",nono:"Головоломки",snake:"Аркады",sokoban:"Головоломки",schulte:"Память",stroop:"Память",maze:"Головоломки",cross:"Слова",chain:"Логика",react:"Память",chess:"Настольные",checkers:"Настольные",block:"Головоломки",gems:"Аркады"
+};
+function el(tag,cls,html){var n=D.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n;}
+function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]);});}
+function card(cls){return el("section","card rise "+(cls||""));}
+function button(label,fn,cls){var b=el("button",cls||"um-portal-btn",label);b.type="button";b.addEventListener("click",fn);return b;}
+function showNav(which){
+active=which;D.body.classList.add("um-portal-on");
+if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
+nav.innerHTML="";
+var items=[["home","⌂","Главная"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
+items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){S[it[0]]();});nav.appendChild(b);});
+nav.hidden=!!P.state;
+}
+function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
+function frame(which){showNav(which);var root=el("div");if(typeof W.mount==="function")W.mount(root);return root;}
+function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
+function launch(key){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startFree(key);});else P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");}}
+function home(){
+if(P.state&&oldMenu){oldMenu();return;}
+var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
+var hero=card("um-home-hero");
+hero.innerHTML='<div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
+r.appendChild(hero);
+r.appendChild(heading("Продолжить"));
+r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){hideNav();if(W.Music)W.Music.start();P.startLevel(save.level||1);},"um-portal-btn primary"));
+r.appendChild(heading("Быстрый доступ"));
+var actions=el("div","um-actions");
+actions.appendChild(button("<i>▦</i>Все игры",function(){S.games();},"um-action"));
+actions.appendChild(button("<i>🏆</i>Достижения",function(){if(W.Achiev)W.Achiev.open();},"um-action"));
+actions.appendChild(button("<i>📰</i>Новости",function(){if(W.News)W.News.open();},"um-action"));
+actions.appendChild(button("<i>📊</i>Статистика",function(){if(S.stats)S.stats();},"um-action"));
+r.appendChild(actions);
+var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Ежедневные задания и достижения продолжают работать в существующем профиле.</div>';
+try{var d=W.Achiev.daily();var done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));}catch(e){}
+r.appendChild(daily);
+}
+function games(){
+var r=frame("games"),box=card();
+box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
+var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
+box.appendChild(inp);var filt=el("div","um-filter");box.appendChild(filt);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
+function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";filt.appendChild(b);});list.innerHTML="";
+W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k).toLowerCase();if(query&&hay.indexOf(query.toLowerCase())<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
+var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';b.addEventListener("click",function(){launch(k);});list.appendChild(b);});
+if(!list.children.length)list.appendChild(el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию."));
+}
+drawList();
+}
+function shop(){
+var r=frame("shop"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Магазин объединит косметические предметы: аватары, рамки, рубашки карт, оформление столов, темы и эффекты победы.</div>';
+r.appendChild(c);
+var p=card();p.appendChild(el("div","um-empty","Каталог и покупки подключаются следующим этапом после переноса существующих скинов и проверки совместимости старых предметов. Баланс и владение пока остаются в текущем локальном профиле; это не серверная защита."));
+p.appendChild(button("Открыть настройки старых тем",function(){if(S.settings)S.settings();},"um-portal-btn"));r.appendChild(p);
+}
+function profile(){
+var r=frame("profile"),save=W.Save&&W.Save.d||{},p=W.UM13&&W.UM13.profile||{},c=card();
+c.innerHTML='<div class="um-profile-row"><div class="um-avatar">🧠</div><div><div class="um-eyebrow">ЛОКАЛЬНЫЙ ПРОФИЛЬ</div><div class="um-h1">'+esc(save.name||"Игрок")+'</div><div class="um-muted">Профиль хранится на этом устройстве</div></div></div><div class="um-metrics"><div class="um-metric"><b>'+(p.xp||0)+'</b><small>ОПЫТ</small></div><div class="um-metric"><b>'+(p.coins||0)+'</b><small>МОНЕТЫ</small></div><div class="um-metric"><b>'+(W.Achiev?W.Achiev.unlockedCount():0)+'</b><small>НАГРАДЫ</small></div></div>';
+r.appendChild(c);
+var edit=card();edit.appendChild(el("div","lbl","Имя игрока"));var inp=el("input","um-search");inp.type="text";inp.maxLength=18;inp.value=save.name||"";inp.placeholder="Твой никнейм";edit.appendChild(inp);
+edit.appendChild(button("Сохранить имя",function(){var v=inp.value.trim().slice(0,18);if(!v){if(W.toast)W.toast("Введи имя");return;}W.Save.d.name=v;W.Save.put();if(W.toast)W.toast("Имя сохранено на устройстве");profile();},"um-portal-btn primary"));
+edit.appendChild(button("Достижения и задания",function(){if(W.Achiev)W.Achiev.open();},"um-portal-btn"));r.appendChild(edit);
+}
+function more(){
+var r=frame("more"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">Ещё</span></div><div class="um-h1">Инструменты</div><div class="um-muted">Статистика, настройки, новости и служебные разделы проекта.</div>';
+var a=el("div","um-actions");
+[["📊","Статистика",function(){S.stats();}],["⚙️","Настройки",function(){S.settings();}],["📰","Новости",function(){if(W.News)W.News.open();}],["ℹ️","Об игре",function(){if(W.openAbout)W.openAbout();}]].forEach(function(x){a.appendChild(button("<i>"+x[0]+"</i>"+x[1],x[2],"um-action"));});
+c.appendChild(a);c.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(c);
+}
+S.menu=home;S.games=games;S.shop=shop;S.profile=profile;S.more=more;
+var startFree=P.startFree,startLevel=P.startLevel;
+if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply(this,arguments);};P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};P.__umPortalWrapped=true;}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();
+})();

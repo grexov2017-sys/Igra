@@ -181,8 +181,12 @@ jobs:
           for contract in cleanup_contracts:
               assert contract in html, f"Timed/animated game cleanup contract missing: {contract[:70]}"
 
-          assert "S._pressTimers=S._pressTimers||[];" in html and "S._pressTimers.push(lt);" in html, "Nonogram long-press handles must be tracked"
-          assert "(S._pressTimers||[]).forEach(function(t){clearTimeout(t);});S._pressTimers=[];" in html, "Nonogram stop hook must clear pending long-press callbacks"
+          nono_start = html.find("G.nono={")
+          nono_end = html.find("/* === КОНЕЦ ЧАСТИ 4/5", nono_start)
+          nono = html[nono_start:nono_end]
+          assert nono_start >= 0 and "S._pressTimers=S._pressTimers||[];" in nono and "S._pressTimers.push(lt);" in nono, "Nonogram long-press handles must be tracked inside the Nonogram adapter"
+          assert "untrackPress=function()" in nono and "cancelPress=function()" in nono, "Nonogram must remove released long-press handles from its pending list"
+          assert "stop:function(S){if(S){clearInterval(S.tmr);(S._pressTimers||[]).forEach(function(t){clearTimeout(t);});S._pressTimers=[];}}" in nono, "Nonogram stop hook must clear its own pending long-press callbacks"
 
           print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY

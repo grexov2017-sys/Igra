@@ -1,0 +1,90 @@
+# Redesign implementation notes
+
+## Status
+
+This document records the first source-level implementation audit for the mobile portal redesign. It is not a claim that the redesigned interface is already integrated or runtime-tested.
+
+Target branch: `redesign/portal-foundation`
+Legacy entry point: `Hello World.html`
+
+## Existing application shell
+
+The legacy application is a single HTML document with a large shared stylesheet and a shared JavaScript runtime.
+
+Stable DOM anchors observed in the source:
+
+- `#app`: main application frame, centered with a 600px maximum width on ordinary screens.
+- `#top`: shared top bar and brand/actions.
+- `#hud`: shared game progress header; hidden unless enabled.
+- `#stage`: primary screen/game mount point and scroll container.
+- `#dock`: shared bottom action dock; used for contextual game actions.
+- `#fsBar`: fullscreen controls.
+- `#toast`: shared status messages.
+- `#splash`: initial loading/intro layer.
+
+The shell already accounts for safe-area insets, dynamic viewport height, touch scrolling, fullscreen mode and reduced-motion preferences. The new portal should build on these behaviours rather than replacing them.
+
+## Existing visual system
+
+The current global CSS uses a dark navy base, cyan/violet/gold accent variables, rounded cards, glass modes and per-game accent variables selected through `body[data-game]`. It is already mobile-oriented, but the main shell and legacy screen layouts are visually dense and share a game-oriented visual language.
+
+Individual game styles are extensive and include game-specific palettes and layout rules. These styles must remain isolated during the portal redesign. The portal should provide a consistent navigation and content system while preserving each game's own visual identity after launch.
+
+## Integration constraints
+
+1. Keep `#stage` as the stable mount point until all screens have been migrated and verified.
+2. Keep the existing game registry and adapters intact. Do not bulk-rewrite locked game sections as part of shell work.
+3. Preserve current screen entry points and game launch contracts, including `Screens.menu()`, `Screens.games()`, `Screens.stats()`, `Screens.settings()`, `Play.startLevel()` and `Play.startFree(key)`.
+4. Keep current profile, save, statistics, inventory and export/import formats compatible. In particular, do not rename or clear existing local storage or IndexedDB records during UI work.
+5. Do not call destructive reset helpers such as `DB.wipeGame()` during development.
+6. Do not change Supabase schema, functions, project settings or production data during the HTML-only phase.
+7. Do not expose service-role keys, database passwords or other privileged credentials in client-side HTML/JavaScript. Any credential that may have been privileged must be reviewed and rotated before server rollout.
+
+## Proposed migration sequence
+
+### Phase A — isolated portal shell
+
+- Implement a feature-flagged portal shell without deleting the legacy shell.
+- Add the five portal destinations: Home, Games, Shop, Profile and More.
+- Hide portal bottom navigation while a game is active.
+- Keep a reversible fallback to the legacy menu.
+- Use semantic buttons, visible focus states, touch targets of at least 44px and safe-area-aware spacing.
+- Respect `prefers-reduced-motion`.
+
+### Phase B — screen migration
+
+- Migrate Home first, using existing profile and progress data read-only at first.
+- Migrate the 32-game catalogue while preserving existing keys and display names.
+- Connect game cards to the existing `Play.startFree(key)` contract.
+- Migrate Profile and More without changing save formats.
+- Add the unified shop only after the economy and legacy ownership flags have been mapped and migration rules are tested.
+
+### Phase C — game compatibility
+
+- Test each game launch, return-to-portal path, fullscreen path, HUD visibility, audio controls and save/resume.
+- Preserve each game's distinct atmosphere and custom full-screen layout.
+- Do not mark staged games as complete merely because their catalogue card exists.
+
+### Phase D — server integration (later)
+
+Only after the HTML portal is accepted:
+
+- Design a server-authoritative data model and access policies.
+- Keep privileged credentials server-side.
+- Add authenticated ownership and economy transactions, with idempotency and audit records.
+- Add room/match identifiers, ordered move versions, authoritative validation, reconnect snapshots and realtime event reconciliation.
+- Test multiplayer with two real clients; do not infer working multiplayer from a local bot or local simulation.
+
+## Acceptance checks for the first shell milestone
+
+- Legacy mode remains available and can be restored without data loss.
+- The portal fits narrow phone screens and devices with display cut-outs.
+- The bottom navigation does not cover game controls.
+- Existing game adapters and storage keys are unchanged.
+- Launching and leaving a game returns to the correct portal state.
+- No new console errors are introduced in the tested flows.
+- No privileged backend credentials are added to client code.
+
+## Current finding
+
+The safest first implementation is an additive, feature-flagged portal layer. Replacing the existing shell in one large edit would create unnecessary risk because the current app is a large single-file document with many game-specific style and runtime sections.

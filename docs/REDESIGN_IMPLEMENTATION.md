@@ -93,3 +93,8 @@ The safest first implementation is an additive, feature-flagged portal layer. Re
 ## Security follow-up
 
 The legacy client configuration contains a hard-coded mail integration token/identifier. Its privilege level has not been established in this audit. Before enabling or expanding server-side integrations, verify whether it is public-only or privileged; rotate it if privileged and move privileged operations behind a server endpoint. Do not copy this value into the new portal module.
+
+
+## Automated static check
+
+Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign branch and pull requests targeting `main`, it checks the portal JavaScript syntax with Node.js and verifies that the CSS/JS assets exist and are linked from the HTML entry point. This does not replace browser testing on Android or testing every game launch/return path.

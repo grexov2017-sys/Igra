@@ -13397,10 +13397,10 @@ el=el.parentNode;}});
 /* === ЭКРАНЫ === */
 var Screens={};
 function shellScreen(){
-var old=Play.state,ot=Play.type;
+var old=Play.state,ot=Play.stateType||Play.type;
 if(old&&ot&&G[ot]&&G[ot].stop)try{G[ot].stop(old);}catch(e){}
 hud.classList.remove("on");dock.classList.remove("on");
-reflow=null;Play.state=null;Play.lock=false;Play._won=false;
+reflow=null;Play.state=null;Play.stateType=null;Play.lock=false;Play._won=false;
 setFS(false);lockStage(false);}
 UMX.shop=function(){};
 Screens.menu=function(){
@@ -13733,7 +13733,7 @@ catch(err2){
 try{Play.type="lights";}catch(_){}
 return G.lights.gen({level:level,diff:0,t:.2,variant:0,rng:rngOf(seedOf(level,"lights","fb"))});}}}
 var Play={
-mode:"level",level:1,type:"lights",variant:0,state:null,lock:false,_won:false,
+mode:"level",level:1,type:"lights",variant:0,state:null,stateType:null,lock:false,_won:false,
 make:function(type,level,variant){
 var flash=this.mode==="flash";
 var salt=flash?"":("|"+Save.d.diff+"|"+(this.mode==="free"?Math.floor(Math.random()*1e6):""));
@@ -13751,9 +13751,9 @@ S.level=(raw!=null&&sv>=0&&sv<=3)?sv:clamp(Save.d.diff,0,2);}
 return S;}
 finally{Ledger._flash=false;}},
 set:function(S){
-var old=this.state,ot=this.type;
+var old=this.state,ot=this.stateType||this.type;
 if(old&&ot&&G[ot]&&G[ot].stop)try{G[ot].stop(old);}catch(e){}
-this.state=S;this.lock=false;this._won=false;
+this.state=S;this.stateType=this.type;this.lock=false;this._won=false;
 theme(this.type);
 try{G[this.type].draw(S);}catch(e){
 try{console.warn(e);}catch(_){}

@@ -1678,6 +1678,15 @@ this.tx("kv","readwrite",function(st){
 var ts=Date.now();
 for(var i=0;i<keys.length;i++){
 try{st.put({k:keys[i],v:self.mem[keys[i]],ts:ts});}catch(e){}}});},
+flushLocal:function(){
+if(this._flushT){clearTimeout(this._flushT);this._flushT=0;}
+var keys=Object.keys(this._dirty);this._dirty={};
+if(!this.ok||!keys.length)return 0;
+var saved=0;
+for(var i=0;i<keys.length;i++){
+try{if(this.mem[keys[i]]!=null){localStorage.setItem(keys[i],this.mem[keys[i]]);saved++;}}
+catch(e){this._dirty[keys[i]]=1;this.ok=false;break;}}
+return saved;},
 del:function(k){delete this.mem[k];delete this._dirty[k];
 if(this.ok){try{localStorage.removeItem(k);}catch(e){}}
 this.mirrorDel(k);},
@@ -1768,6 +1777,10 @@ else{clearTimeout(guard);finish();}
 this._idbFailed=true;}
 };
 DB.openIDB();
+// Persist pending localStorage writes when the app is backgrounded or the page is closed.
+try{win.addEventListener("pagehide",function(){DB.flushLocal();});}catch(e){}
+try{doc.addEventListener("visibilitychange",function(){if(doc.hidden)DB.flushLocal();});}catch(e){}
+
 /* === Save === */
 var Save={
 d:{name:"",email:"",level:1,diff:1,music:.35,sfx:.7,vib:1,fx:1,muted:0,autoUpd:1},

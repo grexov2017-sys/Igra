@@ -47,6 +47,8 @@ jobs:
               assert f'["{screen}"' in shell, f"Missing primary navigation destination: {screen}"
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
           assert 'Категория «"+tab+"» пока не продаёт предметы' in shell, "Unsupported shop categories must remain non-purchasable"
+          assert 'b.setAttribute("aria-pressed",tab===name?"true":"false")' in shell, "Shop category selection must expose its pressed state"
+          assert 'b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus' in shell, "Shop item cards must expose their ownership/price status to assistive technology"
           assert 'id="stage"' in html, "The existing game stage is missing"
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"

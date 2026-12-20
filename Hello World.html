@@ -14513,7 +14513,7 @@ on(doc,"visibilitychange",function(){
 if(!doc.hidden){
 Music.resume();FX.resume();SeaWater.resume();
 try{
-var S=Play.state,activeType=Play.stateType||activeType;if(!S)return;
+var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
@@ -14524,7 +14524,7 @@ if(activeType==="chess"&&!S.over&&!S.thinking&&!S.promo&&S.pos.turn===CH.BLACK)G
 if(activeType==="checkers"&&!S.over&&!S.thinking&&S.pos.turn===CheckersCore.B)G.checkers.ai(S);}catch(e){}
 return;}
 saveFull();Music.suspend();
-var S=Play.state;if(!S)return;
+var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
 if(activeType==="snake"&&S._alive&&!S._paused)G.snake.pause(S);

@@ -59,6 +59,16 @@ jobs:
           assert 'selected:W.UMX.board().id===t.id' in shell and 'selected:W.UMX.pieceSet().id===t.id' in shell, "Shop must identify the resolved equipped chess board and piece set"
           assert 'var selectedStatus=kind==="theme"?"Применена":"Экипирована"' in shell and 'it.selected?selectedStatus' in shell, "Selected shop items must show their applied/equipped state"
           assert 'id="stage"' in html, "The existing game stage is missing"
+          order_match = re.search(r'var ORDER=\\[([^\\]]+)\\]', html)
+          assert order_match, "The game launch order is missing"
+          game_order = re.findall(r'"([^"]+)"', order_match.group(1))
+          meta_start = html.find("var META={")
+          meta_end = html.find("var G={", meta_start)
+          game_meta = html[meta_start:meta_end]
+          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain 32 unique game keys"
+          assert all(f"{key}:{{" in game_meta for key in game_order), "Every ordered game must have catalogue metadata"
+          assert all(f"G.{key}=" in html for key in game_order), "Every catalogue game must have a registered game adapter"
+
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'this._flushT=wait(0,function(){' in html and 'this._flushT=reactWait(S,0,function(){' not in html, "Database deferred writes must use the storage timer, not the reaction-game callback guard"
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"

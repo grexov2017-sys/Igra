@@ -5777,6 +5777,9 @@ lastTs=ts;
 for(var j=0;j<engines.length;j++){
 if(!engines[j].grid||!doc.contains(engines[j].grid)){engines[j].dead=true;continue;}
 engines[j].draw();}}
+function suspend(){
+if(raf){cancelAnimationFrame(raf);raf=0;}
+running=false;clsLive();}
 function start(){
 if(running||!engines.length)return;
 if(!allowed())return;
@@ -5790,6 +5793,7 @@ var e=new Engine(cv,grid);
 engines.push(e);
 if(engines.length>6){var old=engines.shift();old.dead=true;}
 start();return e;},
+suspend:suspend,
 stopAll:function(){
 engines.forEach(function(e){e.dead=true;});
 engines=[];
@@ -14523,7 +14527,7 @@ if(activeType==="mines"&&!S.over)G.mines.draw(S);
 if(activeType==="chess"&&!S.over&&!S.thinking&&!S.promo&&S.pos.turn===CH.BLACK)G.chess.ai(S);
 if(activeType==="checkers"&&!S.over&&!S.thinking&&S.pos.turn===CheckersCore.B)G.checkers.ai(S);}catch(e){}
 return;}
-saveFull();Music.suspend();
+saveFull();Music.suspend();SeaWater.suspend();
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);

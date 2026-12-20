@@ -158,6 +158,7 @@ jobs:
           assert 'id="umShopWallet"' in shop and 'wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)' in shop, "Shop wallet must refresh after purchases and category redraws"
           assert 'b.setAttribute("aria-pressed",filter===c?"true":"false")' in shell, "Game category filters must expose their selected state"
           assert 'empty.setAttribute("role","status");empty.setAttribute("aria-live","polite")' in shell, "Empty game search results must be announced to assistive technology"
+          assert 'resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite")' in shell and 'resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length' in shell, "Catalogue must announce the current filtered result count"
           assert 'nameLabel.htmlFor="umProfileName"' in shell and 'inp.id="umProfileName"' in shell, "Profile nickname input must have a programmatically associated label"
           assert 'inp.autocomplete="nickname"' in shell and 'inp.setAttribute("enterkeyhint","done")' in shell, "Profile nickname input should expose mobile autofill and keyboard hints"
           assert 'inp.addEventListener("keydown",function(e){if(e.key==="Enter")' in shell and 'edit.appendChild(button("Сохранить имя",saveName' in shell, "Profile nickname must save from both the action button and the mobile keyboard"

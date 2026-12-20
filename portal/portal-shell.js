@@ -25,10 +25,25 @@ frames:[
 {id:"royal",n:"Королевская",i:"👑",c:160,r:"Редкий",css:"linear-gradient(145deg,#facc15,#a16207)"},
 {id:"arcane",n:"Мистическая",i:"🔮",c:240,r:"Эпический",css:"linear-gradient(145deg,#c084fc,#6d28d9)"},
 {id:"legend",n:"Легендарная",i:"✨",c:360,r:"Легендарный",css:"linear-gradient(145deg,#fb7185,#f59e0b,#a78bfa)"}]};
-function cosmeticOwned(kind,id){return id==="mind"||id==="basic"||!!(W.UM13&&W.UM13.profile.unl["portal:"+kind+":"+id]);}
-function cosmeticSelected(kind){var p=W.UM13&&W.UM13.profile;return p&&p.unl["portal:selected:"+kind]||(kind==="avatar"?"mind":"basic");}
-function cosmeticEquip(kind,id){if(!W.UM13)return;W.UM13.profile.unl["portal:selected:"+kind]=id;W.UM13.putProfile();}
-function cosmeticBuy(kind,item){if(cosmeticOwned(kind,item.id))return true;if(!W.UMX||!W.UMX.spend(item.c,"Портал: "+item.n))return false;W.UM13.profile.unl["portal:"+kind+":"+item.id]=1;W.UM13.profile.c.skins=(+W.UM13.profile.c.skins||0)+1;W.UM13.putProfile();return true;}
+function cosmeticProfile(){
+var p=W.UM13&&W.UM13.profile;
+if(!p)return null;
+if(!p.unl||typeof p.unl!=="object")p.unl={};
+if(!p.c||typeof p.c!=="object")p.c={};
+return p;
+}
+function cosmeticOwned(kind,id){var p=cosmeticProfile();return id==="mind"||id==="basic"||!!(p&&p.unl["portal:"+kind+":"+id]);}
+function cosmeticSelected(kind){var p=cosmeticProfile();return p&&p.unl["portal:selected:"+kind]||(kind==="avatar"?"mind":"basic");}
+function cosmeticEquip(kind,id){var p=cosmeticProfile();if(!p)return false;p.unl["portal:selected:"+kind]=id;W.UM13.putProfile();return true;}
+function cosmeticBuy(kind,item){
+var p=cosmeticProfile();
+if(!p||cosmeticOwned(kind,item.id))return !!p;
+if(!W.UMX||typeof W.UMX.spend!=="function"||!W.UMX.spend(item.c,"Портал: "+item.n))return false;
+p.unl["portal:"+kind+":"+item.id]=1;
+p.c.skins=(+p.c.skins||0)+1;
+W.UM13.putProfile();
+return true;
+}
 
 var groups={
 lights:"Логика",rebus:"Слова",anagram:"Слова",riddles:"Слова",quiz:"Логика",pattern:"Память",matches:"Головоломки",wordsearch:"Слова",wordle:"Слова",sudoku:"Логика",cryptogram:"Слова",g2048:"Аркады",tetris:"Аркады",sea:"Настольные",mines:"Логика",p15:"Головоломки",memory:"Память",hanoi:"Головоломки",bulls:"Логика",nono:"Головоломки",snake:"Аркады",sokoban:"Головоломки",schulte:"Память",stroop:"Память",maze:"Головоломки",cross:"Слова",chain:"Логика",react:"Память",chess:"Настольные",checkers:"Настольные",block:"Головоломки",gems:"Аркады"

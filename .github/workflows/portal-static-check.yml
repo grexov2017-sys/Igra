@@ -48,6 +48,9 @@ jobs:
           assert 'if(saved)self.mirrorBatch(keys.slice(0,saved));' in html, "Async successful writes must be mirrored to IndexedDB"
           assert 'p.coins=Math.max(+p.coins||0,Math.max(0,Math.floor(+o.profile.coins||0)));' in html, "UM2 restore must not add the same backup coins repeatedly"
           assert 'var fields=["save","stat","ledger","profile","wl","tz","sb","g2","snake","react","snakeRound","sch","mem","board","gems","exp"],valid=false;' in html, "UM2 recognized payload validation is missing"
+          assert 'if(!isObj(pr.c))pr.c={};if(!isObj(pr.unl))pr.unl={};if(!isObj(pr.flash))pr.flash={};' in html, "Profile migration must normalize cosmetic and achievement maps"
+          assert 'if(!isObj(d.per))d.per={};' in html and 'd.per=clean;' in html, "Stats migration must normalize per-game counters"
+          assert 'if(!Array.isArray(d.rates))d.rates=[];' in html, "Stats migration must normalize rating history"
           assert 'if(saved)this.mirrorBatch(keys.slice(0,saved));' in html, "Successfully flushed writes are not mirrored to IndexedDB"
 
           # Verify every legacy game key has a portal category, without renaming catalogue entries.

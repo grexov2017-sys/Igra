@@ -1657,7 +1657,7 @@ if(prev===s)return;
 this._dirty[k]=1;
 if(!this._flushT){
 var self=this;
-this._flushT=reactWait(S,0,function(){
+this._flushT=wait(0,function(){
 self._flushT=0;
 var keys=Object.keys(self._dirty);self._dirty={};
 if(!self.ok){for(var q=0;q<keys.length;q++)self._dirty[keys[q]]=1;return;}

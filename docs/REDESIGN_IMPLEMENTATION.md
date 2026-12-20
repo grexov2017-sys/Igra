@@ -98,3 +98,12 @@ The legacy client configuration contains a hard-coded mail integration token/ide
 ## Automated static check
 
 Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign branch and pull requests targeting `main`, it checks the portal JavaScript syntax with Node.js and verifies that the CSS/JS assets exist and are linked from the HTML entry point. This does not replace browser testing on Android or testing every game launch/return path.
+
+
+### Проверка профиля косметики (2026-12-20)
+- Добавлена защитная нормализация локального профиля перед чтением/записью коллекции аватаров и рамок: `unl` и `c` проверяются и при необходимости инициализируются.
+- Покупка теперь дополнительно проверяет доступность `UMX.spend`; счётчик `c.skins` обновляется только после успешного списания.
+- Сохранение выполняется существующим `UM13.putProfile()`; формат `um13.profile` и экспорт/импорт не менялись.
+- Коммит: `66fa63b47d590aa6bb3053411e24b43ff65d3ca4`.
+- GitHub Actions для этого коммита обнаружен, на момент проверки находился в состоянии `queued`; успешное выполнение пока не подтверждено.
+- Ограничение проверки: реальный браузерный запуск и проверка на телефоне не выполнялись.

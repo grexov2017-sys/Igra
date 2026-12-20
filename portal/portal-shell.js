@@ -64,6 +64,7 @@ function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on"
 function frame(which){showNav(which);var root=el("div");var stage=D.getElementById("stage");if(stage){stage.innerHTML="";stage.appendChild(root);stage.scrollTop=0;}return root;}
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
 function launch(key){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startFree(key);});else P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");}}
+function launchLevel(level){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startLevel(level);});else P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");}}
 function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
@@ -71,7 +72,7 @@ var hero=card("um-home-hero");
 hero.innerHTML='<div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
 r.appendChild(heading("Продолжить"));
-r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){hideNav();if(W.Music)W.Music.start();P.startLevel(save.level||1);},"um-portal-btn primary"));
+r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){launchLevel(save.level||1);},"um-portal-btn primary"));
 r.appendChild(heading("Быстрый доступ"));
 var actions=el("div","um-actions");
 actions.appendChild(button("<i>▦</i>Все игры",function(){S.games();},"um-action"));

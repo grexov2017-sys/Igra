@@ -60,10 +60,43 @@ if(!list.children.length)list.appendChild(el("div","um-empty","Ничего не
 drawList();
 }
 function shop(){
-var r=frame("shop"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Магазин объединит косметические предметы: аватары, рамки, рубашки карт, оформление столов, темы и эффекты победы.</div>';
-r.appendChild(c);
-var p=card();p.appendChild(el("div","um-empty","Каталог и покупки подключаются следующим этапом после переноса существующих скинов и проверки совместимости старых предметов. Баланс и владение пока остаются в текущем локальном профиле; это не серверная защита."));
-p.appendChild(button("Открыть настройки старых тем",function(){if(S.settings)S.settings();},"um-portal-btn"));r.appendChild(p);
+var r=frame("shop"),c=card(),tab="Темы";
+var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы"];
+c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
+var tabs=el("div","um-filter"),items=el("div","um-game-grid");
+c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
+function draw(){
+tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";tabs.appendChild(b);});
+items.innerHTML="";
+var data=[],kind="";
+if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),desc:"Тема интерфейса"};});kind="theme";}
+else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(function(t){return{id:t.id,n:t.n,i:"♟️",c:t.c,owned:W.UMX.owns("board",t.id),desc:"Оформление шахматной доски"};});kind="board";}
+else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:W.UMX.owns("piece",t.id),desc:"Комплект шахматных фигур"};});kind="piece";}
+else{
+items.appendChild(el("div","um-empty","Категория «"+tab+"» предусмотрена в общей витрине. Её предметы и визуальное применение будут добавлены отдельным этапом, чтобы не продавать предметы, которые пока не работают в играх."));
+return;
+}
+data.forEach(function(it){
+var b=el("button","um-game");b.type="button";
+b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.owned?"Открыто":it.c+" 🪙")+'</small>';
+if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
+b.addEventListener("click",function(){
+if(kind==="theme"){
+if(W.THM.unlocked(it.id)){W.THM.set(it.id);if(W.toast)W.toast("Тема применена");}
+else W.THM.set(it.id);
+}else{
+if(!W.UMX.owns(kind,it.id)){if(!W.UMX.buy(kind,it.id))return;}
+if(kind==="board")W.UMX.opt.skin=it.id;else W.UMX.opt.set=it.id;
+W.UMX.putOpt();if(W.toast)W.toast("Предмет экипирован");
+}
+draw();
+});
+items.appendChild(b);
+});
+}
+draw();
+var note=card();note.appendChild(el("div","um-muted","Монеты и покупки пока хранятся на устройстве. Локальный баланс можно изменить вручную; серверная проверка экономики будет добавлена на backend-этапе."));
+r.appendChild(note);
 }
 function profile(){
 var r=frame("profile"),save=W.Save&&W.Save.d||{},p=W.UM13&&W.UM13.profile||{},c=card();

@@ -35,6 +35,8 @@ jobs:
           assert "#umPortalNav button:focus-visible" in css_text and "outline:3px solid" in css_text, "Portal navigation needs visible keyboard focus"
           assert ".um-search{width:100%;height:46px" in css_text and "font-size:16px" in css_text, "Game search must use a mobile-safe input font size"
           assert "#stage .um-search:focus-visible{outline:3px solid" in css_text, "Game search needs visible keyboard focus"
+          assert "font-family:inherit;font-size:10px;font-weight:700;line-height:1.1" in css_text, "Bottom navigation font declaration must be valid CSS"
+          assert "#stage .um-game{overflow-wrap:anywhere}" in css_text and "#stage .um-game b{line-height:1.3}" in css_text, "Game cards must wrap safely on narrow screens"
           assert "touch-action:manipulation" in css_text, "Portal controls should avoid delayed touch activation"
           js = Path("portal/portal-shell.js")
           assert css.is_file() and js.is_file(), "Portal assets are missing"

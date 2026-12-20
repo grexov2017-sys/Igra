@@ -63,6 +63,33 @@ This is an inventory of the 32 entries registered in the existing `META` catalog
 - The source has a shared `UMX` module described in its own header as economy, shop, skins and appearance settings. Its actual purchase, ownership, equip and reward flows need a separate audit before redesign.
 - Difficulty tiers are shared (easy/medium/hard); the campaign progression helper changes difficulty bands at levels 400 and 1400.
 
+
+## Economy, cosmetics and profile audit (source-level)
+
+### What exists
+
+- The local profile is stored under `um13.profile`; it contains XP, coins, unlock flags (`unl`), selected theme, daily tasks, flash-event state, counters and a locally generated profile ID.
+- The general save is stored under `um11.save`; aggregate statistics use `um11.stat`. Export/import uses a checksummed `UM2.` text package and includes profile, stats, level ledger and selected game records. Preserve this format or provide a tested migration.
+- The economy module `UMX` defines rewards for level wins, free play, flash events, daily tasks, streaks and milestones. It also applies a reduced reward multiplier after repeated wins of the same game in one day (20 and 40 wins thresholds).
+- Hints have three free daily uses, then charge a game-dependent virtual coin price. Continuing after a loss costs 12 coins where the game supports resume.
+- Current general cosmetic catalog is limited: 5 chessboard appearances and 5 chess-piece sets, plus 15 listed global themes (one free theme and paid themes). These are not yet a unified cross-game inventory.
+- Ownership is represented by local flags such as `board:<id>`, `piece:<id>` and `theme:<id>`. Theme and chess cosmetics have separate application paths.
+- Achievements and daily tasks grant local XP and coins. The achievement registry contains 38 entries (including game-specific milestones); daily tasks are selected from a pool of 22 task types, three per date.
+- Chess has an additional separate shop module for 3D chess cosmetics; it is not the same as a portal-wide collection system.
+
+### Gaps versus the agreed future shop
+
+- No evidence yet of a single normalized inventory with categories for avatars, profile frames, card backs, table designs, interface themes and victory effects.
+- No rarity/quality system (common, rare, epic, legendary) was found in the audited economy/theme definitions.
+- Current shop unlocks and balance are entirely client-side/local. They are suitable only as a local prototype; users can alter local storage or client code. They cannot provide authoritative balances, secure purchases or trusted multiplayer rewards.
+- The existing profile has no verified account-backed cloud synchronization in this local module. Device loss/browser data clearing can lose local progress unless the user exports a backup.
+- The local daily reward counters use the device's local date/time; without a trusted server, clock manipulation is possible.
+- Do not use the existing `wipeGame` routine during development or testing: it deliberately clears game-related localStorage/sessionStorage and IndexedDB data. It is not part of this audit and has not been run.
+
+### Product decision for the redesign
+
+Keep the current economy working until a replacement is implemented and tested. Then introduce one portal-wide cosmetic model with explicit item IDs, category, rarity, price, ownership and equipped state. Maintain a migration from current theme/board/piece unlock flags so existing users do not lose purchases. Keep virtual coins non-transferable and non-redeemable; no real-money purchases or cash-out. Clearly label local balances as device-local until a trusted backend is approved.
+
 ## Audit checklist for each game
 
 - [ ] Entry point and adapter registered correctly

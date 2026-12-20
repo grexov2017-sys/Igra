@@ -71,7 +71,7 @@ items.innerHTML="";
 var data=[],kind="";
 if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),desc:"Тема интерфейса"};});kind="theme";}
 else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(function(t){return{id:t.id,n:t.n,i:"♟️",c:t.c,owned:W.UMX.owns("board",t.id),desc:"Оформление шахматной доски"};});kind="board";}
-else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:W.UMX.owns("piece",t.id),desc:"Комплект шахматных фигур"};});kind="piece";}
+else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),desc:"Комплект шахматных фигур"};});kind="piece";}
 else{
 items.appendChild(el("div","um-empty","Категория «"+tab+"» предусмотрена в общей витрине. Её предметы и визуальное применение будут добавлены отдельным этапом, чтобы не продавать предметы, которые пока не работают в играх."));
 return;

@@ -72,6 +72,12 @@ jobs:
 
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'this._flushT=wait(0,function(){' in html and 'this._flushT=reactWait(S,0,function(){' not in html, "Database deferred writes must use the storage timer, not the reaction-game callback guard"
+          db_start = html.find("var DB={")
+          db_end = html.find("var Save=", db_start)
+          ledger_start = html.find("var Ledger=", db_end)
+          ledger_end = html.find("var Achiev=", ledger_start)
+          assert db_start >= 0 and db_end > db_start and "reactWait(S," not in html[db_start:db_end], "Database timers must not depend on reaction-game state"
+          assert ledger_start >= 0 and ledger_end > ledger_start and 'this._pt=wait(400,function(){' in html[ledger_start:ledger_end] and "reactWait(S," not in html[ledger_start:ledger_end], "Ledger debounce must use an independent storage timer"
           assert 'win.addEventListener("pagehide",function(){DB.flushLocal();})' in html, "Page-exit save flush is missing"
           assert 'if(doc.hidden)DB.flushLocal();' in html, "Background save flush is missing"
           assert 'for(var j=i;j<keys.length;j++)this._dirty[keys[j]]=1;' in html, "Pending saves are not retained after a storage write failure"

@@ -1228,8 +1228,7 @@ body[data-game="wordsearch"] #dock #btnRules{flex:0 0 auto!important;min-width:5
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
 <!-- /* ВНИМАНИЕ ИИ: Все блоки [LOCKED_GAME] и [LOCKED_VIEWPORT] закрыты замком. Запрещено изменять любой код внутри заблокированных секций, если пользователь прямо не дал команду разблокировать конкретную игру по имени. */ -->
-<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock перед <script src="portal/portal-shell.js"></script>
-</body> */ -->
+<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock перед </body> */ -->
 <noscript>
 <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070b18;color:#eaf0ff;font:16px/1.6 sans-serif;text-align:center;padding:24px;z-index:999">
 Для игры «Умный мозг» нужен включённый JavaScript.
@@ -32158,5 +32157,6 @@ return true;}
 W.addEventListener("resize",function(){if(S&&UI)scale(S);});
 })();
 </script>
+<script src="portal/portal-shell.js"></script>
 </body>
 </html>

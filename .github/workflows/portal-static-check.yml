@@ -58,5 +58,14 @@ jobs:
           assert 'this.set(this.make(this.type,n,0));' in html, "Marathon launch contract changed"
           assert 'S.games();e.preventDefault();' in html, "Keyboard return-to-catalog path is missing"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
-          print("Portal assets, lifecycle contracts and exact 32-game catalogue coverage: OK")
+
+          # Complex adapters must release their asynchronous and visual resources on exit.
+          chess_start = html.find('G.chess=(function(){')
+          checkers_start = html.find('G.checkers=(function(){')
+          matches_start = html.find('/* === [LOCKED_GAME: Спички')
+          assert chess_start >= 0 and 'stop:function(S)' in html[chess_start:chess_start+18000], "Chess stop hook is missing"
+          assert checkers_start >= 0 and 'stop:function(S)' in html[checkers_start:checkers_start+18000], "Checkers stop hook is missing"
+          assert 'Этап 1: каркас и изоляция установлены' in html, "Matches staged status marker changed; review readiness manually"
+          assert 'function stop(S)' in html or 'stop:function(S)' in html, "No game stop-hook implementation found"
+          print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY

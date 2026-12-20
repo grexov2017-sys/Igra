@@ -100,10 +100,11 @@ drawList();
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
 var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы"];
-c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
+c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
 function draw(){
+var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);
 tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";b.setAttribute("aria-pressed",tab===name?"true":"false");tabs.appendChild(b);});
 items.innerHTML="";
 var data=[],kind="";

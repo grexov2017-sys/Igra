@@ -8,6 +8,28 @@ W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="";
 var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
+
+var PORTAL_COSMETICS={
+avatars:[
+{id:"mind",n:"Мыслитель",i:"🧠",c:0,r:"Обычный"},
+{id:"fox",n:"Хитрая лиса",i:"🦊",c:45,r:"Обычный"},
+{id:"owl",n:"Мудрая сова",i:"🦉",c:70,r:"Обычный"},
+{id:"robot",n:"Кибербот",i:"🤖",c:110,r:"Редкий"},
+{id:"dragon",n:"Дракон",i:"🐉",c:160,r:"Редкий"},
+{id:"astronaut",n:"Космонавт",i:"🧑‍🚀",c:220,r:"Эпический"},
+{id:"phoenix",n:"Феникс",i:"🔥",c:320,r:"Легендарный"}],
+frames:[
+{id:"basic",n:"Стандартная",i:"⬜",c:0,r:"Обычный",css:"linear-gradient(145deg,#64748b,#334155)"},
+{id:"cyan",n:"Неоновая",i:"💠",c:55,r:"Обычный",css:"linear-gradient(145deg,#22d3ee,#2563eb)"},
+{id:"forest",n:"Изумрудная",i:"💚",c:95,r:"Редкий",css:"linear-gradient(145deg,#4ade80,#166534)"},
+{id:"royal",n:"Королевская",i:"👑",c:160,r:"Редкий",css:"linear-gradient(145deg,#facc15,#a16207)"},
+{id:"arcane",n:"Мистическая",i:"🔮",c:240,r:"Эпический",css:"linear-gradient(145deg,#c084fc,#6d28d9)"},
+{id:"legend",n:"Легендарная",i:"✨",c:360,r:"Легендарный",css:"linear-gradient(145deg,#fb7185,#f59e0b,#a78bfa)"}]};
+function cosmeticOwned(kind,id){return id==="mind"||id==="basic"||!!(W.UM13&&W.UM13.profile.unl["portal:"+kind+":"+id]);}
+function cosmeticSelected(kind){var p=W.UM13&&W.UM13.profile;return p&&p.unl["portal:selected:"+kind]||(kind==="avatar"?"mind":"basic");}
+function cosmeticEquip(kind,id){if(!W.UM13)return;W.UM13.profile.unl["portal:selected:"+kind]=id;W.UM13.putProfile();}
+function cosmeticBuy(kind,item){if(cosmeticOwned(kind,item.id))return true;if(!W.UMX||!W.UMX.spend(item.c,"Портал: "+item.n))return false;W.UM13.profile.unl["portal:"+kind+":"+item.id]=1;W.UM13.profile.c.skins=(+W.UM13.profile.c.skins||0)+1;W.UM13.putProfile();return true;}
+
 var groups={
 lights:"Логика",rebus:"Слова",anagram:"Слова",riddles:"Слова",quiz:"Логика",pattern:"Память",matches:"Головоломки",wordsearch:"Слова",wordle:"Слова",sudoku:"Логика",cryptogram:"Слова",g2048:"Аркады",tetris:"Аркады",sea:"Настольные",mines:"Логика",p15:"Головоломки",memory:"Память",hanoi:"Головоломки",bulls:"Логика",nono:"Головоломки",snake:"Аркады",sokoban:"Головоломки",schulte:"Память",stroop:"Память",maze:"Головоломки",cross:"Слова",chain:"Логика",react:"Память",chess:"Настольные",checkers:"Настольные",block:"Головоломки",gems:"Аркады"
 };
@@ -72,8 +94,10 @@ var data=[],kind="";
 if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),desc:"Тема интерфейса"};});kind="theme";}
 else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(function(t){return{id:t.id,n:t.n,i:"♟️",c:t.c,owned:W.UMX.owns("board",t.id),desc:"Оформление шахматной доски"};});kind="board";}
 else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),desc:"Комплект шахматных фигур"};});kind="piece";}
+else if(tab==="Аватары"){data=PORTAL_COSMETICS.avatars.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("avatar",t.id),selected:cosmeticSelected("avatar")===t.id,desc:"Аватар профиля"};});kind="avatar";}
+else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("frame",t.id),selected:cosmeticSelected("frame")===t.id,desc:"Рамка профиля"};});kind="frame";}
 else{
-items.appendChild(el("div","um-empty","Категория «"+tab+"» предусмотрена в общей витрине. Её предметы и визуальное применение будут добавлены отдельным этапом, чтобы не продавать предметы, которые пока не работают в играх."));
+items.appendChild(el("div","um-empty","Категория «"+tab+"» пока не продаёт предметы: сначала требуется подключить отображение в игровых экранах. Это касается рубашек карт, столов и эффектов победы."));
 return;
 }
 data.forEach(function(it){
@@ -84,10 +108,14 @@ b.addEventListener("click",function(){
 if(kind==="theme"){
 if(W.THM.unlocked(it.id)){W.THM.set(it.id);if(W.toast)W.toast("Тема применена");}
 else W.THM.set(it.id);
-}else{
+}else if(kind==="board"||kind==="piece"){
 if(!W.UMX.owns(kind,it.id)){if(!W.UMX.buy(kind,it.id))return;}
 if(kind==="board")W.UMX.opt.skin=it.id;else W.UMX.opt.set=it.id;
 W.UMX.putOpt();if(W.toast)W.toast("Предмет экипирован");
+}else{
+var item=(kind==="avatar"?PORTAL_COSMETICS.avatars:PORTAL_COSMETICS.frames).filter(function(x){return x.id===it.id;})[0];
+if(!item||!cosmeticBuy(kind,item))return;
+cosmeticEquip(kind,it.id);if(W.toast)W.toast("Предмет экипирован");
 }
 draw();
 });
@@ -100,7 +128,8 @@ r.appendChild(note);
 }
 function profile(){
 var r=frame("profile"),save=W.Save&&W.Save.d||{},p=W.UM13&&W.UM13.profile||{},c=card();
-c.innerHTML='<div class="um-profile-row"><div class="um-avatar">🧠</div><div><div class="um-eyebrow">ЛОКАЛЬНЫЙ ПРОФИЛЬ</div><div class="um-h1">'+esc(save.name||"Игрок")+'</div><div class="um-muted">Профиль хранится на этом устройстве</div></div></div><div class="um-metrics"><div class="um-metric"><b>'+(p.xp||0)+'</b><small>ОПЫТ</small></div><div class="um-metric"><b>'+(p.coins||0)+'</b><small>МОНЕТЫ</small></div><div class="um-metric"><b>'+(W.Achiev?W.Achiev.unlockedCount():0)+'</b><small>НАГРАДЫ</small></div></div>';
+var av=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],fr=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
+c.innerHTML='<div class="um-profile-row"><div class="um-avatar" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+fr.css+' border-box">'+av.i+'</div><div><div class="um-eyebrow">ЛОКАЛЬНЫЙ ПРОФИЛЬ</div><div class="um-h1">'+esc(save.name||"Игрок")+'</div><div class="um-muted">'+esc(av.n)+' · '+esc(fr.n)+' · хранится на устройстве</div></div></div><div class="um-metrics"><div class="um-metric"><b>'+(p.xp||0)+'</b><small>ОПЫТ</small></div><div class="um-metric"><b>'+(p.coins||0)+'</b><small>МОНЕТЫ</small></div><div class="um-metric"><b>'+(W.Achiev?W.Achiev.unlockedCount():0)+'</b><small>НАГРАДЫ</small></div></div>';
 r.appendChild(c);
 var edit=card();edit.appendChild(el("div","lbl","Имя игрока"));var inp=el("input","um-search");inp.type="text";inp.maxLength=18;inp.value=save.name||"";inp.placeholder="Твой никнейм";edit.appendChild(inp);
 edit.appendChild(button("Сохранить имя",function(){var v=inp.value.trim().slice(0,18);if(!v){if(W.toast)W.toast("Введи имя");return;}W.Save.d.name=v;W.Save.put();if(W.toast)W.toast("Имя сохранено на устройстве");profile();},"um-portal-btn primary"));

@@ -1659,19 +1659,22 @@ var self=this;
 this._flushT=wait(0,function(){
 self._flushT=0;
 var keys=Object.keys(self._dirty);self._dirty={};
-if(!self.ok)return;
+if(!self.ok){for(var q=0;q<keys.length;q++)self._dirty[keys[q]]=1;return;}
+var saved=0;
 for(var i=0;i<keys.length;i++){
-try{localStorage.setItem(keys[i],self.mem[keys[i]]);}
+try{localStorage.setItem(keys[i],self.mem[keys[i]]);saved++;}
 catch(e){
 if(e&&(e.name==="QuotaExceededError"||e.code===22||e.code===1014)){
 try{["um12.news","um12.mailDraft","um14.inbox","um12.hotBak","um16.tx"].forEach(function(x){
 if(x!==keys[i]){localStorage.removeItem(x);delete DB.mem[x];}});
-localStorage.setItem(keys[i],self.mem[keys[i]]);continue;}catch(e2){}}
+localStorage.setItem(keys[i],self.mem[keys[i]]);saved++;continue;}catch(e2){}}
+for(var j=i;j<keys.length;j++)self._dirty[keys[j]]=1;
 self.ok=false;
+if(saved)self.mirrorBatch(keys.slice(0,i));
 if(!self._warned){self._warned=1;
 try{toast("💾 Память заполнена -- прогресс в резервном хранилище",4200);}catch(e3){}}
 return;}}
-self.mirrorBatch(keys);});}},
+if(saved)self.mirrorBatch(keys.slice(0,saved));});}},
 mirrorBatch:function(keys){if(!HAS_IDB)return;
 var self=this;
 this.tx("kv","readwrite",function(st){

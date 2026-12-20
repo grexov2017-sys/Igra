@@ -102,8 +102,8 @@ return;
 }
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
-b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.owned?"Открыто":it.c+" 🪙")+'</small>';
-if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
+b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?"Надето":it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
+if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){
 if(kind==="theme"){
 if(W.THM.unlocked(it.id)){W.THM.set(it.id);if(W.toast)W.toast("Тема применена");}

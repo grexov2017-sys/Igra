@@ -57,7 +57,7 @@ active=which;D.body.classList.add("um-portal-on");
 if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
 nav.innerHTML="";
 var items=[["home","⌂","Главная"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
-items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){S[it[0]]();});nav.appendChild(b);});
+items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){S[it[0]]();});nav.appendChild(b);});
 nav.hidden=!!P.state;
 }
 function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}

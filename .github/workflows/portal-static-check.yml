@@ -164,7 +164,7 @@ jobs:
           assert 'Save.d.level=n;Save.put();' in play_start and 'this.set(this.make(this.type,n,0));' in play_start, "Marathon resume level must be persisted before deterministic generation"
           assert 'if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}' in html, "Marathon progress must advance only on a win"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
-          assert 'function launch(key)' in shell and 'W.askName(start)' in shell and 'function start(){try{P.startFree(key);}catch(e)' in shell, "Free-game launch must guard deferred starts after name onboarding"
+          assert 'function launch(key)' in shell and 'W.askName(start)' in shell and 'function start(){try{P.startFree(key);rememberGame(key);}catch(e)' in shell, "Free-game launch must guard deferred starts after name onboarding"
           assert 'function launch(key){function start()' in shell and 'function launchLevel(level){function start()' in shell, "Portal navigation must remain visible while the player name prompt is open"
           assert 'P.startFree=function(){hideNav();return startFree.apply(this,arguments);}' in shell and 'P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);}' in shell, "Portal navigation must hide only when a game actually starts"
           assert 'function launchLevel(level)' in shell and 'W.askName(start)' in shell and 'function start(){try{P.startLevel(level);}catch(e)' in shell, "Marathon launch must guard deferred starts after name onboarding"

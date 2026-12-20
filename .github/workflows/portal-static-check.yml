@@ -47,6 +47,7 @@ jobs:
           assert 'var d=W.Achiev.daily(),done=0' in shell and 'taskButton.addEventListener("click",function(){if(valid&&!x.cl)launch(x.t);})' in shell, "Home daily tasks must open only available, incomplete games"
           assert 'var valid=!!W.META[x.t],goal=Math.max(1,Math.floor(+x.goal||1))' in shell and 'taskButton.disabled=!!x.cl||!valid' in shell, "Daily tasks must guard unavailable games and normalize progress values"
           assert 'Игра временно недоступна' in shell and 'taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress' in shell, "Daily task availability and progress must be announced accessibly"
+          assert 'reward=Math.max(0,Math.floor(+x.reward||0))' in shell and 'Награда получена +' in shell and 'Награда "+reward+" монет' in shell, "Home daily tasks must display normalized coin rewards and distinguish collected rewards"
           assert ".um-daily-list{display:grid;gap:7px" in css_text and "#stage .um-daily-task:focus-visible" in css_text, "Home daily task launch rows need mobile layout and visible focus"
           assert 'if(which===it[0])b.setAttribute("aria-current","page")' in shell, "Current portal destination must be exposed to assistive technology"
           assert 'W.mount' not in shell, "Portal must not depend on the private legacy mount function"

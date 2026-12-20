@@ -79,8 +79,8 @@ actions.appendChild(button("<i>🏆</i>Достижения",function(){if(W.Ach
 actions.appendChild(button("<i>📰</i>Новости",function(){if(W.News)W.News.open();},"um-action"));
 actions.appendChild(button("<i>📊</i>Статистика",function(){if(S.stats)S.stats();},"um-action"));
 r.appendChild(actions);
-var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Ежедневные задания и достижения продолжают работать в существующем профиле.</div>';
-try{var d=W.Achiev.daily();var done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));}catch(e){}
+var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Выбери задание, чтобы сразу открыть нужную игру.</div>';
+try{var d=W.Achiev.daily(),done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));var taskList=el("div","um-daily-list");d.tasks.forEach(function(x){var taskButton=el("button","um-daily-task");taskButton.type="button";var progress=Math.min(x.got||0,x.goal)+"/"+x.goal;taskButton.innerHTML='<span class="um-daily-mark" aria-hidden="true">' +(x.cl?"✓":"›")+'</span><span class="um-daily-copy"><b>'+esc(x.name||"Задание")+'</b><small>'+progress+(x.cl?" · Выполнено":" · Нажми, чтобы играть")+"</small></span>";taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress+(x.cl?". Выполнено":". Открыть игру"));taskButton.disabled=!!x.cl;taskButton.addEventListener("click",function(){if(W.META[x.t])launch(x.t);});taskList.appendChild(taskButton);});daily.appendChild(taskList);}catch(e){daily.appendChild(el("div","um-muted","Ежедневные задания временно недоступны."));}
 r.appendChild(daily);
 }
 function games(){

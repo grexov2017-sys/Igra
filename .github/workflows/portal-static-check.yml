@@ -120,6 +120,10 @@ jobs:
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
           assert 'function launchLevel(level)' in shell and 'W.askName(function(){P.startLevel(level);})' in shell, "Marathon launch must preserve first-player name onboarding"
           assert 'function(){launchLevel(save.level||1);}' in shell, "Home marathon action must use the guarded launch path"
+          shop_start = shell.find('function shop(){')
+          shop_end = shell.find('function profile(){', shop_start)
+          shop = shell[shop_start:shop_end]
+          assert 'id="umShopWallet"' in shop and 'wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)' in shop, "Shop wallet must refresh after purchases and category redraws"
           assert 'b.setAttribute("aria-pressed",filter===c?"true":"false")' in shell, "Game category filters must expose their selected state"
           assert 'empty.setAttribute("role","status");empty.setAttribute("aria-live","polite")' in shell, "Empty game search results must be announced to assistive technology"
           assert 'nameLabel.htmlFor="umProfileName"' in shell and 'inp.id="umProfileName"' in shell, "Profile nickname input must have a programmatically associated label"

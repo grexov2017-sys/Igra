@@ -15834,7 +15834,7 @@ Snd.click();msg("info","⏳ Подключаемся…");
 joinCode(c,game,function(ok){if(ok)ov.classList.remove("on");else msg("err","Не удалось войти");});};
 doc.getElementById("netClose").onclick=function(){Snd.click();ov.classList.remove("on");};
 ov.classList.add("on");}
-function redraw(){var S=Play.state;if(S&&G[Play.type]&&G[Play.type].draw){try{G[Play.type].draw(S);}catch(e){}}}
+function redraw(){var S=Play.state,t=Play.stateType||Play.type,g=G[t];if(S&&g&&g.draw){try{g.draw(S);}catch(e){}}}
 function wrapGame(t){
 var g=G[t],od=g.draw,os=g.stop;
 g.draw=function(S){
@@ -16865,7 +16865,7 @@ if(timers.pres)clearInterval(timers.pres);
 timers.pres=setInterval(presence,45000);
 socialPoll(S);}
 function clockTick(S){
-if(Play.state!==S||Play.type!=="chess")return;
+if(Play.state!==S||(Play.stateType||Play.type)!=="chess")return;
 var c=S._cp;if(!c||S.over||c.review!=null)return;
 var t=TC[c.tc||"none"];
 if(!c.clock||t.b===0){renderClocks(S);return;}

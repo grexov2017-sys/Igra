@@ -1,0 +1,36 @@
+name: Portal static checks
+
+on:
+  push:
+    branches:
+      - redesign/portal-foundation
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  portal-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check portal JavaScript syntax
+        run: node --check portal/portal-shell.js
+      - name: Verify portal assets are linked from the HTML entry point
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("Hello World.html").read_text(encoding="utf-8")
+          assert 'href="portal/portal-shell.css"' in html, "Portal CSS is not linked"
+          script = '<script src="portal/portal-shell.js"></script>'
+          assert script in html, "Portal JS is not linked"
+          assert html.rfind(script) < html.rfind("</body>"), "Portal JS must load before </body>"
+          css = Path("portal/portal-shell.css")
+          js = Path("portal/portal-shell.js")
+          assert css.is_file() and js.is_file(), "Portal assets are missing"
+          print("Portal asset links and files: OK")
+          PY

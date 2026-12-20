@@ -88,3 +88,8 @@ Only after the HTML portal is accepted:
 ## Current finding
 
 The safest first implementation is an additive, feature-flagged portal layer. Replacing the existing shell in one large edit would create unnecessary risk because the current app is a large single-file document with many game-specific style and runtime sections.
+
+
+## Security follow-up
+
+The legacy client configuration contains a hard-coded mail integration token/identifier. Its privilege level has not been established in this audit. Before enabling or expanding server-side integrations, verify whether it is public-only or privileged; rotate it if privileged and move privileged operations behind a server endpoint. Do not copy this value into the new portal module.

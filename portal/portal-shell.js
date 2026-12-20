@@ -63,8 +63,8 @@ nav.hidden=!!P.state;
 function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
 function frame(which){showNav(which);var root=el("div");var stage=D.getElementById("stage");if(stage){stage.innerHTML="";stage.appendChild(root);stage.scrollTop=0;}return root;}
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
-function launch(key){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startFree(key);});else P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
-function launchLevel(level){hideNav();try{if(W.Music)W.Music.start();if(W.askName)W.askName(function(){P.startLevel(level);});else P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}
+function launch(key){hideNav();function start(){try{P.startFree(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
+function launchLevel(level){hideNav();function start(){try{P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}
 function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};

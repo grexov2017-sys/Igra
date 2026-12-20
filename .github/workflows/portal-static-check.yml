@@ -70,6 +70,9 @@ jobs:
           assert 'this.set(this.make(t,1+Math.floor(Math.random()*MAXLV),0));' in html, "Free-game launch contract changed"
           assert 'this.set(this.make(this.type,n,0));' in html, "Marathon launch contract changed"
           assert 'if(Play.state){Screens.games();e.preventDefault();}' in html, "Keyboard return-to-catalog path is missing"
+          assert 'state:null,stateType:null,lock:false' in html, "Play must track the adapter that owns the current state"
+          assert 'var old=this.state,ot=this.stateType||this.type;' in html and 'this.state=S;this.stateType=this.type;' in html, "Play.set must stop the previous adapter before adopting the new state"
+          assert 'var old=Play.state,ot=Play.stateType||Play.type;' in html and 'Play.state=null;Play.stateType=null;' in html, "Screen exit must stop and clear the adapter associated with the active state"
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
 
           # Complex adapters must release their asynchronous and visual resources on exit.

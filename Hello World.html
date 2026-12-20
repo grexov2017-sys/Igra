@@ -13337,7 +13337,8 @@ if(Save.d.name){cb();return;}
 closeAll();$("#ovName").classList.add("on");
 var inp=$("#nameIn");inp.value="";
 wait(250,function(){try{inp.focus();}catch(e){}});
-var go=function(){
+var done=false,go=function(){
+if(done)return;done=true;
 Save.d.name=(inp.value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,18)||"друг";
 Save.put();Snd.ok();
 $("#ovName").classList.remove("on");cb();};

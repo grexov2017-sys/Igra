@@ -108,9 +108,9 @@ var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.textContent="🪙 "
 tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";b.setAttribute("aria-pressed",tab===name?"true":"false");tabs.appendChild(b);});
 items.innerHTML="";
 var data=[],kind="";
-if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),desc:"Тема интерфейса"};});kind="theme";}
-else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(function(t){return{id:t.id,n:t.n,i:"♟️",c:t.c,owned:W.UMX.owns("board",t.id),desc:"Оформление шахматной доски"};});kind="board";}
-else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),desc:"Комплект шахматных фигур"};});kind="piece";}
+if(tab==="Темы"&&W.THM){data=W.THM.list.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,owned:W.THM.unlocked(t.id),selected:!!(W.UM13&&W.UM13.profile&&W.UM13.profile.theme===t.id),desc:"Тема интерфейса"};});kind="theme";}
+else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(function(t){return{id:t.id,n:t.n,i:"♟️",c:t.c,owned:W.UMX.owns("board",t.id),selected:W.UMX.opt.skin===t.id,desc:"Оформление шахматной доски"};});kind="board";}
+else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),selected:W.UMX.opt.set===t.id,desc:"Комплект шахматных фигур"};});kind="piece";}
 else if(tab==="Аватары"){data=PORTAL_COSMETICS.avatars.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("avatar",t.id),selected:cosmeticSelected("avatar")===t.id,desc:"Аватар профиля"};});kind="avatar";}
 else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("frame",t.id),selected:cosmeticSelected("frame")===t.id,desc:"Рамка профиля"};});kind="frame";}
 else{
@@ -119,9 +119,9 @@ return;
 }
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
-var itemStatus=it.selected?"Надето":it.owned?"Открыто":it.c+" игровых монет";
+var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
 b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));
-b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?"Надето":it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
+b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){
 if(kind==="theme"){

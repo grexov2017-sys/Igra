@@ -120,7 +120,7 @@ return;
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
 var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
-b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));
+b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));b.setAttribute("aria-pressed",it.selected?"true":"false");
 b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){

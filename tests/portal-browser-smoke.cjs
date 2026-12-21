@@ -93,6 +93,20 @@ const {chromium}=require("playwright");
      if(albumBoard.cells!==144)failures.push("coloring: expected 144 touch cells, got "+albumBoard.cells);
      if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");
      if(!/Отменить/.test(albumBoard.tools)||!/Залить номер/.test(albumBoard.tools)||!/Очистить/.test(albumBoard.tools))failures.push("coloring: undo/fill/clear controls are missing");
+     const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Ромашка · 000[12]/.test(b.innerText)).map(b=>({text:b.innerText,disabled:b.disabled})));
+     if(lockState.length!==2||lockState[0].disabled||!lockState[1].disabled)failures.push("coloring: only the first image should be available before completion");
+     const firstCell=await page.locator('#stage button[aria-label^="Строка"]').evaluateAll(bs=>{const b=bs.find(x=>/номер [1-9]$/.test(x.getAttribute("aria-label")||""));return b?{label:b.getAttribute("aria-label"),num:(b.getAttribute("aria-label").match(/номер ([1-9])$/)||[])[1]}:null;});
+     if(!firstCell)failures.push("coloring: no numbered cell available for interaction");
+     else{
+      const palette=page.locator("#stage button").filter({has:page.locator("span")});
+      const paletteButton=page.locator("#stage button").filter({hasText:new RegExp("^"+firstCell.num+"$")}).first();
+      await paletteButton.click();
+      const cell=page.locator("#stage button[aria-label="+JSON.stringify(firstCell.label)+"]");
+      await cell.click();
+      if(!(await cell.evaluate(b=>b.textContent==="")))failures.push("coloring: numbered cell did not accept selected palette color");
+      await page.locator("#stage button").filter({hasText:"Отменить"}).click();
+      if(!(await cell.evaluate(b=>b.textContent===firstCell.num)))failures.push("coloring: undo did not restore the unpainted cell");
+     }
     }
     const exit=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false};b.click();return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");

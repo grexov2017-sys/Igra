@@ -24,6 +24,7 @@ try{
  assert.throws(()=>verify({...ready,characters:[{...item,licenseFile:"assets/missing.txt"}]},temp),/license file missing/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"https://cdn.invalid/dealer.glb"}]},temp),/paths must be relative/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"../outside.glb"}]},temp),/cannot traverse/);
+ assert.throws(()=>verify({...ready,characters:[{...item,model:"assets\\\\dealer.glb"}]},temp),/asset paths must be relative/);
  assert.throws(()=>verify({...ready,characters:[{...item,commercialUse:false}]},temp),/commercial use and redistribution/);
  assert.throws(()=>verify({...ready,characters:[{...item,requiredBones:[]}]},temp),/requiredBones must include RightHand/);
  assert.throws(()=>verify({...ready,characters:[{...item,bytes:item.bytes+1}]},temp),/declared byte size/);

@@ -49,7 +49,7 @@ function createRigLoader(THREE,loaderFactory){
    gltf=await loader.loadAsync(path);
    if(!gltf||!gltf.scene||typeof gltf.scene.traverse!=="function")throw new Error("GLB has no traversable scene");
    var bones=Object.create(null),discoveredBoneNames=Object.create(null);
-   function normalizeBoneName(name){return String(name||"").replace(/[\\s_]+/g,"").toLowerCase();}
+   function normalizeBoneName(name){return String(name||"").replace(/[\s_]+/g,"").toLowerCase();}
    function registerBone(node){
     if(!node||!node.name)return;
     bones[node.name]=node;

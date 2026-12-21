@@ -111,7 +111,7 @@ Initial targets, to validate on real devices:
 Static checks:
 - No remote runtime URLs or external model fetches.
 - License file present and referenced.
-- Asset manifest declares model size, texture sizes, skeleton and clip names.
+- Asset manifest declares model size, SHA-256, license and redistribution rights, required hand bones and clips; CI refuses a ready state without local GLB/runtime files.
 - Reduced-motion, visibility pause, context loss, disposal and fallback paths exist.
 
 Browser checks:
@@ -170,3 +170,10 @@ Production storyboard, not a rendered video file.
 - The isolated dealer stage listens for `webglcontextlost`, calls `preventDefault`, hides the optional canvas, stops the animation runtime and reports the loss through `onError`.
 - It deliberately does not promise context restoration: the safe behavior is to keep the HTML game interactive and leave the 3D layer disabled until the stage is recreated.
 - The listener is removed during idempotent stage disposal. Automated test covers event handling, runtime pause, fallback notification and listener teardown; CI is pending for this change.
+
+
+## 14. Auditable asset readiness gate (2026-12-21)
+
+- Added `projects/mafia-shared/dealer-assets.json`, currently `not-integrated`: this is an explicit, machine-readable statement that no approved GLB or local Three.js/GLTFLoader bundle is shipped.
+- Added `scripts/verify-mafia-dealer-assets.cjs`. A future `ready` manifest must point to local relative runtime modules and GLB files, validate the GLB header, exact byte count and SHA-256, include a non-empty license file, explicitly allow commercial use and redistribution, and declare the hand bone and idle clip. Remote URLs, path traversal and oversized models are rejected.
+- Added `tests/mafia-dealer-assets.test.cjs` with temporary valid/invalid fixtures; CI also runs the current repository manifest in planned mode. This gate intentionally passes today while reporting NOT INTEGRATED, rather than inventing or blessing a missing asset.

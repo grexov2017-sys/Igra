@@ -41,4 +41,20 @@ for(let seed=1;seed<=150;seed++){
  assert.ok(["win","draw"].includes(s.result.type));
  if(s.result.type==="win"){assert.notEqual(s.result.winner,s.result.durak);}
 }
+
+const limitGame=D.create(44);D.init(limitGame);
+const mk=(r,s)=>({r,s,id:r+"-"+s});
+limitGame.deck=[];limitGame.trumpSuit="♠";limitGame.attacker=0;limitGame.defender=1;limitGame.current=0;limitGame.phase="attack";limitGame.table=[];limitGame.discard=[];limitGame.finished=false;limitGame.limit=6;
+limitGame.hands[0]=[mk(6,"♥"),mk(7,"♣"),mk(8,"♣"),mk(9,"♣"),mk(10,"♣"),mk(11,"♣")];
+limitGame.hands[1]=[mk(7,"♥"),mk(8,"♥"),mk(9,"♥"),mk(10,"♥"),mk(11,"♥"),mk(12,"♥")];
+for(let i=0;i<5;i++){
+ const a=limitGame.hands[0][0];assert.equal(D.attack(limitGame,0,a.id).ok,true);
+ const target=limitGame.table[limitGame.table.length-1].attack;
+ const beat=limitGame.hands[1].find(c=>D.beats(target,c,limitGame.trumpSuit));
+ assert.ok(beat);assert.equal(D.defend(limitGame,1,beat.id).ok,true);
+}
+assert.equal(limitGame.hands[1].length,1);
+assert.equal(D.attackLimit(limitGame),6,"attack limit is fixed at the defender's hand size when the round begins");
+assert.equal(D.throwIn(limitGame,0,limitGame.hands[0][0].id).ok,true,"sixth attack is allowed after five successful defences");
+
 console.log("Mafia Durak Society: 36-card deck, trump rules, legal beating/throw-in, 150 complete games and card conservation verified.");

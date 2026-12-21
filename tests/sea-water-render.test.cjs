@@ -20,3 +20,8 @@ console.log("Sea Battle water: smooth local gradients only; no repeated bitmap t
 /* Chess skin shop must suspend its RAF while hidden and resume on visibility. */
 assert.match(html,/function sloop\(t\)\{if\(!modal\|\|!sren\|\|!scv\|\|!scont\)\{sraf=0;return;\}if\(doc\.hidden\)\{sraf=0;return;\}sraf=requestAnimationFrame\(sloop\);/);
 assert.match(html,/on\(doc,"visibilitychange",function\(\)\{if\(!doc\.hidden&&modal&&sren&&!sraf\)\{lastT=0;sraf=requestAnimationFrame\(sloop\);\}\}\);/);
+
+/* Chess 3D renderer must stop RAF in background and resume exactly once. */
+assert.match(html,/function loop\(\)\{if\(st\.dead\)return;if\(doc\.hidden\)\{st\.raf=0;return;\}st\.raf=requestAnimationFrame\(loop\);/);
+assert.match(html,/function visibility\(\)\{if\(doc\.hidden\)\{if\(st\.raf\)\{cancelAnimationFrame\(st\.raf\);st\.raf=0;\}return;\}if\(st\.ready&&!st\.dead&&!st\.raf\)st\.raf=requestAnimationFrame\(loop\);\}/);
+assert.match(html,/destroy:function\(\)\{st\.dead=true;doc\.removeEventListener\("visibilitychange",visibility\);if\(st\.raf\)cancelAnimationFrame\(st\.raf\);st\.raf=0;/);

@@ -27,7 +27,25 @@ frames:[
 {id:"forest",n:"Изумрудная",i:"💚",c:95,r:"Редкий",css:"linear-gradient(145deg,#4ade80,#166534)"},
 {id:"royal",n:"Королевская",i:"👑",c:160,r:"Редкий",css:"linear-gradient(145deg,#facc15,#a16207)"},
 {id:"arcane",n:"Мистическая",i:"🔮",c:240,r:"Эпический",css:"linear-gradient(145deg,#c084fc,#6d28d9)"},
-{id:"legend",n:"Легендарная",i:"✨",c:360,r:"Легендарный",css:"linear-gradient(145deg,#fb7185,#f59e0b,#a78bfa)"}]};
+{id:"legend",n:"Легендарная",i:"✨",c:360,r:"Легендарный",css:"linear-gradient(145deg,#fb7185,#f59e0b,#a78bfa)"}],
+cardBacks:[
+{id:"classic",n:"Классическая",i:"🂠",c:0,r:"Обычный",css:"repeating-linear-gradient(45deg,#244d42,#244d42 4px,#d2b16a 4px,#d2b16a 6px)"},
+{id:"emerald",n:"Изумрудная",i:"💚",c:75,r:"Обычный",css:"repeating-linear-gradient(45deg,#064e3b,#064e3b 5px,#10b981 5px,#10b981 7px)"},
+{id:"sapphire",n:"Сапфировая",i:"💎",c:125,r:"Редкий",css:"repeating-linear-gradient(45deg,#172554,#172554 5px,#2563eb 5px,#2563eb 7px)"},
+{id:"royal",n:"Королевская",i:"👑",c:190,r:"Эпический",css:"repeating-linear-gradient(45deg,#451a03,#451a03 5px,#d97706 5px,#d97706 7px)"},
+{id:"cosmos",n:"Космос",i:"🌌",c:260,r:"Легендарный",css:"radial-gradient(circle at 30% 25%,#a78bfa,#312e81 45%,#090b22 80%)"}],
+tables:[
+{id:"felt",n:"Зелёный фетр",i:"🟢",c:0,r:"Обычный",css:"radial-gradient(ellipse,#1c674c,#124b38 58%,#0b3025)"},
+{id:"ocean",n:"Синий океан",i:"🌊",c:100,r:"Обычный",css:"radial-gradient(ellipse,#155e75,#164e63 58%,#082f49)"},
+{id:"royal",n:"Королевский зал",i:"👑",c:180,r:"Редкий",css:"radial-gradient(ellipse,#713f12,#422006 58%,#1c1007)"},
+{id:"amethyst",n:"Аметист",i:"🔮",c:240,r:"Эпический",css:"radial-gradient(ellipse,#6b21a8,#3b0764 58%,#190b2b)"},
+{id:"midnight",n:"Полночь",i:"🌙",c:320,r:"Легендарный",css:"radial-gradient(ellipse,#334155,#172033 58%,#080d18)"}],
+victories:[
+{id:"glow",n:"Мягкое сияние",i:"✨",c:0,r:"Обычный",effect:"glow"},
+{id:"confetti",n:"Конфетти",i:"🎉",c:110,r:"Обычный",effect:"confetti"},
+{id:"stars",n:"Звёздный дождь",i:"🌟",c:190,r:"Редкий",effect:"stars"},
+{id:"gold",n:"Золотые искры",i:"💫",c:270,r:"Эпический",effect:"gold"},
+{id:"aurora",n:"Северное сияние",i:"🌌",c:360,r:"Легендарный",effect:"aurora"}]};
 function cosmeticProfile(){
 var p=W.UM13&&W.UM13.profile;
 if(!p)return null;
@@ -35,17 +53,30 @@ if(!p.unl||typeof p.unl!=="object")p.unl={};
 if(!p.c||typeof p.c!=="object")p.c={};
 return p;
 }
-function cosmeticOwned(kind,id){var p=cosmeticProfile();return id==="mind"||id==="basic"||!!(p&&p.unl["portal:"+kind+":"+id]);}
-function cosmeticSelected(kind){var p=cosmeticProfile(),list=kind==="avatar"?PORTAL_COSMETICS.avatars:kind==="frame"?PORTAL_COSMETICS.frames:[],fallback=kind==="avatar"?"mind":"basic",id=p&&p.unl["portal:selected:"+kind];if(!list.length)return fallback;var item=list.filter(function(x){return x.id===id;})[0];return item&&cosmeticOwned(kind,id)?id:fallback;}
-function cosmeticEquip(kind,id){var p=cosmeticProfile(),list=kind==="avatar"?PORTAL_COSMETICS.avatars:kind==="frame"?PORTAL_COSMETICS.frames:[];if(!p||!list.some(function(x){return x.id===id;})||!cosmeticOwned(kind,id))return false;p.unl["portal:selected:"+kind]=id;W.UM13.putProfile();return true;}
+function cosmeticList(kind){
+var map={avatar:PORTAL_COSMETICS.avatars,frame:PORTAL_COSMETICS.frames,cardBack:PORTAL_COSMETICS.cardBacks,table:PORTAL_COSMETICS.tables,victory:PORTAL_COSMETICS.victories};
+return map[kind]||[];
+}
+function cosmeticOwned(kind,id){
+var p=cosmeticProfile(),list=cosmeticList(kind);
+return !!(list.length&&list[0].id===id)||!!(p&&p.unl["portal:"+kind+":"+id]);
+}
+function cosmeticSelected(kind){
+var p=cosmeticProfile(),list=cosmeticList(kind),fallback=list.length?list[0].id:"",id=p&&p.unl["portal:selected:"+kind];
+var item=list.filter(function(x){return x.id===id;})[0];
+return item&&cosmeticOwned(kind,id)?id:fallback;
+}
+function cosmeticEquip(kind,id){
+var p=cosmeticProfile(),list=cosmeticList(kind);
+if(!p||!list.some(function(x){return x.id===id;})||!cosmeticOwned(kind,id))return false;
+p.unl["portal:selected:"+kind]=id;W.UM13.putProfile();return true;
+}
 function cosmeticBuy(kind,item){
 var p=cosmeticProfile();
 if(!p||cosmeticOwned(kind,item.id))return !!p;
 if(!W.UMX||typeof W.UMX.spend!=="function"||!W.UMX.spend(item.c,"Портал: "+item.n))return false;
 p.unl["portal:"+kind+":"+item.id]=1;
-p.c.skins=(+p.c.skins||0)+1;
-W.UM13.putProfile();
-return true;
+p.c.skins=(+p.c.skins||0)+1;W.UM13.putProfile();return true;
 }
 
 var groups={

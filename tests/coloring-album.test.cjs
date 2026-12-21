@@ -39,7 +39,8 @@ let targetIndex=-1,target=0;
 for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x++)if(S.grid[y][x]){targetIndex=y*S.grid[y].length+x;target=S.grid[y][x];break;}
 assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
-mounted.children[3].children[targetIndex].onclick();
+mounted.children[3].children[0].children[targetIndex].onclick();
+assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
 assert.equal(storage["umColoring.album.v1"].nature,2,"correct completion unlocks exactly the next image");
 assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress remains independent");
 const reloaded=A.G.coloring.gen({level:2});

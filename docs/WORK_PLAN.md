@@ -812,3 +812,5 @@
 - Это готовый lifecycle helper, но он пока не импортируется играми: Three.js bundle и реальный GLB по-прежнему не включены.
 
 - CI result: Portal Static #50747562414 — success на commit `5f7a8cf`; rig-loader tests (включая deduplicated texture disposal) и rig-adapter tests прошли. Mobile Browser Smoke #50747549267 и runtime lifecycle runs остаются отдельными проверками.
+
+- CI result: Portal Static #50747681197 — success; новый `dealer-rig-runtime.test.cjs` прошёл, включая visibility pause/resume, capped delta, reduced motion, обработку ошибки кадра и teardown. Mobile Browser Smoke #50747681355 ещё выполняется; проверка всего standalone bundle не завершена.

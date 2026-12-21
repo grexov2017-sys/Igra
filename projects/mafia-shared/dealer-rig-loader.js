@@ -48,21 +48,29 @@ function createRigLoader(THREE,loaderFactory){
   try{
    gltf=await loader.loadAsync(path);
    if(!gltf||!gltf.scene||typeof gltf.scene.traverse!=="function")throw new Error("GLB has no traversable scene");
-   var bones=Object.create(null);
+   var bones=Object.create(null),discoveredBoneNames=Object.create(null);
+   function normalizeBoneName(name){return String(name||"").replace(/[\\s_]+/g,"").toLowerCase();}
+   function registerBone(node){
+    if(!node||!node.name)return;
+    bones[node.name]=node;
+    bones[normalizeBoneName(node.name)]=node;
+    discoveredBoneNames[node.name]=true;
+   }
    gltf.scene.traverse(function(node){
     if(node&&node.isSkinnedMesh)skinned.push(node);
-    if(node&&node.isBone&&node.name)bones[node.name]=node;
+    if(node&&node.isBone&&node.name)registerBone(node);
    });
    if(!skinned.length)throw new Error("GLB contains no skinned mesh");
    skinned.forEach(function(mesh){
     var skeleton=mesh.skeleton;
-    if(skeleton&&Array.isArray(skeleton.bones))skeleton.bones.forEach(function(bone){if(bone&&bone.name)bones[bone.name]=bone;});
+    if(skeleton&&Array.isArray(skeleton.bones))skeleton.bones.forEach(registerBone);
    });
    var required=(options.requiredBones||[]).filter(Boolean);
-   var missingBones=required.filter(function(name){return !bones[name];});
+   var missingBones=required.filter(function(name){return !bones[normalizeBoneName(name)];});
+   required.forEach(function(name){if(bones[normalizeBoneName(name)])bones[name]=bones[normalizeBoneName(name)];});
    if(missingBones.length){
     var skeletonSummary=skinned.map(function(mesh){var list=mesh.skeleton&&mesh.skeleton.bones;return {isSkinnedMesh:!!mesh.isSkinnedMesh,skeleton:!!mesh.skeleton,boneCount:Array.isArray(list)?list.length:null,names:Array.isArray(list)?list.slice(0,8).map(function(bone){return bone&&bone.name;}):[]};});
-    throw new Error("GLB is missing required bones: "+missingBones.join(", ")+"; discovered="+Object.keys(bones).slice(0,12).join("|")+"; skeletons="+JSON.stringify(skeletonSummary));
+    throw new Error("GLB is missing required bones: "+missingBones.join(", ")+"; discovered="+Object.keys(discoveredBoneNames).slice(0,12).join("|")+"; skeletons="+JSON.stringify(skeletonSummary));
    }
    clips=(gltf.animations||[]).slice();
    for(var animationIndex=0;animationIndex<animationPaths.length;animationIndex++){

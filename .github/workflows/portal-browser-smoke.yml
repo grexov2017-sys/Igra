@@ -20,6 +20,7 @@ on:
       - tests/mafia-*-engine.test.js
       - tests/mafia-catalog-3d.test.cjs
       - tests/mafia-dealer-preview-browser.test.cjs
+      - tests/mafia-dealer-game-browser.test.cjs
       - tests/mafia-dealer-rig-loader.test.cjs
       - .github/workflows/portal-browser-smoke.yml
       - .github/workflows/portal-static-check.yml
@@ -67,6 +68,8 @@ jobs:
           exit 1
       - name: Verify actual Mafia dealer GLBs and animation playback in WebGL
         run: node tests/mafia-dealer-preview-browser.test.cjs
+      - name: Verify Poker and Durak dealer rigs in multi-file and standalone modes
+        run: node tests/mafia-dealer-game-browser.test.cjs
       - name: Verify mobile multi-file portal and all 32 games
         run: PORTAL_FILE='Hello World.html' node tests/portal-browser-smoke.cjs
       - name: Verify standalone HTML offline, 32 games and Mafia projects

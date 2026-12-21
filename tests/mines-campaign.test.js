@@ -12,7 +12,7 @@ function hash(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeA
 function rngOf(seed){var a=(seed>>>0)||1;function f(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}return{f:f,int:function(l,h){return l+Math.floor(f()*(h-l+1));},pick:function(x){return x[Math.floor(f()*x.length)];},chance:function(p){return f()<p;},shuffle:function(x){var c=x.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(f()*(i+1)),t=c[i];c[i]=c[j];c[j]=t;}return c;}};}
 function seedOf(l,t,x){return hash("um16|"+l+"|"+t+"|"+(x||0));}
 var Ledger={add:function(){}},G={};
-`+source+`;
+`+source+`};
 var checks=0,placements=0,sizeCounts={};
 for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  var cfg={level:level,t:(level-1)/3000,diff:diff,variant:0};

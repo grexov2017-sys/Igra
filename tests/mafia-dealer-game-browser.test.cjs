@@ -25,16 +25,20 @@ const {chromium}=require("playwright");
  }
  try{
   await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});
-  await checkFrame(page,"poker");
+  await checkFrame(page.mainFrame(),"poker");
   await page.goto(origin+"/projects/mafia-durak-society/index.html",{waitUntil:"domcontentloaded"});
-  await checkFrame(page,"durak");
+  await checkFrame(page.mainFrame(),"durak");
   await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>typeof window.__UMOpenMafiaProject==="function");
   await page.evaluate(()=>window.__UMOpenMafiaProject("poker"));
-  const pokerFrame=page.frameLocator("#umMafiaFrame");
+  await page.waitForFunction(()=>document.getElementById("umMafiaFrame")?.contentDocument?.getElementById("mafiaDealerStage")?.dataset.state==="ready",null,{timeout:30000});
+  const pokerFrame=page.frames().find(frame=>frame.url()==="about:srcdoc");
+  assert.ok(pokerFrame,"standalone Poker iframe must be accessible same-origin");
   await checkFrame(pokerFrame,"poker");
   await page.evaluate(()=>window.__UMOpenMafiaProject("durak"));
-  const durakFrame=page.frameLocator("#umMafiaFrame");
+  await page.waitForFunction(()=>document.getElementById("umMafiaFrame")?.contentDocument?.getElementById("mafiaDealerStage")?.dataset.state==="ready",null,{timeout:30000});
+  const durakFrame=page.frames().find(frame=>frame.url()==="about:srcdoc");
+  assert.ok(durakFrame,"standalone Durak iframe must be accessible same-origin");
   await checkFrame(durakFrame,"durak");
   assert.deepEqual(errors,[],"multi-file and standalone dealer integration must not emit uncaught errors");
   assert.deepEqual(failed,[],"dealer integration must not make failed or remote requests");

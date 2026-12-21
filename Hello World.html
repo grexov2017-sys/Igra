@@ -32098,7 +32098,7 @@ if(st.hintN>=3){var i=0;st.show=null;
 (function step(){if(S!==st||st.solved)return;
 if(i>=st.sol.length)return;
 var m=st.sol[i++];
-if(legal(st.cells,m.f,m.t)){applyM(st.cells,m.f,m.t);st.used++;st.hist.push({f:m.f,t:m});sync(st);
+if(legal(st.cells,m.f,m.t)){applyM(st.cells,m.f,m.t);st.used++;st.hist.push({f:m.f,t:m.t});sync(st);
 var s=read(st.cells);if(s&&truth(s)){win(st,s);return;}}
 TMR.push(setTimeout(step,340));})();}}
 function tap(st,ci,k){if(!st||st.solved)return;var c=st.cells[ci];

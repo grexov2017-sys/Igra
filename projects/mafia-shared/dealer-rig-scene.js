@@ -1,0 +1,96 @@
+(function(root){
+"use strict";
+function create(THREE,GLTFLoader,environment){
+ if(!THREE||typeof THREE.Scene!=="function"||typeof THREE.PerspectiveCamera!=="function"||typeof THREE.WebGLRenderer!=="function")throw new TypeError("Three.js scene, camera and renderer constructors are required");
+ if(typeof GLTFLoader!=="function")throw new TypeError("local GLTFLoader constructor is required");
+ if(!environment||!environment.document)throw new TypeError("browser document is required");
+ var loaderFactory=requireLoaderFactory();
+ function requireLoaderFactory(){
+  if(typeof environment.createRigLoader==="function")return environment.createRigLoader;
+  return function(){return new GLTFLoader();};
+ }
+ function load(options){
+  options=options||{};
+  var mount=options.mount,path=options.path;
+  if(!mount||typeof mount.appendChild!=="function")return Promise.reject(new TypeError("dealer stage mount element is required"));
+  if(typeof path!=="string"||!path)return Promise.reject(new TypeError("bundled dealer GLB path is required"));
+  var loader=loaderFactory(),rigLoader;
+  try{rigLoader=environment.rigLoaderFactory(THREE,function(){return loader;});}
+  catch(error){return Promise.reject(error);}
+  var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,stageScene=null,camera=null,canvas=null;
+  var onError=typeof options.onError==="function"?options.onError:function(){};
+  function cleanup(){
+   if(disposed)return;disposed=true;
+   if(observer){observer.disconnect();observer=null;}
+   if(resizeHandler)environment.removeEventListener("resize",resizeHandler);
+   if(runtime){runtime.dispose();runtime=null;}
+   if(rig){rig.dispose();rig=null;}
+   if(renderer){
+    try{renderer.dispose();}catch(e){}
+    try{if(typeof renderer.forceContextLoss==="function")renderer.forceContextLoss();}catch(e){}
+    renderer=null;
+   }
+   if(canvas&&canvas.parentNode)canvas.parentNode.removeChild(canvas);
+  }
+  function resize(){
+   if(disposed||!renderer||!camera)return;
+   var rect=mount.getBoundingClientRect?mount.getBoundingClientRect():{width:mount.clientWidth||640,height:mount.clientHeight||360};
+   var width=Math.max(1,rect.width||640),height=Math.max(1,rect.height||360);
+   camera.aspect=width/height;camera.updateProjectionMatrix();
+   renderer.setSize(width,height,false);
+  }
+  function fail(error){
+   cleanup();
+   try{onError(error);}catch(e){}
+   throw error;
+  }
+  return rigLoader.load(path,{requiredBones:options.requiredBones||[],requiredClips:options.requiredClips||[]}).then(function(loaded){
+   rig=loaded;
+   if(disposed){rig.dispose();return null;}
+   try{
+    stageScene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(options.fov||34,1,0.1,100);
+    if(camera.position&&typeof camera.position.set==="function")camera.position.set.apply(camera.position,options.cameraPosition||[0,1.8,5.6]);
+    stageScene.add(new THREE.AmbientLight(0xffffff,options.ambientIntensity||1.35));
+    var key=new THREE.DirectionalLight(0xffe2b2,options.keyIntensity||2.1);
+    if(key.position&&typeof key.position.set==="function")key.position.set(-2,4,5);
+    stageScene.add(key);stageScene.add(rig.scene);
+    renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
+    renderer.setPixelRatio(Math.min(environment.devicePixelRatio||1,options.maxPixelRatio||1.5));
+    if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
+    if("toneMapping" in renderer&&THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    canvas=renderer.domElement;
+    canvas.setAttribute("aria-hidden","true");canvas.setAttribute("role","presentation");
+    canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;";
+    if(environment.getComputedStyle&&environment.getComputedStyle(mount).position==="static")mount.style.position="relative";
+    mount.appendChild(canvas);
+    resize();
+    adapter=environment.adapterFactory(THREE,rig,{
+     phaseClips:options.phaseClips||{},markerAt:options.markerAt,
+     attachCard:options.attachCard,releaseCard:options.releaseCard,restoreCard:options.restoreCard
+    });
+    runtime=environment.runtimeFactory(adapter,{
+     document:environment.document,
+     requestAnimationFrame:environment.requestAnimationFrame.bind(environment),
+     cancelAnimationFrame:environment.cancelAnimationFrame.bind(environment),
+     addEventListener:environment.addEventListener.bind(environment),
+     removeEventListener:environment.removeEventListener.bind(environment)
+    },{
+     reducedMotion:!!(environment.matchMedia&&environment.matchMedia("(prefers-reduced-motion: reduce)").matches),
+     render:function(){renderer.render(stageScene,camera);},
+     onError:function(error){if(canvas)canvas.style.display="none";onError(error);}
+    });
+    if(environment.ResizeObserver){observer=new environment.ResizeObserver(resize);observer.observe(mount);}
+    else if(environment.addEventListener){resizeHandler=resize;environment.addEventListener("resize",resizeHandler);}
+    renderer.render(stageScene,camera);
+    runtime.start();
+    return {scene:stageScene,camera:camera,renderer:renderer,rig:rig,adapter:adapter,runtime:runtime,resize:resize,dispose:cleanup,isDisposed:function(){return disposed;}};
+   }catch(error){return fail(error);}
+  },fail);
+ }
+ return {load:load};
+}
+var api={create:create};
+if(typeof module!=="undefined"&&module.exports)module.exports=api;
+if(root)root.UMDealerRigScene=api;
+})(typeof window!=="undefined"?window:null);

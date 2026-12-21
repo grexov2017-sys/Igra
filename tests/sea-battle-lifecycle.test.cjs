@@ -73,7 +73,10 @@ assert.equal(intervals.size,0,"no Sea Battle polling intervals should run while 
 A.Play.type="sea";A.Play.state=state;
 assert.equal(sea.draw(state),"draw-result");
 assert.equal(drawCalls,1);
-assert.equal(intervals.size,3,"entering Sea Battle should start one timer for each active helper");
+assert.equal(window.BSPro._s2,1,"stage-two helper must install");
+assert.equal(window.BSPro._s3,1,"stage-three helper must install");
+assert.equal(window.__BSC__,1,"clean-shell helper must install");
+assert.equal(intervals.size,3,"entering Sea Battle should start one timer for each active helper; active intervals: "+[...intervals.values()].map(x=>x.ms).join(","));
 assert.deepEqual([...intervals.values()].map(x=>x.ms).sort((a,b)=>a-b),[250,300,300]);
 sea.draw(state);
 assert.equal(intervals.size,3,"redraw must not duplicate helper intervals");

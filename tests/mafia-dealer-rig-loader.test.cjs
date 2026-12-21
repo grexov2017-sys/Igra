@@ -23,7 +23,7 @@ function fixture(){
  const f=fixture();
  const loader=rigLoader.create(f.THREE,()=>f.loader);
  assert.equal(loader.isLocalAsset("assets/dealer.glb"),true);
- for(const unsafe of ["https://example.com/dealer.glb","//cdn.example/dealer.glb","/absolute/dealer.glb","data:model/gltf-binary;base64,abc"])assert.equal(loader.isLocalAsset(unsafe),false,"remote/absolute/data asset must be rejected");
+ for(const unsafe of ["https://example.com/dealer.glb","//cdn.example/dealer.glb","/absolute/dealer.glb","data:model/gltf-binary;base64,abc","../outside.glb","assets/../../outside.glb","assets\\\\..\\\\outside.glb","./dealer.glb"])assert.equal(loader.isLocalAsset(unsafe),false,"remote/absolute/data asset must be rejected");
  await assert.rejects(loader.load("https://cdn.invalid/model.glb"),/bundled relative/);
  const rig=await loader.load("assets/dealer.glb",{requiredBones:["RightHand","RightForeArm"],requiredClips:["Idle"]});
  assert.equal(rig.scene,f.scene);
@@ -35,9 +35,9 @@ function fixture(){
  assert.equal(rig.isDisposed(),true);
  for(const name of ["stop-actions","uncache","skeleton-dispose","geometry-dispose","material-dispose"])assert.equal(f.calls.filter(x=>x===name).length,1,"resource disposed once: "+name);
 
- const missingBone=fixture();
+ const shared=fixture();\n const secondMesh={name:"SecondMesh",isMesh:true,isSkinnedMesh:true,skeleton:shared.gltf.scene&&shared.gltf.scene.traverse?null:null,geometry:null,material:null};\n shared.gltf.scene.traverse(function(node){if(node.name==="DealerMesh"){secondMesh.skeleton=node.skeleton;secondMesh.geometry=node.geometry;secondMesh.material=node.material;}});\n const originalTraverse=shared.gltf.scene.traverse.bind(shared.gltf.scene);\n shared.gltf.scene.traverse=function(fn){originalTraverse(fn);fn(secondMesh);};\n const sharedLoader=rigLoader.create(shared.THREE,()=>shared.loader);\n const sharedRig=await sharedLoader.load("assets/shared.glb");sharedRig.dispose();\n for(const name of ["skeleton-dispose","geometry-dispose","material-dispose"])assert.equal(shared.calls.filter(x=>x===name).length,1,"shared GPU resource disposed once: "+name);\n\n const missingBone=fixture();
  const boneLoader=rigLoader.create(missingBone.THREE,()=>missingBone.loader);
- await assert.rejects(boneLoader.load("assets/dealer.glb",{requiredBones:["LeftHand"]}),/missing required bones: LeftHand/);
+ await assert.rejects(boneLoader.load("assets/dealer.glb",{requiredBones:["LeftHand"]}),/missing required bones: LeftHand/);\n assert.ok(missingBone.calls.includes("skeleton-dispose"),"invalid rig must release skeleton resources");
  const missingClip=fixture();
  const clipLoader=rigLoader.create(missingClip.THREE,()=>missingClip.loader);
  await assert.rejects(clipLoader.load("assets/dealer.glb",{requiredClips:["Deal"]}),/missing required clips: Deal/);

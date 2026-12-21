@@ -52,7 +52,7 @@ body{position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;back
  radial-gradient(ellipse at 50% 0%,#6a492d55 0%,transparent 36%),
  radial-gradient(ellipse at 12% 27%,#f1bd6c30 0%,transparent 15%),
  radial-gradient(ellipse at 88% 27%,#f1bd6c28 0%,transparent 15%),
- linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%);background-attachment:fixed}
+ var(--um-club-bg,linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%));background-attachment:fixed}
 body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
  linear-gradient(90deg,transparent 0 5%,#8d633b55 5.2%,#21130e 5.6% 6.4%,transparent 6.7% 31%,#8d633b44 31.2%,#1d120d 31.7% 32.4%,transparent 32.7% 67%,#8d633b44 67.2%,#1d120d 67.7% 68.4%,transparent 68.7% 94%,#8d633b55 94.2%,#21130e 94.6%),
  repeating-linear-gradient(90deg,#2c1a12 0 3px,#3c2518 3px 5px,#21140e 5px 8px),
@@ -68,7 +68,7 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 .sub{color:#d2b88e}
 .notice{border-color:#b9915c77;color:#f0d9b3;background:linear-gradient(110deg,#2a1712e8,#49301bdb,#251510e8);box-shadow:inset 0 1px #fff2,0 7px 16px #0006}
 .field{position:relative;isolation:isolate;overflow:visible;margin:20px 2px 24px;padding:24px 16px 18px;border:13px solid transparent;border-radius:34px;background:
- linear-gradient(135deg,#0b4638 0%,#17634d 38%,#0b382d 100%) padding-box,
+ var(--um-table-bg,linear-gradient(135deg,#0b4638 0%,#17634d 38%,#0b382d 100%)) padding-box,
  linear-gradient(135deg,#f1d59a,#5c351d 18%,#24150e 35%,#b88c4e 52%,#352016 72%,#d6b77c) border-box;
  box-shadow:inset 0 0 0 2px #f4d8a277,inset 0 0 50px #041e18aa,0 3px 0 #120b08,0 9px 0 #5c3a21,0 13px 0 #20120c,0 24px 38px #000b}
 .field:after{content:"";position:absolute;inset:7px;border:1px solid #f4d39a55;border-radius:23px;pointer-events:none;box-shadow:inset 0 0 35px #061b16aa}
@@ -78,8 +78,8 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 .avatar b{color:#f3dfb9;letter-spacing:.05em}
 .avatar small{color:#c8ad88}
 .avatar.active{border-color:#f1d28b;box-shadow:0 0 0 2px #e6bd7655,0 0 30px #e7c47b66,0 10px 20px #0009}
-.deck{width:50px;height:72px;border-radius:8px;background:linear-gradient(145deg,#4a1521,#190c13);box-shadow:inset 0 0 0 2px #d6b46d,inset 0 0 0 5px #36141b,2px 4px 0 #a67b43,4px 7px 0 #53341e,0 14px 22px #000b}
-.table{min-height:126px;border:1px solid #d5b77755;background:radial-gradient(ellipse at 50% 30%,#fff2,transparent 70%),linear-gradient(145deg,#104c3c,#0a3229);box-shadow:inset 0 0 36px #041b15aa,0 8px 18px #0007}
+.deck{width:50px;height:72px;border-radius:8px;background:var(--um-card-back,linear-gradient(145deg,#4a1521,#190c13));box-shadow:inset 0 0 0 2px #d6b46d,inset 0 0 0 5px #36141b,2px 4px 0 #a67b43,4px 7px 0 #53341e,0 14px 22px #000b}
+.table{min-height:126px;border:1px solid #d5b77755;background:radial-gradient(ellipse at 50% 30%,#fff2,transparent 70%),var(--um-table-bg,linear-gradient(145deg,#104c3c,#0a3229));box-shadow:inset 0 0 36px #041b15aa,0 8px 18px #0007}
 .panel{position:relative;border:1px solid #b38b5b66;border-radius:19px;background:linear-gradient(145deg,#3b2119f2,#1a1110f5 65%,#110c0bf5);box-shadow:inset 0 1px #fff2,inset 0 -18px 30px #0005,0 12px 25px #0009}
 .panel h2{color:#e8c887;letter-spacing:.08em;text-transform:uppercase}
 .rules{color:#c7b394}

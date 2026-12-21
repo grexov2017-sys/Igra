@@ -886,3 +886,14 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 ## Final odd-chip regression rerun
 
 The odd-chip test fixture was tightened to guarantee an actually odd pot shared by tied winners. After this test-only adjustment, Mafia engine #40, Portal static #582, and mobile browser smoke #119 all passed.
+
+
+## Active-seat blind rotation and tournament regression
+
+- Dealer and blind positions now rotate only across funded seats; eliminated seats are skipped.
+- Heads-up follows the button-blind rule: the dealer posts the small blind and acts first preflop.
+- A hand cannot start when fewer than two funded players remain.
+- Added deterministic tests for busted seats, heads-up, one-player termination, and a multi-hand short-stack tournament with chip conservation and legal-action assertions.
+- Separate Mafia engine #53 passed, Portal static #599 passed (including VM execution of the embedded Poker template), and mobile browser smoke #133 passed for the multi-file portal, all 32 games, offline standalone, and embedded Poker/Durak.
+- Standalone was rebuilt and published; dist/Igra-standalone.html blob SHA: 3f0bc5a2b5255566fdfecb2477121b8b55729ddc.
+- Physical Android/WebView acceptance and a photoreal WebGL room with a rigged hand remain outstanding; current room/hand visuals are CSS/SVG.

@@ -802,3 +802,11 @@
 - В ревью загрузчика обнаружено, что освобождение `material.dispose()` не освобождает автоматически все текстуры GLB. Добавлен отдельный deduplicated cleanup текстур, найденных в свойствах материалов (`map`, `normalMap` и прочие texture-valued поля), до освобождения материалов.
 - Тестовый rig теперь разделяет одну текстуру между `map` и `normalMap`; проверяется ровно один `texture.dispose()`, включая сценарий общих ресурсов нескольких skinned mesh.
 - Изменения: loader `a8d5b0e`, тест `5f7a8cf`. Это предотвращает утечки GPU памяти при переключении/закрытии сцены; реальная модель всё ещё не подключена.
+
+
+### Dealer rig frame runtime and lifecycle (2026-12-21)
+
+- Добавлен `projects/mafia-shared/dealer-rig-runtime.js`: изолированный RAF runtime для будущей GLB-сцены. Он ограничивает delta до 50 ms, сбрасывает временную базу после скрытия вкладки, останавливает кадры при `document.hidden`, снимает обработчики на `pagehide`, поддерживает reduced-motion и передаёт ошибку рендера в fallback callback.
+- Добавлен `tests/mafia-dealer-rig-runtime.test.cjs` с fake RAF/Document: проверяются capped delta, pause/resume, отсутствие скачка после фонового режима, reduced motion, ошибка кадра и однократное освобождение.
+- Тест включён в Portal Static workflow. Коммиты runtime `f2b129e`, tests `8563e2f`, CI `5a3f167`.
+- Это готовый lifecycle helper, но он пока не импортируется играми: Three.js bundle и реальный GLB по-прежнему не включены.

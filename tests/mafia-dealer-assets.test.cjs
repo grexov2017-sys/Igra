@@ -25,8 +25,8 @@ try{
  const three=write("vendor/three.module.js","export const THREE=true;");
  const loader=write("vendor/GLTFLoader.js","export const GLTFLoader=true;");
  const model=write("assets/dealer.glb",minimalGLB());
- const license=write("assets/LICENSE.txt","CC0 1.0; redistribution and commercial use permitted.");
- const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],handBone:"RightHand",requiredClips:["Idle"]};
+ const license=write("assets/LICENSE.txt","MIT License\nPermission is hereby granted, free of charge, to any person obtaining a copy.");
+ const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"MIT",sourceUrl:"https://models.example.invalid/dealer",commercialUse:true,redistribution:true,requiredBones:["RightHand"],handBone:"RightHand",requiredClips:["Idle"]};
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
  const noEmbeddedModel=write("assets/no-embedded.glb",minimalGLB({animations:undefined}));
@@ -50,6 +50,9 @@ try{
  assert.deepEqual(verify({...ready,runtime:{...ready.runtime,decoderModule:path.relative(temp,decoder)},characters:[{...item,model:"assets/meshopt.glb",bytes:fs.statSync(meshopt).size,sha256:digest(meshopt)}]},temp),{ready:true,characters:1});
  assert.throws(()=>verify({...ready,characters:[{...item,sha256:"0".repeat(64)}]},temp),/SHA-256 mismatch/);
  assert.throws(()=>verify({...ready,characters:[{...item,licenseFile:"assets/missing.txt"}]},temp),/license file missing/);
+ assert.throws(()=>verify({...ready,characters:[{...item,license:"CC0-1.0"}]},temp),/does not contain the declared CC0-1.0 terms/);
+ assert.throws(()=>verify({...ready,characters:[{...item,sourceUrl:"http://models.example.invalid/dealer"}]},temp),/sourceUrl must be an HTTPS provenance link/);
+ assert.throws(()=>verify({...ready,characters:[{...item,license:"Custom"}]},temp),/only reviewed MIT or CC0-1.0 licenses/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"https://cdn.invalid/dealer.glb"}]},temp),/paths must be relative/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"../outside.glb"}]},temp),/cannot traverse/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets\\dealer.glb"}]},temp),/asset paths must be relative/);
@@ -68,5 +71,5 @@ try{
  const badJSONModel=write("assets/bad-json.glb",badJSON);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/bad-json.glb",bytes:fs.statSync(badJSONModel).size,sha256:digest(badJSONModel)}]},temp),/invalid GLB JSON/);
  assert.throws(()=>verify({...ready,characters:[item,{...item}]},temp),/duplicate character id/);
- console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes, animation sampler/channel indices, target node compatibility, embedded and separate animation GLBs, required offline compression decoder and animation rig compatibility verified.");
+ console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, SPDX license text and HTTPS provenance, redistribution, actual skeleton nodes, animation sampler/channel indices, target node compatibility, embedded and separate animation GLBs, required offline compression decoder and animation rig compatibility verified.");
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

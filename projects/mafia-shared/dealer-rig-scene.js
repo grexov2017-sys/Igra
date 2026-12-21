@@ -14,12 +14,13 @@ function create(THREE,GLTFLoader,environment){
   var rigLoader;
   try{rigLoader=environment.rigLoaderFactory(THREE,function(){return new GLTFLoader();});}
   catch(error){return Promise.reject(error);}
-  var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,stageScene=null,camera=null,canvas=null;
+  var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,pagehideHandler=null,stageScene=null,camera=null,canvas=null;
   var onError=typeof options.onError==="function"?options.onError:function(){};
   function cleanup(){
    if(disposed)return;disposed=true;
    if(observer){observer.disconnect();observer=null;}
    if(resizeHandler)environment.removeEventListener("resize",resizeHandler);
+   if(pagehideHandler)environment.removeEventListener("pagehide",pagehideHandler);
    if(runtime){runtime.dispose();runtime=null;}
    else if(adapter&&typeof adapter.dispose==="function"){adapter.dispose();}
    adapter=null;
@@ -55,7 +56,7 @@ function create(THREE,GLTFLoader,environment){
     if(key.position&&typeof key.position.set==="function")key.position.set(-2,4,5);
     stageScene.add(key);stageScene.add(rig.scene);
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(environment.devicePixelRatio||1,options.maxPixelRatio||1.5));
+    renderer.setPixelRatio(Math.max(0.5,Math.min(environment.devicePixelRatio||1,options.maxPixelRatio||1.5)));
     if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
     if("toneMapping" in renderer&&THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
     canvas=renderer.domElement;
@@ -82,6 +83,8 @@ function create(THREE,GLTFLoader,environment){
     if(environment.ResizeObserver){observer=new environment.ResizeObserver(resize);observer.observe(mount);}
     else if(environment.addEventListener){resizeHandler=resize;environment.addEventListener("resize",resizeHandler);}
     renderer.render(stageScene,camera);
+    pagehideHandler=cleanup;
+    environment.addEventListener("pagehide",pagehideHandler);
     runtime.start();
     return {scene:stageScene,camera:camera,renderer:renderer,rig:rig,adapter:adapter,runtime:runtime,resize:resize,dispose:cleanup,isDisposed:function(){return disposed;}};
    }catch(error){return fail(error);}

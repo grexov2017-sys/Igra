@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("Hello World.html","utf8");
+const start=html.indexOf("function g2add(st,R){"),end=html.indexOf("G.g2048={",start);
+assert.ok(start>=0&&end>start,"2048 engine functions must exist");
+const source=html.slice(start,end);
+const api=new Function("DB",source+";return {g2add:g2add,g2can:g2can,g2max:g2max,g2move:g2move};")({set:function(){}});
+function state(rows,dry=true){return {grid:rows.map(r=>r.slice()),score:0,best:0,won:false,moves:0,dry:dry,p4:.1};}
+function row(s,r=0){return s.grid[r].slice();}
+let s=state([[2,2,2,2],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);
+assert.equal(api.g2move(s,0),true);assert.deepEqual(row(s),[4,4,0,0]);assert.equal(s.score,8);assert.equal(s.moves,1);
+s=state([[2,2,4,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);
+api.g2move(s,0);assert.deepEqual(row(s),[4,4,0,0],"A newly merged tile must not merge again in the same move");assert.equal(s.score,4);
+s=state([[0,0,0,2],[0,0,0,2],[0,0,0,0],[0,0,0,0]]);
+api.g2move(s,1);assert.deepEqual([s.grid[0][0],s.grid[1][0],s.grid[2][0],s.grid[3][0]],[4,0,0,0]);
+s=state([[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,0,0,2]]);
+api.g2move(s,3);assert.deepEqual(s.grid[3],[4,0,0,0]);
+s=state([[2,0,0,0],[2,0,0,0],[0,0,0,0],[0,0,0,0]]);
+api.g2move(s,2);assert.deepEqual([s.grid[0][3],s.grid[1][3]],[4,0]);
+s=state([[2,2,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);
+assert.equal(api.g2move(s,0),true);assert.deepEqual(row(s),[4,0,0,0]);
+const before=JSON.stringify(s.grid);assert.equal(api.g2move(s,0),false,"No-op move must be rejected");assert.equal(JSON.stringify(s.grid),before);
+s=state([[1024,1024,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);
+api.g2move(s,0);assert.equal(s.won,true);assert.equal(row(s)[0],2048);
+s=state([[2,4,2,4],[4,2,4,2],[2,4,2,4],[4,2,4,2]]);
+assert.equal(api.g2can(s),false,"A full board with no equal neighbours is terminal");
+s=state([[2,4,2,4],[4,2,4,2],[2,4,2,4],[4,2,4,0]]);
+assert.equal(api.g2can(s),true,"An empty cell permits another move");
+console.log("2048: merge order, four directions, single-merge rule, no-op, score, 2048 win and terminal detection verified.");

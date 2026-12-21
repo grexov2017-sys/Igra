@@ -72,8 +72,10 @@ const {chromium}=require("playwright");
   await poker.locator("#myCards .card").first().waitFor();
   assert.equal(await poker.locator("#myCards .card").count(),2,"Poker deals two private cards");
   assert.ok(await poker.locator("#pot").innerText().then(x=>x.includes("Банк")),"Poker pot is rendered");
-  await poker.waitForFunction(()=>!document.getElementById("checkCall").disabled,null,{timeout:10000});
-  await poker.locator("#checkCall").click();await page.waitForTimeout(650);
+  const pokerAction=poker.locator("#checkCall");
+  for(let i=0;i<100;i++){if(!(await pokerAction.isDisabled()))break;await page.waitForTimeout(100);}
+  assert.equal(await pokerAction.isDisabled(),false,"Poker waits for the human turn");
+  await pokerAction.click();await page.waitForTimeout(650);
   assert.ok(await poker.locator("#stack").innerText().then(x=>x.includes("Твои фишки")),"Poker player action works");
   if(standalone){await page.locator("#umMafiaClose").click();}else{await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));}
 

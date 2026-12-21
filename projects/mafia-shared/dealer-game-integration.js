@@ -94,6 +94,7 @@ function mount(){
     onState:function(state){host.dataset.dealerSequenceState=state;},
     onMarker:function(marker){host.dataset.dealerLastMarker=marker;if(marker==="grip")host.dataset.dealerCardVisibleAtGrip=String(!!(procedural&&procedural.card&&procedural.card.visible));}
    });
+   host.dataset.dealerSequenceState="IDLE";
    host.dataset.state="ready";
    if(reducedMotion)play("IDLE");else deal();
   }).catch(function(error){

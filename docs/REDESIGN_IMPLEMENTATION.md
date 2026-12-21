@@ -984,3 +984,11 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - Renamed the Portal Static step and test summary to identify the current Mafia visual layer accurately as CSS 3D/DOM. This prevents the CI label from implying that WebGL or rigged skeletal hand animation is already implemented.
 - Poker side-pot assertions and 100 seeded Durak simulations remain in the same test; no game logic or player data was changed.
 - Full WebGL renderer, rigged hand asset and physical Android acceptance remain open work.
+
+
+### Mafia WebGL renderer foundation (2026-12-21)
+
+- Added `projects/mafia-shared/webgl-renderer.js`, a dependency-free WebGL shader layer for the Mafia table/felt surface. Poker and Durak load the same renderer; the existing CSS/DOM presentation remains the fallback if WebGL or shader setup is unavailable.
+- The renderer caps device pixel ratio, observes resize, pauses its animation frame while the document is hidden, respects reduced-motion preference, handles context loss/restoration, and disposes observers/listeners/GL resources on page teardown.
+- The standalone builder now inlines the shared renderer into both embedded Mafia documents, preserving offline distribution with no neighboring-file dependency. Static tests check renderer presence, fallback/lifecycle contracts, and embedded output.
+- Scope is intentionally limited: this is a WebGL shader backdrop for the felt/table surface, **not** a complete 3D card/character scene and **not** a rigged or skeletal hand. The hand remains the existing SVG/CSS illustration. Physical Android/WebView acceptance is still required.

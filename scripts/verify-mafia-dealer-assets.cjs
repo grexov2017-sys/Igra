@@ -97,8 +97,13 @@ function verify(manifest,base){
     if(typeof item.sha256!=="string"||item.sha256!==sha256(model))fail(item.id+": SHA-256 mismatch");
     if(typeof item.licenseFile!=="string")fail(item.id+": licenseFile is required");
     const license=inside(base,item.licenseFile);
-    if(!fs.existsSync(license)||!fs.statSync(license).isFile()||!fs.readFileSync(license,"utf8").trim())fail(item.id+": license file missing or empty");
-    if(typeof item.license!=="string"||!item.license.trim())fail(item.id+": license identifier is required");
+    if(!fs.existsSync(license)||!fs.statSync(license).isFile())fail(item.id+": license file missing or empty");
+    const licenseText=fs.readFileSync(license,"utf8");
+    if(!licenseText.trim())fail(item.id+": license file missing or empty");
+    if(!["MIT","CC0-1.0"].includes(item.license))fail(item.id+": only reviewed MIT or CC0-1.0 licenses are accepted");
+    const licenseEvidence=item.license==="MIT"?/MIT License|Permission is hereby granted, free of charge/i:/CC0 1\.0(?: Universal)?/i;
+    if(!licenseEvidence.test(licenseText))fail(item.id+": license file does not contain the declared "+item.license+" terms");
+    if(typeof item.sourceUrl!=="string"||!/^https:\/\//i.test(item.sourceUrl))fail(item.id+": sourceUrl must be an HTTPS provenance link");
     if(item.commercialUse!==true||item.redistribution!==true)fail(item.id+": commercial use and redistribution must be explicitly approved");
     if(!Array.isArray(item.requiredBones)||!item.requiredBones.length)fail(item.id+": requiredBones must list the actual rig bone names");
     if(typeof item.handBone!=="string"||!item.handBone.trim()||!item.requiredBones.includes(item.handBone))fail(item.id+": handBone must name one of requiredBones");

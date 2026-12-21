@@ -35,7 +35,7 @@ function inlineMafiaDealerRuntime(doc,label){
   const hits=doc.match(re)||[];
   if(hits.length!==1)throw new Error(label+": expected one shared dealer runtime reference for "+file+", found "+hits.length);
   const replacement='<script data-um-bundle="mafia-dealer-'+file.replace(/[^a-z0-9]+/gi,"-")+'">\n'+source.replace(/<\/script/gi,"<\\/script")+'\n</script>';
-  doc=doc.replace(re,replacement);
+  doc=doc.replace(re,()=>replacement);
  }
  const model=label==="Poker"?"businesswoman-02.glb":"female-party-01.glb";
  const files=[model].concat(dealerClips),payload={};

@@ -149,4 +149,28 @@ P.settleShowdown(oddSplit);
 assert.deepEqual(oddSplit.players.map(p=>p.stack),[50,51,0,0],"odd split-pot chip must go to first tied winner clockwise after the dealer");
 
 
+
+const tournament=P.create(607,[140,140,140,140]);
+const tournamentTotal=tournament.stacks.reduce((a,b)=>a+b,0);
+let tournamentHands=0;
+while(tournament.stacks.filter(stack=>stack>0).length>1&&tournamentHands<100){
+  assert.equal(P.startHand(tournament),true,"a hand starts while at least two players have chips");
+  const fundedSeats=tournament.stacks.map((stack,i)=>stack>0?i:-1).filter(i=>i>=0);
+  assert.ok(fundedSeats.includes(tournament.dealer),"dealer must always be a funded player");
+  assert.ok(fundedSeats.includes(tournament.smallBlind),"small blind must always be a funded player");
+  assert.ok(fundedSeats.includes(tournament.bigBlind),"big blind must always be a funded player");
+  assert.ok(!tournament.players.some((player,i)=>player.folded&&player.bet>0),"eliminated seats never post blinds");
+  let actions=0;
+  while(!tournament.finished&&actions++<200){
+    const player=tournament.current;
+    const decision=P.aiDecision(tournament,player);
+    assert.equal(P.act(tournament,player,decision.kind,decision.raiseBy).ok,true,"automated tournament action must be legal");
+  }
+  assert.ok(tournament.finished,"every tournament hand must reach a result");
+  assert.equal(tournament.stacks.reduce((a,b)=>a+b,0),tournamentTotal,"chip total must remain constant between hands");
+  tournamentHands++;
+}
+assert.ok(tournamentHands<100,"short-stack tournament must terminate rather than stall");
+assert.equal(tournament.stacks.filter(stack=>stack>0).length,1,"tournament ends with one funded player");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

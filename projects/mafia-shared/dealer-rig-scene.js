@@ -13,7 +13,15 @@ function create(THREE,GLTFLoader,environment){
   if(!mount||typeof mount.appendChild!=="function")return Promise.reject(new TypeError("dealer stage mount element is required"));
   if(typeof path!=="string"||!path)return Promise.reject(new TypeError("bundled dealer GLB path is required"));
   var rigLoader;
-  try{rigLoader=environment.rigLoaderFactory(THREE,function(){return new GLTFLoader();});}
+  function createGLTFLoader(){
+   var loader=new GLTFLoader();
+   if(environment.meshoptDecoder){
+    if(typeof loader.setMeshoptDecoder!=="function")throw new TypeError("GLTFLoader must expose setMeshoptDecoder when a local MeshoptDecoder is configured");
+    loader.setMeshoptDecoder(environment.meshoptDecoder);
+   }
+   return loader;
+  }
+  try{rigLoader=environment.rigLoaderFactory(THREE,createGLTFLoader);}
   catch(error){return Promise.reject(error);}
   if(!rigLoader||typeof rigLoader.load!=="function")return Promise.reject(new TypeError("rig loader must expose load"));
   var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,pagehideHandler=null,contextLostHandler=null,stageScene=null,camera=null,canvas=null;

@@ -87,7 +87,7 @@ function mountAlbum(S){
 var root=A.E("div","card rise");root.style.cssText="width:100%;max-width:760px;margin:0 auto;padding:12px;box-sizing:border-box";
 var h=A.E("div","task","Альбом раскрасок");root.appendChild(h);
 var sub=A.E("div","note","В каждой теме первая картина открыта. Следующая появляется только после правильного завершения предыдущей.");root.appendChild(sub);
-var total=CATS.reduce(function(a,c){return a+S.progress[c.id]-1;},0);
+var total=CATS.reduce(function(a,c){return a+S.progress[c.id];},0);
 var info=A.E("div","chips");info.innerHTML='<span class="chip acc">🖼️ 10 тем · 10 000 картин в генераторе</span><span class="chip">Открыто: '+total+'</span>';root.appendChild(info);
 var cats=A.E("div");cats.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0";
 CATS.forEach(function(c){var b=A.E("button","btn");b.type="button";b.style.cssText="min-height:64px;text-align:left;white-space:normal;display:flex;align-items:center;gap:8px;justify-content:flex-start";b.innerHTML='<span style="font-size:25px">'+c.icon+'</span><span><b>'+c.name+'</b><br><small>'+S.progress[c.id]+'/1000 открыто</small></span>';b.onclick=function(){S.cat=c.id;S.index=1;S.page=0;S.grid=null;draw(S);};cats.appendChild(b);});

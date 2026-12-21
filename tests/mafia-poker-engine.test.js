@@ -16,6 +16,8 @@ assert.match(html,/human\.raiseLocked&&human\.stack>need/,"a player whose raise 
 assert.ok(html.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"stale Poker AI callbacks must not act in a newer hand");
 assert.ok(html.includes("function newHand(){\ngameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"starting a new Poker hand cancels the previous AI timer");
 assert.ok(html.includes("function reset(){gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"resetting Poker invalidates pending AI callbacks");
+assert.ok(html.includes("if(handTimer){clearTimeout(handTimer);handTimer=0;}"),"Poker replaces the previous hand animation timeout before starting another");
+assert.ok(html.includes("handTimer=setTimeout(()=>{stage.classList.remove(\\"hand-action\\");handTimer=0;},680);"),"Poker clears only the latest hand animation timeout");
 const P=require("../projects/mafia-poker-club/engine.js");
 const deck=P.makeDeck();
 assert.equal(deck.length,52);

@@ -51,4 +51,19 @@ let next=fold.current;assert.equal(P.act(fold,next,"fold").ok,true);
 let next2=fold.current;assert.equal(P.act(fold,next2,"fold").ok,true);
 assert.ok(fold.finished,"last player wins by folds");
 assert.equal(fold.stacks.reduce((a,b)=>a+b,0),2000);
+
+const side={
+ players:[
+  {name:"You",cards:hand([[14,C[0]],[14,C[1]]]),stack:0,totalBet:100,folded:false},
+  {name:"A",cards:hand([[13,C[0]],[13,C[1]]]),stack:0,totalBet:200,folded:false},
+  {name:"B",cards:hand([[12,C[0]],[12,C[1]]]),stack:0,totalBet:500,folded:false},
+  {name:"C",cards:hand([[11,C[0]],[11,C[1]]]),stack:0,totalBet:500,folded:false}
+ ],
+ board:hand([[2,C[3]],[3,C[2]],[4,C[1]],[8,C[0]],[9,C[3]]]),stacks:[0,0,0,0],finished:false,result:null
+};
+P.settleShowdown(side);
+assert.deepEqual(side.result.winners,[0,1,2],"each side-pot winner must be reported");
+assert.deepEqual(side.players.map(p=>p.stack),[400,300,600,0],"side pots must be distributed by eligible hands");
+assert.equal(side.players.reduce((n,p)=>n+p.stack,0),1300,"side-pot chips conserved");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

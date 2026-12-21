@@ -83,7 +83,7 @@ const {chromium}=require("playwright");
     if(key==="sudoku"){
      const sudokuUi=await page.evaluate(()=>({cells:document.querySelectorAll("#stage .sd .sdc").length,width:document.querySelector("#stage .sd")?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0}));
      if(sudokuUi.cells!==81)failures.push("sudoku: expected an 81-cell board");
-     if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width");
+     if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width (board="+sudokuUi.width+", stage="+sudokuUi.stage+")");
     }
     if(key==="cross"){
      const crossUi=await page.evaluate(()=>{const g=document.querySelector("#stage .cw"),black=document.querySelector("#stage .cwc.black"),open=document.querySelector("#stage .cwc:not(.black)");return{width:g?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0,black:!!black,open:!!open,blackColor:black?getComputedStyle(black).backgroundColor:"",openColor:open?getComputedStyle(open).backgroundColor:""};});

@@ -2,6 +2,8 @@
 
 ## Status
 
+Текущее решение пользователя от 2026-12-21: Poker и Durak исключены из активного продукта и standalone. Текущий объём — 32 основные игры; приоритет — их индивидуальная логика, порядок уровней и мобильная компоновка.
+
 This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 
 Target branch: `redesign/portal-foundation`

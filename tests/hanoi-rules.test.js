@@ -5,7 +5,7 @@ const html=fs.readFileSync("Hello World.html","utf8");
 const start=html.indexOf("G.hanoi=(function(){",400000);
 const end=html.indexOf("/* === 8. БЫКИ И КОРОВЫ",start);
 assert.ok(start>=0&&end>start);
-const src=html.slice(start+"G.hanoi=".length,end).trim();
+const src=html.slice(start+"G.hanoi=".length,end).trim().replace("return api;","api.solve=solve;return api;");
 const helperStart=html.indexOf("function hash(s)");
 const helperEnd=html.indexOf("function tierOf(",helperStart);
 const helpers=html.slice(helperStart,helperEnd);

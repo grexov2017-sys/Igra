@@ -63,7 +63,7 @@ function mount(){
  var newButton=document.getElementById(game==="poker"?"next":"new");
  if(newButton)newButton.addEventListener("click",function(){play("THOUGHTFUL");});
  global.addEventListener("pagehide",cleanup,{once:true});
- global.__UMDealerGame={game:game,get current(){return current;},get state(){return host.dataset.state||"loading";},dispose:cleanup};
+ global.__UMDealerGame={game:game,get current(){return current;},get state(){return host.dataset.state||"loading";},play:play,dispose:cleanup};
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })(window);

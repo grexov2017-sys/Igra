@@ -547,3 +547,12 @@
 - [x] Rechecked Poker/Durak HTML: the room and hands are CSS 3D/SVG illustrations, not WebGL. No canvas/WebGL context or Three.js renderer is present in either project.
 - [ ] Continue targeted lifecycle audit of remaining game modules and portal transitions; add regressions only for reproducible defects.
 - [ ] Physical Android Chrome/WebView acceptance and full WebGL Mafia room with rigged hands remain open.
+
+
+### Точка продолжения — обязательная заметка после каждого изменения (2026-12-21)
+
+- Подтверждён Portal Static #716: success, 43/43 шагов; https://github.com/grexov2017-sys/Igra/actions/runs/50738516876.
+- В ходе продолжения проверены два периодических Wordle poll-цикла (600 и 700 мс). Они проверяют активный режим; подтверждённой утечки/ошибки поведения пока нет. Изменения кода не вносились, чтобы не менять рабочую логику без воспроизводимой регрессии.
+- Процессное правило: после каждого изменения/реализации обязательно добавлять запись в `docs/REDESIGN_IMPLEMENTATION.md`, обновлять этот `docs/WORK_PLAN.md` и Issue #5; указывать commit SHA, CI run и точный результат, а если кода не меняли — фиксировать аудит и следующий конкретный шаг.
+- Следующий шаг: продолжить точечный lifecycle-аудит Wordle/других игровых модулей, сначала выяснить условия установки/снятия polling-интервалов; менять только при подтверждённой проблеме и добавить regression test.
+- Полная WebGL Mafia-сцена с rigged hands и ручная приёмка на физическом Android остаются незавершёнными. Не объявлять проект готовым.

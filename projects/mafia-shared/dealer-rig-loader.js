@@ -60,7 +60,10 @@ function createRigLoader(THREE,loaderFactory){
    });
    var required=(options.requiredBones||[]).filter(Boolean);
    var missingBones=required.filter(function(name){return !bones[name];});
-   if(missingBones.length)throw new Error("GLB is missing required bones: "+missingBones.join(", "));
+   if(missingBones.length){
+    var skeletonSummary=skinned.map(function(mesh){var list=mesh.skeleton&&mesh.skeleton.bones;return {isSkinnedMesh:!!mesh.isSkinnedMesh,skeleton:!!mesh.skeleton,boneCount:Array.isArray(list)?list.length:null,names:Array.isArray(list)?list.slice(0,8).map(function(bone){return bone&&bone.name;}):[]};});
+    throw new Error("GLB is missing required bones: "+missingBones.join(", ")+"; discovered="+Object.keys(bones).slice(0,12).join("|")+"; skeletons="+JSON.stringify(skeletonSummary));
+   }
    clips=(gltf.animations||[]).slice();
    for(var animationIndex=0;animationIndex<animationPaths.length;animationIndex++){
     var animationLoader=loaderFactory();

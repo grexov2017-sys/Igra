@@ -206,3 +206,14 @@ This assignment is provisional until the downloaded models have been rendered an
 A clip name and matching bone-name list alone are not sufficient to guarantee that a separately exported animation will retarget onto the dealer. The asset verifier now inspects every embedded or external clip's glTF samplers and channels: sampler indices must be valid, input/output accessors must exist, target node indices and paths must be valid, and each animated node name must exist in the actual dealer model. This catches clips exported for a different Biped hierarchy before runtime. It does not replace visual validation of bind pose, axis conventions, skin weights or animation quality.
 
 The asset gate also requires a provenance HTTPS URL and checks that the preserved license file contains the declared SPDX terms. At present it accepts only the reviewed `MIT` and `CC0-1.0` identifiers, and requires explicit commercial-use and redistribution approval. A non-empty arbitrary license string is not treated as proof. Keep the complete upstream license/notice alongside each redistributed asset.
+
+### Source provenance rechecked (2026-12-21)
+
+The current CodeLove developer catalogue and model pages confirm the following exact upstream records:
+
+- Businesswoman 02: `https://models.codelove.in/models/business-female-02.glb`, 8,640 triangles, 80-bone Biped, 7 PBR textures, approximately 1.4 MB, MIT.
+- Female Party 01: `https://models.codelove.in/models/female-party-01.glb`, 10,254 triangles, 80-bone Biped, 5 PBR textures, approximately 1.1 MB, MIT.
+- Female clips are separate skeleton-only GLBs under `https://models.codelove.in/animations/`: `f_idle_neutral_01.glb`, `f_idle_look_around_01.glb`, `f_gestic_talk_neutral_01.glb`, `f_gestic_thoughtful_01.glb`, `f_wave_01.glb`, `f_cheer_01.glb`, `f_claphands_01.glb`, `f_dancing_neutral.glb`, `f_walk_neutral_01.glb`, `f_run_neutral_01.glb`. The library states the human rigs use a Biped hierarchy rooted at `Bip01` (child characters use `Bip02`); the shared female clips are intended to match female character bone names.
+- The source says the MIT copyright notice is embedded in each GLB's `asset.copyright` / `asset.extras`, and the complete ZIP downloads include a separate license text. The exact upstream license is linked at `https://models.codelove.in/license/`.
+
+This supersedes earlier shorthand notes that treated the direct model path as a `/library/` path: these two character downloads use `/models/<slug>.glb`; the animation files use `/animations/<clip>.glb`. Page metadata confirms age category Adult and the model specifications, but does not replace inspecting the actual downloaded geometry/materials and bone nodes. The binary downloads are still not committed, so the manifest remains `not-integrated`.

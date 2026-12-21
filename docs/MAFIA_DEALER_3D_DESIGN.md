@@ -193,3 +193,10 @@ These are candidates, not an accepted art asset. The actual downloadable GLB byt
 CodeLove distributes the female Biped motion clips as separate skeleton-only GLBs rather than embedding them in the character file. The shared rig loader now accepts a list of bundled relative `animationPaths`, loads each clip GLB locally, merges its named clips with any clips embedded in the character, rejects duplicate names, and disposes clip scenes with the rig. The scene stage forwards `animationPaths`. The asset manifest verifier can also describe separate `animationAssets`, validate their GLB structure/checksum/size, and require the animation nodes to contain the same required bone names as the character. This supports a locally bundled Idle/Talk/Thoughtful set while the custom card-dealing animation is authored. No external URL is accepted at runtime.
 
 The scene stage now also injects the configured local `MeshoptDecoder` into every `GLTFLoader` instance, including separate animation-clip loads; it fails clearly if a decoder is configured but the loader cannot accept it. This prevents a future integration from silently using a loader that cannot decode the source's compressed GLBs.
+
+### Provisional character assignment
+
+- Poker / Vera Sol: use Businesswoman 02 as the first visual candidate because the catalogue classifies it as an adult businesswoman; apply a restrained oxblood/charcoal/brass palette only after checking its actual materials.
+- Durak / society dealer: compare Female Party 01 as a separate adult character. If its silhouette or wardrobe does not suit the backroom scene, reuse the businesswoman rig with a distinct dark-green/ivory material treatment rather than shipping a mismatched model.
+
+This assignment is provisional until the downloaded models have been rendered and reviewed. Do not recolor or modify the source GLB destructively; apply game-specific material overrides at runtime and preserve the original MIT notices.

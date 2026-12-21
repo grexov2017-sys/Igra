@@ -911,3 +911,11 @@ A follow-up code review found that `startHand` still initialized the preflop cal
 - Added static regression contracts in `tests/gems-rules.test.js` for both hint paths and stop/clear cleanup.
 - Pending verification: Portal Static and Mobile Browser Smoke on the resulting commit. Standalone publication depends on the mobile workflow succeeding.
 - No changes to `main`, server/Supabase, or user data.
+
+
+## Slovolov delayed victory lifecycle — 2026-12-21
+
+- Reviewed the Slovolov victory flow: the delayed overlay callback captures the completed game state and lifecycle token, and checks both before touching the overlay. `destroy()` increments the token and clears the tracked timeout.
+- Regression coverage is in `tests/slovolov-lifecycle.test.cjs`. Portal Static #50734459655 and Mobile Browser Smoke #50734459618 both passed.
+- Mobile workflow rebuilt the standalone distribution (2,498,254 bytes), verified the multi-file portal and standalone offline, exercised all 32 games and embedded Poker/Durak, and published the standalone file in commit `990980aa5ee5a955e41b21dc22f357c47e9942f6` (blob SHA `9621bb908e00951dbe84fc422ad9ba4200345454`).
+- Physical Android Chrome/WebView acceptance and the full WebGL Mafia scene with rigged hands remain outstanding. No changes to `main`, server/Supabase or user data.

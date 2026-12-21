@@ -924,3 +924,12 @@ A follow-up code review found that `startHand` still initialized the preflop cal
 ## Chess AI queued-dispatch cancellation — 2026-12-21
 
 A targeted async lifecycle audit found a real cancellation gap in the chess AI wrapper: the 20 ms timer between `think()` and worker/local dispatch was not tracked. If the player exited or restarted immediately, `cancel()` cleared active local/worker work but left that queued timer alive; it could start a fresh search after cancellation. The wrapper now tracks pending dispatch timers and their resolvers, removes each entry when it fires, and clears/resolves all queued requests as cancelled from `cancel()`. Static regression assertions were added to `tests/chess-checkers-rules.test.js`. Portal Static run #50735634396 is still in progress at the time of this checkpoint; no successful CI claim is made yet. Android device acceptance and the full WebGL Mafia room/rigged hands remain outstanding.
+
+
+## CI checkpoint after standalone publication (2026-12-21)
+
+- Portal Static #714 completed successfully on documentation checkpoint commit `b1dc15d48eaccad6138ca95db4df5b24834239b0`; all 43 steps passed: https://github.com/grexov2017-sys/Igra/actions/runs/50738327029.
+- Mobile Browser Smoke #184 remains the latest successful full browser validation and published `dist/Igra-standalone.html` (blob SHA `b9cd3b6aa0b7e614d0f5c3337fe9f4dd398b47dd`).
+- Re-inspected both Mafia HTML projects: their current room/table/hand presentation is CSS 3D transforms plus inline SVG; neither contains a WebGL context, canvas renderer, or Three.js runtime. This confirms the WebGL/rigged-hand requirement remains open rather than merely unverified.
+- Next concrete project work remains targeted lifecycle audit of game modules and portal transitions, with regression tests only for reproducible defects. Physical Android Chrome/WebView acceptance is not possible to infer from Chromium CI and remains a separate device test.
+- No changes to `main`, server/Supabase, or user data.

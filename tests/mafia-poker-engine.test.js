@@ -5,6 +5,8 @@ const html=fs.readFileSync("projects/mafia-poker-club/index.html","utf8");
 assert.match(html,/<meta name="viewport"/);
 assert.match(html,/виртуальные фишки/);
 assert.ok(!html.includes('<script src="engine.js"></script>'),"Poker HTML must not depend on neighboring engine.js");
+assert.ok(html.includes("if(!eligible.length)eligible=live;"),"embedded Poker core must award folded-only side-pot layers");
+assert.ok(html.includes("winners.sort((a,b)=>((a.i-(s.dealer+1)+4)%4)-((b.i-(s.dealer+1)+4)%4));"),"embedded Poker core must allocate odd chips clockwise from dealer");
 assert.ok(html.includes("root.MafiaPokerCore=api"),"Poker engine is embedded in standalone HTML");
 assert.match(html,/function canRaise\(s,i,raiseBy=40\)/,"embedded Poker UI must expose the same legal-raise check as the tested engine");
 assert.match(html,/byId\("raise"\)\.disabled=!turn\|\|!P\.canRaise\(game,0,40\)/,"raise control must be disabled outside the human turn or when raising is not legal");

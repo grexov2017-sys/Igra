@@ -50,7 +50,7 @@
     const dealerPos=funded.findIndex(i=>i>s.dealer);
     s.dealer=funded[dealerPos<0?0:dealerPos];
     const dealerIndex=funded.indexOf(s.dealer);
-    const sb=funded[(dealerIndex+1)%funded.length],bb=funded[(dealerIndex+2)%funded.length];
+    const sb=funded[(dealerIndex+(funded.length===2?0:1))%funded.length],bb=funded[(dealerIndex+(funded.length===2?1:2))%funded.length];
     s.smallBlind=sb;s.bigBlind=bb;
     s.handNo++;s.deck=shuffle(makeDeck(),s.random);s.board=[];
     s.players=s.stacks.map((stack,i)=>({name:["Ты","Дон Вито","Роза","Сальваторе"][i],stack:Math.max(0,stack|0),cards:[s.deck.pop(),s.deck.pop()],bet:0,totalBet:0,folded:stack<=0,allIn:false,acted:false,raiseLocked:false}));

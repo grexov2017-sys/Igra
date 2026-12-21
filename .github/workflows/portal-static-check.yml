@@ -26,6 +26,8 @@ jobs:
         run: node tests/sudoku-campaign.test.js
       - name: Verify all 3000 Nonogram levels at all difficulties
         run: node tests/nonogram-campaign.test.js
+      - name: Verify all Mines campaign levels and first-click safety
+        run: node tests/mines-campaign.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

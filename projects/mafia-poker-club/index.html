@@ -41,6 +41,63 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.b
 @media(hover:hover){.cards .card:not(.back):hover{transform:translateY(-5px) rotateX(7deg) rotateY(-4deg) translateZ(20px);box-shadow:0 3px 0 #b8b09f,0 7px 0 #827b6b,0 17px 22px #0009}}
 @media(prefers-reduced-motion:reduce){.card,.btn,.seat{transition:none!important}}
 
+
+/* IMMERSIVE PRIVATE CLUB — walnut walls, brass, velvet and oxblood leather. */
+:root{--room-walnut:#24150f;--room-brass:#c49a59;--room-leather:#4b201d;--room-velvet:#291c28}
+html{background:#090806}
+body{position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;background:
+ radial-gradient(ellipse at 50% 0%,#6a492d55 0%,transparent 36%),
+ radial-gradient(ellipse at 12% 27%,#f1bd6c30 0%,transparent 15%),
+ radial-gradient(ellipse at 88% 27%,#f1bd6c28 0%,transparent 15%),
+ linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+ linear-gradient(90deg,transparent 0 5%,#8d633b55 5.2%,#21130e 5.6% 6.4%,transparent 6.7% 31%,#8d633b44 31.2%,#1d120d 31.7% 32.4%,transparent 32.7% 67%,#8d633b44 67.2%,#1d120d 67.7% 68.4%,transparent 68.7% 94%,#8d633b55 94.2%,#21130e 94.6%),
+ repeating-linear-gradient(90deg,#2c1a12 0 3px,#3c2518 3px 5px,#21140e 5px 8px),
+ radial-gradient(ellipse at 50% 5%,#edc78a33,transparent 44%)}
+body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:24vh;z-index:-1;pointer-events:none;background:
+ repeating-linear-gradient(90deg,transparent 0 8%,#b07b4540 8.1% 8.3%,transparent 8.4% 16%),
+ repeating-linear-gradient(0deg,#120b08 0 3px,#3a2518 4px 5px,#1c110b 6px 24px);
+ transform:perspective(500px) rotateX(12deg);transform-origin:bottom}
+.app{position:relative;z-index:1;max-width:1020px;padding-top:max(18px,env(safe-area-inset-top));filter:drop-shadow(0 18px 36px #0008)}
+.app:before{content:"";position:fixed;z-index:-1;left:50%;top:3%;width:min(78vw,650px);height:150px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse,#f3d19a22 0%,#d29a5720 24%,transparent 72%);filter:blur(16px)}
+header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;background:linear-gradient(110deg,#110c0bea,#332016e8 52%,#110c0bea);box-shadow:inset 0 1px #fff2,0 12px 30px #0008}
+.brand{color:#e8c887;text-shadow:0 2px 9px #d29d4e55;letter-spacing:.11em}
+.tag{color:#d2b88e}
+.notice{border-color:#b9915c77;color:#f0d9b3;background:linear-gradient(110deg,#2a1712e8,#49301bdb,#251510e8);box-shadow:inset 0 1px #fff2,0 7px 16px #0006}
+.table{margin:20px auto 23px;min-height:390px;padding:24px 18px;border:15px solid transparent;border-radius:50% / 30%;background:
+ linear-gradient(135deg,#0b4838 0%,#17634d 38%,#0b382d 100%) padding-box,
+ linear-gradient(135deg,#f1d59a,#5c351d 18%,#24150e 35%,#b88c4e 52%,#352016 72%,#d6b77c) border-box;
+ box-shadow:inset 0 0 0 2px #f4d8a277,inset 0 0 50px #041e18aa,0 3px 0 #120b08,0 9px 0 #5c3a21,0 13px 0 #20120c,0 26px 40px #000b;transform:rotateX(5deg)}
+.table:before{inset:10px;border:1px solid #f0d28b66;border-radius:48% / 28%;box-shadow:inset 0 0 36px #031b1377}
+.table:after{content:"";position:absolute;z-index:-1;left:-28px;right:-28px;bottom:-40px;height:60px;border-radius:0 0 50% 50%;background:linear-gradient(180deg,#533421,#24150e 45%,#090605);box-shadow:0 16px 25px #000b}
+.seat{border:1px solid #a87c526e;border-radius:16px;background:linear-gradient(145deg,#542c29ef,#241516f5 62%,#120d0cf5);box-shadow:inset 0 1px #fff3,inset 0 -12px 18px #0008,0 8px 17px #0009;padding:11px 7px}
+.seat-name{color:#f2dfbe;letter-spacing:.035em}
+.seat-stack{color:#e8ca91}
+.seat-state{color:#c8ad88}
+.seat.active{border-color:#f1d28b;box-shadow:0 0 0 2px #e5bc7755,0 0 27px #e7c47b55,0 10px 18px #0009}
+.center{padding:12px 0 8px}
+.pot{color:#f4d99e;text-shadow:0 2px 7px #0009;letter-spacing:.08em}
+.street{color:#d6c3a4}
+.panel{position:relative;border:1px solid #b38b5b66;border-radius:19px;background:linear-gradient(145deg,#3b2119f2,#1a1110f5 65%,#110c0bf5);box-shadow:inset 0 1px #fff2,inset 0 -18px 30px #0005,0 12px 25px #0009}
+.panel h2{color:#e8c887;letter-spacing:.08em;text-transform:uppercase}
+.rules{color:#c7b394}
+.btn{border-color:#b28a5a66;background:linear-gradient(145deg,#4a2d21,#241714);box-shadow:inset 0 1px #fff2,0 4px 0 #100a08,0 9px 16px #0008}
+.btn.gold{background:linear-gradient(135deg,#f3dda5 0%,#c59a59 45%,#8c5a2d 100%);color:#24140b;border:1px solid #ffe6af;box-shadow:inset 0 1px #fff9,0 3px 0 #573719,0 8px 15px #0009}
+.player-hand-stage{position:relative;min-height:160px;isolation:isolate;padding-top:45px}
+.player-hand-stage .live-hand{position:absolute;z-index:-1;left:50%;bottom:-31px;width:min(55%,350px);height:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 12px #000b);animation:handBreath 5s ease-in-out infinite}
+#myCards{position:relative;z-index:1;min-height:94px;align-items:flex-end;padding-bottom:10px}
+#myCards .card{width:clamp(58px,9vw,82px);height:clamp(82px,12vw,116px);border-radius:10px;transform:rotate(-3deg) translateY(3px)}
+#myCards .card+ .card{transform:rotate(3deg) translateY(0)}
+#myCards .card:active{transform:translateY(-14px) rotate(-2deg) translateZ(22px)}
+.card{border-radius:9px}
+.card.back{background:linear-gradient(145deg,#4a1521,#190c13);border:2px solid #d6b46d;color:transparent}
+.board .card{width:clamp(48px,7vw,68px);height:clamp(68px,10vw,94px)}
+.cards .card{animation:dealFromHand .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes handBreath{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+@keyframes dealFromHand{0%{opacity:0;transform:translateY(35px) rotate(10deg) scale(.9)}65%{opacity:1;transform:translateY(-6px) rotate(-2deg) scale(1.02)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@media(max-width:560px){.table{min-height:320px;padding:15px 7px;border-width:9px}.seats{gap:4px}.seat{padding:8px 3px}.seat-name{font-size:10px}.player-hand-stage{min-height:140px}.player-hand-stage .live-hand{width:78%;bottom:-18px}#myCards .card{width:58px;height:82px}}
+@media(prefers-reduced-motion:reduce){.player-hand-stage .live-hand{animation:none}.cards .card{animation:none}}
+
 </style>
 </head>
 <body>
@@ -56,7 +113,27 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.b
   <div class="seats" id="bottomSeats"></div>
 </section>
 <section class="panel">
-  <h2>Твоя рука</h2><div class="cards" id="myCards"></div>
+  <h2>Твоя рука</h2><div class="player-hand-stage" aria-hidden="true"><svg class="live-hand" viewBox="0 0 360 190" role="presentation" aria-hidden="true">
+<defs>
+ <linearGradient id="sleeve" x2="0.9" y2="1"><stop stop-color="#272b38"/><stop offset=".48" stop-color="#101522"/><stop offset="1" stop-color="#05080f"/></linearGradient>
+ <linearGradient id="cuff" x2="0" y2="1"><stop stop-color="#c5a36d"/><stop offset=".45" stop-color="#76512e"/><stop offset="1" stop-color="#3d281b"/></linearGradient>
+ <linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#f3c79d"/><stop offset=".34" stop-color="#d89c70"/><stop offset=".72" stop-color="#b87551"/><stop offset="1" stop-color="#75412f"/></linearGradient>
+ <linearGradient id="skinLight" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset="1" stop-color="#c98660"/></linearGradient>
+ <filter id="handShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="185" cy="170" rx="126" ry="13" fill="#000" opacity=".42" filter="url(#handShadow)"/>
+<path d="M92 190 Q99 157 117 143 L148 126 L233 128 Q269 146 292 190Z" fill="url(#sleeve)" stroke="#060910" stroke-width="3"/>
+<path d="M126 145 Q177 160 249 141 L265 163 Q190 184 112 163Z" fill="url(#cuff)" stroke="#2b1d16" stroke-width="3"/>
+<path d="M145 145 Q185 154 244 142" fill="none" stroke="#f0d39a" stroke-width="2" opacity=".65"/>
+<path d="M128 145 Q123 119 133 91 Q139 75 153 79 Q164 82 160 101 L157 116 L170 69 Q176 51 190 58 Q203 63 195 82 L183 117 L203 64 Q210 48 224 56 Q237 64 227 83 L208 121 L234 87 Q246 74 258 85 Q269 96 255 110 L230 140 Q209 158 178 161 Q145 160 128 145Z" fill="url(#skin)" stroke="#794a37" stroke-width="3"/>
+<path d="M139 94 Q145 83 152 88 Q157 91 153 106 L145 127" fill="none" stroke="#ffe0bd" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<path d="M178 72 Q184 62 190 68 Q194 73 188 89 L177 122" fill="none" stroke="#ffe2c3" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+<path d="M211 69 Q219 60 225 68 Q228 73 221 88 L205 119" fill="none" stroke="#ffe0bd" stroke-width="4" stroke-linecap="round" opacity=".58"/>
+<path d="M239 94 Q247 87 251 94 Q253 99 244 109 L228 129" fill="none" stroke="#f7c9a5" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+<path d="M134 139 Q153 150 178 150 Q202 149 219 135" fill="none" stroke="#874d37" stroke-width="3" opacity=".55"/>
+<path d="M155 122 Q166 127 176 122 M183 118 Q194 124 204 117 M210 119 Q220 122 228 115" fill="none" stroke="#8b513a" stroke-width="2" opacity=".5"/>
+<path d="M148 80 Q155 76 160 83" fill="none" stroke="#ffe9d4" stroke-width="2" opacity=".7"/>
+</svg></div><div class="cards" id="myCards"></div>
   <div class="result" id="result" aria-live="polite">Добро пожаловать за стол.</div>
 </section>
 <section class="panel">

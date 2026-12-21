@@ -23,9 +23,9 @@ replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/
 replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,
  '<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
-const layer='<div id="umMafiaLayer" class="um-mafia-layer" hidden><button id="umMafiaClose" class="um-mafia-close" type="button" aria-label="Вернуться в портал">← В портал</button><iframe id="umMafiaFrame" class="um-mafia-frame" title="Дополнительная игра" sandbox="allow-scripts allow-same-origin"></iframe></div>';
+if(!html.includes('id="umMafiaLayer"')||!html.includes('id="umMafiaFrame"'))throw new Error("Main portal must provide the embedded project layer");
 const templates='<template id="umMafiaTemplate-poker">'+Buffer.from(poker,"utf8").toString("base64")+'</template><template id="umMafiaTemplate-durak">'+Buffer.from(durak,"utf8").toString("base64")+'</template>';
-const bodyClose=html.lastIndexOf("</body>");if(bodyClose<0)throw new Error("Main HTML body close missing");html=html.slice(0,bodyClose)+layer+templates+"\n"+html.slice(bodyClose);
+const bodyClose=html.lastIndexOf("</body>");if(bodyClose<0)throw new Error("Main HTML body close missing");html=html.slice(0,bodyClose)+templates+"\n"+html.slice(bodyClose);
 const out=process.argv[2]||"dist/Igra-standalone.html";
 const dest=path.resolve(root,out);
 fs.mkdirSync(path.dirname(dest),{recursive:true});

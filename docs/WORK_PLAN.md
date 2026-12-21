@@ -612,3 +612,14 @@
 
 - The first standalone CI runs correctly caught that the builder's shared-renderer path matcher was over-escaped, leaving a neighboring-file reference inside the supposedly offline embedded documents. Corrected the matcher in `scripts/build-standalone.cjs` (`151fbab8`).
 - Added source-level assertions for the WebGL context, fallback, reduced motion, resize, visibility pause, context loss and page teardown. Re-running standalone/mobile CI is required to confirm the correction; the earlier failing standalone runs are not counted as passing.
+
+
+### Контрольная точка — отдельные премиальные магазины Mafia Poker и Durak (2026-12-21)
+
+- [x] В общий магазин добавлены отдельные категории Poker и Дурак: интерьеры клубов, поверхности столов и рубашки карт; каждый проект имеет собственный каталог и отдельные выбранные предметы.
+- [x] Добавлены 5 интерьеров + 5 столов + 4 рубашки для Poker и такой же набор для Дурака (28 отдельных предметов). Цены намеренно высокие: примерно 1 100–9 500 виртуальных монет; покупка использует существующий локальный кошелёк и сохраняется в локальном профиле.
+- [x] Экипированные интерьер, поверхность и рубашка передаются в соответствующий изолированный iframe через CSS custom properties; базовые общие косметические предметы остаются fallback.
+- [x] Добавлены статические проверки каталогов и подключения CSS-тем. CI после этих изменений ещё требуется дождаться.
+- [ ] Реалистичные 3D-дилеры, разные взрослые персонажи и их костюмы/скелетные анимации не входят в этот коммит: для них нужны лицензированные rigged-модели, загрузчик/рендерер и отдельная анимация раздачи. Не показывать фиктивные покупки персонажей до реального подключения ассетов.
+- Ограничение экономики прежнее: баланс локальный, клиентский и не защищён серверной проверкой; реальные платежи не добавлялись.
+

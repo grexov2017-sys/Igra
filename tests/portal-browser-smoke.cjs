@@ -7,7 +7,7 @@ const {chromium}=require("playwright");
  const page=await context.newPage(),pageErrors=[],failedRequests=[];
  page.on("requestfailed",r=>failedRequests.push(r.url()+": "+r.failure()?.errorText));
  await page.addInitScript(()=>{let seed=0x1a2b3c4d;Math.random=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};});
- page.on("pageerror",e=>pageErrors.push(e.message));
+ page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
 
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>{
@@ -18,13 +18,15 @@ const {chromium}=require("playwright");
  try{
   await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000}).catch(async e=>{console.error("BOOT_DIAGNOSTICS",JSON.stringify({title:await page.title(),url:page.url(),body:(await page.locator("body").innerText().catch(()=>"" )).slice(0,2000),pageErrors,failedRequests:failedRequests.slice(0,8),blockedExternalRequests:failedRequests.length}));throw e;});
+  await page.waitForTimeout(150);
+  assert.deepEqual(pageErrors,[],"no uncaught runtime errors during portal bootstrap");
   const boot=await page.evaluate(()=>({
    app:!!document.getElementById("app"),stage:!!document.getElementById("stage"),
    nav:[...document.querySelectorAll("#umPortalNav button")].map(x=>x.innerText.trim()),
    meta:Object.keys(META||{}).length,order:(ORDER||[]).length,
-   portal:document.body.classList.contains("um-portal-on")
+   portal:document.body.classList.contains("um-portal-on"),debug:!!window.__UM_DEBUG__,slovolov:!!window.GameSlovolov
   }));
-  assert.ok(boot.app&&boot.stage&&boot.portal,"portal shell mounted");
+  assert.ok(boot.app&&boot.stage&&boot.portal&&boot.debug&&boot.slovolov,"portal shell and game modules mounted");
   assert.deepEqual(boot.nav.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).length,5,"five bottom navigation destinations");
   assert.equal(boot.meta,32);assert.equal(boot.order,32);
   async function nav(label){await page.locator("#umPortalNav button").filter({hasText:label}).click();}

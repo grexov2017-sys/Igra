@@ -469,3 +469,12 @@
 - [x] Portal static checks #50736185899 — success; job `portal-static-check` completed all 43 steps on checkpoint commit `fb3635a86f52dbac9ab217aee2f25e281ea10c66`: https://github.com/grexov2017-sys/Igra/actions/runs/50736185899.
 - [ ] Continue remaining game-module lifecycle review and verify standalone/mobile smoke on the final source state.
 - [ ] Physical Android Chrome/WebView acceptance and complete WebGL Mafia scene with rigged hands remain required before calling the project fully accepted.
+
+
+### Portal shell lifecycle and CI checkpoint (2026-12-21)
+
+- [x] Повторно проверен `portal/portal-shell.js`: открытие Mafia-проекта назначает onload только текущему iframe; закрытие снимает onload, удаляет srcdoc, переключает iframe на about:blank и скрывает слой. Старая игровая страница выгружается, новый запуск не наследует её контекст.
+- [x] Обработчики навигации принадлежат DOM-узлам текущего экрана; при перерисовке узлы удаляются вместе со своими обработчиками. MutationObserver victory overlay создаётся один раз при инициализации shell и наблюдает один постоянный узел результата.
+- [x] Нового подтверждённого lifecycle-дефекта в проверенных участках не найдено; необоснованных изменений не вносилось.
+- [x] Portal static checks #50736369501 — success, все 42 шага job выполнены: https://github.com/grexov2017-sys/Igra/actions/runs/50736369501.
+- [ ] Продолжить аудит сохранений/профиля и оставшихся общих UI-переходов. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.

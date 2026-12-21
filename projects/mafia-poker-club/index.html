@@ -260,7 +260,7 @@ byId("turn").textContent=game.finished?"Раздача завершена":turn?
 const need=Math.max(0,game.currentBet-human.bet);
 byId("checkCall").textContent=need?"Колл "+need:"Чек";
 byId("fold").disabled=!turn;byId("checkCall").disabled=!turn||need>human.stack;
-byId("raise").disabled=!P.canRaise(game,0,40);
+byId("raise").disabled=!turn||!P.canRaise(game,0,40);
 byId("allin").disabled=!turn||human.stack<=0||(human.raiseLocked&&human.stack>need);
 byId("next").hidden=!game.finished||human.stack<=0;
 byId("reset").hidden=human.stack>0;

@@ -120,7 +120,7 @@
       pots.push({amount,winners:winners.map(x=>x.i)});
     }
     s.players.forEach((p,i)=>p.stack+=awards[i]);s.stacks=s.players.map(p=>p.stack);s.finished=true;
-    const max=Math.max(...awards);s.result={type:"showdown",winners:awards.map((v,i)=>v===max&&v>0?i:-1).filter(i=>i>=0),awards,pots,pot:pot(s)};
+    const winners=awards.map((v,i)=>v>0?i:-1).filter(i=>i>=0);s.result={type:"showdown",winners,awards,pots,pot:pot(s)};
   }
   function aiDecision(s,i){
     const p=s.players[i],need=s.currentBet-p.bet,known=p.cards.concat(s.board);

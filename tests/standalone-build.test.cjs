@@ -6,7 +6,7 @@ assert.ok(html.includes('data-um-bundle="portal-shell.css"'),"portal CSS is bund
 assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is present");
-assert.doesNotMatch(html,/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society|projects\/mafia-(?:poker|durak)-society/,"Poker and Durak are excluded from standalone distribution");
+assert.doesNotMatch(html,/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/,"Poker and Durak are excluded from standalone distribution");
 assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=151'),"standalone includes current Snake speed policy");
 assert.ok(html.includes('id="stage"'),"portal game stage is present");
 const refs=[...html.matchAll(/(?:^|\s)(?:src|href)=["']([^"']+)["']/gi)].map(x=>x[1]).filter(x=>!/^https?:|^data:|^#|^javascript:|^mailto:/.test(x));

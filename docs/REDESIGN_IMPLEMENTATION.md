@@ -942,3 +942,12 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - Continuation rule reinforced: after every source, test, or implementation change, update this journal, `docs/WORK_PLAN.md`, and GitHub Issue #5 in the same work sequence. Record exact commit, CI URL/result, and any remaining acceptance boundary. For audit-only work, record what was inspected and the next concrete check.
 - Next: trace where the two polling intervals are created and cleared across enter/exit/restart/visibility transitions. Add a regression and change implementation only if a real lifecycle gap is demonstrated.
 - Physical Android Chrome/WebView acceptance and the full WebGL Mafia room with rigged hands remain outstanding. No changes to `main`, server/Supabase, or user data.
+
+
+## Wordle polling lifecycle — expanded audit — 2026-12-21
+
+- A closer source inspection refined the previous count: Wordle-related extensions install three permanent page-level intervals — 900 ms for dictionary-button mounting, 700 ms for noun-gate badge/fixLive checks, and 600 ms for hard-mode switch painting. A separate 350 ms interval maintains quiet-mode button hiding/toast filtering.
+- These intervals are installed once during page initialization and gate their work on the active game; repeated game entry does not create additional copies. No accumulating timer leak across restarts was demonstrated. They are not explicitly cleared on Wordle exit, so they represent persistent background polling overhead, not a confirmed gameplay correctness defect.
+- Existing `tests/wordle-rules.test.js` covers dictionary structure, duplicate-letter scoring, and hard-mode constraints, but not polling lifecycle.
+- Next: assess whether mount/paint/hide can be driven safely by Play transition/DOM events without changing core game contracts. Before refactoring, add a lifecycle test for repeated entry/exit and active timer count.
+- Audit only; no source code changed. Physical Android acceptance and full WebGL Mafia remain open.

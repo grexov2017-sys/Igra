@@ -99,6 +99,10 @@ const {chromium}=require("playwright");
   assert.equal(await catalogPoker.locator(".player-hand-stage .live-hand").count(),1,"Poker player cards are held by an animated illustrated hand");
   assert.match(await catalogPoker.locator("body").evaluate(x=>getComputedStyle(x).backgroundImage),/radial-gradient/,"Poker renders the private-club ambient room");
   assert.match(await catalogPoker.locator(".player-hand-stage .live-hand").evaluate(x=>getComputedStyle(x).animationName),/handBreath/,"Poker hand has a subtle idle animation");
+  await catalogPoker.locator("#checkCall:not(:disabled)").waitFor({timeout:10000});
+  await catalogPoker.locator("#checkCall").click();
+  assert.ok(await catalogPoker.locator("#playerHandStage.hand-action").count()===1,"Poker player hand reaches forward during a move");
+
 
   await page.locator("#umMafiaClose").click();
   await page.waitForFunction(()=>document.getElementById("umMafiaLayer").hidden);
@@ -112,8 +116,12 @@ const {chromium}=require("playwright");
   await catalogDurak.locator(".hand-stage .live-hand").waitFor();
   assert.equal(await catalogDurak.locator(".hand-stage .live-hand").count(),1,"Durak cards are held by an animated illustrated hand");
   assert.match(await catalogDurak.locator("body").evaluate(x=>getComputedStyle(x).backgroundImage),/radial-gradient/,"Durak renders the private-club ambient room");
+  await catalogDurak.locator("#primary:not(:disabled)").waitFor({timeout:10000});
   await catalogDurak.locator("#hand .card").first().click();
   assert.ok(await catalogDurak.locator("#hand .card.selected").count()===1,"Durak hand cards can be selected over the hand illustration");
+  await catalogDurak.locator("#primary").click();
+  assert.ok(await catalogDurak.locator("#playerHandStage.hand-action").count()===1,"Durak player hand reaches forward to play a card");
+
 
   await page.locator("#umMafiaClose").click();
   await page.waitForFunction(()=>document.getElementById("umMafiaLayer").hidden);

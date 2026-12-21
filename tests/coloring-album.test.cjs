@@ -34,13 +34,16 @@ assert.ok(mounted.children[5].children.length>=24,"category album is paged and s
 mounted.children[5].children[0].onclick();
 assert.ok(S.grid&&S.paint,"first picture opens");
 assert.equal(S.progress.nature,1,"only the first picture is initially unlocked");
-S.paint=S.grid.map(row=>row.slice());
 let targetIndex=-1,target=0;
 for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x++)if(S.grid[y][x]){targetIndex=y*S.grid[y].length+x;target=S.grid[y][x];break;}
 assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
 mounted.children[3].children[0].children[targetIndex].onclick();
 assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
+assert.equal(storage["umColoring.paint.v1"]["nature:1"][Math.floor(targetIndex/12)][targetIndex%12],target,"the tapped cell is saved immediately");
+S.paint=S.grid.map(row=>row.slice());
+S.paint[Math.floor(targetIndex/12)][targetIndex%12]=0;
+mounted.children[3].children[0].children[targetIndex].onclick();
 assert.deepEqual(Array.from(storage["umColoring.paint.v1"]["nature:1"],row=>Array.from(row)),Array.from(S.grid,row=>Array.from(row)),"the stored paint matrix matches the completed board");
 assert.equal(storage["umColoring.album.v1"].nature,2,"correct completion unlocks exactly the next image");
 assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress remains independent");

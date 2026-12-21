@@ -933,3 +933,12 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - Re-inspected both Mafia HTML projects: their current room/table/hand presentation is CSS 3D transforms plus inline SVG; neither contains a WebGL context, canvas renderer, or Three.js runtime. This confirms the WebGL/rigged-hand requirement remains open rather than merely unverified.
 - Next concrete project work remains targeted lifecycle audit of game modules and portal transitions, with regression tests only for reproducible defects. Physical Android Chrome/WebView acceptance is not possible to infer from Chromium CI and remains a separate device test.
 - No changes to `main`, server/Supabase, or user data.
+
+
+## Wordle polling audit and continuation note — 2026-12-21
+
+- Portal Static #716 completed successfully: all 43/43 steps passed. https://github.com/grexov2017-sys/Igra/actions/runs/50738516876.
+- Inspected two Wordle polling intervals (600 ms and 700 ms). Both check whether the relevant mode is active; no reproducible leak or user-visible defect has been established. No source change was made in this audit, avoiding a speculative lifecycle modification.
+- Continuation rule reinforced: after every source, test, or implementation change, update this journal, `docs/WORK_PLAN.md`, and GitHub Issue #5 in the same work sequence. Record exact commit, CI URL/result, and any remaining acceptance boundary. For audit-only work, record what was inspected and the next concrete check.
+- Next: trace where the two polling intervals are created and cleared across enter/exit/restart/visibility transitions. Add a regression and change implementation only if a real lifecycle gap is demonstrated.
+- Physical Android Chrome/WebView acceptance and the full WebGL Mafia room with rigged hands remain outstanding. No changes to `main`, server/Supabase, or user data.

@@ -217,3 +217,15 @@ The current CodeLove developer catalogue and model pages confirm the following e
 - The source says the MIT copyright notice is embedded in each GLB's `asset.copyright` / `asset.extras`, and the complete ZIP downloads include a separate license text. The exact upstream license is linked at `https://models.codelove.in/license/`.
 
 This supersedes earlier shorthand notes that treated the direct model path as a `/library/` path: these two character downloads use `/models/<slug>.glb`; the animation files use `/animations/<clip>.glb`. Page metadata confirms age category Adult and the model specifications, but does not replace inspecting the actual downloaded geometry/materials and bone nodes. The binary downloads are still not committed, so the manifest remains `not-integrated`.
+
+### Actual downloaded candidate inspection (2026-12-21)
+
+The official source files were fetched into `projects/mafia-shared/assets/source-candidates/` and parsed on a GitHub Actions runner. They remain candidates and are not yet wired into either game.
+
+- Businesswoman 02: 1,426,860 bytes; SHA-256 `e5a2baeb5955b8fb51104a1781184aa933751a70d476f58ca1970d5978e7d201`.
+- Female Party 01: 1,169,128 bytes; SHA-256 `a6f61ae78bf89cb8e2d92205cd1361ab088c3c4d52e88c514df1a1572d646d27`.
+- Both files have exactly 80 shared skin-joint names. The root node `Bip01` exists in the full node hierarchy but is not itself a skin joint. The actual right-hand skin bone is `Bip01 R Hand`; left hand is `Bip01 L Hand`. Do not use a generic `RightHand` alias in the runtime manifest.
+- The source metadata embeds `Copyright (c) 2020 Microsoft. MIT License.` and the full MIT license text. The candidate license file preserves that upstream copyright and license; do not replace it with a CodeLove-only copyright notice.
+- Downloaded female clips: Idle 110,432 bytes; Talk 454,908 bytes; Thoughtful 165,912 bytes; Walk 46,748 bytes. Each source GLB has a generic animation name `Take 001` (62, 64, 62 and 30 channels respectively). The rig loader now supports per-file semantic aliases (Idle/Talk/Thoughtful/Walk) without mutating the source clip object; the manifest gate checks one unique alias per clip. This is required because the source files all reuse the same generic clip name.
+
+The acquisition runner verified each clip's 80-bone skeleton against both models and checked all channel targets against the model node hierarchy. The hand candidate is now known structurally; the actual gripping/dealing animation still needs to be authored and visually checked. The candidate inspection report records hashes, byte sizes, node names, hand candidates, extensions and source URLs. Do not mark the runtime manifest `ready` yet.

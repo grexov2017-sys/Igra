@@ -74,6 +74,8 @@ jobs:
         run: node tests/react-lifecycle.test.cjs
       - name: Verify Anagram campaign and letter rules
         run: node tests/anagram-rules.test.js
+      - name: Verify Chess and Checkers rules engines
+        run: node tests/chess-checkers-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

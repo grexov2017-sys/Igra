@@ -1,5 +1,6 @@
 "use strict";
 // One-shot source acquisition; only the branch-scoped Actions workflow commits these candidate files.
+// Track the full node hierarchy as well as skin joints: Biped clips may key helper/root nodes.
 const fs=require("node:fs");
 const path=require("node:path");
 const crypto=require("node:crypto");

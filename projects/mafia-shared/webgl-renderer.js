@@ -16,7 +16,7 @@ target.insertBefore(canvas,target.firstChild);
 for(var child=target.firstChild;child;child=child.nextSibling){
  if(child!==canvas&&child.nodeType===1&&root.getComputedStyle(child).position==="static")child.style.position="relative";
 }
-var gl=null,program=null,buffer=null,raf=0,observer=null,dead=false,lost=false,visible=true;
+var gl=null,program=null,buffer=null,raf=0,observer=null,dead=false,lost=false,visible=true,resizeBound=false;
 var reduced=root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var start=0;
 function shader(type,source){var s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw new Error("shader compile");}return s;}
@@ -26,7 +26,7 @@ function setup(){
   gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false})||canvas.getContext("experimental-webgl");
   if(!gl){canvas.setAttribute("data-renderer","fallback");return;}
   var vs=shader(gl.VERTEX_SHADER,"attribute vec2 a_position; varying vec2 v_uv; void main(){v_uv=a_position*.5+.5;gl_Position=vec4(a_position,0.0,1.0);}");
-  var fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec2 v_uv; uniform vec2 u_size; uniform float u_time; void main(){vec2 p=(v_uv-.5)*vec2(u_size.x/max(1.0,u_size.y),1.0);float d=length(p/vec2(.49,.37));float mask=1.0-smoothstep(.94,1.025,d);float rim=smoothstep(.965,.925,d)*(1.0-smoothstep(1.005,1.035,d));float light=0.5+0.5*sin(u_time*.22+v_uv.x*3.1+v_uv.y*1.7);vec3 deep=vec3(.018,.105,.071);vec3 felt=vec3(.075,. thirty,. nineteen);vec3 green=mix(deep,vec3(.055,. thirty,. seventeen),clamp(1.0-d,0.0,1.0));green+=vec3(.018,.035,.021)*light*(1.0-d);vec3 gold=vec3(.72,. fifty,. nineteen);vec3 color=mix(green,gold,rim*.62);gl_FragColor=vec4(color,mask*.46);}");
+  var fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec2 v_uv; uniform vec2 u_size; uniform float u_time; void main(){vec2 p=(v_uv-.5)*vec2(u_size.x/max(1.0,u_size.y),1.0);float d=length(p/vec2(.49,.37));float mask=1.0-smoothstep(.94,1.025,d);float rim=smoothstep(.925,.965,d)*(1.0-smoothstep(1.005,1.035,d));float light=0.5+0.5*sin(u_time*.22+v_uv.x*3.1+v_uv.y*1.7);vec3 deep=vec3(.018,.105,.071);vec3 felt=vec3(.075,.30,.19);vec3 green=mix(deep,vec3(.055,.30,.17),clamp(1.0-d,0.0,1.0));green+=vec3(.018,.035,.021)*light*(1.0-d);vec3 gold=vec3(.72,.50,.19);vec3 color=mix(green,gold,rim*.62);gl_FragColor=vec4(color,mask*.46);}");
   program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
   gl.deleteShader(vs);gl.deleteShader(fs);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("program link");
@@ -54,7 +54,7 @@ function fallback(){pause();if(gl){try{if(buffer)gl.deleteBuffer(buffer);if(prog
 function onLost(e){if(e&&e.preventDefault)e.preventDefault();lost=true;pause();}
 function onRestored(){lost=false;gl=null;program=null;buffer=null;setup();}
 function destroy(){
- if(dead)return;dead=true;pause();if(observer)observer.disconnect();
+ if(dead)return;dead=true;pause();if(observer)observer.disconnect();if(resizeBound)root.removeEventListener("resize",resize);
  doc.removeEventListener("visibilitychange",visibility);root.removeEventListener("pagehide",destroy);canvas.removeEventListener("webglcontextlost",onLost);canvas.removeEventListener("webglcontextrestored",onRestored);
  if(gl){try{if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}catch(e){}}
  if(canvas.parentNode)canvas.parentNode.removeChild(canvas);if(target.__umWebGLRenderer)delete target.__umWebGLRenderer;target.style.position=oldPosition;
@@ -62,6 +62,6 @@ function destroy(){
 function visibility(){if(doc.hidden)pause();else resume();}
 canvas.addEventListener("webglcontextlost",onLost,false);canvas.addEventListener("webglcontextrestored",onRestored,false);
 doc.addEventListener("visibilitychange",visibility);root.addEventListener("pagehide",destroy,{once:true});
-if(root.ResizeObserver){observer=new root.ResizeObserver(resize);observer.observe(target);}else root.addEventListener("resize",resize);
+if(root.ResizeObserver){observer=new root.ResizeObserver(resize);observer.observe(target);}else{root.addEventListener("resize",resize);resizeBound=true;}
 setup();
 })();

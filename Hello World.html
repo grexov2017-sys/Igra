@@ -681,6 +681,11 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .mboard{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:6px;padding:18px 14px;background:linear-gradient(150deg,#1a2340,#0d1428);border-radius:16px;border:1px solid var(--line2)}
 .mchar{position:relative;width:46px;height:100px}
 .mslot{position:absolute;border-radius:4px;cursor:pointer}.mslot:hover{background:#ffffff14}
+.mslot.is-lit{z-index:5;background:#ffb13b24;box-shadow:0 0 10px #ff8a3d99,0 0 20px #ff5b2b55}
+.mslot.is-lit::after{content:"";position:absolute;z-index:6;width:13px;height:18px;pointer-events:none;border-radius:55% 45% 55% 45%;background:radial-gradient(ellipse at 50% 72%,#fff8b1 0 16%,#ffd45b 28%,#ff8b32 53%,#f04425 70%,transparent 78%);filter:drop-shadow(0 0 5px #ff9a38);animation:matchIgnite .22s ease-in-out infinite alternate}
+.mslot.is-lit-h::after{left:-7px;top:50%;transform:translateY(-50%) rotate(-25deg)}
+.mslot.is-lit-v::after{top:-8px;left:50%;transform:translateX(-50%) rotate(25deg)}
+@keyframes matchIgnite{from{opacity:.72;filter:brightness(.88) drop-shadow(0 0 3px #ff9a38)}to{opacity:1;filter:brightness(1.25) drop-shadow(0 0 8px #ffdc72)}}
 #ovLand{position:fixed;inset:0;z-index:93;display:none;background:#04070fee}#ovLand.on{display:flex}
 .land-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 8px) 10px calc(var(--sb) + 8px)}
 .land-h{display:flex;align-items:center;gap:8px}.land-h .t{flex:1;font-size:12.5px;font-weight:800;color:var(--dim);text-align:center}
@@ -4062,6 +4067,8 @@ hf=S.show&&S.hf&&S.hf.c===ci&&S.hf.s===k,
 ht=S.show&&S.ht&&S.ht.c===ci&&S.ht.s===k;
 var tr=(p[5]?"rotate("+p[5]+"deg)":"")+(sel?" scale(1.2)":"");
 if(slot.style.transform!==tr)slot.style.transform=tr;
+slot.classList.toggle("is-lit",!!sel);slot.classList.toggle("is-lit-h",p[4]==="h");slot.classList.toggle("is-lit-v",p[4]!=="h");
+slot.setAttribute("aria-pressed",sel?"true":"false");
 var fl=sel?"drop-shadow(0 0 7px #4d9dff)":"";
 if(slot.style.filter!==fl)slot.style.filter=fl;
 var bg=hf?"#ff5f6d66":ht?"#3ddc9755":"";

@@ -59,7 +59,7 @@ function create(THREE,GLTFLoader,environment){
   }
   var phaseClips=options.phaseClips||{},requiredClips=(options.requiredClips||[]).slice();
   Object.keys(phaseClips).forEach(function(phase){var clip=phaseClips[phase];if(clip&&requiredClips.indexOf(clip)<0)requiredClips.push(clip);});
-  return rigLoader.load(path,{requiredBones:options.requiredBones||[],requiredClips:requiredClips,animationPaths:options.animationPaths||[]}).then(function(loaded){
+  return rigLoader.load(path,{requiredBones:options.requiredBones||[],requiredClips:requiredClips,animationPaths:options.animationPaths||[],animationClipNames:options.animationClipNames||[]}).then(function(loaded){
    rig=loaded;
    if(disposed){rig.dispose();return null;}
    try{

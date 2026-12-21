@@ -44,7 +44,9 @@ function create(THREE,GLTFLoader,environment){
    try{onError(error);}catch(e){}
    throw error;
   }
-  return rigLoader.load(path,{requiredBones:options.requiredBones||[],requiredClips:options.requiredClips||[]}).then(function(loaded){
+  var phaseClips=options.phaseClips||{},requiredClips=(options.requiredClips||[]).slice();
+  Object.keys(phaseClips).forEach(function(phase){var clip=phaseClips[phase];if(clip&&requiredClips.indexOf(clip)<0)requiredClips.push(clip);});
+  return rigLoader.load(path,{requiredBones:options.requiredBones||[],requiredClips:requiredClips}).then(function(loaded){
    rig=loaded;
    if(disposed){rig.dispose();return null;}
    try{
@@ -54,7 +56,11 @@ function create(THREE,GLTFLoader,environment){
     stageScene.add(new THREE.AmbientLight(0xffffff,options.ambientIntensity||1.35));
     var key=new THREE.DirectionalLight(0xffe2b2,options.keyIntensity||2.1);
     if(key.position&&typeof key.position.set==="function")key.position.set(-2,4,5);
-    stageScene.add(key);stageScene.add(rig.scene);
+    stageScene.add(key);
+    if(rig.scene.position&&typeof rig.scene.position.set==="function")rig.scene.position.set.apply(rig.scene.position,options.modelPosition||[0,0,0]);
+    if(rig.scene.rotation&&typeof rig.scene.rotation.set==="function")rig.scene.rotation.set.apply(rig.scene.rotation,options.modelRotation||[0,0,0]);
+    if(rig.scene.scale&&typeof rig.scene.scale.set==="function")rig.scene.scale.set.apply(rig.scene.scale,options.modelScale||[1,1,1]);
+    stageScene.add(rig.scene);
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
     renderer.setPixelRatio(Math.max(0.5,Math.min(environment.devicePixelRatio||1,options.maxPixelRatio||1.5)));
     if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;

@@ -1717,6 +1717,14 @@ rq.onsuccess=function(ev){clearTimeout(guard);
 self._idb=ev.target.result;self._idbReady=true;self._idbFailed=false;
 try{self._idb.onversionchange=function(){try{self._idb.close();}catch(e){}
 self._idb=null;self._idbReady=false;};}catch(e){}
+if(self._wipePending){
+try{var wt=self._idb.transaction(["kv","imgs"],"readwrite");
+wt.objectStore("kv").clear();wt.objectStore("imgs").clear();
+wt.oncomplete=function(){var f=self._wipeFinish;self._wipePending=false;self._wipeFinish=null;if(f)f();};
+wt.onerror=wt.onabort=function(){var f=self._wipeFinish;self._wipePending=false;self._wipeFinish=null;if(f)f();};
+}catch(we){var wf=self._wipeFinish;self._wipePending=false;self._wipeFinish=null;if(wf)wf();}
+return;
+}
 var q=self._idbQ.slice();self._idbQ=[];
 q.forEach(function(f){try{f();}catch(e){}});};
 rq.onerror=function(){clearTimeout(guard);self._idbReady=false;self._idbFailed=true;self._idbQ=[];};
@@ -1778,6 +1786,14 @@ localStorage.setItem("um11.save",JSON.stringify({name:keepName,email:keepEmail,l
 localStorage.setItem("um13.profile",JSON.stringify({xp:0,coins:0,unl:{},theme:"night",daily:null,flash:{},c:{},pid:keepPid||("P"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*46656).toString(36).toUpperCase())}));
 }catch(e6){}
 try{location.reload();}catch(e7){try{location.href=location.href;}catch(e8){}}}
+if(HAS_IDB&&!this._idb&&!this._idbFailed){
+this._wipePending=true;this._wipeFinish=finish;
+var self=this;
+var guard=wait(7000,function(){
+if(!self._wipePending)return;
+self._wipePending=false;self._wipeFinish=null;finish();
+});
+}else{
 var guard=wait(1600,finish);
 if(HAS_IDB&&this._idb){
 try{
@@ -1789,6 +1805,7 @@ tx.onerror=function(){clearTimeout(guard);finish();};
 tx.onabort=function(){clearTimeout(guard);finish();};
 }catch(e9){clearTimeout(guard);finish();}}
 else{clearTimeout(guard);finish();}
+}
 this._idbFailed=true;}
 };
 DB.openIDB();

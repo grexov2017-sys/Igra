@@ -95,6 +95,11 @@ const {chromium}=require("playwright");
   const catalogPoker=page.frameLocator("#umMafiaFrame");
   await catalogPoker.locator("#myCards .card").first().waitFor();
   assert.ok(await catalogPoker.locator(".table").evaluate(x=>getComputedStyle(x).transform!=="none"),"Poker table receives 3D transform styling");
+  await catalogPoker.locator(".player-hand-stage .live-hand").waitFor();
+  assert.equal(await catalogPoker.locator(".player-hand-stage .live-hand").count(),1,"Poker player cards are held by an animated illustrated hand");
+  assert.match(await catalogPoker.locator("body").evaluate(x=>getComputedStyle(x).backgroundImage),/radial-gradient/,"Poker renders the private-club ambient room");
+  assert.match(await catalogPoker.locator(".player-hand-stage .live-hand").evaluate(x=>getComputedStyle(x).animationName),/handBreath/,"Poker hand has a subtle idle animation");
+
   await page.locator("#umMafiaClose").click();
   await page.waitForFunction(()=>document.getElementById("umMafiaLayer").hidden);
   await nav("Игры");
@@ -104,6 +109,12 @@ const {chromium}=require("playwright");
   const catalogDurak=page.frameLocator("#umMafiaFrame");
   await catalogDurak.locator("#hand .card").first().waitFor();
   assert.ok(await catalogDurak.locator(".field").evaluate(x=>getComputedStyle(x).transform!=="none"),"Durak table receives 3D transform styling");
+  await catalogDurak.locator(".hand-stage .live-hand").waitFor();
+  assert.equal(await catalogDurak.locator(".hand-stage .live-hand").count(),1,"Durak cards are held by an animated illustrated hand");
+  assert.match(await catalogDurak.locator("body").evaluate(x=>getComputedStyle(x).backgroundImage),/radial-gradient/,"Durak renders the private-club ambient room");
+  await catalogDurak.locator("#hand .card").first().click();
+  assert.ok(await catalogDurak.locator("#hand .card.selected").count()===1,"Durak hand cards can be selected over the hand illustration");
+
   await page.locator("#umMafiaClose").click();
   await page.waitForFunction(()=>document.getElementById("umMafiaLayer").hidden);
 

@@ -1080,3 +1080,14 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Current standalone artifact `dist/Igra-standalone.html` is published in `f220fc1`; verified tree size is 12,103,584 bytes. It is built from the current HTML source, including the Wordle quiet-mode optimization.
 - The next required gate is physical Android Chrome/WebView acceptance using `docs/ANDROID_ACCEPTANCE.md`. Chromium viewport smoke is not a substitute. Do not start server/Supabase work or declare Android accepted before the device checklist is completed.
 - Only `redesign/portal-foundation` was changed. `main`, server, Supabase, local progress keys and user saves remain untouched.
+
+
+### Требование полной замены покера и «Дурака» — спецификация зафиксирована (2026-12-21)
+
+- Пользователь отклонил текущую графику и реализацию двух карточных приложений; принято направление полной переработки, а не косметического редизайна.
+- Создана docs/CARD_GAMES_REBUILD.md: независимая продуктовая спецификация, функциональные области, оригинальная визуальная система, офлайн-режимы/боты, будущая онлайн-архитектура, Google account linking, ограничения виртуальной экономики и критерии приёмки.
+- Инвентаризированы текущие приложения: Poker сейчас — локальный Texas Hold'em против трёх ботов с сайд-потами; Durak — локальный подкидной на двоих против AI. Оба README подтверждают отсутствие сетевой игры и внешней регистрации в текущих сборках. Значит онлайн ещё не реализован и не должен изображаться как готовая функция.
+- Текущие файлы: projects/mafia-poker-club/{index.html,engine.js}, projects/mafia-durak-society/{index.html,engine.js}; отдельные engine tests и .github/workflows/mafia-engines.yml. Пока ничего из них не удалено/не переписано.
+- В функциональном ориентире учтены общие категории возможностей, описанные в официальной документации World Poker Club (режимы Hold'em/Omaha, столы, Sit & Go/турниры, приватные столы, профили, события, задания, чат и достижения) и публичных описаниях Durak Online (подкидной/переводной, 2–6 игроков, разные колоды, правила подкидывания, приватные игры, друзья, чат, рейтинги). Это функциональный анализ, не заимствование интерфейса/ресурсов. Ссылки: https://crazypandagames.com/en/documentation-world-poker-club/ ; https://play.google.com/store/apps/details?id=com.rstgames.durak ; https://play.google.com/store/apps/details?id=online.durak.life
+- Онлайн-часть требует будущего авторитетного backend и двух реальных клиентов; текущие HTML-проекты являются офлайн-прототипами. По AGENTS.md следующий обязательный gate текущего портала — Android Chrome/WebView приёмка. До неё не начинать Supabase/server/OAuth изменения.
+- Рабочая ветка остаётся redesign/portal-foundation; main, production, сервер, Supabase и пользовательские данные не затронуты. Код игр пока не менялся. Следующий шаг после Android gate — детальный аудит Google-входа/сохранений/интеграции и построение новых offline engines/UI по спецификации.

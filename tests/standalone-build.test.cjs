@@ -42,6 +42,9 @@ function embedded(id,title,globalName){
 }
 const pokerBytes=embedded("umMafiaTemplate-poker","Mafia Poker Club","MafiaPokerCore");
 const durakBytes=embedded("umMafiaTemplate-durak","Mafia Durak Society","MafiaDurakCore");
+const pokerTemplate=Buffer.from(html.match(/<template id="umMafiaTemplate-poker">([A-Za-z0-9+/=]+)<\\/template>/)[1],"base64").toString("utf8");
+assert.ok(pokerTemplate.includes("post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;"),"standalone embeds the short-big-blind preflop price fix");
+assert.ok(!pokerTemplate.includes('s.street="preflop";s.currentBet=20;s.minRaise=20'),"standalone must not retain the fixed 20-chip preflop call price");
 const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
 for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){

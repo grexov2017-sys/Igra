@@ -3,7 +3,7 @@
 function create(THREE,rig,options){
  options=options||{};
  if(!THREE||!rig||!rig.mixer||!Array.isArray(rig.clips))throw new TypeError("THREE and a loaded dealer rig are required");
- var mixer=rig.mixer,clips=Object.create(null),active=null,lastAction=null,disposed=false;
+ var mixer=rig.mixer,clips=Object.create(null),active=null,lastAction=null,disposed=false,updateCount=0,lastDelta=0;
  rig.clips.forEach(function(clip){if(clip&&clip.name)clips[clip.name]=clip;});
  var phaseClips=options.phaseClips||{},markerAt=options.markerAt||{grip:0.35,release:0.78};
  var onAttach=typeof options.attachCard==="function"?options.attachCard:function(){};
@@ -43,7 +43,7 @@ function create(THREE,rig,options){
  }
  function update(delta){
   if(disposed)return;
-  var step=Math.max(0,Number(delta)||0),record=active;
+  var step=Math.max(0,Number(delta)||0),record=active;updateCount++;lastDelta=step;
   if(record){
    var duration=Number(record.clip.duration)||0;
    if(duration>0){
@@ -85,7 +85,7 @@ function create(THREE,rig,options){
   mixer.removeEventListener("finished",onFinished);
   try{mixer.stopAllAction();}catch(e){}
  }
- return {animate:animate,update:update,stop:stop,attachCard:attachCard,releaseCard:releaseCard,restoreCard:restoreCard,dispose:dispose,isDisposed:function(){return disposed;}};
+ return {animate:animate,update:update,stop:stop,attachCard:attachCard,releaseCard:releaseCard,restoreCard:restoreCard,dispose:dispose,isDisposed:function(){return disposed;},getDiagnostics:function(){return {updateCount:updateCount,lastDelta:lastDelta,active:active?{phase:active.phase,clip:active.clip&&active.clip.name,duration:active.clip&&active.clip.duration,actionTime:active.action&&active.action.time,timeScale:active.action&&active.action.timeScale,enabled:active.action&&active.action.enabled,paused:active.action&&active.action.paused}:null};}};
 }
 var api={create:create};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;

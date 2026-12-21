@@ -12,6 +12,29 @@ function inside(base,relative){
   return resolved;
 }
 function sha256(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
+function validateGLB(bytes,id){
+  if(bytes.length<20||bytes.toString("ascii",0,4)!=="glTF")fail(id+": invalid GLB magic/header");
+  if(bytes.readUInt32LE(4)!==2)fail(id+": GLB version must be 2");
+  if(bytes.readUInt32LE(8)!==bytes.length)fail(id+": GLB declared total length does not match file");
+  let offset=12,hasJSON=false;
+  while(offset<bytes.length){
+    if(offset+8>bytes.length)fail(id+": truncated GLB chunk header");
+    const length=bytes.readUInt32LE(offset);
+    const type=bytes.readUInt32LE(offset+4);
+    offset+=8;
+    if(length%4!==0||offset+length>bytes.length)fail(id+": invalid GLB chunk length");
+    if(type===0x4E4F534A){
+      if(hasJSON)fail(id+": duplicate GLB JSON chunk");
+      let document;
+      try{document=JSON.parse(bytes.toString("utf8",offset,offset+length).replace(/[\\u0000 ]+$/g,""));}
+      catch(_){fail(id+": invalid GLB JSON chunk");}
+      if(!document||!document.asset||document.asset.version!=="2.0")fail(id+": glTF asset.version must be 2.0");
+      hasJSON=true;
+    }
+    offset+=length;
+  }
+  if(offset!==bytes.length||!hasJSON)fail(id+": GLB must contain a complete JSON chunk");
+}
 function verify(manifest,base){
   if(!manifest||manifest.schemaVersion!==1)fail("unsupported manifest schema");
   if(!["not-integrated","ready"].includes(manifest.status))fail("status must be not-integrated or ready");

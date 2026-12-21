@@ -62,6 +62,8 @@ jobs:
         run: node tests/tetris-geometry.test.js
       - name: Verify Sea Battle fleet placement and shot rules
         run: node tests/sea-battle-rules.test.js
+      - name: Verify Sea Battle helper timer lifecycle
+        run: node tests/sea-battle-lifecycle.test.cjs
       - name: Verify Snake animation lifecycle
         run: node tests/snake-lifecycle.test.js
       - name: Verify Fifteen Puzzle campaign solvability

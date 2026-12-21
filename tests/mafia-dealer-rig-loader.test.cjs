@@ -34,9 +34,11 @@ function fixture(){
  assert.equal(f.calls[0],"load:assets/dealer.glb");
  const skeletonOnly=fixture();
  skeletonOnly.hand.isBone=false;skeletonOnly.forearm.isBone=false;
+ skeletonOnly.hand.name="Bip01_R_Hand";skeletonOnly.forearm.name="Bip01_R_Forearm";
  const skeletonOnlyLoader=rigLoader.create(skeletonOnly.THREE,()=>skeletonOnly.loader);
- const skeletonOnlyRig=await skeletonOnlyLoader.load("assets/skeleton-bones.glb",{requiredBones:["RightHand","RightForeArm"]});
- assert.equal(skeletonOnlyRig.bones.RightHand,skeletonOnly.hand,"bone map must include bones referenced by SkinnedMesh.skeleton even if traversal flags are absent");
+ const skeletonOnlyRig=await skeletonOnlyLoader.load("assets/skeleton-bones.glb",{requiredBones:["Bip01 R Hand","Bip01 R Forearm"]});
+ assert.equal(skeletonOnlyRig.bones["Bip01 R Hand"],skeletonOnly.hand,"source bone names with spaces must resolve to Three.js sanitized underscore names");
+ assert.equal(skeletonOnlyRig.bones["Bip01_R_Hand"],skeletonOnly.hand,"runtime bone name must remain available as an exact key");
  skeletonOnlyRig.dispose();
  rig.dispose();rig.dispose();
  assert.equal(rig.isDisposed(),true);
@@ -87,5 +89,5 @@ function fixture(){
  const noSkinLoader=rigLoader.create(noSkin.THREE,()=>noSkin.loader);
  await assert.rejects(noSkinLoader.load("assets/not-rigged.glb"),/no skinned mesh/);
  assert.throws(()=>rigLoader.create(null,()=>{}),/AnimationMixer/);
- console.log("Mafia rig loader: offline path gate, embedded and external animation clips, semantic alias mapping, skeleton-backed bone lookup, bone/clip validation and GPU resource disposal verified.");
+ console.log("Mafia rig loader: offline path gate, embedded and external animation clips, semantic alias mapping, skeleton-backed bone lookup, sanitized source/runtime bone-name aliases, bone/clip validation and GPU resource disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -10,7 +10,10 @@ const {chromium}=require("playwright");
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  async function checkFrame(target,game){
-  await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:30000});
+  await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:10000}).catch(async error=>{
+   const diagnostic=await target.evaluate(()=>{const host=document.getElementById("mafiaDealerStage");return {url:location.href,host:!!host,state:host&&host.dataset.state,error:host&&host.dataset.error,three:!!window.UMMafiaThree,scene:!!window.UMDealerRigScene,loader:!!window.UMDealerRigLoader,integration:!!window.__UMDealerGame};});
+   throw new Error("dealer stage never reached ready/fallback state: "+JSON.stringify(diagnostic)+"; "+error.message);
+  });
   const stateInfo=await target.locator("#mafiaDealerStage").evaluate(node=>({state:node.dataset.state,error:node.dataset.error}));
   assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no diagnostic"));
   const result=await target.evaluate(()=>{
@@ -23,7 +26,7 @@ const {chromium}=require("playwright");
   assert.equal(result.rightHand,true);
   assert.deepEqual(result.clips,["Idle","Talk","Thoughtful","Walk"]);
   assert.equal(result.canvas,true);
-  await target.evaluate(()=>window.__UMDealerGame.play("TALK"));
+  await target.evaluate(()=>{window.__UMDealerGame.play("TALK");return true;});
  }
  try{
   await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});

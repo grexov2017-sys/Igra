@@ -46,6 +46,9 @@ function fixture(){
  await release;
  assert.deepEqual(markers,["grip","release"]);
  await assert.rejects(adapter.animate("UNKNOWN",{}),/missing dealer animation/);
+ const brokenMarker=adapter.animate("GRIP_CARD",{markers:["grip"],mark(){throw new Error("card attach failed");}});
+ adapter.update(0.4);
+ await assert.rejects(brokenMarker,/card attach failed/);
  const pending=adapter.animate("DEAL_TO_SEAT",{markers:[],mark(){}});
  adapter.stop();
  await assert.rejects(pending,/cancelled/);
@@ -55,6 +58,7 @@ function fixture(){
  assert.equal(f.listeners.finished,undefined);
  assert.ok(f.calls.includes("stop-all"));
  assert.throws(()=>adapterFactory.create(null,f.rig),/THREE and a loaded dealer rig/);
+ assert.throws(()=>adapterFactory.create({LoopOnce:1},{mixer:{},clips:[]}),/AnimationMixer event, clipAction and update methods/);
  const integrated=fixture(),sequenceMarkers=[],integratedCards=[];
  const integratedAdapter=adapterFactory.create(integrated.THREE,integrated.rig,{
   phaseClips:{REACH_DECK:"Reach",GRIP_CARD:"Grip",LIFT_CARD:"Lift",DEAL_TO_SEAT:"Deal",RELEASE_CARD:"Release",RETURN_TO_IDLE:"Return"},

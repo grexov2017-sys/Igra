@@ -3,8 +3,11 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 const html=fs.readFileSync("Hello World.html","utf8");
-const match=html.match(/function clearAll\(S\)\{[\s\S]*?\n\}/);
-assert.ok(match,"Rebus clearAll implementation is present");
+const marker=html.indexOf("A letter may still be in its 330ms fly animation");
+const start=html.lastIndexOf("function clearAll(S){",marker);
+const end=html.indexOf("\n}",marker)+2;
+assert.ok(marker>=0&&start>=0&&end>start,"Rebus clearAll implementation is present");
+const source=html.slice(start,end);
 let synced=0,clicked=0;
 const context={
   ensure(S){if(!S.src)S.src=[];if(!S.used)S.used=[];},
@@ -13,7 +16,7 @@ const context={
   syncBoard(){synced++;}
 };
 vm.createContext(context);
-vm.runInContext(match[0],context);
+vm.runInContext(source,context);
 const S={solved:false,busy:true,slots:["А","Б",""],lock:[false,false,false],src:[0,1,-1],used:[true,true,false]};
 context.clearAll(S);
 assert.equal(S.busy,false,"Clear releases a pending letter-animation lock");

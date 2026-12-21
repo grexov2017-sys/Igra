@@ -1,0 +1,66 @@
+"use strict";
+const fs=require("node:fs");
+const path=require("node:path");
+const crypto=require("node:crypto");
+const root=path.resolve(__dirname,"..");
+const manifestPath=path.join(root,"projects/mafia-shared/dealer-assets.json");
+function fail(message){throw new Error("Dealer asset gate: "+message);}
+function inside(base,relative){
+  if(typeof relative!=="string"||!relative||path.isAbsolute(relative)||relative.split(/[\\/]/).includes(".."))fail("asset paths must be relative and cannot traverse directories");
+  const resolved=path.resolve(base,relative);
+  if(resolved!==base&&!resolved.startsWith(base+path.sep))fail("asset path escapes repository");
+  return resolved;
+}
+function sha256(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
+function verify(manifest,base){
+  if(!manifest||manifest.schemaVersion!==1)fail("unsupported manifest schema");
+  if(!["not-integrated","ready"].includes(manifest.status))fail("status must be not-integrated or ready");
+  const runtime=manifest.runtime||{};
+  const characters=manifest.characters||[];
+  if(!Array.isArray(characters))fail("characters must be an array");
+  if(manifest.status==="not-integrated"){
+    if(characters.length)fail("not-integrated manifest cannot list shippable characters");
+    if(runtime.threeModule||runtime.gltfLoaderModule||runtime.decoderModule)fail("runtime modules cannot be declared ready before asset integration");
+    return {ready:false,characters:0};
+  }
+  for(const key of ["threeModule","gltfLoaderModule"]) {
+    if(typeof runtime[key]!=="string")fail("ready manifest requires "+key);
+    const file=inside(base,runtime[key]);
+    if(!fs.existsSync(file)||!fs.statSync(file).isFile())fail("missing local runtime module: "+runtime[key]);
+  }
+  if(runtime.decoderModule){
+    const file=inside(base,runtime.decoderModule);
+    if(!fs.existsSync(file)||!fs.statSync(file).isFile())fail("missing local decoder module: "+runtime.decoderModule);
+  }
+  if(!characters.length)fail("ready manifest requires at least one character");
+  for(const [index,item] of characters.entries()){
+    if(!item||typeof item.id!=="string"||!item.id.trim())fail("character "+index+" needs an id");
+    if(typeof item.model!=="string"||!item.model.endsWith(".glb"))fail(item.id+": model must be a local .glb");
+    const model=inside(base,item.model);
+    if(!fs.existsSync(model)||!fs.statSync(model).isFile())fail(item.id+": missing GLB "+item.model);
+    const bytes=fs.readFileSync(model);
+    if(bytes.length<12||bytes.toString("ascii",0,4)!=="glTF")fail(item.id+": invalid GLB magic/header");
+    const declared=Number(item.bytes);
+    if(!Number.isSafeInteger(declared)||declared!==bytes.length)fail(item.id+": declared byte size does not match file");
+    if(bytes.length>4*1024*1024)fail(item.id+": GLB exceeds 4 MiB review threshold");
+    if(typeof item.sha256!=="string"||item.sha256!==sha256(model))fail(item.id+": SHA-256 mismatch");
+    if(typeof item.licenseFile!=="string")fail(item.id+": licenseFile is required");
+    const license=inside(base,item.licenseFile);
+    if(!fs.existsSync(license)||!fs.statSync(license).isFile()||!fs.readFileSync(license,"utf8").trim())fail(item.id+": license file missing or empty");
+    if(typeof item.license!=="string"||!item.license.trim())fail(item.id+": license identifier is required");
+    if(item.commercialUse!==true||item.redistribution!==true)fail(item.id+": commercial use and redistribution must be explicitly approved");
+    if(!Array.isArray(item.requiredBones)||!item.requiredBones.includes("RightHand"))fail(item.id+": requiredBones must include RightHand");
+    if(!Array.isArray(item.requiredClips)||!item.requiredClips.includes("Idle"))fail(item.id+": requiredClips must include Idle");
+  }
+  return {ready:true,characters:characters.length};
+}
+if(require.main===module){
+  try{
+    const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
+    const result=verify(manifest,root);
+    console.log(result.ready
+      ?"Dealer asset gate: READY ("+result.characters+" licensed local character(s))."
+      :"Dealer asset gate: NOT INTEGRATED (correctly marked; no GLB or runtime bundle claimed).");
+  }catch(error){console.error(error.message);process.exitCode=1;}
+}
+module.exports={verify};

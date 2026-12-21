@@ -21,6 +21,12 @@ console.log("Sea Battle water: smooth local gradients only; no repeated bitmap t
 assert.match(html,/function sloop\(t\)\{if\(!modal\|\|!sren\|\|!scv\|\|!scont\)\{sraf=0;return;\}if\(doc\.hidden\)\{sraf=0;return;\}sraf=requestAnimationFrame\(sloop\);/);
 assert.match(html,/on\(doc,"visibilitychange",function\(\)\{if\(!doc\.hidden&&modal&&sren&&!sraf\)\{lastT=0;sraf=requestAnimationFrame\(sloop\);\}\}\);/);
 
+/* New Year splash canvas must suspend RAF while hidden and resume on visibility. */
+assert.ok(html.includes("function frame(ts){if(dead)return;if(!D.getElementById(\"splash\")){destroy();return;}\nif(D.hidden||!ctx){raf=0;return;}raf=W.requestAnimationFrame(frame);"));
+assert.ok(html.includes("function onVisibility(){if(D.hidden){if(raf){W.cancelAnimationFrame(raf);raf=0;}return;}if(!dead&&ctx&&!reduce&&!raf)raf=W.requestAnimationFrame(frame);}"));
+assert.ok(html.includes("D.removeEventListener(\"visibilitychange\",onVisibility);"));
+assert.ok(html.includes("D.addEventListener(\"visibilitychange\",onVisibility);"));
+
 /* Chess 3D renderer must stop RAF in background and resume exactly once. */
 assert.match(html,/function loop\(\)\{if\(st\.dead\)return;if\(doc\.hidden\)\{st\.raf=0;return;\}st\.raf=requestAnimationFrame\(loop\);/);
 assert.match(html,/function visibility\(\)\{if\(doc\.hidden\)\{if\(st\.raf\)\{cancelAnimationFrame\(st\.raf\);st\.raf=0;\}return;\}if\(st\.ready&&!st\.dead&&!st\.raf\)st\.raf=requestAnimationFrame\(loop\);\}/);

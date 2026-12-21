@@ -822,3 +822,5 @@
 - Stage принимает только локальный GLB path через rig loader, принимает требуемые кости/клипы и сообщает ошибки через `onError`. Ошибка сборки освобождает частично созданные ресурсы; `dispose()` и `pagehide` освобождают runtime, rig, renderer, WebGL context и canvas.
 - Добавлены `tests/mafia-dealer-rig-scene.test.cjs` и CI шаг. Проверяются монтаж, camera/light, mobile pixel-ratio cap, передача параметров, ошибка инициализации, pagehide teardown и idempotent dispose. Commits `7be2beb`, `12b6e2f`, `4f90884`, `1e07f34`, `4a8c135`, `efdc35e`.
 - Stage пока остаётся изолированным модулем: игры не подключают его до появления локального проверенного Three.js/GLTFLoader bundle и реального лицензированного GLB.
+
+- Уточнение stage contract: значения `phaseClips` автоматически добавляются в `requiredClips` до загрузки, чтобы не запускать сцену с отсутствующей анимацией; добавлены model position/rotation/scale параметры для разной посадки персонажа за Poker и Durak столами. Тест проверяет раннюю валидацию клипа и transform hooks. Commits `6543848`, `588fab7`, `074e01d`.

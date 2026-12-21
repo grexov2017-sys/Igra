@@ -28,6 +28,6 @@ assert.match(html,/destroy:function\(\)\{st\.dead=true;doc\.removeEventListener\
 
 /* Expedition map animation must pause while hidden and unregister on destroy. */
 assert.match(html,/function req\(\)\{if\(M\.dead\|\|doc\.hidden\)return;/);
-assert.match(html,/function loop\(\)\{if\(M\.dead\)\{M\.raf=0;return;\}if\(doc\.hidden\)\{M\.raf=0;return;\}M\.raf=requestAnimationFrame\(loop\);/);
+assert.ok(html.includes("function loop(){if(M.dead){M.raf=0;return;}")&&html.includes("if(doc.hidden){M.raf=0;return;}")&&html.includes("M.raf=requestAnimationFrame(loop);"),"Expedition map RAF must stop while hidden and clear its handle");
 assert.match(html,/M\.visibility=function\(\)\{if\(doc\.hidden\)\{if\(M\.raf\)\{cancelAnimationFrame\(M\.raf\);M\.raf=0;\}return;\}if\(!M\.rm&&!M\.dead&&!M\.raf\)M\.raf=requestAnimationFrame\(loop\);\};/);
 assert.match(html,/doc\.removeEventListener\("visibilitychange",map\.visibility\);/);

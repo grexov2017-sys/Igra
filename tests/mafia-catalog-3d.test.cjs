@@ -45,6 +45,15 @@ core.settleShowdown(showdown);
 assert.equal(showdown.result.awards.reduce((a,b)=>a+b,0),core.pot(showdown),"all committed chips must be awarded across main/side pots");
 assert.equal(showdown.result.awards[0],350,"folded-only upper contribution layers must remain dead money for live showdown players");
 assert.equal(showdown.players.reduce((n,p)=>n+p.stack,0),350,"showdown must not create or destroy chips");
+
+const embeddedHeadsUp=core.create(902,[0,0,500,500]);
+embeddedHeadsUp.dealer=1;
+assert.equal(core.startHand(embeddedHeadsUp),true);
+assert.equal(embeddedHeadsUp.dealer,2,"embedded Poker must rotate the button to a funded seat");
+assert.equal(embeddedHeadsUp.smallBlind,2,"embedded heads-up button posts the small blind");
+assert.equal(embeddedHeadsUp.bigBlind,3,"embedded heads-up opponent posts the big blind");
+assert.equal(embeddedHeadsUp.current,2,"embedded heads-up button acts first preflop");
+
 const durakCoreSource=durak.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/);
 assert.ok(durakCoreSource,"Durak core script must be extractable for deterministic simulation tests");
 const durakModule={exports:{}};

@@ -56,7 +56,7 @@ return null;
 }
 CORE.makeLevel=makeLevel;CORE.lineCells=lineCells;CORE.matchWord=matchWord;CORE.bankCount=BANK.length;
 W.GameSlovolovCore=CORE;
-var S=null,ROOT=null,GRID=null,FOUND={},SELECT=null,HINT_TIMER=0,STYLE=null,LISTENERS=[];
+var S=null,ROOT=null,GRID=null,FOUND={},SELECT=null,HINT_TIMER=0,STYLE=null,LISTENERS=[],INSTALL_TRIES=0;
 function el(tag,cls,txt){var n=D.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function listen(target,name,fn,opts){target.addEventListener(name,fn,opts||false);LISTENERS.push([target,name,fn,opts||false]);}
 function clearListeners(){for(var i=0;i<LISTENERS.length;i++)LISTENERS[i][0].removeEventListener(LISTENERS[i][1],LISTENERS[i][2],LISTENERS[i][3]);LISTENERS=[];}
@@ -155,6 +155,6 @@ function reflow(){if(ROOT&&GRID){GRID.style.setProperty("--slv-size",S.slv.size)
 function key(st,e){if(!e)return false;var k=e.key;if(k==="h"||k==="H"||k==="р"||k==="Р"){hint();return true;}if(k==="r"||k==="R"||k==="к"||k==="К"){if(ROOT){var b=ROOT.querySelector(".slv-btn:not(.primary)");if(b)b.click();}return true;}return false;}
 API.init=init;API.destroy=destroy;API.hint=hint;API.reflow=reflow;API.key=key;
 function install(){A=W.__UM_DEBUG__;return !!(A&&A.G&&A.Play&&A.G.wordsearch);}
-function poll(){if(install())return;if(typeof D!=="undefined"&&D&&W.setTimeout)setTimeout(poll,120);}
+function poll(){if(install())return;if(INSTALL_TRIES++<300&&typeof D!=="undefined"&&D&&W.setTimeout)setTimeout(poll,120);}
 if(D&&D.head)poll();
 })();

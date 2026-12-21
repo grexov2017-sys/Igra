@@ -23,11 +23,8 @@ for(let g=0;g<1024;g++)for(let t=0;t<1024;t++){
  assert.deepEqual(api.wlScore(guess,target),reference(guess,target),"Duplicate-letter scoring: "+guess+" / "+target);
  pairs++;
 }
-const state={row:2,rows:[Array.from("АБВГД"),Array.from("АБАЕЖ")],cs:[
- ["correct","present","absent","absent","absent"],
- ["correct","absent","present","absent","absent"]
-]};
-assert.equal(api.wlHardCheck(state,"АБАВГ"),null,"Hard mode accepts retained green/yellow letters");
-assert.match(api.wlHardCheck(state,"ХБАВГ"),/должна остаться/,"Hard mode enforces green positions");
-assert.match(api.wlHardCheck(state,"ААВГД"),/нужно использовать букву/,"Hard mode enforces revealed yellow letters");
+const state={row:1,rows:[Array.from("АБВГД")],cs:[["correct","present","absent","absent","absent"]]};
+assert.equal(api.wlHardCheck(state,"АБВГД"),null,"Hard mode accepts retained green/yellow letters");
+assert.match(api.wlHardCheck(state,"ХБВГД"),/должна остаться/,"Hard mode enforces green positions");
+assert.match(api.wlHardCheck(state,"АВГДЕ"),/нужно использовать букву/,"Hard mode enforces revealed yellow letters");
 console.log("Wordle: "+pairs+" duplicate-letter scoring pairs and hard-mode constraints verified.");

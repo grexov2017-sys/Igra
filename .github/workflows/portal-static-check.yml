@@ -30,6 +30,8 @@ jobs:
         run: node tests/matches-campaign.test.js
       - name: Verify the actual interactive Matches module (3,000 levels)
         run: node tests/matches-module.test.cjs
+      - name: Verify Matches delayed-callback lifecycle
+        run: node tests/matches-lifecycle.test.cjs
       - name: Verify Sea Battle water texture renderer
         run: node tests/sea-water-render.test.cjs
       - name: Verify fullscreen is opt-in for every game

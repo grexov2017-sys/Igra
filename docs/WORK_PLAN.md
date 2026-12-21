@@ -404,3 +404,12 @@
 - [ ] Не выполнены физическая Android Chrome/WebView приёмка и полноценная WebGL 3D-сцена с rigged hands для Mafia; текущие hand/room visuals — CSS/SVG.
 - [ ] Не начинать сервер/Supabase и не менять `main` до отдельного решения пользователя.
 - Рабочая ветка: `redesign/portal-foundation`; текущий HEAD: `d7c5ed6898dfc6827b7166fee8d89f2847251a62`.
+
+
+### Gems hint-timer lifecycle hardening (2026-12-21)
+
+- [x] «Кристаллы»: delayed hint-clear callback теперь хранится в `S._hintClearT`, заменяется при новой подсказке и очищается при остановке/сбросе подсказки.
+- [x] Все отложенные callbacks подсветки проверяют, что их игровое состояние всё ещё активно; старый callback не изменяет DOM после выхода из игры.
+- [x] Добавлены статические регрессионные контракты в `tests/gems-rules.test.js`.
+- [ ] Portal Static и Mobile Browser Smoke должны пройти на коммите с этим изменением; standalone будет пересобран workflow после успешного mobile smoke.
+- Ограничения не изменены: только `redesign/portal-foundation`, без `main`, сервера/Supabase и пользовательских данных.

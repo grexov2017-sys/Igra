@@ -69,5 +69,7 @@ function fixture(){
  const invalid=fixture();
  assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);
  await assert.rejects(sceneFactory.create(invalid.THREE,invalid.GLTFLoader,invalid.env).load({mount:invalid.mount,path:""}),/bundled dealer GLB path/);
+ const noLoader=fixture();noLoader.env.rigLoaderFactory=()=>({});
+ await assert.rejects(sceneFactory.create(noLoader.THREE,noLoader.GLTFLoader,noLoader.env).load({mount:noLoader.mount,path:"assets/no-loader.glb"}),/rig loader must expose load/);
  console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, animation wiring, fallback cleanup and idempotent disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

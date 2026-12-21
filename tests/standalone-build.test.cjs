@@ -61,6 +61,8 @@ assert.ok(durakTemplate.includes("gameEpoch++;if(aiTimer){clearTimeout(aiTimer);
 assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");
 assert.ok(durakTemplate.includes("if(handTimer){clearTimeout(handTimer);handTimer=0;}"),"standalone replaces stale Durak hand animation timeouts");
 assert.ok(durakTemplate.includes('handTimer=setTimeout(()=>{stage.classList.remove("hand-action");handTimer=0;},680);'),"standalone clears the current Durak hand animation timeout");
+assert.equal((pokerTemplate.match(/handTimer=setTimeout\(/g)||[]).length,1,"standalone Poker has one owned hand-animation timeout");
+assert.equal((durakTemplate.match(/handTimer=setTimeout\(/g)||[]).length,1,"standalone Durak has one owned hand-animation timeout");
 const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
 for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){

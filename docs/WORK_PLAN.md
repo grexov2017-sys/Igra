@@ -539,3 +539,11 @@
 - [ ] Физическая Android Chrome/WebView-приёмка, включая сенсор, ориентацию, фон/возврат и реальные сохранения, остаётся незавершённой.
 - [ ] Полноценная WebGL Mafia-сцена с rigged hands остаётся незавершённой; текущие hand/room visuals нельзя описывать как готовую 3D-сцену.
 - Ограничения соблюдены: только `redesign/portal-foundation`; `main`, Supabase/server и пользовательские данные не затрагивались.
+
+
+### Static CI and Mafia renderer audit checkpoint (2026-12-21)
+
+- [x] Portal Static #714 — success, all 43 steps, on documentation checkpoint commit `b1dc15d48eaccad6138ca95db4df5b24834239b0`: https://github.com/grexov2017-sys/Igra/actions/runs/50738327029.
+- [x] Rechecked Poker/Durak HTML: the room and hands are CSS 3D/SVG illustrations, not WebGL. No canvas/WebGL context or Three.js renderer is present in either project.
+- [ ] Continue targeted lifecycle audit of remaining game modules and portal transitions; add regressions only for reproducible defects.
+- [ ] Physical Android Chrome/WebView acceptance and full WebGL Mafia room with rigged hands remain open.

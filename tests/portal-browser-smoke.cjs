@@ -217,6 +217,9 @@ const {chromium}=require("playwright");
     const start=await page.evaluate(k=>{
      Screens.games();
      Play.startFree(k);
+     const storyIntro=!!document.getElementById("umStoryIntro");
+     const storyTitle=storyIntro?document.getElementById("umStoryIntro").innerText.split("\\n")[1]:"";
+     if(storyIntro){const skip=document.querySelector("#umStoryIntro button:last-child");if(skip)skip.click();}
      const desc=Object.getOwnPropertyDescriptor(G,"matches");
      let genProbe=null;
      if(k==="matches")try{const probe=G.matches.gen({level:1});genProbe={mtFix:probe&&probe.mtFix,legacy:probe&&probe.mt,start:probe&&probe.start,keys:probe?Object.keys(probe).slice(0,12):[]};}catch(e){genProbe={error:e&&e.stack?e.stack:String(e)};}
@@ -229,7 +232,7 @@ const {chromium}=require("playwright");
       debugPlay:!!(window.__UM_DEBUG__&&window.__UM_DEBUG__.Play),
       genProbe
      }:null;
-     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,matchesInfo};
+     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,storyIntro,storyTitle,matchesInfo};
     },key);
     await page.waitForTimeout(80);
     const rendered=await page.evaluate(k=>({
@@ -243,6 +246,7 @@ const {chromium}=require("playwright");
      seaBoard:k!=="sea"||document.querySelectorAll("#stage .sea-grid").length>=1
     }),key);
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start "+JSON.stringify(start.matchesInfo||start));
+    if(!start.storyIntro||!start.storyTitle)failures.push(key+": unique first-launch cinematic intro missing");
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw "+JSON.stringify(rendered.matchesInfo||rendered));
     if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
     if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");
@@ -288,25 +292,28 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.UM13&&window.UM13.profile&&typeof window.UM13.pack==="function");
   const backup=await page.evaluate(()=>{
    const U=window.UM13;
+   DB.set("um17.story",{seen:{lights:1,sea:1},wins:{lights:4,sea:2},choices:{lights:"truth"}});
    const code=U.pack(),decoded=U.unpack(code),parts=U.parts(code);
    let restored=null;
    for(const part of parts.slice().reverse()){const value=U.takePart(part);if(value)restored=value;}
    const roundTrip=!!restored&&restored.profile&&restored.profile.pid===decoded.profile.pid;
    let checksumRejected=false;try{U.unpack(code.slice(0,-1)+(code.endsWith("a")?"b":"a"));}catch(e){checksumRejected=/контрольная сумма/.test(e.message);}
    U.profile.coins=100;U.profile.theme="local-theme";U.profile.daily={k:"local-day"};U.profile.flash={local:{v:1}};U.profile.pid="LOCAL-PROFILE";U.putProfile();
-   const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1},theme:"remote-theme",daily:{k:"remote-day"},flash:{remote:{v:1}},pid:"REMOTE-PROFILE"},save:{level:17}};
+   const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1},theme:"remote-theme",daily:{k:"remote-day"},flash:{remote:{v:1}},pid:"REMOTE-PROFILE"},save:{level:17},story:{seen:{rebus:1},wins:{lights:6},choices:{sea:"mercy"}}};
    U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,flash:U.profile.flash,pid:U.profile.pid};
    U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,flash:U.profile.flash,pid:U.profile.pid};
    const packedProfileFields=["theme","daily","flash","pid"].every(k=>Object.prototype.hasOwnProperty.call(decoded.profile,k));
    const wipeSource=DB.wipeGame.toString(),openSource=DB.openIDB.toString();
    const delayedOpenWipeGuard=wipeSource.includes("_wipePending")&&wipeSource.includes("_wipeFinish")&&openSource.includes("self._wipePending")&&openSource.includes('transaction(["kv","imgs"]');
-   return {codeLength:code.length,parts:parts.length,roundTrip,checksumRejected,packedProfileFields,delayedOpenWipeGuard,once,twice};
+   return {codeLength:code.length,parts:parts.length,roundTrip,checksumRejected,packedProfileFields,delayedOpenWipeGuard,story:DB.get("um17.story",{}),decodedStory:decoded.story,once,twice};
   });
   assert.ok(backup.codeLength>0&&backup.parts>0,"UM2 backup is generated and split into parts");
   assert.equal(backup.roundTrip,true,"UM2 multipart restore works when parts arrive in reverse order");
   assert.equal(backup.checksumRejected,true,"corrupted UM2 backup is rejected by checksum");
   assert.equal(backup.packedProfileFields,true,"UM2 serializes theme/daily/flash/pid in the profile snapshot");
   assert.equal(backup.delayedOpenWipeGuard,true,"full reset waits for a pending IndexedDB open and clears both stores before reload");
+  assert.ok(backup.decodedStory&&backup.decodedStory.seen.lights===1,"UM2 export contains story flags");
+  assert.ok(backup.story.seen.rebus===1&&backup.story.wins.lights===6&&backup.story.choices.sea==="mercy","UM2 import merges seen scenes, max win progress and choices");
   assert.deepEqual(backup.twice,backup.once,"applying the same UM2 payload twice is idempotent");
   assert.equal(backup.twice.coins,250,"backup coins are merged by maximum, not added repeatedly");
   assert.equal(backup.twice.level,17,"campaign progress is restored");

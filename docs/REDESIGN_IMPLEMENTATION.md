@@ -897,3 +897,8 @@ The odd-chip test fixture was tightened to guarantee an actually odd pot shared 
 - Separate Mafia engine #53 passed, Portal static #599 passed (including VM execution of the embedded Poker template), and mobile browser smoke #133 passed for the multi-file portal, all 32 games, offline standalone, and embedded Poker/Durak.
 - Standalone was rebuilt and published; dist/Igra-standalone.html blob SHA: 3f0bc5a2b5255566fdfecb2477121b8b55729ddc.
 - Physical Android/WebView acceptance and a photoreal WebGL room with a rigged hand remain outstanding; current room/hand visuals are CSS/SVG.
+
+
+## Poker short-big-blind correction
+
+A follow-up code review found that `startHand` still initialized the preflop call price to 20 regardless of the actual big-blind contribution. The engine now posts both blinds first and sets `currentBet` to the big blind player's actual posted amount. A short small blind leaves a full big blind unchanged. The separate engine and embedded HTML core are kept in parity; regression tests cover both short-blind cases and verify the embedded implementation. Mafia engine checks passed on commits `dbfa154` and `e6ed8a0`. Portal static checks and mobile browser smoke for the latest test commit were still running at the time of this entry. No Android device acceptance or photoreal WebGL work is claimed.

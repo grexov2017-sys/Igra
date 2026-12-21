@@ -1,0 +1,151 @@
+# Mafia Poker / Durak — 3D dealer and cinematic presentation design
+
+Status: design specification, not an implementation claim. Target branch: `redesign/portal-foundation`.
+
+## 1. Creative direction
+
+The two card games belong to the same fictional city, Nocturne, but must not look like reskins of one another.
+
+### Shared visual language
+- Adult, clearly mature characters; tailored evening clothing, tasteful casino glamour, no nudity or sexualized camera framing.
+- Walnut, aged brass, oxblood leather, dark green felt, warm practical lamps and restrained haze.
+- Deliberate dolly, shallow focus on cards/eyes, slow rack focus, no rapid camera shake.
+- Subtle acting: breathing, eye-line changes, small head turns. Cards and table remain the focal point.
+
+### Mafia Poker Club — Vera Sol
+- Location: private marble-and-walnut room above the city; brass lamps, burgundy leather, rain-streaked panoramic window.
+- Wardrobe: fitted charcoal or deep-wine tailored suit, satin blouse, discreet gold jewelry.
+- Performance: precise, economical dealing; pause before revealing a card; direct eye contact after a raise.
+- Palette: oxblood, warm brass, charcoal, amber.
+
+### Mafia Durak Society — society's dealer
+- Location: older neighborhood backroom; worn green felt, dark timber, green-shaded lamp, rainy window.
+- Wardrobe: mature adult dealer in a restrained dark waistcoat or tailored jacket; less luxurious than Vera's club.
+- Performance: tactile card handling; hesitation before a trump card; glances toward the envelope.
+- Palette: forest green, tobacco brown, muted brass, cool rainy blue.
+
+## 2. Scene composition
+
+Layer the scene without replacing the working HTML game:
+1. Background room ambience.
+2. Table and felt surface.
+3. Dealer skinned mesh behind the far edge.
+4. Deck and dealt-card props.
+5. Existing DOM controls and accessible text remain authoritative and interactive.
+6. Story overlay / subtitle layer.
+
+The renderer is progressive enhancement. If WebGL, the model, clips, or GPU budget are unavailable, the CSS/DOM game remains playable and input is never blocked.
+
+## 3. Character asset acceptance gate
+
+Do not ship a model until all of these are true:
+- Adult character identity and fully clothed casino wardrobe are visually reviewed.
+- Redistributable commercial-use license is included beside the asset; preserve its terms.
+- GLB opens offline in standalone build; no CDN, runtime download, or network font/texture dependency.
+- Skeleton hierarchy, bone names, scale, forward axis, bind pose, materials, texture dimensions and clip names are recorded.
+- Hand bones support card grip/release; otherwise use a separate hand/prop rig or keep the illustrated-hand fallback.
+- Asset size and GPU memory fit mobile budget.
+- No placeholder or fabricated binary GLB.
+
+Candidate research is not approval. Female Party 01 is a stylized adult model with idle/talk/walk etc. clips, but no dealing clip; it requires visual review and a custom dealing animation. No model binary has been verified or committed.
+
+## 4. Animation state machine
+
+Shared animation controller, with game-specific timing and target positions:
+
+```
+IDLE -> REACH_DECK -> GRIP_CARD -> LIFT_CARD
+     -> DEAL_TO_SEAT -> RELEASE_CARD -> RETURN_TO_IDLE -> IDLE
+```
+
+Required event markers:
+- `grip`: attach card prop to hand socket only after fingers close.
+- `release`: detach prop and transfer it to table/seat anchor.
+- `settled`: allow the card to become interactive in the DOM layer.
+- `cancel`: restore prop ownership and return to idle if the hand/round is interrupted.
+
+Never visually slide a card between hand and table. Use one prop transform with explicit attach/detach ownership. The game engine remains the source of truth for card identity and rules; 3D props are presentation only.
+
+### Poker timing
+- Deal two private cards to each seat with a measured rhythm.
+- After a raise, dealer gaze briefly tracks the active player; no forced camera cut during input.
+- Board reveal uses three beats (flop, turn, river), synchronized with game state.
+- At showdown, hold on the winning combination, then return to normal table camera.
+
+### Durak timing
+- Attack card is dealt with a quicker, tactile movement.
+- Defense card moves to a paired offset; a trump reveal gets a short pause and subtle eye-line reaction.
+- Take/pass/throw-in transitions never delay game input or AI turn.
+- At round end, dealer hands return to neutral before next deal.
+
+## 5. Camera and composition
+
+- Desktop: 16:9, modest elevated three-quarter angle; dealer upper body visible without hiding opponents, table, cards or controls.
+- Mobile: tighter safe composition; dealer head/shoulders and dealing hand remain in frame, card area and buttons never overlap.
+- Fixed camera during player decisions. Brief non-blocking emphasis only on story beats or completed hands.
+- Respect `prefers-reduced-motion`: disable dolly, breathing loop and secondary gestures; preserve only essential card movement or static fallback.
+- Pause RAF/mixers while hidden; dispose on iframe teardown and recover from WebGL context loss.
+
+## 6. Performance and offline budgets
+
+Initial targets, to validate on real devices:
+- Character GLB target <= 2 MB compressed; hard review threshold 4 MB.
+- Textures 1K maximum for primary character; reuse materials.
+- Character mesh target <= 12k triangles; one skinned mesh preferred, two maximum.
+- Dealer draw calls target <= 8.
+- Device pixel ratio cap: 1.5 mobile, 2 desktop.
+- No animation loop when hidden, paused, or reduced-motion is active.
+- Bundle loader, decoder, model, textures and license locally in standalone package.
+- Existing lightweight WebGL felt renderer remains optional decoration; it is not the character renderer.
+
+## 7. Integration contract
+
+- Shared module owns loading, animation state machine, prop sockets, resize, reduced-motion, visibility, context loss and teardown.
+- Poker and Durak provide configuration only: model path, room palette, seat anchors, dealing order, timings and story callbacks.
+- Controller must not modify chips, wallet, card values, turn order, AI or saved game state.
+- Missing asset/loader failure falls back to existing SVG/CSS hand and DOM card presentation.
+- Cosmetics may change approved wardrobe/room materials only after base model and licensing pass acceptance. Do not sell a dealer skin before it exists.
+
+## 8. Test plan
+
+Static checks:
+- No remote runtime URLs or external model fetches.
+- License file present and referenced.
+- Asset manifest declares model size, texture sizes, skeleton and clip names.
+- Reduced-motion, visibility pause, context loss, disposal and fallback paths exist.
+
+Browser checks:
+- Standalone build opens offline with no failed local asset requests.
+- Dealer loads in Poker and Durak with separate palettes and anchors.
+- Grip/release markers do not leave cards attached after cancellation.
+- Repeated iframe open/close does not leak canvases, RAF callbacks, observers or listeners.
+- Model load failure leaves game playable and controls usable.
+
+Manual acceptance:
+- Desktop Chromium and Android WebView on a real device.
+- Check low-end GPU, portrait/landscape rotation, thermal/performance behavior, touch targets, contrast and reduced motion.
+- Verify no dealer animation blocks a legal game action.
+
+## 9. Combined two-game trailer — 45-second edit plan
+
+Production storyboard, not a rendered video file.
+
+| Time | Picture / camera | Sound / title |
+|---|---|---|
+| 0–5s | Rain on nocturnal skyline; slow push toward a lit private-club window. | Low piano note, distant thunder. “НОКТЮРН” |
+| 5–11s | Poker room: brass lamp, marble, Vera's hand places two cards; focus pulls from card edge to her eyes. | Card foley. “Mafia Poker Club” |
+| 11–17s | Four shadowed guests; chip slides into pot; one guest looks toward exit. | Low pulse. “Каждая ставка раскрывает тайну.” |
+| 17–23s | Match cut from poker's red velvet to Durak's green felt; envelope lands beside deck. | Piano darkens. “Mafia Durak Society” |
+| 23–30s | Niko turns the letter; a trump card beats another; chair shifts in darkness. | Paper rustle, card snap. “Не каждый проигрыш — поражение.” |
+| 30–38s | Intercut: Vera hides token; Niko pockets letter; cards fan across both tables. | Percussion rises, then silence. |
+| 38–45s | Two tables side by side, city lights behind them; both leads look toward camera; title lockup. | “Две игры. Один город. Ни одному нельзя доверять.” Final: “Твой ход. Твоя роль. Твоя тайна.” |
+
+## 10. Implementation order
+
+1. Obtain and inspect one licensed, fully clothed adult character GLB plus license.
+2. Verify local offline loading in an isolated test page before touching either game.
+3. Implement shared loader/rig inspection and static fallback.
+4. Add custom grip/release dealing animation and a single card prop.
+5. Integrate first into Poker behind a feature flag; pass browser/mobile checks.
+6. Reuse controller in Durak with separate styling, anchors and timing.
+7. Only then add dealer cosmetics, cinematic camera beats, sound and trailer render.

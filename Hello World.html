@@ -22147,7 +22147,7 @@ var KEY="um26.bsp";
 var PRICE={radar:25,torp:40,air:55,mine:35,repair:45};
 var NAME={radar:"📡 Радар",torp:"🚀 Торпеда",air:"✈️ Авиаудар",mine:"💣 Мина",repair:"🛠 Ремонт"};
 var CYC=["radar","torp","air","repair"];
-var cfg=null,lastHits=0,chargeAcc=0,chargeIdx=0,deadline=0,lastTurn="";
+var cfg=null,lastHits=0,chargeAcc=0,chargeIdx=0,deadline=0,lastTurn="",watchTimer=0;
 function poll(){A=W.__UM_DEBUG__;if(A&&A.G&&A.G.sea&&A.Play&&A.DB){install();return;}if(tries++<300)setTimeout(poll,120);}
 function load(){cfg=A.DB.get(KEY,null);
 if(!cfg||typeof cfg!=="object")cfg={mode:"classic",dir:"h",inv:{radar:1,torp:0,air:0,mine:0,repair:0}};
@@ -22418,7 +22418,10 @@ step();}
 /* ---------- установка ---------- */
 function install(){
 if(P._s2)return;P._s2=1;load();
-var g=A.G.sea,ofi=g.fire,oat=g.aiTurn;
+var g=A.G.sea,ofi=g.fire,oat=g.aiTurn,odraw=g.draw,ostop=g.stop;
+if(typeof odraw==="function")g.draw=function(){if(seaState())startWatch();return odraw.apply(this,arguments);};
+g.stop=function(){stopWatch();if(typeof ostop==="function")return ostop.apply(this,arguments);};
+D.addEventListener("visibilitychange",watchVisibility);
 g.fire=function(S,r,c){
 var use=A.Play.state===S&&S&&S.phase==="battle"&&!S.over&&S.turn==="me"&&!online()&&cfg.mode==="salvo";
 if(!use)return ofi.apply(this,arguments);
@@ -22440,8 +22443,9 @@ aiSalvo(S);return;}
 var r=oat.apply(this,arguments);
 try{if(S)checkMines(S);}catch(e){}
 return r;};
-setInterval(function(){
-var S=seaState();if(!S)return;
+function stopWatch(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchTick(){
+var S=seaState();if(!S){stopWatch();return;}
 try{
 hookEn(S);hookMine(S);paintMines(S);render(S);
 if(S._bspT0!==S.t0){S._bspT0=S.t0;lastHits=S.hitsN||0;chargeAcc=0;deadline=0;S.bspLeft=null;S.bspAiBusy=false;}
@@ -22462,7 +22466,9 @@ try{g.fire(S,p[0],p[1]);}catch(e){}}}}
 else deadline=0;}
 lastTurn=S.turn;
 stat(S);
-}catch(e){}},250);}
+}catch(e){}}
+function startWatch(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick,250);}
+function watchVisibility(){if(D.hidden)stopWatch();else if(seaState())startWatch();}}
 function p_sig(S){var p=S.ui&&S.ui.root?S.ui.root.querySelector(".bsp2-panel"):null;if(p)p._sig=null;}
 P.s2={cfg:function(){return cfg;},prices:PRICE};
 poll();

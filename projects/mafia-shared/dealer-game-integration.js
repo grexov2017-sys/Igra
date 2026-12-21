@@ -32,7 +32,7 @@ function mount(){
  function revoke(){Object.keys(assetUrls).forEach(function(key){URL.revokeObjectURL(assetUrls[key]);});assetUrls={};}
  function cleanup(){if(disposed)return;disposed=true;if(current){current.dispose();current=null;}revoke();}
  function play(phase){if(!current||disposed)return Promise.resolve(false);return current.adapter.animate(phase).catch(function(error){if(!/cancelled|disposed/i.test(error.message||""))host.dataset.error=error.message||"animation failed";return false;});}
- if(!api||!global.UMDealerRigScene||!global.UMDealerRigLoader||!global.UMDealerRigAdapter||!global.UMDealerRigRuntime){host.dataset.state="unavailable";host.hidden=true;return;}
+ if(!api||!global.UMDealerRigScene||!global.UMDealerRigLoader||!global.UMDealerRigAdapter||!global.UMDealerRigRuntime){host.dataset.state="unavailable";host.dataset.error="local Three.js or dealer rig modules are missing";host.hidden=true;return;}
  var environment=localEnvironment();
  function rigLoaderFactory(THREE,loaderFactory){
   return global.UMDealerRigLoader.create(THREE,function(){

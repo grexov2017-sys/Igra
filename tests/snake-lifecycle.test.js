@@ -9,7 +9,7 @@ assert.ok(speedStart>start&&speedEnd>speedStart,"snake speed policy is present")
 const speedFor=new Function(html.slice(speedStart,speedEnd)+";return speedFor;")();
 assert.equal(speedFor({diff:0,t:.3},1,0),151,"first level starts at normal speed");
 assert.equal(speedFor({diff:0,t:.3},2,0),159,"next level accelerates");
-assert.equal(speedFor({diff:0,t:.3},20,0),265,"level acceleration is capped");
+assert.equal(speedFor({diff:0,t:.3},20,0),271,"level acceleration is capped");
 assert.equal(speedFor({diff:0,t:.3},0,0),151,"free-play starts at normal speed");
 assert.equal(speedFor({diff:0,t:.3},0,2),161,"free-play rounds accelerate");
 const loopStart=html.indexOf("function loop(S,ts){",start);

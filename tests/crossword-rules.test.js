@@ -53,7 +53,7 @@ for(let level=1;level<=3000;level++){
    assert.equal(wordAt(S,r,c,w.hor?"a":"d"),w,"wordAt resolves cells to the correct clue");
   }
   if(w.hor)assert.ok(S.across.some(x=>x.num===w.num&&x.r===w.r&&x.c===w.c&&x.len===w.w.length));
-  else assert.ok(S.down.some(x=>x.num===w.num&&x.r===w.r&&x.c===w.c&&x.len===w.w.length));
+  else assert.ok(S.down.some(x=>x.num===w.num&&x.r===w.r&&x.c===w.c&&x.len===w.w.length),"missing down clue at level "+level+": "+JSON.stringify(w)+" candidates="+JSON.stringify(S.down.filter(x=>x.num===w.num)));
  }
  for(const row of S.grid)for(const ch of row)assert.ok(ch===null||/^[А-ЯЁ]$/.test(ch));
  totalWords+=S.words.length;checked++;

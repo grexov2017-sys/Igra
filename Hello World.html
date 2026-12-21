@@ -32152,10 +32152,10 @@ function win(st,s){st.solved=true;P.solved++;P.streak++;P.cur=cl(Math.max(P.cur,
 try{A.FX.confetti(120);}catch(e){}
 snd("win");vb([25,45,25,45,70]);
 A.Play.win("🔥 Верно: "+s+" · ходов "+st.used+"/"+st.limit+".");
-setTimeout(function(){var nx=D.getElementById("winNext");if(!nx)return;
+TMR.push(setTimeout(function(){if(S!==st||!st.solved)return;var nx=D.getElementById("winNext");if(!nx)return;
 nx.textContent="Уровень "+P.cur+" →";
 nx.onclick=function(){var ov=D.getElementById("ovWin");if(ov)ov.classList.remove("on");
-try{A.Play.set(make(P.cur));}catch(e){}};},700);}
+try{A.Play.set(make(P.cur));}catch(e){}};},700));}
 function undo(st){if(!st||st.solved||!st.hist.length){snd("back");return;}
 var h=st.hist.pop();delete st.cells[h.t[0]].on[h.t[1]];st.cells[h.f[0]].on[h.f[1]]=1;
 st.used=Math.max(0,st.used-1);st.sel=null;st.show=null;snd("click");sync(st);}

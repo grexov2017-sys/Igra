@@ -832,3 +832,11 @@
 - Продолжил укреплять stage после чтения CI-лога: fixture теперь явно проверяет автоматическое требование клипов из `phaseClips` и pagehide listener; добавлены проверки на невалидный loader factory и на ситуацию, когда `runtime.dispose()` выбрасывает ошибку. Сам cleanup теперь best-effort: ошибка одного disposer не мешает освободить rig, renderer, WebGL context и canvas. Commits `ceb3a71`, `f749161`, `ff3103d`. Требуется новый CI прогон.
 
 - Второй повтор #50748171522 выявил ещё одну неточность тестового fixture: пустой объект `phaseClips` ошибочно считался обязательной картой `GRIP_CARD`. Исправил условие в `2679e27`. При этом ревью cleanup выявило реальный edge case: если `runtime.dispose()` падает до уничтожения адаптера, stage теперь отдельно вызывает `adapter.dispose()` (idempotent) и всё равно освобождает rig/renderer; тест и исправление — `a077b05`, `1588977`. Новый CI нужен для подтверждения.
+
+
+### Dealer rig scene validation follow-up (2026-12-21)
+
+- Portal Static #50748371407 / #50748347535 дошли до теста `mafia-dealer-rig-scene`, где упали только на порядке проверок тестового окружения: при пустом environment фабрики проверялись после `document`, поэтому возникала другая ошибка. Остальные проверки до этого шага прошли.
+- Исправлен порядок fail-fast в `projects/mafia-shared/dealer-rig-scene.js`: сначала проверяются три обязательные фабрики, затем Browser Document. Commit `ca6801c5cf091a14899dc7999d0d826b4e9721da`.
+- Mobile Browser Smoke #50748361529 завершился SUCCESS, включая standalone/offline и встраивание Poker/Durak.
+- Повторная проверка сцены после исправления ещё не подтверждена; реальный GLB, локальный Three.js/GLTFLoader bundle и интеграция сцены в обе игры по-прежнему отсутствуют. Не считать 3D-дилера готовым.

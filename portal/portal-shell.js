@@ -210,16 +210,24 @@ c.appendChild(a);r.appendChild(c);var extra=card();extra.innerHTML='<div class="
 function openProject(kind){
 var paths={poker:"projects/mafia-poker-club/index.html",durak:"projects/mafia-durak-society/index.html"};
 var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFrame"),tpl=D.getElementById("umMafiaTemplate-"+kind);
-if(layer&&frameEl&&tpl){
+if(layer&&frameEl){
 var close=D.getElementById("umMafiaClose");
 if(close&&!close.__umBound){close.addEventListener("click",closeProject);close.__umBound=true;}
-hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";var bin=atob((tpl.textContent||tpl.innerHTML||"").replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=typeof TextDecoder==="function"?new TextDecoder("utf-8").decode(bytes):decodeURIComponent(escape(bin));frameEl.srcdoc=doc;layer.hidden=false;return;
+hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";
+var back=cosmeticList("cardBack").filter(function(x){return x.id===cosmeticSelected("cardBack");})[0];
+var table=cosmeticList("table").filter(function(x){return x.id===cosmeticSelected("table");})[0];
+frameEl.onload=function(){try{var d=frameEl.contentDocument;if(d&&d.documentElement){d.documentElement.style.setProperty("--um-card-back",back?back.css:"");d.documentElement.style.setProperty("--um-table-bg",table?table.css:"");}}catch(e){}};
+if(tpl){
+var bin=atob((tpl.textContent||tpl.innerHTML||"").replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=typeof TextDecoder==="function"?new TextDecoder("utf-8").decode(bytes):decodeURIComponent(escape(bin));
+frameEl.removeAttribute("src");frameEl.srcdoc=doc;
+}else{frameEl.removeAttribute("srcdoc");frameEl.src=paths[kind]||"about:blank";}
+layer.hidden=false;return;
 }
 if(paths[kind])W.location.href=paths[kind];
 }
 function closeProject(){
 var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFrame");
-if(frameEl)frameEl.srcdoc="";
+if(frameEl){frameEl.onload=null;frameEl.removeAttribute("srcdoc");frameEl.src="about:blank";}
 if(layer)layer.hidden=true;
 showNav(active);
 }

@@ -5,6 +5,15 @@ const vm=require("node:vm");
 const shell=fs.readFileSync("portal/portal-shell.js","utf8");
 const durak=fs.readFileSync("projects/mafia-durak-society/index.html","utf8");
 const poker=fs.readFileSync("projects/mafia-poker-club/index.html","utf8");
+const webglRenderer=fs.readFileSync("projects/mafia-shared/webgl-renderer.js","utf8");
+assert.match(webglRenderer,/getContext\("webgl"/,"shared Mafia renderer must attempt a WebGL context");
+assert.match(webglRenderer,/data-renderer.*fallback|data-renderer","fallback/,"renderer must expose its CSS fallback state");
+assert.match(webglRenderer,/webglcontextlost/,"renderer must handle WebGL context loss");
+assert.match(webglRenderer,/visibilitychange/,"renderer must pause while the document is hidden");
+assert.match(webglRenderer,/pagehide/,"renderer must dispose on iframe/page teardown");
+assert.match(webglRenderer,/prefers-reduced-motion/,"renderer must respect reduced-motion preferences");
+assert.match(poker,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Poker must load the shared renderer");
+assert.match(durak,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Durak must load the shared renderer");
 assert.match(shell,/var categories=\["Все".*"Карточные"\]/);
 assert.match(shell,/W\.ORDER\.length\+2/,"the unified catalog must count the 32 core games and both card projects");
 assert.match(shell,/name:"Mafia Poker Club"/);
@@ -89,4 +98,4 @@ for(let seed=1;seed<=100;seed++){
  assert.ok(game.finished,"seeded Durak game must reach a terminal state without stalling");
 }
 
-console.log("Mafia CSS 3D/DOM visual contracts, poker side pots and 100 full Durak simulations verified; no WebGL or rigged-hand claim.");
+console.log("Mafia CSS 3D, shared WebGL felt renderer lifecycle/fallback, poker side pots and 100 full Durak simulations verified; rigged hand remains out of scope.");

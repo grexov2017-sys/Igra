@@ -38,7 +38,10 @@ let targetIndex=-1,target=0;
 for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x++)if(S.grid[y][x]){targetIndex=y*S.grid[y].length+x;target=S.grid[y][x];break;}
 assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
-mounted.children[3].children[0].children[targetIndex].onclick();
+function findCell(root,index){for(const n of root.children||[]){if(n.attrs&&n.attrs["aria-label"]==="Строка "+(Math.floor(index/12)+1)+", столбец "+(index%12+1)+", номер "+target)return n;const found=findCell(n,index);if(found)return found;}return null;}
+const targetCell=findCell(mounted,targetIndex);
+assert.ok(targetCell&&typeof targetCell.onclick==="function","the target cell is mounted as a touch button");
+targetCell.onclick();
 assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
 assert.equal(storage["umColoring.paint.v1"]["nature:1"][Math.floor(targetIndex/12)][targetIndex%12],target,"the tapped cell is saved immediately");
 S.paint=S.grid.map(row=>row.slice());

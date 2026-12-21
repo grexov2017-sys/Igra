@@ -478,3 +478,12 @@
 - [x] Нового подтверждённого lifecycle-дефекта в проверенных участках не найдено; необоснованных изменений не вносилось.
 - [x] Portal static checks #50736369501 — success, все 42 шага job выполнены: https://github.com/grexov2017-sys/Igra/actions/runs/50736369501.
 - [ ] Продолжить аудит сохранений/профиля и оставшихся общих UI-переходов. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.
+
+
+### Local persistence / IndexedDB audit (2026-12-21)
+
+- [x] Проверен DB wrapper: localStorage write-back, синхронный flush на `pagehide` и переходе документа в hidden, fallback на IndexedDB при quota failure.
+- [x] Подтверждена структура `um15vault` v1: `kv` (k/v/ts) для зеркала DB-ключей и `imgs` (id/blob/ts) для бинарного кэша медиа/тем/rebus. UM2 не является полным backup IndexedDB/media cache.
+- [x] Проверены guard-таймеры открытия/restore IDB и обработка blocked/error/versionchange; разрушительных операций не выполнялось.
+- [ ] Продолжить трассировку динамических ключей и Android restore/migration acceptance. Android Chrome/WebView и полная WebGL Mafia остаются обязательными незакрытыми пунктами.
+- [x] Portal static checks #50736369501 — success, все 43 шага: https://github.com/grexov2017-sys/Igra/actions/runs/50736369501.

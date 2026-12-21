@@ -4,7 +4,7 @@ const D=require("../projects/mafia-durak-society/engine.js");
 function checkConservation(s){
  assert.equal(D.cardCount(s),36,"all cards remain accounted for");
  const ids=[];
- s.deck.forEach(c=>ids.push(c.id));s.hands.forEach(h=>h.forEach(c=>ids.push(c.id)));
+ s.deck.forEach(c=>ids.push(c.id));s.hands.forEach(h=>h.forEach(c=>ids.push(c.id)));s.discard.forEach(c=>ids.push(c.id));
  s.table.forEach(t=>{ids.push(t.attack.id);if(t.defense)ids.push(t.defense.id);});
  assert.equal(ids.length,36);assert.equal(new Set(ids).size,36,"no card may appear twice");
 }

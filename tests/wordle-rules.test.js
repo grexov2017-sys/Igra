@@ -2,6 +2,14 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const html=fs.readFileSync("Hello World.html","utf8");
+
+const dictionaryMatch=html.match(/var W5=\(function\(\)\{var raw=\("([\s\S]*?)"\)\.split\(" "\);/);
+assert.ok(dictionaryMatch,"Wordle base dictionary must be present");
+const dictionary=dictionaryMatch[1].split(" ");
+assert.ok(dictionary.length>=900,"Wordle base dictionary unexpectedly shrank");
+assert.equal(new Set(dictionary).size,dictionary.length,"Wordle base dictionary contains duplicate words");
+for(const word of dictionary)assert.match(word,/^[А-ЯЁ]{5}$/,"Invalid base dictionary entry: "+word);
+
 const start=html.indexOf("function wlScore(");
 const hard=html.indexOf("function wlHardCheck(",start);
 const end=html.indexOf("function wlInput(",hard);

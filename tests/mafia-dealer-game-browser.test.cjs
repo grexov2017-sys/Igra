@@ -4,15 +4,17 @@ const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]});
  const page=await browser.newPage({viewport:{width:1365,height:900}});
- const errors=[],failed=[];
+ const errors=[],failed=[],consoleMessages=[],badResponses=[];
  page.on("pageerror",error=>errors.push(error.stack||error.message));
+ page.on("console",message=>consoleMessages.push(message.type()+": "+message.text()));
+ page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
  page.on("requestfailed",request=>failed.push(request.url()+": "+request.failure()?.errorText));
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  async function checkFrame(target,game){
   await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:10000}).catch(async error=>{
    const diagnostic=await target.evaluate(()=>{const host=document.getElementById("mafiaDealerStage");return {url:location.href,host:!!host,state:host&&host.dataset.state,error:host&&host.dataset.error,three:!!window.UMMafiaThree,scene:!!window.UMDealerRigScene,loader:!!window.UMDealerRigLoader,integration:!!window.__UMDealerGame};});
-   throw new Error("dealer stage never reached ready/fallback state: "+JSON.stringify(diagnostic)+"; "+error.message);
+   throw new Error("dealer stage never reached ready/fallback state: "+JSON.stringify({diagnostic,errors,failed,badResponses,consoleMessages})+"; "+error.message);
   });
   const stateInfo=await target.locator("#mafiaDealerStage").evaluate(node=>({state:node.dataset.state,error:node.dataset.error}));
   assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no diagnostic"));

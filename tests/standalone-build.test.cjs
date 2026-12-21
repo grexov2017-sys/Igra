@@ -14,6 +14,8 @@ assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required
 assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");
 assert.ok(html.includes('content="1"'));
 assert.ok(html.includes('id="umMafiaLayer"')&&html.includes('id="umMafiaFrame"'));
+assert.ok(html.includes("function openEmbeddedMafia(kind)"),"standalone opens embedded Mafia projects");
+assert.ok(html.includes('openEmbeddedMafia("poker")')&&html.includes('openEmbeddedMafia("durak")'));
 const order=html.match(/var ORDER=\[([^\]]+)\]/);
 assert.ok(order,"32-game catalogue order exists");
 assert.equal((order[1].match(/"/g)||[]).length/2,32,"all 32 catalogue games included");

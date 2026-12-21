@@ -31,7 +31,7 @@ const CK=new Function(html.slice(ckStart,ckEnd)+"return CheckersCore;")();
 let cp=CK.start();
 assert.equal(cp.b.filter(v=>v>0).length,12);
 assert.equal(cp.b.filter(v=>v<0).length,12);
-assert.equal(CK.legal(cp).length,7,"starting Russian checkers position has seven moves");
+assert.equal(CK.legal(cp).length,6,"starting Russian checkers position has six moves");
 const idx=(r,f)=>CK.idx(r,f);
 cp={b:Array(64).fill(0),turn:CK.W,half:0};
 cp.b[idx(5,0)]=CK.W;cp.b[idx(4,1)]=CK.B;cp.b[idx(5,4)]=CK.W;

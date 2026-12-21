@@ -733,3 +733,10 @@
 - Добавлен renderer-agnostic модуль `projects/mafia-shared/dealer-sequence.js`: последовательность движения руки, grip/release markers, передача владения картой, cancel/failure recovery и dispose.
 - Добавлен `tests/mafia-dealer-sequence.test.cjs`; проверяет нормальную раздачу, порядок маркеров, отмену во время удержания карты, восстановление при отсутствующем маркере, валидацию и teardown. Проверка включена в Portal Static workflow.
 - Это фундамент оркестрации, а не 3D-рендерер: не подключён к играм, не содержит модели/скелета и не заменяет текущую иллюстрированную руку. Следующий шаг — CI, затем локальный GLB loader/adapter после получения лицензированного проверенного ассета.
+
+
+### Offline GLB rig loader foundation (2026-12-21)
+
+- Добавлен `projects/mafia-shared/dealer-rig-loader.js`: принимает только локальный относительный путь к GLB и внедрённый GLTF loader/Three.js runtime; проверяет skinned mesh, требуемые кости и клипы; освобождает mixer, skeleton, geometry и materials.
+- Добавлен `tests/mafia-dealer-rig-loader.test.cjs` с mock runtime; тестируются запрет удалённых URL, проверка скелета/клипов и безопасный dispose. Тест включён в Portal Static CI.
+- Пока нет Three.js/GLTFLoader в offline bundle и нет проверенного GLB-ассета. Адаптер не подключён к Poker/Durak и не визуализирует персонажа. Следующий шаг — CI и поставка/проверка лицензированного локального GLB.

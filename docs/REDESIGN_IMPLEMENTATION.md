@@ -1132,3 +1132,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - [x] Предыдущий mobile browser smoke #367 прошёл на commit `d79a65a2f8cb1534d2b74aa760b2150d46f45180`: GLB/WebGL dealer rigs, Poker/Durak в multi-file и standalone, все 32 игры, офлайн standalone и встроенные карточные проекты; сборка standalone опубликована workflow-коммитом. https://github.com/grexov2017-sys/Igra/actions/runs/50780440952.
 - [ ] Повторный mobile browser smoke #368 запущен уже на `bddce0cccf290455762eafa4d6aa56529c2deaf0`, чтобы собрать standalone с актуальным source commit; публикацию новой сборки считать подтверждённой только после завершения этого run.
 - [ ] Ручная приёмка на настоящем Android остаётся отдельным обязательным gate; автоматический Chromium не подтверждает сенсорный ввод и WebView на устройстве.
+
+
+## Final standalone verification — 2026-12-21
+
+- Portal static checks #1128 passed on source commit `f73fdb95f28d0b39b6becec773644538ddd6e7fc`: https://github.com/grexov2017-sys/Igra/actions/runs/50782027405.
+- Mobile browser smoke #369 passed on the same source commit: https://github.com/grexov2017-sys/Igra/actions/runs/50782027348. The run verified GLB/WebGL dealer animation, Poker and Durak in multi-file and standalone modes, all 32 games in the mobile browser, standalone offline behaviour, Mafia projects and embedded Poker/Durak.
+- The workflow completed `Commit verified standalone distribution` successfully and published commit `0c939abc091e977e76bcaace18bfe39aa3783b81`. The branch artifact `dist/Igra-standalone.html` was fetched and checked (11,885,397 characters); it contains the current Snake speed formula with base 151 and the first-level normal-speed policy comment.
+- Automated Chromium coverage is not physical Android Chrome/WebView acceptance. The manual device gate in `docs/ANDROID_ACCEPTANCE.md` remains outstanding; no backend/Supabase/OAuth work is authorized before it.

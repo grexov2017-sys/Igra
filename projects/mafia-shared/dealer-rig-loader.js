@@ -39,8 +39,10 @@ function createRigLoader(THREE,loaderFactory){
  async function load(path,options){
   options=options||{};
   if(!isLocalAsset(path))throw new Error("dealer model must use a bundled relative asset path");
-  var animationPaths=options.animationPaths||[];
+  var animationPaths=options.animationPaths||[],animationClipNames=options.animationClipNames||[];
   if(!Array.isArray(animationPaths)||animationPaths.some(function(value){return !isLocalAsset(value);}))throw new Error("dealer animation assets must use bundled relative paths");
+  if(!Array.isArray(animationClipNames)||(animationClipNames.length&&animationClipNames.length!==animationPaths.length))throw new Error("animationClipNames must map each external animation asset");
+  if(animationClipNames.some(function(names){return !Array.isArray(names)||!names.length||names.some(function(name){return typeof name!=="string"||!name.trim();});}))throw new Error("each external animation asset needs non-empty clip name aliases");
   var loader=loaderFactory(),gltf,skinned=[],animationScenes=[],clips=[];
   if(!loader||typeof loader.loadAsync!=="function")throw new TypeError("GLTF loader must expose loadAsync");
   try{
@@ -62,7 +64,14 @@ function createRigLoader(THREE,loaderFactory){
     var animationGltf=await animationLoader.loadAsync(animationPaths[animationIndex]);
     if(animationGltf&&animationGltf.scene)animationScenes.push(animationGltf.scene);
     if(!animationGltf||!animationGltf.scene||!Array.isArray(animationGltf.animations)||!animationGltf.animations.length)throw new Error("animation GLB has no scene or animation clips: "+animationPaths[animationIndex]);
-    clips=clips.concat(animationGltf.animations);
+    var aliases=animationClipNames[animationIndex]||null;
+    if(aliases&&aliases.length!==animationGltf.animations.length)throw new Error("animation clip alias count does not match source clips: "+animationPaths[animationIndex]);
+    var mappedClips=animationGltf.animations.map(function(sourceClip,clipIndex){
+     var mapped=sourceClip&&typeof sourceClip.clone==="function"?sourceClip.clone():Object.assign({},sourceClip);
+     if(aliases)mapped.name=aliases[clipIndex];
+     return mapped;
+    });
+    clips=clips.concat(mappedClips);
    }
    var clipNames=clips.map(function(clip){return clip.name;});
    if(new Set(clipNames).size!==clipNames.length)throw new Error("dealer rig contains duplicate animation clip names");

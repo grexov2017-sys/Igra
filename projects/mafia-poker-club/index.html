@@ -98,6 +98,22 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 @media(max-width:560px){.table{min-height:320px;padding:15px 7px;border-width:9px}.seats{gap:4px}.seat{padding:8px 3px}.seat-name{font-size:10px}.player-hand-stage{min-height:140px}.player-hand-stage .live-hand{width:78%;bottom:-18px}#myCards .card{width:58px;height:82px}}
 @media(prefers-reduced-motion:reduce){.player-hand-stage .live-hand{animation:none}.cards .card{animation:none}}
 
+
+/* Upholstered club chairs and stitched leather details around the felt table. */
+.app:after{content:"";position:fixed;z-index:-1;inset:20% -3vw 7%;pointer-events:none;background:
+ radial-gradient(ellipse at 6% 69%,#b77a6040 0 7%,#572b2b 7.5% 10%,#170e0d 11%,transparent 12%),
+ radial-gradient(ellipse at 94% 69%,#b77a6040 0 7%,#572b2b 7.5% 10%,#170e0d 11%,transparent 12%),
+ linear-gradient(90deg,transparent 0 1%,#3a1c1c 2% 5%,#8d5448 5.4% 5.8%,#4a2422 6.3% 8%,transparent 9% 91%,#4a2422 92% 93.7%,#8d5448 94.2% 94.6%,#3a1c1c 95% 98%,transparent 99%);
+ filter:drop-shadow(0 18px 22px #0009);opacity:.88}
+.avatar,.seat{background-image:repeating-linear-gradient(105deg,#ffffff06 0 1px,transparent 1px 5px),linear-gradient(145deg,#653631,#351d1d 56%,#170f10);border-color:#b78a5a}
+.avatar:after,.seat:after{content:"";display:block;position:absolute;inset:5px;border:1px dashed #e2bd8250;border-radius:inherit;pointer-events:none}
+.avatar,.seat{position:relative;overflow:hidden}
+body{background-image:
+ radial-gradient(ellipse at 9% 24%,#f3d59b44 0 1.5%,#e6b66a20 3%,transparent 13%),
+ radial-gradient(ellipse at 91% 24%,#f3d59b44 0 1.5%,#e6b66a20 3%,transparent 13%),
+ radial-gradient(ellipse at 50% 0%,#6a492d55 0%,transparent 36%),
+ linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%)}
+
 </style>
 </head>
 <body>

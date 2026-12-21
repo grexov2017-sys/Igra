@@ -18,7 +18,5 @@ console.log("Sea Battle water: smooth local gradients only; no repeated bitmap t
 
 
 /* Chess skin shop must suspend its RAF while hidden and resume on visibility. */
-const fs=require("node:fs");
-const html=fs.readFileSync(require.resolve("../Hello World.html"),"utf8");
 assert.match(html,/function sloop\(t\)\{if\(!modal\|\|!sren\|\|!scv\|\|!scont\)\{sraf=0;return;\}if\(doc\.hidden\)\{sraf=0;return;\}sraf=requestAnimationFrame\(sloop\);/);
 assert.match(html,/on\(doc,"visibilitychange",function\(\)\{if\(!doc\.hidden&&modal&&sren&&!sraf\)\{lastT=0;sraf=requestAnimationFrame\(sloop\);\}\}\);/);

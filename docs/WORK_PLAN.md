@@ -277,3 +277,14 @@
 - [ ] Продолжить lifecycle-аудит: повторный старт/сброс, переходы между embedded-проектами, таймеры и сохранение состояния; затем граничные игровые сценарии.
 - [ ] Крупные незавершённые этапы: реальная WebGL 3D-сцена и rigged hands вместо CSS/SVG; ручная Android Chrome/WebView приёмка на физическом устройстве.
 - Текущая ветка: `redesign/portal-foundation`. Последний проверенный commit: `69d66fc594514d2e9257ec5b2663b71eedb11073`.
+
+
+### Контрольная точка продолжения — завершение mobile smoke (2026-12-21)
+
+- [x] Mobile Browser Smoke #50729144275 завершился success на commit `69d66fc594514d2e9257ec2f2d3fe243ae4c5cab`: https://github.com/grexov2017-sys/Igra/actions/runs/50729144275.
+- [x] Все шаги workflow прошли: сборка standalone, проверка структуры, multi-file портал и все 32 игры, standalone offline и все 32 игры, встроенные Poker/Durak; финальный шаг проверки/коммита standalone тоже завершился success.
+- [x] Portal Static run #50729266442 — success на commit `0fb5775ab0e67938aeebe5f4da668bc791da45af`: https://github.com/grexov2017-sys/Igra/actions/runs/50729266442.
+- [x] Предыдущие отдельные Mafia engine checks #50729111838 — success; исправления stale AI callbacks Poker/Durak проверены.
+- [ ] Продолжить lifecycle-аудит: анимационные таймеры, переходы между проектами и повторные старты; добавлять регрессии только для подтверждённых проблем.
+- [ ] Не закрыты физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-комната с rigged hands. Текущая комната/рука — CSS/SVG.
+- Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.

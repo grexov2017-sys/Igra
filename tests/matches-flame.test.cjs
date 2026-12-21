@@ -1,0 +1,18 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("Hello World.html","utf8");
+const cssStart=html.indexOf(".mslot{");
+const cssEnd=html.indexOf("#ovLand",cssStart);
+const css=html.slice(cssStart,cssEnd);
+assert.ok(css.includes(".mslot.is-lit::after"),"selected matchsticks must render a visible flame");
+assert.ok(css.includes("@keyframes matchIgnite"),"match flame must animate");
+assert.ok(css.includes("radial-gradient(ellipse at 50% 72%"),"flame must have a bright core and warm outer glow");
+const syncStart=html.indexOf("function syncMatchSlots(");
+const syncEnd=html.indexOf("function syncMatches(",syncStart);
+const sync=html.slice(syncStart,syncEnd);
+assert.ok(syncStart>=0&&syncEnd>syncStart,"matchstick renderer is present");
+assert.ok(sync.includes('slot.classList.toggle("is-lit",!!sel)'),"selecting a matchstick activates its flame state");
+assert.ok(sync.includes('slot.classList.toggle("is-lit-h",p[4]==="h")')&&sync.includes('slot.classList.toggle("is-lit-v",p[4]!=="h")'),"flame placement follows horizontal/vertical match orientation");
+assert.ok(sync.includes('slot.setAttribute("aria-pressed",sel?"true":"false")'),"selected matchstick state is exposed accessibly");
+console.log("Matches ignition: animated flame, orientation-aware placement and selected-state accessibility passed.");

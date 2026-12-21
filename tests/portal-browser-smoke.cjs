@@ -98,13 +98,13 @@ const {chromium}=require("playwright");
     }
     if(key==="coloring"){
      await page.locator("#stage button").filter({hasText:"Природа"}).click();
+     const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Открыта|Сначала заверши/.test(b.innerText)).slice(0,2).map(b=>({text:b.innerText,disabled:b.disabled})));
+     if(lockState.length!==2||lockState[0].disabled||!lockState[1].disabled)failures.push("coloring: only the first image should be available before completion");
      await page.locator("#stage button").filter({hasText:"Ромашка · 0001"}).click();
      const albumBoard=await page.evaluate(()=>({cells:document.querySelectorAll("#stage button[aria-label^=\"Строка\"]").length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,tools:document.getElementById("stage").innerText}));
      if(albumBoard.cells!==144)failures.push("coloring: expected 144 touch cells, got "+albumBoard.cells);
      if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");
      if(!/Отменить/.test(albumBoard.tools)||!/Залить номер/.test(albumBoard.tools)||!/Очистить/.test(albumBoard.tools))failures.push("coloring: undo/fill/clear controls are missing");
-     const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Открыта|Сначала заверши/.test(b.innerText)).slice(0,2).map(b=>({text:b.innerText,disabled:b.disabled})));
-     if(lockState.length!==2||lockState[0].disabled||!lockState[1].disabled)failures.push("coloring: only the first image should be available before completion");
      const interaction=await page.evaluate(()=>{
       const cell=Array.from(document.querySelectorAll('#stage button[aria-label^="Строка"]')).find(b=>/номер [1-9]$/.test(b.getAttribute("aria-label")||""));
       if(!cell)return{error:"no numbered cell",undo:false,painted:false,restored:false};

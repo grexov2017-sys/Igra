@@ -204,3 +204,5 @@ This assignment is provisional until the downloaded models have been rendered an
 ### Animation channel compatibility gate
 
 A clip name and matching bone-name list alone are not sufficient to guarantee that a separately exported animation will retarget onto the dealer. The asset verifier now inspects every embedded or external clip's glTF samplers and channels: sampler indices must be valid, input/output accessors must exist, target node indices and paths must be valid, and each animated node name must exist in the actual dealer model. This catches clips exported for a different Biped hierarchy before runtime. It does not replace visual validation of bind pose, axis conventions, skin weights or animation quality.
+
+The asset gate also requires a provenance HTTPS URL and checks that the preserved license file contains the declared SPDX terms. At present it accepts only the reviewed `MIT` and `CC0-1.0` identifiers, and requires explicit commercial-use and redistribution approval. A non-empty arbitrary license string is not treated as proof. Keep the complete upstream license/notice alongside each redistributed asset.

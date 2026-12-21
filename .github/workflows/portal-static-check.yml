@@ -65,7 +65,7 @@ jobs:
       - name: Verify Chain arithmetic and timer rules
         run: node tests/chain-rules.test.js
       - name: Verify Reaction delayed-callback lifecycle
-        run: node tests/react-lifecycle.test.js
+        run: node tests/react-lifecycle.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

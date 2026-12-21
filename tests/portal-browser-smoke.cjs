@@ -14,21 +14,21 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),5,"five portal destinations");
-  assert.equal(await page.evaluate(()=>Object.keys(META).length),32,"32 registered core games");
+  assert.equal(await page.evaluate(()=>Object.keys(META).length),33,"32 core games plus the coloring album are registered");
   async function nav(name){await page.locator("#umPortalNav button").filter({hasText:name}).click();}
   await nav("Игры");
   const search=page.locator('#stage input[aria-label="Поиск игр"]');
   await search.waitFor();
-  assert.equal(await page.locator("#stage .um-game").count(),32,"catalogue contains 32 core games");
+  assert.equal(await page.locator("#stage .um-game").count(),33,"catalogue contains 32 core games plus the coloring album");
   const cardMetrics=await page.locator("#stage .um-game").first().evaluate(x=>({height:x.getBoundingClientRect().height,icon:getComputedStyle(x.querySelector(".gico")).fontSize}));
   assert.ok(cardMetrics.height>=138,"game cards use the larger mobile layout");
   assert.ok(parseFloat(cardMetrics.icon)>=30,"game card icons are enlarged");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Mafia Poker Club|Mafia Durak Society|Poker · клубы|Дурак · клубы/,"Poker and Durak are absent from active catalogue");
   await search.fill("Судоку");
   await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===1);
-  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 32/);
+  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 33/);
   await search.fill("");
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===32);
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===33);
   const favorite=page.locator("#stage .um-game-wrap").first().locator(".um-fav-toggle");
   await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");
   await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"false");
@@ -53,7 +53,7 @@ const {chromium}=require("playwright");
   await nav("Игры");
   await page.setViewportSize({width:320,height:720});
   const keys=await page.evaluate(()=>ORDER.slice());
-  assert.equal(keys.length,32);
+  assert.equal(keys.length,33);
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   for(const key of keys){
@@ -85,13 +85,13 @@ const {chromium}=require("playwright");
     if(!exit.nav)failures.push(key+": navigation not restored");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
-  assert.deepEqual(failures,[],"all 32 games start, render, fit 320px viewport, stay out of fullscreen and clean up");
-  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 32 game launch/exit flows");
+  assert.deepEqual(failures,[],"all 32 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
+  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 33 game launch/exit flows");
   await page.goto(entryUrl,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.UM13&&typeof window.UM13.pack==="function");
   const backup=await page.evaluate(()=>{const U=UM13,code=U.pack(),decoded=U.unpack(code);return{prefix:code.slice(0,4),same:!!decoded&&decoded.profile.pid===U.profile.pid};});
   assert.equal(backup.prefix,"UM2.","export format remains compatible");
   assert.equal(backup.same,true,"UM2 export/import round-trip preserves profile identity");
-  console.log("Portal browser smoke: 32 games; 320px layout; launch/render/exit; fullscreen opt-in; profile and UM2 persistence.");
+  console.log("Portal browser smoke: 32 core games + coloring album; 320px layout; launch/render/exit; fullscreen opt-in; profile and UM2 persistence.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

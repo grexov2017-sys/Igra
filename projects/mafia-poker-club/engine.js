@@ -45,11 +45,16 @@
     return{random,stacks:(stacks||[1000,1000,1000,1000]).slice(),dealer:-1,handNo:0,players:[],deck:[],board:[],current:0,currentBet:0,minRaise:20,street:"preflop",finished:false,result:null};
   }
   function startHand(s){
-    if(s.players.length&&s.players.every(p=>p.stack<=0))return false;
-    s.handNo++;s.dealer=(s.dealer+1)%4;s.deck=shuffle(makeDeck(),s.random);s.board=[];
+    const funded=s.stacks.map((stack,i)=>stack>0?i:-1).filter(i=>i>=0);
+    if(funded.length<2)return false;
+    const dealerPos=funded.findIndex(i=>i>s.dealer);
+    s.dealer=funded[dealerPos<0?0:dealerPos];
+    const dealerIndex=funded.indexOf(s.dealer);
+    const sb=funded[(dealerIndex+1)%funded.length],bb=funded[(dealerIndex+2)%funded.length];
+    s.smallBlind=sb;s.bigBlind=bb;
+    s.handNo++;s.deck=shuffle(makeDeck(),s.random);s.board=[];
     s.players=s.stacks.map((stack,i)=>({name:["Ты","Дон Вито","Роза","Сальваторе"][i],stack:Math.max(0,stack|0),cards:[s.deck.pop(),s.deck.pop()],bet:0,totalBet:0,folded:stack<=0,allIn:false,acted:false,raiseLocked:false}));
     s.street="preflop";s.currentBet=20;s.minRaise=20;s.finished=false;s.result=null;
-    const sb=(s.dealer+1)%4,bb=(s.dealer+2)%4;
     post(s,sb,10);post(s,bb,20);
     s.current=next(s,bb,p=>!p.folded&&!p.allIn);
     if(s.current<0)advance(s);

@@ -54,6 +54,10 @@ function createRigLoader(THREE,loaderFactory){
     if(node&&node.isBone&&node.name)bones[node.name]=node;
    });
    if(!skinned.length)throw new Error("GLB contains no skinned mesh");
+   skinned.forEach(function(mesh){
+    var skeleton=mesh.skeleton;
+    if(skeleton&&Array.isArray(skeleton.bones))skeleton.bones.forEach(function(bone){if(bone&&bone.name)bones[bone.name]=bone;});
+   });
    var required=(options.requiredBones||[]).filter(Boolean);
    var missingBones=required.filter(function(name){return !bones[name];});
    if(missingBones.length)throw new Error("GLB is missing required bones: "+missingBones.join(", "));

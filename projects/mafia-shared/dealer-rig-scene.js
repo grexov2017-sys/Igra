@@ -16,13 +16,15 @@ function create(THREE,GLTFLoader,environment){
   try{rigLoader=environment.rigLoaderFactory(THREE,function(){return new GLTFLoader();});}
   catch(error){return Promise.reject(error);}
   if(!rigLoader||typeof rigLoader.load!=="function")return Promise.reject(new TypeError("rig loader must expose load"));
-  var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,pagehideHandler=null,stageScene=null,camera=null,canvas=null;
+  var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,pagehideHandler=null,contextLostHandler=null,stageScene=null,camera=null,canvas=null;
   var onError=typeof options.onError==="function"?options.onError:function(){};
   function cleanup(){
    if(disposed)return;disposed=true;
    if(observer){try{observer.disconnect();}catch(e){}observer=null;}
    if(resizeHandler){try{environment.removeEventListener("resize",resizeHandler);}catch(e){}resizeHandler=null;}
    if(pagehideHandler){try{environment.removeEventListener("pagehide",pagehideHandler);}catch(e){}pagehideHandler=null;}
+   if(canvas&&contextLostHandler&&typeof canvas.removeEventListener==="function"){try{canvas.removeEventListener("webglcontextlost",contextLostHandler);}catch(e){}}
+   contextLostHandler=null;
    if(runtime){try{runtime.dispose();}catch(e){}runtime=null;}
    if(adapter&&typeof adapter.dispose==="function"){try{adapter.dispose();}catch(e){}}
    adapter=null;
@@ -73,6 +75,15 @@ function create(THREE,GLTFLoader,environment){
     canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;";
     if(environment.getComputedStyle&&environment.getComputedStyle(mount).position==="static")mount.style.position="relative";
     mount.appendChild(canvas);
+    if(typeof canvas.addEventListener==="function"){
+     contextLostHandler=function(event){
+      if(event&&typeof event.preventDefault==="function")event.preventDefault();
+      if(canvas)canvas.style.display="none";
+      if(runtime&&typeof runtime.stop==="function")runtime.stop();
+      try{onError(new Error("dealer WebGL context lost; keeping the HTML game playable"));}catch(e){}
+     };
+     canvas.addEventListener("webglcontextlost",contextLostHandler,false);
+    }
     resize();
     adapter=environment.adapterFactory(THREE,rig,{
      phaseClips:options.phaseClips||{},markerAt:options.markerAt,

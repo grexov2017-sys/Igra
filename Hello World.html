@@ -7643,6 +7643,7 @@ for(var i=0;i<S._obs.length;i++)
 if(wd(x,y,S._obs[i].x,S._obs[i].y)<S._obs[i].r+72){ok=false;break;}
 if(ok)return{x:x,y:y,r:20,h:R.pick([42,96,186,320,158]),p:R.f()*TAU};}
 return{x:R.int(-A+60,A-60),y:R.int(-A+60,A-60),r:20,h:42,p:0};}
+// Keep the first level at normal speed for every difficulty; scale only later-level acceleration.
 function speedFor(c,lvl,round){
 var base=151,step=8+Math.max(0,c.diff||0)*2;
 return base+(lvl>0?Math.min(120,Math.max(0,lvl-1)*step):Math.min(80,round*5));}

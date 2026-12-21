@@ -379,3 +379,16 @@
 - [ ] Продолжить аудит остальных UI RAF/таймеров, особенно splash/ambient loops и lifecycle при выходе из игры.
 - [ ] Android Chrome/WebView на физическом устройстве и полноценная WebGL 3D сцена с rigged hands для Mafia остаются незавершёнными.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase/server и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — New Year splash и полный mobile smoke (2026-12-21)
+
+- [x] Исправлен lifecycle canvas RAF новогоднего splash в `Hello World.html`: скрытая вкладка прекращает планирование кадров и сбрасывает handle; при возврате видимости запускается один RAF; destroy снимает обработчик visibilitychange.
+- [x] Добавлены регрессионные проверки в `tests/sea-water-render.test.cjs` на остановку, возобновление и очистку splash RAF.
+- [x] Portal Static #50732114159 (исходный fix) — success: https://github.com/grexov2017-sys/Igra/actions/runs/50732114159.
+- [x] Portal Static #50732121476 (тесты на актуальном commit `61231701bead757fd7d26ca64e92811e94e2cf7c`) — success: https://github.com/grexov2017-sys/Igra/actions/runs/50732121476.
+- [x] Mobile Browser Smoke #50732114076 — success: multi-file portal + все 32 игры, standalone offline + все 32 игры, embedded Poker/Durak; финальный шаг Commit verified standalone distribution также success: https://github.com/grexov2017-sys/Igra/actions/runs/50732114076.
+- [ ] Продолжить lifecycle-аудит остальных RAF/таймеров и teardown на выходе из игр; исправлять только подтверждённые дефекты с регрессионными тестами.
+- [ ] Не выполнены физическая Android Chrome/WebView приёмка и полноценная WebGL 3D-сцена с ригованными реалистичными руками для Mafia. Текущие hand/room visuals остаются CSS/SVG.
+- [ ] Не начинать сервер/Supabase и не менять `main` до отдельного решения пользователя после Android-приёмки.
+- Рабочая ветка: `redesign/portal-foundation`; изменения ограничены этой веткой.

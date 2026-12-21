@@ -182,28 +182,35 @@ body{background-image:
   <div class="story-copy" id="storyCopy"></div><div class="story-mission" id="storyMission"></div><div class="story-actions" id="storyActions"></div><div class="story-offline">Офлайн-история · прогресс сохраняется на этом устройстве</div>
  </section>
 </div>
+
 <script>
 (function(){
  "use strict";
- const KEY="mafia-durak-story-v1",DATA={"title":"Дурак не тот, кто проиграл","hero":"Нико Рейн · вернувшийся домой","intro":"Старый район. Закрытое общество собирается за потёртым зелёным столом. Нико Рейн вернулся после долгого отсутствия и обнаружил, что друзья считают его предателем. Никто не говорит об этом прямо — здесь отвечают картами.","mission":"Разберись, кто подменил письмо, кто принимал удар вместо друга и почему настоящий предатель всё это время защищал Нико.","chapter":"После первой партии Нико узнаёт почерк на конверте. Это письмо было подменено человеком, который однажды спас его от долговой расправы. Теперь нужно решить, кому доверить правду.","choices":[["protect","Защитить старого друга"],["truth","Сказать правду всему обществу"],["silent","Промолчать и продолжить расследование"]],"choiceText":{"protect":"Нико решает сначала поговорить с другом наедине. Старый долг ещё не закрыт.","truth":"Нико кладёт письмо на стол. В комнате впервые никто не пытается перебить его.","silent":"Нико убирает конверт в карман. В этой партии молчание — тоже ход."}};
+ const KEY="mafia-durak-story-v1",DATA={"title":"Дурак не тот, кто проиграл","hero":"Нико Рейн · вернувшийся домой","intro":"Старый район. Закрытое общество собирается за потёртым зелёным столом. Нико Рейн вернулся после долгого отсутствия и обнаружил, что друзья считают его предателем. Никто не говорит об этом прямо — здесь отвечают картами.","mission":"Разберись, кто подменил письмо, кто принимал удар вместо друга и почему настоящий предатель всё это время защищал Нико.","chapter":"После первой партии Нико узнаёт почерк на конверте. Это письмо было подменено человеком, который однажды спас его от долговой расправы. Теперь нужно решить, кому доверить правду.","choices":[["protect","Защитить старого друга"],["truth","Сказать правду всему обществу"],["silent","Промолчать и продолжить расследование"]],"choiceText":{"protect":"Нико решает сначала поговорить с другом наедине. Старый долг ещё не закрыт.","truth":"Нико кладёт письмо на стол. В комнате впервые никто не пытается перебить его.","silent":"Нико убирает конверт в карман. В этой партии молчание — тоже ход."},"chapterTwo":{"protect":"Старый друг признаётся: письмо подменили, чтобы скрыть поддельный долговой реестр. Он спас Нико тогда, но теперь сам оказался под угрозой.","truth":"Общество раскалывается. На обороте письма проступает подпись основателя клуба — человека, который объявил Нико предателем.","silent":"В кармане Нико находит второй конверт. Внутри — адрес друга и предупреждение: за ним уже следят."},"finale":"Нико приходит в пустой зал общества. На зелёном сукне лежат оригинал письма и список настоящих должников. Теперь он может закончить старую историю — или повторить чужую ошибку."};
  let state={};try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
  const $=id=>document.getElementById(id),curtain=$("storyCurtain");
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function button(label,fn,primary){const b=document.createElement("button");if(primary)b.className="primary";b.textContent=label;b.addEventListener("click",fn);return b;}
+ function close(){curtain.hidden=true;save();}
  function show(kind){
-  const intro=kind==="intro";$("storyKicker").textContent=intro?"НОКТЮРН · СПЕЦФИЛЬМ":"НОКТЮРН · СЛЕДУЮЩАЯ СЦЕНА";
+  const intro=kind==="intro",chapterTwo=kind==="chapterTwo",finale=kind==="finale";
+  $("storyKicker").textContent=intro?"НОКТЮРН · СПЕЦФИЛЬМ":finale?"НОКТЮРН · ФИНАЛ СЕЗОНА":"НОКТЮРН · "+(chapterTwo?"ГЛАВА II":"СЛЕДУЮЩАЯ СЦЕНА");
   $("storyTitle").textContent=DATA.title;$("storyHero").textContent=DATA.hero;
-  $("storyCopy").textContent=intro?DATA.intro:DATA.chapter;
-  $("storyMission").textContent=intro?DATA.mission:"Твой выбор изменит отношение персонажей и следующую реплику. Правила карточной игры останутся прежними.";
+  $("storyCopy").textContent=intro?DATA.intro:chapterTwo?DATA.chapterTwo[state.choice]||DATA.chapterTwo.silent:finale?DATA.finale:DATA.chapter;
+  $("storyMission").textContent=intro?DATA.mission:chapterTwo?"Старое решение изменило путь Нико. Теперь нужно выбрать, чем закончится расследование.":finale?"Последний выбор определит судьбу друга и всего общества.":"Твой выбор изменит отношение персонажей и следующую главу. Правила дурака останутся прежними.";
   const actions=$("storyActions");actions.replaceChildren();
-  if(intro){
-   const start=document.createElement("button");start.className="primary";start.textContent="Начать фильм";start.addEventListener("click",()=>{state.introSeen=true;save();curtain.hidden=true;});
-   const skip=document.createElement("button");skip.textContent="Пропустить вступление";skip.addEventListener("click",()=>{state.introSeen=true;save();curtain.hidden=true;});actions.append(start,skip);
-  }else{
-   DATA.choices.forEach(([value,label])=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",()=>{state.choice=value;state.chapterSeen=true;save();curtain.hidden=true;const result=$("result")||$("status");if(result)result.textContent=DATA.choiceText[value];});actions.append(b);});
-  }
+  if(intro){actions.append(button("Начать фильм",()=>{state.introSeen=true;close();},true),button("Пропустить вступление",()=>{state.introSeen=true;close();}));}
+  else if(kind==="chapter"){DATA.choices.forEach(([value,label])=>actions.append(button(label,()=>{state.choice=value;state.chapterSeen=true;close();const result=$("status");if(result)result.textContent=DATA.choiceText[value];})));}
+  else if(chapterTwo){actions.append(button("Пойти по следу",()=>{state.chapterTwoSeen=true;close();},true),button("Подготовиться к финалу",()=>{state.chapterTwoSeen=true;close();}));}
+  else if(finale){[["friend","Увести друга из города"],["truth","Назвать настоящего предателя"],["leave","Оставить прошлое позади"]].forEach(([v,l])=>actions.append(button(l,()=>{state.finaleChoice=v;state.finaleSeen=true;state.completed=true;close();const result=$("status");if(result)result.textContent=({friend:"Нико и его друг уходят до рассвета. Долг больше не держит их вместе.",truth:"Имя предателя звучит в пустом зале. Общество больше не сможет скрыть правду.",leave:"Нико оставляет письмо на столе и выходит в дождь. На этот раз он свободен."})[v];})));}
   curtain.hidden=false;
  }
- function afterGame(){if(!state.chapterSeen&&!state.choice)show("chapter");}
+ function afterGame(){
+  state.gamesCompleted=(Number(state.gamesCompleted)||0)+1;save();
+  if(!state.chapterSeen&&!state.choice)show("chapter");
+  else if(state.choice&&state.gamesCompleted>=3&&!state.chapterTwoSeen)show("chapterTwo");
+  else if(state.choice&&state.gamesCompleted>=5&&!state.finaleSeen)show("finale");
+ }
  if(!state.introSeen)show("intro");
  window.MafiaStory={afterGame,progress:()=>({...state})};
 })();

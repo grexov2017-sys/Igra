@@ -96,6 +96,8 @@ jobs:
         run: node tests/mafia-dealer-sequence.test.cjs
       - name: Verify offline Mafia GLB rig loader and asset validation
         run: node tests/mafia-dealer-rig-loader.test.cjs
+      - name: Verify licensed offline Mafia dealer asset manifest gate
+        run: node tests/mafia-dealer-assets.test.cjs && node scripts/verify-mafia-dealer-assets.cjs
       - name: Verify Mafia dealer rig animation mixer adapter (public update API)
         run: node tests/mafia-dealer-rig-adapter.test.cjs
       - name: Verify Mafia dealer rig animation runtime lifecycle

@@ -32,8 +32,9 @@ function mount(){
  function revoke(){Object.keys(assetUrls).forEach(function(key){URL.revokeObjectURL(assetUrls[key]);});assetUrls={};}
  function cleanup(){
   if(disposed)return;disposed=true;
-  if(current){if(current.sequence)current.sequence.destroy();current.dispose();current=null;}
+  if(current&&current.sequence)current.sequence.destroy();
   if(procedural){procedural.dispose();procedural=null;}
+  if(current){current.dispose();current=null;}
   revoke();
  }
  function play(phase){

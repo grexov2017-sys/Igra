@@ -283,7 +283,7 @@ const {chromium}=require("playwright");
   assert.equal(backup.twice.level,17,"campaign progress is restored");
   assert.equal(backup.twice.theme,"local-theme","import keeps the receiving device theme");
   assert.deepEqual(backup.twice.daily,{k:"local-day"},"import keeps receiving-device daily state");
-  assert.deepEqual(backup.twice.flash,{local:{v:1}},"import keeps receiving-device flash state");
+  assert.deepEqual(backup.twice.flash,{local:{v:1},remote:{v:1}},"import merges incoming flash entries without replacing receiving-device entries");
   assert.equal(backup.twice.pid,"LOCAL-PROFILE","import keeps the receiving profile identity");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
 

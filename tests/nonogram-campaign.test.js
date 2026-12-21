@@ -10,7 +10,7 @@ const okEnd = html.indexOf("put:function(S,r,x,mark)", okStart);
 assert.ok(runsStart >= 0 && gameStart > runsStart && gameEnd > gameStart && okEnd > okStart,
   "Nonogram generator source must exist");
 const source = html.slice(runsStart, gameStart) + html.slice(gameStart, gameEnd + 1) + "," + html.slice(okStart, okEnd) + "};";
-const result = new Function(`
+const result = new Function("assert", `
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function hash(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rngOf(seed){var a=(seed>>>0)||1;function f(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}return{f:f,int:function(l,h){return l+Math.floor(f()*(h-l+1));},pick:function(x){return x[Math.floor(f()*x.length)];},chance:function(p){return f()<p;},shuffle:function(x){var c=x.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(f()*(i+1)),t=c[i];c[i]=c[j];c[j]=t;}return c;}};}
@@ -35,7 +35,7 @@ for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  stats.levels++;stats.sizes[n]=(stats.sizes[n]||0)+1;
 }
 return stats;
-`)();
+`)(assert);
 assert.equal(result.levels,9000,"All 3,000 Nonogram levels at all three difficulty settings must be checked");
 assert.equal(result.invalidPictures,0,"Every Nonogram picture must be valid");
 assert.equal(result.clueMismatches,0);

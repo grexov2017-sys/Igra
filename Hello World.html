@@ -8967,7 +8967,7 @@ if(S.ui&&S.ui.bar&&S.phase!=="show")S.ui.bar.style.width=Math.max(0,Math.round(l
 if(lm<=0&&!S.over){
 clearInterval(S.cdT);S.cdT=0;
 S.lives--;S.input="";Snd.bad();vibe(60);
-if(S.lives<=0){S.over=true;Play.lose("⛓️ Время вышло","Правильный ответ: "+S.ans);return;}
+if(S.lives<=0){S.over=true;clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;Play.lose("⛓️ Время вышло","Правильный ответ: "+S.ans);return;}
 S.t0=Date.now();
 clearInterval(S.timer);clearInterval(S._h2);
 S.timer=0;S._h2=0;S._stepIdx=0;S._hideT0=0;
@@ -8991,7 +8991,7 @@ Play.win("Верно: "+S.ans+" · цепочка из "+S.steps.length+" "+plur
 return;}
 S.tries++;S.lives--;S.input="";
 bad(S.ui.field,"Неверно · жизней "+S.lives);
-if(S.lives<=0){S.over=true;Play.lose("⛓️ Цепочка не посчитана","Правильный ответ: "+S.ans);return;}
+if(S.lives<=0){S.over=true;clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;Play.lose("⛓️ Цепочка не посчитана","Правильный ответ: "+S.ans);return;}
 G.chain.draw(S);},
 key:function(S,e){
 if(e.key===" "){

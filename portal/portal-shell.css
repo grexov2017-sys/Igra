@@ -86,3 +86,27 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @keyframes umVictoryPulse{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
 @keyframes umVictoryDrift{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
 @keyframes umVictoryAurora{from{transform:translateX(-8%) rotate(-5deg)}to{transform:translateX(8%) rotate(5deg)}}
+
+
+/* Mobile game-stage sizing: use the available viewport instead of shrinking the play surface. */
+#app{width:100%;max-width:760px;padding-left:max(10px,var(--sl));padding-right:max(10px,var(--sr))}
+#stage{width:100%;padding-left:0;padding-right:0;overscroll-behavior-y:contain}
+#stage>.card,#stage>.screen,#stage>.game-screen{width:100%;max-width:none}
+#stage .card{min-width:0}
+#stage .btn,#stage button.btn{min-height:48px}
+#stage .btn-sm{min-height:42px}
+#stage .btn-xs{min-height:38px}
+#stage canvas,#stage svg{max-width:100%}
+@media(max-width:380px){
+  #app{padding-left:max(7px,var(--sl));padding-right:max(7px,var(--sr))}
+  #stage .card{padding:12px}
+  #stage .btn{padding-left:11px;padding-right:11px}
+}
+/* Slightly larger game tiles in the central catalogue and Home shortcuts. */
+#stage .um-game-grid{gap:10px}
+#stage .um-game-wrap{min-height:138px}
+#stage .um-game{min-height:138px;padding:16px 14px}
+#stage .um-game .gico{font-size:30px;margin-bottom:10px}
+#stage .um-game b{font-size:14px;line-height:1.32}
+#stage .um-game small{font-size:11px;line-height:1.4}
+@media(min-width:520px){#stage .um-game-wrap,#stage .um-game{min-height:150px}}

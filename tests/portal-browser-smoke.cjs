@@ -266,8 +266,8 @@ const {chromium}=require("playwright");
    let checksumRejected=false;try{U.unpack(code.slice(0,-1)+(code.endsWith("a")?"b":"a"));}catch(e){checksumRejected=/контрольная сумма/.test(e.message);}
    U.profile.coins=100;U.profile.theme="local-theme";U.profile.daily={k:"local-day"};U.profile.flash={local:{v:1}};U.profile.pid="LOCAL-PROFILE";U.putProfile();
    const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1},theme:"remote-theme",daily:{k:"remote-day"},flash:{remote:{v:1}},pid:"REMOTE-PROFILE"},save:{level:17}};
-   U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,pid:U.profile.pid};
-   U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,pid:U.profile.pid};
+   U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,flash:U.profile.flash,pid:U.profile.pid};
+   U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,flash:U.profile.flash,pid:U.profile.pid};
    const packedProfileFields=["theme","daily","flash","pid"].every(k=>Object.prototype.hasOwnProperty.call(decoded.profile,k));
    const wipeSource=DB.wipeGame.toString(),openSource=DB.openIDB.toString();
    const delayedOpenWipeGuard=wipeSource.includes("_wipePending")&&wipeSource.includes("_wipeFinish")&&openSource.includes("self._wipePending")&&openSource.includes('transaction(["kv","imgs"]');
@@ -283,6 +283,7 @@ const {chromium}=require("playwright");
   assert.equal(backup.twice.level,17,"campaign progress is restored");
   assert.equal(backup.twice.theme,"local-theme","import keeps the receiving device theme");
   assert.deepEqual(backup.twice.daily,{k:"local-day"},"import keeps receiving-device daily state");
+  assert.deepEqual(backup.twice.flash,{local:{v:1}},"import keeps receiving-device flash state");
   assert.equal(backup.twice.pid,"LOCAL-PROFILE","import keeps the receiving profile identity");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
 

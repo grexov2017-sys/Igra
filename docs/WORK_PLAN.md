@@ -522,3 +522,9 @@
 - [x] Исправлен порядок таймеров: окно ожидания восстановления из IndexedDB увеличено до 6.5 с (после 6-секундного guard открытия), резервный запуск приложения — до 7 с, дополнительный fallback — до 7.5 с; аварийный reload guard — до 10 с.
 - [x] Mobile browser smoke проверяет, что таймер восстановления и fallback не запускают приложение раньше завершения окна открытия IndexedDB.
 - [ ] Подтвердить Portal Static и Mobile Browser Smoke на новых коммитах.
+### IndexedDB startup guard CI checkpoint (2026-12-21)
+
+- [x] Исправлены browser-smoke assertions для таймеров IndexedDB: вместо некорректно экранированных regex используются буквальные проверки `String.includes`; исправление в commit `c7a1ee6c48598051e352c06c72b5dd16adcea716`.
+- [x] Portal Static #711 завершился успешно на исправленном коммите: https://github.com/grexov2017-sys/Igra/actions/runs/50737895526.
+- [ ] Mobile Browser Smoke #183 ещё выполняется; дождаться результата standalone/offline/embedded Mafia проверки: https://github.com/grexov2017-sys/Igra/actions/runs/50737895560.
+- [ ] Физическая Android Chrome/WebView приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.

@@ -132,12 +132,23 @@ body{background-image:
 .story-offline{margin-top:16px;color:#ad9b7d;font-size:10px;text-align:center}
 @media(prefers-reduced-motion:reduce){.story-curtain{backdrop-filter:none}}
 </style>
+<style>
+.mafia-dealer-stage{position:absolute;right:2%;bottom:0;width:19%;height:238px;min-width:94px;max-width:170px;z-index:0;pointer-events:none;opacity:.94;overflow:hidden;mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.mafia-dealer-stage canvas{display:block;width:100%;height:100%;pointer-events:none}
+.poker-dealer-stage{filter:drop-shadow(0 0 18px #6b273a55)}
+.durak-dealer-stage{filter:drop-shadow(0 0 18px #2c805955)}
+.table>.seats,.table>.center,.field>.opponent,.field>.deckrow,.field>.table,.field>.status{position:relative;z-index:1}
+.field{position:relative;isolation:isolate;overflow:hidden}
+@media(max-width:560px){.mafia-dealer-stage{width:112px;height:188px;min-width:0;right:0;opacity:.78}}
+@media(prefers-reduced-motion:reduce){.mafia-dealer-stage{opacity:.55}}
+</style>
 </head>
 <body>
 <main class="app">
 <header><div><div class="brand">♠ MAFIA POKER CLUB</div><div class="tag">Texas Hold’em · private table</div></div><div class="tag">SEASON 01</div></header>
 <div class="notice">Игра на виртуальные фишки. Это не деньги: нет платежей, вывода или переводов.</div>
 <section class="table" aria-label="Покерный стол">
+  <div id="mafiaDealerStage" class="mafia-dealer-stage poker-dealer-stage" data-dealer-game="poker" aria-hidden="true"></div>
   <div class="seats" id="topSeats"></div>
   <div class="center">
     <div class="pot" id="pot">Банк: 0</div><div class="street" id="street">Префлоп</div>
@@ -480,4 +491,10 @@ P.startHand(game);render();runAI();
 })();
 </script>
 <script src="../mafia-shared/webgl-renderer.js"></script>
+<script src="../mafia-shared/vendor/mafia-three.bundle.js"></script>
+<script src="../mafia-shared/dealer-rig-loader.js"></script>
+<script src="../mafia-shared/dealer-rig-adapter.js"></script>
+<script src="../mafia-shared/dealer-rig-runtime.js"></script>
+<script src="../mafia-shared/dealer-rig-scene.js"></script>
+<script src="../mafia-shared/dealer-game-integration.js"></script>
 </body></html>

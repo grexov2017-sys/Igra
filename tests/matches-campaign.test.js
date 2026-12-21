@@ -5,7 +5,7 @@ const html = fs.readFileSync("Hello World.html", "utf8");
 const begin = html.indexOf("/* ===== [MATCHES ENGINE v2]");
 const finish = html.indexOf("if(!P.m2)", begin);
 assert.ok(begin >= 0 && finish > begin, "Matches v2 generator block must exist");
-const result = new Function(`
+const result = new Function("assert", `
 var MAX=3000;
 function cl(v,a,b){return Math.max(a,Math.min(b,v));}
 function hash(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -38,7 +38,7 @@ for(var lv=1;lv<=MAX;lv++){
   kinds[st.kind]=(kinds[st.kind]||0)+1;
 }
 return {count:Object.keys(seen).length,fallback,kinds,registry:Object.keys(P.solvedLevels).length};
-`)();
+`)(assert);
 assert.equal(result.count,3000,"All campaign puzzle fingerprints must be unique");
 assert.equal(result.fallback,0,"Campaign must not use the emergency duplicate puzzle");
 assert.equal(result.registry,3000,"All 3000 levels must register in the solved-level registry");

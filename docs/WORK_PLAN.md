@@ -828,3 +828,5 @@
 - CI regression note: первый прогон scene orchestration #50747997273 упал только в тестовом fixture: ожидание `RightHand` было жёстко задано для сценариев без `requiredBones`. Код сцены корректно передал пустой список; исправлено условное ожидание в `fd4dce7`. Повторный прогон обязателен; до него scene test не считаю прошедшим.
 
 - Дополнительная проверка контракта: scene stage теперь отклоняет некорректный `rigLoaderFactory` результат без метода `load` до создания renderer; добавлен negative test. Commits `8c54183`, `a87c756`.
+
+- Продолжил укреплять stage после чтения CI-лога: fixture теперь явно проверяет автоматическое требование клипов из `phaseClips` и pagehide listener; добавлены проверки на невалидный loader factory и на ситуацию, когда `runtime.dispose()` выбрасывает ошибку. Сам cleanup теперь best-effort: ошибка одного disposer не мешает освободить rig, renderer, WebGL context и canvas. Commits `ceb3a71`, `f749161`, `ff3103d`. Требуется новый CI прогон.

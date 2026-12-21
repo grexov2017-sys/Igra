@@ -129,9 +129,11 @@ function verify(manifest,base){
       const animationNodes=new Set(animationGltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
       for(const bone of item.requiredBones)if(!animationNodes.has(bone))fail(item.id+": animation GLB "+asset.path+" is missing required bone node "+bone);
       validateAnimationClips(animationGltf,item.id+" animation "+animationIndex,nodeNames);
-      for(const animation of animationGltf.animations){
-        if(clipNames.has(animation.name))fail(item.id+": duplicate animation clip "+animation.name);
-        clipNames.add(animation.name);
+      if(!Array.isArray(asset.clipNames)||asset.clipNames.length!==animationGltf.animations.length||asset.clipNames.some(name=>typeof name!=="string"||!name.trim()))fail(item.id+": animation asset "+asset.path+" needs one semantic clipNames alias per source clip");
+      for(const [clipIndex,animation] of animationGltf.animations.entries()){
+        const alias=asset.clipNames[clipIndex];
+        if(clipNames.has(alias))fail(item.id+": duplicate animation clip alias "+alias);
+        clipNames.add(alias);
       }
     }
     for(const clip of item.requiredClips)if(!clipNames.has(clip))fail(item.id+": missing required animation clip "+clip);

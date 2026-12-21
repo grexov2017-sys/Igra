@@ -341,7 +341,7 @@ body{background-image:
 const P=window.MafiaPokerCore,byId=id=>document.getElementById(id);
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("mafia-poker-v1")||"{}");}catch(e){return{};}})();
 let stacks=Array.isArray(saved.stacks)&&saved.stacks.length===4?saved.stacks:[1000,1000,1000,1000];
-let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0;
+let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0,gameEpoch=0,aiTimer=0;
 const streetNames={preflop:"Префлоп",flop:"Флоп",turn:"Тёрн",river:"Ривер"};
 function animateHand(){const stage=byId("playerHandStage");if(!stage)return;stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");setTimeout(()=>stage.classList.remove("hand-action"),680);}
 function persist(){stacks=game.stacks.slice();try{localStorage.setItem("mafia-poker-v1",JSON.stringify({stacks,wins,hands}));}catch(e){}}
@@ -386,7 +386,9 @@ hands++;persist();render();
 }
 function runAI(){
 if(game.finished||busy||game.current===0)return;
-busy=true;render();setTimeout(()=>{
+busy=true;render();const epoch=gameEpoch;aiTimer=setTimeout(()=>{
+if(epoch!==gameEpoch)return;
+aiTimer=0;
 if(game.finished){busy=false;return;}
 const i=game.current,d=P.aiDecision(game,i);
 P.act(game,i,d.kind,d.raiseBy);
@@ -404,13 +406,14 @@ if(game.finished){finishText();return;}
 render();runAI();
 }
 function newHand(){
+gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;
 if(game.players[0].stack<=0){say("Фишки закончились. Начни новый тренировочный вечер.");return;}
 game.stacks=game.players.map(p=>p.stack);
 if(game.stacks.slice(1).every(v=>v<=0))game.stacks=[game.stacks[0],1000,1000,1000];
 if(game.stacks[0]<=0)game.stacks[0]=1000;
 P.startHand(game);persist();say("Новая раздача. Смотри на позиции и размер банка.");render();runAI();
 }
-function reset(){game=P.create(Date.now()+Math.floor(Math.random()*100000),[1000,1000,1000,1000]);P.startHand(game);say("Новый вечер в клубе. Удачи за столом.");render();runAI();}
+function reset(){gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;game=P.create(Date.now()+Math.floor(Math.random()*100000),[1000,1000,1000,1000]);P.startHand(game);say("Новый вечер в клубе. Удачи за столом.");render();runAI();}
 byId("fold").addEventListener("click",()=>human("fold"));
 byId("checkCall").addEventListener("click",()=>human(game.currentBet>game.players[0].bet?"call":"check"));
 byId("raise").addEventListener("click",()=>human("raise",40));

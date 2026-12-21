@@ -832,3 +832,11 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Добавлены статические регрессионные тесты и проверки browser smoke для фактической доски «Спичек», морской сетки и отсутствия автоматического fullscreen.
 - Portal static checks #50717452205 — success; browser smoke #50717438028 — success для multi-file и standalone, включая офлайн-запуск 32 игр и оба встроенных Mafia-проекта.
 - Остаётся только ручная сенсорная и визуальная приёмка на реальном Android; main, Supabase и серверная часть не затрагивались.
+
+
+### Финальная проверка после пользовательских исправлений (2026-12-21)
+
+- Standalone пересобран из актуального Hello World.html и опубликован коммитом cdb6dca3b1c542178da3df4ee47a2e2a219c6f69 (dist/Igra-standalone.html).
+- Portal static checks #50717702301 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50717702301.
+- Portal mobile browser smoke #50717702276 — success: multi-file и standalone, все 32 игры, офлайн, Poker/Durak, нормальный размер запуска и выбор уровня «Спичек»: https://github.com/grexov2017-sys/Igra/actions/runs/50717702276.
+- Android/WebView не проверялись на физическом устройстве. Следующий шаг — ручная сенсорная/визуальная приёмка по docs/ANDROID_ACCEPTANCE.md; сервер/Supabase остаются вне scope.

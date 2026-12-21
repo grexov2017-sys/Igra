@@ -93,6 +93,8 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 .card.back{background:linear-gradient(145deg,#4a1521,#190c13);border:2px solid #d6b46d;color:transparent}
 .board .card{width:clamp(48px,7vw,68px);height:clamp(68px,10vw,94px)}
 .cards .card{animation:dealFromHand .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes handReach{0%{transform:translateX(-50%) translateY(0) rotate(0)}38%{transform:translateX(-50%) translateY(-22px) rotate(7deg)}100%{transform:translateX(-50%) translateY(0) rotate(0)}}
+.player-hand-stage.hand-action .live-hand{animation:handReach .62s cubic-bezier(.2,.8,.2,1) both}
 @keyframes handBreath{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
 @keyframes dealFromHand{0%{opacity:0;transform:translateY(35px) rotate(10deg) scale(.9)}65%{opacity:1;transform:translateY(-6px) rotate(-2deg) scale(1.02)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @media(max-width:560px){.table{min-height:320px;padding:15px 7px;border-width:9px}.seats{gap:4px}.seat{padding:8px 3px}.seat-name{font-size:10px}.player-hand-stage{min-height:140px}.player-hand-stage .live-hand{width:78%;bottom:-18px}#myCards .card{width:58px;height:82px}}
@@ -129,7 +131,7 @@ body{background-image:
   <div class="seats" id="bottomSeats"></div>
 </section>
 <section class="panel">
-  <h2>Твоя рука</h2><div class="player-hand-stage" aria-hidden="true"><svg class="live-hand" viewBox="0 0 360 190" role="presentation" aria-hidden="true">
+  <h2>Твоя рука</h2><div class="player-hand-stage" id="playerHandStage" aria-hidden="true"><svg class="live-hand" viewBox="0 0 360 190" role="presentation" aria-hidden="true">
 <defs>
  <linearGradient id="sleeve" x2="0.9" y2="1"><stop stop-color="#272b38"/><stop offset=".48" stop-color="#101522"/><stop offset="1" stop-color="#05080f"/></linearGradient>
  <linearGradient id="cuff" x2="0" y2="1"><stop stop-color="#c5a36d"/><stop offset=".45" stop-color="#76512e"/><stop offset="1" stop-color="#3d281b"/></linearGradient>
@@ -149,7 +151,7 @@ body{background-image:
 <path d="M134 139 Q153 150 178 150 Q202 149 219 135" fill="none" stroke="#874d37" stroke-width="3" opacity=".55"/>
 <path d="M155 122 Q166 127 176 122 M183 118 Q194 124 204 117 M210 119 Q220 122 228 115" fill="none" stroke="#8b513a" stroke-width="2" opacity=".5"/>
 <path d="M148 80 Q155 76 160 83" fill="none" stroke="#ffe9d4" stroke-width="2" opacity=".7"/>
-</svg></div><div class="cards" id="myCards"></div>
+</svg><div class="cards" id="myCards"></div></div>
   <div class="result" id="result" aria-live="polite">Добро пожаловать за стол.</div>
 </section>
 <section class="panel">
@@ -332,6 +334,7 @@ const saved=(()=>{try{return JSON.parse(localStorage.getItem("mafia-poker-v1")||
 let stacks=Array.isArray(saved.stacks)&&saved.stacks.length===4?saved.stacks:[1000,1000,1000,1000];
 let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0;
 const streetNames={preflop:"Префлоп",flop:"Флоп",turn:"Тёрн",river:"Ривер"};
+function animateHand(){const stage=byId("playerHandStage");if(!stage)return;stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");setTimeout(()=>stage.classList.remove("hand-action"),680);}
 function persist(){stacks=game.stacks.slice();try{localStorage.setItem("mafia-poker-v1",JSON.stringify({stacks,wins,hands}));}catch(e){}}
 function cardHTML(c,hidden){if(hidden)return '<div class="card back">◆</div>';const red=c.s==="♥"||c.s==="♦";return '<div class="card '+(red?"red":"")+'"><span class="rank">'+P.rankName(c.r)+'</span><span class="suit">'+c.s+'</span></div>';}
 function seatHTML(i){const p=game.players[i],isYou=i===0,show=game.finished&&!p.folded;
@@ -385,6 +388,7 @@ render();runAI();
 }
 function human(kind,amount){
 if(game.finished||busy||game.current!==0)return;
+animateHand();
 const r=P.act(game,0,kind,amount);
 if(!r.ok){say("Недостаточно фишек или действие недоступно.");return;}
 if(game.finished){finishText();return;}

@@ -29,7 +29,7 @@ for(const [name,html] of [["Durak",durak],["Poker",poker]]){
 assert.match(durak,/Подкидывание/i);
 assert.match(poker,/виртуальные фишки/i);
 
-const pokerCoreSource=poker.match(/<script>\\s*("use strict";[\\s\\S]*?)<\\/script>/);
+const pokerCoreSource=poker.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/);
 assert.ok(pokerCoreSource,"Poker core script must be extractable for deterministic logic tests");
 const pokerModule={exports:{}};
 vm.runInNewContext(pokerCoreSource[1],{module:pokerModule,globalThis:{}});
@@ -45,4 +45,36 @@ core.settleShowdown(showdown);
 assert.equal(showdown.result.awards.reduce((a,b)=>a+b,0),core.pot(showdown),"all committed chips must be awarded across main/side pots");
 assert.equal(showdown.result.awards[0],350,"folded-only upper contribution layers must remain dead money for live showdown players");
 assert.equal(showdown.players.reduce((n,p)=>n+p.stack,0),350,"showdown must not create or destroy chips");
-\nconsole.log("Mafia visual contracts and deterministic poker side-pot logic verified.");
+\n
+const durakCoreSource=durak.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/);
+assert.ok(durakCoreSource,"Durak core script must be extractable for deterministic simulation tests");
+const durakModule={exports:{}};
+vm.runInNewContext(durakCoreSource[1],{module:durakModule,globalThis:{}});
+const D=durakModule.exports;
+assert.equal(D.makeDeck().length,36,"Durak must use a 36-card deck");
+assert.equal(new Set(D.makeDeck().map(card=>card.id)).size,36,"Durak deck card IDs must be unique");
+for(let seed=1;seed<=100;seed++){
+ const game=D.init(D.create(seed));
+ assert.equal(D.cardCount(game),36,"all cards must be accounted for after dealing");
+ let steps=0;
+ while(!game.finished&&steps++<1200){
+  if(game.current===1){D.autoAI(game,40);}
+  else if(game.phase==="attack"){
+   const card=game.hands[0][0];
+   assert.ok(card,"human attacker must have a playable card");
+   assert.equal(D.attack(game,0,card.id).ok,true,"legal human attack must succeed");
+  }else if(game.phase==="defend"){
+   const choices=D.canBeat(game,0);
+   if(choices.length)assert.equal(D.defend(game,0,choices[0].id).ok,true,"legal defence must succeed");
+   else assert.equal(D.take(game,0).ok,true,"taking an undefendable attack must succeed");
+  }else if(game.phase==="throw"){
+   const choices=D.canThrow(game,0);
+   if(choices.length)assert.equal(D.throwIn(game,0,choices[0].id).ok,true,"legal rank-matched throw-in must succeed");
+   else D.finishRound(game,false);
+  }else assert.fail("unknown Durak phase: "+game.phase);
+  assert.equal(D.cardCount(game),36,"Durak must conserve all 36 cards after every action");
+ }
+ assert.ok(game.finished,"seeded Durak game must reach a terminal state without stalling");
+}
+
+console.log("Mafia visual contracts, poker side pots and 100 full Durak simulations verified.");

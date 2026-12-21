@@ -206,3 +206,13 @@
 - [x] Portal mobile browser smoke #118 прошёл: 32 игры, офлайн standalone, встроенные Poker/Durak и мобильный viewport: https://github.com/grexov2017-sys/Igra/actions/runs/50723498398.
 - [x] Standalone пересобран; dist/Igra-standalone.html blob SHA d17c248405901806b2d9459c0ac76ef81afcf0dd. Встроенный Poker-шаблон отдельно декодирован и проверен на оба исправления.
 - [ ] Не закрыты ручная приёмка Android/WebView и полноценная фотореалистичная 3D-сцена с ригованной рукой. Текущий визуал — CSS/SVG.
+
+
+### Повторная проверка регрессии нечётного банка (2026-12-21)
+
+- [x] Уточнён тест odd-chip: теперь он действительно создаёт нечётный банк при равной комбинации двух игроков; проверяется, что лишняя фишка уходит победителю, который первым действует по часовой стрелке после дилера.
+- [x] После уточнения теста успешно прошли отдельные проверки Mafia engine #40, Portal static #582 и browser smoke #119:
+  - https://github.com/grexov2017-sys/Igra/actions/runs/50723828693
+  - https://github.com/grexov2017-sys/Igra/actions/runs/50723828631
+  - https://github.com/grexov2017-sys/Igra/actions/runs/50723828592
+- [ ] Физическое устройство Android/WebView по-прежнему не проверено; визуальный 3D-этап ещё не выполнен.

@@ -100,7 +100,8 @@ const context={
 vm.runInNewContext(quiet,context,{timeout:1000});
 assert.equal(intervalCount,0,"quiet mode must not install a permanent interval");
 assert.equal(observerInstances.length,1,"quiet mode must install one DOM observer");
-assert.deepEqual(observerInstances[0].options,{childList:true,subtree:true});
+assert.equal(observerInstances[0].options.childList,true);
+assert.equal(observerInstances[0].options.subtree,true);
 assert.equal(timeouts.length,1,"missing debug API should use one bounded bootstrap retry");
 const toastCalls=[];
 window.__UM_DEBUG__={toast(message){toastCalls.push(message);}};

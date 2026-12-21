@@ -115,3 +115,13 @@ Other storage keys are built from constants or variables and do not appear in th
 - [x] Pending localStorage writes are synchronously flushed on `pagehide` and when document visibility changes to hidden. Quota failure keeps remaining keys dirty, marks localStorage unavailable, and attempts IndexedDB mirroring for already saved entries.
 - [x] IDB open failure/blocked/timeout is handled by disabling the IDB queue; `onversionchange` closes the old connection. No destructive storage action was performed.
 - [ ] Remaining: trace dynamic/indirect keys and verify migration/restore behavior on physical Android. Do not clear storage or alter schemas during this audit.
+
+
+## UM2 export/import scope audit (2026-12-21)
+
+- [x] `UM13.pack()` serializes: version/timestamp/pid; Save data; Stat data; Ledger; profile snapshot; selected game records (`wl`, `tz`, `sb`, `g2`, `snake`, `react`, `snakeRound`, `sch`, `mem`, `board`, `gems`, `exp`). JSON is base64-encoded and protected by a hash checksum.
+- [x] `unpack()` checks prefix, size, checksum and JSON, sanitizes the parsed value, then requires at least one recognized progress field. Multipart `takePart()` accepts out-of-order chunks, limits part count/size and delegates the reconstructed payload to `unpack()`.
+- [x] `apply()` is a merge, not a full restore: XP/coins/unlocks/cosmetic counters and campaign/stat records are merged; repeated application does not add the same coins/progress again. Save settings are not wholesale replaced.
+- [x] Although serialized, profile `theme`, `daily`, `flash`, and `pid` are not applied. The receiving device retains its local theme/daily state/flash state/profile identity. Treat as a compatibility/identity boundary, not a confirmed defect; obtain an explicit product decision before changing it.
+- [x] Not included in UM2: `um16.opt` (presentation/board options), `um16.tx` (virtual-currency transaction log), `um16.day` (daily economy counters), every other unlisted/dynamic DB key, IndexedDB `imgs` binary cache, browser caches, and hot-update slots. UM2 must not be described as a complete device backup.
+- [ ] Add regression assertions for this inclusion/exclusion contract, and perform Android Chrome/WebView export/import acceptance. No storage data or schema was changed during this audit.

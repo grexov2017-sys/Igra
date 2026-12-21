@@ -8946,6 +8946,58 @@ G.chain={
 gen:function(c){
 var len=clamp(3+Math.floor(c.t*4)+c.diff,3,10);
 var R=rngOf(seedOf(c.level,"chain162",c.variant));
+var cycle=["arithmetic","sequence","geometric","square","triangular","fibonacci","prime","alternating","missing"];
+var mode=cycle[(c.level-1)%cycle.length];
+if(mode!=="arithmetic"){
+var kind=mode==="missing"?R.pick(["sequence","geometric","square","triangular","fibonacci","prime","alternating"]):mode;
+var ordinal=Math.floor((c.level-1)/cycle.length),seqLen=clamp(4+Math.floor(c.t*2)+c.diff,4,8),seq=[],v,a,b,step,factor,primes=[],candidate,d,primeOK;
+if(kind==="sequence"){
+v=ordinal+1;step=R.int(1,20);
+for(var i=0;i<seqLen;i++)seq.push(v+i*step);
+}else if(kind==="geometric"){
+v=ordinal+1;factor=R.int(2,3);
+for(var j=0;j<seqLen;j++){seq.push(v);v*=factor;}
+}else if(kind==="square"){
+v=ordinal+1;
+for(var k=0;k<seqLen;k++)seq.push((v+k)*(v+k));
+}else if(kind==="triangular"){
+v=ordinal+1;
+for(var q=0;q<seqLen;q++){var n=v+q;seq.push(n*(n+1)/2);}
+}else if(kind==="fibonacci"){
+a=ordinal+1;b=a+R.int(1,12);seq=[a,b];
+while(seq.length<seqLen)seq.push(seq[seq.length-1]+seq[seq.length-2]);
+}else if(kind==="prime"){
+candidate=2;
+while(primes.length<ordinal+seqLen){
+primeOK=true;
+for(d=2;d*d<=candidate;d++)if(candidate%d===0){primeOK=false;break;}
+if(primeOK)primes.push(candidate);
+candidate++;}
+seq=primes.slice(ordinal,ordinal+seqLen);
+}else{
+v=100+ordinal;var plus=R.int(1,20),minus=R.int(1,15);
+seq.push(v);
+for(var z=1;z<seqLen;z++){v+=z%2?plus:-minus;seq.push(v);}
+}
+var missingIndex=-1,steps,answer;
+if(mode==="missing"){
+missingIndex=R.int(1,seq.length-2);
+steps=seq.slice(1).map(function(x){return{op:"pattern",v:x,text:String(x)};});
+answer=seq[missingIndex];
+}else{
+steps=seq.slice(1,-1).map(function(x){return{op:"pattern",v:x,text:String(x)};});
+answer=seq[seq.length-1];
+}
+var labels={sequence:"арифметическая последовательность",geometric:"геометрическая последовательность",square:"квадраты чисел",triangular:"треугольные числа",fibonacci:"ряд Фибоначчи",prime:"ряд простых чисел",alternating:"чередующиеся шаги"};
+var prompt=mode==="missing"?"Найди пропущенное число · "+labels[kind]:"Продолжи закономерность: "+labels[kind];
+Ledger.add("chain","pattern|"+mode+"|"+kind+"|"+seq.join(",")+"|"+missingIndex);
+return{mode:mode,kind:kind,prompt:prompt,patternValues:seq.slice(),missingIndex:missingIndex,
+missingStep:missingIndex<0?-1:missingIndex-1,start:seq[0],steps:steps,ans:answer,
+showAll:c.diff===0,showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
+revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,input:"",hidden:false,
+phase:c.diff===0?"input":"show",over:false,t0:Date.now(),timer:0,_h2:0,
+_stepIdx:0,_hideT0:0,limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};
+}
 var ops=["+","−"];
 if(c.diff>=1||c.t>.3)ops.push("×");
 if(c.diff>=1&&c.t>.5)ops.push("÷");
@@ -8970,13 +9022,13 @@ if(!ps.length){op="×";n2=2;res=val*2;}
 else{n2=R.pick(ps);res=val*n2/100;}}
 if(res<0||res!==Math.floor(res)||res>999999){op="+";n2=R.int(1,10);res=val+n2;}
 val=res;steps.push({op:op,v:n2,text:op+" "+n2});}
-Ledger.add("chain",start+"|"+steps.map(function(s){return s.text;}).join(""));
-return{start:start,steps:steps,ans:val,showAll:c.diff===0,
-showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
-revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,
-input:"",hidden:false,phase:c.diff===0?"input":"show",over:false,
-t0:Date.now(),timer:0,_h2:0,_stepIdx:0,_hideT0:0,
-limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};},
+Ledger.add("chain","arith|"+start+"|"+steps.map(function(x){return x.text;}).join(""));
+return{mode:"arithmetic",kind:"operations",prompt:"Посчитай цепочку действий и впиши итог",start:start,steps:steps,ans:val,
+showAll:c.diff===0,showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
+revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,input:"",hidden:false,
+phase:c.diff===0?"input":"show",over:false,t0:Date.now(),timer:0,_h2:0,_stepIdx:0,_hideT0:0,
+limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};
+},
 draw:function(S){view(S,function(){
 var c=panel("Посчитай цепочку в уме и впиши итог","Жизни: 3");
 var top=E("div","chnn",String(S.start));

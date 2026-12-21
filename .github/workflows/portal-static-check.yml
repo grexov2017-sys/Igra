@@ -65,6 +65,8 @@ jobs:
         run: node tests/2048-rules.test.js
       - name: Verify Tetris geometry, movement, locking and line clearing
         run: node tests/tetris-geometry.test.js
+      - name: Verify Tetris centered mobile layout and touch labels
+        run: node tests/tetris-mobile-ui.test.cjs
       - name: Verify Sea Battle fleet placement and shot rules
         run: node tests/sea-battle-rules.test.js
       - name: Verify Sea Battle helper timer lifecycle
@@ -89,7 +91,7 @@ jobs:
         run: node tests/maze-rules.test.js
       - name: Verify Crossword campaign and grid rules
         run: node tests/crossword-rules.test.js
-      - name: Verify Chain arithmetic and timer rules
+      - name: Verify Chain arithmetic, numeric patterns, missing terms and timers
         run: node tests/chain-rules.test.js
       - name: Verify Reaction delayed-callback lifecycle
         run: node tests/react-lifecycle.test.cjs

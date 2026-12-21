@@ -104,4 +104,18 @@ assert.deepEqual(foldedTop.players.map(p=>p.stack),[350,0,0,0],"folded-only uppe
 assert.equal(foldedTop.players.reduce((n,p)=>n+p.stack,0),350,"no committed chips may disappear when a top layer has only folded contributors");
 assert.equal(foldedTop.result.pots.reduce((n,p)=>n+p.amount,0),350,"all side-pot layers must be represented in showdown results");
 
+
+const oddSplit={
+ dealer:0,
+ players:[
+  {name:"You",cards:hand([[2,C[0]],[3,C[1]]]),stack:0,totalBet:50,folded:false},
+  {name:"A",cards:hand([[4,C[0]],[5,C[1]]]),stack:0,totalBet:51,folded:false},
+  {name:"B",cards:hand([[6,C[0]],[7,C[1]]]),stack:0,totalBet:0,folded:true},
+  {name:"C",cards:hand([[8,C[0]],[9,C[1]]]),stack:0,totalBet:0,folded:true}
+ ],
+ board:hand([[10,C[0]],[11,C[0]],[12,C[0]],[13,C[0]],[14,C[0]]]),stacks:[0,0,0,0],finished:false,result:null
+};
+P.settleShowdown(oddSplit);
+assert.deepEqual(oddSplit.players.map(p=>p.stack),[50,51,0,0],"odd split-pot chip must go to first tied winner clockwise after the dealer");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

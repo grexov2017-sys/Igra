@@ -41,20 +41,25 @@ function create(THREE,rig,options){
  }
  function update(delta){
   if(disposed)return;
-  mixer.update(Math.max(0,Number(delta)||0));
-  if(!active)return;
-  var record=active,duration=Number(record.clip.duration)||0;
-  if(duration<=0)return;
-  ["grip","release"].forEach(function(marker){
-   if(record.markers[marker])return;
-   var configured=markerAt[marker];
-   if(configured===undefined||configured===null)return;
-   var threshold=Math.max(0,Math.min(1,Number(configured)||0))*duration;
-   if(record.action.time>=threshold){
-    record.markers[marker]=true;
-    if(record.context.markers&&record.context.markers.indexOf(marker)>=0)record.context.mark(marker);
+  var step=Math.max(0,Number(delta)||0),record=active;
+  if(record){
+   var duration=Number(record.clip.duration)||0;
+   if(duration>0){
+    var projectedTime=Number(record.action.time)||0;
+    projectedTime+=step*(Number(record.action.timeScale)||1);
+    ["grip","release"].forEach(function(marker){
+     if(record.markers[marker])return;
+     var configured=markerAt[marker];
+     if(configured===undefined||configured===null)return;
+     var threshold=Math.max(0,Math.min(1,Number(configured)||0))*duration;
+     if(projectedTime>=threshold){
+      record.markers[marker]=true;
+      if(record.context.markers&&record.context.markers.indexOf(marker)>=0)record.context.mark(marker);
+     }
+    });
    }
-  });
+  }
+  mixer.update(step);
  }
  function stop(){
   if(!active)return;

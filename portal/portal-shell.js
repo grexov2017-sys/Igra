@@ -10,7 +10,7 @@ var S=W.Screens,P=W.Play;
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;
-var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные","Карточные"];
+var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
 
 var PORTAL_COSMETICS={
 avatars:[
@@ -140,22 +140,20 @@ r.appendChild(daily);
 function games(){
 if(oldGames)oldGames();
 var r=frame("games"),box=card();
-box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+(W.ORDER.length+2)+' игр</span>'));
+box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
 box.appendChild(inp);var filt=el("div","um-filter");filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
 function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
 var term=query.trim().toLowerCase();W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k+" "+(groups[k]||"")).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
 list.appendChild(gameCard(k,drawList));shown++;});
-var projects=[{id:"poker",name:"Mafia Poker Club",icon:"♠️",desc:"Техасский холдем · 4 игрока · локальный ИИ",terms:"покер poker mafia карточные холдем"},{id:"durak",name:"Mafia Durak Society",icon:"♦️",desc:"Подкидной дурак · 36 карт · локальный ИИ",terms:"дурак durak mafia карточные подкидной"}];
-projects.forEach(function(g){var hay=(g.name+" "+g.desc+" "+g.terms).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&filter!=="Карточные")return;var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">🌟</span><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+' · 3D стол</small>';b.setAttribute("aria-label","Открыть "+g.name+". "+g.desc);b.addEventListener("click",function(){openProject(g.id);});list.appendChild(b);shown++;});
-resultStatus.textContent="Показано игр: "+shown+" из "+(W.ORDER.length+2);
+resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length;
 if(!list.children.length){var empty=el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию.");empty.setAttribute("role","status");empty.setAttribute("aria-live","polite");list.appendChild(empty);}
 }
 drawList();
 }
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
-var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы","Poker · клубы","Poker · столы","Poker · рубашки","Дурак · клубы","Дурак · столы","Дурак · рубашки"];
+var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"];
 c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
@@ -169,12 +167,7 @@ else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(func
 else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),selected:W.UMX.pieceSet().id===t.id,desc:"Комплект шахматных фигур"};});kind="piece";}
 else if(tab==="Аватары"){data=PORTAL_COSMETICS.avatars.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("avatar",t.id),selected:cosmeticSelected("avatar")===t.id,desc:"Аватар профиля"};});kind="avatar";}
 else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("frame",t.id),selected:cosmeticSelected("frame")===t.id,desc:"Рамка профиля"};});kind="frame";}
-else if(tab==="Рубашки карт"){data=PORTAL_COSMETICS.cardBacks.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("cardBack",t.id),selected:cosmeticSelected("cardBack")===t.id,desc:"Рубашка карт в Mafia-проектах"};});kind="cardBack";}
-else if(tab==="Столы"){data=PORTAL_COSMETICS.tables.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("table",t.id),selected:cosmeticSelected("table")===t.id,desc:"Оформление игрового стола"};});kind="table";}
 else if(tab==="Победы"){data=PORTAL_COSMETICS.victories.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("victory",t.id),selected:cosmeticSelected("victory")===t.id,desc:"Эффект экрана победы"};});kind="victory";}
-else if(tab==="Poker · клубы"||tab==="Дурак · клубы"){kind=tab==="Poker · клубы"?"pokerRoom":"durakRoom";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Интерьер клуба"};});}
-else if(tab==="Poker · столы"||tab==="Дурак · столы"){kind=tab==="Poker · столы"?"pokerTable":"durakTable";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Покрытие игрового стола"};});}
-else if(tab==="Poker · рубашки"||tab==="Дурак · рубашки"){kind=tab==="Poker · рубашки"?"pokerBack":"durakBack";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Рубашка карт"};});}
 else{return;}
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
@@ -220,7 +213,7 @@ function more(){
 var r=frame("more"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">Ещё</span></div><div class="um-h1">Инструменты</div><div class="um-muted">Статистика, настройки, новости и служебные разделы проекта.</div>';
 var a=el("div","um-actions");
 [["📊","Статистика",function(){returnToMore=true;S.stats();}],["⚙️","Настройки",function(){returnToMore=true;S.settings();}],["📰","Новости",function(){if(W.News)W.News.open();}],["ℹ️","Об игре",function(){if(W.openAbout)W.openAbout();}]].forEach(function(x){a.appendChild(button("<i>"+x[0]+"</i>"+x[1],x[2],"um-action"));});
-c.appendChild(a);r.appendChild(c);var extra=card();extra.innerHTML='<div class="chips"><span class="chip acc">Дополнительные игры</span></div><div class="um-h1">Mafia projects</div><div class="um-muted">Отдельные мобильные проекты с локальным ИИ. В Poker используются только виртуальные фишки.</div>';var ex=el("div","um-actions");ex.appendChild(button("<i>♠</i>Mafia Poker Club",function(){openProject("poker");},"um-action"));ex.appendChild(button("<i>♦</i>Mafia Durak Society",function(){openProject("durak");},"um-action"));extra.appendChild(ex);r.appendChild(extra);var legacy=card();legacy.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(legacy);
+c.appendChild(a);r.appendChild(c);var legacy=card();legacy.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(legacy);
 }
 function openProject(kind){
 var paths={poker:"projects/mafia-poker-club/index.html",durak:"projects/mafia-durak-society/index.html"};

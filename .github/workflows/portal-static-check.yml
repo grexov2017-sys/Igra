@@ -92,6 +92,8 @@ jobs:
         run: node tests/chess-checkers-rules.test.js
       - name: Verify Mafia catalog, CSS 3D presentation and card-game engines
         run: node tests/mafia-catalog-3d.test.cjs
+      - name: Verify Mafia dealer sequence controller and cancellation safety
+        run: node tests/mafia-dealer-sequence.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

@@ -290,8 +290,10 @@ body{background-image:
     for(const level of levels){
       const contributors=s.players.map((p,i)=>({p,i})).filter(x=>x.p.totalBet>=level);
       const amount=(level-prev)*contributors.length;prev=level;
-      const eligible=live.filter(x=>x.p.totalBet>=level);
-      if(!eligible.length)continue;
+      let eligible=live.filter(x=>x.p.totalBet>=level);
+      // A folded player can leave a top contribution layer with no live
+      // contributor at that level. It is dead money, not money to discard.
+      if(!eligible.length)eligible=live;
       let winners=eligible;
       if(eligible.length>1){
         let best=null;winners=[];

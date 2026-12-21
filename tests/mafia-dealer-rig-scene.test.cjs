@@ -66,6 +66,15 @@ function fixture(){
  assert.ok(hidden.calls.includes("adapter-dispose"));
  assert.equal(hidden.listeners.pagehide,undefined);
 
+ const disposal=fixture();
+ disposal.env.runtimeFactory=()=>({start(){},dispose(){throw new Error("runtime dispose fault");}});
+ const disposalStage=await sceneFactory.create(disposal.THREE,disposal.GLTFLoader,disposal.env).load({mount:disposal.mount,path:"assets/dispose.glb"});
+ disposalStage.dispose();
+ assert.equal(disposalStage.isDisposed(),true);
+ assert.equal(disposal.mount.children.length,0);
+ assert.ok(disposal.calls.includes("rig-dispose"));
+ assert.ok(disposal.calls.includes("renderer-dispose"));
+
  const invalid=fixture();
  assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);
  await assert.rejects(sceneFactory.create(invalid.THREE,invalid.GLTFLoader,invalid.env).load({mount:invalid.mount,path:""}),/bundled dealer GLB path/);

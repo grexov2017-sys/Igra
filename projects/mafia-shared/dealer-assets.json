@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "not-integrated",
+  "note": "No verified redistributable dealer model or local Three.js/GLTFLoader bundle is committed yet.",
+  "runtime": {
+    "threeModule": null,
+    "gltfLoaderModule": null,
+    "decoderModule": null
+  },
+  "characters": []
+}

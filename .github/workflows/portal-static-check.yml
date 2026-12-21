@@ -18,12 +18,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build and verify standalone 32-game HTML candidate
-        run: node tests/standalone-build.test.cjs
+      - name: Build and verify standalone 32-core-games plus coloring HTML candidate
+        run: node scripts/build-standalone.cjs && node tests/standalone-build.test.cjs
       - name: Check portal and game JavaScript syntax
         run: |
           node --check portal/portal-shell.js
           node --check games/slovolov.js
+          node --check games/coloring.js
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels
@@ -94,24 +95,10 @@ jobs:
         run: node tests/anagram-rules.test.js
       - name: Verify Chess and Checkers rules engines
         run: node tests/chess-checkers-rules.test.js
-      - name: Verify Mafia catalog, CSS 3D presentation and card-game engines
-        run: node tests/mafia-catalog-3d.test.cjs
-      - name: Verify Mafia dealer sequence controller and cancellation safety
-        run: node tests/mafia-dealer-sequence.test.cjs
-      - name: Verify procedural Mafia dealer skeletal deal clips and card prop
-        run: node tests/mafia-dealer-procedural-clips.test.cjs
-      - name: Verify offline Mafia GLB rig loader and asset validation
-        run: node tests/mafia-dealer-rig-loader.test.cjs
-      - name: Verify licensed offline Mafia dealer asset manifest gate (animation channels and rig target compatibility)
-        run: node tests/mafia-dealer-assets.test.cjs && node scripts/verify-mafia-dealer-assets.cjs
-      - name: Verify Mafia dealer rig animation mixer adapter (public update API)
-        run: node tests/mafia-dealer-rig-adapter.test.cjs
-      - name: Verify Mafia dealer rig animation runtime lifecycle
-        run: node tests/mafia-dealer-rig-runtime.test.cjs
-      - name: Verify Mafia dealer rig scene mounting and cleanup (dependency validation order)
-        run: node tests/mafia-dealer-rig-scene.test.cjs
-      - name: Verify offline Mafia dealer preview harness
-        run: node tests/mafia-dealer-preview.test.cjs
+      - name: Verify sequential coloring album, persistence and controls
+        run: node tests/coloring-album.test.cjs
+      - name: Verify Rebus clear during pending animation
+        run: node tests/rebus-clear.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'
@@ -150,10 +137,7 @@ jobs:
           for screen in ("home", "games", "shop", "profile", "more"):
               assert f'["{screen}"' in shell, f"Missing primary navigation destination: {screen}"
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
-          assert 'cardBack:PORTAL_COSMETICS.cardBacks,table:PORTAL_COSMETICS.tables,victory:PORTAL_COSMETICS.victories' in shell, "Card backs, table designs and victory effects must have real shop catalogues"
-          assert 'else if(tab==="Рубашки карт")' in shell and 'else if(tab==="Столы")' in shell and 'else if(tab==="Победы")' in shell, "All three Mafia cosmetic categories must be purchasable through the shop"
-          assert 'W.UMX.spend(item.c,"Портал: "+item.n)' in shell and 'cosmeticEquip(kind,it.id)' in shell, "Mafia cosmetics must use the virtual wallet and persist their selected state"
-          assert 'setProperty("--um-card-back",back?back.css:"")' in shell and 'setProperty("--um-table-bg",table?table.css:"")' in shell, "Selected card backs and table designs must be applied to embedded Mafia games"
+          assert 'W.UMX.spend(item.c,"Портал: "+item.n)' in shell and 'cosmeticEquip(kind,it.id)' in shell, "Portal cosmetics must use the virtual wallet and persist their selected state"
           assert 'function bindVictoryEffects()' in shell and 'um-victory-"+item.effect' in shell, "Selected victory effects must be rendered on the shared win overlay"
           assert 'b.setAttribute("aria-pressed",tab===name?"true":"false")' in shell, "Shop category selection must expose its pressed state"
           assert 'filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям")' in shell, "Game category filters must have an accessible group name"
@@ -319,80 +303,3 @@ jobs:
           print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY
 
-  acquire-mafia-dealer-source-candidates:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[acquire-assets]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out working branch
-        uses: actions/checkout@v4
-        with:
-          ref: redesign/portal-foundation
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Download and inspect upstream GLB candidates
-        run: node scripts/acquire-mafia-dealer-source-assets.cjs
-      - name: Commit inspected source candidates to the working branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/mafia-shared/assets/source-candidates
-          if git diff --cached --quiet; then
-            echo "No source candidate changes to commit."
-            exit 0
-          fi
-          git commit -m "Add inspected licensed Mafia dealer GLB source candidates [assets-acquired]"
-          for attempt in 1 2 3; do
-            git fetch origin redesign/portal-foundation
-            git rebase origin/redesign/portal-foundation
-            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
-              exit 0
-            fi
-            echo "Push race on attempt $attempt; retrying after fetching the branch."
-          done
-          echo "Unable to push source candidates after three fast-forward attempts."
-          exit 1
-
-  build-mafia-three-bundle:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[build-three]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out working branch
-        uses: actions/checkout@v4
-        with:
-          ref: redesign/portal-foundation
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install pinned Three.js and esbuild
-        run: npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.0
-      - name: Build local Three.js, GLTFLoader and MeshoptDecoder bundle
-        run: node scripts/build-mafia-three-bundle.mjs
-      - name: Commit local runtime bundle and license
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/mafia-shared/vendor/mafia-three.bundle.js projects/mafia-shared/vendor/THREE-LICENSE.txt
-          if git diff --cached --quiet; then
-            echo "Three.js runtime bundle is already current."
-            exit 0
-          fi
-          git commit -m "Vendor local Three.js dealer runtime and MIT notice [three-bundle]"
-          for attempt in 1 2 3; do
-            git fetch origin redesign/portal-foundation
-            git rebase origin/redesign/portal-foundation
-            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
-              exit 0
-            fi
-            echo "Push race on attempt $attempt; retrying after fetching the branch."
-          done
-          echo "Unable to push Three.js bundle after three fast-forward attempts."
-          exit 1

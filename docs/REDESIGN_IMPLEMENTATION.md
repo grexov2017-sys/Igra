@@ -959,3 +959,11 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - The 600 ms hard-mode interval reads the current Wordle state each tick and detaches its button when no current state exists. The 900 ms dictionary mount and 350 ms quiet-hide adapters query the live DOM; the 700 ms noun badge/fixLive adapter is gated by the current mode. These are page-level adapters, not game-owned timers, so their absence from `G.wordle.stop` is not by itself evidence of a lifecycle bug.
 - No source change justified: no reproducible stale-state mutation or interval multiplication found. If optimized, treat it as a separate event-driven replacement of page-level adapters, not as cleanup inside `stop`. First add tests proving one adapter instance and no actions while Wordle is inactive.
 - No source or test files changed. Latest documentation commits: `5c3d44e9097957e6aac799b9601d3a28907d5055` and `6d8972f3a5490b40b3ef24428f6a7164b3ced496`. No separate CI run was created for these documentation-only commits.
+
+
+### Play teardown and timed-game audit (2026-12-21)
+
+- Проверен общий lifecycle: `Play.set()` вызывает `stop(old)` до подмены состояния; `shellScreen()` вызывает `stop(old)` до очистки `Play.state` при выходе в меню/служебный экран.
+- Проверены Stroop и Maze: Stroop останавливает `S.timer` при ответе, завершении, таймауте и в `stop`; Maze очищает `S.tmr` и `S.hintT` при победе и в `stop`. Не обнаружено подтверждённого оставшегося игрового интервала после завершения или выхода.
+- Исходники и тесты не менялись: оснований добавлять регрессию для этих двух модулей не найдено. Следующий аудит — проверить pointer/RAF teardown у Sea и Tetris при `pointercancel`, ориентации и переходе в меню.
+- Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.

@@ -5,7 +5,8 @@ function create(THREE,rig,options){
  if(!THREE||typeof THREE.AnimationClip!=="function"||typeof THREE.QuaternionKeyframeTrack!=="function"||typeof THREE.Quaternion!=="function")throw new TypeError("Three.js animation clip, quaternion and quaternion track APIs are required");
  if(!rig||!rig.bones||!Array.isArray(rig.clips))throw new TypeError("a loaded dealer rig with bones and clips is required");
  var required=["Bip01 R UpperArm","Bip01 R Forearm","Bip01 R Hand"],bones=rig.bones;
- var missing=required.filter(function(name){return !bones[name];});
+ function getBone(name){return bones[name]||bones[String(name).replace(/[\\s_]+/g,"").toLowerCase()];}
+ var missing=required.filter(function(name){return !getBone(name);});
  if(missing.length)throw new Error("dealer procedural deal rig is missing bones: "+missing.join(", "));
  var tracked=required.concat([
   "Bip01 R Finger0","Bip01 R Finger01","Bip01 R Finger02",
@@ -13,9 +14,9 @@ function create(THREE,rig,options){
   "Bip01 R Finger2","Bip01 R Finger21","Bip01 R Finger22",
   "Bip01 R Finger3","Bip01 R Finger31","Bip01 R Finger32",
   "Bip01 R Finger4","Bip01 R Finger41","Bip01 R Finger42"
- ]).filter(function(name,index,array){return bones[name]&&array.indexOf(name)===index;});
+ ]).filter(function(name,index,array){return getBone(name)&&array.indexOf(name)===index;});
  var axis=new THREE.Vector3(0,0,1),base={};
- tracked.forEach(function(name){base[name]=bones[name].quaternion.clone();});
+ tracked.forEach(function(name){base[name]=getBone(name).quaternion.clone();});
  function rotation(name,angle){
   var delta=new THREE.Quaternion().setFromAxisAngle(axis,angle||0);
   return base[name].clone().multiply(delta);
@@ -57,11 +58,11 @@ function create(THREE,rig,options){
   tracked.forEach(function(boneName){
    var start=rotation(boneName,from[boneName]||0),end=rotation(boneName,to[boneName]||0),middle=start.clone().slerp(end,0.52),values=[];
    [start,middle,end].forEach(function(q){values.push(q.x,q.y,q.z,q.w);});
-   tracks.push(new THREE.QuaternionKeyframeTrack(bones[boneName].name+".quaternion",times,values));
+   tracks.push(new THREE.QuaternionKeyframeTrack(getBone(boneName).name+".quaternion",times,values));
   });
   return new THREE.AnimationClip(name,duration,tracks);
  });
- var hand=bones["Bip01 R Hand"],card=null,resources=[];
+ var hand=getBone("Bip01 R Hand"),card=null,resources=[];
  if(typeof THREE.Group==="function"&&typeof THREE.Mesh==="function"&&typeof THREE.BoxGeometry==="function"&&typeof THREE.MeshStandardMaterial==="function"&&typeof THREE.PlaneGeometry==="function"&&typeof THREE.MeshBasicMaterial==="function"){
   card=new THREE.Group();card.name="UMDealerCardProp";card.visible=false;
   var bodyGeometry=new THREE.BoxGeometry(0.062,0.088,0.002),bodyMaterial=new THREE.MeshStandardMaterial({color:0x742638,roughness:0.72,metalness:0.08});

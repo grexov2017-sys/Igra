@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const html=fs.readFileSync("Hello World.html","utf8");
-const start=html.indexOf("G.hanoi=(function(){");
+const start=html.indexOf("G.hanoi=(function(){",400000);
 const end=html.indexOf("})();",start)+5;
 assert.ok(start>=0&&end>start);
 const src=html.slice(start+"G.hanoi=".length,end);

@@ -852,3 +852,12 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Portal static checks #544 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50719165455. Mafia engine checks #21 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50719165440. Mobile browser smoke #97 — success для multi-file и standalone, включая открытие обеих игр из категории «Карточные»: https://github.com/grexov2017-sys/Igra/actions/runs/50719165433.
 - Standalone пересобран из обновлённых исходников и закоммичен workflow после успешного офлайн smoke; dist/Igra-standalone.html содержит каталог из 34 позиций, 32 базовые игры и встроенные отдельные Mafia-проекты.
 - Физическая Android/WebView-приёмка, реальное GPU/WebGL 3D и тесты на телефоне не выполнялись. Визуальный эффект реализован CSS 3D и проверен Chromium; сенсорная приёмка остаётся отдельным пунктом docs/ANDROID_ACCEPTANCE.md. main, сервер и Supabase не менялись.
+
+
+### Mafia luxury private-club visual pass (2026-12-21)
+
+- Both Poker and Durak received a cinematic private-club room treatment: walnut architectural panels, warm amber sconces, velvet/burgundy upholstered chairs, stitched leather details, brass table edging, green felt, ambient shadows and layered material gradients. No external runtime dependencies or network textures are used.
+- Added inline SVG illustrated player hands beneath the actual cards. A subtle idle breathing animation is always available unless reduced motion is requested; player actions trigger a reach-forward motion. Cards animate into the hand/board and Durak selection lifts the chosen card. The game rules/engine APIs remain unchanged.
+- Browser smoke now asserts the room background, SVG hand, idle animation, hand reach on actions and responsive layout for both embedded projects. Static contracts check the club scene and hand implementation.
+- Initial mobile smoke exposed 13px horizontal overflow at 320px from negative table-pedestal insets. Both table skirts/chair stage were constrained to viewport width and the current smoke run is being verified.
+- Important limitation: this is a high-detail CSS/SVG illustrated scene, not a photoreal raster environment or a rigged 3D human hand. True photoreal quality still requires bundled high-resolution texture/photo assets and a real-time 3D renderer/hand rig; do not claim WebGL/photoreal completion. `prefers-reduced-motion` is respected. No server, Supabase, or main branch changes.

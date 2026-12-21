@@ -8632,7 +8632,7 @@ var cross=0;
 for(var i=0;i<len;i++){
 var rr=hor?r:r+i,cc=hor?c+i:c;
 var ex=grid[rr][cc];
-if(ex!==null){if(ex!==word[i])return false;var perpendicular=false;for(var pi=0;pi<placed.length;pi++){var pw=placed[pi],pwr=pw.r+(pw.hor?0:j),pwc=pw.c+(pw.hor?j:0);if(pwr===rr&&pwc===cc){if(pw.hor===hor)return false;perpendicular=true;}}if(!perpendicular)return false;cross++;}
+if(ex!==null){if(ex!==word[i])return false;var perpendicular=false;for(var pi=0;pi<placed.length;pi++){var pw=placed[pi],covers=pw.hor?(pw.r===rr&&cc>=pw.c&&cc<pw.c+pw.w.length):(pw.c===cc&&rr>=pw.r&&rr<pw.r+pw.w.length);if(covers){if(pw.hor===hor)return false;perpendicular=true;}}if(!perpendicular)return false;cross++;}
 else{
 if(hor){if(rr>0&&grid[rr-1][cc]!==null)return false;if(rr<n-1&&grid[rr+1][cc]!==null)return false;}
 else{if(cc>0&&grid[rr][cc-1]!==null)return false;if(cc<n-1&&grid[rr][cc+1]!==null)return false;}}}

@@ -26,6 +26,11 @@ assert.ok(html.includes("function frame(ts){if(dead)return;if(!D.getElementById(
 assert.ok(html.includes("function onVisibility(){if(D.hidden){if(raf){W.cancelAnimationFrame(raf);raf=0;}return;}if(!dead&&ctx&&!reduce&&!raf)raf=W.requestAnimationFrame(frame);}"));
 assert.ok(html.includes("D.removeEventListener(\"visibilitychange\",onVisibility);"));
 assert.ok(html.includes("D.addEventListener(\"visibilitychange\",onVisibility);"));
+/* Intro splash must release its polling interval and visibility listener after removal. */
+assert.match(html,/function stop\(\)\{if\(dead\)return;dead=true;\nif\(t\)\{clearInterval\(t\);t=0;\}\ndocument\.removeEventListener\("visibilitychange",onVisibility\);\}/);
+assert.match(html,/function onVisibility\(\)\{\nif\(!document\.getElementById\("splash"\)\)\{stop\(\);return;\}/);
+assert.match(html,/if\(document\.getElementById\("splash"\)\)spSync\(\);else stop\(\);/);
+
 
 /* Chess 3D renderer must stop RAF in background and resume exactly once. */
 assert.match(html,/function loop\(\)\{if\(st\.dead\)return;if\(doc\.hidden\)\{st\.raf=0;return;\}st\.raf=requestAnimationFrame\(loop\);/);

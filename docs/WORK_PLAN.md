@@ -422,7 +422,7 @@
 - [x] Workflow опубликовал `dist/Igra-standalone.html` отдельным commit `d90fae80cfcf9d1b2446fc31c9c3103ea6dcd774`; blob SHA: `54dfad86e3437d04470774c051cd16c58f4ec47b`.
 - [ ] Продолжить точечный lifecycle-аудит RAF/таймеров; физическая Android Chrome/WebView-приёмка и полноценная WebGL 3D Mafia с rigged hands остаются незавершёнными.
 - Ограничения соблюдены: только `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
-- Текущий HEAD ветки: `d90fae80cfcf9d1b2446fc31c9c3103ea6dcd774`.
+- Текущий подтверждённый HEAD ветки после checkpoint-документации: `0b6f3cf906b392e4734dfd134bd0ff90ad19c34d`.
 
 
 ### Slovolov delayed victory lifecycle — CI and distribution confirmed (2026-12-21)
@@ -432,3 +432,11 @@
 - [x] Published standalone artifact commit: `990980aa5ee5a955e41b21dc22f357c47e9942f6`; `dist/Igra-standalone.html` blob SHA: `9621bb908e00951dbe84fc422ad9ba4200345454`.
 - [ ] Continue targeted lifecycle audit. Physical Android Chrome/WebView acceptance and full WebGL Mafia scene with rigged hands remain outstanding.
 - Scope remains limited to `redesign/portal-foundation`; `main`, server/Supabase and user data untouched.
+
+
+### Lifecycle audit follow-up (2026-12-21)
+
+- [x] Повторно проверен teardown New Year splash: `destroy()` отменяет RAF, countdown interval и guard timeout, снимает resize/visibility/pointer listeners.
+- [x] Сверены существующие regression checks для Reaction stale callbacks, Snake RAF pause/resume, Chess/Expedition visibility handling и Mafia AI/hand animation timeouts.
+- [x] Не добавлялись спекулятивные исправления: оставшиеся короткие Slovolov tile-effect callbacks меняют только detached DOM-узлы после выхода и не меняют новое состояние игры.
+- [ ] Продолжить точечный аудит остальных игровых модулей. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia с rigged hands остаются незавершёнными.

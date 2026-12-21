@@ -4482,7 +4482,7 @@ S.notes[r][c]=o;}
 Snd.reveal();G.sudoku.draw(S);
 toast("Кандидаты заполнены: "+n+" "+plural(n,"вариант","варианта","вариантов"),2200);},
 draw:function(S){view(S,function(){
-var sdHost=doc.documentElement.clientWidth||(stage&&stage.clientWidth)||win.innerWidth||320;var sdAvail=Math.min(sdHost,720)-24;var px=Math.max(28,Math.min(UM13.desk()?88:64,Math.floor(sdAvail/9)));
+var sdNode=doc.getElementById("stage"),sdHost=(sdNode&&sdNode.getBoundingClientRect().width)||(stage&&stage.clientWidth)||win.innerWidth||320;var sdAvail=Math.min(sdHost,720)-16;var px=Math.max(28,Math.min(UM13.desk()?88:64,Math.floor((sdAvail-8)/9)));
 var c=panel("Цифры 1–9 без повторов в строке, столбце и блоке 3×3","⏱ 0:00 · Ошибок: 0");c.style.width="100%";c.style.maxWidth="none";c.style.boxSizing="border-box";c.style.padding="8px";
 var g=E("div","sd");g.style.width=(px*9+8)+"px";g.style.maxWidth="none";g.dataset.cellSize=String(px);g.style.boxSizing="border-box";g.style.marginLeft="auto";g.style.marginRight="auto";
 var els=[];

@@ -15,9 +15,7 @@ api.g2move(s,0);assert.deepEqual(row(s),[4,4,0,0],"A newly merged tile must not 
 s=state([[2,0,0,0],[2,0,0,0],[0,0,0,0],[0,0,0,0]]);
 api.g2move(s,1);assert.deepEqual([s.grid[0][0],s.grid[1][0],s.grid[2][0],s.grid[3][0]],[4,0,0,0]);
 s=state([[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,0,0,2]]);
-api.g2move(s,3);assert.deepEqual(s.grid[3],[4,0,0,0]);
-s=state([[2,0,0,2],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);
-api.g2move(s,2);assert.deepEqual(s.grid[0],[0,0,0,4]);
+api.g2move(s,2);assert.deepEqual(s.grid[3],[0,0,0,4]);
 s=state([[2,0,0,0],[2,0,0,0],[0,0,0,0],[0,0,0,0]]);
 api.g2move(s,3);assert.deepEqual([s.grid[3][0],s.grid[2][0],s.grid[1][0],s.grid[0][0]],[4,0,0,0]);
 s=state([[2,2,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]);

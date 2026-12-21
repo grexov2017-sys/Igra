@@ -35,14 +35,14 @@ function fixture(){
  });
  const gripContext={markers:["grip"],mark:name=>markers.push(name)};
  const grip=adapter.animate("GRIP_CARD",gripContext);
- f.mixer.update(0.4);
- f.mixer.update(0.7);
+ adapter.update(0.4);
+ adapter.update(0.7);
  await grip;
  assert.deepEqual(markers,["grip"]);
  const releaseContext={markers:["release"],mark:name=>markers.push(name)};
  const release=adapter.animate("RELEASE_CARD",releaseContext);
- f.mixer.update(0.8);
- f.mixer.update(0.3);
+ adapter.update(0.8);
+ adapter.update(0.3);
  await release;
  assert.deepEqual(markers,["grip","release"]);
  await assert.rejects(adapter.animate("UNKNOWN",{}),/missing dealer animation/);

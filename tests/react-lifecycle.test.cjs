@@ -22,8 +22,8 @@ let goCalls=0;
 const G={react:{go(S){goCalls++;S.phase="go";}}};
 function ui(){return {pad:{className:""},ico:{textContent:""},t:{textContent:""},s:{textContent:""},ms:{textContent:""}};}
 const startRound=new Function("G","Play","Math","clearTimeout","reactWait",
-"return function(S){"+startBody+"};")(G,Play,{random:()=>0.1},clearTimeout,reactWait);
-function fakeMath(values){const a=values.slice();return{random(){return a.length?a.shift():0.1;}};}
+"return function(S){"+startBody+"};")(G,Play,{random:()=>0.1,max:Math.max},clearTimeout,reactWait);
+function fakeMath(values){const a=values.slice();return{random(){return a.length?a.shift():0.1;},max:Math.max};}
 let S={over:false,idx:0,rounds:5,falseSig:true,falseP:.4,phase:"idle",timer:0,ui:ui(),_lifeToken:0};
 Play.state=S;
 const runFalse=new Function("G","Play","Math","clearTimeout","reactWait","return function(S){"+startBody+"};")(
@@ -48,7 +48,7 @@ timers.shift().fn();assert.equal(S.phase,"go");assert.equal(goCalls,1,"normal fa
 S={over:false,idx:0,rounds:5,falseSig:false,phase:"idle",timer:0,ui:ui(),_lifeToken:0};
 Play.state=S;
 const normal=new Function("G","Play","Math","clearTimeout","reactWait","return function(S){"+startBody+"};")(
-G,Play,{random:()=>.5},clearTimeout,reactWait);
+G,Play,{random:()=>.5,max:Math.max},clearTimeout,reactWait);
 normal(S);assert.equal(timers[0].ms,2600);const stalePlay=timers.shift();
 Play.state={};stalePlay.fn();assert.equal(goCalls,1,"callback after leaving game cannot trigger green");
 console.log("Reaction: every delayed callback uses lifecycle token; stale false-signal and post-exit callbacks are ignored; normal false-to-green sequence remains intact.");

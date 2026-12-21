@@ -45,6 +45,24 @@ function fixture(){
  const sharedRig=await sharedLoader.load("assets/shared.glb");sharedRig.dispose();
  for(const name of ["skeleton-dispose","geometry-dispose","texture-dispose","material-dispose"])assert.equal(shared.calls.filter(x=>x===name).length,1,"shared GPU resource disposed once: "+name);
 
+ const external=fixture();
+ const animationGeometry={dispose:()=>external.calls.push("animation-geometry-dispose")};
+ const animationMaterial={dispose:()=>external.calls.push("animation-material-dispose")};
+ const animationScene={traverse(fn){fn({name:"Bip01",isBone:true});fn({name:"AnimationSourceMesh",isMesh:true,geometry:animationGeometry,material:animationMaterial});}};
+ const animationGltf={scene:animationScene,animations:[{name:"Deal"}]};
+ const externalLoader=rigLoader.create(external.THREE,()=>({loadAsync:async path=>{external.calls.push("load:"+path);return path==="assets/dealer.glb"?external.gltf:animationGltf;}}));
+ await assert.rejects(externalLoader.load("assets/dealer.glb",{animationPaths:["https://cdn.invalid/deal.glb"]}),/bundled relative paths/);
+ const externalRig=await externalLoader.load("assets/dealer.glb",{animationPaths:["assets/deal.glb"],requiredClips:["Idle","Deal"]});
+ assert.deepEqual(externalRig.clipNames,["Idle","Walk","Deal"]);
+ assert.equal(externalRig.animationScenes[0],animationScene);
+ externalRig.dispose();
+ assert.equal(external.calls.filter(x=>x==="animation-geometry-dispose").length,1);
+ assert.equal(external.calls.filter(x=>x==="animation-material-dispose").length,1);
+ const invalidAnimation=fixture();
+ const invalidScene={traverse(fn){fn({name:"bad",isMesh:true,geometry:{dispose:()=>invalidAnimation.calls.push("bad-animation-dispose")}});}};
+ const invalidLoader=rigLoader.create(invalidAnimation.THREE,()=>({loadAsync:async path=>path==="assets/dealer.glb"?invalidAnimation.gltf:{scene:invalidScene,animations:[]}}));
+ await assert.rejects(invalidLoader.load("assets/dealer.glb",{animationPaths:["assets/empty.glb"]}),/no scene or animation clips/);
+ assert.ok(invalidAnimation.calls.includes("bad-animation-dispose"),"invalid animation scene must be cleaned up");
  const missingBone=fixture();
  const boneLoader=rigLoader.create(missingBone.THREE,()=>missingBone.loader);
  await assert.rejects(boneLoader.load("assets/dealer.glb",{requiredBones:["LeftHand"]}),/missing required bones: LeftHand/);
@@ -57,5 +75,5 @@ function fixture(){
  const noSkinLoader=rigLoader.create(noSkin.THREE,()=>noSkin.loader);
  await assert.rejects(noSkinLoader.load("assets/not-rigged.glb"),/no skinned mesh/);
  assert.throws(()=>rigLoader.create(null,()=>{}),/AnimationMixer/);
- console.log("Mafia rig loader: offline path gate, skinned mesh, bone/clip validation and GPU resource disposal verified.");
+ console.log("Mafia rig loader: offline path gate, embedded and external animation clips, skinned mesh, bone/clip validation and GPU resource disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

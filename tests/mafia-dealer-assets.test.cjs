@@ -28,10 +28,10 @@ try{
  const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],requiredClips:["Idle"]};
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
- const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[{name:"Deal"}]}));
- const externalItem={...item,requiredClips:["Idle","Deal"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation)}]};
+ const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[{name:"Thoughtful"}]}));
+ const externalItem={...item,requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation)}]};
  assert.deepEqual(verify({...ready,characters:[externalItem]},temp),{ready:true,characters:1});
- const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[{name:"Deal"}]}));
+ const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[{name:"Thoughtful"}]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-rig.glb",bytes:fs.statSync(wrongRigAnimation).size,sha256:digest(wrongRigAnimation)}]}]},temp),/animation GLB .* missing required bone node RightHand/);
  const missingExternalClip=write("assets/empty-animation.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/empty-animation.glb",bytes:fs.statSync(missingExternalClip).size,sha256:digest(missingExternalClip)}]}]},temp),/GLB must contain non-empty animations/);

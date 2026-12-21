@@ -80,6 +80,13 @@ const {chromium}=require("playwright");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
+    if(key==="coloring"){
+     await page.locator("#stage button").filter({hasText:"Природа"}).click();
+     await page.locator("#stage button").filter({hasText:"Ромашка"}).click();
+     const albumBoard=await page.evaluate(()=>({cells:document.querySelectorAll("#stage button[aria-label^=\"Строка\"]").length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
+     if(albumBoard.cells!==144)failures.push("coloring: expected 144 touch cells, got "+albumBoard.cells);
+     if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");
+    }
     const exit=await page.evaluate(()=>{Screens.games();return{state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
     if(!exit.nav)failures.push(key+": navigation not restored");

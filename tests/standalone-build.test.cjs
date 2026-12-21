@@ -45,6 +45,8 @@ const durakBytes=embedded("umMafiaTemplate-durak","Mafia Durak Society","MafiaDu
 const pokerTemplateMatch=html.match(/<template id="umMafiaTemplate-poker">([A-Za-z0-9+/=]+)<\/template>/);
 assert.ok(pokerTemplateMatch,"Poker template must be present in standalone");
 const pokerTemplate=Buffer.from(pokerTemplateMatch[1],"base64").toString("utf8");
+assert.ok(pokerTemplate.includes('data-um-bundle="mafia-webgl-renderer"'),"standalone embeds shared WebGL renderer in Poker");
+assert.ok(pokerTemplate.includes("webglcontextlost")&&pokerTemplate.includes("visibilitychange"),"Poker renderer handles context loss and visibility lifecycle");
 assert.ok(pokerTemplate.includes("post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;"),"standalone embeds the short-big-blind preflop price fix");
 assert.ok(!pokerTemplate.includes('s.street="preflop";s.currentBet=20;s.minRaise=20'),"standalone must not retain the fixed 20-chip preflop call price");
 assert.ok(pokerTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"standalone prevents stale Poker AI callbacks after reset");
@@ -56,6 +58,7 @@ assert.ok(pokerTemplate.includes('handTimer=setTimeout(()=>{stage.classList.remo
 const durakTemplateMatch=html.match(/<template id="umMafiaTemplate-durak">([A-Za-z0-9+/=]+)<\/template>/);
 assert.ok(durakTemplateMatch,"Durak template must be present in standalone");
 const durakTemplate=Buffer.from(durakTemplateMatch[1],"base64").toString("utf8");
+assert.ok(durakTemplate.includes('data-um-bundle="mafia-webgl-renderer"'),"standalone embeds shared WebGL renderer in Durak");
 assert.ok(durakTemplate.includes("gameEpoch=0,aiTimer=0,handTimer=0;"),"standalone initializes independent Durak AI and hand animation timers");
 assert.ok(durakTemplate.includes("gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}"),"standalone embeds Durak AI timer cancellation on restart");
 assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");

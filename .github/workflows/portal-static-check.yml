@@ -68,6 +68,8 @@ jobs:
         run: node tests/crossword-rules.test.js
       - name: Verify Chain arithmetic and timer rules
         run: node tests/chain-rules.test.js
+      - name: Verify Reaction delayed-callback lifecycle
+        run: node tests/react-lifecycle.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

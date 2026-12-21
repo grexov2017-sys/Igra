@@ -26,6 +26,8 @@ for(const [name,html] of [["Durak",durak],["Poker",poker]]){
 
  assert.match(html,/viewport-fit=cover/i,name+" must remain mobile viewport aware");
 }
+assert.match(durak,/gameEpoch\+\+;if\(aiTimer\)\{clearTimeout\(aiTimer\);aiTimer=0;\}/,"restarting Durak invalidates and cancels pending AI turns");
+assert.match(durak,/const epoch=gameEpoch;aiTimer=setTimeout\(\(\)=>\{\s*if\(epoch!==gameEpoch\)return;/,"stale AI callbacks must not mutate a newer Durak game");
 assert.match(durak,/Подкидывание/i);
 assert.match(poker,/виртуальные фишки/i);
 

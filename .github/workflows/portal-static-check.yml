@@ -310,3 +310,32 @@ jobs:
 
           print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY
+
+  acquire-mafia-dealer-source-candidates:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[acquire-assets]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: redesign/portal-foundation
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download and inspect upstream GLB candidates
+        run: node scripts/acquire-mafia-dealer-source-assets.cjs
+      - name: Commit inspected source candidates to the working branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/mafia-shared/assets/source-candidates
+          if git diff --cached --quiet; then
+            echo "No source candidate changes to commit."
+            exit 0
+          fi
+          git commit -m "Add inspected licensed Mafia dealer GLB source candidates [assets-acquired]"
+          git push origin HEAD:refs/heads/redesign/portal-foundation

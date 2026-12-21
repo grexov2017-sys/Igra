@@ -298,3 +298,14 @@
 - [ ] Portal Static #50729891998 и Mobile Browser Smoke #50729892020 для текущего commit `9a168988d1894b505c24bd1c245f873e3b64732d` выполняются; также выполняются более ранние прогоны на промежуточном commit `ec29887d33c4a7c1c56598130d5fec9432c5b4ca`. Проверить все результаты, включая standalone build/parity, перед следующими изменениями.
 - [ ] Физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-сцена с rigged hands остаются незавершёнными.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — завершение полного CI прогона (2026-12-21)
+
+- [x] Portal Static #50729891998 — success: все статические и игровые проверки пройдены, включая кампании и движки всех 32 игр: https://github.com/grexov2017-sys/Igra/actions/runs/50729891998.
+- [x] Mobile Browser Smoke #50729892020 — success: multi-file портал и все 32 игры, автономный HTML offline и все 32 игры, встроенные Poker/Durak: https://github.com/grexov2017-sys/Igra/actions/runs/50729892020.
+- [x] Отдельные Mafia Engine checks #50729887773 — success на промежуточном коммите: https://github.com/grexov2017-sys/Igra/actions/runs/50729887773.
+- [ ] После обновления исходников Mafia animation timers требуется повторно собрать/синхронизировать `dist/Igra-standalone.html` на актуальном HEAD. Mobile workflow должен выполнить сборку и parity-проверку; следить, чтобы финальный шаг commit standalone прошёл на том же HEAD.
+- [ ] Продолжить lifecycle-аудит остальных UI timers и переходов между играми.
+- [ ] Физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-сцена с rigged hands не выполнены. Текущая комната/рука — CSS/SVG.
+- Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.

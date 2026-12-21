@@ -219,7 +219,7 @@ jobs:
           assert 'function games(){' in shell and 'if(oldGames)oldGames();' in shell, "Portal catalogue entry must invoke legacy cleanup before mounting the portal catalogue"
           assert 'function home(){' in shell and 'if(oldMenu)oldMenu();' in shell, "Portal home entry must invoke legacy cleanup before mounting the portal home"
           assert 'P.startFree=function(){hideNav();return startFree.apply(this,arguments);};' in shell and 'P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};' in shell, "Starting either game mode must hide portal navigation only after the launch adapter is called"
-          lifecycle = html[html.find('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]
+          lifecycle = html[html.rfind('on(doc,"visibilitychange",function(){'):html.find('on(win,"pagehide",saveFull);')]
           assert lifecycle.count('activeType=Play.stateType||Play.type') == 2, "Background and resume lifecycle paths must resolve the active state owner"
           assert 'if(activeType==="tetris"' in lifecycle and 'if(activeType==="snake"' in lifecycle and 'indexOf(activeType)>=0' in lifecycle, "Lifecycle pause/cleanup must use the active state owner"
           assert 'saveFull();Music.suspend();SeaWater.suspend();' in lifecycle, "SeaWater animation must be suspended when the document backgrounds"

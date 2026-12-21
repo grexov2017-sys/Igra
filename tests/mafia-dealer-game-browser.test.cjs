@@ -10,7 +10,7 @@ const {chromium}=require("playwright");
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  async function checkFrame(target,game){
-  await target.waitForFunction(()=>["ready","fallback"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:30000});
+  await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:30000});
   const stateInfo=await target.locator("#mafiaDealerStage").evaluate(node=>({state:node.dataset.state,error:node.dataset.error}));
   assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no diagnostic"));
   const result=await target.evaluate(()=>{

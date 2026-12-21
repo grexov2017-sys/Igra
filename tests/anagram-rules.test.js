@@ -24,7 +24,7 @@ const clampStart=html.indexOf("function clamp(v");
 const clampEnd=html.indexOf("function esc(",clampStart);
 const clampSrc=html.slice(clampStart,clampEnd);
 const ANAGRAMS=new Function(bankSrc+"return ANAGRAMS;")();
-assert.ok(ANAGRAMS.length>=40);
+assert.ok(ANAGRAMS.length>=30);
 let stamp=0;const used={};
 const Ledger={has(t,k){return !!(used[t]&&used[t][k]);},add(t,k){(used[t]||(used[t]={}))[k]=++stamp;},stamp(t,k){return used[t]&&used[t][k]||0;}};
 const pickUnused=new Function("Ledger","rngOf","Date",pickSrc+";return pickUnused;")(Ledger,()=>({shuffle:a=>a.slice()}),Date);

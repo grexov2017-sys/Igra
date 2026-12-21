@@ -54,19 +54,47 @@ const {chromium}=require("playwright");
   await nav("Профиль");
   const name=page.locator("#umProfileName");await name.fill("Browser Smoke");await name.press("Enter");
   await page.waitForFunction(()=>document.querySelector("#stage .um-h1")?.innerText==="Browser Smoke");
+  const standalone=entry.startsWith("dist/");
   await nav("Ещё");
   assert.match(await page.locator("#stage").innerText(),/Инструменты/);
   const pokerLink=page.locator("#stage .um-actions button").filter({hasText:"Mafia Poker Club"});
   assert.equal(await pokerLink.count(),1,"Poker project link in More");
-  await pokerLink.click();await page.waitForURL(/projects\/mafia-poker-club\/index\.html$/);
-  assert.match(await page.title(),/Mafia Poker Club/);assert.equal(await page.locator("#topSeats").count(),1);
-  await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
+  await pokerLink.click();
+  let poker;
+  if(standalone){
+   await page.waitForFunction(()=>{const x=document.getElementById("umMafiaLayer");return !!x&&!x.hidden;},null,{timeout:10000});
+   poker=page.frameLocator("#umMafiaFrame");
+  }else{
+   await page.waitForURL(/projects\/mafia-poker-club\/index\.html$/);
+   assert.match(await page.title(),/Mafia Poker Club/);
+   poker=page;
+  }
+  await poker.locator("#myCards .card").first().waitFor();
+  assert.equal(await poker.locator("#myCards .card").count(),2,"Poker deals two private cards");
+  assert.ok(await poker.locator("#pot").innerText().then(x=>x.includes("Банк")),"Poker pot is rendered");
+  await poker.waitForFunction(()=>!document.getElementById("checkCall").disabled,null,{timeout:10000});
+  await poker.locator("#checkCall").click();await page.waitForTimeout(650);
+  assert.ok(await poker.locator("#stack").innerText().then(x=>x.includes("Твои фишки")),"Poker player action works");
+  if(standalone){await page.locator("#umMafiaClose").click();}else{await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));}
+
   await nav("Ещё");
   const durakLink=page.locator("#stage .um-actions button").filter({hasText:"Mafia Durak Society"});
   assert.equal(await durakLink.count(),1,"Durak project link in More");
-  await durakLink.click();await page.waitForURL(/projects\/mafia-durak-society\/index\.html$/);
-  assert.match(await page.title(),/Mafia Durak Society/);assert.equal(await page.locator("#opponent").count(),1);
-  await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
+  await durakLink.click();
+  let durak;
+  if(standalone){
+   await page.waitForFunction(()=>{const x=document.getElementById("umMafiaLayer");return !!x&&!x.hidden;},null,{timeout:10000});
+   durak=page.frameLocator("#umMafiaFrame");
+  }else{
+   await page.waitForURL(/projects\/mafia-durak-society\/index\.html$/);
+   assert.match(await page.title(),/Mafia Durak Society/);
+   durak=page;
+  }
+  await durak.locator("#hand .card").first().waitFor();
+  assert.equal(await durak.locator("#hand .card").count(),6,"Durak deals six cards");
+  await durak.locator("#new").click();
+  assert.equal(await durak.locator("#hand .card").count(),6,"Durak starts a fresh six-card hand");
+  if(standalone){await page.locator("#umMafiaClose").click();}else{await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));}
   await page.setViewportSize({width:320,height:720});
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(overflow<=1,"320px viewport has no horizontal page overflow: "+overflow);
@@ -101,6 +129,7 @@ const {chromium}=require("playwright");
   assert.deepEqual(failures,[],"all 32 games must start, render and clean up");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in the 32-game portal");
 
+  if(!standalone){
   await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.MafiaPokerCore&&document.querySelector("#myCards .card"),null,{timeout:10000});
   assert.equal(await page.locator("#myCards .card").count(),2,"Poker deals two private cards");
@@ -118,6 +147,7 @@ const {chromium}=require("playwright");
   await page.setViewportSize({width:320,height:720});
   const mafiaOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(mafiaOverflow<=1,"Mafia standalone games fit a 320px viewport: "+mafiaOverflow);
+  }
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
 
   console.log("Mobile browser smoke passed: portal navigation and 32 game start/render/exit cycles, plus Poker and Durak standalone UI and actions at 390px/320px widths.");

@@ -958,12 +958,14 @@
 - Android physical-device acceptance remains separate and outstanding. Scope: only `redesign/portal-foundation`; no gameplay rules, user data, `main`, server or Supabase changed. Next lifecycle audit target: Wordle/«5 букв» helper polling and UI observers.
 
 
-### Wordle quiet-mode lifecycle — remove redundant global polling (2026-12-21)
+### Wordle quiet-mode lifecycle — observer migration and standalone publication (2026-12-21)
 
 - Found that `w5QuietJS` scanned `#stage .acts` / `.wl-card` every 350 ms even though the same `hideDict` callback was already attached to a subtree `MutationObserver`. This was redundant page-wide polling, not a gameplay timer.
 - Removed the permanent interval. Initial hiding now runs through a bounded bootstrap that retries the toast-filter binding only while `__UM_DEBUG__` is unavailable (120 ms, at most 300 attempts); subsequent dictionary-button insertions are handled by the existing MutationObserver. Toast filtering remains unchanged once bound.
 - Added `tests/wordle-lifecycle.test.cjs`: verifies one-time installation guards and one interval per remaining Wordle adapter, mode guards for dictionary mounting/noun badge/fixLive/hard-mode painter, and dynamically verifies quiet-mode observer behavior, bounded bootstrap, toast filtering and zero permanent intervals.
-- Source commit: `f530c971ea18a1810ccad1e57770580bcb24c5fb`; test commit: `590e5397fe1f711cdada6715a44dfc6569dccf63`; realm-safe assertion fix: `7ba278bec5de6165d24b6e9131166c0b87f9ab1c`; CI wiring: `1f06f35c8844f52ef9c9330488a8de55bfb1fbe2`.
-- Portal Static #1096 SUCCESS on the current lifecycle test commit: https://github.com/grexov2017-sys/Igra/actions/runs/50769707852. The new `Verify Wordle page-level adapter lifecycle` step passed.
-- Mobile Browser Smoke on the HTML change is running on an earlier checkpoint and will not be used to claim publication until a final-head run completes. The next step is to rerun it after the documentation checkpoint so the standalone distribution includes this Wordle change.
+- Source commit: `f530c971ea18a1810ccad1e57770580bcb24c5fb`; test commit: `590e5397fe1f711cdada6715a44dfc6569dccf63`; realm-safe assertion fix: `7ba278bec5de6165d24b6e9131166c0b87f9ab1c`; CI wiring: `1f06f35c8844f52ef9c9330488a8de55bfb1fbe2`; final source checkpoint: `423a4ecf9b2ed1a67f0ff45090d7655192bbb011`.
+- Portal Static #1096 SUCCESS (Wordle lifecycle step passed): https://github.com/grexov2017-sys/Igra/actions/runs/50769707852. Final-head Portal Static also SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/50770022656.
+- Final-head Portal Mobile Browser Smoke SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/50770022764. Verified GLB/WebGL preview, Poker/Durak in multi-file and standalone modes, all 32 mobile games, offline standalone and embedded Mafia projects.
+- The current standalone distribution was published in commit `f220fc1` (`build: publish verified standalone Igra distribution [skip ci]`).
+- The remaining 1200/1200/900/700/600 ms Wordle adapters were not removed: tests confirm one-time installation and mode-gated callbacks; no correctness defect was demonstrated. Any further reduction should be a separate event-driven refactor with its own transition/DOM regression, not cleanup in `G.wordle.stop`.
 - Scope: only `redesign/portal-foundation`; Wordle scoring, hard-mode rules, dictionary data, saves, `main`, server and Supabase are unchanged. Physical Android acceptance remains outstanding.

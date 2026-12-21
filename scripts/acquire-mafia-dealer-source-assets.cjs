@@ -12,10 +12,10 @@ const models=[
  {id:"female-party-01",url:base+"/models/female-party-01.glb",file:"female-party-01.glb",role:"Durak candidate"}
 ];
 const clips=[
- {id:"idle",url:base+"/animations/f_idle_neutral_01.glb",file:"female-idle.glb"},
- {id:"talk",url:base+"/animations/f_gestic_talk_neutral_01.glb",file:"female-talk.glb"},
- {id:"thoughtful",url:base+"/animations/f_gestic_thoughtful_01.glb",file:"female-thoughtful.glb"},
- {id:"walk",url:base+"/animations/f_walk_neutral_01.glb",file:"female-walk.glb"}
+ {id:"idle",runtimeClipName:"Idle",url:base+"/animations/f_idle_neutral_01.glb",file:"female-idle.glb"},
+ {id:"talk",runtimeClipName:"Talk",url:base+"/animations/f_gestic_talk_neutral_01.glb",file:"female-talk.glb"},
+ {id:"thoughtful",runtimeClipName:"Thoughtful",url:base+"/animations/f_gestic_thoughtful_01.glb",file:"female-thoughtful.glb"},
+ {id:"walk",runtimeClipName:"Walk",url:base+"/animations/f_walk_neutral_01.glb",file:"female-walk.glb"}
 ];
 const mit=[
 "MIT License",
@@ -98,13 +98,15 @@ function inspectClip(doc,label,modelBones,modelNodeNames){
 }
 (async function main(){
  fs.mkdirSync(output,{recursive:true});
- const records=[],notices=new Set(),modelBoneSets=[];
+ const records=[],notices=new Set(),licenseTexts=new Set(),modelBoneSets=[];
  for(const model of models){
   const file=path.join(output,model.file),bytes=await download(model.url,file),doc=parseGLB(bytes,model.id),inspection=inspectModel(doc,model.id);
   if(bytes.length>4*1024*1024)throw new Error(model.id+": exceeds 4 MiB budget");
-  strings({copyright:inspection.copyright,extras:inspection.extras},[]).forEach(value=>{if(/copyright|©|gowtham/i.test(value))notices.add(value);});
-  records.push({id:model.id,file:model.file,sourceUrl:model.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",role:model.role,boneCount:inspection.bones.length,handCandidates:inspection.handCandidates,rootBones:inspection.bones.filter(name=>/^Bip01$/i.test(name)),extensionsRequired:inspection.extensionsRequired,copyright:inspection.copyright,extras:inspection.extras});
-  modelBoneSets.push({id:model.id,bones:inspection.bones,nodeNames:inspection.nodeNames});
+  if(inspection.copyright)notices.add(inspection.copyright);
+  strings(inspection.extras,[]).forEach(value=>{if(/^copyright|©/i.test(value))notices.add(value);});
+  if(inspection.extras&&typeof inspection.extras.licenseText==="string")licenseTexts.add(inspection.extras.licenseText);
+  records.push({id:model.id,file:model.file,sourceUrl:model.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",role:model.role,boneCount:inspection.bones.length,handCandidates:inspection.handCandidates,rootNodes:inspection.nodeNames.filter(name=>/^Bip01$/i.test(name)),extensionsRequired:inspection.extensionsRequired,copyright:inspection.copyright,extras:inspection.extras});
+  modelBoneSets.push({id:model.id,bones:inspection.bones,nodeNames:inspection.nodeNames,rootNodes:inspection.nodeNames.filter(name=>/^Bip01$/i.test(name))});
  }
  const commonBones=modelBoneSets[0].bones.filter(name=>modelBoneSets.every(model=>model.bones.includes(name)));
  if(!commonBones.length)throw new Error("the two selected characters do not share a Biped skeleton");
@@ -112,11 +114,14 @@ function inspectClip(doc,label,modelBones,modelNodeNames){
  for(const clip of clips){
   const file=path.join(output,clip.file),bytes=await download(clip.url,file),doc=parseGLB(bytes,clip.id),inspections=[];
   for(const model of modelBoneSets)inspections.push(inspectClip(doc,clip.id+" against "+model.id,model.bones,model.nodeNames));
-  strings({copyright:doc.asset.copyright||null,extras:doc.asset.extras||null},[]).forEach(value=>{if(/copyright|©|gowtham/i.test(value))notices.add(value);});
-  clipRecords.push({id:clip.id,file:clip.file,sourceUrl:clip.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",clips:inspections[0]});
+  if(doc.asset.copyright)notices.add(doc.asset.copyright);
+  strings(doc.asset.extras||null,[]).forEach(value=>{if(/^copyright|©/i.test(value))notices.add(value);});
+  if(doc.asset.extras&&typeof doc.asset.extras.licenseText==="string")licenseTexts.add(doc.asset.extras.licenseText);
+  clipRecords.push({id:clip.id,runtimeClipName:clip.runtimeClipName,file:clip.file,sourceUrl:clip.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",clips:inspections[0]});
  }
- if(!notices.size)throw new Error("no upstream copyright/author notice found in GLB asset metadata; refusing to create incomplete MIT notice");
- const licenseText=[...notices].join("\n")+"\n\n"+mit;
+ if(!notices.size)throw new Error("no upstream copyright notice found in GLB asset metadata; refusing to create incomplete MIT notice");
+ if(licenseTexts.size>1)throw new Error("source GLBs contain conflicting MIT license texts");
+ const licenseText=[...notices].join("\n")+"\n\n"+(licenseTexts.size?[...licenseTexts][0]:mit);
  fs.writeFileSync(path.join(output,"LICENSE-MIT.txt"),licenseText);
  const report={schemaVersion:1,status:"source-candidates-only",source:"https://models.codelove.in/",license:"MIT",licenseFile:"LICENSE-MIT.txt",modelBoneSets,sharedBoneCount:commonBones.length,models:records,animations:clipRecords,notes:["Candidate assets only; do not mark the runtime manifest ready until visual, skeleton and integration review is complete.","The hand bone is reported as a candidate; choose the correct right-hand node after visual inspection.","No card-dealing animation is included; author and test it separately."]};
  fs.writeFileSync(path.join(output,"inspection.json"),JSON.stringify(report,null,2)+"\n");

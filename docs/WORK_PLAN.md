@@ -848,3 +848,11 @@
 - Следующий hardening шаг: сцена теперь слушает `webglcontextlost`, предотвращает дефолтное восстановление canvas, скрывает необязательный 3D-слой, останавливает rig runtime и сообщает ошибку через `onError`; DOM/HTML-игра остаётся доступной. Listener снимается при dispose.
 - Добавлен тест context-loss и teardown: `tests/mafia-dealer-rig-scene.test.cjs`. Изменения: scene `010f54f`, test `11c3efc`; архитектурный документ уточнён в `3f2989d` — восстановление контекста не обещается, применяется безопасный fallback.
 - Проверки после этих изменений запущены: Static #50749250998 (in progress); Mobile Browser Smoke #50749229260 (in progress; сборка standalone прошла, проверка 32 игр выполняется). Результат context-loss теста ещё не подтверждён. Модель GLB, локальный Three.js/GLTFLoader bundle и подключение к двум играм всё ещё отсутствуют.
+
+
+### Dealer scene CI and asset readiness gate (2026-12-21)
+
+- Context-loss fallback changes passed Portal Static #50749250998 — SUCCESS (45/45 steps, including scene mount/cleanup and all prior game validations). Mobile Browser Smoke #50749229260 passed all steps: mobile 32 games, standalone offline, Poker and Durak embedded.
+- Added explicit manifest `projects/mafia-shared/dealer-assets.json` with status `not-integrated`; the repo no longer relies on narrative-only caveats for whether a real dealer asset exists.
+- Added `scripts/verify-mafia-dealer-assets.cjs` and `tests/mafia-dealer-assets.test.cjs`. A future `ready` manifest requires local Three.js/GLTFLoader, GLB header, exact size and SHA-256, license text, explicit commercial use and redistribution rights, RightHand and Idle clip; remote/path-traversal references are rejected. CI step added. Changes `52206fe`, `7657fda`, `5c6418c`, `5656fc0`, `1e938d9`, docs `c98f084`.
+- The new asset-gate CI run has not yet been confirmed. The current manifest deliberately remains NOT INTEGRATED. No model or runtime bundle was added; Poker/Durak 3D dealer integration remains blocked on a verified redistributable asset and offline Three.js/GLTFLoader package.

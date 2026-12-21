@@ -50,7 +50,7 @@ function draw(ts){
 function schedule(){if(!raf&&!dead&&!lost&&visible&&!reduced)raf=root.requestAnimationFrame(function(t){raf=0;draw(t);schedule();});}
 function pause(){visible=false;if(raf){root.cancelAnimationFrame(raf);raf=0;}}
 function resume(){visible=true;if(!dead&&!lost){draw(0);schedule();}}
-function fallback(){pause();if(gl){try{if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}catch(e){}}gl=null;canvas.setAttribute("data-renderer","fallback");canvas.style.display="none";}
+function fallback(){pause();if(observer)observer.disconnect();if(resizeBound)root.removeEventListener("resize",resize);if(gl){try{if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}catch(e){}}gl=null;canvas.setAttribute("data-renderer","fallback");canvas.style.display="none";}
 function onLost(e){if(e&&e.preventDefault)e.preventDefault();lost=true;pause();}
 function onRestored(){lost=false;gl=null;program=null;buffer=null;setup();}
 function destroy(){

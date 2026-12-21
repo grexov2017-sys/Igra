@@ -338,4 +338,13 @@ jobs:
             exit 0
           fi
           git commit -m "Add inspected licensed Mafia dealer GLB source candidates [assets-acquired]"
-          git push origin HEAD:refs/heads/redesign/portal-foundation
+          for attempt in 1 2 3; do
+            git fetch origin redesign/portal-foundation
+            git rebase origin/redesign/portal-foundation
+            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying after fetching the branch."
+          done
+          echo "Unable to push source candidates after three fast-forward attempts."
+          exit 1

@@ -29,7 +29,8 @@ const {chromium}=require("playwright");
   assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no stage diagnostic"));
   const result=await target.locator("body").evaluate(()=>{
    const state=window.__UMDealerGame,current=state&&state.current,host=document.getElementById("mafiaDealerStage");
-   return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,canvas:!!(host&&host.querySelector("canvas"))};
+   const rect=host&&host.getBoundingClientRect(),canvas=host&&host.querySelector("canvas");
+   return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,canvas:!!canvas,stageSize:rect?[rect.width,rect.height]:null,canvasSize:canvas?[canvas.width,canvas.height]:null};
   });
   assert.equal(result.game,game);
   assert.equal(result.state,"ready");
@@ -37,6 +38,8 @@ const {chromium}=require("playwright");
   assert.equal(result.rightHand,true);
   assert.deepEqual(result.clips,["Idle","Talk","Thoughtful","Walk"]);
   assert.equal(result.canvas,true);
+  assert.ok(result.stageSize&&result.stageSize[0]>0&&result.stageSize[1]>0,game+" dealer stage must have a visible layout box");
+  assert.ok(result.canvasSize&&result.canvasSize[0]>0&&result.canvasSize[1]>0,game+" WebGL canvas must have a non-empty drawing buffer");
   await target.locator("body").evaluate(()=>{window.__UMDealerGame.play("TALK");return true;});
  }
  try{

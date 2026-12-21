@@ -9,7 +9,7 @@ function fixture(){
  const geometry={dispose:()=>calls.push("geometry-dispose")};
  const texture={isTexture:true,dispose:()=>calls.push("texture-dispose")};
  const material={map:texture,normalMap:texture,dispose:()=>calls.push("material-dispose")};
- const skeleton={dispose:()=>calls.push("skeleton-dispose")};
+ const skeleton={bones:[hand,forearm],dispose:()=>calls.push("skeleton-dispose")};
  const mesh={name:"DealerMesh",isMesh:true,isSkinnedMesh:true,skeleton,geometry,material};
  const scene={traverse(fn){[hand,forearm,mesh].forEach(fn);}};
  const gltf={scene,animations:[{name:"Idle"},{name:"Walk"}]};
@@ -18,7 +18,7 @@ function fixture(){
   stopAllAction(){calls.push("stop-actions");}
   uncacheRoot(root){assert.equal(root,scene);calls.push("uncache");}
  }
- return {calls,scene,gltf,THREE:{AnimationMixer:Mixer},loader:{loadAsync:async path=>{calls.push("load:"+path);return gltf;}}};
+ return {calls,scene,gltf,hand,forearm,THREE:{AnimationMixer:Mixer},loader:{loadAsync:async path=>{calls.push("load:"+path);return gltf;}}};
 }
 (async function(){
  const f=fixture();
@@ -32,6 +32,12 @@ function fixture(){
  assert.equal(rig.bones.RightHand.name,"RightHand");
  assert.deepEqual(rig.clipNames,["Idle","Walk"]);
  assert.equal(f.calls[0],"load:assets/dealer.glb");
+ const skeletonOnly=fixture();
+ skeletonOnly.hand.isBone=false;skeletonOnly.forearm.isBone=false;
+ const skeletonOnlyLoader=rigLoader.create(skeletonOnly.THREE,()=>skeletonOnly.loader);
+ const skeletonOnlyRig=await skeletonOnlyLoader.load("assets/skeleton-bones.glb",{requiredBones:["RightHand","RightForeArm"]});
+ assert.equal(skeletonOnlyRig.bones.RightHand,skeletonOnly.hand,"bone map must include bones referenced by SkinnedMesh.skeleton even if traversal flags are absent");
+ skeletonOnlyRig.dispose();
  rig.dispose();rig.dispose();
  assert.equal(rig.isDisposed(),true);
  for(const name of ["stop-actions","uncache","skeleton-dispose","geometry-dispose","texture-dispose","material-dispose"])assert.equal(f.calls.filter(x=>x===name).length,1,"resource disposed once: "+name);
@@ -81,5 +87,5 @@ function fixture(){
  const noSkinLoader=rigLoader.create(noSkin.THREE,()=>noSkin.loader);
  await assert.rejects(noSkinLoader.load("assets/not-rigged.glb"),/no skinned mesh/);
  assert.throws(()=>rigLoader.create(null,()=>{}),/AnimationMixer/);
- console.log("Mafia rig loader: offline path gate, embedded and external animation clips, semantic alias mapping, skinned mesh, bone/clip validation and GPU resource disposal verified.");
+ console.log("Mafia rig loader: offline path gate, embedded and external animation clips, semantic alias mapping, skeleton-backed bone lookup, bone/clip validation and GPU resource disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

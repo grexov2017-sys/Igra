@@ -70,6 +70,7 @@ function verify(manifest,base){
     if(!fs.existsSync(model)||!fs.statSync(model).isFile())fail(item.id+": missing GLB "+item.model);
     const bytes=fs.readFileSync(model);
     const gltf=validateGLB(bytes,item.id);
+    if(Array.isArray(gltf.extensionsRequired)&&gltf.extensionsRequired.includes("EXT_meshopt_compression")&&!runtime.decoderModule)fail(item.id+": GLB requires EXT_meshopt_compression but no local decoderModule is configured");
     const declared=Number(item.bytes);
     if(!Number.isSafeInteger(declared)||declared!==bytes.length)fail(item.id+": declared byte size does not match file");
     if(bytes.length>4*1024*1024)fail(item.id+": GLB exceeds 4 MiB review threshold");

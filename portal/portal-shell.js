@@ -174,7 +174,23 @@ function more(){
 var r=frame("more"),c=card();c.innerHTML='<div class="chips"><span class="chip acc">Ещё</span></div><div class="um-h1">Инструменты</div><div class="um-muted">Статистика, настройки, новости и служебные разделы проекта.</div>';
 var a=el("div","um-actions");
 [["📊","Статистика",function(){returnToMore=true;S.stats();}],["⚙️","Настройки",function(){returnToMore=true;S.settings();}],["📰","Новости",function(){if(W.News)W.News.open();}],["ℹ️","Об игре",function(){if(W.openAbout)W.openAbout();}]].forEach(function(x){a.appendChild(button("<i>"+x[0]+"</i>"+x[1],x[2],"um-action"));});
-c.appendChild(a);r.appendChild(c);var extra=card();extra.innerHTML='<div class="chips"><span class="chip acc">Дополнительные игры</span></div><div class="um-h1">Mafia projects</div><div class="um-muted">Отдельные мобильные проекты с локальным ИИ. В Poker используются только виртуальные фишки.</div>';var ex=el("div","um-actions");ex.appendChild(button("<i>♠</i>Mafia Poker Club",function(){W.location.href="projects/mafia-poker-club/index.html";},"um-action"));ex.appendChild(button("<i>♦</i>Mafia Durak Society",function(){W.location.href="projects/mafia-durak-society/index.html";},"um-action"));extra.appendChild(ex);r.appendChild(extra);var legacy=card();legacy.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(legacy);
+c.appendChild(a);r.appendChild(c);var extra=card();extra.innerHTML='<div class="chips"><span class="chip acc">Дополнительные игры</span></div><div class="um-h1">Mafia projects</div><div class="um-muted">Отдельные мобильные проекты с локальным ИИ. В Poker используются только виртуальные фишки.</div>';var ex=el("div","um-actions");ex.appendChild(button("<i>♠</i>Mafia Poker Club",function(){openProject("poker");},"um-action"));ex.appendChild(button("<i>♦</i>Mafia Durak Society",function(){openProject("durak");},"um-action"));extra.appendChild(ex);r.appendChild(extra);var legacy=card();legacy.appendChild(button("Вернуться к старому меню",function(){hideNav();oldMenu();},"um-portal-btn"));r.appendChild(legacy);
+}
+function openProject(kind){
+var paths={poker:"projects/mafia-poker-club/index.html",durak:"projects/mafia-durak-society/index.html"};
+var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFrame"),tpl=D.getElementById("umMafiaTemplate-"+kind);
+if(layer&&frameEl&&tpl){
+var close=D.getElementById("umMafiaClose");
+if(close&&!close.__umBound){close.addEventListener("click",closeProject);close.__umBound=true;}
+hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";frameEl.srcdoc=tpl.innerHTML;layer.hidden=false;return;
+}
+if(paths[kind])W.location.href=paths[kind];
+}
+function closeProject(){
+var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFrame");
+if(frameEl)frameEl.srcdoc="";
+if(layer)layer.hidden=true;
+showNav(active);
 }
 S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();};S.games=games;S.shop=shop;S.profile=profile;S.more=more;
 var startFree=P.startFree,startLevel=P.startLevel;

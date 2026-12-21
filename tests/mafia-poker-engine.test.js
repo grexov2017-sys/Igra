@@ -1,0 +1,49 @@
+"use strict";
+const assert=require("node:assert/strict");
+const P=require("../projects/mafia-poker-club/engine.js");
+const deck=P.makeDeck();
+assert.equal(deck.length,52);
+assert.equal(new Set(deck.map(c=>c.id)).size,52);
+const C=P.SUITS;
+function hand(spec){return spec.map(x=>({r:x[0],s:x[1]}));}
+const cases=[
+  ["high",hand([[14,C[0]],[11,C[1]],[9,C[2]],[7,C[3]],[3,C[0]]]),0],
+  ["pair",hand([[14,C[0]],[14,C[1]],[9,C[2]],[7,C[3]],[3,C[0]]]),1],
+  ["two pair",hand([[14,C[0]],[14,C[1]],[9,C[2]],[9,C[3]],[3,C[0]]]),2],
+  ["trips",hand([[8,C[0]],[8,C[1]],[8,C[2]],[14,C[3]],[3,C[0]]]),3],
+  ["straight",hand([[10,C[0]],[11,C[1]],[12,C[2]],[13,C[3]],[14,C[0]]]),4],
+  ["wheel",hand([[14,C[0]],[2,C[1]],[3,C[2]],[4,C[3]],[5,C[0]]]),4],
+  ["flush",hand([[2,C[0]],[5,C[0]],[8,C[0]],[11,C[0]],[14,C[0]]]),5],
+  ["full",hand([[7,C[0]],[7,C[1]],[7,C[2]],[2,C[0]],[2,C[1]]]),6],
+  ["quads",hand([[6,C[0]],[6,C[1]],[6,C[2]],[6,C[3]],[14,C[0]]]),7],
+  ["straight flush",hand([[6,C[2]],[7,C[2]],[8,C[2]],[9,C[2]],[10,C[2]]]),8]
+];
+for(const [name,cards,category] of cases)assert.equal(P.vector5(cards)[0],category,name);
+assert.ok(P.compare(P.vector5(hand([[14,C[0]],[14,C[1]],[13,C[2]],[9,C[3]],[2,C[0]]])),P.vector5(hand([[13,C[0]],[13,C[1]],[14,C[2]],[9,C[3]],[2,C[0]]])))>0,"pair kicker ordering");
+assert.ok(P.compare(P.vector5(hand([[14,C[0]],[2,C[1]],[3,C[2]],[4,C[3]],[5,C[0]]])),P.vector5(hand([[2,C[0]],[3,C[1]],[4,C[2]],[5,C[3]],[6,C[0]]])))<0,"six-high beats wheel");
+const seven=hand([[14,C[0]],[14,C[1]],[14,C[2]],[13,C[0]],[13,C[1]],[2,C[2]],[3,C[3]]]);
+assert.equal(P.bestHand(seven).rank[0],6,"best five of seven");
+let game=P.create(12345,[500,500,500,500]);assert.equal(P.startHand(game),true);
+assert.equal(game.players.reduce((n,p)=>n+p.cards.length,0),8);
+assert.equal(game.board.length,0);assert.equal(P.pot(game),30);
+P.applyAI(game);assert.equal(game.current,0,"AI should stop at human turn");
+assert.equal(P.act(game,0,"call").ok,true);
+P.applyAI(game);
+let guard=0;
+while(!game.finished&&guard++<50){
+ const i=game.current,p=game.players[i],need=game.currentBet-p.bet;
+ const res=P.act(game,i,need?"call":"check");
+ assert.equal(res.ok,true,"legal passive action");
+ P.applyAI(game);
+}
+assert.ok(game.finished,"hand should reach showdown");
+assert.equal(game.board.length,5);
+assert.equal(game.stacks.reduce((a,b)=>a+b,0),2000,"chips conserved");
+assert.ok(game.result&&game.result.winners.length>0);
+let fold=P.create(7,[500,500,500,500]);P.startHand(fold);
+let first=fold.current;assert.equal(P.act(fold,first,"fold").ok,true);
+let next=fold.current;assert.equal(P.act(fold,next,"fold").ok,true);
+let next2=fold.current;assert.equal(P.act(fold,next2,"fold").ok,true);
+assert.ok(fold.finished,"last player wins by folds");
+assert.equal(fold.stacks.reduce((a,b)=>a+b,0),2000);
+console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

@@ -51,6 +51,7 @@ function fixture(){
  await assert.rejects(pending,/cancelled/);
  adapter.dispose();adapter.dispose();
  assert.equal(adapter.isDisposed(),true);
+ adapter.update(-1);
  assert.equal(f.listeners.finished,undefined);
  assert.ok(f.calls.includes("stop-all"));
  assert.throws(()=>adapterFactory.create(null,f.rig),/THREE and a loaded dealer rig/);

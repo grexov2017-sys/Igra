@@ -44,4 +44,5 @@ assert.equal(result.fallback,0,"no emergency scattered-stick puzzle is used");
 assert.equal(result.registry,3000,"all generated levels are recorded");
 assert.ok(matchModule.includes("st.hist.push({f:m.f,t:m.t});"),"hint-assisted moves store the correct destination for undo");
 assert.ok(!matchModule.includes("st.hist.push({f:m.f,t:m});"),"hint history must not store the move object as a destination");
+assert.ok(!html.includes("setInterval(function(){var a=shell();if(a&&a.G&&a.G.matches!==AD)install();},1500);"),"legacy Matches adapter must not overwrite the final fixed game");
 console.log("Matches matchModule: 3,000 unique playable levels, valid solutions, deterministic RNG and undo-safe hint history.",result.kinds);

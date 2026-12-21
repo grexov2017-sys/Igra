@@ -10,6 +10,9 @@ on:
       - tests/portal-browser-smoke.cjs
       - tests/standalone-build.test.cjs
       - scripts/**
+      - projects/mafia-poker-club/**
+      - projects/mafia-durak-society/**
+      - tests/mafia-*-engine.test.js
       - .github/workflows/portal-browser-smoke.yml
   pull_request:
     branches:

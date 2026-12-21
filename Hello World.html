@@ -9030,7 +9030,7 @@ phase:c.diff===0?"input":"show",over:false,t0:Date.now(),timer:0,_h2:0,_stepIdx:
 limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};
 },
 draw:function(S){view(S,function(){
-var c=panel("Посчитай цепочку в уме и впиши итог","Жизни: 3");
+var c=panel(S.prompt||"Посчитай цепочку в уме и впиши итог","Жизни: 3");
 var top=E("div","chnn",String(S.start));
 c.appendChild(top);
 var steps=E("div","chn-steps");
@@ -9048,7 +9048,7 @@ field.setAttribute("aria-label","Итог цепочки");
 var go=E("button","btn btn-sm btn-p","✔ Ответ");
 go.type="button";go.onclick=function(){G.chain.submit(S);};
 inp.appendChild(field);inp.appendChild(go);c.appendChild(inp);
-c.appendChild(E("div","note",S.showAll?"Все действия видны -- считай внимательно.":"Запомни цепочку: она исчезнет, когда полоса времени опустеет. Пробел -- показать снова на секунду."));
+c.appendChild(E("div","note",S.mode==="arithmetic"?(S.showAll?"Все действия видны -- считай внимательно.":"Запомни цепочку: она исчезнет, когда полоса времени опустеет. Пробел -- показать снова на секунду."):(S.showAll?"Все числа видны. Найди правило последовательности.":"Запомни числа и закономерность: ряд исчезнет, когда полоса времени опустеет. Пробел покажет его снова на секунду.")));
 S.ui.root=c;S.ui.top=top;S.ui.steps=steps;S.ui.bar=bar;S.ui.field=field;S.ui.chip=c._chip;S.ui.cd=cd;
 field.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();G.chain.submit(S);}};
 field.oninput=function(){S.input=field.value.replace(/\D/g,"");field.value=S.input;};},
@@ -9056,9 +9056,10 @@ function(){
 txt(S.ui.chip,"Жизни: "+S.lives+" · Попытка "+(S.tries+1)+"/"+(S.max+1)+" · ⏱ "+fmtTime(Date.now()-S.t0));
 var html='<div class="chn-step">'+S.start+'</div>';
 S.steps.forEach(function(st,i){
+if(S.mode==="missing"&&i===S.missingStep){html+='<div class="chn-step miss">?</div>';return;}
 if(i<S.revealed)html+='<div class="chn-step '+(S.hidden?"done":"on")+'">'+esc(st.text)+'</div>';
 else html+='<div class="chn-step">•</div>';});
-html+='<div class="chn-step">= ?</div>';
+if(S.mode!=="missing")html+='<div class="chn-step">= ?</div>';
 S.ui.steps.innerHTML=html;
 if(S.ui.field.value!==S.input)S.ui.field.value=S.input;
 var leftMs=S.limit-(Date.now()-S.t0);

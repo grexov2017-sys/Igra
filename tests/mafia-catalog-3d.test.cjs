@@ -56,6 +56,18 @@ assert.match(durak,/const epoch=gameEpoch;aiTimer=setTimeout\(\(\)=>\{\s*if\(epo
  assert.match(durak,/handTimer=setTimeout\(\(\)=>\{stage\.classList\.remove\("hand-action"\);handTimer=0;\},680\)/,"Durak clears only the latest hand animation timeout");
 assert.match(durak,/Подкидывание/i);
 assert.match(poker,/виртуальные фишки/i);
+assert.match(poker,/Последняя раздача в клубе «Мрамор»/,"Poker has its own cinematic crime story");
+assert.match(durak,/Дурак не тот, кто проиграл/,"Durak has a separate character-driven story");
+for(const [name,html,key] of [["Poker",poker,"mafia-poker-story-v1"],["Durak",durak,"mafia-durak-story-v1"]]){
+ assert.ok(html.includes(key),name+" story progress uses a separate offline storage namespace");
+ assert.match(html,/role="dialog" aria-modal="true"/,name+" story scene is an accessible modal");
+ assert.match(html,/Начать фильм/,"story prologue has an explicit start action");
+ assert.match(html,/Пропустить вступление/,"story prologue can be skipped");
+ assert.match(html,/window\.MafiaStory\.afterGame\(\)/,name+" first completed game advances to a role-play choice scene");
+ assert.match(html,/chapterSeen=true/,name+" role choice is saved locally");
+ assert.match(html,/Офлайн-история/,"story runtime declares local offline progress");
+}
+
 
 const pokerCoreSource=poker.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/);
 assert.ok(pokerCoreSource,"Poker core script must be extractable for deterministic logic tests");

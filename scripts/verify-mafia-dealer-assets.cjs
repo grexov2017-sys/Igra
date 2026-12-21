@@ -16,7 +16,7 @@ function validateGLB(bytes,id){
   if(bytes.length<20||bytes.toString("ascii",0,4)!=="glTF")fail(id+": invalid GLB magic/header");
   if(bytes.readUInt32LE(4)!==2)fail(id+": GLB version must be 2");
   if(bytes.readUInt32LE(8)!==bytes.length)fail(id+": GLB declared total length does not match file");
-  let offset=12,hasJSON=false;
+  let offset=12,document=null,hasJSON=false;
   while(offset<bytes.length){
     if(offset+8>bytes.length)fail(id+": truncated GLB chunk header");
     const length=bytes.readUInt32LE(offset);
@@ -25,7 +25,6 @@ function validateGLB(bytes,id){
     if(length%4!==0||offset+length>bytes.length)fail(id+": invalid GLB chunk length");
     if(type===0x4E4F534A){
       if(hasJSON)fail(id+": duplicate GLB JSON chunk");
-      let document;
       try{document=JSON.parse(bytes.toString("utf8",offset,offset+length).replace(/ +$/g,""));}
       catch(_){fail(id+": invalid GLB JSON chunk");}
       if(!document||!document.asset||document.asset.version!=="2.0")fail(id+": glTF asset.version must be 2.0");
@@ -34,6 +33,11 @@ function validateGLB(bytes,id){
     offset+=length;
   }
   if(offset!==bytes.length||!hasJSON)fail(id+": GLB must contain a complete JSON chunk");
+  for(const key of ["nodes","meshes","skins","animations","scenes"]) {
+    if(!Array.isArray(document[key])||!document[key].length)fail(id+": GLB must contain non-empty "+key);
+  }
+  if(!document.skins.some(skin=>Array.isArray(skin.joints)&&skin.joints.length))fail(id+": GLB has no usable skin joints");
+  return document;
 }
 function verify(manifest,base){
   if(!manifest||manifest.schemaVersion!==1)fail("unsupported manifest schema");
@@ -65,7 +69,7 @@ function verify(manifest,base){
     const model=inside(base,item.model);
     if(!fs.existsSync(model)||!fs.statSync(model).isFile())fail(item.id+": missing GLB "+item.model);
     const bytes=fs.readFileSync(model);
-    validateGLB(bytes,item.id);
+    const gltf=validateGLB(bytes,item.id);
     const declared=Number(item.bytes);
     if(!Number.isSafeInteger(declared)||declared!==bytes.length)fail(item.id+": declared byte size does not match file");
     if(bytes.length>4*1024*1024)fail(item.id+": GLB exceeds 4 MiB review threshold");
@@ -77,6 +81,10 @@ function verify(manifest,base){
     if(item.commercialUse!==true||item.redistribution!==true)fail(item.id+": commercial use and redistribution must be explicitly approved");
     if(!Array.isArray(item.requiredBones)||!item.requiredBones.includes("RightHand"))fail(item.id+": requiredBones must include RightHand");
     if(!Array.isArray(item.requiredClips)||!item.requiredClips.includes("Idle"))fail(item.id+": requiredClips must include Idle");
+    const nodeNames=new Set(gltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
+    for(const bone of item.requiredBones)if(!nodeNames.has(bone))fail(item.id+": GLB is missing required bone node "+bone);
+    const clipNames=new Set(gltf.animations.map(animation=>animation&&animation.name).filter(name=>typeof name==="string"));
+    for(const clip of item.requiredClips)if(!clipNames.has(clip))fail(item.id+": GLB is missing required animation clip "+clip);
   }
   return {ready:true,characters:characters.length};
 }

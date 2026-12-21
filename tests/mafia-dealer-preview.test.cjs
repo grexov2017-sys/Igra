@@ -3,9 +3,22 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");
+const crypto=require("node:crypto");
 const preview=fs.readFileSync(path.join(root,"projects/mafia-shared/dealer-preview.html"),"utf8");
 const builder=fs.readFileSync(path.join(root,"scripts/build-mafia-three-bundle.mjs"),"utf8");
 const report=JSON.parse(fs.readFileSync(path.join(root,"projects/mafia-shared/assets/source-candidates/inspection.json"),"utf8"));
+const candidateDir=path.join(root,"projects/mafia-shared/assets/source-candidates");
+const bundle=fs.readFileSync(path.join(root,"projects/mafia-shared/vendor/mafia-three.bundle.js"),"utf8");
+assert.ok(bundle.length<2*1024*1024&&bundle.includes("UMMafiaThree")&&bundle.includes("MeshoptDecoder")&&bundle.includes("GLTFLoader"),"local Three.js bundle must export THREE, GLTFLoader and MeshoptDecoder within budget");
+const license=fs.readFileSync(path.join(candidateDir,"LICENSE-MIT.txt"),"utf8");
+assert.ok(license.includes("MIT License")&&license.includes("Copyright (c) 2020 Microsoft"),"source MIT notice and copyright must be preserved");
+for(const asset of [...report.models,...report.animations]){
+ const file=path.join(candidateDir,asset.file);
+ assert.ok(fs.existsSync(file),"candidate asset must be committed: "+asset.file);
+ const bytes=fs.readFileSync(file);
+ assert.equal(bytes.length,asset.bytes,"candidate byte size must match inspection report: "+asset.file);
+ assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),asset.sha256,"candidate SHA-256 must match inspection report: "+asset.file);
+}
 for(const localScript of ["./vendor/mafia-three.bundle.js","./dealer-rig-loader.js","./dealer-rig-adapter.js","./dealer-rig-runtime.js","./dealer-rig-scene.js"])assert.ok(preview.includes('src="'+localScript+'"'),"preview must use local script "+localScript);
 for(const remote of [/https?:\/\//i,/cdnjs\.cloudflare\.com/i,/unpkg\.com/i,/jsdelivr\.net/i])assert.equal(remote.test(preview),false,"preview must not load remote runtime assets");
 for(const asset of ["businesswoman-02.glb","female-party-01.glb","female-idle.glb","female-talk.glb","female-thoughtful.glb","female-walk.glb"])assert.ok(preview.includes(asset),"preview must reference downloaded local candidate "+asset);

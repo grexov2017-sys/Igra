@@ -413,3 +413,13 @@
 - [x] Добавлены статические регрессионные контракты в `tests/gems-rules.test.js`.
 - [ ] Portal Static и Mobile Browser Smoke должны пройти на коммите с этим изменением; standalone будет пересобран workflow после успешного mobile smoke.
 - Ограничения не изменены: только `redesign/portal-foundation`, без `main`, сервера/Supabase и пользовательских данных.
+
+
+### Gems hint lifecycle — CI и standalone подтверждены (2026-12-21)
+
+- [x] Portal Static #50734036553 — success на source commit `04719c1c0889ed4e90d786168a244ad89817e123`: https://github.com/grexov2017-sys/Igra/actions/runs/50734036553.
+- [x] Mobile Browser Smoke #50734036633 — success: build standalone, structure validation, mobile multi-file portal + all 32 games, offline standalone + all 32 games, embedded Poker/Durak; финальный шаг Commit verified standalone distribution также success: https://github.com/grexov2017-sys/Igra/actions/runs/50734036633.
+- [x] Workflow опубликовал `dist/Igra-standalone.html` отдельным commit `d90fae80cfcf9d1b2446fc31c9c3103ea6dcd774`; blob SHA: `54dfad86e3437d04470774c051cd16c58f4ec47b`.
+- [ ] Продолжить точечный lifecycle-аудит RAF/таймеров; физическая Android Chrome/WebView-приёмка и полноценная WebGL 3D Mafia с rigged hands остаются незавершёнными.
+- Ограничения соблюдены: только `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
+- Текущий HEAD ветки: `d90fae80cfcf9d1b2446fc31c9c3103ea6dcd774`.

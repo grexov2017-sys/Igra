@@ -1172,3 +1172,14 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Coloring Album Checks #22 SUCCESS: VM-тест подтвердил категории, доступность первой картины, последовательное открытие, независимый прогресс, сохранение окраски, undo, заливку по номеру и zoom.
 - На тестовом прогоне выявлена ошибка самой тестовой обвязки (неверный путь к кнопке клетки); исправлена адресация через доступную подпись строки/столбца. Последующий run #22 прошёл.
 - Не заявлять, что все игры прошли полный аудит: работа продолжается; финальный standalone и Android-приёмка ещё не готовы.
+
+
+### Rebus / Chain / Matches / Tetris follow-up — 2026-12-21
+
+- Rebus Clear now explicitly releases the pending animation lock before clearing editable slots. Hint-locked cells remain intact; tests/rebus-clear.test.cjs is included in static checks.
+- Chain now cycles through eight puzzle families across the 3000-level campaign: legacy arithmetic operations, arithmetic progression, geometric progression, squares, triangular numbers, Fibonacci, consecutive primes, alternating increments/decrements and missing-term puzzles. Pattern sequences retain the same show/hide memory mechanic and numeric input flow. tests/chain-rules.test.js validates 9000 level/difficulty combinations, exact answers and uniqueness signatures; it passed in static run #1211.
+- Matches now animates a small flame and glow around the selected match head, with separate horizontal/vertical placement and aria-pressed state. tests/matches-flame.test.cjs is included in static checks.
+- Tetris playfield is vertically centered within the game area. Touch controls now show readable labels and accessible names: left, rotate, right and hard drop.
+- Browser smoke now exercises the real in-game catalogue button rather than calling Screens.games() directly; it also checks the coloring album and Tetris mobile controls. Sudoku and Crossword board size/contrast checks were added and are pending the latest browser run.
+- Static workflow no longer runs retired Poker/Durak-specific gates; it builds standalone before structural checks and validates the new album and regression tests.
+- Android WebView/manual Honor device acceptance has not been performed.

@@ -45,4 +45,24 @@ assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress r
 const reloaded=A.G.coloring.gen({level:2});
 assert.equal(reloaded.progress.nature,2,"unlock progress survives a new game state");
 assert.equal(reloaded.progress.animals,1,"uncompleted categories stay at their first image");
-console.log("Coloring album: category independence, initial locks, correct completion, sequential unlock and persistence passed.");
+A.G.coloring.draw(reloaded);
+mounted.children[3].children[1].onclick();
+mounted.children[5].children[0].onclick();
+assert.deepEqual(reloaded.paint.map(row=>Array.from(row)),reloaded.grid.map(row=>Array.from(row)),"the current picture is restored after a new game state");
+const board=mounted.children[3].children;
+let wrongCell=-1,wrongValue=0;
+for(let i=0;i<reloaded.grid.length*reloaded.grid.length;i++){const v=reloaded.grid[Math.floor(i/12)][i%12];if(v&&v!==1){wrongCell=i;wrongValue=v;break;}}
+assert.ok(wrongCell>=0,"picture contains more than one target color");
+reloaded.selected=1;
+board[wrongCell].onclick();
+assert.equal(reloaded.paint[Math.floor(wrongCell/12)][wrongCell%12],1,"a chosen palette color paints the selected cell");
+mounted.children[4].children[1].onclick();
+assert.equal(reloaded.paint[Math.floor(wrongCell/12)][wrongCell%12],wrongValue,"undo restores the previous cell color");
+mounted.children[4].children[5].onclick();
+assert.ok(reloaded.paint.every(row=>row.every(v=>v===0)),"clear resets the current picture");
+reloaded.selected=1;
+mounted.children[4].children[2].onclick();
+assert.ok(reloaded.grid.every((row,y)=>row.every((v,x)=>v!==1||reloaded.paint[y][x]===1)),"fill-by-number colors all cells of the selected number");
+mounted.children[4].children[4].onclick();
+assert.equal(reloaded.zoom,1.1,"zoom control changes board scale");
+console.log("Coloring album: category locks, sequential unlock, persistence, painting, undo, fill and zoom passed.");

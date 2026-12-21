@@ -137,6 +137,9 @@ const {chromium}=require("playwright");
   const poker=page.frameLocator("#umMafiaFrame");
   await poker.locator("#myCards .card").first().waitFor();
   assert.equal(await poker.locator("#myCards .card").count(),2,"Poker deals two private cards");
+  await poker.locator(".player-hand-stage .live-hand").waitFor();
+  assert.equal(await poker.locator("#playerHandStage").count(),1,"Poker player hand scene is bundled in standalone HTML");
+
   const pokerAction=poker.locator("#checkCall");
   for(let i=0;i<100;i++){if(!(await pokerAction.isDisabled()))break;await page.waitForTimeout(100);}
   assert.equal(await pokerAction.isDisabled(),false,"Poker waits for the human turn");
@@ -158,6 +161,9 @@ const {chromium}=require("playwright");
   const durak=page.frameLocator("#umMafiaFrame");
   await durak.locator("#hand .card").first().waitFor();
   assert.equal(await durak.locator("#hand .card").count(),6,"Durak deals six cards");
+  await durak.locator(".hand-stage .live-hand").waitFor();
+  assert.equal(await durak.locator("#playerHandStage").count(),1,"Durak player hand scene is bundled in standalone HTML");
+
   await durak.locator("#new").click();
   assert.equal(await durak.locator("#hand .card").count(),6,"Durak starts a fresh six-card hand");
   assert.ok(await durak.locator("html").evaluate(x=>!!x.style.getPropertyValue("--um-card-back")),"selected card back is applied to Durak");

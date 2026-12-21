@@ -11164,7 +11164,8 @@ renderGems(S);syncHud(S);
 reflow=function(){if(Play.state===S){S.ui.root=null;build(S);}};},
 stop:function(S){
 if(!S)return;
-clearTimeout(S._hintT);
+clearTimeout(S._hintT);S._hintT=0;
+clearTimeout(S._hintClearT);S._hintClearT=0;
 if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}
 S._parts=[];},
 key:function(S,e){

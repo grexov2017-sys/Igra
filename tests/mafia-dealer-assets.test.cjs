@@ -33,6 +33,13 @@ try{
  const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle"),clip("Thoughtful")]}));
  const externalItem={...item,model:"assets/no-embedded.glb",bytes:fs.statSync(noEmbeddedModel).size,sha256:digest(noEmbeddedModel),requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation)}]};
  assert.deepEqual(verify({...ready,characters:[externalItem]},temp),{ready:true,characters:1});
+ const wrongTarget=write("assets/wrong-target.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle",2)]}));
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-target.glb",bytes:fs.statSync(wrongTarget).size,sha256:digest(wrongTarget)}]}]},temp),/invalid target node/);
+ const foreignBone=write("assets/foreign-bone.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"},{name:"RightHand"},{name:"ForeignArm"}],animations:[clip("Idle",2)]}));
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/foreign-bone.glb",bytes:fs.statSync(foreignBone).size,sha256:digest(foreignBone)}]}]},temp),/targets node not present in dealer rig: ForeignArm/);
+ const missingSampler=write("assets/missing-sampler.glb",minimalGLB({animations:[{name:"Idle",samplers:[],channels:[{sampler:0,target:{node:1,path:"rotation"}}]}]}));
+ assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/missing-sampler.glb",bytes:fs.statSync(missingSampler).size,sha256:digest(missingSampler)}]},temp),/must contain samplers and channels/);
+
  const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[clip("Idle"),clip("Thoughtful")]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-rig.glb",bytes:fs.statSync(wrongRigAnimation).size,sha256:digest(wrongRigAnimation)}]}]},temp),/animation GLB .* missing required bone node RightHand/);
  const missingExternalClip=write("assets/empty-animation.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[]}));
@@ -61,5 +68,5 @@ try{
  const badJSONModel=write("assets/bad-json.glb",badJSON);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/bad-json.glb",bytes:fs.statSync(badJSONModel).size,sha256:digest(badJSONModel)}]},temp),/invalid GLB JSON/);
  assert.throws(()=>verify({...ready,characters:[item,{...item}]},temp),/duplicate character id/);
- console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes, embedded and separate animation GLBs, required offline compression decoder and animation rig compatibility verified.");
+ console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes, animation sampler/channel indices, target node compatibility, embedded and separate animation GLBs, required offline compression decoder and animation rig compatibility verified.");
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

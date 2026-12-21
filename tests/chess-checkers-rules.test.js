@@ -59,7 +59,7 @@ const chessAiStart=html.indexOf("var book=null,wk=null,broken=false,seq=0,jobs={
 assert.ok(chessAiStart>0,"chess AI tracks not-yet-dispatched requests");
 const chessAiEnd=html.indexOf("/* === ChessBrain:",chessAiStart);
 const chessAiSource=html.slice(chessAiStart,chessAiEnd);
-assert.match(chessAiSource,/pending\\[gate\\]=\\{resolve:resolve,timer:setTimeout/,"chess AI registers its delayed dispatch timer");
-assert.match(chessAiSource,/Object\\.keys\\(pending\\)\\.forEach/,"chess AI cancellation drains pending dispatches");
-assert.match(chessAiSource,/clearTimeout\\(q\\.timer\\)/,"chess AI cancellation clears the delayed dispatch timer");
+assert.match(chessAiSource,/pending\[gate\]=\{resolve:resolve,timer:setTimeout/,"chess AI registers its delayed dispatch timer");
+assert.match(chessAiSource,/Object\.keys\(pending\)\.forEach/,"chess AI cancellation drains pending dispatches");
+assert.match(chessAiSource,/clearTimeout\(q\.timer\)/,"chess AI cancellation clears the delayed dispatch timer");
 console.log("Chess and Checkers: chess perft/reference positions, castling, en passant, promotion, mate/stalemate; mandatory capture, multi-capture, flying kings and draughts promotion verified.",self.log);

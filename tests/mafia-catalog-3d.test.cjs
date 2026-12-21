@@ -15,6 +15,14 @@ for(const [name,html] of [["Durak",durak],["Poker",poker]]){
  assert.match(html,/transform-style:\s*preserve-3d/i,name+" table must preserve 3D transforms");
  assert.match(html,/translateZ\(/i,name+" must layer game pieces in depth");
  assert.match(html,/prefers-reduced-motion/i,name+" must respect reduced-motion preferences");
+ assert.match(html,/IMMERSIVE PRIVATE CLUB/,name+" must use the dedicated mafia lounge scene");
+ assert.match(html,/repeating-linear-gradient\(90deg/,name+" must include architectural walnut wall panel texture");
+ assert.match(html,/linear-gradient\(135deg,#f1d59a/,name+" must include a layered brass/leather table edge");
+ assert.match(html,/class="live-hand"/,name+" must render an illustrated hand holding the player's cards");
+ assert.match(html,/handBreath/,name+" must animate the hand subtly");
+ assert.match(html,/dealFromHand/,name+" must animate cards as they are dealt");
+ assert.match(html,/class="player-hand-stage"|class="hand-stage"/,name+" must mount the hand stage beside the actual game hand");
+
  assert.match(html,/viewport-fit=cover/i,name+" must remain mobile viewport aware");
 }
 assert.match(durak,/Подкидывание/i);

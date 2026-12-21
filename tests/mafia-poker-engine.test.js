@@ -121,7 +121,7 @@ P.settleShowdown(oddSplit);
 assert.deepEqual(oddSplit.players.map(p=>p.stack),[50,51,0,0],"odd split-pot chip must go to first tied winner clockwise after the dealer");
 
 
-const shortBigBlind=P.create(404,[500,500,500,5]);
+const shortBigBlind=P.create(404,[500,500,0,5]);
 shortBigBlind.dealer=0;
 P.startHand(shortBigBlind);
 assert.equal(shortBigBlind.players[3].bet,5,"short big blind posts only its remaining stack");

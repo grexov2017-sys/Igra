@@ -17,15 +17,23 @@ function createRigLoader(THREE,loaderFactory){
   });
  }
  function disposeScene(scene,skinned){
-  var skeletons=new Set(),geometries=new Set(),materials=new Set();
+  var skeletons=new Set(),geometries=new Set(),materials=new Set(),textures=new Set();
   (skinned||[]).forEach(function(mesh){if(mesh&&mesh.skeleton)skeletons.add(mesh.skeleton);});
   if(scene&&typeof scene.traverse==="function")scene.traverse(function(node){
    if(!node||!node.isMesh)return;
    if(node.geometry)geometries.add(node.geometry);
-   if(node.material)(Array.isArray(node.material)?node.material:[node.material]).forEach(function(material){if(material)materials.add(material);});
+   if(node.material)(Array.isArray(node.material)?node.material:[node.material]).forEach(function(material){
+    if(!material)return;
+    materials.add(material);
+    Object.keys(material).forEach(function(key){
+     var value=material[key];
+     if(value&&value.isTexture)textures.add(value);
+    });
+   });
   });
   skeletons.forEach(function(value){try{if(typeof value.dispose==="function")value.dispose();}catch(e){}});
   geometries.forEach(function(value){try{if(typeof value.dispose==="function")value.dispose();}catch(e){}});
+  textures.forEach(function(value){try{if(typeof value.dispose==="function")value.dispose();}catch(e){}});
   materials.forEach(function(value){try{if(typeof value.dispose==="function")value.dispose();}catch(e){}});
  }
  async function load(path,options){

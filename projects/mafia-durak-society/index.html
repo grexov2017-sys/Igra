@@ -253,7 +253,7 @@ root.MafiaDurakCore=api;if(typeof module!=="undefined"&&module.exports)module.ex
 (function(){
 "use strict";
 const D=window.MafiaDurakCore,$=id=>document.getElementById(id);
-let game=D.create(Date.now()),selected=null,aiBusy=false,wins=0,losses=0;
+let game=D.create(Date.now()),selected=null,aiBusy=false,wins=0,losses=0,gameEpoch=0,aiTimer=0;
 function card(c,selectable){const red=c.s==="♥"||c.s==="♦";const b=document.createElement(selectable?"button":"div");b.className="card"+(red?" red":"")+(selectable&&selected===c.id?" selected":"");if(selectable){b.type="button";b.classList.add("card-btn");b.addEventListener("click",()=>{selected=selected===c.id?null:c.id;render();});}const rank=document.createElement("span");rank.className="rank";rank.textContent=D.rankName(c.r);const suit=document.createElement("span");suit.className="suit";suit.textContent=c.s;b.append(rank,suit);return b;}
 function animateHand(){const stage=$("playerHandStage");if(!stage)return;stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");setTimeout(()=>stage.classList.remove("hand-action"),680);}
 function say(t){$("status").textContent=t;}
@@ -285,7 +285,9 @@ render();
 }
 function runAI(){
 if(game.finished||aiBusy||game.current!==1)return;
-aiBusy=true;render();setTimeout(()=>{
+aiBusy=true;render();const epoch=gameEpoch;aiTimer=setTimeout(()=>{
+if(epoch!==gameEpoch)return;
+aiTimer=0;
 if(game.finished){aiBusy=false;return;}
 D.aiStep(game);aiBusy=false;
 if(game.finished){finishText();return;}
@@ -307,7 +309,7 @@ render();runAI();
 }
 function take(){if(game.finished||game.current!==0)return;animateHand();const r=D.take(game,0);if(!r.ok)return;selected=null;say("Карты взяты. Ты ходишь следующим.");render();runAI();}
 function pass(){if(game.finished||game.current!==0||game.phase!=="throw")return;animateHand();D.finishRound(game,false);selected=null;say("Отбой. Теперь твоя очередь защищаться или атаковать.");render();runAI();}
-function newGame(){game=D.create(Date.now()+Math.floor(Math.random()*100000));D.init(game);selected=null;aiBusy=false;say(game.attacker===0?"Тебе выпал первый ход — атакуй.":"Соперник начинает атаку.");render();runAI();}
+function newGame(){gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}game=D.create(Date.now()+Math.floor(Math.random()*100000));D.init(game);selected=null;aiBusy=false;say(game.attacker===0?"Тебе выпал первый ход — атакуй.":"Соперник начинает атаку.");render();runAI();}
 $("primary").addEventListener("click",action);$("take").addEventListener("click",take);$("pass").addEventListener("click",pass);$("new").addEventListener("click",newGame);
 newGame();
 })();

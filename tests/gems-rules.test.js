@@ -60,4 +60,10 @@ swap(S,1,9);assert.equal(S.state,"SWAPPING");timers.shift().fn();
 assert.equal(resolveCalls,1,"valid swap resolves matched board");assert.equal(S.moves,9);assert.equal(S.lastSwap,9);
 S={b:base.map(x=>({...x})),state:"IDLE",over:false,moves:10,combo:0};S.b[0].ice=true;Play.state=S;
 const queued=timers.length;swap(S,0,1);assert.equal(timers.length,queued,"ice blocks the swap before animation");assert.equal(S.state,"IDLE");
+/* Hint timers must be cancelled on stop/clear and stale callbacks must not touch a later game. */
+assert.match(html,/function armHint\(S\)\{\nclearHint\(S\);/);
+assert.match(html,/S\._hintClearT=wait\(1600,function\(\)\{\nS\._hintClearT=0;\nif\(Play\.state!==S\)return;/);
+assert.match(html,/function clearHint\(S\)\{\nclearTimeout\(S\._hintT\);S\._hintT=0;\nclearTimeout\(S\._hintClearT\);S\._hintClearT=0;/);
+assert.match(html,/stop:function\(S\)\{\nif\(!S\)return;\nclearTimeout\(S\._hintT\);\nif\(S\._raf\)/);
+assert.match(html,/S\._hintClearT=wait\(1800,function\(\)\{S\._hintClearT=0;if\(Play\.state!==S\)return;/);
 console.log("Gems: "+checked+" campaign configurations and initial boards verified; all four goal types, legal-swap availability, match detection, invalid-swap rollback and ice lock tested. Goals:",goalCounts);

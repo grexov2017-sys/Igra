@@ -528,3 +528,14 @@
 - [x] Portal Static #711 завершился успешно на исправленном коммите: https://github.com/grexov2017-sys/Igra/actions/runs/50737895526.
 - [ ] Mobile Browser Smoke #183 ещё выполняется; дождаться результата standalone/offline/embedded Mafia проверки: https://github.com/grexov2017-sys/Igra/actions/runs/50737895560.
 - [ ] Физическая Android Chrome/WebView приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.
+
+
+### Mobile Browser Smoke #184 — standalone publication confirmed (2026-12-21)
+
+- [x] Mobile Browser Smoke #50738105631 завершился success на ветке `redesign/portal-foundation`: https://github.com/grexov2017-sys/Igra/actions/runs/50738105631.
+- [x] Успешны mobile multi-file portal + все 32 игры; offline standalone + все 32 игры и Mafia projects; embedded Poker/Durak.
+- [x] Шаг `Commit verified standalone distribution` завершился success. Файл `dist/Igra-standalone.html` проверен на ветке после workflow; blob SHA `b9cd3b6aa0b7e614d0f5c3337fe9f4dd398b47dd`.
+- [x] Portal Static #712 также success: https://github.com/grexov2017-sys/Igra/actions/runs/50738079751.
+- [ ] Физическая Android Chrome/WebView-приёмка, включая сенсор, ориентацию, фон/возврат и реальные сохранения, остаётся незавершённой.
+- [ ] Полноценная WebGL Mafia-сцена с rigged hands остаётся незавершённой; текущие hand/room visuals нельзя описывать как готовую 3D-сцену.
+- Ограничения соблюдены: только `redesign/portal-foundation`; `main`, Supabase/server и пользовательские данные не затрагивались.

@@ -44,3 +44,10 @@ const blocked=empty.map(r=>r.slice());blocked[TZ.H-4][5]=1;
 const gb=tzGhost(blocked,{k:"O",r:0,x:4,y:1});
 assert.equal(gb.y,TZ.H-6,"ghost stops above occupied cells");
 console.log("Tetris: all 7 tetrominoes, rotation cell counts, four-turn cycle, wall/floor collisions and ghost landing verified.");
+
+/* Tetris RAF must stop in background, resume once, and unregister on teardown. */
+assert.ok(html.includes('if(!S.raf&&!S.over&&!doc.hidden){'),"Tetris draw must not start RAF while hidden");
+assert.ok(html.includes('if(Play.state!==S||S.over||doc.hidden){S.raf=0;return;}'),"Tetris RAF loop must terminate when hidden");
+assert.ok(html.includes('if(S._vis)doc.removeEventListener("visibilitychange",S._vis);'),"Tetris redraw must remove its previous visibility listener");
+assert.ok(html.includes('doc.addEventListener("visibilitychange",S._vis);'),"Tetris must register a visibility listener");
+assert.ok(html.includes('if(S._vis){doc.removeEventListener("visibilitychange",S._vis);S._vis=null;}'),"Tetris stop must remove its visibility listener");

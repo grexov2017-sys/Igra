@@ -26,7 +26,7 @@ const order=html.match(/var ORDER=\[([^\]]+)\]/);
 assert.ok(order,"32-game catalogue order exists");
 assert.equal((order[1].match(/"/g)||[]).length/2,32,"all 32 catalogue games included");
 function embedded(id,title,globalName){
- const re=new RegExp('<template id="'+id+'">([A-Za-z0-9+/=]+)<\\/template>');
+ const re=new RegExp('<template id="'+id+'">([A-Za-z0-9+/=]+)<\/template>');
  const m=html.match(re);assert.ok(m,"embedded "+title+" template exists");
  const doc=Buffer.from(m[1],"base64").toString("utf8");
  assert.ok(doc.includes("<title>"+title+"</title>"),title+" document is UTF-8 intact");
@@ -51,7 +51,7 @@ const durakTemplateMatch=html.match(/<template id="umMafiaTemplate-durak">([A-Za
 assert.ok(durakTemplateMatch,"Durak template must be present in standalone");
 const durakTemplate=Buffer.from(durakTemplateMatch[1],"base64").toString("utf8");
 assert.ok(durakTemplate.includes("gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}"),"standalone embeds Durak AI timer cancellation on restart");
-assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");
+assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");
 const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
 for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){

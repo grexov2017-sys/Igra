@@ -3,7 +3,7 @@
 function create(THREE,rig,options){
  options=options||{};
  if(!THREE||!rig||!rig.mixer||!Array.isArray(rig.clips))throw new TypeError("THREE and a loaded dealer rig are required");
- var mixer=rig.mixer,clips=Object.create(null),active=null,disposed=false;
+ var mixer=rig.mixer,clips=Object.create(null),active=null,lastAction=null,disposed=false;
  rig.clips.forEach(function(clip){if(clip&&clip.name)clips[clip.name]=clip;});
  var phaseClips=options.phaseClips||{},markerAt=options.markerAt||{grip:0.35,release:0.78};
  var onAttach=typeof options.attachCard==="function"?options.attachCard:function(){};
@@ -27,11 +27,12 @@ function create(THREE,rig,options){
   var clip=clips[clipName];
   if(!clip)return Promise.reject(new Error("missing dealer animation for "+phase+": "+String(clipName||"unset")));
   if(active)stop();
+  if(lastAction){try{lastAction.stop();}catch(e){}lastAction=null;}
   return new Promise(function(resolve,reject){
    var action=mixer.clipAction(clip);
    if(!action) {reject(new Error("could not create dealer animation action: "+clipName));return;}
    var record={phase:phase,context:context,clip:clip,action:action,resolve:resolve,reject:reject,markers:Object.create(null)};
-   active=record;
+   active=record;lastAction=action;
    try{
     action.reset();
     if(typeof action.setLoop==="function"&&THREE.LoopOnce!==undefined)action.setLoop(THREE.LoopOnce,1);
@@ -69,9 +70,10 @@ function create(THREE,rig,options){
   mixer.update(step);
  }
  function stop(){
-  if(!active)return;
+  if(!active){if(lastAction){try{lastAction.stop();}catch(e){}lastAction=null;}return;}
   var record=active;
   try{record.action.stop();}catch(e){}
+  if(lastAction===record.action)lastAction=null;
   finish(record,new Error("dealer animation cancelled"));
  }
  function attachCard(card,seat,context){onAttach(card,seat,context);}
@@ -79,7 +81,7 @@ function create(THREE,rig,options){
  function restoreCard(card,seat,context){onRestore(card,seat,context);}
  function dispose(){
   if(disposed)return;
-  stop();disposed=true;
+  stop();if(lastAction){try{lastAction.stop();}catch(e){}lastAction=null;}disposed=true;
   mixer.removeEventListener("finished",onFinished);
   try{mixer.stopAllAction();}catch(e){}
  }

@@ -144,3 +144,13 @@ Keep the current economy working until a replacement is implemented and tested. 
 - The game shell now uses the available viewport width up to 760px, removes unnecessary horizontal stage padding, and raises common game action touch targets to 48px (42px small, 38px extra-small).
 - These are shared-shell improvements, not proof that every individual board/canvas/control group now fits. Each game still needs viewport-specific runtime inspection at narrow portrait, landscape and short-height sizes.
 - Added regression assertions to the existing fullscreen-default test for larger cards, touch targets, 32-game catalogue and removal of Poker/Durak from active portal surfaces. Existing fullscreen assertions remain: fullscreen is opt-in.
+
+
+## Дополнительная игра: «Раскраски по номерам»
+
+- Ключ адаптера: coloring; отдельная 33-я позиция каталога поверх 32 основных игр.
+- 10 независимых категорий, 1000 процедурных пиксельных шаблонов в каждой; названия картин формируются по тематическим наборам и порядковому номеру.
+- В каждой категории доступна только первая картина. Завершение требует совпадения цвета каждой непустой клетки с её номером; только после этого открывается следующий номер.
+- Прогресс хранится отдельно по категориям в umColoring.album.v1.
+- Текущий контент — алгоритмические пиксельные шаблоны, не вручную нарисованный арт-пак. Нужна визуальная оценка разнообразия и дальнейшее расширение форм.
+- Автоматический тест есть в tests/coloring-album.test.cjs; его фактический запуск и mobile browser smoke ожидают CI.

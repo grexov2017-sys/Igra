@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const html=fs.readFileSync("Hello World.html","utf8");
 function extractArray(name){
- const p=html.indexOf("var "+name+"=");assert.ok(p>=0,"missing "+name);
+ const p=html.indexOf("var "+name+"=",200000);assert.ok(p>=0,"missing "+name);
  const start=html.indexOf("[",p);let depth=0,quote="",escape=false;
  for(let i=start;i<html.length;i++){const ch=html[i];if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";continue;}if(ch==="\""||ch==="'"){quote=ch;continue;}if(ch==="[")depth++;else if(ch==="]"&&--depth===0)return new Function("return "+html.slice(start,i+1))();}
  throw new Error("unterminated array "+name);
@@ -14,7 +14,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
 function seedOf(l,t,x){return hash(l+"|"+t+"|"+x);}
 const QUOTES=extractArray("QUOTES"),STRP=extractArray("STRP");
-const caMatch=/var CA="([^"]+)";/.exec(html);assert.ok(caMatch);const CA=caMatch[1];
+const caPos=html.indexOf("var CA=",200000);const caMatch=/var CA="([^"]+)";/.exec(html.slice(caPos));assert.ok(caMatch);const CA=caMatch[1];
 const cryptAt=html.indexOf("G.cryptogram={",200000),schulteAt=html.indexOf("G.schulte={",200000),stroopAt=html.indexOf("G.stroop={",200000);
 const cryptGen=method(cryptAt,"gen","draw"),schulteGen=method(schulteAt,"gen","draw"),stroopGen=method(stroopAt,"gen","viewKey");
 const used={};function pickUnused(k,pool,keyFn,rng){used[k]=used[k]||new Set();const free=pool.filter(x=>!used[k].has(keyFn(x)));if(!free.length)return null;const item=rng.pick(free);used[k].add(keyFn(item));return item;}

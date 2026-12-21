@@ -42,6 +42,9 @@ return {count:Object.keys(seen).length,fallback:fallback,kinds:kinds,registry:Ob
 assert.equal(result.count,3000,"all 3000 matchstick levels are unique");
 assert.equal(result.fallback,0,"no emergency scattered-stick puzzle is used");
 assert.equal(result.registry,3000,"all generated levels are recorded");
+const malformedStorage={value:JSON.stringify({cur:1,unl:1,solved:0,streak:0,seen:null}),getItem(){return this.value;},setItem(_key,value){this.value=value;}};
+const recovered=new Function("window","document","localStorage",`var A=null;\n${core}\nreturn make(1);`)(Object.create(null),Object.create(null),malformedStorage);
+assert.equal(recovered.mtFix,1,"malformed saved puzzle history is repaired before generating a level");
 assert.ok(matchModule.includes("st.hist.push({f:m.f,t:m.t});"),"hint-assisted moves store the correct destination for undo");
 assert.ok(!matchModule.includes("st.hist.push({f:m.f,t:m});"),"hint history must not store the move object as a destination");
 assert.ok(matchModule.includes('gen:function(c){var lv=(A&&A.Play&&A.Play.mode==="level"&&c&&c.level)?c.level:P.cur;return make(lv);}'),"level-mode launch must use the selected campaign level");

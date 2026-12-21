@@ -38,7 +38,7 @@ for(var y2=0;y2<N;y2++)for(var x2=0;x2<Math.ceil(N/2);x2++)g[y2][N-1-x2]=g[y2][x
 return g;
 }
 function title(cat,index){return cat.base[(index-1)%cat.base.length]+" · "+String(index).padStart(4,"0");}
-function gen(){var p=progress();return{cat:CATS[0].id,index:1,grid:null,paint:null,selected:1,progress:p,done:false,ui:null};}
+function gen(){var p=progress();return{cat:CATS[0].id,index:1,page:0,grid:null,paint:null,selected:1,progress:p,done:false,ui:null};}
 function mountAlbum(S){
 var root=A.E("div","card rise");root.style.cssText="width:100%;max-width:760px;margin:0 auto;padding:12px;box-sizing:border-box";
 var h=A.E("div","task","Альбом раскрасок");root.appendChild(h);
@@ -46,17 +46,17 @@ var sub=A.E("div","note","В каждой теме первая картина �
 var total=CATS.reduce(function(a,c){return a+S.progress[c.id]-1;},0);
 var info=A.E("div","chips");info.innerHTML='<span class="chip acc">🖼️ 10 тем · 10 000 картин в генераторе</span><span class="chip">Открыто: '+total+'</span>';root.appendChild(info);
 var cats=A.E("div");cats.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0";
-CATS.forEach(function(c){var b=A.E("button","btn");b.type="button";b.style.cssText="min-height:64px;text-align:left;white-space:normal;display:flex;align-items:center;gap:8px;justify-content:flex-start";b.innerHTML='<span style="font-size:25px">'+c.icon+'</span><span><b>'+c.name+'</b><br><small>'+S.progress[c.id]+'/1000 открыто</small></span>';b.onclick=function(){S.cat=c.id;S.index=1;S.grid=null;draw(S);};cats.appendChild(b);});
+CATS.forEach(function(c){var b=A.E("button","btn");b.type="button";b.style.cssText="min-height:64px;text-align:left;white-space:normal;display:flex;align-items:center;gap:8px;justify-content:flex-start";b.innerHTML='<span style="font-size:25px">'+c.icon+'</span><span><b>'+c.name+'</b><br><small>'+S.progress[c.id]+'/1000 открыто</small></span>';b.onclick=function(){S.cat=c.id;S.index=1;S.page=0;S.grid=null;draw(S);};cats.appendChild(b);});
 root.appendChild(cats);
 var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],bar=A.E("div","task",cat.icon+" "+cat.name);root.appendChild(bar);
 var grid=A.E("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
-for(var i=1;i<=Math.min(24,S.progress[cat.id]+5);i++){(function(n){
+var first=S.page*24+1,last=Math.min(1000,first+23);for(var i=first;i<=last;i++){(function(n){
 var unlocked=n<=S.progress[cat.id],b=A.E("button","btn");b.type="button";b.disabled=!unlocked;b.style.cssText="min-height:76px;white-space:normal;text-align:left;display:flex;gap:8px;align-items:center;opacity:"+(unlocked?"1":".48");
 var thumb=picture(cat,n),preview=thumb.map(function(row){return row.map(function(v){return v?String(v):"0";}).join("");}).join("/");
 b.innerHTML='<span style="font-size:26px">'+(unlocked?"🎨":"🔒")+'</span><span><b>'+title(cat,n)+'</b><br><small>'+(unlocked?"Открыта":"Сначала заверши предыдущую")+'</small></span>';
 b.onclick=function(){if(!unlocked)return;S.index=n;S.grid=picture(cat,n);S.paint=S.grid.map(function(row){return row.map(function(){return 0;});});S.done=false;draw(S);};grid.appendChild(b);
 })(i);}
-root.appendChild(grid);S.ui={root:root};
+root.appendChild(grid);var pager=A.E("div","acts");var prev=A.E("button","btn btn-s");prev.type="button";prev.textContent="← Назад";prev.disabled=S.page===0;prev.onclick=function(){S.page=Math.max(0,S.page-1);draw(S);};var next=A.E("button","btn btn-s");next.type="button";next.textContent="Далее →";next.disabled=last>=1000;next.onclick=function(){S.page=Math.min(41,S.page+1);draw(S);};pager.appendChild(prev);pager.appendChild(next);root.appendChild(pager);S.ui={root:root};
 }
 function drawCanvas(S,root){
 var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],titleEl=A.E("div","task",cat.name+" · "+title(cat,S.index));root.appendChild(titleEl);
@@ -85,7 +85,7 @@ try{A.Stat.win("coloring");}catch(e){}
 try{A.toast("🎨 "+title(cat,S.index)+" завершена — прогресс сохранён!",2600);}catch(e){}
 draw(S);
 }
-function draw(S){var root=A.E("div");if(!S.grid)mountAlbum(S);else drawCanvas(S,root);if(!S.grid)return;A.mount(root);}
+function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
 A.ORDER.push("coloring");A.META.coloring={n:"Раскраски по номерам",i:"🖍️",d:"Альбом из 10 тематических коллекций"};
 A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран номер "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и закрашивай клетки цветом с соответствующим номером. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
 })();

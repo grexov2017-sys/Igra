@@ -253,9 +253,9 @@ root.MafiaDurakCore=api;if(typeof module!=="undefined"&&module.exports)module.ex
 (function(){
 "use strict";
 const D=window.MafiaDurakCore,$=id=>document.getElementById(id);
-let game=D.create(Date.now()),selected=null,aiBusy=false,wins=0,losses=0,gameEpoch=0,aiTimer=0;
+let game=D.create(Date.now()),selected=null,aiBusy=false,wins=0,losses=0,gameEpoch=0,aiTimer=0,handTimer=0;
 function card(c,selectable){const red=c.s==="♥"||c.s==="♦";const b=document.createElement(selectable?"button":"div");b.className="card"+(red?" red":"")+(selectable&&selected===c.id?" selected":"");if(selectable){b.type="button";b.classList.add("card-btn");b.addEventListener("click",()=>{selected=selected===c.id?null:c.id;render();});}const rank=document.createElement("span");rank.className="rank";rank.textContent=D.rankName(c.r);const suit=document.createElement("span");suit.className="suit";suit.textContent=c.s;b.append(rank,suit);return b;}
-function animateHand(){const stage=$("playerHandStage");if(!stage)return;stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");setTimeout(()=>stage.classList.remove("hand-action"),680);}
+function animateHand(){const stage=$("playerHandStage");if(!stage)return;if(handTimer){clearTimeout(handTimer);handTimer=0;}stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");handTimer=setTimeout(()=>{stage.classList.remove("hand-action");handTimer=0;},680);}
 function say(t){$("status").textContent=t;}
 function render(){
 $("opponentInfo").textContent=game.hands[1].length+" карт · ИИ";

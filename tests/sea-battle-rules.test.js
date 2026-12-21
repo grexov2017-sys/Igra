@@ -17,7 +17,7 @@ function validate(side){
   assert.equal(ship.cells.length,ship.size);
   const rs=ship.cells.map(p=>p[0]),cs=ship.cells.map(p=>p[1]);
   const horizontal=new Set(rs).size===1,vertical=new Set(cs).size===1;
-  assert.ok(horizontal!==vertical,"each ship must be a straight line");
+  assert.ok(horizontal||vertical,"each ship must be a straight line");
   assert.equal(new Set(ship.cells.map(p=>p.join(","))).size,ship.size,"ship cells must be unique");
   ship.cells.forEach(([r,c])=>{
    assert.ok(r>=0&&r<10&&c>=0&&c<10);

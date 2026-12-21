@@ -797,3 +797,13 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Успешные проверки: Portal mobile browser smoke #71 https://github.com/grexov2017-sys/Igra/actions/runs/50710598109; Portal static checks #493 https://github.com/grexov2017-sys/Igra/actions/runs/50710598110.
 - Пересобранный однофайловый дистрибутив опубликован commit `d6edc0a3be8c50e876f86812509c3abf9c8edfb1`; blob `afcb2b6b4bfc84a04976657150c9acd928c2df89`.
 - Ограничение прежнее: автоматический Chromium не является ручной приёмкой на Android. Сервер/Supabase и `main` не менялись.
+
+
+### Проверка сохранения локального профиля и избранного после перезагрузки (2026-12-21)
+
+- Расширен `tests/portal-browser-smoke.cjs`: после покупки и экипировки косметики, сохранения имени профиля и выбора избранной игры страница перезагружается.
+- После перезагрузки smoke повторно открывает каталог и профиль и проверяет, что избранная игра, имя, рубашка карт, оформление стола и эффект победы восстановлены из локального хранилища.
+- Полный mobile browser smoke #72 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50710897359.
+- Portal static checks #496 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50710897410.
+- Повторная сборка standalone совпала с опубликованной версией; обязательные ресурсы по-прежнему встроены.
+- Это браузерная проверка перезагрузки страницы, не замена ручной проверки закрытия/перезапуска Android-браузера и экспорта/импорта на телефоне.

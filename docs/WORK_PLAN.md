@@ -866,3 +866,5 @@
 - This validates file structure only; it does not independently prove license authenticity, rig suitability, or animation quality. Manifest remains `not-integrated` until a real model and local runtime are committed.
 
 - Follow-up review corrected the GLB JSON padding trim to match the glTF container's space-padding rule exactly (commit `ed1e92e32d795c4210ecf86a04a6fd01ca78b8db`). The structural-validation CI rerun is pending; earlier asset-gate success does not cover this newer validator revision.
+
+- CI regression on the first structural-validation attempt exposed a test-fixture editing error (`minimalGLB` helper was referenced but not inserted); validator itself was reached only after earlier loader checks. Added the missing deterministic GLB 2.0 fixture and negative tests in `3abc25fe499f81bfd354be1557a144aec2155907`. Rerun required; do not mark asset gate green yet.

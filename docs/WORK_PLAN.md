@@ -1043,3 +1043,11 @@
 - [x] Предыдущий mobile browser smoke #367 прошёл на commit `d79a65a2f8cb1534d2b74aa760b2150d46f45180`: GLB/WebGL dealer rigs, Poker/Durak в multi-file и standalone, все 32 игры, офлайн standalone и встроенные карточные проекты; сборка standalone опубликована workflow-коммитом. https://github.com/grexov2017-sys/Igra/actions/runs/50780440952.
 - [ ] Повторный mobile browser smoke #368 запущен уже на `bddce0cccf290455762eafa4d6aa56529c2deaf0`, чтобы собрать standalone с актуальным source commit; публикацию новой сборки считать подтверждённой только после завершения этого run.
 - [ ] Ручная приёмка на настоящем Android остаётся отдельным обязательным gate; автоматический Chromium не подтверждает сенсорный ввод и WebView на устройстве.
+
+
+### Повторная проверка текущего HEAD и публикация standalone (2026-12-21)
+
+- [x] Portal static checks #1128 SUCCESS на source commit `f73fdb95f28d0b39b6becec773644538ddd6e7fc`: https://github.com/grexov2017-sys/Igra/actions/runs/50782027405.
+- [x] Mobile browser smoke #369 SUCCESS на том же source commit: https://github.com/grexov2017-sys/Igra/actions/runs/50782027348. Прошли проверка GLB/WebGL анимации дилеров, Poker и Durak в multi-file и standalone, все 32 игры в mobile browser, standalone offline, Mafia-проекты и embedded Poker/Durak.
+- [x] Workflow успешно выполнил шаг `Commit verified standalone distribution`; опубликован standalone commit `0c939abc091e977e76bcaace18bfe39aa3783b81`. Файл `dist/Igra-standalone.html` проверен в ветке: 11,885,397 символов; встроенная формула Змейки содержит базу 151 и актуальный комментарий о нормальном старте первого уровня на всех сложностях.
+- [ ] Физическая приёмка Android Chrome/WebView по `docs/ANDROID_ACCEPTANCE.md` остаётся обязательной и не заменяется успешным Chromium CI. До неё сервер/Supabase/OAuth gate не открывать.

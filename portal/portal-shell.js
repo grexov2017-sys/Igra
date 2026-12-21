@@ -182,7 +182,7 @@ var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFram
 if(layer&&frameEl&&tpl){
 var close=D.getElementById("umMafiaClose");
 if(close&&!close.__umBound){close.addEventListener("click",closeProject);close.__umBound=true;}
-hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";var bin=atob((tpl.textContent||"").replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=typeof TextDecoder==="function"?new TextDecoder("utf-8").decode(bytes):decodeURIComponent(escape(bin));frameEl.srcdoc=doc;layer.hidden=false;return;
+hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";var bin=atob((tpl.textContent||tpl.innerHTML||"").replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=typeof TextDecoder==="function"?new TextDecoder("utf-8").decode(bytes):decodeURIComponent(escape(bin));frameEl.srcdoc=doc;layer.hidden=false;return;
 }
 if(paths[kind])W.location.href=paths[kind];
 }

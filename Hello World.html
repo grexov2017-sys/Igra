@@ -7644,8 +7644,8 @@ if(wd(x,y,S._obs[i].x,S._obs[i].y)<S._obs[i].r+72){ok=false;break;}
 if(ok)return{x:x,y:y,r:20,h:R.pick([42,96,186,320,158]),p:R.f()*TAU};}
 return{x:R.int(-A+60,A-60),y:R.int(-A+60,A-60),r:20,h:42,p:0};}
 function speedFor(c,lvl,round){
-var base=145+(c.diff||0)*12+(c.t||.3)*20;
-return base+(lvl>0?Math.min(120,Math.max(0,lvl-1)*8):Math.min(80,round*5));}
+var base=151,step=8+Math.max(0,c.diff||0)*2;
+return base+(lvl>0?Math.min(120,Math.max(0,lvl-1)*step):Math.min(80,round*5));}
 function gen(c){
 var R=(c&&c.rng)?c.rng:rngOf(seedOf(c.level||1,"sn15",c.variant||0));
 var lvl=Play.mode==="level"?(c.level||1):0;

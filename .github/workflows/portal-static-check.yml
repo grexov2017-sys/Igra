@@ -28,6 +28,8 @@ jobs:
         run: node tests/nonogram-campaign.test.js
       - name: Verify all Mines campaign levels and first-click safety
         run: node tests/mines-campaign.test.js
+      - name: Verify Wordle duplicate-letter scoring and hard mode
+        run: node tests/wordle-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

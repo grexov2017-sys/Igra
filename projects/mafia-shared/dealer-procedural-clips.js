@@ -83,7 +83,7 @@ function create(THREE,rig,options){
  function dispose(){
   if(disposed)return;disposed=true;
   if(card&&card.parent)card.parent.remove(card);
-  resources.forEach(function(resource){if(resource&&typeof resource.dispose==="function")resource.dispose();});
+  if(!rig.isDisposed||!rig.isDisposed())resources.forEach(function(resource){if(resource&&typeof resource.dispose==="function")resource.dispose();});
   resources=[];
  }
  return {

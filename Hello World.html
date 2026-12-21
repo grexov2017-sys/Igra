@@ -10891,15 +10891,20 @@ ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);
 ctx.globalAlpha=1;}}
 S._raf=requestAnimationFrame(loop);}
 function armHint(S){
-clearTimeout(S._hintT);
+clearHint(S);
 S._hintT=wait(4000,function(){
+S._hintT=0;
 if(Play.state!==S||S.state!=="IDLE"||S.over)return;
 var mv=hasMove(S.b);
 if(!mv)return;
 mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.add("hint");});
-wait(1600,function(){mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});});}
+S._hintClearT=wait(1600,function(){
+S._hintClearT=0;
+if(Play.state!==S)return;
+mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});});}
 function clearHint(S){
-clearTimeout(S._hintT);
+clearTimeout(S._hintT);S._hintT=0;
+clearTimeout(S._hintClearT);S._hintClearT=0;
 for(var i=0;i<N*N;i++)if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");}
 function expandSpecials(S,set){
 var changed=true,guard=0;
@@ -11184,7 +11189,7 @@ clearHint(S);
 mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.add("hint");});
 Snd.hint();
 toast("Подсвечена пара для обмена",1800);
-wait(1800,function(){mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});},
+clearTimeout(S._hintClearT);S._hintClearT=wait(1800,function(){S._hintClearT=0;if(Play.state!==S)return;mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});},
 help:"Кристаллы «три в ряд». Меняй местами соседние кристаллы свайпом или двумя тапами, собирай 3+ одинаковых в ряд.<br><br>4 в ряд -- линейная молния (чистит ряд/столбец), 5 -- призма (взрывает весь цвет), Т/Г из 5 -- бомба 3×3. Обмен двух бонусов -- мега-взрыв. Каскады умножают счёт.<br><br>Лёд блокирует обмен, но ломается в составе линии; камень ломается только рядом со взрывом. Режим «Очки»: набери цель за 25 ходов -- оставшиеся ходы устроят финальный фейерверк. Режим «Ключи»: опусти 3 золотых ключа на дно поля.<br><br>Если ходов нет -- поле перемешивается, а блоки, ключи и бонусы остаются на местах. Подсказка переворачивает кристаллы после 4 секунд простоя.<br><br>🗺️ Режим «Уровни»: 3000 уровней, у каждого своя цель и честный лимит ходов -- набрать очки, доставить ключи, разбить все блоки или собрать кристаллы одного цвета. В начале легко (4 цвета, много ходов), к 3000-му уровне постепенно сложнее (6 цветов, лёд, камень, tighter лимит). Победа открывает следующий уровень, «Заново» переигрывает текущий с той же раскладкой, кнопки −/+ листают открытые уровни."};
 return api;})();
 /* === [/LOCKED_GAME: КрисТаллы] === */ /* === КОНЕЦ модуля Кристаллы · далее файл продолжается без изменений === */

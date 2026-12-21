@@ -45,7 +45,6 @@ core.settleShowdown(showdown);
 assert.equal(showdown.result.awards.reduce((a,b)=>a+b,0),core.pot(showdown),"all committed chips must be awarded across main/side pots");
 assert.equal(showdown.result.awards[0],350,"folded-only upper contribution layers must remain dead money for live showdown players");
 assert.equal(showdown.players.reduce((n,p)=>n+p.stack,0),350,"showdown must not create or destroy chips");
-\n
 const durakCoreSource=durak.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/);
 assert.ok(durakCoreSource,"Durak core script must be extractable for deterministic simulation tests");
 const durakModule={exports:{}};

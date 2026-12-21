@@ -22,7 +22,7 @@ S._paused=true;loop(S,10);assert.equal(S._raf,0);assert.equal(queue.size,0,"paus
 S._paused=false;loop(S,20);assert.equal(queue.size,1,"active snake schedules one frame");const id=S._raf;
 pause(S);assert.equal(S._paused,true);assert.equal(S._raf,0);assert.ok(cancelled.includes(id));assert.equal(queue.size,0,"pause cancels pending frame");
 pause(S);assert.equal(S._paused,false);assert.notEqual(S._raf,0);assert.equal(queue.size,1,"resume schedules animation");
-const [rid,cb]=queue.entries().next().value;queue.delete(rid);cb(40);assert.equal(simN,1);assert.equal(paintN,1);assert.equal(queue.size,1,"running loop schedules exactly one successor");
+simN=0;paintN=0;const [rid,cb]=queue.entries().next().value;queue.delete(rid);cb(40);assert.equal(simN,1);assert.equal(paintN,1);assert.equal(queue.size,1,"running loop schedules exactly one successor");
 doc.hidden=true;const [rid2,cb2]=queue.entries().next().value;queue.delete(rid2);cb2(60);assert.equal(S._raf,0);assert.equal(queue.size,0,"hidden document stops scheduling frames");
 assert.equal(clickN,2);
 console.log("Snake lifecycle: paused/hidden states stop RAF; pause cancels pending frame; resume starts exactly one loop.");

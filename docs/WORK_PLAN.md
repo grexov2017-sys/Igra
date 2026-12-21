@@ -864,3 +864,5 @@
 - Expanded `tests/mafia-dealer-assets.test.cjs` with malformed version, malformed JSON and duplicate-ID cases. The fixture now uses a minimal structurally valid GLB rather than a 12-byte signature-only placeholder.
 - Commits: `75e9339bb7785d8f787ccdb12fa9b30fc8761caf` (validator), `34b5bc400d2710f538be07324964a4c16b5eaca7` (tests). CI result pending at time of this note.
 - This validates file structure only; it does not independently prove license authenticity, rig suitability, or animation quality. Manifest remains `not-integrated` until a real model and local runtime are committed.
+
+- Follow-up review corrected the GLB JSON padding trim to match the glTF container's space-padding rule exactly (commit `ed1e92e32d795c4210ecf86a04a6fd01ca78b8db`). The structural-validation CI rerun is pending; earlier asset-gate success does not cover this newer validator revision.

@@ -33,6 +33,11 @@ try{
  const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle"),clip("Thoughtful")]}));
  const externalItem={...item,model:"assets/no-embedded.glb",bytes:fs.statSync(noEmbeddedModel).size,sha256:digest(noEmbeddedModel),requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation),clipNames:["Idle","Thoughtful"]}]};
  assert.deepEqual(verify({...ready,characters:[externalItem]},temp),{ready:true,characters:1});
+ const genericTake=write("assets/generic-take.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Take 001")]}));
+ const aliasedItem={...externalItem,requiredClips:["Idle"],animationAssets:[{path:"assets/generic-take.glb",bytes:fs.statSync(genericTake).size,sha256:digest(genericTake),clipNames:["Idle"]}]};
+ assert.deepEqual(verify({...ready,characters:[aliasedItem]},temp),{ready:true,characters:1});
+ assert.throws(()=>verify({...ready,characters:[{...aliasedItem,animationAssets:[{...aliasedItem.animationAssets[0],clipNames:[]}]}]},temp),/needs one semantic clipNames alias per source clip/);
+
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{...externalItem.animationAssets[0],clipNames:["Idle","Idle"]}]}]},temp),/duplicate animation clip alias Idle/);
  const wrongTarget=write("assets/wrong-target.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle",2)]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-target.glb",bytes:fs.statSync(wrongTarget).size,sha256:digest(wrongTarget),clipNames:["Idle"]}]}]},temp),/invalid target node/);

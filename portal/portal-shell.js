@@ -158,10 +158,10 @@ else if(tab==="Шахматные доски"&&W.UMX){data=W.UMX.BOARDS.map(func
 else if(tab==="Фигуры"&&W.UMX){data=W.UMX.SETS.map(function(t){return{id:t.id,n:t.n,i:"♞",c:t.c,owned:(t.id==="staunton"||W.UMX.owns("piece",t.id)),selected:W.UMX.pieceSet().id===t.id,desc:"Комплект шахматных фигур"};});kind="piece";}
 else if(tab==="Аватары"){data=PORTAL_COSMETICS.avatars.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("avatar",t.id),selected:cosmeticSelected("avatar")===t.id,desc:"Аватар профиля"};});kind="avatar";}
 else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("frame",t.id),selected:cosmeticSelected("frame")===t.id,desc:"Рамка профиля"};});kind="frame";}
-else{
-shopStatus.textContent="Категория «"+tab+"» пока не продаёт предметы: сначала требуется подключить отображение в игровых экранах. Это касается рубашек карт, столов и эффектов победы.";shopStatus.hidden=false;
-return;
-}
+else if(tab==="Рубашки карт"){data=PORTAL_COSMETICS.cardBacks.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("cardBack",t.id),selected:cosmeticSelected("cardBack")===t.id,desc:"Рубашка карт в Mafia-проектах"};});kind="cardBack";}
+else if(tab==="Столы"){data=PORTAL_COSMETICS.tables.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("table",t.id),selected:cosmeticSelected("table")===t.id,desc:"Оформление игрового стола"};});kind="table";}
+else if(tab==="Победы"){data=PORTAL_COSMETICS.victories.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("victory",t.id),selected:cosmeticSelected("victory")===t.id,desc:"Эффект экрана победы"};});kind="victory";}
+else{return;}
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
 var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
@@ -177,7 +177,7 @@ if(!W.UMX.owns(kind,it.id)){if(!W.UMX.buy(kind,it.id))return;}
 if(kind==="board")W.UMX.opt.skin=it.id;else W.UMX.opt.set=it.id;
 W.UMX.putOpt();if(W.toast)W.toast("Предмет экипирован");
 }else{
-var item=(kind==="avatar"?PORTAL_COSMETICS.avatars:PORTAL_COSMETICS.frames).filter(function(x){return x.id===it.id;})[0];
+var item=cosmeticList(kind).filter(function(x){return x.id===it.id;})[0];
 if(!item||!cosmeticBuy(kind,item))return;
 cosmeticEquip(kind,it.id);if(W.toast)W.toast("Предмет экипирован");
 }

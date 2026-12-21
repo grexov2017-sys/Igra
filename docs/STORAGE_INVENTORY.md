@@ -134,3 +134,7 @@ Other storage keys are built from constants or variables and do not appear in th
 - [x] Browser smoke includes a regression assertion for the pending-open guard and both-store clear path.
 - [ ] CI verification pending for the source and test commits.
 - [ ] Android Chrome/WebView reset and restore still require physical-device acceptance, including blocked/timeout cases.
+
+
+- [x] Browser smoke additionally asserts that UM2 import preserves the receiving device's `profile.flash`, completing the four-field local-state check (`theme`, `daily`, `flash`, `pid`).
+- [ ] Verify the latest regression test in Portal Static and Mobile Browser Smoke; physical Android acceptance remains outstanding.

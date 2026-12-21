@@ -20,6 +20,30 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px}.br
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.btn{min-height:46px;border:1px solid #ffffff27;border-radius:12px;background:#ffffff0d;color:var(--text);font-size:12px;font-weight:850;padding:8px 5px}.btn.gold{background:linear-gradient(135deg,#f0cb78,#c18a37);color:#25190a;border:0}.btn.danger{border-color:#d85b6277;color:#ffb7bb}.btn.wide{grid-column:1/-1}
 .meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:8px}.rules{font-size:12px;line-height:1.55;color:var(--muted)}.rules summary{color:var(--gold);font-weight:800;cursor:pointer}
 @media(max-width:370px){.field{padding:10px 6px;border-width:5px}.card{width:39px;height:58px}.pair{width:48px;height:68px}.pair .card:nth-child(2){left:10px;top:13px}.btn{font-size:11px}}
+
+/* Premium 3D table, layered felt and tactile playing cards. */
+.app{perspective:1500px}
+.field{position:relative;isolation:isolate;transform-style:preserve-3d;transform:rotateX(2deg);background:var(--um-table-bg,radial-gradient(ellipse at 50% 34%,#247454 0%,#14513b 56%,#092b20 100%));box-shadow:inset 0 2px 3px #ffffff38,inset 0 -18px 34px #03150f99,0 24px 38px #0009,0 5px 0 #382617,0 9px 0 #24170f}
+.field:before{content:"";position:absolute;inset:8px;border:1px solid #f4d28a55;border-radius:17px;pointer-events:none;box-shadow:inset 0 0 34px #071d1570;transform:translateZ(2px)}
+.opponent,.deckrow,.table,.status{position:relative;transform:translateZ(12px)}
+.avatar{background:linear-gradient(145deg,#17291f,#07130d);box-shadow:inset 0 1px #ffffff20,0 8px 16px #0006;transform:translateZ(10px)}
+.avatar.active{transform:translateZ(17px);box-shadow:0 0 0 2px #e5b85c44,0 0 25px #e5b85c44,0 10px 20px #0008}
+.deck{border:2px solid #f5dfaa;background:var(--um-card-back,repeating-linear-gradient(45deg,#244c40,#244c40 4px,#caa65a 4px,#caa65a 6px));box-shadow:inset 0 0 0 2px #1a3328,2px 3px 0 #8e6d3e,4px 6px 0 #60482d,0 12px 18px #0008;transform:rotateY(-12deg) rotateX(8deg) translateZ(12px)}
+.table{background:radial-gradient(ellipse at 50% 35%,#ffffff0d,transparent 70%);box-shadow:inset 0 0 28px #061b1470,0 0 0 1px #ffffff18;border-style:solid;border-color:#e4d09a33;transform:translateZ(14px)}
+.card{position:relative;overflow:hidden;border:1px solid #d6d0bf;background:linear-gradient(135deg,#fffefa 0%,#f3f0e5 70%,#ddd8c9 100%);box-shadow:0 2px 0 #b5ad9b,0 5px 0 #827b6b,0 9px 15px #0008,inset 0 1px #fff;transform:translateZ(9px);transform-style:preserve-3d;transition:transform .18s ease,box-shadow .18s ease}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff70,transparent 28%,transparent 70%,#8c877522);pointer-events:none}
+.card-btn{border:1px solid #d6d0bf;box-shadow:0 2px 0 #b5ad9b,0 5px 0 #827b6b,0 9px 14px #0008,inset 0 1px #fff}
+.card-btn:active,.card.selected{transform:translateY(-8px) rotateX(8deg) rotateZ(-2deg) translateZ(18px);box-shadow:0 3px 0 #b5ad9b,0 7px 0 #827b6b,0 17px 22px #0009}
+.hand .card-btn{cursor:pointer}
+.hand .card-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pair .card:nth-child(2){transform:translate(1px,1px) rotateY(-5deg) rotateX(4deg) translateZ(14px)}
+.panel{background:linear-gradient(145deg,#ffffff10,#07130d30);box-shadow:inset 0 1px #ffffff12,0 8px 18px #0003}
+.btn{box-shadow:inset 0 1px #ffffff16,0 4px 0 #0005,0 7px 12px #0004;transition:transform .14s ease,filter .14s ease}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 1px #ffffff16,0 1px 0 #0005}
+.btn.gold{box-shadow:inset 0 1px #fff8,0 4px 0 #76501d,0 8px 15px #0005}
+@media(hover:hover){.hand .card-btn:hover{transform:translateY(-11px) rotateX(9deg) rotateZ(-2deg) translateZ(20px);box-shadow:0 3px 0 #b5ad9b,0 7px 0 #827b6b,0 19px 24px #0009}}
+@media(prefers-reduced-motion:reduce){.card,.btn{transition:none!important}.card-btn:active,.card.selected{transform:translateZ(8px)}}
+
 </style></head>
 <body><main class="app">
 <header><div><div class="brand">♦ MAFIA DURAK SOCIETY</div><div class="sub">ПОДКИДНОЙ ДУРАК · PRIVATE TABLE</div></div><div class="sub">CLUB 36</div></header>

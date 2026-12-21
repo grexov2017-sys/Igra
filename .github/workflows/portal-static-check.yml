@@ -18,6 +18,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build and verify standalone 32-game HTML candidate
+        run: node tests/standalone-build.test.cjs
       - name: Check portal and game JavaScript syntax
         run: |
           node --check portal/portal-shell.js

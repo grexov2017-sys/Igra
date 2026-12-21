@@ -1,9 +1,10 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
 const html=fs.readFileSync("projects/mafia-poker-club/index.html","utf8");
 assert.match(html,/<meta name="viewport"/);
 assert.match(html,/виртуальные фишки/);
-assert.match(html,/engine\\.js/);
+assert.match(html,/engine\.js/);
 const P=require("../projects/mafia-poker-club/engine.js");
 const deck=P.makeDeck();
 assert.equal(deck.length,52);

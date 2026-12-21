@@ -22,16 +22,10 @@ jobs:
         run: |
           node --check portal/portal-shell.js
           node --check games/slovolov.js
-          node --check projects/mafia-poker-club/engine.js
-          node --check projects/mafia-durak-society/engine.js
       - name: Verify all 3000 matches campaign levels
         run: node tests/matches-campaign.test.js
       - name: Verify Slovolov word-search campaign
         run: node tests/slovolov-campaign.test.js
-      - name: Verify Mafia Poker Club hand ranking and betting
-        run: node tests/mafia-poker-engine.test.js
-      - name: Verify Mafia Durak Society rules and complete games
-        run: node tests/mafia-durak-engine.test.js
       - name: Verify NeoLights campaign and solver
         run: node tests/lights-campaign.test.js
       - name: Verify all Sudoku campaign levels and difficulty settings

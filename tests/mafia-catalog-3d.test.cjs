@@ -65,6 +65,11 @@ for(const [name,html,key] of [["Poker",poker,"mafia-poker-story-v1"],["Durak",du
  assert.match(html,/Пропустить вступление/,"story prologue can be skipped");
  assert.match(html,/window\.MafiaStory\.afterGame\(\)/,name+" first completed game advances to a role-play choice scene");
  assert.match(html,/chapterSeen=true/,name+" role choice is saved locally");
+ assert.match(html,/gamesCompleted>=3/,name+" unlocks a second story chapter after additional completed games");
+ assert.match(html,/gamesCompleted>=5/,name+" unlocks a distinct season finale");
+ assert.match(html,/chapterTwoSeen=true/,name+" records the second chapter locally");
+ assert.match(html,/finaleChoice=v/,name+" persists the final branch choice");
+ assert.match(html,/ФИНАЛ СЕЗОНА/,name+" presents a finale scene");
  assert.match(html,/Офлайн-история/,"story runtime declares local offline progress");
 }
 

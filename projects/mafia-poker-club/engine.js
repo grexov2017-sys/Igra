@@ -115,8 +115,9 @@
     for(const level of levels){
       const contributors=s.players.map((p,i)=>({p,i})).filter(x=>x.p.totalBet>=level);
       const amount=(level-prev)*contributors.length;prev=level;
-      const eligible=live.filter(x=>x.p.totalBet>=level);
-      if(!eligible.length)continue;
+      let eligible=live.filter(x=>x.p.totalBet>=level);
+      // Contributions above every live player's total are dead money; award them to the best live hand.
+      if(!eligible.length)eligible=live;
       let winners=eligible;
       if(eligible.length>1){
         let best=null;winners=[];

@@ -293,6 +293,7 @@ body{background-image:
       let eligible=live.filter(x=>x.p.totalBet>=level);
       // A folded player can leave a top contribution layer with no live
       // contributor at that level. It is dead money, not money to discard.
+      // Award such orphaned layers to the best remaining live hand.
       if(!eligible.length)eligible=live;
       let winners=eligible;
       if(eligible.length>1){

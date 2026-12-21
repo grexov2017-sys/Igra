@@ -200,3 +200,7 @@ The scene stage now also injects the configured local `MeshoptDecoder` into ever
 - Durak / society dealer: compare Female Party 01 as a separate adult character. If its silhouette or wardrobe does not suit the backroom scene, reuse the businesswoman rig with a distinct dark-green/ivory material treatment rather than shipping a mismatched model.
 
 This assignment is provisional until the downloaded models have been rendered and reviewed. Do not recolor or modify the source GLB destructively; apply game-specific material overrides at runtime and preserve the original MIT notices.
+
+### Animation channel compatibility gate
+
+A clip name and matching bone-name list alone are not sufficient to guarantee that a separately exported animation will retarget onto the dealer. The asset verifier now inspects every embedded or external clip's glTF samplers and channels: sampler indices must be valid, input/output accessors must exist, target node indices and paths must be valid, and each animated node name must exist in the actual dealer model. This catches clips exported for a different Biped hierarchy before runtime. It does not replace visual validation of bind pose, axis conventions, skin weights or animation quality.

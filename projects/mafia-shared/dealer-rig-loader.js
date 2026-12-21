@@ -39,7 +39,9 @@ function createRigLoader(THREE,loaderFactory){
  async function load(path,options){
   options=options||{};
   if(!isLocalAsset(path))throw new Error("dealer model must use a bundled relative asset path");
-  var loader=loaderFactory(),gltf,skinned=[];
+  var animationPaths=options.animationPaths||[];
+  if(!Array.isArray(animationPaths)||animationPaths.some(function(value){return !isLocalAsset(value);}))throw new Error("dealer animation assets must use bundled relative paths");
+  var loader=loaderFactory(),gltf,skinned=[],animationScenes=[],clips=[];
   if(!loader||typeof loader.loadAsync!=="function")throw new TypeError("GLTF loader must expose loadAsync");
   try{
    gltf=await loader.loadAsync(path);
@@ -53,7 +55,17 @@ function createRigLoader(THREE,loaderFactory){
    var required=(options.requiredBones||[]).filter(Boolean);
    var missingBones=required.filter(function(name){return !bones[name];});
    if(missingBones.length)throw new Error("GLB is missing required bones: "+missingBones.join(", "));
-   var clips=gltf.animations||[],clipNames=clips.map(function(clip){return clip.name;});
+   clips=(gltf.animations||[]).slice();
+   for(var animationIndex=0;animationIndex<animationPaths.length;animationIndex++){
+    var animationLoader=loaderFactory();
+    if(!animationLoader||typeof animationLoader.loadAsync!=="function")throw new TypeError("GLTF animation loader must expose loadAsync");
+    var animationGltf=await animationLoader.loadAsync(animationPaths[animationIndex]);
+    if(!animationGltf||!animationGltf.scene||!Array.isArray(animationGltf.animations)||!animationGltf.animations.length)throw new Error("animation GLB has no scene or animation clips: "+animationPaths[animationIndex]);
+    animationScenes.push(animationGltf.scene);
+    clips=clips.concat(animationGltf.animations);
+   }
+   var clipNames=clips.map(function(clip){return clip.name;});
+   if(new Set(clipNames).size!==clipNames.length)throw new Error("dealer rig contains duplicate animation clip names");
    var requiredClips=(options.requiredClips||[]).filter(Boolean);
    var missingClips=requiredClips.filter(function(name){return clipNames.indexOf(name)<0;});
    if(missingClips.length)throw new Error("GLB is missing required clips: "+missingClips.join(", "));
@@ -63,10 +75,12 @@ function createRigLoader(THREE,loaderFactory){
     try{mixer.stopAllAction();}catch(e){}
     try{if(typeof mixer.uncacheRoot==="function")mixer.uncacheRoot(gltf.scene);}catch(e){}
     disposeScene(gltf.scene,skinned);
+    animationScenes.forEach(function(scene){disposeScene(scene,[]);});
    }
-   return {scene:gltf.scene,mixer:mixer,clips:clips,clipNames:clipNames,bones:bones,skinnedMeshes:skinned,dispose:dispose,isDisposed:function(){return disposed;}};
+   return {scene:gltf.scene,mixer:mixer,clips:clips,clipNames:clipNames,bones:bones,skinnedMeshes:skinned,animationScenes:animationScenes,dispose:dispose,isDisposed:function(){return disposed;}};
   }catch(error){
    if(gltf&&gltf.scene)disposeScene(gltf.scene,skinned);
+   animationScenes.forEach(function(scene){disposeScene(scene,[]);});
    throw error;
   }
  }

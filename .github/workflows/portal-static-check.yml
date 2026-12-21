@@ -100,7 +100,7 @@ jobs:
         run: node tests/mafia-dealer-rig-adapter.test.cjs
       - name: Verify Mafia dealer rig animation runtime lifecycle
         run: node tests/mafia-dealer-rig-runtime.test.cjs
-      - name: Verify Mafia dealer rig scene mounting and cleanup
+      - name: Verify Mafia dealer rig scene mounting and cleanup (dependency validation order)
         run: node tests/mafia-dealer-rig-scene.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |

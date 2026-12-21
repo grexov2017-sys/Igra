@@ -846,5 +846,5 @@
 
 - Повторные проверки после fail-fast исправления прошли: Portal Static #50748769846 — SUCCESS; Mobile Browser Smoke #50748769883 — SUCCESS. Статический прогон подтвердил все 45 шагов, включая загрузчик, animation adapter, lifecycle runtime и mounting/cleanup сцены.
 - Следующий hardening шаг: сцена теперь слушает `webglcontextlost`, предотвращает дефолтное восстановление canvas, скрывает необязательный 3D-слой, останавливает rig runtime и сообщает ошибку через `onError`; DOM/HTML-игра остаётся доступной. Listener снимается при dispose.
-- Добавлен тест context-loss и teardown: `tests/mafia-dealer-rig-scene.test.cjs`. Изменения: scene `010f54f`, test `11c3efc`.
-- Эти два новых изменения ещё требуют CI-подтверждения. Модель GLB, локальный Three.js/GLTFLoader bundle и подключение к двум играм всё ещё отсутствуют.
+- Добавлен тест context-loss и teardown: `tests/mafia-dealer-rig-scene.test.cjs`. Изменения: scene `010f54f`, test `11c3efc`; архитектурный документ уточнён в `3f2989d` — восстановление контекста не обещается, применяется безопасный fallback.
+- Проверки после этих изменений запущены: Static #50749250998 (in progress); Mobile Browser Smoke #50749229260 (in progress; сборка standalone прошла, проверка 32 игр выполняется). Результат context-loss теста ещё не подтверждён. Модель GLB, локальный Three.js/GLTFLoader bundle и подключение к двум играм всё ещё отсутствуют.

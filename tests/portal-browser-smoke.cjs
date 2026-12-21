@@ -6,7 +6,7 @@ const {chromium}=require("playwright");
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
  const page=await context.newPage(),pageErrors=[],failedRequests=[];
  page.on("requestfailed",r=>failedRequests.push(r.url()+": "+r.failure()?.errorText));
- await page.addInitScript(()=>{let seed=0x1a2b3c4d;Math.random=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};});
+ await page.addInitScript(()=>{window.addEventListener("error",e=>console.error("WINDOW_ERROR",e.message,e.filename,e.lineno,e.colno,e.error&&e.error.stack));let seed=0x1a2b3c4d;Math.random=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};});
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
 
  const origin="http://127.0.0.1:8765";

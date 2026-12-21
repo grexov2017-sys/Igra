@@ -5,7 +5,7 @@ function rankName(r){return NAMES[r]||String(r);}
 function makeDeck(){const d=[];for(const s of SUITS)for(const r of RANKS)d.push({r,s,id:r+"-"+s});return d;}
 function create(seed){
 let x=seed>>>0||1;const random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-return{random,deck:[],hands:[[],[]],trump:null,trumpSuit:null,attacker:0,defender:1,phase:"attack",current:0,table:[],discard:[],finished:false,result:null,round:0};
+return{random,deck:[],hands:[[],[]],trump:null,trumpSuit:null,attacker:0,defender:1,phase:"attack",current:0,limit:6,table:[],discard:[],finished:false,result:null,round:0};
 }
 function shuffle(a,rng){const d=a.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function init(s){
@@ -14,14 +14,14 @@ for(let n=0;n<6;n++){s.hands[0].push(s.deck.pop());s.hands[1].push(s.deck.pop())
 s.trump=s.deck[s.deck.length-1];s.trumpSuit=s.trump.s;
 const low=[0,1].map(i=>s.hands[i].filter(c=>c.s===s.trumpSuit).reduce((m,c)=>Math.min(m,c.r),99));
 s.attacker=low[0]===low[1]?Math.floor(s.random()*2):low[0]<low[1]?0:1;
-s.defender=1-s.attacker;s.current=s.attacker;s.phase="attack";sortHands(s);return s;
+s.defender=1-s.attacker;s.current=s.attacker;s.phase="attack";s.limit=Math.min(6,s.hands[s.defender].length);sortHands(s);return s;
 }
 function sortHands(s){s.hands.forEach(h=>h.sort((a,b)=>(a.s===s.trumpSuit)-(b.s===s.trumpSuit)||a.r-b.r||SUITS.indexOf(a.s)-SUITS.indexOf(b.s)));}
 function beats(attack,defense,trumpSuit){return attack.s===defense.s?defense.r>attack.r:defense.s===trumpSuit&&attack.s!==trumpSuit;}
 function findCard(s,player,id){return s.hands[player].findIndex(c=>c.id===id);}
 function removeCard(s,player,id){const i=findCard(s,player,id);if(i<0)return null;return s.hands[player].splice(i,1)[0];}
 function ranksOnTable(s){const out=new Set();s.table.forEach(t=>{out.add(t.attack.r);if(t.defense)out.add(t.defense.r);});return out;}
-function attackLimit(s){return Math.min(6,s.hands[s.defender].length);}
+function attackLimit(s){return Math.max(0,Math.min(6,s.limit==null?s.hands[s.defender].length:s.limit));}
 function attack(s,player,id){
 if(s.finished||s.phase!=="attack"||player!==s.attacker||s.table.length>=attackLimit(s))return{ok:false};
 const card=removeCard(s,player,id);if(!card)return{ok:false};
@@ -52,7 +52,7 @@ s.round++;
 if(!picked){s.table.forEach(t=>{s.discard.push(t.attack);if(t.defense)s.discard.push(t.defense);});s.attacker=s.defender;s.defender=1-s.attacker;}
 s.table=[];s.phase="attack";s.current=s.attacker;
 for(const i of [s.attacker,s.defender])while(s.deck.length&&s.hands[i].length<6)s.hands[i].push(s.deck.pop());
-sortHands(s);
+sortHands(s);s.limit=Math.min(6,s.hands[s.defender].length);
 if(!s.deck.length){
 const empty=s.hands.map(h=>h.length===0);
 if(empty[0]&&empty[1]){s.finished=true;s.result={type:"draw",winner:null,durak:null};}

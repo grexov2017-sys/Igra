@@ -111,8 +111,8 @@ const oddSplit={
  dealer:0,
  players:[
   {name:"You",cards:hand([[2,C[0]],[3,C[1]]]),stack:0,totalBet:50,folded:false},
-  {name:"A",cards:hand([[4,C[0]],[5,C[1]]]),stack:0,totalBet:51,folded:false},
-  {name:"B",cards:hand([[6,C[0]],[7,C[1]]]),stack:0,totalBet:0,folded:true},
+  {name:"A",cards:hand([[4,C[0]],[5,C[1]]]),stack:0,totalBet:50,folded:false},
+  {name:"B",cards:hand([[6,C[0]],[7,C[1]]]),stack:0,totalBet:1,folded:true},
   {name:"C",cards:hand([[8,C[0]],[9,C[1]]]),stack:0,totalBet:0,folded:true}
  ],
  board:hand([[10,C[0]],[11,C[0]],[12,C[0]],[13,C[0]],[14,C[0]]]),stacks:[0,0,0,0],finished:false,result:null

@@ -46,7 +46,7 @@ const {chromium}=require("playwright");
    const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage");
    let timeoutId;const timeout=new Promise(resolve=>{timeoutId=setTimeout(()=>resolve({timeout:true}),8000);});
    const outcome=await Promise.race([game.deal().then(result=>({result:result})),timeout]);clearTimeout(timeoutId);
-   return {result:outcome.result||false,timeout:!!outcome.timeout,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning()};
+   return {result:outcome.result||false,timeout:!!outcome.timeout,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning(),diagnostics:game.current.adapter.getDiagnostics()};
   });
   assert.equal(deal.timeout,false,game+" procedural deal sequence must finish within eight seconds: "+JSON.stringify(deal));
   assert.equal(deal.result.ok,true,game+" procedural deal sequence must complete");

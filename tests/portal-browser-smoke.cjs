@@ -80,6 +80,16 @@ const {chromium}=require("playwright");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
+    if(key==="sudoku"){
+     const sudokuUi=await page.evaluate(()=>({cells:document.querySelectorAll("#stage .sd .sdc").length,width:document.querySelector("#stage .sd")?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0}));
+     if(sudokuUi.cells!==81)failures.push("sudoku: expected an 81-cell board");
+     if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width");
+    }
+    if(key==="cross"){
+     const crossUi=await page.evaluate(()=>{const g=document.querySelector("#stage .cw"),black=document.querySelector("#stage .cwc.black"),open=document.querySelector("#stage .cwc:not(.black)");return{width:g?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0,black:!!black,open:!!open,blackColor:black?getComputedStyle(black).backgroundColor:"",openColor:open?getComputedStyle(open).backgroundColor:""};});
+     if(crossUi.width<crossUi.stage*.72)failures.push("crossword: grid is too small for the available screen");
+     if(!crossUi.black||!crossUi.open||crossUi.blackColor===crossUi.openColor)failures.push("crossword: blocked and writable cells are not visually distinct");
+    }
     if(key==="tetris"){
      const tetrisUi=await page.evaluate(()=>({labels:Array.from(document.querySelectorAll("#stage .tz-ctl button")).map(b=>b.innerText),align:getComputedStyle(document.querySelector("#stage .tz-b")).alignItems,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
      for(const label of ["Влево","Поворот","Вправо","Уронить"])if(!tetrisUi.labels.some(x=>x.includes(label)))failures.push("tetris: missing touch label "+label);

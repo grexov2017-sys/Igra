@@ -1,0 +1,50 @@
+"use strict";
+const assert=require("node:assert/strict");
+const rigLoader=require("../projects/mafia-shared/dealer-rig-loader.js");
+
+function fixture(){
+ const calls=[];
+ const hand={name:"RightHand",isBone:true};
+ const forearm={name:"RightForeArm",isBone:true};
+ const geometry={dispose:()=>calls.push("geometry-dispose")};
+ const material={dispose:()=>calls.push("material-dispose")};
+ const skeleton={dispose:()=>calls.push("skeleton-dispose")};
+ const mesh={name:"DealerMesh",isMesh:true,isSkinnedMesh:true,skeleton,geometry,material};
+ const scene={traverse(fn){[hand,forearm,mesh].forEach(fn);}};
+ const gltf={scene,animations:[{name:"Idle"},{name:"Walk"}]};
+ class Mixer{
+  constructor(root){this.root=root;calls.push("mixer-create");}
+  stopAllAction(){calls.push("stop-actions");}
+  uncacheRoot(root){assert.equal(root,scene);calls.push("uncache");}
+ }
+ return {calls,scene,gltf,THREE:{AnimationMixer:Mixer},loader:{loadAsync:async path=>{calls.push("load:"+path);return gltf;}}};
+}
+(async function(){
+ const f=fixture();
+ const loader=rigLoader.create(f.THREE,()=>f.loader);
+ assert.equal(loader.isLocalAsset("assets/dealer.glb"),true);
+ for(const unsafe of ["https://example.com/dealer.glb","//cdn.example/dealer.glb","/absolute/dealer.glb","data:model/gltf-binary;base64,abc"])assert.equal(loader.isLocalAsset(unsafe),false,"remote/absolute/data asset must be rejected");
+ await assert.rejects(loader.load("https://cdn.invalid/model.glb"),/bundled relative/);
+ const rig=await loader.load("assets/dealer.glb",{requiredBones:["RightHand","RightForeArm"],requiredClips:["Idle"]});
+ assert.equal(rig.scene,f.scene);
+ assert.equal(rig.skinnedMeshes.length,1);
+ assert.equal(rig.bones.RightHand.name,"RightHand");
+ assert.deepEqual(rig.clipNames,["Idle","Walk"]);
+ assert.equal(f.calls[0],"load:assets/dealer.glb");
+ rig.dispose();rig.dispose();
+ assert.equal(rig.isDisposed(),true);
+ for(const name of ["stop-actions","uncache","skeleton-dispose","geometry-dispose","material-dispose"])assert.equal(f.calls.filter(x=>x===name).length,1,"resource disposed once: "+name);
+
+ const missingBone=fixture();
+ const boneLoader=rigLoader.create(missingBone.THREE,()=>missingBone.loader);
+ await assert.rejects(boneLoader.load("assets/dealer.glb",{requiredBones:["LeftHand"]}),/missing required bones: LeftHand/);
+ const missingClip=fixture();
+ const clipLoader=rigLoader.create(missingClip.THREE,()=>missingClip.loader);
+ await assert.rejects(clipLoader.load("assets/dealer.glb",{requiredClips:["Deal"]}),/missing required clips: Deal/);
+ const noSkin=fixture();
+ noSkin.gltf.scene={traverse(fn){fn({isMesh:true,geometry:{dispose(){}}});}};
+ const noSkinLoader=rigLoader.create(noSkin.THREE,()=>noSkin.loader);
+ await assert.rejects(noSkinLoader.load("assets/not-rigged.glb"),/no skinned mesh/);
+ assert.throws(()=>rigLoader.create(null,()=>{}),/AnimationMixer/);
+ console.log("Mafia rig loader: offline path gate, skinned mesh, bone/clip validation and GPU resource disposal verified.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

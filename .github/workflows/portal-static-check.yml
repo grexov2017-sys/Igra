@@ -24,6 +24,8 @@ jobs:
         run: node tests/matches-campaign.test.js
       - name: Verify all Sudoku campaign levels and difficulty settings
         run: node tests/sudoku-campaign.test.js
+      - name: Verify all 3000 Nonogram levels at all difficulties
+        run: node tests/nonogram-campaign.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

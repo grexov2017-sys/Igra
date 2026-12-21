@@ -47,7 +47,7 @@
   function startHand(s){
     if(s.players.length&&s.players.every(p=>p.stack<=0))return false;
     s.handNo++;s.dealer=(s.dealer+1)%4;s.deck=shuffle(makeDeck(),s.random);s.board=[];
-    s.players=s.stacks.map((stack,i)=>({name:["Ты","Дон Вито","Роза","Сальваторе"][i],stack:Math.max(0,stack|0),cards:[s.deck.pop(),s.deck.pop()],bet:0,totalBet:0,folded:stack<=0,allIn:false,acted:false}));
+    s.players=s.stacks.map((stack,i)=>({name:["Ты","Дон Вито","Роза","Сальваторе"][i],stack:Math.max(0,stack|0),cards:[s.deck.pop(),s.deck.pop()],bet:0,totalBet:0,folded:stack<=0,allIn:false,acted:false,raiseLocked:false}));
     s.street="preflop";s.currentBet=20;s.minRaise=20;s.finished=false;s.result=null;
     const sb=(s.dealer+1)%4,bb=(s.dealer+2)%4;
     post(s,sb,10);post(s,bb,20);
@@ -64,14 +64,21 @@
     else if(kind==="check"){if(need>0)return{ok:false,reason:"call-required"};p.acted=true;}
     else if(kind==="call"){const v=Math.min(need,p.stack);p.stack-=v;p.bet+=v;p.totalBet+=v;p.acted=true;if(!p.stack)p.allIn=true;}
     else if(kind==="raise"){
-      const target=s.currentBet+Math.max(s.minRaise,Math.floor(+raiseBy||40));
+      if(p.raiseLocked)return{ok:false,reason:"raise-not-reopened"};
+      const previousBet=s.currentBet,target=s.currentBet+Math.max(s.minRaise,Math.floor(+raiseBy||40));
       const cost=target-p.bet;if(cost>p.stack||target<=s.currentBet)return{ok:false,reason:"stack-or-minimum"};
-      p.stack-=cost;p.bet=target;p.totalBet+=cost;s.minRaise=target-s.currentBet;s.currentBet=target;
-      s.players.forEach((q,j)=>{if(j!==i&&!q.folded&&!q.allIn)q.acted=false;});p.acted=true;
+      p.stack-=cost;p.bet=target;p.totalBet+=cost;s.minRaise=target-previousBet;s.currentBet=target;
+      s.players.forEach((q,j)=>{if(j!==i&&!q.folded&&!q.allIn){q.acted=false;q.raiseLocked=false;}});p.acted=true;
     }else if(kind==="allin"){
       if(!p.stack)return{ok:false,reason:"empty-stack"};
-      const target=p.bet+p.stack;p.totalBet+=p.stack;p.bet=target;p.stack=0;p.allIn=true;p.acted=true;
-      if(target>s.currentBet){s.minRaise=target-s.currentBet;s.currentBet=target;s.players.forEach((q,j)=>{if(j!==i&&!q.folded&&!q.allIn)q.acted=false;});}
+      const target=p.bet+p.stack,previousBet=s.currentBet;
+      if(target>previousBet&&p.raiseLocked)return{ok:false,reason:"raise-not-reopened"};
+      p.totalBet+=p.stack;p.bet=target;p.stack=0;p.allIn=true;p.acted=true;
+      if(target>previousBet){
+        const raiseSize=target-previousBet;s.currentBet=target;
+        if(raiseSize>=s.minRaise){s.minRaise=raiseSize;s.players.forEach((q,j)=>{if(j!==i&&!q.folded&&!q.allIn){q.acted=false;q.raiseLocked=false;}});}
+        else{s.players.forEach((q,j)=>{if(j!==i&&!q.folded&&!q.allIn&&q.acted)q.raiseLocked=true;});}
+      }
     }else return{ok:false,reason:"unknown-action"};
     if(active(s).length===1){settleFold(s);return{ok:true,finished:true};}
     const actors=s.players.filter(canAct);
@@ -90,7 +97,7 @@
     else if(s.street==="flop"){s.street="turn";deal(s,1);}
     else if(s.street==="turn"){s.street="river";deal(s,1);}
     else{settleShowdown(s);return;}
-    s.players.forEach(p=>{p.bet=0;p.acted=p.folded||p.allIn;});
+    s.players.forEach(p=>{p.bet=0;p.acted=p.folded||p.allIn;p.raiseLocked=false;});
     s.currentBet=0;s.minRaise=20;
     const first=next(s,s.dealer,p=>canAct(p));
     if(first<0){advance(s);return;}
@@ -133,12 +140,13 @@
     }
     const price=need/Math.max(1,p.stack+need),roll=s.random();
     if(need>0&&price>.32&&strength<.66)return{kind:"fold"};
-    if(need===0&&strength>.78&&p.stack>80&&roll<.28)return{kind:"raise",raiseBy:40};
-    if(need>0&&strength>.88&&p.stack>need+80&&roll<.18)return{kind:"raise",raiseBy:40};
+    if(!p.raiseLocked&&need===0&&strength>.78&&p.stack>80&&roll<.28)return{kind:"raise",raiseBy:40};
+    if(!p.raiseLocked&&need>0&&strength>.88&&p.stack>need+80&&roll<.18)return{kind:"raise",raiseBy:40};
     return need?{kind:"call"}:{kind:"check"};
   }
+  function canRaise(s,i,raiseBy=40){const p=s.players[i];if(s.finished||i!==s.current||!p||!canAct(p)||p.raiseLocked)return false;const need=Math.max(0,s.currentBet-p.bet);return p.stack>=need+Math.max(s.minRaise,Math.floor(+raiseBy||40));}
   function applyAI(s){let guard=0;while(!s.finished&&s.current!==0&&guard++<20){const i=s.current,d=aiDecision(s,i);act(s,i,d.kind,d.raiseBy);}return s;}
-  const api={SUITS,RANKS,rankName,makeDeck,shuffle,vector5,compare,bestHand,handName,create,startHand,act,advance,settleShowdown,aiDecision,applyAI,pot};
+  const api={SUITS,RANKS,rankName,makeDeck,shuffle,vector5,compare,bestHand,handName,create,startHand,act,advance,settleShowdown,aiDecision,applyAI,pot,canRaise};
   root.MafiaPokerCore=api;
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

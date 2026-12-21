@@ -264,18 +264,23 @@ const {chromium}=require("playwright");
    for(const part of parts.slice().reverse()){const value=U.takePart(part);if(value)restored=value;}
    const roundTrip=!!restored&&restored.profile&&restored.profile.pid===decoded.profile.pid;
    let checksumRejected=false;try{U.unpack(code.slice(0,-1)+(code.endsWith("a")?"b":"a"));}catch(e){checksumRejected=/контрольная сумма/.test(e.message);}
-   U.profile.coins=100;U.putProfile();
-   const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1}},save:{level:17}};
-   U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level};
-   U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level};
-   return {codeLength:code.length,parts:parts.length,roundTrip,checksumRejected,once,twice};
+   U.profile.coins=100;U.profile.theme="local-theme";U.profile.daily={k:"local-day"};U.profile.flash={local:{v:1}};U.profile.pid="LOCAL-PROFILE";U.putProfile();
+   const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1},theme:"remote-theme",daily:{k:"remote-day"},flash:{remote:{v:1}},pid:"REMOTE-PROFILE"},save:{level:17}};
+   U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,pid:U.profile.pid};
+   U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level,theme:U.profile.theme,daily:U.profile.daily,pid:U.profile.pid};
+   const packedProfileFields=["theme","daily","flash","pid"].every(k=>Object.prototype.hasOwnProperty.call(decoded.profile,k));
+   return {codeLength:code.length,parts:parts.length,roundTrip,checksumRejected,packedProfileFields,once,twice};
   });
   assert.ok(backup.codeLength>0&&backup.parts>0,"UM2 backup is generated and split into parts");
   assert.equal(backup.roundTrip,true,"UM2 multipart restore works when parts arrive in reverse order");
   assert.equal(backup.checksumRejected,true,"corrupted UM2 backup is rejected by checksum");
+  assert.equal(backup.packedProfileFields,true,"UM2 serializes theme/daily/flash/pid in the profile snapshot");
   assert.deepEqual(backup.twice,backup.once,"applying the same UM2 payload twice is idempotent");
   assert.equal(backup.twice.coins,250,"backup coins are merged by maximum, not added repeatedly");
   assert.equal(backup.twice.level,17,"campaign progress is restored");
+  assert.equal(backup.twice.theme,"local-theme","import keeps the receiving device theme");
+  assert.deepEqual(backup.twice.daily,{k:"local-day"},"import keeps receiving-device daily state");
+  assert.equal(backup.twice.pid,"LOCAL-PROFILE","import keeps the receiving profile identity");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
 
   console.log("Mobile browser smoke passed: portal navigation and 32 game start/render/exit cycles, plus Poker and Durak standalone UI and actions at 390px/320px widths.");

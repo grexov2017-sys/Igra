@@ -24,7 +24,7 @@ replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 const layer='<div id="umMafiaLayer" class="um-mafia-layer" hidden><button id="umMafiaClose" class="um-mafia-close" type="button" aria-label="Вернуться в портал">← В портал</button><iframe id="umMafiaFrame" class="um-mafia-frame" title="Дополнительная игра" sandbox="allow-scripts allow-same-origin"></iframe></div>';
 const templates='<template id="umMafiaTemplate-poker">'+Buffer.from(poker,"utf8").toString("base64")+'</template><template id="umMafiaTemplate-durak">'+Buffer.from(durak,"utf8").toString("base64")+'</template>';
-replaceOne(/<\/body\s*>/i,layer+templates+"\n</body>","embedded Mafia projects");
+const bodyClose=html.lastIndexOf("</body>");if(bodyClose<0)throw new Error("Main HTML body close missing");html=html.slice(0,bodyClose)+layer+templates+"\n"+html.slice(bodyClose);
 const out=process.argv[2]||"dist/Igra-standalone.html";
 const dest=path.resolve(root,out);
 fs.mkdirSync(path.dirname(dest),{recursive:true});

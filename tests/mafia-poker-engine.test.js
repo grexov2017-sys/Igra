@@ -89,4 +89,19 @@ assert.equal(short.street,"flop","the betting round completes after all remainin
 assert.ok(short.players.every(p=>!p.raiseLocked),"raising rights reset on the next street");
 assert.equal(P.canRaise(short,2,40),true,"raising is available again on the next street");
 
+
+const foldedTop={
+ players:[
+  {name:"You",cards:hand([[14,C[0]],[14,C[1]]]),stack:0,totalBet:100,folded:false},
+  {name:"A",cards:hand([[13,C[0]],[13,C[1]]]),stack:0,totalBet:50,folded:false},
+  {name:"B",cards:hand([[12,C[0]],[12,C[1]]]),stack:0,totalBet:200,folded:true},
+  {name:"C",cards:hand([[11,C[0]],[11,C[1]]]),stack:0,totalBet:0,folded:true}
+ ],
+ board:hand([[2,C[3]],[3,C[2]],[4,C[1]],[8,C[0]],[9,C[3]]]),stacks:[0,0,0,0],finished:false,result:null
+};
+P.settleShowdown(foldedTop);
+assert.deepEqual(foldedTop.players.map(p=>p.stack),[350,0,0,0],"folded-only upper side-pot layer must be awarded to best live hand");
+assert.equal(foldedTop.players.reduce((n,p)=>n+p.stack,0),350,"no committed chips may disappear when a top layer has only folded contributors");
+assert.equal(foldedTop.result.pots.reduce((n,p)=>n+p.amount,0),350,"all side-pot layers must be represented in showdown results");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

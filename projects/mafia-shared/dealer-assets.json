@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "not-integrated",
-  "note": "MIT GLB candidates, full upstream notice, inspection report and a local Three.js/GLTFLoader/MeshoptDecoder browser bundle are committed. The source candidates are still not promoted into the production manifest or wired into Poker/Durak; visual preview/device acceptance and custom card-dealing animation remain pending.",
+  "note": "MIT GLB candidates, full upstream notice, inspection report and local Three.js/GLTFLoader/MeshoptDecoder bundle are committed. The Poker and Durak game pages now mount the candidate rigs through a progressive WebGL layer, and standalone packaging embeds local runtime code and GLB payloads. Keep status not-integrated until multi-file and standalone browser acceptance both pass, the dealer has a true card-grip/deal animation, and mobile visual acceptance is complete.",
   "runtime": {
     "threeModule": null,
     "gltfLoaderModule": null,

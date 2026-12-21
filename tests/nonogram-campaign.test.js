@@ -18,6 +18,27 @@ function seedOf(l,t,x){return hash("um16|"+l+"|"+t+"|"+(x||0));}
 function tierOf(l){return clamp((l-1)/3000,0,1);}
 var D4=[[-1,0],[1,0],[0,-1],[0,1]],UMX={HW:{weak:false}},Ledger={add:function(){}},G={};
 ` + source + `
+function countSolutions(rows,cols,n){
+ var rv=rows.map(function(x){return nonoVariants(x,n);}),cv=cols.map(function(x){return nonoVariants(x,n);}),nodes=0;
+ function dfs(r,opts){
+  if(++nodes>150000)return 2;
+  if(r===n)return 1;
+  var count=0;
+  for(var i=0;i<rv[r].length;i++){
+   var row=rv[r][i],next=[];
+   for(var c=0;c<n;c++){
+    var f=opts[c].filter(function(v){return v[r]===row[c];});
+    if(!f.length)break;
+    next[c]=f;
+   }
+   if(next.length!==n)continue;
+   count+=dfs(r+1,next);
+   if(count>=2)return 2;
+  }
+  return count;
+ }
+ return dfs(0,cv);
+}
 var stats={levels:0,invalidPictures:0,clueMismatches:0,logicMismatches:0,logicUnavailable:0,sizes:{}};
 for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  var S=G.nono.gen({level:level,t:tierOf(level),diff:diff,variant:0}),n=S.n;
@@ -31,7 +52,7 @@ for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  if(S.logic){
    var expected=S.pic.map(function(row){return row.map(function(v){return v?1:2;});});
    assert.deepEqual(S.logic,expected,"Deduction grid must match generated picture at "+diff+"/"+level);
- }else stats.logicUnavailable++;
+ }else{stats.logicUnavailable++;assert.equal(countSolutions(S.rows,S.cols,n),1,"Fallback puzzle must have exactly one solution at "+diff+"/"+level);}
  stats.levels++;stats.sizes[n]=(stats.sizes[n]||0)+1;
 }
 return stats;

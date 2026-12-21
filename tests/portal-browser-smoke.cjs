@@ -66,12 +66,12 @@ const {chromium}=require("playwright");
    assert.equal(await page.locator("#umMafiaTemplate-poker").count(),1,"embedded Poker document template");
    assert.equal(await page.locator("#umMafiaTemplate-durak").count(),1,"embedded Durak document template");
   }else{
-   await pokerLink.click();await page.waitForURL(/projects\/mafia-poker-club\\/index\\.html$/);
+   await pokerLink.click();await page.waitForURL(/projects\/mafia-poker-club\/index\\.html$/);
    assert.match(await page.title(),/Mafia Poker Club/);assert.equal(await page.locator("#topSeats").count(),1);
    await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
    await nav("Ещё");
    await page.locator("#stage .um-actions button").filter({hasText:"Mafia Durak Society"}).click();
-   await page.waitForURL(/projects\/mafia-durak-society\\/index\\.html$/);
+   await page.waitForURL(/projects\/mafia-durak-society\/index\\.html$/);
    assert.match(await page.title(),/Mafia Durak Society/);assert.equal(await page.locator("#opponent").count(),1);
    await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
   }

@@ -47,3 +47,5 @@ jobs:
         run: node tests/mafia-dealer-sequence.test.cjs
       - name: Verify offline dealer preview harness
         run: node tests/mafia-dealer-preview.test.cjs
+      - name: Verify standalone embeds local dealer runtime and GLB bytes
+        run: node tests/standalone-build.test.cjs

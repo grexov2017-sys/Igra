@@ -45,8 +45,8 @@ for(let seed=1;seed<=150;seed++){
 const limitGame=D.create(44);D.init(limitGame);
 const mk=(r,s)=>({r,s,id:r+"-"+s});
 limitGame.deck=[];limitGame.trumpSuit="♠";limitGame.attacker=0;limitGame.defender=1;limitGame.current=0;limitGame.phase="attack";limitGame.table=[];limitGame.discard=[];limitGame.finished=false;limitGame.limit=6;
-limitGame.hands[0]=[mk(6,"♥"),mk(7,"♣"),mk(8,"♣"),mk(9,"♣"),mk(10,"♣"),mk(11,"♣")];
-limitGame.hands[1]=[mk(7,"♥"),mk(8,"♥"),mk(9,"♥"),mk(10,"♥"),mk(11,"♥"),mk(12,"♥")];
+limitGame.hands[0]=[mk(6,"♥"),mk(6,"♣"),mk(7,"♦"),mk(8,"♥"),mk(9,"♣"),mk(10,"♦")];
+limitGame.hands[1]=[mk(6,"♠"),mk(7,"♠"),mk(8,"♠"),mk(9,"♠"),mk(10,"♠"),mk(11,"♠")];
 for(let i=0;i<5;i++){
  const a=limitGame.hands[0][0];assert.equal((i===0?D.attack(limitGame,0,a.id):D.throwIn(limitGame,0,a.id)).ok,true);
  const target=limitGame.table[limitGame.table.length-1].attack;

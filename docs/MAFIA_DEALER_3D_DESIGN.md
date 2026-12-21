@@ -140,7 +140,14 @@ Production storyboard, not a rendered video file.
 | 30–38s | Intercut: Vera hides token; Niko pockets letter; cards fan across both tables. | Percussion rises, then silence. |
 | 38–45s | Two tables side by side, city lights behind them; both leads look toward camera; title lockup. | “Две игры. Один город. Ни одному нельзя доверять.” Final: “Твой ход. Твоя роль. Твоя тайна.” |
 
-## 10. Implementation order
+## 10. First code foundation (2026-12-21)
+
+- Added `projects/mafia-shared/dealer-sequence.js`: renderer-agnostic sequence controller for `REACH_DECK → GRIP_CARD → LIFT_CARD → DEAL_TO_SEAT → RELEASE_CARD → RETURN_TO_IDLE`.
+- The adapter contract exposes animation markers `grip` / `release`, explicit card attach/release/restore ownership, cancellation, failure recovery, and disposal. It intentionally does not import a 3D library or fabricate a character asset.
+- Added `tests/mafia-dealer-sequence.test.cjs` and wired it into Portal Static CI. It verifies successful deal sequence, marker order, cancellation while holding a card, missing-marker recovery, input validation, and teardown.
+- This is a tested orchestration primitive only. It is not yet connected to either game's renderer and does not render a 3D dealer.
+
+## 11. Implementation order
 
 1. Obtain and inspect one licensed, fully clothed adult character GLB plus license.
 2. Verify local offline loading in an isolated test page before touching either game.

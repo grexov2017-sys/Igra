@@ -61,6 +61,23 @@ assert.equal(headsUp.current,2,"heads-up dealer acts first preflop");
 assert.equal(headsUp.players[2].bet,10);
 assert.equal(headsUp.players[3].bet,20);
 
+// A short big blind sets the preflop call price to the amount actually posted.
+const shortBigBlind=P.create(407,[100,100,8,100]);
+assert.equal(P.startHand(shortBigBlind),true);
+assert.equal(shortBigBlind.bigBlind,2);
+assert.equal(shortBigBlind.players[2].bet,8);
+assert.equal(shortBigBlind.currentBet,8,"preflop call price must equal the short big blind actually posted");
+assert.equal(shortBigBlind.players[3].bet,0);
+assert.equal(shortBigBlind.current,3,"action starts immediately after the big blind");
+assert.equal(P.act(shortBigBlind,3,"call").ok,true,"players may call the actual short blind amount");
+
+// A short small blind does not reduce a full big blind's call price.
+const shortSmallBlind=P.create(408,[100,5,100,100]);
+assert.equal(P.startHand(shortSmallBlind),true);
+assert.equal(shortSmallBlind.players[1].bet,5);
+assert.equal(shortSmallBlind.players[2].bet,20);
+assert.equal(shortSmallBlind.currentBet,20,"a short small blind must not lower the full big blind");
+
 const lonePlayer=P.create(406,[0,0,500,0]);
 assert.equal(P.startHand(lonePlayer),false,"a hand cannot start with only one funded player");
 

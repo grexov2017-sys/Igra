@@ -2,8 +2,11 @@
 "use strict";
 var W=window,D=document;
 if(W.__UM_PORTAL_SHELL__)return;
+var A=W.__UM_DEBUG__;
+if(!A||!A.Screens||!A.Play||!A.G||!A.META||!A.ORDER)return;
+["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
+W.META=A.META;W.ORDER=A.ORDER;
 var S=W.Screens,P=W.Play;
-if(!S||!P||!W.META||!W.ORDER)return;
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;

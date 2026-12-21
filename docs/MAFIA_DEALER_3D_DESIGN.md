@@ -147,7 +147,14 @@ Production storyboard, not a rendered video file.
 - Added `tests/mafia-dealer-sequence.test.cjs` and wired it into Portal Static CI. It verifies successful deal sequence, marker order, cancellation while holding a card, missing-marker recovery, input validation, and teardown.
 - This is a tested orchestration primitive only. It is not yet connected to either game's renderer and does not render a 3D dealer.
 
-## 11. Implementation order
+## 11. Offline rig-loader foundation (2026-12-21)
+
+- Added `projects/mafia-shared/dealer-rig-loader.js`, a dependency-injected GLB inspection loader. It accepts a caller-provided local GLTF loader and Three.js `AnimationMixer`; no CDN or remote asset path is accepted.
+- It validates that the GLB has a traversable scene, at least one skinned mesh, configured required bones and configured required animation clips. It returns scene/mixer/clip/bone handles and an idempotent disposal method for actions, skeletons, geometry and materials.
+- Added `tests/mafia-dealer-rig-loader.test.cjs` with mocked loader/Three.js objects. Coverage includes remote/absolute/data URL rejection, successful rig inspection, missing bone/clip, non-skinned model and resource disposal. Wired into Portal Static CI.
+- The loader is not yet instantiated by either game: there is no Three.js/GLTFLoader bundle or verified GLB in the repository. This is intentionally a testable seam, not a claim that the 3D dealer now renders.
+
+## 12. Implementation order
 
 1. Obtain and inspect one licensed, fully clothed adult character GLB plus license.
 2. Verify local offline loading in an isolated test page before touching either game.

@@ -13,6 +13,11 @@ const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
 const poker=read("projects/mafia-poker-club/index.html");
 const durak=read("projects/mafia-durak-society/index.html");
+const mafiaRenderer=read("projects/mafia-shared/webgl-renderer.js").replace(/<\/script/gi,"<\\/script");
+const rendererRef=/<script\b[^>]*src=["']\.\.\/mafia-shared\/webgl-renderer\.js["'][^>]*>\s*<\/script\s*>/i;
+function inlineMafiaRenderer(doc,label){const hits=doc.match(rendererRef)||[];if(hits.length!==1)throw new Error(label+": expected one shared Mafia renderer reference, found "+hits.length);return doc.replace(rendererRef,'<script data-um-bundle="mafia-webgl-renderer">\n'+mafiaRenderer+'\n</script>');}
+const pokerEmbedded=inlineMafiaRenderer(poker,"Poker");
+const durakEmbedded=inlineMafiaRenderer(durak,"Durak");
 if(/<script\b[^>]*\bsrc=["']engine\.js["']/i.test(poker+durak))throw new Error("Mafia app engine must be inlined before bundling");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
 if(!portal.includes("function openProject(kind)")||!portal.includes("tpl.innerHTML"))throw new Error("Portal embedded-project launcher is incomplete");
@@ -24,7 +29,7 @@ replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script
  '<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(!html.includes('id="umMafiaLayer"')||!html.includes('id="umMafiaFrame"'))throw new Error("Main portal must provide the embedded project layer");
-const templates='<template id="umMafiaTemplate-poker">'+Buffer.from(poker,"utf8").toString("base64")+'</template><template id="umMafiaTemplate-durak">'+Buffer.from(durak,"utf8").toString("base64")+'</template>';
+const templates='<template id="umMafiaTemplate-poker">'+Buffer.from(pokerEmbedded,"utf8").toString("base64")+'</template><template id="umMafiaTemplate-durak">'+Buffer.from(durakEmbedded,"utf8").toString("base64")+'</template>';
 const bodyClose=html.lastIndexOf("</body>");if(bodyClose<0)throw new Error("Main HTML body close missing");html=html.slice(0,bodyClose)+templates+"\n"+html.slice(bodyClose);
 const out=process.argv[2]||"dist/Igra-standalone.html";
 const dest=path.resolve(root,out);

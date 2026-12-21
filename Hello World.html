@@ -7801,13 +7801,14 @@ txt(u.d,"Чешуя: "+Math.max(0,S._shields)+(S._phase>0?" · ФАЗА":""));
 txt(u.sp,"Скорость: "+Math.round(S._spd));
 u.e.style.width=Math.round(S._energy)+"%";}
 function loop(S,ts){
-if(Play.state!==S||!S._alive||S._over){S._raf=0;return;}
-S._raf=requestAnimationFrame(function(t){loop(S,t);});
+if(Play.state!==S||!S._alive||S._over||S._paused||doc.hidden){S._raf=0;return;}
 if(!S._last)S._last=ts;
 var dt=Math.min(.05,(ts-S._last)/1000);
 S._last=ts;
-if(S._paused||doc.hidden)return;
-sim(S,dt);paint(S);}
+sim(S,dt);paint(S);
+if(Play.state===S&&S._alive&&!S._over&&!S._paused&&!doc.hidden)
+S._raf=requestAnimationFrame(function(t){loop(S,t);});
+}
 function draw(S){
 function fsSync(){
 var on=doc.body.classList.contains("fs"),b=$("#btnFS");
@@ -7906,6 +7907,8 @@ gen:gen,draw:draw,stop:stop,
 pause:function(S){
 if(!S||S._over)return;
 S._paused=!S._paused;
+if(S._paused){if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}}
+else if(Play.state===S&&S._alive&&!S._raf){S._last=0;S._raf=requestAnimationFrame(function(t){loop(S,t);});}
 if(S.ui&&S.ui.pz)S.ui.pz.textContent=S._paused?"▶":"⏸";
 if(S.ui&&S.ui.pov)S.ui.pov.style.display=S._paused?"flex":"none";
 Snd.click();},

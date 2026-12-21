@@ -181,6 +181,27 @@ const {chromium}=require("playwright");
   const mafiaOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(mafiaOverflow<=1,"Mafia standalone games fit a 320px viewport: "+mafiaOverflow);
   }
+  await page.goto(entryUrl,{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.UM13&&window.UM13.profile&&typeof window.UM13.pack==="function");
+  const backup=await page.evaluate(()=>{
+   const U=window.UM13;
+   const code=U.pack(),decoded=U.unpack(code),parts=U.parts(code);
+   let restored=null;
+   for(const part of parts.slice().reverse()){const value=U.takePart(part);if(value)restored=value;}
+   const roundTrip=!!restored&&restored.profile&&restored.profile.pid===decoded.profile.pid;
+   let checksumRejected=false;try{U.unpack(code.slice(0,-1)+(code.endsWith("a")?"b":"a"));}catch(e){checksumRejected=/контрольная сумма/.test(e.message);}
+   U.profile.coins=100;U.putProfile();
+   const payload={profile:{coins:250,xp:77,c:{skins:3},unl:{"backup-smoke-cosmetic":1}},save:{level:17}};
+   U.apply(payload);const once={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level};
+   U.apply(payload);const twice={coins:U.profile.coins,xp:U.profile.xp,skins:U.profile.c.skins,level:Save.d.level};
+   return {codeLength:code.length,parts:parts.length,roundTrip,checksumRejected,once,twice};
+  });
+  assert.ok(backup.codeLength>0&&backup.parts>0,"UM2 backup is generated and split into parts");
+  assert.equal(backup.roundTrip,true,"UM2 multipart restore works when parts arrive in reverse order");
+  assert.equal(backup.checksumRejected,true,"corrupted UM2 backup is rejected by checksum");
+  assert.deepEqual(backup.twice,backup.once,"applying the same UM2 payload twice is idempotent");
+  assert.equal(backup.twice.coins,250,"backup coins are merged by maximum, not added repeatedly");
+  assert.equal(backup.twice.level,17,"campaign progress is restored");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
 
   console.log("Mobile browser smoke passed: portal navigation and 32 game start/render/exit cycles, plus Poker and Durak standalone UI and actions at 390px/320px widths.");

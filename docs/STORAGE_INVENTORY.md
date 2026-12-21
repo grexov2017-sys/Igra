@@ -105,3 +105,13 @@ Other storage keys are built from constants or variables and do not appear in th
 - [ ] Trace all indirect storage keys and dynamic key construction.
 - [ ] Verify which keys are included in UM2 export/import.
 - [ ] Map every key to the feature that owns it and its migration risk.
+
+
+## Follow-up DB/IndexedDB lifecycle audit (2026-12-21)
+
+- [x] DB wrapper uses localStorage as the synchronous read-through/write-back store and mirrors persisted key/value JSON strings to IndexedDB store `kv` (record shape: `{k, v, ts}`).
+- [x] IndexedDB database `um15vault`, version 1, creates exactly two stores: `kv` (keyPath `k`) and `imgs` (keyPath `id`). The `imgs` store is a binary Blob cache for theme/media/rebus assets (records include `id`, `blob`, `ts`); it is not part of UM2 profile backup.
+- [x] On startup, IndexedDB restore fills only keys absent from localStorage and memory; existing localStorage values take precedence. Restore has a 4-second completion guard, while app boot has separate guards so an unavailable IDB does not indefinitely block startup.
+- [x] Pending localStorage writes are synchronously flushed on `pagehide` and when document visibility changes to hidden. Quota failure keeps remaining keys dirty, marks localStorage unavailable, and attempts IndexedDB mirroring for already saved entries.
+- [x] IDB open failure/blocked/timeout is handled by disabling the IDB queue; `onversionchange` closes the old connection. No destructive storage action was performed.
+- [ ] Remaining: trace dynamic/indirect keys and verify migration/restore behavior on physical Android. Do not clear storage or alter schemas during this audit.

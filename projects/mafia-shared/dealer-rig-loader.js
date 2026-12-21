@@ -13,7 +13,7 @@ function createRigLoader(THREE,loaderFactory){
    if(!part)return false;
    var decoded;
    try{decoded=decodeURIComponent(part);}catch(e){return false;}
-   return decoded!=="."&&decoded!==".."&&decoded.indexOf("/")<0&&decoded.indexOf("\\\\")<0;
+   return decoded!=="."&&decoded!==".."&&decoded.indexOf("/")<0&&decoded.indexOf("\\")<0;
   });
  }
  function disposeScene(scene,skinned){

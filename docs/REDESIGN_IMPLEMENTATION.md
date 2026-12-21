@@ -919,3 +919,8 @@ A follow-up code review found that `startHand` still initialized the preflop cal
 - Regression coverage is in `tests/slovolov-lifecycle.test.cjs`. Portal Static #50734459655 and Mobile Browser Smoke #50734459618 both passed.
 - Mobile workflow rebuilt the standalone distribution (2,498,254 bytes), verified the multi-file portal and standalone offline, exercised all 32 games and embedded Poker/Durak, and published the standalone file in commit `990980aa5ee5a955e41b21dc22f357c47e9942f6` (blob SHA `9621bb908e00951dbe84fc422ad9ba4200345454`).
 - Physical Android Chrome/WebView acceptance and the full WebGL Mafia scene with rigged hands remain outstanding. No changes to `main`, server/Supabase or user data.
+
+
+## Chess AI queued-dispatch cancellation — 2026-12-21
+
+A targeted async lifecycle audit found a real cancellation gap in the chess AI wrapper: the 20 ms timer between `think()` and worker/local dispatch was not tracked. If the player exited or restarted immediately, `cancel()` cleared active local/worker work but left that queued timer alive; it could start a fresh search after cancellation. The wrapper now tracks pending dispatch timers and their resolvers, removes each entry when it fires, and clears/resolves all queued requests as cancelled from `cancel()`. Static regression assertions were added to `tests/chess-checkers-rules.test.js`. Portal Static run #50735634396 is still in progress at the time of this checkpoint; no successful CI claim is made yet. Android device acceptance and the full WebGL Mafia room/rigged hands remain outstanding.

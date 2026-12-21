@@ -19,19 +19,20 @@ function create(THREE,GLTFLoader,environment){
   var onError=typeof options.onError==="function"?options.onError:function(){};
   function cleanup(){
    if(disposed)return;disposed=true;
-   if(observer){observer.disconnect();observer=null;}
-   if(resizeHandler)environment.removeEventListener("resize",resizeHandler);
-   if(pagehideHandler)environment.removeEventListener("pagehide",pagehideHandler);
-   if(runtime){runtime.dispose();runtime=null;}
-   else if(adapter&&typeof adapter.dispose==="function"){adapter.dispose();}
+   if(observer){try{observer.disconnect();}catch(e){}observer=null;}
+   if(resizeHandler){try{environment.removeEventListener("resize",resizeHandler);}catch(e){}resizeHandler=null;}
+   if(pagehideHandler){try{environment.removeEventListener("pagehide",pagehideHandler);}catch(e){}pagehideHandler=null;}
+   if(runtime){try{runtime.dispose();}catch(e){}runtime=null;}
+   else if(adapter&&typeof adapter.dispose==="function"){try{adapter.dispose();}catch(e){}}
    adapter=null;
-   if(rig){rig.dispose();rig=null;}
+   if(rig){try{rig.dispose();}catch(e){}rig=null;}
    if(renderer){
     try{renderer.dispose();}catch(e){}
     try{if(typeof renderer.forceContextLoss==="function")renderer.forceContextLoss();}catch(e){}
     renderer=null;
    }
-   if(canvas&&canvas.parentNode)canvas.parentNode.removeChild(canvas);
+   if(canvas&&canvas.parentNode){try{canvas.parentNode.removeChild(canvas);}catch(e){}}
+   canvas=null;
   }
   function resize(){
    if(disposed||!renderer||!camera)return;

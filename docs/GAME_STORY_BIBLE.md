@@ -242,3 +242,12 @@
 - [ ] Cinematic art, portraits, transitions, soundtrack/sound design and reduced-motion review remain.
 - [ ] Separate Mafia Poker Club and Mafia Durak Society need their own integrated story runtime; their story outlines exist in this bible only.
 - [ ] Confirm latest static + mobile/offline CI and add real browser assertions for first-launch/skip/UM2 round-trip before calling this runtime checkpoint accepted.
+
+
+## Mafia special-film runtime update (2026-12-21)
+
+- [x] Poker cold-open «Последняя раздача в клубе „Мрамор“» and Durak cold-open «Дурак не тот, кто проиграл» are now separate offline scenes in their own standalone project HTML files.
+- [x] Both show an accessible cinematic dialog with start/skip actions on first visit and save intro progress locally under distinct storage keys.
+- [x] After the first completed game, each story reveals its own clue and presents three role-play choices; the selected branch is saved locally and changes the next in-game story line.
+- [x] Static tests and mobile browser smoke now exercise each prologue, clue scene and local choice persistence.
+- [ ] These are opening scenes plus one choice beat, not complete multi-chapter campaigns or final epilogues. More chapters, persistent consequences, visual portraits/transitions/sound and Android WebView manual acceptance remain.

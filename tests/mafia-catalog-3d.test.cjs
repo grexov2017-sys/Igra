@@ -28,6 +28,8 @@ for(const [name,html] of [["Durak",durak],["Poker",poker]]){
 }
 assert.match(durak,/gameEpoch\+\+;if\(aiTimer\)\{clearTimeout\(aiTimer\);aiTimer=0;\}/,"restarting Durak invalidates and cancels pending AI turns");
 assert.match(durak,/const epoch=gameEpoch;aiTimer=setTimeout\(\(\)=>\{\s*if\(epoch!==gameEpoch\)return;/,"stale AI callbacks must not mutate a newer Durak game");
+ assert.match(durak,/if\(handTimer\)\{clearTimeout\(handTimer\);handTimer=0;\}/,"Durak replaces the previous hand animation timeout before starting another");
+ assert.match(durak,/handTimer=setTimeout\(\(\)=>\{stage\.classList\.remove\("hand-action"\);handTimer=0;\},680\)/,"Durak clears only the latest hand animation timeout");
 assert.match(durak,/Подкидывание/i);
 assert.match(poker,/виртуальные фишки/i);
 

@@ -902,3 +902,12 @@ The odd-chip test fixture was tightened to guarantee an actually odd pot shared 
 ## Poker short-big-blind correction
 
 A follow-up code review found that `startHand` still initialized the preflop call price to 20 regardless of the actual big-blind contribution. The engine now posts both blinds first and sets `currentBet` to the big blind player's actual posted amount. A short small blind leaves a full big blind unchanged. The separate engine and embedded HTML core are kept in parity; regression tests cover both short-blind cases and verify the embedded implementation. Mafia engine checks passed on commits `dbfa154` and `e6ed8a0`. Portal static checks and mobile browser smoke for the latest test commit were still running at the time of this entry. No Android device acceptance or photoreal WebGL work is claimed.
+
+
+## Gems hint callback lifecycle
+
+- Audited delayed callbacks in the Gems module. The auto-hint timeout scheduled a second untracked timeout to remove hint styling; the explicit hint action also scheduled an untracked cleanup callback. Both could outlive the game's stop/exit lifecycle.
+- The cleanup timeout is now stored as `S._hintClearT`, replaced on new hint actions, and cancelled together with the primary hint timeout. Delayed cleanup callbacks verify `Play.state===S` before touching game DOM.
+- Added static regression contracts in `tests/gems-rules.test.js` for both hint paths and stop/clear cleanup.
+- Pending verification: Portal Static and Mobile Browser Smoke on the resulting commit. Standalone publication depends on the mobile workflow succeeding.
+- No changes to `main`, server/Supabase, or user data.

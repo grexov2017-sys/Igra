@@ -5,7 +5,7 @@ function create(THREE,rig,options){
  if(!THREE||typeof THREE.AnimationClip!=="function"||typeof THREE.QuaternionKeyframeTrack!=="function"||typeof THREE.Quaternion!=="function")throw new TypeError("Three.js animation clip, quaternion and quaternion track APIs are required");
  if(!rig||!rig.bones||!Array.isArray(rig.clips))throw new TypeError("a loaded dealer rig with bones and clips is required");
  var required=["Bip01 R UpperArm","Bip01 R Forearm","Bip01 R Hand"],bones=rig.bones;
- function getBone(name){return bones[name]||bones[String(name).replace(/[\\s_]+/g,"").toLowerCase()];}
+ function getBone(name){return bones[name]||bones[String(name).replace(/[\s_]+/g,"").toLowerCase()];}
  var missing=required.filter(function(name){return !getBone(name);});
  if(missing.length)throw new Error("dealer procedural deal rig is missing bones: "+missing.join(", "));
  var tracked=required.concat([

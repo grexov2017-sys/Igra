@@ -19,7 +19,7 @@ function fixture(){
   addEventListener:(n,fn)=>{listeners[n]=fn;},removeEventListener:n=>{delete listeners[n];},
   matchMedia:()=>({matches:false}),getComputedStyle:()=>({position:"static"}),meshoptDecoder:{ready:Promise.resolve()},
   ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){calls.push("observe");}disconnect(){calls.push("disconnect");}},
-  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{const createdLoader=loaderFactory();assert.equal(createdLoader.decoder,env.meshoptDecoder);calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);assert.deepEqual(opts.requiredClips,path==="assets/vera.glb"?["Grip"]:[]);assert.deepEqual(opts.animationPaths,path==="assets/vera.glb"?["assets/f_idle.glb","assets/f_talk.glb"]:[]);return rig;}};},
+  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{const createdLoader=loaderFactory();assert.equal(createdLoader.decoder,env.meshoptDecoder);calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);assert.deepEqual(opts.requiredClips,path==="assets/vera.glb"?["Grip"]:[]);assert.deepEqual(opts.animationPaths,path==="assets/vera.glb"?["assets/f_idle.glb","assets/f_talk.glb"]:[]);assert.deepEqual(opts.animationClipNames,path==="assets/vera.glb"?[["Idle"],["Talk"]]:[]);return rig;}};},
   adapterFactory:(THREE,loaded,opts)=>{calls.push("adapter-factory");assert.equal(loaded,rig);if(opts.phaseClips&&opts.phaseClips.GRIP_CARD)assert.equal(opts.phaseClips.GRIP_CARD,"Grip");return adapter;},
   runtimeFactory:(a,e,o)=>{runtimeEnvironment=e;runtimeOptions=o;assert.equal(a,adapter);return runtime;}
  };
@@ -29,7 +29,7 @@ function fixture(){
 }
 (async function(){
  const f=fixture(),stage=sceneFactory.create(f.THREE,f.GLTFLoader,f.env);
- const mounted=await stage.load({mount:f.mount,path:"assets/vera.glb",requiredBones:["RightHand"],animationPaths:["assets/f_idle.glb","assets/f_talk.glb"],phaseClips:{GRIP_CARD:"Grip"},modelPosition:[0,0.2,0],modelRotation:[0,Math.PI,0],modelScale:[1.1,1.1,1.1]});
+ const mounted=await stage.load({mount:f.mount,path:"assets/vera.glb",requiredBones:["RightHand"],animationPaths:["assets/f_idle.glb","assets/f_talk.glb"],animationClipNames:[["Idle"],["Talk"]],phaseClips:{GRIP_CARD:"Grip"},modelPosition:[0,0.2,0],modelRotation:[0,Math.PI,0],modelScale:[1.1,1.1,1.1]});
  assert.equal(f.mount.children.length,1);
  assert.equal(mounted.rig,f.rig);
  assert.deepEqual(f.rig.scene.positionValue,[0,0.2,0]);
@@ -96,5 +96,5 @@ function fixture(){
  await assert.rejects(sceneFactory.create(invalid.THREE,invalid.GLTFLoader,invalid.env).load({mount:invalid.mount,path:""}),/bundled dealer GLB path/);
  const noLoader=fixture();noLoader.env.rigLoaderFactory=()=>({});
  await assert.rejects(sceneFactory.create(noLoader.THREE,noLoader.GLTFLoader,noLoader.env).load({mount:noLoader.mount,path:"assets/no-loader.glb"}),/rig loader must expose load/);
- console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, external animation asset forwarding, local MeshoptDecoder injection, fallback cleanup and idempotent disposal verified.");
+ console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, external animation asset and semantic clip alias forwarding, local MeshoptDecoder injection, fallback cleanup and idempotent disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

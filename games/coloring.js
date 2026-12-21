@@ -22,19 +22,63 @@ function progress(){var p=read();CATS.forEach(function(c){var n=+p[c.id];p[c.id]
 function rng(seed){var x=seed>>>0;return function(){x=(x+0x6d2b79f5)|0;var t=Math.imul(x^x>>>15,1|x);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
 function seed(cat,index){var s=2166136261;var z=cat+"|"+index;for(var i=0;i<z.length;i++){s^=z.charCodeAt(i);s=Math.imul(s,16777619);}return s>>>0;}
 function picture(cat,index){
-var r=rng(seed(cat.id,index)),g=[],cx=5.5,cy=5.5,kind=CATS.indexOf(cat);
-for(var y=0;y<N;y++){var row=[];for(var x=0;x<N;x++){
-var dx=Math.abs(x-cx),dy=Math.abs(y-cy),v=0;
-var wave=Math.sin((x+index%7)*(.55+kind*.03))*Math.cos((y+index%11)*(.42+kind*.02));
-var ellipse=(dx*dx/(15+r()*8)+dy*dy/(13+r()*10));
-if(kind===0||kind===4||kind===9){if(ellipse<1.1&&wave>-.72)v=1+Math.floor(r()*5);if(y<3&&dx>3&&dx<5&&r()>.25)v=2+Math.floor(r()*3);}
-else if(kind===1||kind===8){if(ellipse<1.15&&wave>-.3)v=1+Math.floor(r()*6);if((dx<1.2||dy<1.2)&&r()>.18)v=3+Math.floor(r()*4);}
-else if(kind===2||kind===3){if(ellipse<1.25&&wave>-.8)v=1+Math.floor(r()*7);if((x+y+index)%5===0&&ellipse<1.4)v=6;}
-else if(kind===5||kind===6||kind===7){if(ellipse<1.15&&wave>-.55)v=1+Math.floor(r()*6);if(y>8&&x>2&&x<9&&r()>.35)v=3+Math.floor(r()*4);}
-if((x===0||y===0||x===N-1||y===N-1)&&r()>.5)v=0;
+var r=rng(seed(cat.id,index)),g=[],kind=CATS.indexOf(cat),variant=(index-1)%10;
+function ell(x,y,cx,cy,rx,ry){var dx=(x-cx)/rx,dy=(y-cy)/ry;return dx*dx+dy*dy<=1;}
+function rect(x,y,l,t,rr,b){return x>=l&&x<=rr&&y>=t&&y<=b;}
+function tri(x,y,a,b,c,d,e,f){var den=(d-f)*(a-e)+(e-c)*(b-f);if(!den)return false;var u=((d-f)*(x-e)+(e-c)*(y-f))/den,v=((f-b)*(x-e)+(a-e)*(y-f))/den,w=1-u-v;return u>=0&&v>=0&&w>=0;}
+for(var yy=0;yy<N;yy++){var row=[];for(var xx=0;xx<N;xx++){
+var x=(xx-5.5)/5.5,y=(yy-5.5)/5.5,v=0,body=false,detail=false,accent=false;
+switch(kind){
+case 0:
+if(variant%3===0){body=ell(x,y,-.05,.12,.62,.48)||ell(x,y,.43,-.28,.34,.34)||tri(x,y,.2,-.48,.28,-.92,.48,-.5)||tri(x,y,.48,-.5,.65,-.88,.72,-.3);detail=ell(x,y,.48,-.32,.05,.06)||ell(x,y,.28,-.32,.04,.05);accent=ell(x,y,-.58,.18,.18,.12);}
+else if(variant%3===1){body=ell(x,y,0,.05,.38,.55)||tri(x,y,-.35,-.3,-.05,-.88,.1,-.28)||tri(x,y,.05,-.28,.4,-.78,.35,-.18);detail=ell(x,y,-.12,-.1,.05,.06)||ell(x,y,.16,-.1,.05,.06);accent=rect(x,y,-.1,.45,.12,.9);}
+else{body=ell(x,y,-.05,.05,.68,.38)||tri(x,y,.55,.02,.95,-.35,.9,.4);detail=ell(x,y,-.48,-.05,.05,.06);accent=tri(x,y,-.1,-.05,.18,-.55,.3,.1);}
+break;
+case 1:
+if(variant%3===0){var a=Math.atan2(y,x),d=Math.sqrt(x*x+y*y);body=d<.24||d<.72&&Math.cos(a*6)>-.1;detail=rect(x,y,-.07,.15,.07,.95);accent=ell(x,y,-.45,.42,.3,.12)||ell(x,y,.42,.42,.3,.12);}
+else if(variant%3===1){body=ell(x,y,0,-.2,.72,.62)||ell(x,y,-.35,-.55,.34,.3)||ell(x,y,.34,-.5,.32,.32);detail=rect(x,y,-.16,.35,.16,.95);accent=ell(x,y,-.48,-.25,.25,.18)||ell(x,y,.46,-.25,.24,.18);}
+else{body=y>.25+Math.abs(x)*.55;detail=Math.abs(y-(.78-Math.abs(x)*.9))<.09&&body;accent=ell(x,y,.55,.65,.22,.12);}
+break;
+case 2:
+if(variant%3===0){body=rect(x,y,-.28,-.35,.28,.62)||tri(x,y,-.28,-.35,0,-.95,.28,-.35)||tri(x,y,-.28,.35,-.68,.78,-.2,.58)||tri(x,y,.28,.35,.68,.78,.2,.58);detail=ell(x,y,0,-.05,.14,.14);accent=rect(x,y,-.09,.45,.09,.9);}
+else if(variant%3===1){var d2=Math.sqrt(x*x+y*y);body=d2<.58;detail=Math.abs(y-(.18*Math.sin(x*5)))<.07&&d2<.7;accent=d2>.58&&d2<.82&&Math.abs(y)<.22;}
+else{var star=Math.abs(x)+Math.abs(y)*.72<.86&&Math.abs(x)+Math.abs(y)*.72>.16;body=star&&Math.abs(x-y)<1.15;detail=ell(x,y,0,0,.14,.14);accent=ell(x,y,.65,-.55,.12,.12)||ell(x,y,-.65,.55,.1,.1);}
+break;
+case 3:
+if(variant%3===0){body=rect(x,y,-.58,-.12,.58,.8)||rect(x,y,-.8,-.52,-.38,.8)||rect(x,y,.38,-.52,.8,.8);detail=rect(x,y,-.12,.25,.12,.8);accent=rect(x,y,-.68,-.82,-.5,-.5)||rect(x,y,.5,-.82,.68,-.5);}
+else if(variant%3===1){body=ell(x,y,-.05,.12,.62,.34)||ell(x,y,.45,-.28,.3,.28)||tri(x,y,.2,-.4,.15,-.9,.45,-.42);detail=ell(x,y,.52,-.3,.05,.05);accent=tri(x,y,-.05,-.02,-.7,-.72,.05,.4);}
+else{body=Math.abs(x)*.72+Math.abs(y)<.7;detail=Math.abs(x)<.1&&Math.abs(y)<.65;accent=ell(x,y,0,0,.22,.22);}
+break;
+case 4:
+if(variant%3===0){body=ell(x,y,-.08,0,.64,.38)||tri(x,y,.48,0,.95,-.38,.95,.38);detail=ell(x,y,-.48,-.06,.05,.06);accent=tri(x,y,-.1,-.02,.15,-.52,.25,.25);}
+else if(variant%3===1){body=ell(x,y,0,-.02,.48,.48)||ell(x,y,-.42,-.45,.2,.18)||ell(x,y,.42,-.45,.2,.18);detail=ell(x,y,-.15,-.08,.05,.05)||ell(x,y,.15,-.08,.05,.05);accent=rect(x,y,-.1,.35,.1,.95)||ell(x,y,-.65,.55,.22,.12)||ell(x,y,.65,.55,.22,.12);}
+else{var dd=Math.sqrt(x*x+y*y);body=dd<.42||dd<.8&&Math.abs(Math.sin(Math.atan2(y,x)*4))<.22;detail=ell(x,y,0,0,.18,.18);accent=dd>.5&&dd<.72;}
+break;
+case 5:
+if(variant%3===0){body=rect(x,y,-.72,-.22,.72,.38)||rect(x,y,-.4,-.52,.4,-.2);detail=ell(x,y,-.45,.42,.2,.2)||ell(x,y,.45,.42,.2,.2);accent=rect(x,y,-.3,-.44,.3,-.27);}
+else if(variant%3===1){body=rect(x,y,-.82,-.12,.82,.12)||tri(x,y,-.1,-.12,-.95,-.55,.2,-.12)||tri(x,y,.1,-.12,.95,-.55,.1,.08);detail=rect(x,y,-.12,-.7,.12,.7);accent=ell(x,y,0,-.68,.16,.16);}
+else{body=tri(x,y,-.78,.05,.78,.05,0,.65)||rect(x,y,-.62,.05,.62,.25);detail=rect(x,y,-.08,-.65,.08,.08);accent=ell(x,y,0,-.55,.18,.18);}
+break;
+case 6:
+if(variant%3===0){body=ell(x,y,0,.08,.52,.62);detail=ell(x,y,-.16,-.05,.05,.05)||ell(x,y,.16,-.05,.05,.05);accent=tri(x,y,-.08,-.52,.08,-.52,0,-.85);}
+else if(variant%3===1){body=tri(x,y,-.62,.6,.62,.6,0,-.72)||rect(x,y,-.62,.45,.62,.72);detail=rect(x,y,-.1,.05,.1,.22);accent=ell(x,y,0,-.42,.12,.12);}
+else{body=ell(x,y,0,.12,.7,.5);detail=ell(x,y,-.25,.05,.07,.07)||ell(x,y,.25,.05,.07,.07);accent=tri(x,y,-.15,-.38,0,-.8,.18,-.35);}
+break;
+case 7:
+if(variant%3===0){body=rect(x,y,-.72,-.2,-.2,.85)||rect(x,y,-.12,-.62,.5,.85)||rect(x,y,.58,-.38,.82,.85);detail=(Math.abs(x*10%3)<.35&&Math.abs(y*10%3)<.35&&body);accent=rect(x,y,-.1,.35,.12,.85);}
+else if(variant%3===1){body=rect(x,y,-.22,-.3,.22,.85)||tri(x,y,-.22,-.3,0,-.9,.22,-.3);detail=rect(x,y,-.09,.35,.09,.55);accent=ell(x,y,0,-.1,.11,.11);}
+else{body=rect(x,y,-.7,.1,.7,.32)||rect(x,y,-.55,-.4,-.35,.1)||rect(x,y,.35,-.4,.55,.1);detail=rect(x,y,-.12,-.35,.12,.1);accent=ell(x,y,0,-.55,.18,.18);}
+break;
+case 8:
+var rad=Math.sqrt(x*x+y*y),ang=Math.atan2(y,x);body=rad<.88&&rad>.22;detail=rad<.2||rad>.7&&Math.abs(Math.sin(ang*8))>.5;accent=rad>.38&&rad<.58&&Math.abs(Math.cos(ang*6))>.35;
+break;
+case 9:
+body=ell(x,y,0,-.42,.32,.34)||rect(x,y,-.42,-.05,.42,.62)||tri(x,y,-.42,.02,-.82,.55,-.3,.48)||tri(x,y,.42,.02,.82,.55,.3,.48);detail=ell(x,y,-.12,-.45,.04,.05)||ell(x,y,.12,-.45,.04,.05);accent=rect(x,y,-.18,.58,-.04,.95)||rect(x,y,.04,.58,.18,.95);
+break;
+}
+if(body||detail||accent){var part=detail?7:accent?3:1;v=part+Math.floor(r()*3);if(v>9)v=9;}
 row.push(v);
 }g.push(row);}
-for(var y2=0;y2<N;y2++)for(var x2=0;x2<Math.ceil(N/2);x2++)g[y2][N-1-x2]=g[y2][x2];
 return g;
 }
 function title(cat,index){return cat.base[(index-1)%cat.base.length]+" · "+String(index).padStart(4,"0");}

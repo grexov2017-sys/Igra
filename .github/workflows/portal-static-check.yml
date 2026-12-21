@@ -72,6 +72,8 @@ jobs:
         run: node tests/chain-rules.test.js
       - name: Verify Reaction delayed-callback lifecycle
         run: node tests/react-lifecycle.test.cjs
+      - name: Verify Anagram campaign and letter rules
+        run: node tests/anagram-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

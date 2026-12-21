@@ -90,7 +90,7 @@ jobs:
         run: node tests/anagram-rules.test.js
       - name: Verify Chess and Checkers rules engines
         run: node tests/chess-checkers-rules.test.js
-      - name: Verify Mafia games in unified catalog and 3D rendering
+      - name: Verify Mafia catalog, CSS 3D presentation and card-game engines
         run: node tests/mafia-catalog-3d.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |

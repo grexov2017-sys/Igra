@@ -979,3 +979,17 @@
 - Current standalone artifact `dist/Igra-standalone.html` is published in `f220fc1`; verified tree size is 12,103,584 bytes. It is built from the current HTML source, including the Wordle quiet-mode optimization.
 - The next required gate is physical Android Chrome/WebView acceptance using `docs/ANDROID_ACCEPTANCE.md`. Chromium viewport smoke is not a substitute. Do not start server/Supabase work or declare Android accepted before the device checklist is completed.
 - Only `redesign/portal-foundation` was changed. `main`, server, Supabase, local progress keys and user saves remain untouched.
+
+
+## Новое требование: полная замена карточных игр (2026-12-21)
+
+Пользователь отклонил текущие визуальные решения покера и «Дурака» и запросил полную независимую переработку двух приложений. Требования и границы записаны в [CARD_GAMES_REBUILD.md](CARD_GAMES_REBUILD.md).
+
+- Старые интерфейсы не развивать и не удалять до готовности замены; сначала инвентаризировать их движки, интеграции, вход, данные и тесты.
+- Создать оригинальные UI/UX, карточные ресурсы, тексты и анимации. Реализовать жанровые функции по собственной спецификации, не копируя исходники, ассеты, торговые марки или уникальный дизайн World Poker Club / Durak Online.
+- Офлайн-гость и боты обязательны; Google-вход — опциональная привязка. Онлайн-режимы не имитировать локально: они требуют серверной авторитетной логики и двух реальных клиентов.
+- Покер: начать с законченного Texas Hold'em, затем Omaha, быстрых/приватных столов, Sit & Go, турниров, профилей, достижений и социальных функций.
+- «Дурак»: подкидной/переводной, колоды 24/36/52, 2–6 игроков, параметры подкидывания, приватные столы, боты и социальные/соревновательные функции.
+- Только условная виртуальная валюта без денежных ставок, платежей, вывода, переводов, реальных призов, казино-мини-игр и платных случайных наград.
+- Сначала завершить обязательную Android-приёмку текущего HTML-портала по AGENTS.md. После неё начать offline-first переработку; backend/OAuth конфигурацию/Supabase не менять до отдельного серверного gate.
+- Не менять 32 базовые игры, их storage keys, профиль, UM2 export/import и пользовательские данные.

@@ -288,3 +288,13 @@
 - [ ] Продолжить lifecycle-аудит: анимационные таймеры, переходы между проектами и повторные старты; добавлять регрессии только для подтверждённых проблем.
 - [ ] Не закрыты физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-комната с rigged hands. Текущая комната/рука — CSS/SVG.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — hand animation timer lifecycle (2026-12-21)
+
+- [x] Во встроенных Poker и Durak исправлен повторный таймер анимации руки: новый жест отменяет предыдущий timeout, а callback обнуляет только свой актуальный timer. Это предотвращает раннее снятие CSS-класса анимации при быстрых последовательных действиях.
+- [x] Добавлены отдельные регрессионные проверки в `tests/mafia-poker-engine.test.js` и `tests/mafia-catalog-3d.test.cjs`; `tests/standalone-build.test.cjs` проверяет parity обоих embedded HTML-шаблонов.
+- [x] Separate Mafia engine checks #50729887773 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50729887773.
+- [ ] Portal Static #50729891998 и Mobile Browser Smoke #50729892020 для текущего commit `9a168988d1894b505c24bd1c245f873e3b64732d` выполняются; также выполняются более ранние прогоны на промежуточном commit `ec29887d33c4a7c1c56598130d5fec9432c5b4ca`. Проверить все результаты, включая standalone build/parity, перед следующими изменениями.
+- [ ] Физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-сцена с rigged hands остаются незавершёнными.
+- Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.

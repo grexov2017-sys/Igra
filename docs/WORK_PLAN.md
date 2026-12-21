@@ -512,6 +512,6 @@
 
 ### UM2 receiving-device flash-state regression (2026-12-21)
 
-- [x] Расширена browser smoke-проверка UM2: повторное применение payload теперь явно подтверждает, что локальное `profile.flash` принимающего устройства сохраняется, наряду с theme/daily/pid.
+- [x] Расширена browser smoke-проверка UM2: повторное применение payload теперь явно подтверждает, что локальные записи `profile.flash` сохраняются при объединении входящих записей; theme/daily/pid остаются локальными.
 - [ ] Дождаться Portal Static и Mobile Browser Smoke на новом тестовом коммите.
 - [ ] Android Chrome/WebView export/import/reset acceptance и полноценная WebGL Mafia-сцена с rigged hands остаются незакрытыми.

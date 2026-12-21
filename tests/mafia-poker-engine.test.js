@@ -5,6 +5,7 @@ const html=fs.readFileSync("projects/mafia-poker-club/index.html","utf8");
 assert.match(html,/<meta name="viewport"/);
 assert.match(html,/виртуальные фишки/);
 assert.ok(!html.includes('<script src="engine.js"></script>'),"Poker HTML must not depend on neighboring engine.js");
+assert.ok(html.includes("const funded=s.stacks.map((stack,i)=>stack>0?i:-1).filter(i=>i>=0);"),"embedded Poker core must skip eliminated seats when rotating blinds");
 assert.ok(html.includes("if(!eligible.length)eligible=live;"),"embedded Poker core must award folded-only side-pot layers");
 assert.ok(html.includes("winners.sort((a,b)=>((a.i-(s.dealer+1)+4)%4)-((b.i-(s.dealer+1)+4)%4));"),"embedded Poker core must allocate odd chips clockwise from dealer");
 assert.ok(html.includes("root.MafiaPokerCore=api"),"Poker engine is embedded in standalone HTML");
@@ -35,7 +36,34 @@ assert.ok(P.compare(P.vector5(hand([[14,C[0]],[2,C[1]],[3,C[2]],[4,C[3]],[5,C[0]
 const seven=hand([[14,C[0]],[14,C[1]],[14,C[2]],[13,C[0]],[13,C[1]],[2,C[2]],[3,C[3]]]);
 assert.equal(P.bestHand(seven).rank[0],6,"best five of seven");
 let game=P.create(12345,[500,500,500,500]);assert.equal(P.startHand(game),true);
+
 assert.equal(game.players.reduce((n,p)=>n+p.cards.length,0),8);
+assert.equal(game.smallBlind,1,"first hand posts the small blind to the next funded seat");
+assert.equal(game.bigBlind,2,"first hand posts the big blind to the second funded seat");
+
+const bustedSeat=P.create(404,[0,500,500,500]);
+bustedSeat.dealer=0;
+assert.equal(P.startHand(bustedSeat),true);
+assert.equal(bustedSeat.dealer,1,"dealer button skips the eliminated seat");
+assert.equal(bustedSeat.smallBlind,2,"small blind skips eliminated seats");
+assert.equal(bustedSeat.bigBlind,3,"big blind skips eliminated seats");
+assert.equal(bustedSeat.players[0].folded,true,"eliminated seat stays out of the hand");
+assert.equal(bustedSeat.players[0].bet,0,"eliminated seat must not post a blind");
+assert.equal(bustedSeat.current,1,"first preflop action follows the active big blind");
+
+const headsUp=P.create(405,[0,0,500,500]);
+headsUp.dealer=1;
+assert.equal(P.startHand(headsUp),true);
+assert.equal(headsUp.dealer,2,"heads-up button rotates between the two funded seats");
+assert.equal(headsUp.smallBlind,2,"heads-up dealer posts the small blind");
+assert.equal(headsUp.bigBlind,3,"heads-up opponent posts the big blind");
+assert.equal(headsUp.current,2,"heads-up dealer acts first preflop");
+assert.equal(headsUp.players[2].bet,10);
+assert.equal(headsUp.players[3].bet,20);
+
+const lonePlayer=P.create(406,[0,0,500,0]);
+assert.equal(P.startHand(lonePlayer),false,"a hand cannot start with only one funded player");
+
 assert.equal(game.board.length,0);assert.equal(P.pot(game),30);
 P.applyAI(game);assert.equal(game.current,0,"AI should stop at human turn");
 assert.equal(P.act(game,0,"call").ok,true);

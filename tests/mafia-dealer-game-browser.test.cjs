@@ -44,7 +44,8 @@ const {chromium}=require("playwright");
   assert.ok(result.canvasSize&&result.canvasSize[0]>0&&result.canvasSize[1]>0,game+" WebGL canvas must have a non-empty drawing buffer");
   const deal=await target.locator("body").evaluate(async()=>{
    const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage");
-   const outcome=await Promise.race([game.deal().then(result=>({result:result})),new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),8000))]);
+   let timeoutId;const timeout=new Promise(resolve=>{timeoutId=setTimeout(()=>resolve({timeout:true}),8000);});
+   const outcome=await Promise.race([game.deal().then(result=>({result:result})),timeout]);clearTimeout(timeoutId);
    return {result:outcome.result||false,timeout:!!outcome.timeout,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning()};
   });
   assert.equal(deal.timeout,false,game+" procedural deal sequence must finish within eight seconds: "+JSON.stringify(deal));

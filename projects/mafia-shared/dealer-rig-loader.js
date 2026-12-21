@@ -5,11 +5,16 @@ function createRigLoader(THREE,loaderFactory){
  if(typeof loaderFactory!=="function")throw new TypeError("a local GLTF loader factory is required");
  function isLocalAsset(path){
   if(typeof path!=="string"||!path||/[\\\\\u0000-\u001f]/.test(path))return false;
-  if(/^(?:[a-z][a-z0-9+.-]*:)?\\/\\//i.test(path)||/^data:/i.test(path)||path.charAt(0)==="/")return false;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(path)||path.slice(0,2)==="//"||path.charAt(0)==="/"||path.slice(0,2)==="\\\\")return false;
   var pathname=path.split(/[?#]/)[0];
-  if(!pathname||pathname.charAt(0)==="\\\\")return false;
+  if(!pathname)return false;
   var parts=pathname.split("/");
-  return parts.every(function(part){return part!==""&&part!=="."&&part!=="..";});
+  return parts.every(function(part){
+   if(!part)return false;
+   var decoded;
+   try{decoded=decodeURIComponent(part);}catch(e){return false;}
+   return decoded!=="."&&decoded!==".."&&decoded.indexOf("/")<0&&decoded.indexOf("\\\\")<0;
+  });
  }
  function disposeScene(scene,skinned){
   var skeletons=new Set(),geometries=new Set(),materials=new Set();

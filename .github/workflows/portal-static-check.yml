@@ -42,6 +42,8 @@ jobs:
         run: node tests/fifteen-puzzle-campaign.test.js
       - name: Verify Memory campaign pairs and turn rules
         run: node tests/memory-rules.test.js
+      - name: Verify Hanoi campaign and move rules
+        run: node tests/hanoi-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

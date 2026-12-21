@@ -25867,13 +25867,17 @@ S.src[k]=-1;S.slots[k]="";
 SND.back();vibe(6);syncBoard(S);}
 function clearAll(S){
 ensure(S);
-if(S.solved||S.busy)return;
+if(S.solved)return;
+/* A letter may still be in its 330ms fly animation when the player presses Clear.
+   Clear is an explicit reset action: release the pending input lock and empty every
+   editable slot. A late animation callback only re-syncs the now-empty board. */
+S.busy=false;
 var n=0,i;
 for(i=0;i<S.slots.length;i++){
 if(S.lock[i]||!S.slots[i])continue;
 var q=S.src[i];if(q>=0)S.used[q]=false;
 S.src[i]=-1;S.slots[i]="";n++;}
-if(!n){SND.back();return;}
+if(!n){SND.back();syncBoard(S);return;}
 SND.click();vibe(10);syncBoard(S);}
 function shuffleBank(S){
 ensure(S);

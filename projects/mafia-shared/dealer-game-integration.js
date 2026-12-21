@@ -38,11 +38,11 @@ function mount(){
   revoke();
  }
  function play(phase){
-  if(!current||disposed)return Promise.resolve(false);
+  if(!current||disposed||reducedMotion)return Promise.resolve(false);
   return current.adapter.animate(phase).catch(function(error){if(!/cancelled|disposed/i.test(error.message||""))host.dataset.error=error.message||"animation failed";return false;});
  }
  function deal(){
-  if(!current||!current.sequence||disposed)return Promise.resolve(false);
+  if(!current||!current.sequence||disposed||reducedMotion)return Promise.resolve(false);
   return current.sequence.deal({id:"dealer-card-"+Date.now()},game==="poker"?"player":"table").catch(function(error){
    if(!/cancelled|destroyed|disposed/i.test(error.message||""))host.dataset.error=error.message||"dealer sequence failed";
    return false;
@@ -51,7 +51,7 @@ function mount(){
  if(!api||!global.UMDealerRigScene||!global.UMDealerRigLoader||!global.UMDealerRigAdapter||!global.UMDealerRigRuntime||!global.UMDealerSequence||!global.UMDealerProceduralClips){
   host.dataset.state="unavailable";host.dataset.error="local Three.js or dealer rig modules are missing";host.hidden=true;return;
  }
- var environment=localEnvironment();
+ var environment=localEnvironment(),reducedMotion=!!(environment.matchMedia&&environment.matchMedia("(prefers-reduced-motion: reduce)").matches);
  function rigLoaderFactory(THREE,loaderFactory){
   var loader=global.UMDealerRigLoader.create(THREE,function(){
    var instance=loaderFactory(),original=instance.loadAsync.bind(instance);
@@ -95,7 +95,7 @@ function mount(){
     onMarker:function(marker){host.dataset.dealerLastMarker=marker;if(marker==="grip")host.dataset.dealerCardVisibleAtGrip=String(!!(procedural&&procedural.card&&procedural.card.visible));}
    });
    host.dataset.state="ready";
-   if(environment.matchMedia("(prefers-reduced-motion: reduce)").matches)play("IDLE");else deal();
+   if(reducedMotion)play("IDLE");else deal();
   }).catch(function(error){
    host.dataset.state="fallback";host.dataset.error=error.message||"dealer load failed";host.replaceChildren();
    if(procedural){procedural.dispose();procedural=null;}

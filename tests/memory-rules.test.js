@@ -9,8 +9,8 @@ const tapStart=html.indexOf("tap:function(S,i){",genStart);
 const drawStart=html.indexOf("draw:function(S){",tapStart);
 assert.ok(memStart>=0&&packsEnd>memStart&&genStart>packsEnd&&tapStart>genStart&&drawStart>tapStart);
 const assets=html.slice(memStart,packsEnd);
-const genBody=html.slice(genStart+"gen:function(c){".length,tapStart).replace(/,\s*$/,"");
-const tapBody=html.slice(tapStart+"tap:function(S,i){".length,drawStart).replace(/,\s*$/,"");
+const genBody=html.slice(genStart+"gen:function(c){".length,tapStart).replace(/},\s*$/,"");
+const tapBody=html.slice(tapStart+"tap:function(S,i){".length,drawStart).replace(/},\s*$/,"");
 const hashSrc=html.slice(html.indexOf("function hash(s)"),html.indexOf("function tierOf(",html.indexOf("function hash(s)")));
 const ctx=new Function(assets+";"+hashSrc+
 "function clamp(v,a,b){return v<a?a:v>b?b:v;}"+

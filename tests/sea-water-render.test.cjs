@@ -25,3 +25,9 @@ assert.match(html,/on\(doc,"visibilitychange",function\(\)\{if\(!doc\.hidden&&mo
 assert.match(html,/function loop\(\)\{if\(st\.dead\)return;if\(doc\.hidden\)\{st\.raf=0;return;\}st\.raf=requestAnimationFrame\(loop\);/);
 assert.match(html,/function visibility\(\)\{if\(doc\.hidden\)\{if\(st\.raf\)\{cancelAnimationFrame\(st\.raf\);st\.raf=0;\}return;\}if\(st\.ready&&!st\.dead&&!st\.raf\)st\.raf=requestAnimationFrame\(loop\);\}/);
 assert.match(html,/destroy:function\(\)\{st\.dead=true;doc\.removeEventListener\("visibilitychange",visibility\);if\(st\.raf\)cancelAnimationFrame\(st\.raf\);st\.raf=0;/);
+
+/* Expedition map animation must pause while hidden and unregister on destroy. */
+assert.match(html,/function req\(\)\{if\(M\.dead\|\|doc\.hidden\)return;/);
+assert.match(html,/function loop\(\)\{if\(M\.dead\)\{M\.raf=0;return;\}if\(doc\.hidden\)\{M\.raf=0;return;\}M\.raf=requestAnimationFrame\(loop\);/);
+assert.match(html,/M\.visibility=function\(\)\{if\(doc\.hidden\)\{if\(M\.raf\)\{cancelAnimationFrame\(M\.raf\);M\.raf=0;\}return;\}if\(!M\.rm&&!M\.dead&&!M\.raf\)M\.raf=requestAnimationFrame\(loop\);\};/);
+assert.match(html,/doc\.removeEventListener\("visibilitychange",map\.visibility\);/);

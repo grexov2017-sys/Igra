@@ -80,7 +80,8 @@ function verify(manifest,base){
     if(!fs.existsSync(license)||!fs.statSync(license).isFile()||!fs.readFileSync(license,"utf8").trim())fail(item.id+": license file missing or empty");
     if(typeof item.license!=="string"||!item.license.trim())fail(item.id+": license identifier is required");
     if(item.commercialUse!==true||item.redistribution!==true)fail(item.id+": commercial use and redistribution must be explicitly approved");
-    if(!Array.isArray(item.requiredBones)||!item.requiredBones.includes("RightHand"))fail(item.id+": requiredBones must include RightHand");
+    if(!Array.isArray(item.requiredBones)||!item.requiredBones.length)fail(item.id+": requiredBones must list the actual rig bone names");
+    if(typeof item.handBone!=="string"||!item.handBone.trim()||!item.requiredBones.includes(item.handBone))fail(item.id+": handBone must name one of requiredBones");
     if(!Array.isArray(item.requiredClips)||!item.requiredClips.includes("Idle"))fail(item.id+": requiredClips must include Idle");
     const nodeNames=new Set(gltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
     for(const bone of item.requiredBones)if(!nodeNames.has(bone))fail(item.id+": GLB is missing required bone node "+bone);

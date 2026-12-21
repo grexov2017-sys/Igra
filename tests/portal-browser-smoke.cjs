@@ -142,13 +142,16 @@ const {chromium}=require("playwright");
      Screens.games();
      Play.startFree(k);
      const desc=Object.getOwnPropertyDescriptor(G,"matches");
+     let genProbe=null;
+     if(k==="matches")try{const probe=G.matches.gen({level:1});genProbe={mtFix:probe&&probe.mtFix,legacy:probe&&probe.mt,start:probe&&probe.start,keys:probe?Object.keys(probe).slice(0,12):[]};}catch(e){genProbe={error:e&&e.stack?e.stack:String(e)};}
      const matchesInfo=k==="matches"?{
       mtFix:Play.state&&Play.state.mtFix,
       legacy:Play.state&&Play.state.mt,
       gen:!!(G.matches&&G.matches.gen),
       genSource:G.matches&&G.matches.gen?String(G.matches.gen).slice(0,180):null,
       getter:!!(desc&&desc.get),
-      debugPlay:!!(window.__UM_DEBUG__&&window.__UM_DEBUG__.Play)
+      debugPlay:!!(window.__UM_DEBUG__&&window.__UM_DEBUG__.Play),
+      genProbe
      }:null;
      return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,matchesInfo};
     },key);

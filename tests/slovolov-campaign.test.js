@@ -1,5 +1,8 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const source=fs.readFileSync(require.resolve("../games/slovolov.js"),"utf8");
+assert.match(source,/INSTALL_TRIES\+\+<300/,"Slovolov bootstrap polling must be bounded if the host API never appears");
 global.window=global;
 global.document=undefined;
 require("../games/slovolov.js");

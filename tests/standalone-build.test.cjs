@@ -46,7 +46,7 @@ const pokerTemplateMatch=html.match(/<template id="umMafiaTemplate-poker">([A-Za
 assert.ok(pokerTemplateMatch,"Poker template must be present in standalone");
 const pokerTemplate=Buffer.from(pokerTemplateMatch[1],"base64").toString("utf8");
 assert.ok(pokerTemplate.includes('data-um-bundle="mafia-webgl-renderer"'),"standalone embeds shared WebGL renderer in Poker");
-for(const runtime of ["mafia-dealer-vendor-mafia-three-bundle-js","mafia-dealer-dealer-rig-loader-js","mafia-dealer-dealer-rig-adapter-js","mafia-dealer-dealer-rig-runtime-js","mafia-dealer-dealer-rig-scene-js","mafia-dealer-dealer-game-integration-js"])assert.ok(pokerTemplate.includes('data-um-bundle="'+runtime+'"'),"Poker embeds "+runtime);
+for(const runtime of ["mafia-dealer-vendor-mafia-three-bundle-js","mafia-dealer-dealer-rig-loader-js","mafia-dealer-dealer-rig-adapter-js","mafia-dealer-dealer-sequence-js","mafia-dealer-dealer-procedural-clips-js","mafia-dealer-dealer-rig-runtime-js","mafia-dealer-dealer-rig-scene-js","mafia-dealer-dealer-game-integration-js"])assert.ok(pokerTemplate.includes('data-um-bundle="'+runtime+'"'),"Poker embeds "+runtime);
 assert.ok(pokerTemplate.includes("window.__UMDealerAssetPayload"),"Poker embeds local GLB byte payloads");
 for(const asset of ["businesswoman-02.glb","female-idle.glb","female-talk.glb","female-thoughtful.glb","female-walk.glb"])assert.ok(pokerTemplate.includes(asset),"Poker embeds its model and animation files");
 assert.ok(pokerTemplate.includes("URL.createObjectURL"),"Poker maps embedded GLB bytes to local blob URLs");

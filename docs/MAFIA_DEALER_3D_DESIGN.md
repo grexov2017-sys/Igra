@@ -177,3 +177,13 @@ Production storyboard, not a rendered video file.
 - Added `projects/mafia-shared/dealer-assets.json`, currently `not-integrated`: this is an explicit, machine-readable statement that no approved GLB or local Three.js/GLTFLoader bundle is shipped.
 - Added `scripts/verify-mafia-dealer-assets.cjs`. A future `ready` manifest must point to local relative runtime modules and GLB files, validate the GLB header, exact byte count and SHA-256, include a non-empty license file, explicitly allow commercial use and redistribution, and declare the hand bone and idle clip. Remote URLs, path traversal and oversized models are rejected.
 - Added `tests/mafia-dealer-assets.test.cjs` with temporary valid/invalid fixtures; CI also runs the current repository manifest in planned mode. This gate intentionally passes today while reporting NOT INTEGRATED, rather than inventing or blessing a missing asset.
+
+## 14. Candidate source review (not yet approved for shipping)
+
+A current candidate source has been reviewed at CodeLove's model pages:
+
+- [Female Party 01](https://models.codelove.in/models/female-party-01/): adult female, 10,254 triangles, 80-bone biped, 5 PBR textures, approximately 1.1 MB GLB, MIT license. The page advertises 10 generic clips (Idle, Talk, Wave, Cheer, Dance, Walk, Run, etc.).
+- [Businesswoman 02](https://models.codelove.in/models/business-female-02/): adult businesswoman, 8,640 triangles, 80-bone biped, 7 textures, approximately 1.4 MB GLB, MIT license.
+- The source's [developer notes](https://models.codelove.in/developers/) say its GLBs use `EXT_meshopt_compression` and `EXT_texture_webp`, and its example loader uses a local Three.js `GLTFLoader` plus `MeshoptDecoder`. The asset manifest gate now enforces a local decoder when the GLB declares meshopt as required.
+
+These are candidates, not an accepted art asset. The actual downloadable GLB bytes, included MIT notice, node/bone names, clip names, texture extensions and appearance still need local inspection. Generic clips do not include a documented card-dealing motion; a bespoke hand/arm animation must be authored and tested against the actual skeleton. Do not mark the manifest ready merely because the model page describes the asset. No model file has been added to the repository yet.

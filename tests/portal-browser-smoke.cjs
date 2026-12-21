@@ -212,13 +212,14 @@ const {chromium}=require("playwright");
   const keys=await page.evaluate(()=>Object.keys(META));
   assert.equal(keys.length,32);
   const failures=[];
+  await page.evaluate(()=>DB.del("um17.story"));
   for(const key of keys){
    try{
     const start=await page.evaluate(k=>{
      Screens.games();
      Play.startFree(k);
      const storyIntro=!!document.getElementById("umStoryIntro");
-     const storyTitle=storyIntro?document.getElementById("umStoryIntro").innerText.split("\\n")[1]:"";
+     const storyTitle=storyIntro?document.getElementById("umStoryIntro").innerText:"";
      if(storyIntro){const skip=document.querySelector("#umStoryIntro button:last-child");if(skip)skip.click();}
      const desc=Object.getOwnPropertyDescriptor(G,"matches");
      let genProbe=null;
@@ -246,7 +247,7 @@ const {chromium}=require("playwright");
      seaBoard:k!=="sea"||document.querySelectorAll("#stage .sea-grid").length>=1
     }),key);
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start "+JSON.stringify(start.matchesInfo||start));
-    if(!start.storyIntro||!start.storyTitle)failures.push(key+": unique first-launch cinematic intro missing");
+    if(!start.storyIntro||!start.storyTitle.includes("НОКТЮРН"))failures.push(key+": unique first-launch cinematic intro missing");
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw "+JSON.stringify(rendered.matchesInfo||rendered));
     if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
     if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");

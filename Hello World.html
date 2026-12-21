@@ -23489,7 +23489,7 @@ var bs=D.querySelectorAll("#stage .acts button, #stage .wl-card button");
 for(var i=0;i<bs.length;i++){
 if(isDict(bs[i])){bs[i].setAttribute("data-w5dict","1");bs[i].style.display="none";}}}
 function quietToast(){
-var A=W.__UM_DEBUG__;if(!A||A.__w5Quiet)return;
+var A=W.__UM_DEBUG__;if(!A)return false;if(A.__w5Quiet)return true;
 var orig=A.toast;
 A.toast=function(m,d){
 var s=String(m==null?"":m);
@@ -23498,12 +23498,12 @@ if(/словарь сохранён на вашем сервере/i.test(s))ret
 if(/Опубликовано на (um_dict|um_rooms)/i.test(s))return;
 if(/Догружаю словарь|Проверяю словарь|Загружаю словарь/i.test(s))return;
 return orig.apply(this,arguments);};
-A.__w5Quiet=1;}
-function tick(){hideDict();quietToast();}
-setInterval(tick,350);
+A.__w5Quiet=1;return true;}
+var bootTries=0;
+function boot(){hideDict();if(quietToast())return;if(bootTries++<300)setTimeout(boot,120);}
 if(W.MutationObserver){
 new MutationObserver(hideDict).observe(D.body,{childList:true,subtree:true});}
-if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",tick);else tick();
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
 <!-- [LOCKED_GAME: SLOVOLOV] -->

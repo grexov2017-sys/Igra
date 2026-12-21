@@ -581,3 +581,13 @@
 - Проверены Stroop и Maze: Stroop останавливает `S.timer` при ответе, завершении, таймауте и в `stop`; Maze очищает `S.tmr` и `S.hintT` при победе и в `stop`. Не обнаружено подтверждённого оставшегося игрового интервала после завершения или выхода.
 - Исходники и тесты не менялись: оснований добавлять регрессию для этих двух модулей не найдено. Следующий аудит — проверить pointer/RAF teardown у Sea и Tetris при `pointercancel`, ориентации и переходе в меню.
 - Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.
+
+
+### Mafia visual architecture audit (2026-12-21)
+
+- Проверены `projects/mafia-poker-club/index.html`, `projects/mafia-durak-society/index.html`, `portal/portal-shell.js` и `tests/mafia-catalog-3d.test.cjs`.
+- Текущая визуализация — CSS 3D (perspective/transform-style/translateZ), текстурированные столы и встроенная SVG-иллюстрация руки с CSS-анимацией дыхания/вытягивания. Карточные движки и UI остаются обычными DOM/HTML.
+- В обоих проектах нет `<canvas>`, WebGL-контекста, Three.js, skinned mesh, bones или rigged hand animation. Следовательно, существующий тест `mafia-catalog-3d.test.cjs` подтверждает только CSS 3D/визуальные контракты и не является проверкой WebGL или rigging. Нельзя называть текущую Mafia полноценной WebGL-сценой.
+- Безопасная реализация требует отдельного renderer layer с WebGL capability detection, Three.js loader/fallback, сценой стола/карточек, rigged hand asset/animation, lifecycle dispose/context-loss и тестов fallback/reduced-motion; game engines и правила не следует переписывать.
+- Исходники игр и тесты не менялись: добавление canvas без renderer/asset pipeline было бы декоративной заглушкой, а не завершением требования. Следующий шаг — спроектировать renderer contract и подготовить отдельный модуль/asset path, сохранив текущий DOM UI как fallback.
+- Android физическая приёмка и WebGL Mafia остаются открытыми.

@@ -41,6 +41,7 @@ assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
 mounted.children[3].children[0].children[targetIndex].onclick();
 assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
+assert.deepEqual(storage["umColoring.paint.v1"]["nature:1"].map(row=>Array.from(row)),S.grid.map(row=>Array.from(row)),"the stored paint matrix matches the completed board");
 assert.equal(storage["umColoring.album.v1"].nature,2,"correct completion unlocks exactly the next image");
 assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress remains independent");
 const reloaded=A.G.coloring.gen({level:2});

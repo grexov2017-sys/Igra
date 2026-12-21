@@ -74,6 +74,7 @@ function fixture(){
  assert.equal(disposal.mount.children.length,0);
  assert.ok(disposal.calls.includes("rig-dispose"));
  assert.ok(disposal.calls.includes("renderer-dispose"));
+ assert.ok(disposal.calls.includes("adapter-dispose"));
 
  const invalid=fixture();
  assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);

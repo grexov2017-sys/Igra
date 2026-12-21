@@ -301,6 +301,7 @@ body{background-image:
         for(const x of eligible){const v=bestHand(x.p.cards.concat(s.board)).rank,cmp=best?compare(v,best):1;if(cmp>0){best=v;winners=[x];}else if(cmp===0)winners.push(x);}
       }
       const share=Math.floor(amount/winners.length),rem=amount%winners.length;
+      winners.sort((a,b)=>((a.i-(s.dealer+1)+4)%4)-((b.i-(s.dealer+1)+4)%4));
       winners.forEach((x,j)=>awards[x.i]+=share+(j===0?rem:0));
       pots.push({amount,winners:winners.map(x=>x.i)});
     }

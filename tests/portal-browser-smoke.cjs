@@ -62,7 +62,7 @@ const {chromium}=require("playwright");
   assert.equal(await pokerLink.count(),1,"Poker project link in More");
   await pokerLink.click();
   await page.waitForFunction(()=>{const l=document.getElementById("umMafiaLayer"),f=document.getElementById("umMafiaFrame");return l&&!l.hidden&&f&&f.contentDocument&&f.contentDocument.getElementById("topSeats");},null,{timeout:10000});
-  if(standalone)assert.ok(await page.locator("#umMafiaFrame").getAttribute("srcdoc"),"standalone embeds Poker HTML in srcdoc");
+  if(standalone)assert.ok(await page.locator("#umMafiaFrame").evaluate(x=>!!x.srcdoc),"standalone embeds Poker HTML in srcdoc");
   else assert.match(await page.locator("#umMafiaFrame").getAttribute("src"),/projects\/mafia-poker-club\/index\.html/);
   const poker=page.frameLocator("#umMafiaFrame");
   await poker.locator("#myCards .card").first().waitFor();

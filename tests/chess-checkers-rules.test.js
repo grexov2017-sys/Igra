@@ -54,4 +54,12 @@ const promotion=CK.legal(cp).find(m=>m.to===idx(0,3));
 assert.ok(promotion&&promotion.promo);assert.equal(CK.make(cp,promotion).b[idx(0,3)],CK.W*2);
 cp={b:Array(64).fill(0),turn:CK.W,half:30};cp.b[idx(5,0)]=CK.W;cp.b[idx(2,1)]=CK.B;
 assert.equal(CK.status(cp).reason,"draw");
+
+const chessAiStart=html.indexOf("var book=null,wk=null,broken=false,seq=0,jobs={},pending={},local=null,localT=0;");
+assert.ok(chessAiStart>0,"chess AI tracks not-yet-dispatched requests");
+const chessAiEnd=html.indexOf("/* === ChessBrain:",chessAiStart);
+const chessAiSource=html.slice(chessAiStart,chessAiEnd);
+assert.match(chessAiSource,/pending\\[gate\\]=\\{resolve:resolve,timer:setTimeout/,"chess AI registers its delayed dispatch timer");
+assert.match(chessAiSource,/Object\\.keys\\(pending\\)\\.forEach/,"chess AI cancellation drains pending dispatches");
+assert.match(chessAiSource,/clearTimeout\\(q\\.timer\\)/,"chess AI cancellation clears the delayed dispatch timer");
 console.log("Chess and Checkers: chess perft/reference positions, castling, en passant, promotion, mate/stalemate; mandatory capture, multi-capture, flying kings and draughts promotion verified.",self.log);

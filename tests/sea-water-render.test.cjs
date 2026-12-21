@@ -41,3 +41,7 @@ assert.match(html,/function req\(\)\{if\(M\.dead\|\|doc\.hidden\)return;/);
 assert.ok(html.includes("function loop(){if(M.dead){M.raf=0;return;}")&&html.includes("if(doc.hidden){M.raf=0;return;}")&&html.includes("M.raf=requestAnimationFrame(loop);"),"Expedition map RAF must stop while hidden and clear its handle");
 assert.match(html,/M\.visibility=function\(\)\{if\(doc\.hidden\)\{if\(M\.raf\)\{cancelAnimationFrame\(M\.raf\);M\.raf=0;\}return;\}if\(!M\.rm&&!M\.dead&&!M\.raf\)M\.raf=requestAnimationFrame\(loop\);\};/);
 assert.match(html,/doc\.removeEventListener\("visibilitychange",map\.visibility\);/);
+
+/* Sea Water must release the consumed RAF handle while hidden and restart on return. */
+assert.ok(html.includes('if(!allowed()){suspend();return;}'),"Sea Water must clear its running/RAF state when motion is disallowed");
+assert.ok(html.includes('on(doc,"visibilitychange",function(){if(doc.hidden)SeaWater.suspend();else SeaWater.resume();});'),"Sea Water must suspend in background and resume when visible");

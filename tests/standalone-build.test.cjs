@@ -13,6 +13,14 @@ for(const asset of ["portal-shell.css","games/slovolov.js","portal-shell.js"])as
 assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required local script files remain");
 assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");
 assert.ok(html.includes('content="1"'));
+const snakeStart=html.indexOf("G.snake=(function(){");
+const snakeSpeedStart=html.indexOf("function speedFor(c,lvl,round){",snakeStart);
+const snakeSpeedEnd=html.indexOf("function gen(c){",snakeSpeedStart);
+assert.ok(snakeStart>0&&snakeSpeedStart>snakeStart&&snakeSpeedEnd>snakeSpeedStart,"standalone embeds Snake speed policy");
+const snakeSpeed=new Function(html.slice(snakeSpeedStart,snakeSpeedEnd)+";return speedFor;")();
+assert.equal(snakeSpeed({diff:0,t:.3},1,0),151,"standalone Snake starts at normal speed");
+assert.equal(snakeSpeed({diff:0,t:.3},2,0),159,"standalone Snake accelerates on next level");
+assert.equal(snakeSpeed({diff:0,t:.3},20,0),271,"standalone Snake caps level acceleration");
 const layerIndex=html.lastIndexOf('<div id="umMafiaLayer"'),bodyClose=html.lastIndexOf("</body>");
 assert.ok(layerIndex>0&&layerIndex<bodyClose,"embedded project layer is inside the real document body");
 assert.equal((html.match(/id="umMafiaLayer"/g)||[]).length,1,"one embedded project layer");

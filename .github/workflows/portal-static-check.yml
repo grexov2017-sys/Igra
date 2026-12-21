@@ -28,6 +28,12 @@ jobs:
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels
         run: node tests/matches-campaign.test.js
+      - name: Verify the actual interactive Matches module (3,000 levels)
+        run: node tests/matches-module.test.cjs
+      - name: Verify Sea Battle water texture renderer
+        run: node tests/sea-water-render.test.cjs
+      - name: Verify fullscreen is opt-in for every game
+        run: node tests/fullscreen-default.test.cjs
       - name: Verify Slovolov word-search campaign
         run: node tests/slovolov-campaign.test.js
       - name: Verify NeoLights campaign and solver

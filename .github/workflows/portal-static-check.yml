@@ -32,9 +32,7 @@ jobs:
         run: node tests/wordle-rules.test.js
       - name: Verify 2048 merge rules and terminal states
         run: node tests/2048-rules.test.js
-      - name: Verify Tetris piece geometry and collision rules
-        run: node tests/tetris-geometry.test.js
-      - name: Verify Tetris locking and line clearing
+      - name: Verify Tetris geometry, movement, locking and line clearing
         run: node tests/tetris-geometry.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |

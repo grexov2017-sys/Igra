@@ -18,10 +18,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check portal JavaScript syntax
-        run: node --check portal/portal-shell.js
+      - name: Check portal and game JavaScript syntax
+        run: |
+          node --check portal/portal-shell.js
+          node --check games/slovolov.js
       - name: Verify all 3000 matches campaign levels
         run: node tests/matches-campaign.test.js
+      - name: Verify Slovolov word-search campaign
+        run: node tests/slovolov-campaign.test.js
       - name: Verify all Sudoku campaign levels and difficulty settings
         run: node tests/sudoku-campaign.test.js
       - name: Verify all 3000 Nonogram levels at all difficulties
@@ -237,7 +241,7 @@ jobs:
           matches_start = html.find('/* === [LOCKED_GAME: Спички')
           assert chess_start >= 0 and 'stop:function(S)' in html[chess_start:chess_start+18000], "Chess stop hook is missing"
           assert checkers_start >= 0 and 'stop:function(S)' in html[checkers_start:checkers_start+18000], "Checkers stop hook is missing"
-          assert 'Этап 1: каркас и изоляция установлены' in html, "Matches staged status marker changed; review readiness manually"
+          assert '<script src="games/slovolov.js"></script>' in html, "Slovolov runtime module is not linked"
           assert 'function stop(S)' in html or 'stop:function(S)' in html, "No game stop-hook implementation found"
           # Representative timed and animated games must expose cleanup for their owned handles.
           cleanup_contracts = (

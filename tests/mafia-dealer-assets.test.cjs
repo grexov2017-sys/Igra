@@ -15,7 +15,7 @@ try{
  assert.throws(()=>verify({...planned,runtime:{threeModule:"three.js"}},temp),/cannot be declared ready/);
  const three=write("vendor/three.module.js","export const THREE=true;");
  const loader=write("vendor/GLTFLoader.js","export const GLTFLoader=true;");
- const model=write("assets/dealer.glb",Buffer.concat([Buffer.from("glTF"),Buffer.from([2,0,0,0,12,0,0,0])]));
+ const model=write("assets/dealer.glb",minimalGLB());
  const license=write("assets/LICENSE.txt","CC0 1.0; redistribution and commercial use permitted.");
  const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],requiredClips:["Idle"]};
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};

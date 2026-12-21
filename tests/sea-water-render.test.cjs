@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("Hello World.html","utf8");
+const sea=html.indexOf("var SeaWater=");
+const start=html.indexOf("Engine.prototype.draw=function(){",sea);
+const end=html.indexOf("\nfunction clsLive()",start);
+assert.ok(sea>=0&&start>sea&&end>start,"Sea Battle water renderer exists");
+const draw=html.slice(start,end);
+assert.ok(draw.includes("createLinearGradient")&&draw.includes("createRadialGradient"),"water is rendered with smooth gradients");
+assert.ok(draw.includes("clearRect"),"each frame clears the previous frame");
+assert.doesNotMatch(draw,/drawImage|this\.img|\.tile\(/,"water renderer must not tile external bitmaps or stretch a damaged texture");
+assert.ok(!html.includes("try{SeaAssets.warm();}catch(e){}"),"Sea Battle does not fetch the unused remote water texture");
+assert.ok(html.includes("Engine.prototype.refresh=function(){this.size();};"),"resize refresh only recalculates canvas geometry");
+console.log("Sea Battle water: smooth local gradients only; no repeated bitmap tiling or remote texture dependency.");

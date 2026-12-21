@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "not-integrated",
-  "note": "Licensed MIT GLB source candidates and their inspection report are committed under assets/source-candidates. Runtime integration is still pending: local Three.js bundle, production asset manifest, preview acceptance and custom dealing animation are not yet complete.",
+  "note": "MIT GLB candidates, full upstream notice, inspection report and a local Three.js/GLTFLoader/MeshoptDecoder browser bundle are committed. The source candidates are still not promoted into the production manifest or wired into Poker/Durak; visual preview/device acceptance and custom card-dealing animation remain pending.",
   "runtime": {
     "threeModule": null,
     "gltfLoaderModule": null,

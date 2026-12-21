@@ -131,6 +131,13 @@ const {chromium}=require("playwright");
   assert.match(await catalogPoker.locator("#storyCopy").innerText(),/жетон с чужой гравировкой/,"Poker first completed hand reveals a new story clue");
   await catalogPoker.getByRole("button",{name:"Поддержать Веру и сохранить улику"}).click();
   assert.equal(await catalogPoker.locator("body").evaluate(()=>JSON.parse(localStorage.getItem("mafia-poker-story-v1")).choice),"vera","Poker role choice persists locally");
+  await catalogPoker.locator("body").evaluate(()=>{window.MafiaStory.afterGame();window.MafiaStory.afterGame();});
+  assert.match(await catalogPoker.locator("#storyCopy").innerText(),/потайной ячейке/,"Poker second chapter follows the Vera branch");
+  await catalogPoker.getByRole("button",{name:"Спуститься в архив"}).click();
+  await catalogPoker.locator("body").evaluate(()=>{window.MafiaStory.afterGame();window.MafiaStory.afterGame();});
+  assert.match(await catalogPoker.locator("#storyKicker").innerText(),/ФИНАЛ СЕЗОНА/,"Poker unlocks its season finale after further play");
+  await catalogPoker.getByRole("button",{name:"Опубликовать Чёрную книгу"}).click();
+  assert.equal(await catalogPoker.locator("body").evaluate(()=>JSON.parse(localStorage.getItem("mafia-poker-story-v1")).finaleChoice),"publish","Poker finale choice persists locally");
 
   assert.ok(await catalogPoker.locator(".table").evaluate(x=>getComputedStyle(x).transform!=="none"),"Poker table receives 3D transform styling");
   await catalogPoker.locator(".player-hand-stage .live-hand").waitFor();
@@ -161,6 +168,13 @@ const {chromium}=require("playwright");
   assert.match(await catalogDurak.locator("#storyCopy").innerText(),/подменено/,"Durak first completed game reveals its own mystery");
   await catalogDurak.getByRole("button",{name:"Сказать правду всему обществу"}).click();
   assert.equal(await catalogDurak.locator("body").evaluate(()=>JSON.parse(localStorage.getItem("mafia-durak-story-v1")).choice),"truth","Durak role choice persists independently");
+  await catalogDurak.locator("body").evaluate(()=>{window.MafiaStory.afterGame();window.MafiaStory.afterGame();});
+  assert.match(await catalogDurak.locator("#storyCopy").innerText(),/Общество раскалывается/,"Durak second chapter follows the truth branch");
+  await catalogDurak.getByRole("button",{name:"Пойти по следу"}).click();
+  await catalogDurak.locator("body").evaluate(()=>{window.MafiaStory.afterGame();window.MafiaStory.afterGame();});
+  assert.match(await catalogDurak.locator("#storyKicker").innerText(),/ФИНАЛ СЕЗОНА/,"Durak unlocks its season finale after further play");
+  await catalogDurak.getByRole("button",{name:"Назвать настоящего предателя"}).click();
+  assert.equal(await catalogDurak.locator("body").evaluate(()=>JSON.parse(localStorage.getItem("mafia-durak-story-v1")).finaleChoice),"truth","Durak finale choice persists locally");
 
   assert.ok(await catalogDurak.locator(".field").evaluate(x=>getComputedStyle(x).transform!=="none"),"Durak table receives 3D transform styling");
   await catalogDurak.locator(".hand-stage .live-hand").waitFor();

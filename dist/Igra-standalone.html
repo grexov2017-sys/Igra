@@ -22227,6 +22227,7 @@ body[data-game=sea] .bsp2-sc{position:absolute;border:2px solid #22d3ee;border-r
 body[data-game=sea] .bsp2-sc.hit{border-color:#fb7185;background:rgba(251,113,133,.22);color:#ffe4e6}
 </style>
 <script id="bspS2JS">
+/* Sea Battle Pro polling is scoped to the active game and document visibility. */
 /* === [BS-PRO · МорБой · Этап 2: спецоружие, экономика, режимы] ===
    Изолировано: только sea. Обёртки fire/aiTurn вызывают предыдущие
    функции (NetPlay сохранён). В онлайне спецоружие и режимы отключены. */
@@ -22238,7 +22239,7 @@ var KEY="um26.bsp";
 var PRICE={radar:25,torp:40,air:55,mine:35,repair:45};
 var NAME={radar:"📡 Радар",torp:"🚀 Торпеда",air:"✈️ Авиаудар",mine:"💣 Мина",repair:"🛠 Ремонт"};
 var CYC=["radar","torp","air","repair"];
-var cfg=null,lastHits=0,chargeAcc=0,chargeIdx=0,deadline=0,lastTurn="";
+var cfg=null,lastHits=0,chargeAcc=0,chargeIdx=0,deadline=0,lastTurn="",watchTimer=0;
 function poll(){A=W.__UM_DEBUG__;if(A&&A.G&&A.G.sea&&A.Play&&A.DB){install();return;}if(tries++<300)setTimeout(poll,120);}
 function load(){cfg=A.DB.get(KEY,null);
 if(!cfg||typeof cfg!=="object")cfg={mode:"classic",dir:"h",inv:{radar:1,torp:0,air:0,mine:0,repair:0}};
@@ -22509,7 +22510,10 @@ step();}
 /* ---------- установка ---------- */
 function install(){
 if(P._s2)return;P._s2=1;load();
-var g=A.G.sea,ofi=g.fire,oat=g.aiTurn;
+var g=A.G.sea,ofi=g.fire,oat=g.aiTurn,odraw=g.draw,ostop=g.stop;
+if(typeof odraw==="function")g.draw=function(){if(seaState())startWatch();return odraw.apply(this,arguments);};
+g.stop=function(){stopWatch();if(typeof ostop==="function")return ostop.apply(this,arguments);};
+D.addEventListener("visibilitychange",watchVisibility);
 g.fire=function(S,r,c){
 var use=A.Play.state===S&&S&&S.phase==="battle"&&!S.over&&S.turn==="me"&&!online()&&cfg.mode==="salvo";
 if(!use)return ofi.apply(this,arguments);
@@ -22531,8 +22535,9 @@ aiSalvo(S);return;}
 var r=oat.apply(this,arguments);
 try{if(S)checkMines(S);}catch(e){}
 return r;};
-setInterval(function(){
-var S=seaState();if(!S)return;
+function stopWatch(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchTick(){
+var S=seaState();if(!S){stopWatch();return;}
 try{
 hookEn(S);hookMine(S);paintMines(S);render(S);
 if(S._bspT0!==S.t0){S._bspT0=S.t0;lastHits=S.hitsN||0;chargeAcc=0;deadline=0;S.bspLeft=null;S.bspAiBusy=false;}
@@ -22553,7 +22558,9 @@ try{g.fire(S,p[0],p[1]);}catch(e){}}}}
 else deadline=0;}
 lastTurn=S.turn;
 stat(S);
-}catch(e){}},250);}
+}catch(e){}}
+function startWatch(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick,250);}
+function watchVisibility(){if(D.hidden)stopWatch();else if(seaState())startWatch();}}
 function p_sig(S){var p=S.ui&&S.ui.root?S.ui.root.querySelector(".bsp2-panel"):null;if(p)p._sig=null;}
 P.s2={cfg:function(){return cfg;},prices:PRICE};
 poll();
@@ -22630,7 +22637,7 @@ body[data-game=sea][data-bsp3=radar] .sea-cell.bsp3-fog{background:#010b06!impor
    В онлайне ИИ/миссии/бусты отключены. */
 (function(){
 "use strict";
-var W=window,D=document,A=null,g=null,tries=0,cfg=null;
+var W=window,D=document,A=null,g=null,tries=0,cfg=null,watchTimer=0;
 var P=W.BSPro||(W.BSPro={});
 var KEY="um26.bsp3";
 var RANKS=[["Юнга",0],["Матрос",30],["Старшина",80],["Мичман",150],["Лейтенант",250],["Капитан 3 ранга",400],["Капитан 1 ранга",600],["Контр-адмирал",850],["Вице-адмирал",1150],["Адмирал",1500],["Адмирал флота",2000]];
@@ -22873,7 +22880,9 @@ if(el.classList.contains("bsp3-fog")!==f)el.classList.toggle("bsp3-fog",f);}}
 function install(){
 if(P._s3)return;P._s3=1;load();g=A.G.sea;
 try{A.DB.set("um26.bs2",{mode:"classic"});}catch(e){}
-var oat=g.aiTurn,ob=g.begin,ofin=g.finish,os=g.stop;
+var oat=g.aiTurn,ob=g.begin,ofin=g.finish,os=g.stop,odraw=g.draw;
+if(typeof odraw==="function")g.draw=function(){if(seaState())startWatch3();return odraw.apply(this,arguments);};
+D.addEventListener("visibilitychange",watchVisibility3);
 g.aiTurn=function(S){
 if(A.Play.state===S&&S&&S.phase==="battle"&&!S.over&&S.turn==="foe"&&!online()){aiTurn3(S);return;}
 return oat.apply(this,arguments);};
@@ -22886,12 +22895,14 @@ var r=ofin.apply(this,arguments);
 try{if(S&&A.Play.type==="sea"&&!S.b3done&&!online()){S.b3done=true;career(S,who);}}catch(e){}
 return r;};
 g.stop=function(S){
-var r=os.apply(this,arguments);
+var r=typeof os==="function"?os.apply(this,arguments):undefined;
+stopWatch3();
 try{D.body.removeAttribute("data-bsp3");if(S)S.b3busy=false;}catch(e){}
 return r;};
-setInterval(function(){
+function stopWatch3(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchTick3(){
 var S=seaState();
-if(!S){D.body.removeAttribute("data-bsp3");return;}
+if(!S){D.body.removeAttribute("data-bsp3");stopWatch3();return;}
 try{
 applyTheme();render(S);fog(S);
 var old=S.ui&&S.ui.root?S.ui.root.querySelectorAll(".bs2-panel"):[];
@@ -22899,7 +22910,9 @@ for(var i=0;i<old.length;i++)if(old[i].parentNode)old[i].parentNode.removeChild(
 if(S.b3mis&&S.b3mis.id==="shells"&&S.phase==="battle"&&!S.over&&!online()&&S.shots>S.b3mis.limit){
 A.toast("💣 Лимит снарядов исчерпан -- миссия провалена",2400);
 g.finish(S,"foe");}
-}catch(e){}},300);
+}catch(e){}}
+function startWatch3(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick3,300);}
+function watchVisibility3(){if(D.hidden)stopWatch3();else if(seaState())startWatch3();}
 P.s3={cfg:function(){return cfg;},ranks:RANKS};}
 poll();
 })();
@@ -22961,7 +22974,7 @@ function cfg(){var c=A.DB.get("um26.bs2",{mode:"classic"});if(c.mode!=="blitz")c
 function save(c){A.DB.set("um26.bs2",c);}
 function coins(){try{return A.UMX.wallet();}catch(e){return 0;}}
 function relayout(S){try{S.ui._bw=0;S.ui._bh=0;}catch(e){}try{W.dispatchEvent(new Event("resize"));}catch(e){}}
-var ov=null,btn=null,deadline=0,lastTurn="",armed=false,lastPhase="";
+var ov=null,btn=null,deadline=0,lastTurn="",armed=false,lastPhase="",watchTimer=0;
 function drawer(){if(ov)return ov;
 ov=A.E("div","bsc-ov");
 ov.innerHTML='<div class="bsc-sheet"><div class="bsc-info"><span class="bsc-chip" data-r="coin"></span><span class="bsc-chip tm" data-r="tm" style="display:none"></span></div><div class="bsc-grid"><button type="button" class="bsc-b" data-a="mode"></button><button type="button" class="bsc-b gold" data-a="radar">📡 Радар 3×3 · 30🪙</button><button type="button" class="bsc-b" data-a="hint">💡 Подсказка</button><button type="button" class="bsc-b" data-a="view">⇄ Вид</button><button type="button" class="bsc-b" data-a="again">🔄 Заново</button></div><button type="button" class="bsc-x" data-a="x">✕ Закрыть -- к бою</button></div>';
@@ -23009,10 +23022,10 @@ A.Snd.reveal();setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)
 function mountBtn(S){var top=S.ui&&S.ui.root?S.ui.root.querySelector(".sea-top"):null;if(!top)return;
 if(!btn||!btn.parentNode){btn=A.E("button","bsc-btn","🧰");btn.type="button";btn.title="Всё лишнее -- здесь";
 btn.onclick=function(e){e.preventDefault();open();};top.appendChild(btn);}}
-function install(){if(W.__BSC__)return;W.__BSC__=1;
-setInterval(function(){
+function stopWatch(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchTick(){
 var S=sea();
-if(!S){D.body.classList.remove("bsc-on","bsc-battle");close();return;}
+if(!S){D.body.classList.remove("bsc-on","bsc-battle");close();stopWatch();return;}
 D.body.classList.add("bsc-on");
 var battle=(S.phase==="battle"||S.phase==="over");
 D.body.classList.toggle("bsc-battle",battle);
@@ -23029,8 +23042,14 @@ var free=[];for(var r=0;r<10;r++)for(var q=0;q<10;q++)if(S.en.shots[r][q]===0)fr
 if(free.length){var p=free[Math.floor(Math.random()*free.length)];A.toast("⏰ Время вышло -- автозалп",1300);try{A.G.sea.fire(S,p[0],p[1]);}catch(e){}}}
 }else deadline=0;
 }else if(ov){var t2=ov.querySelector('[data-r="tm"]');if(t2)t2.style.display="none";}
-lastTurn=S.turn;
-},300);}
+lastTurn=S.turn;}
+function startWatch(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick,300);}
+function watchVisibility(){if(D.hidden)stopWatch();else if(sea())startWatch();}
+function install(){if(W.__BSC__)return;W.__BSC__=1;
+var g=A.G.sea,odraw=g.draw,ostop=g.stop;
+if(typeof odraw==="function")g.draw=function(){if(sea())startWatch();return odraw.apply(this,arguments);};
+g.stop=function(){var r=typeof ostop==="function"?ostop.apply(this,arguments):undefined;stopWatch();return r;};
+D.addEventListener("visibilitychange",watchVisibility);}
 poll();
 })();
 </script>

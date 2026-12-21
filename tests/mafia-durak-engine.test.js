@@ -1,5 +1,10 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("projects/mafia-durak-society/index.html","utf8");
+assert.match(html,/<meta name="viewport"/);
+assert.match(html,/подкидной дурак/i);
+assert.match(html,/engine\.js/);
 const D=require("../projects/mafia-durak-society/engine.js");
 function checkConservation(s){
  assert.equal(D.cardCount(s),36,"all cards remain accounted for");

@@ -264,3 +264,16 @@
 - [ ] Продолжить аудит lifecycle в Mafia Poker/Durak (перезапуск, таймеры, обработчики, переходы между проектами), затем игровые граничные сценарии.
 - [ ] Незавершённые крупные этапы без изменений: настоящая WebGL 3D-комната и rigged hands вместо CSS/SVG; ручная Android Chrome/WebView приёмка на устройстве пользователя.
 - Рабочая ветка: `redesign/portal-foundation`. Последний commit на момент записи: `26171e90520c05d5e312dc5df6597c6af507dcd4`.
+
+
+### Контрольная точка продолжения — Poker + Durak AI timer lifecycle (2026-12-21)
+
+- [x] Durak: отмена таймера и generation guard в `newGame()` / `runAI()`; regression assertions в `tests/mafia-catalog-3d.test.cjs`.
+- [x] Poker: аналогичная защита от stale AI callback в `newHand()`, `reset()` и `runAI()`; regression assertions в `tests/mafia-poker-engine.test.js`.
+- [x] Оба встроенных Mafia HTML-шаблона обновлены в `dist/Igra-standalone.html`; `tests/standalone-build.test.cjs` проверяет Poker и Durak parity по callback guard и отмене таймеров.
+- [x] Separate Mafia engine run #50729111838 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50729111838.
+- [x] Portal Static run #50729144288 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50729144288 (включая standalone parity и Mafia lifecycle tests).
+- [ ] Mobile Browser Smoke run #50729144275 — пока выполняется на шаге Install Chromium: https://github.com/grexov2017-sys/Igra/actions/runs/50729144275. После него проверить шаги standalone build, mobile portal, offline standalone и embedded Mafia smoke.
+- [ ] Продолжить lifecycle-аудит: повторный старт/сброс, переходы между embedded-проектами, таймеры и сохранение состояния; затем граничные игровые сценарии.
+- [ ] Крупные незавершённые этапы: реальная WebGL 3D-сцена и rigged hands вместо CSS/SVG; ручная Android Chrome/WebView приёмка на физическом устройстве.
+- Текущая ветка: `redesign/portal-foundation`. Последний проверенный commit: `69d66fc594514d2e9257ec5b2663b71eedb11073`.

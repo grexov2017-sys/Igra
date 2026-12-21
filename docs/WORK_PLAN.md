@@ -868,3 +868,5 @@
 - Follow-up review corrected the GLB JSON padding trim to match the glTF container's space-padding rule exactly (commit `ed1e92e32d795c4210ecf86a04a6fd01ca78b8db`). The structural-validation CI rerun is pending; earlier asset-gate success does not cover this newer validator revision.
 
 - CI regression on the first structural-validation attempt exposed a test-fixture editing error (`minimalGLB` helper was referenced but not inserted); validator itself was reached only after earlier loader checks. Added the missing deterministic GLB 2.0 fixture and negative tests in `3abc25fe499f81bfd354be1557a144aec2155907`. Rerun required; do not mark asset gate green yet.
+
+- Second CI run exposed that the validator's GLB structural helper had been added but the old header-only call site remained; duplicate-ID enforcement was also missing. Replaced the old check with `validateGLB(bytes,id)` and added the per-manifest ID set in `cb903e5851127d8be2e27e99dc79ab3cabbac55d`. The test now specifically catches these omissions; fresh CI required.

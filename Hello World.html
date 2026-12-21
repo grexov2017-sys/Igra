@@ -1337,10 +1337,20 @@ var s=document.getElementById("splash");if(!s)return;
 var p=spPhase();
 if(!s.classList.contains(p)){s.classList.remove("sp-day","sp-night");s.classList.add(p);}}
 window.__spSync=spSync;
+var t=0,dead=false;
+function stop(){
+if(dead)return;dead=true;
+if(t){clearInterval(t);t=0;}
+document.removeEventListener("visibilitychange",onVisibility);
+}
+function onVisibility(){
+if(!document.getElementById("splash")){stop();return;}
+if(!document.hidden)spSync();
+}
 spSync();
-var t=setInterval(function(){
-if(document.getElementById("splash"))spSync();else clearInterval(t);},60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)spSync();});
+t=setInterval(function(){
+if(document.getElementById("splash"))spSync();else stop();},60000);
+document.addEventListener("visibilitychange",onVisibility);
 })();
 </script>
 <div id="app">

@@ -14,6 +14,7 @@ function create(THREE,GLTFLoader,environment){
   var rigLoader;
   try{rigLoader=environment.rigLoaderFactory(THREE,function(){return new GLTFLoader();});}
   catch(error){return Promise.reject(error);}
+  if(!rigLoader||typeof rigLoader.load!=="function")return Promise.reject(new TypeError("rig loader must expose load"));
   var rig=null,renderer=null,runtime=null,adapter=null,observer=null,disposed=false,resizeHandler=null,pagehideHandler=null,stageScene=null,camera=null,canvas=null;
   var onError=typeof options.onError==="function"?options.onError:function(){};
   function cleanup(){

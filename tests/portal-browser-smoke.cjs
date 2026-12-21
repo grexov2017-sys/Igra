@@ -88,8 +88,9 @@ const {chromium}=require("playwright");
      if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");
      if(!/Отменить/.test(albumBoard.tools)||!/Залить номер/.test(albumBoard.tools)||!/Очистить/.test(albumBoard.tools))failures.push("coloring: undo/fill/clear controls are missing");
     }
-    const exit=await page.evaluate(()=>{Screens.games();return{state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
-    if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
+    const exit=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false};b.click();return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
+    if(exit.missing)failures.push(key+": in-game catalogue button is missing");
+    if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");
     if(!exit.nav)failures.push(key+": navigation not restored");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }

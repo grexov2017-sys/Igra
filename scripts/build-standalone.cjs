@@ -11,20 +11,22 @@ function replaceOne(re,replacement,label){
 }
 const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
-let portal=read("portal/portal-shell.js");
-portal=portal.replace('W.location.href="projects/mafia-poker-club/index.html";','if(W.toast)W.toast("Mafia Poker Club будет включён после отдельной приёмки.");');
-portal=portal.replace('W.location.href="projects/mafia-durak-society/index.html";','if(W.toast)W.toast("Mafia Durak Society будет включён после отдельной приёмки.");');
-if(portal.includes('W.location.href="projects/mafia-poker-club/index.html"')||portal.includes('W.location.href="projects/mafia-durak-society/index.html"'))throw new Error("separate-project local links were not converted to offline notices");
-portal=portal.replace(/<\/script/gi,"<\\/script");
+const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
+const poker=read("projects/mafia-poker-club/index.html");
+const durak=read("projects/mafia-durak-society/index.html");
+if(/<script\b[^>]*\bsrc=["']engine\.js["']/i.test(poker+durak))throw new Error("Mafia app engine must be inlined before bundling");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,
  '<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
 replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,
  '<script data-um-bundle="games/slovolov.js">\n'+slovolov+'\n</script>',"Slovolov script");
 replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,
  '<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
-html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"candidate\">\n</head>");
-const out=process.argv[2]||"dist/Igra-standalone-candidate.html";
+const layer='<div id="umMafiaLayer" class="um-mafia-layer" hidden><button id="umMafiaClose" class="um-mafia-close" type="button" aria-label="Вернуться в портал">← В портал</button><iframe id="umMafiaFrame" class="um-mafia-frame" title="Дополнительная игра"></iframe></div>';
+const templates='<template id="umMafiaTemplate-poker">'+Buffer.from(poker,"utf8").toString("base64")+'</template><template id="umMafiaTemplate-durak">'+Buffer.from(durak,"utf8").toString("base64")+'</template>';
+replaceOne(/<\/body\s*>/i,layer+templates+"\n</body>","embedded Mafia projects");
+html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
+const out=process.argv[2]||"dist/Igra-standalone.html";
 const dest=path.resolve(root,out);
 fs.mkdirSync(path.dirname(dest),{recursive:true});
 fs.writeFileSync(dest,html,"utf8");
-console.log("Standalone candidate built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes)");
+console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 32 games + Poker + Durak).");

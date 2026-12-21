@@ -1,0 +1,87 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {chromium}=require("playwright");
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+ const page=await context.newPage(),pageErrors=[];
+ page.on("pageerror",e=>pageErrors.push(e.message));
+ const origin="http://127.0.0.1:8765";
+ await page.route("**/*",route=>{
+  const u=new URL(route.request().url());
+  if(u.origin===origin)return route.continue();
+  return route.abort();
+ });
+ try{
+  await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
+  await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),{timeout:20000});
+  const boot=await page.evaluate(()=>({
+   app:!!document.getElementById("app"),stage:!!document.getElementById("stage"),
+   nav:[...document.querySelectorAll("#umPortalNav button")].map(x=>x.innerText.trim()),
+   meta:Object.keys(META||{}).length,order:(ORDER||[]).length,
+   portal:document.body.classList.contains("um-portal-on")
+  }));
+  assert.ok(boot.app&&boot.stage&&boot.portal,"portal shell mounted");
+  assert.deepEqual(boot.nav.map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).length,5,"five bottom navigation destinations");
+  assert.equal(boot.meta,32);assert.equal(boot.order,32);
+  async function nav(label){await page.locator("#umPortalNav button").filter({hasText:label}).click();}
+  await nav("Игры");
+  const search=page.locator('#stage input[aria-label="Поиск игр"]');
+  await search.waitFor();
+  assert.equal(await page.locator("#stage .um-game").count(),32,"all 32 catalogue cards visible");
+  const filterMetrics=await page.locator("#stage .um-filter button").first().evaluate(el=>({min:getComputedStyle(el).minHeight,font:getComputedStyle(document.querySelector("#stage .um-search")).fontSize}));
+  assert.ok(parseFloat(filterMetrics.min)>=44,"category filters meet 44px touch target");
+  assert.ok(parseFloat(filterMetrics.font)>=16,"search text avoids mobile auto-zoom");
+  const fav=page.locator("#stage .um-game-wrap").first().locator(".um-fav-toggle");
+  await fav.click();assert.equal(await fav.getAttribute("aria-pressed"),"true");
+  await fav.click();assert.equal(await fav.getAttribute("aria-pressed"),"false");
+  await search.fill("Судоку");
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===1);
+  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 32/);
+  await search.fill("");
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===32);
+  await nav("Магазин");
+  await page.locator('#stage [aria-label="Категории магазина"]').waitFor();
+  await page.locator("#stage .um-filter button").filter({hasText:"Рубашки карт"}).click();
+  assert.match(await page.locator("#stage [role=status]").innerText(),/пока не продаёт предметы/);
+  await nav("Профиль");
+  const name=page.locator("#umProfileName");await name.fill("Browser Smoke");await name.press("Enter");
+  await page.waitForFunction(()=>document.querySelector("#stage .um-h1")?.innerText==="Browser Smoke");
+  await nav("Ещё");
+  assert.match(await page.locator("#stage").innerText(),/Инструменты/);
+  await page.setViewportSize({width:320,height:720});
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  assert.ok(overflow<=1,"320px viewport has no horizontal page overflow: "+overflow);
+  await page.setViewportSize({width:390,height:844});
+  await nav("Игры");
+  const keys=await page.evaluate(()=>Object.keys(META));
+  assert.equal(keys.length,32);
+  const failures=[];
+  for(const key of keys){
+   try{
+    const start=await page.evaluate(k=>{
+     Screens.games();
+     Play.startFree(k);
+     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state};
+    },key);
+    await page.waitForTimeout(80);
+    const rendered=await page.evaluate(()=>({
+     type:Play.type,stateType:Play.stateType,hasState:!!Play.state,
+     fallback:document.getElementById("stage").innerText.includes("Не удалось построить задание"),
+     stageText:document.getElementById("stage").innerText.slice(0,120),
+     nav:!!document.getElementById("umPortalNav")
+    }));
+    if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start");
+    if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw");
+    if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
+    if(rendered.nav)failures.push(key+": bottom navigation visible during game");
+    const exit=await page.evaluate(()=>{Screens.games();return{state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")};});
+    if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
+    if(!exit.nav)failures.push(key+": navigation not restored on exit");
+   }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
+  }
+  assert.deepEqual(failures,[],"all 32 games must start, render and clean up");
+  assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors");
+  console.log("Portal browser smoke: mobile 390×844 and narrow 320×720; 5-tab navigation, 32-game catalogue, search/filter, favorites, shop/profile, and all 32 game start/render/exit cycles passed.");
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

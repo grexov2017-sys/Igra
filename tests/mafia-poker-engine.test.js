@@ -6,6 +6,7 @@ assert.match(html,/<meta name="viewport"/);
 assert.match(html,/виртуальные фишки/);
 assert.ok(!html.includes('<script src="engine.js"></script>'),"Poker HTML must not depend on neighboring engine.js");
 assert.ok(html.includes("const funded=s.stacks.map((stack,i)=>stack>0?i:-1).filter(i=>i>=0);"),"embedded Poker core must skip eliminated seats when rotating blinds");
+assert.ok(html.includes("post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;"),"embedded Poker core must set preflop call price to the posted big blind");
 assert.ok(html.includes("if(!eligible.length)eligible=live;"),"embedded Poker core must award folded-only side-pot layers");
 assert.ok(html.includes("winners.sort((a,b)=>((a.i-(s.dealer+1)+4)%4)-((b.i-(s.dealer+1)+4)%4));"),"embedded Poker core must allocate odd chips clockwise from dealer");
 assert.ok(html.includes("root.MafiaPokerCore=api"),"Poker engine is embedded in standalone HTML");

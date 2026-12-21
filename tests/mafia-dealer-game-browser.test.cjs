@@ -4,6 +4,7 @@ const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]});
  const page=await browser.newPage({viewport:{width:1365,height:900}});
+ await page.emulateMedia({reducedMotion:"no-preference"});
  const errors=[],failed=[],consoleMessages=[],badResponses=[];
  page.on("pageerror",error=>errors.push(error.stack||error.message));
  page.on("console",message=>consoleMessages.push(message.type()+": "+message.text()));
@@ -42,9 +43,11 @@ const {chromium}=require("playwright");
   assert.ok(result.stageSize&&result.stageSize[0]>0&&result.stageSize[1]>0,game+" dealer stage must have a visible layout box");
   assert.ok(result.canvasSize&&result.canvasSize[0]>0&&result.canvasSize[1]>0,game+" WebGL canvas must have a non-empty drawing buffer");
   const deal=await target.locator("body").evaluate(async()=>{
-   const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage"),result=await game.deal();
-   return {result:result,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible};
+   const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage");
+   const outcome=await Promise.race([game.deal().then(result=>({result:result})),new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),8000))]);
+   return {result:outcome.result||false,timeout:!!outcome.timeout,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning()};
   });
+  assert.equal(deal.timeout,false,game+" procedural deal sequence must finish within eight seconds: "+JSON.stringify(deal));
   assert.equal(deal.result.ok,true,game+" procedural deal sequence must complete");
   assert.equal(deal.marker,"release",game+" sequence must report the release marker");
   assert.equal(deal.cardVisibleAtGrip,"true",game+" card must become visible in the dealer hand at the grip marker");

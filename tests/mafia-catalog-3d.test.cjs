@@ -89,4 +89,4 @@ for(let seed=1;seed<=100;seed++){
  assert.ok(game.finished,"seeded Durak game must reach a terminal state without stalling");
 }
 
-console.log("Mafia visual contracts, poker side pots and 100 full Durak simulations verified.");
+console.log("Mafia CSS 3D/DOM visual contracts, poker side pots and 100 full Durak simulations verified; no WebGL or rigged-hand claim.");

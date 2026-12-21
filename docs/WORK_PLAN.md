@@ -944,3 +944,13 @@
 
 
 - Mobile dealer layout acceptance (2026-12-21): extended the real browser acceptance to reopen Poker and Durak at a 390×844 viewport after the reduced-motion check, and assert both dealer stage layout boxes and WebGL drawing buffers have non-zero dimensions. The full browser workflow #50765568715 passed: GLB/WebGL preview; six-phase deal sequence in direct and embedded Poker/Durak; reduced-motion bypass; both mobile dealer layouts; all 32 mobile portal games; standalone offline package; and embedded Mafia inside standalone. Static checks #50765568568 and asset pipeline #50765568529 passed. The standalone build step confirmed the artifact was already up to date after commit 3df1bbe, so no redundant artifact commit was necessary. This is a mobile viewport smoke check, not a substitute for visual review on physical Android hardware. Remaining: physical-device rendering, hand/card placement, and final art-direction acceptance.
+
+
+### Sea Battle Pro helper timer lifecycle (2026-12-21)
+
+- В дополнении «Морской бой» этапа 2 найден подтверждённый фоновый polling: безусловный `setInterval(..., 250)` продолжал просыпаться во всех разделах портала, хотя полезная работа выполнялась только при активной игре Sea Battle.
+- Исправлено в `Hello World.html`: таймер запускается при draw активной игры, не дублируется при повторном draw, останавливается синхронно в stop, при скрытии документа и сам очищается при потере активного Sea Battle state; при возврате на страницу активная игра возобновляет один таймер.
+- Добавлен динамический VM regression test `tests/sea-battle-lifecycle.test.cjs`: no timer outside game, single timer on enter/redraw, pause/resume on visibility, stale-state self-stop and synchronous stop on exit.
+- Source commit: `fc5b2bb360bf2cfac0dfbbd2f1057a2114aad0c9`; regression test commit: `6cda83f55fdfcb8110e01c7d4b3a8d2efd12c0e7`; Portal Static workflow wiring commit: `00436a1d1b765b2a74665795ba5f77356da51729`.
+- Portal Static run #50767237787: queued at checkpoint time; do not mark the change accepted until this run (and the follow-up documentation checkpoint run) succeeds. No Android device test is implied.
+- Scope: only `redesign/portal-foundation`; no gameplay rules, user data, standalone distribution, `main`, server or Supabase changed.

@@ -12,6 +12,6 @@ assert.ok(draw.includes("clearRect"),"each frame clears the previous frame");
 assert.doesNotMatch(draw,/drawImage|this\.img|\.tile\(/,"water renderer must not tile external bitmaps or stretch a damaged texture");
 assert.ok(!html.includes("try{SeaAssets.warm();}catch(e){}"),"Sea Battle does not fetch the unused remote water texture");
 assert.ok(!html.includes("win.__SEA_PERF__=1"),"Sea Battle water is not forcibly disabled on every device");
-assert.ok((html.match(/win\\.__SEA_PERF__=!!\\(UMX\\.HW&&UMX\\.HW\\.weak\\)/g)||[]).length===2,"water animation is disabled only on weak devices");
+assert.ok((html.match(/win\.__SEA_PERF__=!!\(UMX\.HW&&UMX\.HW\.weak\)/g)||[]).length===2,"water animation is disabled only on weak devices");
 assert.ok(html.includes("Engine.prototype.refresh=function(){this.size();};"),"resize refresh only recalculates canvas geometry");
 console.log("Sea Battle water: smooth local gradients only; no repeated bitmap tiling or remote texture dependency.");

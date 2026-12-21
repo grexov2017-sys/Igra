@@ -74,15 +74,15 @@ const {chromium}=require("playwright");
      type:Play.type,stateType:Play.stateType,hasState:!!Play.state,
      fallback:document.getElementById("stage").innerText.includes("Не удалось построить задание"),
      stageText:document.getElementById("stage").innerText.slice(0,120),
-     nav:!!document.getElementById("umPortalNav")
+     navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden
     }));
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start");
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw");
     if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
-    if(rendered.nav)failures.push(key+": bottom navigation visible during game");
-    const exit=await page.evaluate(()=>{Screens.games();return{state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")};});
+    if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");
+    const exit=await page.evaluate(()=>{Screens.games();var n=document.getElementById("umPortalNav");return{state:Play.state,stateType:Play.stateType,navVisible:!!n&&!n.hidden};});
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
-    if(!exit.nav)failures.push(key+": navigation not restored on exit");
+    if(!exit.navVisible)failures.push(key+": navigation not restored on exit");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
   assert.deepEqual(failures,[],"all 32 games must start, render and clean up");

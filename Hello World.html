@@ -5349,7 +5349,7 @@ var ctl=E("div","tz-ctl");
 [["◀","Влево",function(){tzMove(S,-1);}],
 ["⟳","Поворот",function(){tzRotate(S,1);}],
 ["▶","Вправо",function(){tzMove(S,1);}],
-["⤓","Сброс",function(){tzHard(S);}]].forEach(function(p,i){
+["⤓","Уронить",function(){tzHard(S);}]].forEach(function(p,i){
 var b=E("button",i===1?"rot":i===3?"drop":"");
 b.type="button";b.innerHTML=p[0]+'<small>'+p[1]+'</small>';b.title=p[1];b.setAttribute("aria-label",p[1]);
 b.onclick=function(ev){ev.preventDefault();p[2]();};

@@ -4,7 +4,7 @@ var W=window,D=document;
 if(W.__UM_PORTAL_SHELL__)return;
 var A=W.__UM_DEBUG__;
 if(!A||!A.Screens||!A.Play||!A.G||!A.META||!A.ORDER)return;
-["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
+["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp","News","askName","openAbout"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
 W.META=A.META;W.ORDER=A.ORDER;
 var S=W.Screens,P=W.Play;
 W.__UM_PORTAL_SHELL__=true;

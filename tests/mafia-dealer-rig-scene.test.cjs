@@ -1,0 +1,59 @@
+"use strict";
+const assert=require("node:assert/strict");
+const sceneFactory=require("../projects/mafia-shared/dealer-rig-scene.js");
+function fixture(){
+ const calls=[],listeners={},docListeners={},mount={style:{},clientWidth:800,clientHeight:450,children:[],appendChild(node){node.parentNode=this;this.children.push(node);},removeChild(node){this.children=this.children.filter(x=>x!==node);node.parentNode=null;},getBoundingClientRect(){return {width:800,height:450};}};
+ class Scene{constructor(){this.children=[];}add(node){this.children.push(node);}}
+ class Camera{constructor(fov,aspect,near,far){this.fov=fov;this.position={set:(...v)=>{this.positionValue=v;}};}updateProjectionMatrix(){calls.push("projection");}}
+ class Light{constructor(color,intensity){this.color=color;this.intensity=intensity;this.position={set:(...v)=>{this.positionValue=v;}};}}
+ class Renderer{constructor(opts){this.options=opts;this.domElement={style:{},setAttribute(){},parentNode:null};this.outputColorSpace=null;this.toneMapping=null;}setPixelRatio(v){this.pixelRatio=v;}setSize(w,h){this.size=[w,h];}render(scene,camera){calls.push("render");}dispose(){calls.push("renderer-dispose");}forceContextLoss(){calls.push("context-loss");}}
+ const rig={scene:{name:"dealer"},dispose(){calls.push("rig-dispose");}};
+ const adapter={update(){},dispose(){calls.push("adapter-dispose");}};
+ let runtimeOptions=null,runtimeEnvironment=null;
+ const runtime={start(){calls.push("runtime-start");return true;},dispose(){calls.push("runtime-dispose");}};
+ const env={
+  document:{hidden:false,addEventListener:(n,fn)=>{docListeners[n]=fn;},removeEventListener:(n,fn)=>{if(docListeners[n]===fn)delete docListeners[n];}},
+  devicePixelRatio:3,
+  requestAnimationFrame:fn=>{calls.push("raf");return 1;},cancelAnimationFrame:id=>calls.push("cancel:"+id),
+  addEventListener:(n,fn)=>{listeners[n]=fn;},removeEventListener:n=>{delete listeners[n];},
+  matchMedia:()=>({matches:false}),getComputedStyle:()=>({position:"static"}),
+  ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){calls.push("observe");}disconnect(){calls.push("disconnect");}},
+  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{calls.push("load:"+path);assert.deepEqual(opts.requiredBones,["RightHand"]);return rig;}};},
+  adapterFactory:(THREE,loaded,opts)=>{calls.push("adapter-factory");assert.equal(loaded,rig);assert.equal(opts.phaseClips.GRIP_CARD,"Grip");return adapter;},
+  runtimeFactory:(a,e,o)=>{runtimeEnvironment=e;runtimeOptions=o;assert.equal(a,adapter);return runtime;}
+ };
+ const THREE={Scene,PerspectiveCamera:Camera,AmbientLight:Light,DirectionalLight:Light,WebGLRenderer:Renderer,SRGBColorSpace:"srgb",ACESFilmicToneMapping:1};
+ class GLTFLoader{}
+ return {calls,mount,env,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
+}
+(async function(){
+ const f=fixture(),stage=sceneFactory.create(f.THREE,f.GLTFLoader,f.env);
+ const mounted=await stage.load({mount:f.mount,path:"assets/vera.glb",requiredBones:["RightHand"],phaseClips:{GRIP_CARD:"Grip"}});
+ assert.equal(f.mount.children.length,1);
+ assert.equal(mounted.rig,f.rig);
+ assert.equal(mounted.renderer.pixelRatio,1.5);
+ assert.equal(mounted.renderer.size[0],800);
+ assert.ok(f.calls.includes("runtime-start"));
+ assert.ok(f.calls.includes("render"));
+ assert.equal(f.runtimeOptions.reducedMotion,false);
+ mounted.dispose();mounted.dispose();
+ assert.equal(mounted.isDisposed(),true);
+ assert.equal(f.mount.children.length,0);
+ for(const call of ["disconnect","runtime-dispose","rig-dispose","renderer-dispose","context-loss"])assert.ok(f.calls.includes(call),call);
+ assert.equal(f.calls.filter(x=>x==="rig-dispose").length,1);
+ assert.equal(f.calls.filter(x=>x==="renderer-dispose").length,1);
+
+ const failed=fixture(),failure=new Error("adapter init failed");
+ failed.env.adapterFactory=()=>{throw failure;};
+ const errors=[];
+ await assert.rejects(sceneFactory.create(failed.THREE,failed.GLTFLoader,failed.env).load({mount:failed.mount,path:"assets/fail.glb",onError:e=>errors.push(e)}),/adapter init failed/);
+ assert.equal(errors[0],failure);
+ assert.equal(failed.mount.children.length,0);
+ assert.ok(failed.calls.includes("rig-dispose"));
+ assert.ok(failed.calls.includes("renderer-dispose"));
+
+ const invalid=fixture();
+ assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);
+ await assert.rejects(sceneFactory.create(invalid.THREE,invalid.GLTFLoader,invalid.env).load({mount:invalid.mount,path:""}),/bundled dealer GLB path/);
+ console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, animation wiring, fallback cleanup and idempotent disposal verified.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

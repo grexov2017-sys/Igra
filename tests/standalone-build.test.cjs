@@ -51,12 +51,12 @@ assert.ok(pokerTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{
 assert.ok(pokerTemplate.includes("function newHand(){\ngameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"standalone cancels Poker AI timer on new hand");
 assert.ok(pokerTemplate.includes("function reset(){gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"standalone cancels Poker AI timer on reset");
 assert.ok(pokerTemplate.includes("gameEpoch=0,aiTimer=0,handTimer=0;"),"standalone initializes independent Poker AI and hand animation timers");
-assert.ok(durakTemplate.includes("gameEpoch=0,aiTimer=0,handTimer=0;"),"standalone initializes independent Durak AI and hand animation timers");
 assert.ok(pokerTemplate.includes("if(handTimer){clearTimeout(handTimer);handTimer=0;}"),"standalone replaces stale Poker hand animation timeouts");
 assert.ok(pokerTemplate.includes('handTimer=setTimeout(()=>{stage.classList.remove("hand-action");handTimer=0;},680);'),"standalone clears the current Poker hand animation timeout");
 const durakTemplateMatch=html.match(/<template id="umMafiaTemplate-durak">([A-Za-z0-9+/=]+)<\/template>/);
 assert.ok(durakTemplateMatch,"Durak template must be present in standalone");
 const durakTemplate=Buffer.from(durakTemplateMatch[1],"base64").toString("utf8");
+assert.ok(durakTemplate.includes("gameEpoch=0,aiTimer=0,handTimer=0;"),"standalone initializes independent Durak AI and hand animation timers");
 assert.ok(durakTemplate.includes("gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}"),"standalone embeds Durak AI timer cancellation on restart");
 assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");
 assert.ok(durakTemplate.includes("if(handTimer){clearTimeout(handTimer);handTimer=0;}"),"standalone replaces stale Durak hand animation timeouts");

@@ -14,6 +14,13 @@ assert.match(webglRenderer,/pagehide/,"renderer must dispose on iframe/page tear
 assert.match(webglRenderer,/ResizeObserver/,"renderer must resize with its table container");
 assert.match(webglRenderer,/cancelAnimationFrame/,"renderer must cancel its animation frame when paused");
 assert.match(webglRenderer,/prefers-reduced-motion/,"renderer must respect reduced-motion preferences");
+assert.match(shell,/Poker · клубы/,"portal shop exposes a dedicated Poker club category");
+assert.match(shell,/Дурак · клубы/,"portal shop exposes a dedicated Durak club category");
+for(const key of ["pokerRoom","pokerTable","pokerBack","durakRoom","durakTable","durakBack"])assert.ok(shell.includes(key),"dedicated Mafia cosmetic catalog: "+key);
+for(const id of ["poker_room_skyline","poker_table_gold","poker_back_royal","durak_room_rooftop","durak_table_midnight","durak_back_legend"])assert.ok(shell.includes(id),"premium Mafia cosmetic: "+id);
+assert.match(shell,/--um-club-bg/,"equipped club interiors are applied to the isolated Mafia game");
+assert.match(poker,/background:var\(--um-club-bg/,"Poker supports equipped club interiors");
+assert.match(durak,/background:var\(--um-club-bg/,"Durak supports equipped club interiors");
 assert.match(poker,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Poker must load the shared renderer");
 assert.match(durak,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Durak must load the shared renderer");
 assert.match(shell,/var categories=\["Все".*"Карточные"\]/);

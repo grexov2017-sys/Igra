@@ -10,8 +10,6 @@ on:
       - tests/portal-browser-smoke.cjs
       - tests/standalone-build.test.cjs
       - scripts/**
-      - tests/standalone-build.test.cjs
-      - scripts/**
       - .github/workflows/portal-browser-smoke.yml
   pull_request:
     branches:
@@ -20,6 +18,8 @@ on:
       - Hello World.html
       - portal/**
       - tests/portal-browser-smoke.cjs
+      - tests/standalone-build.test.cjs
+      - scripts/**
       - .github/workflows/portal-browser-smoke.yml
 
 jobs:

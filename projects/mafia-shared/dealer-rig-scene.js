@@ -23,7 +23,7 @@ function create(THREE,GLTFLoader,environment){
    if(resizeHandler){try{environment.removeEventListener("resize",resizeHandler);}catch(e){}resizeHandler=null;}
    if(pagehideHandler){try{environment.removeEventListener("pagehide",pagehideHandler);}catch(e){}pagehideHandler=null;}
    if(runtime){try{runtime.dispose();}catch(e){}runtime=null;}
-   else if(adapter&&typeof adapter.dispose==="function"){try{adapter.dispose();}catch(e){}}
+   if(adapter&&typeof adapter.dispose==="function"){try{adapter.dispose();}catch(e){}}
    adapter=null;
    if(rig){try{rig.dispose();}catch(e){}rig=null;}
    if(renderer){

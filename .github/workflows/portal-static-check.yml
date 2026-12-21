@@ -22,6 +22,8 @@ jobs:
         run: |
           node --check portal/portal-shell.js
           node --check games/slovolov.js
+      - name: Verify Rebus 3000-level campaign generation
+        run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels
         run: node tests/matches-campaign.test.js
       - name: Verify Slovolov word-search campaign

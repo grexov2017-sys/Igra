@@ -12,7 +12,7 @@ function inside(base,relative){
   return resolved;
 }
 function sha256(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
-function validateGLB(bytes,id){
+function validateGLB(bytes,id,requireRigged){
   if(bytes.length<20||bytes.toString("ascii",0,4)!=="glTF")fail(id+": invalid GLB magic/header");
   if(bytes.readUInt32LE(4)!==2)fail(id+": GLB version must be 2");
   if(bytes.readUInt32LE(8)!==bytes.length)fail(id+": GLB declared total length does not match file");
@@ -33,10 +33,10 @@ function validateGLB(bytes,id){
     offset+=length;
   }
   if(offset!==bytes.length||!hasJSON)fail(id+": GLB must contain a complete JSON chunk");
-  for(const key of ["nodes","meshes","skins","animations","scenes"]) {
+  for(const key of (requireRigged===false?["nodes","animations","scenes"]:["nodes","meshes","skins","animations","scenes"])) {
     if(!Array.isArray(document[key])||!document[key].length)fail(id+": GLB must contain non-empty "+key);
   }
-  if(!document.skins.some(skin=>Array.isArray(skin.joints)&&skin.joints.length))fail(id+": GLB has no usable skin joints");
+  if(requireRigged!==false&&!document.skins.some(skin=>Array.isArray(skin.joints)&&skin.joints.length))fail(id+": GLB has no usable skin joints");
   return document;
 }
 function verify(manifest,base){
@@ -69,7 +69,7 @@ function verify(manifest,base){
     const model=inside(base,item.model);
     if(!fs.existsSync(model)||!fs.statSync(model).isFile())fail(item.id+": missing GLB "+item.model);
     const bytes=fs.readFileSync(model);
-    const gltf=validateGLB(bytes,item.id);
+    const gltf=validateGLB(bytes,item.id,true);
     if(Array.isArray(gltf.extensionsRequired)&&gltf.extensionsRequired.includes("EXT_meshopt_compression")&&!runtime.decoderModule)fail(item.id+": GLB requires EXT_meshopt_compression but no local decoderModule is configured");
     const declared=Number(item.bytes);
     if(!Number.isSafeInteger(declared)||declared!==bytes.length)fail(item.id+": declared byte size does not match file");
@@ -85,7 +85,26 @@ function verify(manifest,base){
     const nodeNames=new Set(gltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
     for(const bone of item.requiredBones)if(!nodeNames.has(bone))fail(item.id+": GLB is missing required bone node "+bone);
     const clipNames=new Set(gltf.animations.map(animation=>animation&&animation.name).filter(name=>typeof name==="string"));
-    for(const clip of item.requiredClips)if(!clipNames.has(clip))fail(item.id+": GLB is missing required animation clip "+clip);
+    const animationAssets=item.animationAssets||[];
+    if(!Array.isArray(animationAssets))fail(item.id+": animationAssets must be an array");
+    for(const [animationIndex,asset] of animationAssets.entries()){
+      if(!asset||typeof asset.path!=="string"||!asset.path.endsWith(".glb"))fail(item.id+": animation asset "+animationIndex+" must be a local .glb");
+      const animationFile=inside(base,asset.path);
+      if(!fs.existsSync(animationFile)||!fs.statSync(animationFile).isFile())fail(item.id+": missing animation GLB "+asset.path);
+      const animationBytes=fs.readFileSync(animationFile);
+      const animationGltf=validateGLB(animationBytes,item.id+" animation "+animationIndex,false);
+      if(!Number.isSafeInteger(Number(asset.bytes))||Number(asset.bytes)!==animationBytes.length)fail(item.id+": animation byte size mismatch for "+asset.path);
+      if(typeof asset.sha256!=="string"||asset.sha256!==sha256(animationFile))fail(item.id+": animation SHA-256 mismatch for "+asset.path);
+      if(Array.isArray(animationGltf.extensionsRequired)&&animationGltf.extensionsRequired.includes("EXT_meshopt_compression")&&!runtime.decoderModule)fail(item.id+": animation GLB requires EXT_meshopt_compression but no local decoderModule is configured");
+      const animationNodes=new Set(animationGltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
+      for(const bone of item.requiredBones)if(!animationNodes.has(bone))fail(item.id+": animation GLB "+asset.path+" is missing required bone node "+bone);
+      for(const animation of animationGltf.animations){
+        if(!animation||typeof animation.name!=="string"||!animation.name.trim())fail(item.id+": animation GLB contains an unnamed clip");
+        if(clipNames.has(animation.name))fail(item.id+": duplicate animation clip "+animation.name);
+        clipNames.add(animation.name);
+      }
+    }
+    for(const clip of item.requiredClips)if(!clipNames.has(clip))fail(item.id+": missing required animation clip "+clip);
   }
   return {ready:true,characters:characters.length};
 }

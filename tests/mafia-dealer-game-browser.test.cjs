@@ -11,19 +11,23 @@ const {chromium}=require("playwright");
  page.on("requestfailed",request=>failed.push(request.url()+": "+request.failure()?.errorText));
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>{
-   const url=route.request().url();
-   if(/^(about:|blob:|data:)/i.test(url))return route.continue();
-   try{return new URL(url).origin===origin?route.continue():route.abort();}
-   catch(error){return route.abort();}
-  });
+  const url=route.request().url();
+  if(/^(about:|blob:|data:)/i.test(url))return route.continue();
+  try{return new URL(url).origin===origin?route.continue():route.abort();}
+  catch(error){return route.abort();}
+ });
  async function checkFrame(target,game){
-  await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:10000}).catch(async error=>{
-   const diagnostic=await target.evaluate(()=>{const host=document.getElementById("mafiaDealerStage");return {url:location.href,host:!!host,state:host&&host.dataset.state,error:host&&host.dataset.error,three:!!window.UMMafiaThree,scene:!!window.UMDealerRigScene,loader:!!window.UMDealerRigLoader,integration:!!window.__UMDealerGame};});
-   throw new Error("dealer stage never reached ready/fallback state: "+JSON.stringify({diagnostic,errors,failed,badResponses,consoleMessages})+"; "+error.message);
-  });
-  const stateInfo=await target.locator("#mafiaDealerStage").evaluate(node=>({state:node.dataset.state,error:node.dataset.error}));
-  assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no diagnostic"));
-  const result=await target.evaluate(()=>{
+  const stage=target.locator("#mafiaDealerStage");
+  await stage.waitFor({state:"attached",timeout:15000});
+  const stateInfo=await stage.evaluate(node=>new Promise(resolve=>{
+   const read=()=>({state:node.dataset.state||"loading",error:node.dataset.error||null});
+   const initial=read();if(initial.state!=="loading"){resolve(initial);return;}
+   const observer=new MutationObserver(()=>{const value=read();if(value.state!=="loading"){observer.disconnect();clearTimeout(timer);resolve(value);}});
+   observer.observe(node,{attributes:true,attributeFilter:["data-state","data-error"]});
+   const timer=setTimeout(()=>{observer.disconnect();resolve(read());},10000);
+  }));
+  assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no stage diagnostic"));
+  const result=await target.locator("body").evaluate(()=>{
    const state=window.__UMDealerGame,current=state&&state.current,host=document.getElementById("mafiaDealerStage");
    return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,canvas:!!(host&&host.querySelector("canvas"))};
   });
@@ -33,31 +37,22 @@ const {chromium}=require("playwright");
   assert.equal(result.rightHand,true);
   assert.deepEqual(result.clips,["Idle","Talk","Thoughtful","Walk"]);
   assert.equal(result.canvas,true);
-  await target.evaluate(()=>{window.__UMDealerGame.play("TALK");return true;});
+  await target.locator("body").evaluate(()=>{window.__UMDealerGame.play("TALK");return true;});
  }
  try{
   await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});
-  await checkFrame(page.mainFrame(),"poker");
+  await checkFrame(page,"poker");
   await page.goto(origin+"/projects/mafia-durak-society/index.html",{waitUntil:"domcontentloaded"});
-  await checkFrame(page.mainFrame(),"durak");
+  await checkFrame(page,"durak");
   await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>typeof window.__UMOpenMafiaProject==="function");
   await page.evaluate(()=>window.__UMOpenMafiaProject("poker"));
-  await page.waitForFunction(()=>{const frame=document.getElementById("umMafiaFrame"),doc=frame&&frame.contentDocument,stage=doc&&doc.getElementById("mafiaDealerStage");return !!(stage&&["ready","fallback","unavailable"].includes(stage.dataset.state)&&doc.defaultView.__UMDealerGame?.game==="poker");},null,{timeout:30000});
-  const pokerStatus=await page.evaluate(()=>{const n=document.getElementById("umMafiaFrame")?.contentDocument?.getElementById("mafiaDealerStage");return n?{state:n.dataset.state,error:n.dataset.error}:null;});
-  assert.equal(pokerStatus?.state,"ready","standalone Poker dealer stage failed: "+(pokerStatus?.error||"no stage diagnostic"));
-  const pokerFrame=page.frames().find(frame=>frame.parentFrame()===page.mainFrame());
-  assert.ok(pokerFrame,"standalone Poker iframe must be accessible same-origin");
-  await checkFrame(pokerFrame,"poker");
+  await checkFrame(page.frameLocator("#umMafiaFrame"),"poker");
   await page.evaluate(()=>window.__UMOpenMafiaProject("durak"));
-  await page.waitForFunction(()=>{const frame=document.getElementById("umMafiaFrame"),doc=frame&&frame.contentDocument,stage=doc&&doc.getElementById("mafiaDealerStage");return !!(stage&&["ready","fallback","unavailable"].includes(stage.dataset.state)&&doc.defaultView.__UMDealerGame?.game==="durak");},null,{timeout:30000});
-  const durakStatus=await page.evaluate(()=>{const n=document.getElementById("umMafiaFrame")?.contentDocument?.getElementById("mafiaDealerStage");return n?{state:n.dataset.state,error:n.dataset.error}:null;});
-  assert.equal(durakStatus?.state,"ready","standalone Durak dealer stage failed: "+(durakStatus?.error||"no stage diagnostic"));
-  const durakFrame=page.frames().find(frame=>frame.parentFrame()===page.mainFrame());
-  assert.ok(durakFrame,"standalone Durak iframe must be accessible same-origin");
-  await checkFrame(durakFrame,"durak");
+  await checkFrame(page.frameLocator("#umMafiaFrame"),"durak");
   assert.deepEqual(errors,[],"multi-file and standalone dealer integration must not emit uncaught errors");
   assert.deepEqual(failed,[],"dealer integration must not make failed or remote requests");
+  assert.deepEqual(badResponses,[],"dealer integration must not return failed local assets");
   console.log("Mafia game integration browser test: Poker and Durak load both directly and inside standalone srcdoc, with 80-bone rigs, local GLBs, aliased clips and Talk playback.");
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

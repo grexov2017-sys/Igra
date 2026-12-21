@@ -1140,3 +1140,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Mobile browser smoke #369 passed on the same source commit: https://github.com/grexov2017-sys/Igra/actions/runs/50782027348. The run verified GLB/WebGL dealer animation, Poker and Durak in multi-file and standalone modes, all 32 games in the mobile browser, standalone offline behaviour, Mafia projects and embedded Poker/Durak.
 - The workflow completed `Commit verified standalone distribution` successfully and published commit `0c939abc091e977e76bcaace18bfe39aa3783b81`. The branch artifact `dist/Igra-standalone.html` was fetched and checked (11,885,397 characters); it contains the current Snake speed formula with base 151 and the first-level normal-speed policy comment.
 - Automated Chromium coverage is not physical Android Chrome/WebView acceptance. The manual device gate in `docs/ANDROID_ACCEPTANCE.md` remains outstanding; no backend/Supabase/OAuth work is authorized before it.
+
+### Пользовательское решение: убрать Poker/Durak и усилить мобильный UX (2026-12-21)
+
+- Убраны обе карточные игры из активного каталога, категории, раздела дополнительных игр и магазинных категорий. Физическое удаление исходников отложено до проверки ссылок/standalone, чтобы не повредить сборку или историю; в интерфейсе игры больше не предлагаются.
+- Карточки игр в центральном каталоге и на главной увеличены: min-height 138px, на широком экране 150px, более крупные иконки и текст.
+- Общая игровая оболочка расширена до 760px на больших экранах, stage получил полную доступную ширину; общие кнопки — touch targets 48px (малые варианты 42/38px).
+- Автоматический тест fullscreen-default расширен: fullscreen остаётся opt-in, каталог содержит только 32 основные игры, а новые размеры карточек и touch targets закреплены проверками.
+- Это первый общий pass. Он не подтверждает, что все 32 индивидуальные игровые сцены уже адаптированы; следующая работа — пройти каждую игру на нескольких viewport, проверить полную логику, кампанию и порядок уровней, исправлять по фактическим дефектам.

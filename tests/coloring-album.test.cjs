@@ -49,7 +49,7 @@ A.G.coloring.draw(reloaded);
 mounted.children[3].children[1].onclick();
 mounted.children[5].children[0].onclick();
 assert.deepEqual(reloaded.paint.map(row=>Array.from(row)),reloaded.grid.map(row=>Array.from(row)),"the current picture is restored after a new game state");
-const board=mounted.children[3].children;
+const board=mounted.children[3].children[0].children;
 let wrongCell=-1,wrongValue=0;
 for(let i=0;i<reloaded.grid.length*reloaded.grid.length;i++){const v=reloaded.grid[Math.floor(i/12)][i%12];if(v&&v!==1){wrongCell=i;wrongValue=v;break;}}
 assert.ok(wrongCell>=0,"picture contains more than one target color");

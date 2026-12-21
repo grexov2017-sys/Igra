@@ -6042,8 +6042,8 @@ b.onclick=function(ev){ev.preventDefault();fn();};
 ctrl.appendChild(b);return b;};
 var btnHint,btnRotate,btnBattle,btnView,btnWater;
 btnWater=null;
-win.__SEA_PERF__=1;
-doc.body.classList.add("sea-perf");
+win.__SEA_PERF__=!!(UMX.HW&&UMX.HW.weak);
+doc.body.classList.toggle("sea-perf",win.__SEA_PERF__);
 if(S.phase==="setup"){
 mkBtn("🎲","Авто","acc",function(){
 if(!live(S))return;
@@ -16232,8 +16232,8 @@ st.textContent=
 '.sea-loupe-cell{border:1px solid rgba(125,211,252,.35)}'+
 '.sea-board{border:1px solid rgba(125,211,252,.35)}';
 doc.head.appendChild(st);
-win.__SEA_PERF__=1;
-doc.body.classList.add("sea-perf");
+win.__SEA_PERF__=!!(UMX.HW&&UMX.HW.weak);
+doc.body.classList.toggle("sea-perf",win.__SEA_PERF__);
 })();
 function boot(){
 var started=false;

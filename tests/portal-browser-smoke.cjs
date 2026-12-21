@@ -141,7 +141,16 @@ const {chromium}=require("playwright");
     const start=await page.evaluate(k=>{
      Screens.games();
      Play.startFree(k);
-     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state};
+     const desc=Object.getOwnPropertyDescriptor(G,"matches");
+     const matchesInfo=k==="matches"?{
+      mtFix:Play.state&&Play.state.mtFix,
+      legacy:Play.state&&Play.state.mt,
+      gen:!!(G.matches&&G.matches.gen),
+      genSource:G.matches&&G.matches.gen?String(G.matches.gen).slice(0,180):null,
+      getter:!!(desc&&desc.get),
+      debugPlay:!!(window.__UM_DEBUG__&&window.__UM_DEBUG__.Play)
+     }:null;
+     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,matchesInfo};
     },key);
     await page.waitForTimeout(80);
     const rendered=await page.evaluate(k=>({
@@ -151,14 +160,15 @@ const {chromium}=require("playwright");
      navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
      fullscreen:document.body.classList.contains("fs"),
      matchesReady:k!=="matches"||!!(Play.state&&Play.state.mtFix===1&&document.querySelector("#stage .mstage .mboard .mchar")),
+     matchesInfo:k==="matches"?{mtFix:Play.state&&Play.state.mtFix,legacy:Play.state&&Play.state.mt,hasBoard:!!document.querySelector("#stage .mstage .mboard .mchar"),stage:document.getElementById("stage").innerText.slice(0,180)}:null,
      seaBoard:k!=="sea"||document.querySelectorAll("#stage .sea-grid").length>=1
     }),key);
-    if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start");
-    if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw");
+    if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start "+JSON.stringify(start.matchesInfo||start));
+    if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw "+JSON.stringify(rendered.matchesInfo||rendered));
     if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
     if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");
     if(rendered.fullscreen)failures.push(key+": unexpectedly entered fullscreen without player action");
-    if(!rendered.matchesReady)failures.push("matches: actual matchstick board module did not mount");
+    if(!rendered.matchesReady)failures.push("matches: actual matchstick board module did not mount "+JSON.stringify(rendered.matchesInfo));
     if(!rendered.seaBoard)failures.push("sea: board grid did not render");
     const exit=await page.evaluate(()=>{Screens.games();var n=document.getElementById("umPortalNav");return{state:Play.state,stateType:Play.stateType,navVisible:!!n&&!n.hidden};});
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");

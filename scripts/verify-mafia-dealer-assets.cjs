@@ -40,6 +40,25 @@ function validateGLB(bytes,id,requireRigged){
   if(requireRigged!==false&&document.animations!==undefined&&!Array.isArray(document.animations))fail(id+": GLB animations must be an array when present");
   return document;
 }
+function validateAnimationClips(document,id,modelNodeNames){
+  if(!Array.isArray(document.animations))fail(id+": animations must be an array");
+  for(const [clipIndex,clip] of document.animations.entries()){
+    if(!clip||typeof clip.name!=="string"||!clip.name.trim())fail(id+": animation "+clipIndex+" has no name");
+    if(!Array.isArray(clip.samplers)||!clip.samplers.length||!Array.isArray(clip.channels)||!clip.channels.length)fail(id+": animation "+clip.name+" must contain samplers and channels");
+    for(const [channelIndex,channel] of clip.channels.entries()){
+      if(!channel||!Number.isInteger(channel.sampler)||channel.sampler<0||channel.sampler>=clip.samplers.length)fail(id+": animation "+clip.name+" channel "+channelIndex+" has an invalid sampler index");
+      const target=channel.target;
+      if(!target||!Number.isInteger(target.node)||target.node<0||target.node>=document.nodes.length)fail(id+": animation "+clip.name+" channel "+channelIndex+" has an invalid target node");
+      if(!["translation","rotation","scale","weights"].includes(target.path))fail(id+": animation "+clip.name+" channel "+channelIndex+" has an invalid target path");
+      const targetName=document.nodes[target.node]&&document.nodes[target.node].name;
+      if(!targetName||!modelNodeNames.has(targetName))fail(id+": animation "+clip.name+" targets node not present in dealer rig: "+(targetName||target.node));
+    }
+    for(const [samplerIndex,sampler] of clip.samplers.entries()){
+      if(!sampler||!Number.isInteger(sampler.input)||!Number.isInteger(sampler.output)||sampler.input<0||sampler.output<0)fail(id+": animation "+clip.name+" sampler "+samplerIndex+" has invalid accessors");
+      if(!Array.isArray(document.accessors)||sampler.input>=document.accessors.length||sampler.output>=document.accessors.length)fail(id+": animation "+clip.name+" sampler "+samplerIndex+" references missing accessors");
+    }
+  }
+}
 function verify(manifest,base){
   if(!manifest||manifest.schemaVersion!==1)fail("unsupported manifest schema");
   if(!["not-integrated","ready"].includes(manifest.status))fail("status must be not-integrated or ready");
@@ -86,7 +105,11 @@ function verify(manifest,base){
     if(!Array.isArray(item.requiredClips)||!item.requiredClips.includes("Idle"))fail(item.id+": requiredClips must include Idle");
     const nodeNames=new Set(gltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
     for(const bone of item.requiredBones)if(!nodeNames.has(bone))fail(item.id+": GLB is missing required bone node "+bone);
-    const clipNames=new Set((Array.isArray(gltf.animations)?gltf.animations:[]).map(animation=>animation&&animation.name).filter(name=>typeof name==="string"));
+    const clipNames=new Set();
+    if(Array.isArray(gltf.animations)&&gltf.animations.length){
+      validateAnimationClips(gltf,item.id,nodeNames);
+      for(const animation of gltf.animations)clipNames.add(animation.name);
+    }
     const animationAssets=item.animationAssets||[];
     if(!Array.isArray(animationAssets))fail(item.id+": animationAssets must be an array");
     for(const [animationIndex,asset] of animationAssets.entries()){
@@ -100,8 +123,8 @@ function verify(manifest,base){
       if(Array.isArray(animationGltf.extensionsRequired)&&animationGltf.extensionsRequired.includes("EXT_meshopt_compression")&&!runtime.decoderModule)fail(item.id+": animation GLB requires EXT_meshopt_compression but no local decoderModule is configured");
       const animationNodes=new Set(animationGltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
       for(const bone of item.requiredBones)if(!animationNodes.has(bone))fail(item.id+": animation GLB "+asset.path+" is missing required bone node "+bone);
+      validateAnimationClips(animationGltf,item.id+" animation "+animationIndex,nodeNames);
       for(const animation of animationGltf.animations){
-        if(!animation||typeof animation.name!=="string"||!animation.name.trim())fail(item.id+": animation GLB contains an unnamed clip");
         if(clipNames.has(animation.name))fail(item.id+": duplicate animation clip "+animation.name);
         clipNames.add(animation.name);
       }

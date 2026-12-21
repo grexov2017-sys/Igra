@@ -26,15 +26,18 @@ var bag=pool.slice(),words=[],grid=[],placed=[],i,r,c,d,ok,word,attempt,chosen=[
 for(r=0;r<size;r++)grid[r]=[];
 for(i=bag.length-1;i>0;i--){var j=R(i+1),tmp=bag[i];bag[i]=bag[j];bag[j]=tmp;}
 function place(word,kind,randomOnly){
-for(var attempt=0;attempt<(randomOnly?900:1800);attempt++){
-var dir=dirs[R(dirs.length)],rr=R(size),cc=R(size),cells=makePath(size,rr,cc,word.length,R,kind,dir[0],dir[1]);
-if(!cells)continue;
-var fits=true;
-for(var k=0;k<cells.length;k++){var old=grid[cells[k][0]][cells[k][1]];if(old&&old!==word[k]){fits=false;break;}}
-if(!fits)continue;
+function tryAt(rr,cc,dir){
+var cells=makePath(size,rr,cc,word.length,R,kind,dir[0],dir[1]);
+if(!cells)return false;
+for(var k=0;k<cells.length;k++){var old=grid[cells[k][0]][cells[k][1]];if(old&&old!==word[k])return false;}
 for(k=0;k<cells.length;k++)grid[cells[k][0]][cells[k][1]]=word[k];
 placed.push({word:word,r:cells[0][0],c:cells[0][1],dr:cells[1][0]-cells[0][0],dc:cells[1][1]-cells[0][1],kind:kind,cells:cells});
 words.push(word);return true;
+}
+if(randomOnly){
+for(var attempt=0;attempt<1200;attempt++){var dir=dirs[R(dirs.length)];if(tryAt(R(size),R(size),dir))return true;}
+}else{
+for(var di=0;di<dirs.length;di++)for(var rr=0;rr<size;rr++)for(var cc=0;cc<size;cc++)if(tryAt(rr,cc,dirs[di]))return true;
 }
 return false;
 }

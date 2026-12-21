@@ -19,6 +19,7 @@ on:
       - projects/mafia-durak-society/**
       - tests/mafia-*-engine.test.js
       - .github/workflows/portal-browser-smoke.yml
+      - .github/workflows/portal-static-check.yml
   pull_request:
     branches:
       - main

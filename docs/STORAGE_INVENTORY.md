@@ -138,3 +138,9 @@ Other storage keys are built from constants or variables and do not appear in th
 
 - [x] Browser smoke additionally asserts that UM2 import preserves the receiving device's `profile.flash`, completing the four-field local-state check (`theme`, `daily`, `flash`, `pid`).
 - [ ] Verify the latest regression test in Portal Static and Mobile Browser Smoke; physical Android acceptance remains outstanding.
+
+
+### Startup restore ordering
+
+- [x] IndexedDB open guard is 6 seconds; UM2/kv restore now waits 6.5 seconds before giving up, while the portal's fallback bootstrap waits 7 seconds. This prevents normal slow-open IndexedDB restores from being overtaken by profile initialization and its initial write.
+- [ ] Confirm the timer-order regression assertions in Portal Static and Mobile Browser Smoke. This is a startup-order safeguard, not a physical Android acceptance result.

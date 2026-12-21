@@ -462,3 +462,10 @@
 - [x] Portal static checks #50735896792 — success на checkpoint HEAD `08328c8fc63db37b3bdc33daccdfe13d0017003e`; все 40 шагов завершились успешно: https://github.com/grexov2017-sys/Igra/actions/runs/50735896792.
 - [ ] Продолжить точечный аудит остальных игровых модулей. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.
 - Ограничения соблюдены: только `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
+
+
+### CI checkpoint after Mafia async audit (2026-12-21)
+
+- [x] Portal static checks #50736185899 — success; job `portal-static-check` completed all 43 steps on checkpoint commit `fb3635a86f52dbac9ab217aee2f25e281ea10c66`: https://github.com/grexov2017-sys/Igra/actions/runs/50736185899.
+- [ ] Continue remaining game-module lifecycle review and verify standalone/mobile smoke on the final source state.
+- [ ] Physical Android Chrome/WebView acceptance and complete WebGL Mafia scene with rigged hands remain required before calling the project fully accepted.

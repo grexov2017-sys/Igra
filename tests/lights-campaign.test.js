@@ -7,7 +7,7 @@ const genStart=html.indexOf("gen:function(c){",helperStart);
 const genEnd=html.indexOf("refresh:function(S)",genStart);
 assert.ok(helperStart>=0&&genStart>helperStart&&genEnd>genStart);
 const helpers=html.slice(helperStart,genStart);
-const genBody=html.slice(genStart+"gen:function(c){".length,genEnd).trim().replace(/,\\s*$/,"").replace(/\\}\\s*$/,"");
+const genBody=html.slice(genStart+"gen:function(c){".length,genEnd).trim().replace(/,\s*$/,"").replace(/\}\s*$/,"");
 const source=helpers+
 "\nfunction clamp(v,a,b){return Math.max(a,Math.min(b,v));}"+
 "\nfunction hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}"+

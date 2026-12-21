@@ -447,6 +447,8 @@
 - [x] Найден подтверждённый lifecycle-дефект в шахматном AI: 20-мс отложенный dispatch не хранил handle, поэтому `cancel()` мог отменить текущую задачу, но не мешал уже поставленному таймеру позже запустить Worker/local search после выхода из партии.
 - [x] Отложенный dispatch теперь регистрируется в `pending`; callback удаляет собственную запись, а `cancel()` очищает все ожидающие таймеры и завершает их Promise результатом `cancelled`.
 - [x] Добавлены регрессионные проверки в `tests/chess-checkers-rules.test.js` на регистрацию, очистку и draining ожидающих dispatches.
-- [ ] Portal Static CI для этого изменения должен завершиться успешно; текущий workflow: https://github.com/grexov2017-sys/Igra/actions/runs/50735634396. Пока не объявлять CI подтверждённым.
+- [x] Portal Static #50735711926 — success на commit `19f92dc8391925dfed62e0a3a3f68510a6ef36ae`; все 40 проверочных шагов прошли, включая Chess and Checkers rules engines: https://github.com/grexov2017-sys/Igra/actions/runs/50735711926.
 - [ ] Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia с rigged hands остаются незавершёнными.
 - Изменения только в `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
+
+- [x] Повторный Portal Static #50735704378 на checkpoint-коммите документации `34c94c02fa547fe8587eba230d8a9e1b67f426be` также success: https://github.com/grexov2017-sys/Igra/actions/runs/50735704378.

@@ -7,7 +7,8 @@ function fixture(){
  const hand={name:"RightHand",isBone:true};
  const forearm={name:"RightForeArm",isBone:true};
  const geometry={dispose:()=>calls.push("geometry-dispose")};
- const material={dispose:()=>calls.push("material-dispose")};
+ const texture={isTexture:true,dispose:()=>calls.push("texture-dispose")};
+ const material={map:texture,normalMap:texture,dispose:()=>calls.push("material-dispose")};
  const skeleton={dispose:()=>calls.push("skeleton-dispose")};
  const mesh={name:"DealerMesh",isMesh:true,isSkinnedMesh:true,skeleton,geometry,material};
  const scene={traverse(fn){[hand,forearm,mesh].forEach(fn);}};
@@ -33,7 +34,7 @@ function fixture(){
  assert.equal(f.calls[0],"load:assets/dealer.glb");
  rig.dispose();rig.dispose();
  assert.equal(rig.isDisposed(),true);
- for(const name of ["stop-actions","uncache","skeleton-dispose","geometry-dispose","material-dispose"])assert.equal(f.calls.filter(x=>x===name).length,1,"resource disposed once: "+name);
+ for(const name of ["stop-actions","uncache","skeleton-dispose","geometry-dispose","texture-dispose","material-dispose"])assert.equal(f.calls.filter(x=>x===name).length,1,"resource disposed once: "+name);
 
  const shared=fixture();
  const secondMesh={name:"SecondMesh",isMesh:true,isSkinnedMesh:true,skeleton:shared.gltf.scene&&shared.gltf.scene.traverse?null:null,geometry:null,material:null};
@@ -42,7 +43,7 @@ function fixture(){
  shared.gltf.scene.traverse=function(fn){originalTraverse(fn);fn(secondMesh);};
  const sharedLoader=rigLoader.create(shared.THREE,()=>shared.loader);
  const sharedRig=await sharedLoader.load("assets/shared.glb");sharedRig.dispose();
- for(const name of ["skeleton-dispose","geometry-dispose","material-dispose"])assert.equal(shared.calls.filter(x=>x===name).length,1,"shared GPU resource disposed once: "+name);
+ for(const name of ["skeleton-dispose","geometry-dispose","texture-dispose","material-dispose"])assert.equal(shared.calls.filter(x=>x===name).length,1,"shared GPU resource disposed once: "+name);
 
  const missingBone=fixture();
  const boneLoader=rigLoader.create(missingBone.THREE,()=>missingBone.loader);

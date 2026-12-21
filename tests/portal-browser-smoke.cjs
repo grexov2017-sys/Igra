@@ -9,6 +9,8 @@ const {chromium}=require("playwright");
  page.on("requestfailed",r=>failedRequests.push(r.url()+": "+r.failure()?.errorText));
  await page.addInitScript(()=>{let seed=0x1a2b3c4d;Math.random=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};});
  page.on("pageerror",e=>pageErrors.push(e.message));
+ page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});
+ page.on("requestfailed",r=>requestFailures.push(r.url()+": "+r.failure()?.errorText));
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>{
   const u=new URL(route.request().url());

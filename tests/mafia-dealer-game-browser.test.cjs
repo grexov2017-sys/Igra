@@ -77,6 +77,14 @@ const {chromium}=require("playwright");
   assert.deepEqual(errors,[],"multi-file and standalone dealer integration must not emit uncaught errors");
   assert.deepEqual(failed,[],"all dealer runtime scripts and GLB model/animation files must load from local assets");
   assert.deepEqual(badResponses,[],"dealer integration must not return failed local assets");
-  console.log("Mafia game integration browser test: Poker and Durak load both directly and inside standalone srcdoc, with 80-bone rigs, local GLBs, aliased clips and Talk playback.");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.__UMDealerGame&&window.__UMDealerGame.state==="ready");
+  const reduced=await page.evaluate(async()=>{const game=window.__UMDealerGame;return {preference:matchMedia("(prefers-reduced-motion: reduce)").matches,deal:await game.deal(),sequenceState:document.getElementById("mafiaDealerStage").dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible};});
+  assert.equal(reduced.preference,true,"dealer browser acceptance must emulate reduced motion");
+  assert.equal(reduced.deal,false,"reduced-motion preference must skip the card-dealing animation");
+  assert.equal(reduced.sequenceState,"IDLE","reduced-motion preference must not start a stalled deal sequence");
+  assert.equal(reduced.cardVisible,false,"reduced-motion preference must keep the card prop hidden");
+  console.log("Mafia game integration browser test: Poker and Durak run six procedural deal phases in multi-file and standalone modes, and reduced-motion preference skips the sequence.");
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

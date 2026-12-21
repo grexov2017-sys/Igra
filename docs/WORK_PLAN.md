@@ -309,3 +309,15 @@
 - [ ] Продолжить lifecycle-аудит остальных UI timers и переходов между играми.
 - [ ] Физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-сцена с rigged hands не выполнены. Текущая комната/рука — CSS/SVG.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — CI и standalone после hand timer fixes (2026-12-21)
+
+- [x] Portal Static #50730225896 — success на commit `e0cc2685407a6adfaa59b5500808b5db9ca2520c`: все проверки кампаний/игровых движков, Mafia catalog/3D contract и standalone candidate build прошли. https://github.com/grexov2017-sys/Igra/actions/runs/50730225896.
+- [x] Mobile Browser Smoke #50730225895 — success на том же commit: mobile multi-file portal + 32 игры, standalone offline + 32 игры, embedded Poker/Durak. Финальный шаг **Commit verified standalone distribution** завершился success. https://github.com/grexov2017-sys/Igra/actions/runs/50730225895.
+- [x] Исправлена ошибка порядка объявления в `tests/standalone-build.test.cjs`: Durak template lifecycle assertion теперь выполняется после извлечения шаблона; обе проверки CI подтвердили исправление.
+- [x] Повторная проверка ветки подтвердила наличие обновлённого `dist/Igra-standalone.html`; его blob SHA: `f0d81489de99efefb9f5ea6c6df2143595d86232`. Источник сборки — штатный `scripts/build-standalone.cjs` в mobile workflow, а не ручная подмена файла.
+- [ ] Следующий шаг: продолжить аудит lifecycle остальных игр/портальных переходов, добавляя регрессии только на воспроизводимые дефекты; затем повторить полный CI при изменениях.
+- [ ] Незавершённые критерии приёмки: реальное устройство Android Chrome/WebView (сенсор, ориентация, фон/возврат, сохранения) и полноценная WebGL 3D-сцена/ригованные руки для Mafia. Сейчас Mafia визуал остаётся CSS/SVG; эти пункты нельзя считать выполненными.
+- [ ] Сервер/Supabase и `main` не затрагивать до отдельной Android-приёмки и решения пользователя.
+- Текущая рабочая ветка: `redesign/portal-foundation`. Проверенный исходный CI commit: `e0cc2685407a6adfaa59b5500808b5db9ca2520c`.

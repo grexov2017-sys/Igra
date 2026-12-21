@@ -23,7 +23,7 @@ function fixture(){
  const f=fixture();
  const loader=rigLoader.create(f.THREE,()=>f.loader);
  assert.equal(loader.isLocalAsset("assets/dealer.glb"),true);
- for(const unsafe of ["https://example.com/dealer.glb","//cdn.example/dealer.glb","/absolute/dealer.glb","data:model/gltf-binary;base64,abc","../outside.glb","assets/../../outside.glb","assets\\\\..\\\\outside.glb","./dealer.glb"])assert.equal(loader.isLocalAsset(unsafe),false,"remote/absolute/data asset must be rejected");
+ for(const unsafe of ["https://example.com/dealer.glb","//cdn.example/dealer.glb","/absolute/dealer.glb","data:model/gltf-binary;base64,abc","../outside.glb","assets/../../outside.glb","assets\\\\..\\\\outside.glb","./dealer.glb","%2e%2e/outside.glb","assets/%2e%2e/outside.glb","assets%2f..%2foutside.glb","javascript:alert(1)"])assert.equal(loader.isLocalAsset(unsafe),false,"remote/absolute/data asset must be rejected");
  await assert.rejects(loader.load("https://cdn.invalid/model.glb"),/bundled relative/);
  const rig=await loader.load("assets/dealer.glb",{requiredBones:["RightHand","RightForeArm"],requiredClips:["Idle"]});
  assert.equal(rig.scene,f.scene);

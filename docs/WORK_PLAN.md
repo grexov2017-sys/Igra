@@ -856,3 +856,11 @@
 - Added explicit manifest `projects/mafia-shared/dealer-assets.json` with status `not-integrated`; the repo no longer relies on narrative-only caveats for whether a real dealer asset exists.
 - Added `scripts/verify-mafia-dealer-assets.cjs` and `tests/mafia-dealer-assets.test.cjs`. A future `ready` manifest requires local Three.js/GLTFLoader, GLB header, exact size and SHA-256, license text, explicit commercial use and redistribution rights, RightHand and Idle clip; remote/path-traversal references are rejected. CI step added. Changes `52206fe`, `7657fda`, `5c6418c`, `5656fc0`, `1e938d9`, docs `c98f084`.
 - The new asset-gate CI run has not yet been confirmed. The current manifest deliberately remains NOT INTEGRATED. No model or runtime bundle was added; Poker/Durak 3D dealer integration remains blocked on a verified redistributable asset and offline Three.js/GLTFLoader package.
+
+
+### GLB 2.0 structural validation hardening (2026-12-21)
+
+- Tightened `scripts/verify-mafia-dealer-assets.cjs`: a candidate model must now be a structurally valid GLB 2.0 container, with matching declared file length, complete aligned chunk boundaries, exactly one parseable JSON chunk and `asset.version === "2.0"`. Duplicate character IDs are rejected.
+- Expanded `tests/mafia-dealer-assets.test.cjs` with malformed version, malformed JSON and duplicate-ID cases. The fixture now uses a minimal structurally valid GLB rather than a 12-byte signature-only placeholder.
+- Commits: `75e9339bb7785d8f787ccdb12fa9b30fc8761caf` (validator), `34b5bc400d2710f538be07324964a4c16b5eaca7` (tests). CI result pending at time of this note.
+- This validates file structure only; it does not independently prove license authenticity, rig suitability, or animation quality. Manifest remains `not-integrated` until a real model and local runtime are committed.

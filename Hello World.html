@@ -12222,7 +12222,7 @@ var LINES=[
 "d2d4 d7d5 g1f3 g8f6 c1f4 e7e6 e2e3 f8d6",
 "c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 d7d5",
 "g1f3 d7d5 c2c4 e7e6 d2d4 g8f6"];
-var book=null,wk=null,broken=false,seq=0,jobs={},local=null,localT=0;
+var book=null,wk=null,broken=false,seq=0,jobs={},pending={},local=null,localT=0;
 function lvOf(v){
 if(typeof v==="string"&&KEYS.hasOwnProperty(v))return KEYS[v];
 return Math.max(0,Math.min(3,v|0));}
@@ -12338,13 +12338,16 @@ delete jobs[id];broken=true;kill();
 localThink(pos,cfg,onInfo,finish);},cfg.ms+2500);
 try{wk.postMessage({cmd:"think",id:id,pos:pos,opts:{ms:cfg.ms,maxDepth:cfg.maxDepth,q:cfg.q,aggr:cfg.aggr}});}
 catch(e){delete jobs[id];broken=true;kill();localThink(pos,cfg,onInfo,finish);}}
-setTimeout(function(){
+var gate=++seq;
+pending[gate]={resolve:resolve,timer:setTimeout(function(){
+delete pending[gate];
 if(cfg.book&&!hintMode){
 var bm=0;
 try{bm=probe(p);}catch(e){bm=0;}
 if(bm){resolve({move:bm,uci:CH.uci(bm),score:0,depth:0,nodes:0,ms:0,book:true,ranked:[{m:bm,s:0}]});return;}}
-dispatch();},20);});}
+dispatch();},20)};});}
 function cancel(){
+Object.keys(pending).forEach(function(k){var q=pending[k];delete pending[k];if(q.timer)clearTimeout(q.timer);try{q.resolve({move:0,cancelled:true});}catch(e){}});
 if(localT){clearTimeout(localT);localT=0;}
 if(local){try{local.stop();}catch(e){}local=null;}
 var had=false;

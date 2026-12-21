@@ -5217,7 +5217,7 @@ tzSpawn(S);
 Ledger.add("tetris",(S.cur?S.cur.k:"?")+"|"+S.pending+"|"+S.queue.join("")+"|"+S.goal);
 return S;},
 draw:function(S){view(S,function(){
-if(!S._fsDone){S._fsDone=1;doc.body.classList.add("fs");try{fsSync();}catch(e0){}}
+if(!S._fsDone){S._fsDone=1;/* automatic fullscreen disabled */try{fsSync();}catch(e0){}}
 var cs=win.getComputedStyle(stage);
 var padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0,
 padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0;
@@ -7775,7 +7775,7 @@ var on=doc.body.classList.contains("fs"),b=$("#btnFS");
 if(b){b.textContent=on?"🗗":"⛶";
 b.setAttribute("aria-label",on?"Выйти из полноэкранного режима":"Полноэкранный режим");
 b.setAttribute("aria-pressed",on?"true":"false");}}
-doc.body.classList.add("fs");
+/* automatic fullscreen disabled */
 try{fsSync();}catch(e0){}
 var w=stage.clientWidth-6,h=stage.clientHeight-6,side=Math.min(w,h);
 if(!S.ui||!S.ui.root||!S.ui.root.parentNode||S._w!==w||S._h!==h){
@@ -13354,7 +13354,7 @@ setFS(false);});
 on(doc,ev,function(){
 var el=UMFIX.fsElement();
 var forced=!!(Play.state&&(Play.type==="tetris"||Play.type==="snake"));
-if(el&&Play.state&&!doc.body.classList.contains("fs"))doc.body.classList.add("fs");
+if(el&&Play.state&&!doc.body.classList.contains("fs"))/* automatic fullscreen disabled */
 if(!el&&!forced&&doc.body.classList.contains("fs"))doc.body.classList.remove("fs");
 fsSync();
 wait(90,function(){if(reflow)try{reflow();}catch(e){}try{SeaWater.sizeAll();}catch(e2){}});});});
@@ -15492,10 +15492,7 @@ var rows=S.ui.kb.querySelectorAll(".wlkr");
 if(rows.length)rows[rows.length-1].classList.add("wlkr-last");}
 if(fresh&&!S._fsDone){
 S._fsDone=1;
-if(!doc.body.classList.contains("fs")){
-doc.body.classList.add("fs");
-try{fsSync();}catch(e){}
-try{UMFIX.refresh();}catch(e2){}}
+/* no automatic fullscreen on game launch */
 wait(90,function(){if(Play.state===S)layout(S);});}
 layout(S);
 reflow=function(){if(Play.state===S)layout(S);};};
@@ -18794,7 +18791,7 @@ function build(S){
   S.prev=i;S.sel=i;sync(S);});
  board.addEventListener("pointercancel",function(){down=null;S.sel=-1;sync(S);});
  mount(root);
- D.body.classList.add("fs");
+ /* automatic fullscreen disabled */
  D.getElementById("stage").style.overflow="hidden";
  sync(S);
  var relayout=function(){layout(S);sync(S);};
@@ -19421,7 +19418,7 @@ function build(K,S){
   K.prev=i;K.sel=i;sync(K);});
  cv.addEventListener("pointercancel",function(){down=null;K.sel=-1;sync(K);});
  A.mount(root);
- D.body.classList.add("fs");
+ /* automatic fullscreen disabled */
  layout(K);sync(K);
  if(W.ResizeObserver){K.ro=new ResizeObserver(function(){layout(K);});K.ro.observe(stage);}
  K.rz=function(){layout(K);};
@@ -19649,13 +19646,8 @@ function refresh(){
 function apply(){
  var g=D.body.getAttribute("data-game")||"menu";
  var isFs=D.body.classList.contains("fs");
- if(BIG[g]){
-  own=1;
-  if(!isFs){D.body.classList.add("fs");refresh();}
- }else{
-  if(own&&isFs){D.body.classList.remove("fs");refresh();}
-  own=0;
- }
+ /* No game forces fullscreen; player may use the explicit fullscreen control. */
+ own=0;
  if(g==="sokoban")armSwipe();}
 function armSwipe(){
  var st=D.getElementById("stage");if(!st||st._skArm)return;st._skArm=1;
@@ -26843,7 +26835,7 @@ var a=st.prev;st.prev=-1;st.sel=-1;trySwap(st,a,i);return;}
 st.prev=i;st.sel=i;sync(st);});
 on(UI.cv,"pointercancel",function(){down=null;st.sel=-1;sync(st);});
 on(W,"resize",fit);on(W,"orientationchange",fit);
-shell().mount(ROOT);D.body.classList.add("fs");
+shell().mount(ROOT);/* automatic fullscreen disabled */
 var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
 fit();sync(st);later(fit,60);later(fit,300);
 BAG.raf=W.requestAnimationFrame(function(){loop(st);});}
@@ -28881,7 +28873,7 @@ boost.appendChild(b1);boost.appendChild(b2);boost.appendChild(b3);sh.appendChild
 var fx=mk("div","ag-fx");ROOT.appendChild(fx);
 UI={root:ROOT,lv:lvP,st:stP,bo:boP,bar:bi,clue:clue,slots:se,keys:ke,bank:bank,fx:fx};st.ui=UI;
 try{shell().mount(ROOT);}catch(e){}
-D.body.classList.add("fs");var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
+/* automatic fullscreen disabled */var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
 on(D,"click",function(e){var t=e.target,n=t&&t.closest?t.closest("#btnRules"):null;if(!n)return;e.preventDefault();e.stopPropagation();SND.click();rulesSheet(st);},true);
 bindSwipe(st);sync(st);}
 function setLevel(lv){try{shell().Play.set(makeLevel(lv,false));}catch(e){toast("Сбой запуска уровня",1800);}}
@@ -29157,7 +29149,7 @@ boost.appendChild(b1);boost.appendChild(b2);boost.appendChild(b3);s.appendChild(
 var fx=mk("div","w-fx");RT.appendChild(fx);
 U={root:RT,lv:lvP,stx:stP,bo:boP,bar:bi,cl:clue,rowsWrap:rw,rows:[],bank:bank,keys:[],fx:fx};st.ui=U;
 try{sh().mount(RT);}catch(e){}
-D.body.classList.add("fs");var g=D.getElementById("stage");if(g)g.setAttribute("data-lock","1");
+/* automatic fullscreen disabled */var g=D.getElementById("stage");if(g)g.setAttribute("data-lock","1");
 on(D,"click",function(e){var t=e.target,n=t&&t.closest?t.closest("#btnRules"):null;if(!n)return;e.preventDefault();e.stopPropagation();snd("click");rs2();},true);
 rb(st);}
 function sl(l){try{sh().Play.set(ml(l,false));}catch(e){tst("Сбой запуска уровня",1800);}}
@@ -29555,7 +29547,7 @@ var fx=mk("div","an-fx");ROOT.appendChild(fx);
 UI={root:ROOT,lv:lvP,st:stP,bo:boP,bar:bi,clue:clue,rowsWrap:rw,rows:[],bank:bank,keys:[],fx:fx,mixBtn:b1,clearBtn:b2,sig:vsig(st)};
 st.ui=UI;renderRows(st);renderBank(st);bindSwipe(st);
 try{shell().mount(ROOT);}catch(e){}
-D.body.classList.add("fs");var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
+/* automatic fullscreen disabled */var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
 hookRules(st);sync(st);}
 function render(st){if(!st||!st.bank)st=makeLevel(P.lv,false);S=st;
 if(!ROOT||!ROOT.parentNode||st.ui!==UI){build(st);return;}
@@ -30096,7 +30088,7 @@ var fx=mk("div","rg-fx");ROOT.appendChild(fx);
 UI={root:ROOT,lv:lvP,st:stP,cat:cat,bar:bi,q:q,hint:hint,rowsWrap:rw,rows:[],bank:bank,keys:[],fx:fx,clearBtn:b1,mixBtn:b2,sig:vsig(st)};
 st.ui=UI;renderText(st);renderRows(st);renderBank(st);bindSwipe(st);
 try{shell().mount(ROOT);}catch(e){}
-D.body.classList.add("fs");var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
+/* automatic fullscreen disabled */var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
 hookRules(st);sync(st);}
 function render(st){if(!st||!st.bank)st=makeLevel(P.lv,false);S=st;
 if(!ROOT||!ROOT.parentNode||st.ui!==UI){build(st);return;}
@@ -30378,7 +30370,7 @@ var fx=mk("div","mt-fx");ROOT.appendChild(fx);
 UI={root:ROOT,lv:lvP,mode:mdP,st:stP,bar:bi,task:task,stage:stage,tray:tray,resetBtn:b1,undoBtn:b2,fx:fx};
 st.ui=UI;
 try{shell().mount(ROOT);}catch(e){}
-D.body.classList.add("fs");var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
+/* automatic fullscreen disabled */var stg=D.getElementById("stage");if(stg)stg.setAttribute("data-lock","1");
 hudFix(st);mountBoard(st);syncBoard(st);}
 var ADAPTER={
 gen:function(c){var a=shell(),lv=(a&&a.Play&&a.Play.mode==="level"&&c&&c.level)?c.level:P.lv;

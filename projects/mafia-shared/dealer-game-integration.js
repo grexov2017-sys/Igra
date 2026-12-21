@@ -90,7 +90,10 @@ function mount(){
    current=mounted;
    current.procedural=procedural;
    current.cardProp=procedural&&procedural.card;
-   current.sequence=global.UMDealerSequence.create(current.adapter,{onState:function(state){host.dataset.dealerSequenceState=state;}});
+   current.sequence=global.UMDealerSequence.create(current.adapter,{
+    onState:function(state){host.dataset.dealerSequenceState=state;},
+    onMarker:function(marker){host.dataset.dealerLastMarker=marker;if(marker==="grip")host.dataset.dealerCardVisibleAtGrip=String(!!(procedural&&procedural.card&&procedural.card.visible));}
+   });
    host.dataset.state="ready";
    if(environment.matchMedia("(prefers-reduced-motion: reduce)").matches)play("IDLE");else deal();
   }).catch(function(error){

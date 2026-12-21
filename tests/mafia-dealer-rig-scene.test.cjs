@@ -7,7 +7,8 @@ function fixture(){
  class Camera{constructor(fov,aspect,near,far){this.fov=fov;this.position={set:(...v)=>{this.positionValue=v;}};}updateProjectionMatrix(){calls.push("projection");}}
  class Light{constructor(color,intensity){this.color=color;this.intensity=intensity;this.position={set:(...v)=>{this.positionValue=v;}};}}
  class Renderer{constructor(opts){this.options=opts;this.domElement={style:{},setAttribute(){},parentNode:null};this.outputColorSpace=null;this.toneMapping=null;}setPixelRatio(v){this.pixelRatio=v;}setSize(w,h){this.size=[w,h];}render(scene,camera){calls.push("render");}dispose(){calls.push("renderer-dispose");}forceContextLoss(){calls.push("context-loss");}}
- const rig={scene:{name:"dealer"},dispose(){calls.push("rig-dispose");}};
+ const rigScene={name:"dealer",position:{set:(...v)=>{rigScene.positionValue=v;}},rotation:{set:(...v)=>{rigScene.rotationValue=v;}},scale:{set:(...v)=>{rigScene.scaleValue=v;}}};
+ const rig={scene:rigScene,dispose(){calls.push("rig-dispose");}};
  const adapter={update(){},dispose(){calls.push("adapter-dispose");}};
  let runtimeOptions=null,runtimeEnvironment=null;
  const runtime={start(){calls.push("runtime-start");return true;},dispose(){calls.push("runtime-dispose");adapter.dispose();}};
@@ -28,9 +29,12 @@ function fixture(){
 }
 (async function(){
  const f=fixture(),stage=sceneFactory.create(f.THREE,f.GLTFLoader,f.env);
- const mounted=await stage.load({mount:f.mount,path:"assets/vera.glb",requiredBones:["RightHand"],phaseClips:{GRIP_CARD:"Grip"}});
+ const mounted=await stage.load({mount:f.mount,path:"assets/vera.glb",requiredBones:["RightHand"],phaseClips:{GRIP_CARD:"Grip"},modelPosition:[0,0.2,0],modelRotation:[0,Math.PI,0],modelScale:[1.1,1.1,1.1]});
  assert.equal(f.mount.children.length,1);
  assert.equal(mounted.rig,f.rig);
+ assert.deepEqual(f.rig.scene.positionValue,[0,0.2,0]);
+ assert.deepEqual(f.rig.scene.rotationValue,[0,Math.PI,0]);
+ assert.deepEqual(f.rig.scene.scaleValue,[1.1,1.1,1.1]);
  assert.equal(mounted.renderer.pixelRatio,1.5);
  assert.equal(mounted.renderer.size[0],800);
  assert.ok(f.calls.includes("runtime-start"));

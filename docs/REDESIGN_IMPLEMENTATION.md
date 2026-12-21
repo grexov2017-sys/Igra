@@ -1011,3 +1011,15 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 
 Portal Static #50740630277 and Portal Mobile Smoke #50740630223 both passed. The mobile workflow exercised the multi-file portal, offline standalone HTML, and embedded Poker/Durak. Premium catalog purchase assertions are included in browser smoke. This does not constitute physical Android/WebView acceptance, nor does it mean 3D dealer characters are implemented.
 
+
+
+### 3D dealer asset/animation research (2026-12-21)
+
+The current shared Mafia WebGL module is only a shader-based felt/table backdrop; the visible hand remains SVG/CSS. A new search identified a smaller adult PBR model candidate and a practical source for hand/object interaction clips:
+
+- Female Party 01: adult female, 80-bone biped, 10,254 triangles, five 1024px textures, 1.1 MB GLB, ten included clips; MIT license requires retaining the included license. Model page: https://models.codelove.in/models/female-party-01/ . Its stock clips do not include card dealing.
+- Marrow: 1,249 free-to-use character animations and adult female base characters. Its everyday/work collection includes “Pick up from table”, “Graceful, pick something up”, “Reach left/right”, “Holding”, and “Set down a glass”. These can inform a custom card-dealing sequence, but retarget compatibility and exact clip behavior must be verified. Commercial use is allowed; animation packs may not be redistributed standalone. Sources: https://marrowrig.com/animations/ and https://marrowrig.com/animations/everyday/ .
+- Marrow female bases are described as wearing underwear; they require a proper adult casino outfit before use. Do not ship them as finished dealer characters without clothing.
+- No binary GLB or license has been committed or verified in the repository. The current GitHub text-file interface cannot upload binary assets, and the web download endpoint did not yield a verifiable asset file. Do not add a remote CDN dependency to the offline standalone build or claim the dealer is implemented.
+
+Next implementation gate: obtain and commit the model plus license, inspect skeleton/materials/scale, prove animation retargeting on the chosen adult female rig, bundle a local glTF loader, author a hand-to-deck-to-seat dealing sequence, then test offline and mobile Chromium before adding dealer cosmetics to either shop.

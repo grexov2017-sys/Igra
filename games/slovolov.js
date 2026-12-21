@@ -159,7 +159,7 @@ listen(help,"click",function(){status.textContent="Проводи пальцем
 update();
 }
 function init(st){if(!st)return;render(st);}
-function destroy(){clearListeners();if(HINT_TIMER)clearTimeout(HINT_TIMER);HINT_TIMER=0;SELECT=null;if(ROOT&&ROOT.parentNode)ROOT.parentNode.removeChild(ROOT);ROOT=null;GRID=null;S=null;}
+function destroy(){clearListeners();if(HINT_TIMER)clearTimeout(HINT_TIMER);HINT_TIMER=0;SELECT=null;SELECT_PATH=[];if(ROOT&&ROOT.parentNode)ROOT.parentNode.removeChild(ROOT);ROOT=null;GRID=null;S=null;}
 function hint(){
 if(!active()||!ROOT)return;
 var word=null;for(var i=0;i<S.slv.words.length;i++)if(!FOUND[S.slv.words[i]]){word=S.slv.words[i];break;}

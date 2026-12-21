@@ -873,3 +873,11 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Verification: Portal static checks #571 passed; separate Mafia engine checks #33 passed; mobile browser smoke #112 passed for the multi-file portal and standalone offline bundle.
 - Standalone was rebuilt and the embedded Poker template was inspected to confirm the side-pot fix is included.
 - Remaining acceptance boundary: no physical Android/WebView test has been performed. The room/hand visuals remain CSS/SVG illustration rather than a photoreal 3D environment and rigged hand.
+
+
+## Poker settlement parity and odd-chip rule
+
+- The standalone embedded Poker core and the separate engine.js now both preserve folded-only upper side-pot layers.
+- Split-pot remainders are assigned to the first tied winner clockwise after the dealer.
+- Regression tests cover dead-money conservation, side-pot totals, dealer-order odd chips, and source/embedded-core parity.
+- Verified by separate Mafia engine checks #39, Portal static checks #579 and browser smoke #118. The standalone HTML was rebuilt and the embedded Poker template was inspected for both fixes.

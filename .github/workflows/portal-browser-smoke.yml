@@ -18,6 +18,7 @@ on:
       - projects/mafia-poker-club/**
       - projects/mafia-durak-society/**
       - tests/mafia-*-engine.test.js
+      - tests/mafia-catalog-3d.test.cjs
       - .github/workflows/portal-browser-smoke.yml
       - .github/workflows/portal-static-check.yml
   pull_request:

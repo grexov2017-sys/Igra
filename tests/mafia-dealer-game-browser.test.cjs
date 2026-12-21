@@ -10,7 +10,9 @@ const {chromium}=require("playwright");
  const origin="http://127.0.0.1:8765";
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  async function checkFrame(target,game){
-  await target.waitForFunction(()=>document.getElementById("mafiaDealerStage")?.dataset.state==="ready",null,{timeout:30000});
+  await target.waitForFunction(()=>["ready","fallback"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:30000});
+  const stateInfo=await target.locator("#mafiaDealerStage").evaluate(node=>({state:node.dataset.state,error:node.dataset.error}));
+  assert.equal(stateInfo.state,"ready",game+" dealer stage failed: "+(stateInfo.error||"no diagnostic"));
   const result=await target.evaluate(()=>{
    const state=window.__UMDealerGame,current=state&&state.current,host=document.getElementById("mafiaDealerStage");
    return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,canvas:!!(host&&host.querySelector("canvas"))};

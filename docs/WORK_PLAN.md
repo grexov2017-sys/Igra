@@ -161,3 +161,11 @@
 - [x] Portal mobile browser smoke #50717438028 прошёл для многфайлового портала и standalone HTML: 32 игры, офлайн-режим, Mafia Poker и Durak; https://github.com/grexov2017-sys/Igra/actions/runs/50717438028.
 - [ ] Ручная сенсорная/визуальная приёмка на физическом Android остаётся отдельным шагом; CI не подменяет проверку на реальном устройстве.
 - Рабочая ветка остаётся redesign/portal-foundation; main и сервер/Supabase не менялись.
+
+
+### Повторная сборка standalone после исправлений игр (2026-12-21)
+
+- [x] Финальная сборка проверена и опубликована workflow-коммитом cdb6dca3b1c542178da3df4ee47a2e2a219c6f69: dist/Igra-standalone.html.
+- [x] Portal static checks #50717702301 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50717702301.
+- [x] Portal mobile browser smoke #50717702276 — success: 32/32 игр в многфайловом портале и standalone, офлайн-проверка, Mafia Poker/Durak, запуск/выход, обычный размер окна и проверка выбора уровня «Спичек»: https://github.com/grexov2017-sys/Igra/actions/runs/50717702276.
+- [ ] Следующий шаг — ручная визуальная/сенсорная приёмка на Android по docs/ANDROID_ACCEPTANCE.md. До неё не заявлять Android/WebView-приёмку и не начинать сервер/Supabase.

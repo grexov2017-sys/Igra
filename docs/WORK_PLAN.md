@@ -508,3 +508,10 @@
 - [x] Добавлена browser-smoke регрессия, проверяющая наличие pending-open guard и очистку обоих stores.
 - [ ] Проверить новые Portal Static и Mobile Browser Smoke workflow после коммитов исправления и теста.
 - [ ] Физический Android Chrome/WebView reset/restore остаётся обязательной ручной приёмкой; таймаут/blocked IndexedDB требуют проверки на реальных устройствах.
+
+
+### UM2 receiving-device flash-state regression (2026-12-21)
+
+- [x] Расширена browser smoke-проверка UM2: повторное применение payload теперь явно подтверждает, что локальное `profile.flash` принимающего устройства сохраняется, наряду с theme/daily/pid.
+- [ ] Дождаться Portal Static и Mobile Browser Smoke на новом тестовом коммите.
+- [ ] Android Chrome/WebView export/import/reset acceptance и полноценная WebGL Mafia-сцена с rigged hands остаются незакрытыми.

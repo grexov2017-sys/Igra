@@ -423,3 +423,12 @@
 - [ ] Продолжить точечный lifecycle-аудит RAF/таймеров; физическая Android Chrome/WebView-приёмка и полноценная WebGL 3D Mafia с rigged hands остаются незавершёнными.
 - Ограничения соблюдены: только `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
 - Текущий HEAD ветки: `d90fae80cfcf9d1b2446fc31c9c3103ea6dcd774`.
+
+
+### Slovolov delayed victory lifecycle — CI and distribution confirmed (2026-12-21)
+
+- [x] Portal Static #50734459655 — success on commit `329af9f080c5e81aaa5c669d96740c39b452a9cb`, including `tests/slovolov-lifecycle.test.cjs`: https://github.com/grexov2017-sys/Igra/actions/runs/50734459655.
+- [x] Mobile Browser Smoke #50734459618 — success: mobile multi-file portal + 32 games; standalone offline + 32 games; embedded Poker and Durak; standalone publication step success: https://github.com/grexov2017-sys/Igra/actions/runs/50734459618.
+- [x] Published standalone artifact commit: `990980aa5ee5a955e41b21dc22f357c47e9942f6`; `dist/Igra-standalone.html` blob SHA: `9621bb908e00951dbe84fc422ad9ba4200345454`.
+- [ ] Continue targeted lifecycle audit. Physical Android Chrome/WebView acceptance and full WebGL Mafia scene with rigged hands remain outstanding.
+- Scope remains limited to `redesign/portal-foundation`; `main`, server/Supabase and user data untouched.

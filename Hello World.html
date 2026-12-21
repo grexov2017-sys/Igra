@@ -8080,7 +8080,7 @@ S._dead=deadMap(S);
 return S;}
 var api={
 gen:function(c){
-var t=c.t,d=c.diff;
+var t=c.t,d=c.diff,variant=Math.max(0,Math.floor(+c.variant||0));
 var cols=clamp(6+Math.floor(t*3)+d,6,10),
 rows=clamp(5+Math.floor(t*3)+d,5,9);
 var nb=clamp(1+d+Math.floor(t*2),1,5);

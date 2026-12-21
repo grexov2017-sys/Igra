@@ -60,10 +60,10 @@ return map[kind]||[];
 }
 function cosmeticOwned(kind,id){
 var p=cosmeticProfile(),list=cosmeticList(kind);
-return !!(list.length&&list[0].id===id&&!MAFIA_COSMETICS[kind])||!!(p&&p.unl["portal:"+kind+":"+id]);
+return !!(list.length&&list[0].id===id)||!!(p&&p.unl["portal:"+kind+":"+id]);
 }
 function cosmeticSelected(kind){
-var p=cosmeticProfile(),list=cosmeticList(kind),fallback=list.length&&!MAFIA_COSMETICS[kind]?list[0].id:"",id=p&&p.unl["portal:selected:"+kind];
+var p=cosmeticProfile(),list=cosmeticList(kind),fallback=list.length?list[0].id:"",id=p&&p.unl["portal:selected:"+kind];
 var item=list.filter(function(x){return x.id===id;})[0];
 return item&&cosmeticOwned(kind,id)?id:fallback;
 }

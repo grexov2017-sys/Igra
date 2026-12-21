@@ -7,8 +7,10 @@ on:
     paths:
       - Hello World.html
       - portal/**
+      - projects/**
       - tests/portal-browser-smoke.cjs
       - tests/standalone-build.test.cjs
+      - tests/standalone-browser-smoke.cjs
       - scripts/**
       - projects/mafia-poker-club/**
       - projects/mafia-durak-society/**

@@ -33,10 +33,11 @@ function validateGLB(bytes,id,requireRigged){
     offset+=length;
   }
   if(offset!==bytes.length||!hasJSON)fail(id+": GLB must contain a complete JSON chunk");
-  for(const key of (requireRigged===false?["nodes","animations","scenes"]:["nodes","meshes","skins","animations","scenes"])) {
+  for(const key of (requireRigged===false?["nodes","animations","scenes"]:["nodes","meshes","skins","scenes"])) {
     if(!Array.isArray(document[key])||!document[key].length)fail(id+": GLB must contain non-empty "+key);
   }
   if(requireRigged!==false&&!document.skins.some(skin=>Array.isArray(skin.joints)&&skin.joints.length))fail(id+": GLB has no usable skin joints");
+  if(requireRigged!==false&&document.animations!==undefined&&!Array.isArray(document.animations))fail(id+": GLB animations must be an array when present");
   return document;
 }
 function verify(manifest,base){
@@ -85,7 +86,7 @@ function verify(manifest,base){
     if(!Array.isArray(item.requiredClips)||!item.requiredClips.includes("Idle"))fail(item.id+": requiredClips must include Idle");
     const nodeNames=new Set(gltf.nodes.map(node=>node&&node.name).filter(name=>typeof name==="string"));
     for(const bone of item.requiredBones)if(!nodeNames.has(bone))fail(item.id+": GLB is missing required bone node "+bone);
-    const clipNames=new Set(gltf.animations.map(animation=>animation&&animation.name).filter(name=>typeof name==="string"));
+    const clipNames=new Set((Array.isArray(gltf.animations)?gltf.animations:[]).map(animation=>animation&&animation.name).filter(name=>typeof name==="string"));
     const animationAssets=item.animationAssets||[];
     if(!Array.isArray(animationAssets))fail(item.id+": animationAssets must be an array");
     for(const [animationIndex,asset] of animationAssets.entries()){

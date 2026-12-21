@@ -977,3 +977,10 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - Безопасная реализация требует отдельного renderer layer с WebGL capability detection, Three.js loader/fallback, сценой стола/карточек, rigged hand asset/animation, lifecycle dispose/context-loss и тестов fallback/reduced-motion; game engines и правила не следует переписывать.
 - Исходники игр и тесты не менялись: добавление canvas без renderer/asset pipeline было бы декоративной заглушкой, а не завершением требования. Следующий шаг — спроектировать renderer contract и подготовить отдельный модуль/asset path, сохранив текущий DOM UI как fallback.
 - Android физическая приёмка и WebGL Mafia остаются открытыми.
+
+
+### Mafia CI naming accuracy (2026-12-21)
+
+- Renamed the Portal Static step and test summary to identify the current Mafia visual layer accurately as CSS 3D/DOM. This prevents the CI label from implying that WebGL or rigged skeletal hand animation is already implemented.
+- Poker side-pot assertions and 100 seeded Durak simulations remain in the same test; no game logic or player data was changed.
+- Full WebGL renderer, rigged hand asset and physical Android acceptance remain open work.

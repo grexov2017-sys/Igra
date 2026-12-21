@@ -49,7 +49,7 @@ body{position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;back
  radial-gradient(ellipse at 50% 0%,#6a492d55 0%,transparent 36%),
  radial-gradient(ellipse at 12% 27%,#f1bd6c30 0%,transparent 15%),
  radial-gradient(ellipse at 88% 27%,#f1bd6c28 0%,transparent 15%),
- linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%);background-attachment:fixed}
+ var(--um-club-bg,linear-gradient(180deg,#211710 0%,#120d0b 62%,#090706 100%));background-attachment:fixed}
 body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
  linear-gradient(90deg,transparent 0 5%,#8d633b55 5.2%,#21130e 5.6% 6.4%,transparent 6.7% 31%,#8d633b44 31.2%,#1d120d 31.7% 32.4%,transparent 32.7% 67%,#8d633b44 67.2%,#1d120d 67.7% 68.4%,transparent 68.7% 94%,#8d633b55 94.2%,#21130e 94.6%),
  repeating-linear-gradient(90deg,#2c1a12 0 3px,#3c2518 3px 5px,#21140e 5px 8px),
@@ -65,7 +65,7 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 .tag{color:#d2b88e}
 .notice{border-color:#b9915c77;color:#f0d9b3;background:linear-gradient(110deg,#2a1712e8,#49301bdb,#251510e8);box-shadow:inset 0 1px #fff2,0 7px 16px #0006}
 .table{margin:20px auto 23px;min-height:390px;padding:24px 18px;border:15px solid transparent;border-radius:50% / 30%;background:
- linear-gradient(135deg,#0b4838 0%,#17634d 38%,#0b382d 100%) padding-box,
+ var(--um-table-bg,linear-gradient(135deg,#0b4838 0%,#17634d 38%,#0b382d 100%)) padding-box,
  linear-gradient(135deg,#f1d59a,#5c351d 18%,#24150e 35%,#b88c4e 52%,#352016 72%,#d6b77c) border-box;
  box-shadow:inset 0 0 0 2px #f4d8a277,inset 0 0 50px #041e18aa,0 3px 0 #120b08,0 9px 0 #5c3a21,0 13px 0 #20120c,0 26px 40px #000b;transform:rotateX(5deg)}
 .table:before{inset:10px;border:1px solid #f0d28b66;border-radius:48% / 28%;box-shadow:inset 0 0 36px #031b1377}
@@ -90,7 +90,7 @@ header{padding:10px 15px 13px;border:1px solid #b68b5144;border-radius:16px;back
 #myCards .card+ .card{transform:rotate(3deg) translateY(0)}
 #myCards .card:active{transform:translateY(-14px) rotate(-2deg) translateZ(22px)}
 .card{border-radius:9px}
-.card.back{background:linear-gradient(145deg,#4a1521,#190c13);border:2px solid #d6b46d;color:transparent}
+.card.back{background:var(--um-card-back,linear-gradient(145deg,#4a1521,#190c13));border:2px solid #d6b46d;color:transparent}
 .board .card{width:clamp(48px,7vw,68px);height:clamp(68px,10vw,94px)}
 .cards .card{animation:dealFromHand .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes handReach{0%{transform:translateX(-50%) translateY(0) rotate(0)}38%{transform:translateX(-50%) translateY(-22px) rotate(7deg)}100%{transform:translateX(-50%) translateY(0) rotate(0)}}

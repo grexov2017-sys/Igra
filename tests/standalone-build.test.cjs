@@ -19,6 +19,9 @@ assert.equal((html.match(/id="umMafiaLayer"/g)||[]).length,1,"one embedded proje
 assert.ok(html.includes('id="umMafiaFrame"'));
 assert.ok(html.includes("function openProject(kind)"),"standalone uses the portal embedded-project launcher");
 assert.ok(html.includes('openProject("poker")')&&html.includes('openProject("durak")'));
+assert.ok(html.includes("PORTAL_COSMETICS.cardBacks")&&html.includes("PORTAL_COSMETICS.tables")&&html.includes("PORTAL_COSMETICS.victories"),"all shop cosmetic catalogs are bundled");
+assert.ok(html.includes("function bindVictoryEffects")&&html.includes("um-victory-confetti"),"victory effects are bundled");
+assert.ok(html.includes("--um-card-back")&&html.includes("--um-table-bg"),"Mafia card and table themes are bundled");
 const order=html.match(/var ORDER=\[([^\]]+)\]/);
 assert.ok(order,"32-game catalogue order exists");
 assert.equal((order[1].match(/"/g)||[]).length/2,32,"all 32 catalogue games included");

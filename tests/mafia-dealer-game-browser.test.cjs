@@ -10,7 +10,12 @@ const {chromium}=require("playwright");
  page.on("response",response=>{if(response.status()>=400)badResponses.push(response.status()+" "+response.url());});
  page.on("requestfailed",request=>failed.push(request.url()+": "+request.failure()?.errorText));
  const origin="http://127.0.0.1:8765";
- await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ await page.route("**/*",route=>{
+   const url=route.request().url();
+   if(/^(about:|blob:|data:)/i.test(url))return route.continue();
+   try{return new URL(url).origin===origin?route.continue():route.abort();}
+   catch(error){return route.abort();}
+  });
  async function checkFrame(target,game){
   await target.waitForFunction(()=>["ready","fallback","unavailable"].includes(document.getElementById("mafiaDealerStage")?.dataset.state),null,{timeout:10000}).catch(async error=>{
    const diagnostic=await target.evaluate(()=>{const host=document.getElementById("mafiaDealerStage");return {url:location.href,host:!!host,state:host&&host.dataset.state,error:host&&host.dataset.error,three:!!window.UMMafiaThree,scene:!!window.UMDealerRigScene,loader:!!window.UMDealerRigLoader,integration:!!window.__UMDealerGame};});

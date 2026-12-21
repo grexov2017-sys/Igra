@@ -251,3 +251,16 @@
 - [ ] Следующее: продолжить аудит игровых движков и портального lifecycle, исправлять только подтверждённые дефекты и добавлять регрессии; после каждого изменения проверять отдельные engine tests, Portal Static и Mobile Browser Smoke, а standalone — повторно декодировать на parity.
 - [ ] Крупные незавершённые этапы: настоящая WebGL/3D-комната с rigged hand для Mafia Poker/Durak (сейчас CSS/SVG); ручная сенсорная/визуальная приёмка на физическом Android Chrome/WebView (требует устройства пользователя). Сервер/Supabase и main не трогать до отдельного решения пользователя.
 - Текущая рабочая ветка: `redesign/portal-foundation`. Последняя проверенная CI-точка: commit `7f48690179ff3d04c712d1e61173e3b351782886`.
+
+
+### Контрольная точка продолжения — Durak AI restart lifecycle (2026-12-21)
+
+- [x] Исправлен race condition: отложенный AI callback старой партии больше не может сделать ход в новой партии. `newGame()` увеличивает `gameEpoch` и отменяет `aiTimer`; callback сверяет сохранённое поколение перед изменением состояния.
+- [x] Добавлены lifecycle assertions в `tests/mafia-catalog-3d.test.cjs`.
+- [x] Обновлён встроенный Durak template в `dist/Igra-standalone.html`; standalone parity assertion добавлена в `tests/standalone-build.test.cjs`.
+- [x] Portal Static run #50728958344 прошёл шаги standalone build/parity и JS syntax; полный workflow ещё выполняется: https://github.com/grexov2017-sys/Igra/actions/runs/50728958344.
+- [ ] Mobile Browser Smoke run #50728958391 ещё выполняется: https://github.com/grexov2017-sys/Igra/actions/runs/50728958391.
+- [ ] После CI повторно подтвердить embedded Durak template parity и обновить этот checkpoint результатами.
+- [ ] Продолжить аудит lifecycle в Mafia Poker/Durak (перезапуск, таймеры, обработчики, переходы между проектами), затем игровые граничные сценарии.
+- [ ] Незавершённые крупные этапы без изменений: настоящая WebGL 3D-комната и rigged hands вместо CSS/SVG; ручная Android Chrome/WebView приёмка на устройстве пользователя.
+- Рабочая ветка: `redesign/portal-foundation`. Последний commit на момент записи: `26171e90520c05d5e312dc5df6597c6af507dcd4`.

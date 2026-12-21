@@ -229,3 +229,13 @@
 - [x] Mobile browser smoke #133 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50725867247. Проверены multi-file портал, все 32 игры, офлайн standalone и встроенные Poker/Durak.
 - [x] Standalone пересобран и опубликован; blob dist/Igra-standalone.html: 3f0bc5a2b5255566fdfecb2477121b8b55729ddc. Base64-шаблон Poker декодирован и проверен на новую ротацию.
 - [ ] Ручная приёмка Android Chrome/WebView и полноценная фотореалистичная 3D-сцена с rigged hand остаются незавершёнными. Текущая комната/рука — CSS/SVG, не WebGL-фотореализм.
+
+
+### Исправление короткого большого блайнда Poker (2026-12-21)
+
+- [x] Исправлена первопричина: `currentBet` после постановки блайндов теперь равен фактическому взносу большого блайнда, а не всегда 20. Короткий BB больше не создаёт несуществующую цену колла; короткий SB не уменьшает полноценный BB.
+- [x] Изменение синхронизировано в `projects/mafia-poker-club/engine.js` и встроенном движке `projects/mafia-poker-club/index.html`.
+- [x] Добавлены тесты для короткого BB, короткого SB, цены колла и первого игрока preflop; static parity assertion проверяет наличие исправления во встроенном HTML.
+- [x] Separate Mafia engine checks прошёл на коммитах `dbfa154` и `e6ed8a0`: https://github.com/grexov2017-sys/Igra/actions/runs/50726785316 и https://github.com/grexov2017-sys/Igra/actions/runs/50726789570.
+- [ ] Portal static и mobile browser smoke для последнего тестового коммита ещё выполняются; актуальные статусы нужно перепроверить перед следующим изменением.
+- [ ] После зелёного smoke проверить/обновить standalone. Android/WebView и настоящая фотореалистичная WebGL-сцена остаются отдельными незавершёнными этапами.

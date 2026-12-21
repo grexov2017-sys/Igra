@@ -14088,8 +14088,9 @@ function vnorm(v){var l=Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z)||1;return{x:v.x/l,y:v
 function vcross(a,b){return{x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function mapDestroy(){if(!map)return;
 if(map.raf)cancelAnimationFrame(map.raf);
+doc.removeEventListener("visibilitychange",map.visibility);
 PointerBus.unbindAll("exp.");
-map.dead=true;map=null;}
+map.dead=true;map.raf=0;map=null;}
 function artifact(ctx,x,y,s,t,col){
 var a=t*.9,c=Math.cos(a),sn=Math.sin(a);
 var V=[[0,-1,0],[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
@@ -14226,12 +14227,14 @@ M.flies.push({n:i,a:R.f()*TAU,r:1.4+R.f()*1.2,ph:R.f()*TAU});}
 for(var s2=0;s2<70;s2++)M.stars.push({x:R0.f(),y:R0.f()*.55,s:.5+R0.f()*1.4,ph:R0.f()*TAU});
 for(var c2=0;c2<5;c2++)M.clouds.push({x:R0.f(),y:.12+R0.f()*.3,s:60+R0.f()*90,sp:4+R0.f()*7});
 map=M;
-function req(){if(M.dead)return;
+function req(){if(M.dead||doc.hidden)return;
 if(!M.raf)M.raf=requestAnimationFrame(M.rm?function(){M.raf=0;step(M);draw(M);}:loop);}
 function loop(){if(M.dead){M.raf=0;return;}
+if(doc.hidden){M.raf=0;return;}
 M.raf=requestAnimationFrame(loop);
-if(doc.hidden)return;
 step(M);draw(M);}
+M.visibility=function(){if(doc.hidden){if(M.raf){cancelAnimationFrame(M.raf);M.raf=0;}return;}if(!M.rm&&!M.dead&&!M.raf)M.raf=requestAnimationFrame(loop);};
+doc.addEventListener("visibilitychange",M.visibility);
 M.req=req;
 M.nudge=function(k){M.tgt=clamp(Math.round(M.tgt)+k,0,DAYS-1);M.vel=0;req();Snd.tick();};
 function fit(){var w=host.clientWidth||300,h=host.clientHeight||280;

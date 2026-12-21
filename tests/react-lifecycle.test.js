@@ -40,7 +40,8 @@ assert.equal(timers.length,countBefore,"stale callback cannot schedule another g
 assert.equal(goCalls,0);
 S={over:false,idx:0,rounds:5,falseSig:true,falseP:.4,phase:"idle",timer:0,ui:ui(),_lifeToken:0};
 Play.state=S;
-runFalse(S);
+const runFalseAgain=new Function("G","Play","Math","clearTimeout","reactWait","return function(S){"+startBody+"};")(G,Play,fakeMath([.1,.2,.5]),clearTimeout,reactWait);
+runFalseAgain(S);
 timers.shift().fn();assert.equal(S.phase,"false");
 timers.shift().fn();assert.equal(S.phase,"wait");assert.equal(timers[0].ms,630);
 timers.shift().fn();assert.equal(S.phase,"go");assert.equal(goCalls,1,"normal false-to-green sequence reaches green once");

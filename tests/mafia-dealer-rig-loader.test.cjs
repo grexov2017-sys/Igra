@@ -49,11 +49,15 @@ function fixture(){
  const animationGeometry={dispose:()=>external.calls.push("animation-geometry-dispose")};
  const animationMaterial={dispose:()=>external.calls.push("animation-material-dispose")};
  const animationScene={traverse(fn){fn({name:"Bip01",isBone:true});fn({name:"AnimationSourceMesh",isMesh:true,geometry:animationGeometry,material:animationMaterial});}};
- const animationGltf={scene:animationScene,animations:[{name:"Deal"}]};
+ const animationGltf={scene:animationScene,animations:[{name:"Take 001"}]};
  const externalLoader=rigLoader.create(external.THREE,()=>({loadAsync:async path=>{external.calls.push("load:"+path);return path==="assets/dealer.glb"?external.gltf:animationGltf;}}));
  await assert.rejects(externalLoader.load("assets/dealer.glb",{animationPaths:["https://cdn.invalid/deal.glb"]}),/bundled relative paths/);
- const externalRig=await externalLoader.load("assets/dealer.glb",{animationPaths:["assets/deal.glb"],requiredClips:["Idle","Deal"]});
+ const externalRig=await externalLoader.load("assets/dealer.glb",{animationPaths:["assets/deal.glb"],animationClipNames:[["Deal"]],requiredClips:["Idle","Deal"]});
  assert.deepEqual(externalRig.clipNames,["Idle","Walk","Deal"]);
+ assert.equal(animationGltf.animations[0].name,"Take 001","source clip name is not mutated when assigning semantic aliases");
+ const aliasMismatch=fixture();
+ const aliasLoader=rigLoader.create(aliasMismatch.THREE,()=>({loadAsync:async path=>path==="assets/dealer.glb"?aliasMismatch.gltf:animationGltf}));
+ await assert.rejects(aliasLoader.load("assets/dealer.glb",{animationPaths:["assets/deal.glb"],animationClipNames:[["Deal","Extra"]]}),/alias count does not match/);
  assert.equal(externalRig.animationScenes[0],animationScene);
  externalRig.dispose();
  assert.equal(external.calls.filter(x=>x==="animation-geometry-dispose").length,1);
@@ -75,5 +79,5 @@ function fixture(){
  const noSkinLoader=rigLoader.create(noSkin.THREE,()=>noSkin.loader);
  await assert.rejects(noSkinLoader.load("assets/not-rigged.glb"),/no skinned mesh/);
  assert.throws(()=>rigLoader.create(null,()=>{}),/AnimationMixer/);
- console.log("Mafia rig loader: offline path gate, embedded and external animation clips, skinned mesh, bone/clip validation and GPU resource disposal verified.");
+ console.log("Mafia rig loader: offline path gate, embedded and external animation clips, semantic alias mapping, skinned mesh, bone/clip validation and GPU resource disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

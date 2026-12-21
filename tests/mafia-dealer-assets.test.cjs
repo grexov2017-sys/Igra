@@ -8,8 +8,9 @@ const {verify}=require("../scripts/verify-mafia-dealer-assets.cjs");
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),"mafia-dealer-assets-"));
 function write(relative,data){const file=path.join(temp,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);return file;}
 function digest(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
+function clip(name,node=1){return {name,samplers:[{input:0,output:1}],channels:[{sampler:0,target:{node,path:"rotation"}}]};}
 function minimalGLB(overrides){
- const json=Buffer.from(JSON.stringify(Object.assign({asset:{version:"2.0"},nodes:[{name:"Root"},{name:"RightHand"}],meshes:[{}],skins:[{joints:[0,1]}],animations:[{name:"Idle"},{name:"Deal"}],scenes:[{nodes:[0]}]},overrides||{})));
+ const json=Buffer.from(JSON.stringify(Object.assign({asset:{version:"2.0"},nodes:[{name:"Root"},{name:"RightHand"}],meshes:[{}],skins:[{joints:[0,1]}],accessors:[{},{}],animations:[clip("Idle"),clip("Deal")],scenes:[{nodes:[0]}]},overrides||{})));
  const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);
  const total=12+8+padded.length;
  const header=Buffer.alloc(12);header.write("glTF",0,"ascii");header.writeUInt32LE(2,4);header.writeUInt32LE(total,8);
@@ -29,10 +30,10 @@ try{
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
  const noEmbeddedModel=write("assets/no-embedded.glb",minimalGLB({animations:undefined}));
- const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[{name:"Idle"},{name:"Thoughtful"}]}));
+ const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle"),clip("Thoughtful")]}));
  const externalItem={...item,model:"assets/no-embedded.glb",bytes:fs.statSync(noEmbeddedModel).size,sha256:digest(noEmbeddedModel),requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation)}]};
  assert.deepEqual(verify({...ready,characters:[externalItem]},temp),{ready:true,characters:1});
- const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[{name:"Idle"},{name:"Thoughtful"}]}));
+ const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[clip("Idle"),clip("Thoughtful")]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-rig.glb",bytes:fs.statSync(wrongRigAnimation).size,sha256:digest(wrongRigAnimation)}]}]},temp),/animation GLB .* missing required bone node RightHand/);
  const missingExternalClip=write("assets/empty-animation.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[]}));
  assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/empty-animation.glb",bytes:fs.statSync(missingExternalClip).size,sha256:digest(missingExternalClip)}]}]},temp),/GLB must contain non-empty animations/);

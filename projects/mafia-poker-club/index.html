@@ -226,6 +226,7 @@ body{background-image:
     s.street="preflop";s.currentBet=20;s.minRaise=20;s.finished=false;s.result=null;
     const sb=(s.dealer+1)%4,bb=(s.dealer+2)%4;
     post(s,sb,10);post(s,bb,20);
+    s.currentBet=Math.max(s.players[sb].bet,s.players[bb].bet);
     s.current=next(s,bb,p=>!p.folded&&!p.allIn);
     if(s.current<0)advance(s);
     return true;

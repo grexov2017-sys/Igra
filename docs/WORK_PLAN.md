@@ -367,3 +367,15 @@
 - [ ] Продолжить аудит RAF: отдельно проверить Chess 3D module, SeaWater, шахматный shop, map/exploration render loops и game-specific loops на teardown/visibility.
 - [ ] Не выполнены: физическая Android Chrome/WebView приёмка и полноценная WebGL 3D сцена с rigged hands для Mafia. Не подменять эти пункты CSS/SVG-анимациями.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — карта экспедиции и CI assertion (2026-12-21)
+
+- [x] Исправлен RAF loop карты 3D-Марафона/Экспедиции: не планирует кадры в скрытой вкладке, сбрасывает handle, возобновляется при возвращении; `mapDestroy()` снимает listener и отменяет кадр.
+- [x] Добавлены lifecycle assertions в `tests/sea-water-render.test.cjs` для pause/resume/destroy карты.
+- [x] Исправлена проверка в Portal Static workflow: HTML содержит больше двух ссылок на `activeType=Play.stateType||Play.type` (включая keyboard/fullscreen handlers), поэтому условие теперь проверяет не менее двух ссылок, а не ровно две.
+- [ ] Новый Portal Static #50731729027 (HEAD workflow assertion fix) queued; Mobile Browser Smoke #50731729071 выполняется. Дождаться обоих и проверить, что финальная standalone distribution соответствует текущему HEAD.
+- [ ] Старые Portal Static #50731669413/#50731618905/#50731590576 относятся к более ранним версиям проверки и завершились failure на прежнем exact-count assertion; не считать их результатом актуального workflow.
+- [ ] Продолжить аудит остальных UI RAF/таймеров, особенно splash/ambient loops и lifecycle при выходе из игры.
+- [ ] Android Chrome/WebView на физическом устройстве и полноценная WebGL 3D сцена с rigged hands для Mafia остаются незавершёнными.
+- Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase/server и пользовательские данные не затрагивались.

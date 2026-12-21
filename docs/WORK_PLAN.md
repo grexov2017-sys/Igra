@@ -487,3 +487,15 @@
 - [x] Проверены guard-таймеры открытия/restore IDB и обработка blocked/error/versionchange; разрушительных операций не выполнялось.
 - [ ] Продолжить трассировку динамических ключей и Android restore/migration acceptance. Android Chrome/WebView и полная WebGL Mafia остаются обязательными незакрытыми пунктами.
 - [x] Portal static checks #50736369501 — success, все 43 шага: https://github.com/grexov2017-sys/Igra/actions/runs/50736369501.
+
+
+### UM2 profile backup/import scope audit (2026-12-21)
+
+- [x] Сверены реализации `UM13.pack`, `unpack`, `takePart` и `apply` в актуальном `Hello World.html` с browser smoke.
+- [x] UM2 сериализует снимок `profile`, но импорт намеренно не заменяет профиль целиком: монотонно объединяет XP, монеты, unlocks и счётчики косметики; прогресс Save.level/stat/ledger и перечисленные игровые рекорды объединяются без повторного начисления при повторном применении.
+- [x] Поля `profile.theme`, `daily`, `flash` и `pid` сериализуются, но не переносятся через `apply`. Это означает, что тема/дневное состояние/локальная идентичность остаются на принимающем устройстве; не менять это поведение без отдельного решения о переносе настроек и идентичности.
+- [x] UM2 не является полным профильно-устройственным backup: в payload не включены `um16.opt`, `um16.tx`, `um16.day`, все динамические игровые ключи, IndexedDB binary store `imgs`, браузерные кэши и hot-update slots.
+- [x] Текущие browser regression checks подтверждают обратный порядок multipart частей, отказ на checksum corruption и идемпотентность повторного применения, но не проверяют сохранение/намеренное исключение theme/daily/flash/pid и все перечисленные границы backup.
+- [ ] Следующий шаг — добавить узкие тесты на контракт включённых/исключённых полей UM2 и сверить экспорт/импорт на физическом Android; до этого формат и поведение не менять.
+- [x] Portal Static #50736593956 — success, все 40 шагов: https://github.com/grexov2017-sys/Igra/actions/runs/50736593956.
+- [ ] Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.

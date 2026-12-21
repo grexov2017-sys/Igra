@@ -392,3 +392,15 @@
 - [ ] Не выполнены физическая Android Chrome/WebView приёмка и полноценная WebGL 3D-сцена с ригованными реалистичными руками для Mafia. Текущие hand/room visuals остаются CSS/SVG.
 - [ ] Не начинать сервер/Supabase и не менять `main` до отдельного решения пользователя после Android-приёмки.
 - Рабочая ветка: `redesign/portal-foundation`; изменения ограничены этой веткой.
+
+
+### Контрольная точка продолжения — splash teardown и подтверждение CI (2026-12-21)
+
+- [x] Исправлен lifecycle intro splash в `Hello World.html`: единый `stop()` очищает polling interval и снимает `visibilitychange` listener после удаления splash; teardown идемпотентен.
+- [x] Добавлены регрессионные assertions в `tests/sea-water-render.test.cjs`; исправлен сам тест, чтобы проверять фактическую структуру строк.
+- [x] Portal Static #50732569285 — success на HEAD `d7c5ed6898dfc6827b7166fee8d89f2847251a62`: https://github.com/grexov2017-sys/Igra/actions/runs/50732569285.
+- [x] Mobile Browser Smoke #50732484623 — success: multi-file portal, все 32 игры, standalone offline и embedded Poker/Durak; финальный шаг Commit verified standalone distribution прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50732484623.
+- [ ] Продолжить lifecycle-аудит оставшихся игровых RAF/таймеров и teardown; менять только подтверждённые дефекты с регрессионными тестами.
+- [ ] Не выполнены физическая Android Chrome/WebView приёмка и полноценная WebGL 3D-сцена с rigged hands для Mafia; текущие hand/room visuals — CSS/SVG.
+- [ ] Не начинать сервер/Supabase и не менять `main` до отдельного решения пользователя.
+- Рабочая ветка: `redesign/portal-foundation`; текущий HEAD: `d7c5ed6898dfc6827b7166fee8d89f2847251a62`.

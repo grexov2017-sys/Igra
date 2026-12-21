@@ -60,8 +60,8 @@ function createRigLoader(THREE,loaderFactory){
     var animationLoader=loaderFactory();
     if(!animationLoader||typeof animationLoader.loadAsync!=="function")throw new TypeError("GLTF animation loader must expose loadAsync");
     var animationGltf=await animationLoader.loadAsync(animationPaths[animationIndex]);
+    if(animationGltf&&animationGltf.scene)animationScenes.push(animationGltf.scene);
     if(!animationGltf||!animationGltf.scene||!Array.isArray(animationGltf.animations)||!animationGltf.animations.length)throw new Error("animation GLB has no scene or animation clips: "+animationPaths[animationIndex]);
-    animationScenes.push(animationGltf.scene);
     clips=clips.concat(animationGltf.animations);
    }
    var clipNames=clips.map(function(clip){return clip.name;});

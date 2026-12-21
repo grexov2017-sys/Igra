@@ -56,7 +56,9 @@ function fixture(){
  assert.deepEqual(externalRig.clipNames,["Idle","Walk","Deal"]);
  assert.equal(animationGltf.animations[0].name,"Take 001","source clip name is not mutated when assigning semantic aliases");
  const aliasMismatch=fixture();
- const aliasLoader=rigLoader.create(aliasMismatch.THREE,()=>({loadAsync:async path=>path==="assets/dealer.glb"?aliasMismatch.gltf:animationGltf}));
+ const mismatchScene={traverse(fn){fn({name:"Bip01",isBone:true});}};
+ const mismatchGltf={scene:mismatchScene,animations:[{name:"Take 001"}]};
+ const aliasLoader=rigLoader.create(aliasMismatch.THREE,()=>({loadAsync:async path=>path==="assets/dealer.glb"?aliasMismatch.gltf:mismatchGltf}));
  await assert.rejects(aliasLoader.load("assets/dealer.glb",{animationPaths:["assets/deal.glb"],animationClipNames:[["Deal","Extra"]]}),/alias count does not match/);
  assert.equal(externalRig.animationScenes[0],animationScene);
  externalRig.dispose();

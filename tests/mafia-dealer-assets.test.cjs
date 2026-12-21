@@ -25,7 +25,7 @@ try{
  const loader=write("vendor/GLTFLoader.js","export const GLTFLoader=true;");
  const model=write("assets/dealer.glb",minimalGLB());
  const license=write("assets/LICENSE.txt","CC0 1.0; redistribution and commercial use permitted.");
- const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],requiredClips:["Idle"]};
+ const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],handBone:"RightHand",requiredClips:["Idle"]};
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
  const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[{name:"Thoughtful"}]}));
@@ -45,7 +45,7 @@ try{
  assert.throws(()=>verify({...ready,characters:[{...item,model:"../outside.glb"}]},temp),/cannot traverse/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets\\dealer.glb"}]},temp),/asset paths must be relative/);
  assert.throws(()=>verify({...ready,characters:[{...item,commercialUse:false}]},temp),/commercial use and redistribution/);
- assert.throws(()=>verify({...ready,characters:[{...item,requiredBones:[]}]},temp),/requiredBones must include RightHand/);
+ assert.throws(()=>verify({...ready,characters:[{...item,requiredBones:[]}]},temp),/handBone must name one of requiredBones/);
  const missingBone=write("assets/missing-bone.glb",(()=>{const b=minimalGLB();const start=20;const end=b.length;const doc=JSON.parse(b.toString("utf8",start,end).replace(/ +$/g,""));doc.nodes=[{name:"Root"}];const json=Buffer.from(JSON.stringify(doc));const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);const header=Buffer.alloc(12);header.write("glTF");header.writeUInt32LE(2,4);header.writeUInt32LE(20+padded.length,8);const chunk=Buffer.alloc(8);chunk.writeUInt32LE(padded.length,0);chunk.writeUInt32LE(0x4E4F534A,4);return Buffer.concat([header,chunk,padded]);})());
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/missing-bone.glb",bytes:fs.statSync(missingBone).size,sha256:digest(missingBone)}]},temp),/missing required bone node RightHand/);
  const missingClip=write("assets/missing-clip.glb",(()=>{const b=minimalGLB();const doc=JSON.parse(b.toString("utf8",20).replace(/ +$/g,""));doc.animations=[{name:"Idle"}];const json=Buffer.from(JSON.stringify(doc));const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);const header=Buffer.alloc(12);header.write("glTF");header.writeUInt32LE(2,4);header.writeUInt32LE(20+padded.length,8);const chunk=Buffer.alloc(8);chunk.writeUInt32LE(padded.length,0);chunk.writeUInt32LE(0x4E4F534A,4);return Buffer.concat([header,chunk,padded]);})());

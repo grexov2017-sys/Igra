@@ -29,5 +29,5 @@ const state={row:2,rows:[Array.from("АБВГД"),Array.from("АБАЕЖ")],cs:[
 ]};
 assert.equal(api.wlHardCheck(state,"АБАВГ"),null,"Hard mode accepts retained green/yellow letters");
 assert.match(api.wlHardCheck(state,"ХБАВГ"),/должна остаться/,"Hard mode enforces green positions");
-assert.match(api.wlHardCheck(state,"АБВГД"),/нужно использовать букву/,"Hard mode enforces revealed yellow letters");
+assert.match(api.wlHardCheck(state,"ААВГД"),/нужно использовать букву/,"Hard mode enforces revealed yellow letters");
 console.log("Wordle: "+pairs+" duplicate-letter scoring pairs and hard-mode constraints verified.");

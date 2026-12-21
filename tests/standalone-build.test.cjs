@@ -13,7 +13,10 @@ for(const asset of ["portal-shell.css","games/slovolov.js","portal-shell.js"])as
 assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required local script files remain");
 assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");
 assert.ok(html.includes('content="1"'));
-assert.ok(html.includes('id="umMafiaLayer"')&&html.includes('id="umMafiaFrame"'));
+const layerIndex=html.lastIndexOf('<div id="umMafiaLayer"'),bodyClose=html.lastIndexOf("</body>");
+assert.ok(layerIndex>0&&layerIndex<bodyClose,"embedded project layer is inside the real document body");
+assert.equal((html.match(/id="umMafiaLayer"/g)||[]).length,1,"one embedded project layer");
+assert.ok(html.includes('id="umMafiaFrame"'));
 assert.ok(html.includes("function openProject(kind)"),"standalone uses the portal embedded-project launcher");
 assert.ok(html.includes('openProject("poker")')&&html.includes('openProject("durak")'));
 const order=html.match(/var ORDER=\[([^\]]+)\]/);

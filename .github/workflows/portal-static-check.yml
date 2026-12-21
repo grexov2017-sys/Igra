@@ -46,6 +46,8 @@ jobs:
         run: node tests/hanoi-rules.test.js
       - name: Verify Sokoban campaign and push rules
         run: node tests/sokoban-rules.test.js
+      - name: Verify Block Puzzle generation and placement rules
+        run: node tests/block-puzzle-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

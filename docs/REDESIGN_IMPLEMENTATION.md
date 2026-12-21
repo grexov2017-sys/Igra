@@ -951,3 +951,11 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 - Existing `tests/wordle-rules.test.js` covers dictionary structure, duplicate-letter scoring, and hard-mode constraints, but not polling lifecycle.
 - Next: assess whether mount/paint/hide can be driven safely by Play transition/DOM events without changing core game contracts. Before refactoring, add a lifecycle test for repeated entry/exit and active timer count.
 - Audit only; no source code changed. Physical Android acceptance and full WebGL Mafia remain open.
+
+
+## Wordle draw/stop contract audit — 2026-12-21
+
+- Checked base `G.wordle.draw/stop` and the fullscreen wrapper. Base stop releases the stage lock; the wrapper also exits fullscreen, releases lock, syncs fullscreen, and refreshes UMFIX. Deferred relayout verifies `Play.state===S` before acting.
+- The 600 ms hard-mode interval reads the current Wordle state each tick and detaches its button when no current state exists. The 900 ms dictionary mount and 350 ms quiet-hide adapters query the live DOM; the 700 ms noun badge/fixLive adapter is gated by the current mode. These are page-level adapters, not game-owned timers, so their absence from `G.wordle.stop` is not by itself evidence of a lifecycle bug.
+- No source change justified: no reproducible stale-state mutation or interval multiplication found. If optimized, treat it as a separate event-driven replacement of page-level adapters, not as cleanup inside `stop`. First add tests proving one adapter instance and no actions while Wordle is inactive.
+- No source or test files changed. Latest documentation commits: `5c3d44e9097957e6aac799b9601d3a28907d5055` and `6d8972f3a5490b40b3ef24428f6a7164b3ced496`. No separate CI run was created for these documentation-only commits.

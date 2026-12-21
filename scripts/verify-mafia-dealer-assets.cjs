@@ -26,7 +26,7 @@ function validateGLB(bytes,id){
     if(type===0x4E4F534A){
       if(hasJSON)fail(id+": duplicate GLB JSON chunk");
       let document;
-      try{document=JSON.parse(bytes.toString("utf8",offset,offset+length).replace(/[\\u0000 ]+$/g,""));}
+      try{document=JSON.parse(bytes.toString("utf8",offset,offset+length).replace(/ +$/g,""));}
       catch(_){fail(id+": invalid GLB JSON chunk");}
       if(!document||!document.asset||document.asset.version!=="2.0")fail(id+": glTF asset.version must be 2.0");
       hasJSON=true;

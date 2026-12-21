@@ -13,7 +13,7 @@ const end=matchModule.indexOf("function targets(",start);
 assert.ok(start>=0&&end>start,"matchstick generator helpers are extractable");
 const core=matchModule.slice(start,end);
 const storage={value:null,getItem(){return this.value;},setItem(_key,value){this.value=value;}};
-const result=new Function("window","document","localStorage",`
+const result=new Function("window","document","localStorage","assert",`
 var A=null;
 ${core}
 var seen={},fallback=0,kinds={};
@@ -38,7 +38,7 @@ for(var seed=1;seed<=500;seed++){
   assert.ok(i>=0&&i<23,"seed RNG index must stay inside the requested range");
 }
 return {count:Object.keys(seen).length,fallback:fallback,kinds:kinds,registry:Object.keys(P.seen).length};
-`)(Object.create(null),Object.create(null),storage);
+`)(Object.create(null),Object.create(null),storage,assert);
 assert.equal(result.count,3000,"all 3000 matchstick levels are unique");
 assert.equal(result.fallback,0,"no emergency scattered-stick puzzle is used");
 assert.equal(result.registry,3000,"all generated levels are recorded");

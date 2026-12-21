@@ -156,9 +156,12 @@ jobs:
           meta_start = html.find("var META={")
           meta_end = html.find("var G={", meta_start)
           game_meta = html[meta_start:meta_end]
-          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain 32 unique game keys"
+          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain the 32 unique core game keys"
           assert all(f"{key}:{{" in game_meta for key in game_order), "Every ordered game must have catalogue metadata"
-          assert all(f"G.{key}=" in html for key in game_order), "Every catalogue game must have a registered game adapter"
+          assert all(f"G.{key}=" in html for key in game_order), "Every core catalogue game must have a registered game adapter"
+          coloring = Path("games/coloring.js").read_text(encoding="utf-8")
+          assert '<script src="games/coloring.js"></script>' in html and 'A.ORDER.push("coloring")' in coloring, "The additional coloring album must register in the catalogue"
+          assert "umColoring.album.v1" in coloring and "umColoring.paint.v1" in coloring, "Coloring album and painting progress must persist"
 
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'this._flushT=wait(0,function(){' in html and 'this._flushT=reactWait(S,0,function(){' not in html, "Database deferred writes must use the storage timer, not the reaction-game callback guard"
@@ -189,7 +192,7 @@ jobs:
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
           group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
           assert len(order_keys) == 32, f"Expected 32 legacy games, found {len(order_keys)}"
-          assert set(order_keys) == set(group_keys), "Portal categories do not cover the exact 32-game catalogue"
+          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 32 core games plus coloring"
 
           # Check source-level return/cleanup contracts; these are not browser tests.
           assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"

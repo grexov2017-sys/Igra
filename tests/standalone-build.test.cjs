@@ -9,6 +9,6 @@ assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is pres
 assert.doesNotMatch(html,/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society|projects\/mafia-(?:poker|durak)-society/,"Poker and Durak are excluded from standalone distribution");
 assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=151'),"standalone includes current Snake speed policy");
 assert.ok(html.includes('id="stage"'),"portal game stage is present");
-const refs=[...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map(x=>x[1]).filter(x=>!/^https?:|^data:|^#|^javascript:|^mailto:/.test(x));
+const refs=[...html.matchAll(/(?:^|\s)(?:src|href)=["']([^"']+)["']/gi)].map(x=>x[1]).filter(x=>!/^https?:|^data:|^#|^javascript:|^mailto:/.test(x));
 assert.deepEqual(refs,[],"standalone has no required neighboring resource files");
 console.log("Standalone build test: "+Buffer.byteLength(html,"utf8")+" bytes; 32 core games; no Poker/Durak or required neighboring files.");

@@ -1031,3 +1031,12 @@ Next implementation gate: obtain and commit the model plus license, inspect skel
 - Verified Marrow's exact everyday clip names: Pick up from table, Graceful, pick something up, Reach left / Reach right, Holding, and Set down a glass of water. Its instructions say to attach a held prop to the hand at the exact frame when the hand closes. A card animation therefore needs explicit grip and release frame markers to avoid visible sliding or a card stuck to the hand. Source: https://marrowrig.com/animations/everyday/ .
 - Proposed custom sequence: idle/breathing → reach to deck → close fingers + attach card at grip → move to player position → detach at release → return to idle. Poker and Durak can share the base motion with parameterized dealing positions; dealer identities and outfits remain distinct assets.
 - No binary model was added: the direct GLB endpoint is exposed as a binary download and cannot be inspected or retrieved through the current text-only tool path. No placeholder .glb or remote runtime URL was introduced.
+
+
+### Sea/Tetris visibility lifecycle fix (2026-12-21)
+
+- Sea Water renderer: fixed stale RAF/running state when the document becomes hidden. The loop now suspends cleanly when motion is disallowed; a document visibility listener stops it in the background and resumes it on return.
+- Tetris: RAF is cancelled on hide, does not reschedule while hidden, resumes with a reset frame timestamp on visibility, and removes its visibility listener in `stop`. Redraw replaces the previous listener to avoid accumulation.
+- Added regression assertions to `tests/sea-water-render.test.cjs` and `tests/tetris-geometry.test.js`.
+- Commits: `573ebd6241647328426020c6471b631868b5c6f1`, `5c4de9d5fb80eccd359fafa702b90bb6fe2a4e6b`, `e75cd2fc69423982c37b245999e4f49a41fd5f75`.
+- CI pending at record time: Portal Mobile Browser Smoke #50741690896; Portal Static #50741690908 and #50741694509. Do not treat pending runs as passed. Physical Android/WebView remains untested.

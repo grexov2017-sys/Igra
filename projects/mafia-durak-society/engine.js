@@ -49,7 +49,7 @@ s.hands[player].splice(i,1);s.table.push({attack:card,defense:null});s.phase="de
 function finishRound(s,picked){
 if(s.finished)return;
 s.round++;
-if(!picked){s.attacker=s.defender;s.defender=1-s.attacker;}
+if(!picked){s.table.forEach(t=>{s.discard.push(t.attack);if(t.defense)s.discard.push(t.defense);});s.attacker=s.defender;s.defender=1-s.attacker;}
 s.table=[];s.phase="attack";s.current=s.attacker;
 for(const i of [s.attacker,s.defender])while(s.deck.length&&s.hands[i].length<6)s.hands[i].push(s.deck.pop());
 sortHands(s);

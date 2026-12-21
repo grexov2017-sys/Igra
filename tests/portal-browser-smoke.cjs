@@ -59,22 +59,43 @@ const {chromium}=require("playwright");
   await nav("Ещё");
   assert.match(await page.locator("#stage").innerText(),/Инструменты/);
   const pokerLink=page.locator("#stage .um-actions button").filter({hasText:"Mafia Poker Club"});
-  const durakLink=page.locator("#stage .um-actions button").filter({hasText:"Mafia Durak Society"});
   assert.equal(await pokerLink.count(),1,"Poker project link in More");
-  assert.equal(await durakLink.count(),1,"Durak project link in More");
+  await pokerLink.click();
+  let poker;
   if(standalone){
-   assert.equal(await page.locator("#umMafiaTemplate-poker").count(),1,"embedded Poker document template");
-   assert.equal(await page.locator("#umMafiaTemplate-durak").count(),1,"embedded Durak document template");
+   await page.waitForFunction(()=>{const x=document.getElementById("umMafiaLayer");return !!x&&!x.hidden;},null,{timeout:10000});
+   assert.match(await page.locator("#umMafiaFrame").getAttribute("sandbox"),/allow-scripts/);
+   assert.match(await page.locator("#umMafiaFrame").getAttribute("sandbox"),/allow-same-origin/);
+   poker=page.frameLocator("#umMafiaFrame");
   }else{
-   await pokerLink.click();await page.waitForURL(/projects\/mafia-poker-club\/index\.html$/);
-   assert.match(await page.title(),/Mafia Poker Club/);assert.equal(await page.locator("#topSeats").count(),1);
-   await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
-   await nav("Ещё");
-   await page.locator("#stage .um-actions button").filter({hasText:"Mafia Durak Society"}).click();
-   await page.waitForURL(/projects\/mafia-durak-society\/index\.html$/);
-   assert.match(await page.title(),/Mafia Durak Society/);assert.equal(await page.locator("#opponent").count(),1);
-   await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
+   await page.waitForURL(/projects\/mafia-poker-club\/index\.html$/);
+   assert.match(await page.title(),/Mafia Poker Club/);poker=page;
   }
+  await poker.locator("#myCards .card").first().waitFor();
+  assert.equal(await poker.locator("#myCards .card").count(),2,"Poker deals two private cards");
+  const pokerAction=poker.locator("#checkCall");
+  for(let i=0;i<100;i++){if(!(await pokerAction.isDisabled()))break;await page.waitForTimeout(100);}
+  assert.equal(await pokerAction.isDisabled(),false,"Poker waits for the human turn");
+  await pokerAction.click();await page.waitForTimeout(650);
+  assert.ok(await poker.locator("#stack").innerText().then(x=>x.includes("Твои фишки")),"Poker player action works");
+  if(standalone){await page.locator("#umMafiaClose").click();}else{await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));}
+  await nav("Ещё");
+  const durakLink=page.locator("#stage .um-actions button").filter({hasText:"Mafia Durak Society"});
+  assert.equal(await durakLink.count(),1,"Durak project link in More");
+  await durakLink.click();
+  let durak;
+  if(standalone){
+   await page.waitForFunction(()=>{const x=document.getElementById("umMafiaLayer");return !!x&&!x.hidden;},null,{timeout:10000});
+   durak=page.frameLocator("#umMafiaFrame");
+  }else{
+   await page.waitForURL(/projects\/mafia-durak-society\/index\.html$/);
+   assert.match(await page.title(),/Mafia Durak Society/);durak=page;
+  }
+  await durak.locator("#hand .card").first().waitFor();
+  assert.equal(await durak.locator("#hand .card").count(),6,"Durak deals six cards");
+  await durak.locator("#new").click();
+  assert.equal(await durak.locator("#hand .card").count(),6,"Durak starts a fresh six-card hand");
+  if(standalone){await page.locator("#umMafiaClose").click();}else{await page.goBack();await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));}
   await page.setViewportSize({width:320,height:720});
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(overflow<=1,"320px viewport has no horizontal page overflow: "+overflow);

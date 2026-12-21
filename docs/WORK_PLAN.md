@@ -239,3 +239,15 @@
 - [x] Separate Mafia engine checks прошёл на коммитах `dbfa154` и `e6ed8a0`: https://github.com/grexov2017-sys/Igra/actions/runs/50726785316 и https://github.com/grexov2017-sys/Igra/actions/runs/50726789570.
 - [ ] Portal static и mobile browser smoke для последнего тестового коммита ещё выполняются; актуальные статусы нужно перепроверить перед следующим изменением.
 - [ ] После зелёного smoke проверить/обновить standalone. Android/WebView и настоящая фотореалистичная WebGL-сцена остаются отдельными незавершёнными этапами.
+
+
+### Контрольная точка продолжения — standalone Poker parity (2026-12-21)
+
+- [x] Исправлен тест standalone, который распаковывает base64-шаблон Mafia Poker и проверяет наличие актуальной логики короткого большого блайнда; тест также запрещает старую ошибочную preflop-инициализацию.
+- [x] Исправлена ошибка регулярного выражения в самом тесте после того, как предыдущий CI прогон её выявил.
+- [x] Portal Static run #50728075407 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50728075407.
+- [x] Mobile Browser Smoke run #50728075435 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50728075435.
+- [x] Файл `dist/Igra-standalone.html` повторно прочитан из ветки и встроенный Poker template декодирован: актуальная последовательность `post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;` присутствует, старая фиксированная инициализация `s.currentBet=20` отсутствует.
+- [ ] Следующее: продолжить аудит игровых движков и портального lifecycle, исправлять только подтверждённые дефекты и добавлять регрессии; после каждого изменения проверять отдельные engine tests, Portal Static и Mobile Browser Smoke, а standalone — повторно декодировать на parity.
+- [ ] Крупные незавершённые этапы: настоящая WebGL/3D-комната с rigged hand для Mafia Poker/Durak (сейчас CSS/SVG); ручная сенсорная/визуальная приёмка на физическом Android Chrome/WebView (требует устройства пользователя). Сервер/Supabase и main не трогать до отдельного решения пользователя.
+- Текущая рабочая ветка: `redesign/portal-foundation`. Последняя проверенная CI-точка: commit `7f48690179ff3d04c712d1e61173e3b351782886`.

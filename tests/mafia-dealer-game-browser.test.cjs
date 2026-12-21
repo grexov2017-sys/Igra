@@ -51,8 +51,9 @@ const {chromium}=require("playwright");
     await Promise.resolve();
     if(stage.dataset.dealerSequenceState==="IDLE"&&frame>0)break;
    }
-   const result=await pending;
-   return {result:result,timeout:false,sawGrip:sawGrip,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning(),diagnostics:game.current.adapter.getDiagnostics()};
+   let timeoutId;const timeout=new Promise(resolve=>{timeoutId=setTimeout(()=>resolve({timeout:true}),1000);});
+   const outcome=await Promise.race([pending.then(result=>({result:result})),timeout]);clearTimeout(timeoutId);
+   return {result:outcome.result||false,timeout:!!outcome.timeout,sawGrip:sawGrip,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning(),diagnostics:game.current.adapter.getDiagnostics()};
   });
   assert.equal(deal.timeout,false,game+" procedural deal sequence must finish within eight seconds: "+JSON.stringify(deal));
   assert.equal(deal.result.ok,true,game+" procedural deal sequence must complete");

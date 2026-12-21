@@ -19,13 +19,13 @@ function fixture(){
   addEventListener:(n,fn)=>{listeners[n]=fn;},removeEventListener:n=>{delete listeners[n];},
   matchMedia:()=>({matches:false}),getComputedStyle:()=>({position:"static"}),
   ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){calls.push("observe");}disconnect(){calls.push("disconnect");}},
-  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);return rig;}};},
-  adapterFactory:(THREE,loaded,opts)=>{calls.push("adapter-factory");assert.equal(loaded,rig);assert.equal(opts.phaseClips.GRIP_CARD,"Grip");return adapter;},
+  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);assert.deepEqual(opts.requiredClips,path==="assets/vera.glb"?["Grip"]:[]);return rig;}};},
+  adapterFactory:(THREE,loaded,opts)=>{calls.push("adapter-factory");assert.equal(loaded,rig);if(opts.phaseClips)assert.equal(opts.phaseClips.GRIP_CARD,"Grip");return adapter;},
   runtimeFactory:(a,e,o)=>{runtimeEnvironment=e;runtimeOptions=o;assert.equal(a,adapter);return runtime;}
  };
  const THREE={Scene,PerspectiveCamera:Camera,AmbientLight:Light,DirectionalLight:Light,WebGLRenderer:Renderer,SRGBColorSpace:"srgb",ACESFilmicToneMapping:1};
  class GLTFLoader{}
- return {calls,mount,env,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
+ return {calls,mount,env,listeners,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
 }
 (async function(){
  const f=fixture(),stage=sceneFactory.create(f.THREE,f.GLTFLoader,f.env);

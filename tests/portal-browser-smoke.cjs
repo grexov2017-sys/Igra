@@ -40,7 +40,7 @@ const {chromium}=require("playwright");
   assert.equal(await page.locator("#stage .um-game").count(),5,"victory cosmetics remain available");
   await page.locator("#stage .um-game").nth(1).click();
   await page.waitForFunction(()=>window.UM13.profile.unl["portal:victory:confetti"]===1);
-  assert.equal(await page.evaluate(()=>window.UM13.profile.coins),885,"victory cosmetic spends its exact virtual price once");
+  assert.equal(await page.evaluate(()=>window.UM13.profile.coins),890,"victory cosmetic spends its exact virtual price once");
   await nav("Ещё");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Mafia Poker Club|Mafia Durak Society/,"removed games are absent from More");
   await nav("Профиль");

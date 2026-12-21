@@ -80,3 +80,12 @@
 ## Непрерывность работы и точка продолжения
 
 Подробный этапный чек-лист, критерии приёмки, статусы 32 игр и текущая точка продолжения хранятся в [`docs/WORK_PLAN.md`](WORK_PLAN.md). При новом чате сначала читать `AGENTS.md`, `docs/WORK_PLAN.md` и конец `docs/REDESIGN_IMPLEMENTATION.md`, затем проверять актуальный GitHub Actions. Не полагаться на историю чата как на источник истины.
+
+
+## Статус реализации (2026-12-21)
+
+- Портал и 32 игры прошли автоматический mobile Chromium smoke (390×844 и 320×720); ручная Android/WebView приёмка остаётся отдельным обязательным шагом.
+- Mafia Poker Club и Mafia Durak Society прошли отдельные engine-тесты и browser smoke. Они доступны в разделе «Ещё», оставаясь вне основного каталога 32 игр.
+- Опубликован единый файл `dist/Igra-standalone.html` с порталом, 32 играми и обоими Mafia-проектами; CSS/JS встроены, обязательных соседних файлов нет, offline Chromium smoke прошёл.
+- Подробный результат и ссылки на CI — в `docs/WORK_PLAN.md` и `docs/REDESIGN_IMPLEMENTATION.md`; Android чек-лист — `docs/ANDROID_ACCEPTANCE.md`.
+- Сервер/Supabase и `main` не изменялись. Серверный этап не начинать до Android-приёмки HTML-портала.

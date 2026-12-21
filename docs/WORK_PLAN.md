@@ -740,3 +740,14 @@
 - Добавлен `projects/mafia-shared/dealer-rig-loader.js`: принимает только локальный относительный путь к GLB и внедрённый GLTF loader/Three.js runtime; проверяет skinned mesh, требуемые кости и клипы; освобождает mixer, skeleton, geometry и materials.
 - Добавлен `tests/mafia-dealer-rig-loader.test.cjs` с mock runtime; тестируются запрет удалённых URL, проверка скелета/клипов и безопасный dispose. Тест включён в Portal Static CI.
 - Пока нет Three.js/GLTFLoader в offline bundle и нет проверенного GLB-ассета. Адаптер не подключён к Poker/Durak и не визуализирует персонажа. Следующий шаг — CI и поставка/проверка лицензированного локального GLB.
+
+
+### Dealer rig-loader hardening (2026-12-21)
+
+- Усилен `projects/mafia-shared/dealer-rig-loader.js`: локальные пути теперь отклоняют traversal-сегменты (`..`), абсолютные/сетевые/data URL, обратные слеши и управляющие символы.
+- Освобождение ресурсов стало идемпотентным и дедуплицирует общие skeleton/geometry/material, чтобы совместно используемые GPU-ресурсы не уничтожались несколько раз.
+- При провале проверки скелета/клипов также освобождаются уже загруженные ресурсы, включая skeleton.
+- Расширен `tests/mafia-dealer-rig-loader.test.cjs` на path traversal, общие ресурсы и очистку невалидного рига.
+- Коммиты: loader `6d70d22d6fd0f218ea7c26a8c6bf257f8e733766`; tests `f3e72cb73d31ca59ec0a2df028782c9c6a03d310`.
+- Ожидается CI на обновлённом HEAD; предыдущие зелёные прогоны #50745654342/#50745654414 предшествуют этой hardening-правке и не засчитываются как её проверка.
+- Блокер 3D остаётся: лицензированный бинарный GLB и локальный Three.js/GLTFLoader bundle пока отсутствуют; загрузчик не подключён к играм.

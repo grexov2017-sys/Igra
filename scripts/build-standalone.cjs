@@ -18,6 +18,8 @@ const mafiaDealerRuntime=[
  ["vendor/mafia-three.bundle.js",read("projects/mafia-shared/vendor/mafia-three.bundle.js")],
  ["dealer-rig-loader.js",read("projects/mafia-shared/dealer-rig-loader.js")],
  ["dealer-rig-adapter.js",read("projects/mafia-shared/dealer-rig-adapter.js")],
+ ["dealer-sequence.js",read("projects/mafia-shared/dealer-sequence.js")],
+ ["dealer-procedural-clips.js",read("projects/mafia-shared/dealer-procedural-clips.js")],
  ["dealer-rig-runtime.js",read("projects/mafia-shared/dealer-rig-runtime.js")],
  ["dealer-rig-scene.js",read("projects/mafia-shared/dealer-rig-scene.js")],
  ["dealer-game-integration.js",read("projects/mafia-shared/dealer-game-integration.js")]

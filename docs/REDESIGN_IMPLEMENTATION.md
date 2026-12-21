@@ -1040,3 +1040,8 @@ Next implementation gate: obtain and commit the model plus license, inspect skel
 - Added regression assertions to `tests/sea-water-render.test.cjs` and `tests/tetris-geometry.test.js`.
 - Commits: `573ebd6241647328426020c6471b631868b5c6f1`, `5c4de9d5fb80eccd359fafa702b90bb6fe2a4e6b`, `e75cd2fc69423982c37b245999e4f49a41fd5f75`.
 - CI pending at record time: Portal Mobile Browser Smoke #50741690896; Portal Static #50741690908 and #50741694509. Do not treat pending runs as passed. Physical Android/WebView remains untested.
+
+
+## Mafia Poker / Durak — shared visual system
+
+Both embedded card projects now consume the portal's equipped premium theme tokens end-to-end: `--um-club-bg` for the private-club ambience, `--um-table-bg` for the Poker felt / Durak field and table surface, and `--um-card-back` for card backs/deck. Later CSS overrides were adjusted so they no longer mask the selected surfaces. The existing walnut/brass/oxblood noir room, layered 3D card/table styling, illustrated player hand and reduced-motion behavior remain. Static and browser tests now assert the theme tokens reach both game iframes and the actual felt/card surfaces. These projects still run local AI; this styling change does not add network multiplayer.

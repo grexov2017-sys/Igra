@@ -1,0 +1,42 @@
+name: Coloring Album Checks
+
+on:
+  push:
+    branches:
+      - redesign/portal-foundation
+    paths:
+      - "games/coloring.js"
+      - "Hello World.html"
+      - "portal/portal-shell.js"
+      - "scripts/build-standalone.cjs"
+      - "tests/coloring-album.test.cjs"
+      - "tests/standalone-build.test.cjs"
+      - ".github/workflows/coloring-album.yml"
+  pull_request:
+    branches:
+      - redesign/portal-foundation
+    paths:
+      - "games/coloring.js"
+      - "Hello World.html"
+      - "portal/portal-shell.js"
+      - "scripts/build-standalone.cjs"
+      - "tests/coloring-album.test.cjs"
+      - "tests/standalone-build.test.cjs"
+      - ".github/workflows/coloring-album.yml"
+
+jobs:
+  coloring-album:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check coloring module syntax
+        run: node --check games/coloring.js
+      - name: Test album progression and persistence
+        run: node tests/coloring-album.test.cjs
+      - name: Build standalone HTML
+        run: node scripts/build-standalone.cjs
+      - name: Verify standalone package
+        run: node tests/standalone-build.test.cjs

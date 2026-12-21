@@ -998,3 +998,11 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 
 - The first standalone CI runs correctly caught that the builder's shared-renderer path matcher was over-escaped, leaving a neighboring-file reference inside the supposedly offline embedded documents. Corrected the matcher in `scripts/build-standalone.cjs` (`151fbab8`).
 - Added source-level assertions for the WebGL context, fallback, reduced motion, resize, visibility pause, context loss and page teardown. Re-running standalone/mobile CI is required to confirm the correction; the earlier failing standalone runs are not counted as passing.
+
+
+### Отдельные премиальные каталоги Mafia (2026-12-21)
+
+Общий магазин портала содержит самостоятельные категории Mafia Poker и Mafia Durak. Для каждой игры добавлены пять интерьерных оформлений клуба, пять покрытий стола и четыре рубашки карт. Предметы имеют отдельные ID/экипировку, приобретаются за виртуальные монеты через существующую локальную экономику и применяются только к соответствующему iframe: `--um-club-bg`, `--um-table-bg`, `--um-card-back`. Стоимость находится в диапазоне 1 100–9 500 монет. Это локальные косметические покупки, не реальные платежи и не серверно защищённая экономика.
+
+Персонажи-дилеры и их одежда здесь пока не продаются: до подключения настоящих rigged GLB-моделей и рабочих скелетных анимаций нельзя создавать видимость, что такая косметика уже реализована.
+

@@ -881,3 +881,8 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Split-pot remainders are assigned to the first tied winner clockwise after the dealer.
 - Regression tests cover dead-money conservation, side-pot totals, dealer-order odd chips, and source/embedded-core parity.
 - Verified by separate Mafia engine checks #39, Portal static checks #579 and browser smoke #118. The standalone HTML was rebuilt and the embedded Poker template was inspected for both fixes.
+
+
+## Final odd-chip regression rerun
+
+The odd-chip test fixture was tightened to guarantee an actually odd pot shared by tied winners. After this test-only adjustment, Mafia engine #40, Portal static #582, and mobile browser smoke #119 all passed.

@@ -172,12 +172,20 @@ const {chromium}=require("playwright");
     if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");
     if(rendered.fullscreen)failures.push(key+": unexpectedly entered fullscreen without player action");
     if(!rendered.matchesReady)failures.push("matches: actual matchstick board module did not mount "+JSON.stringify(rendered.matchesInfo));
+    if(key==="matches"&&(!start.matchesInfo||!start.matchesInfo.genProbe||start.matchesInfo.genProbe.mtFix!==1))failures.push("matches: direct generator probe failed "+JSON.stringify(start.matchesInfo));
     if(!rendered.seaBoard)failures.push("sea: board grid did not render");
     const exit=await page.evaluate(()=>{Screens.games();var n=document.getElementById("umPortalNav");return{state:Play.state,stateType:Play.stateType,navVisible:!!n&&!n.hidden};});
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
     if(!exit.navVisible)failures.push(key+": navigation not restored on exit");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
+  const matchesCampaign=await page.evaluate(()=>{
+   const previous=Play.mode;let st=null;
+   try{Play.mode="level";st=Play.make("matches",10,0);}
+   finally{Play.mode=previous;}
+   return{mtFix:st&&st.mtFix,level:st&&st.lv};
+  });
+  assert.deepEqual(matchesCampaign,{mtFix:1,level:10},"Matches must honor the selected campaign level");
   assert.deepEqual(failures,[],"all 32 games must start, render and clean up");
   assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in the 32-game portal");
 

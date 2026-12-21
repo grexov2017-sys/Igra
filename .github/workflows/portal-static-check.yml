@@ -52,6 +52,8 @@ jobs:
         run: node tests/gems-rules.test.js
       - name: Verify Bulls and Cows scoring and code rules
         run: node tests/bulls-cows-rules.test.js
+      - name: Verify Maze campaign and path rules
+        run: node tests/maze-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

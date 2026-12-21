@@ -13,6 +13,9 @@ assert.ok(html.includes("root.MafiaPokerCore=api"),"Poker engine is embedded in 
 assert.match(html,/function canRaise\(s,i,raiseBy=40\)/,"embedded Poker UI must expose the same legal-raise check as the tested engine");
 assert.match(html,/byId\("raise"\)\.disabled=!turn\|\|!P\.canRaise\(game,0,40\)/,"raise control must be disabled outside the human turn or when raising is not legal");
 assert.match(html,/human\.raiseLocked&&human\.stack>need/,"a player whose raise rights are closed cannot re-raise all-in");
+assert.ok(html.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\\nif(epoch!==gameEpoch)return;"),"stale Poker AI callbacks must not act in a newer hand");
+assert.ok(html.includes("function newHand(){\\ngameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"starting a new Poker hand cancels the previous AI timer");
+assert.ok(html.includes("function reset(){gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}busy=false;"),"resetting Poker invalidates pending AI callbacks");
 const P=require("../projects/mafia-poker-club/engine.js");
 const deck=P.makeDeck();
 assert.equal(deck.length,52);

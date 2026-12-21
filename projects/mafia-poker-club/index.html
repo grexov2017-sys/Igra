@@ -192,28 +192,35 @@ body{background-image:
   <div class="story-copy" id="storyCopy"></div><div class="story-mission" id="storyMission"></div><div class="story-actions" id="storyActions"></div><div class="story-offline">Офлайн-история · прогресс сохраняется на этом устройстве</div>
  </section>
 </div>
+
 <script>
 (function(){
  "use strict";
- const KEY="mafia-poker-story-v1",DATA={"title":"Последняя раздача в клубе «Мрамор»","hero":"Вера Соль · хозяйка клуба","intro":"Полночь. В клубе «Мрамор» четверо гостей получили приглашения без подписи. Каждый уверяет, что пришёл за Чёрной книгой. Вера Соль просит тебя сесть за стол: здесь ложь заметнее по паузе перед ставкой, чем по словам.","mission":"Твоя задача — прочитать соперников, выяснить, кто последним видел Маэстро, и не дать настоящему свидетелю покинуть клуб.","chapter":"После первой раздачи Вера оставляет на столе жетон с чужой гравировкой. Он принадлежит человеку, которого в списке гостей нет. Она предлагает решить, как поступить с уликой.","choices":[["vera","Поддержать Веру и сохранить улику"],["expose","Передать компромат прессе"],["neutral","Пока остаться нейтральным"]],"choiceText":{"vera":"Вера прячет жетон в потайной ячейке. Теперь она доверяет тебе чуть больше.","expose":"К утру копия жетона оказывается у журналистов. Клуб просыпается под вспышки камер.","neutral":"Ты не отдаёшь жетон никому. За столом становится тише, но взгляды — тяжелее."}};
+ const KEY="mafia-poker-story-v1",DATA={"title":"Последняя раздача в клубе «Мрамор»","hero":"Вера Соль · хозяйка клуба","intro":"Полночь. В клубе «Мрамор» четверо гостей получили приглашения без подписи. Каждый уверяет, что пришёл за Чёрной книгой. Вера Соль просит тебя сесть за стол: здесь ложь заметнее по паузе перед ставкой, чем по словам.","mission":"Твоя задача — прочитать соперников, выяснить, кто последним видел Маэстро, и не дать настоящему свидетелю покинуть клуб.","chapter":"После первой раздачи Вера оставляет на столе жетон с чужой гравировкой. Он принадлежит человеку, которого в списке гостей нет. Она предлагает решить, как поступить с уликой.","choices":[["vera","Поддержать Веру и сохранить улику"],["expose","Передать компромат прессе"],["neutral","Пока остаться нейтральным"]],"choiceText":{"vera":"Вера прячет жетон в потайной ячейке. Теперь она доверяет тебе чуть больше.","expose":"К утру копия жетона оказывается у журналистов. Клуб просыпается под вспышки камер.","neutral":"Ты не отдаёшь жетон никому. За столом становится тише, но взгляды — тяжелее."},"chapterTwo":{"vera":"В потайной ячейке обнаруживается второй жетон и страница из бухгалтерской книги. Вера узнаёт почерк Маэстро: он оставил координаты закрытого лифта под клубом.","expose":"После публикации клуб окружили журналисты. Вера успела передать тебе снимок: настоящий свидетель спускается в закрытый лифт под клубом.","neutral":"Жетон нагревается в ладони — внутри спрятан ключ от служебного лифта. Вера понимает, что ты сохранил улику, и впервые говорит без загадок."},"finale":"За закрытым лифтом находится архив Маэстро. В нём — Чёрная книга и запись, доказывающая, что четверо гостей были лишь приманкой. Вера ждёт твоего последнего решения."};
  let state={};try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
  const $=id=>document.getElementById(id),curtain=$("storyCurtain");
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function button(label,fn,primary){const b=document.createElement("button");if(primary)b.className="primary";b.textContent=label;b.addEventListener("click",fn);return b;}
+ function close(){curtain.hidden=true;save();}
  function show(kind){
-  const intro=kind==="intro";$("storyKicker").textContent=intro?"НОКТЮРН · СПЕЦФИЛЬМ":"НОКТЮРН · СЛЕДУЮЩАЯ СЦЕНА";
+  const intro=kind==="intro",chapterTwo=kind==="chapterTwo",finale=kind==="finale";
+  $("storyKicker").textContent=intro?"НОКТЮРН · СПЕЦФИЛЬМ":finale?"НОКТЮРН · ФИНАЛ СЕЗОНА":"НОКТЮРН · "+(chapterTwo?"ГЛАВА II":"СЛЕДУЮЩАЯ СЦЕНА");
   $("storyTitle").textContent=DATA.title;$("storyHero").textContent=DATA.hero;
-  $("storyCopy").textContent=intro?DATA.intro:DATA.chapter;
-  $("storyMission").textContent=intro?DATA.mission:"Твой выбор изменит отношение персонажей и следующую реплику. Правила карточной игры останутся прежними.";
+  $("storyCopy").textContent=intro?DATA.intro:chapterTwo?DATA.chapterTwo[state.choice]||DATA.chapterTwo.neutral:finale?DATA.finale:DATA.chapter;
+  $("storyMission").textContent=intro?DATA.mission:chapterTwo?"Улика ведёт в архив. Сюжетная ветка зависит от твоего прежнего решения.":finale?"Последний выбор определит судьбу архива и твоё место в истории.":"Твой выбор изменит отношение персонажей и следующую главу. Правила покера останутся прежними.";
   const actions=$("storyActions");actions.replaceChildren();
-  if(intro){
-   const start=document.createElement("button");start.className="primary";start.textContent="Начать фильм";start.addEventListener("click",()=>{state.introSeen=true;save();curtain.hidden=true;});
-   const skip=document.createElement("button");skip.textContent="Пропустить вступление";skip.addEventListener("click",()=>{state.introSeen=true;save();curtain.hidden=true;});actions.append(start,skip);
-  }else{
-   DATA.choices.forEach(([value,label])=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",()=>{state.choice=value;state.chapterSeen=true;save();curtain.hidden=true;const result=$("result")||$("status");if(result)result.textContent=DATA.choiceText[value];});actions.append(b);});
-  }
+  if(intro){actions.append(button("Начать фильм",()=>{state.introSeen=true;close();},true),button("Пропустить вступление",()=>{state.introSeen=true;close();}));}
+  else if(kind==="chapter"){DATA.choices.forEach(([value,label])=>actions.append(button(label,()=>{state.choice=value;state.chapterSeen=true;close();const result=$("result");if(result)result.textContent=DATA.choiceText[value];})));}
+  else if(chapterTwo){actions.append(button("Спуститься в архив",()=>{state.chapterTwoSeen=true;close();},true),button("Отложить решение",()=>{state.chapterTwoSeen=true;close();}));}
+  else if(finale){[["publish","Опубликовать Чёрную книгу"],["keep","Забрать архив себе"],["burn","Уничтожить доказательства"]].forEach(([v,l])=>actions.append(button(l,()=>{state.finaleChoice=v;state.finaleSeen=true;state.completed=true;close();const result=$("result");if(result)result.textContent=({publish:"Правда выходит за стены клуба. Вера исчезает до рассвета.",keep:"Архив становится твоим козырем. Вера понимает цену твоего молчания.",burn:"Огонь стирает имена, но не долги. Клуб закрывает двери навсегда."})[v];})));}
   curtain.hidden=false;
  }
- function afterGame(){if(!state.chapterSeen&&!state.choice)show("chapter");}
+ function afterGame(){
+  state.gamesCompleted=(Number(state.gamesCompleted)||0)+1;save();
+  if(!state.chapterSeen&&!state.choice)show("chapter");
+  else if(state.choice&&state.gamesCompleted>=3&&!state.chapterTwoSeen)show("chapterTwo");
+  else if(state.choice&&state.gamesCompleted>=5&&!state.finaleSeen)show("finale");
+ }
  if(!state.introSeen)show("intro");
  window.MafiaStory={afterGame,progress:()=>({...state})};
 })();

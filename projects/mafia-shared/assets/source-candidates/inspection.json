@@ -173,6 +173,9 @@
         "Bip01 R Foot",
         "Bip01 R Toe0",
         "f015_hipoly_81_bones_opacity"
+      ],
+      "rootNodes": [
+        "Bip01"
       ]
     },
     {
@@ -343,6 +346,9 @@
         "Bip01 R Foot",
         "Bip01 R Toe0",
         "f010_hipoly_81_bones_opacity"
+      ],
+      "rootNodes": [
+        "Bip01"
       ]
     }
   ],
@@ -361,7 +367,9 @@
         "Bip01 R Hand",
         "Bip01 L Hand"
       ],
-      "rootBones": [],
+      "rootNodes": [
+        "Bip01"
+      ],
       "extensionsRequired": [
         "EXT_meshopt_compression",
         "EXT_texture_webp",
@@ -386,7 +394,9 @@
         "Bip01 R Hand",
         "Bip01 L Hand"
       ],
-      "rootBones": [],
+      "rootNodes": [
+        "Bip01"
+      ],
       "extensionsRequired": [
         "EXT_meshopt_compression",
         "EXT_texture_webp",
@@ -402,6 +412,10 @@
   "animations": [
     {
       "id": "idle",
+      "runtimeClipName": "Idle",
+      "clipNames": [
+        "Idle"
+      ],
       "file": "female-idle.glb",
       "sourceUrl": "https://models.codelove.in/animations/f_idle_neutral_01.glb",
       "bytes": 110432,
@@ -416,6 +430,10 @@
     },
     {
       "id": "talk",
+      "runtimeClipName": "Talk",
+      "clipNames": [
+        "Talk"
+      ],
       "file": "female-talk.glb",
       "sourceUrl": "https://models.codelove.in/animations/f_gestic_talk_neutral_01.glb",
       "bytes": 454908,
@@ -430,6 +448,10 @@
     },
     {
       "id": "thoughtful",
+      "runtimeClipName": "Thoughtful",
+      "clipNames": [
+        "Thoughtful"
+      ],
       "file": "female-thoughtful.glb",
       "sourceUrl": "https://models.codelove.in/animations/f_gestic_thoughtful_01.glb",
       "bytes": 165912,
@@ -444,6 +466,10 @@
     },
     {
       "id": "walk",
+      "runtimeClipName": "Walk",
+      "clipNames": [
+        "Walk"
+      ],
       "file": "female-walk.glb",
       "sourceUrl": "https://models.codelove.in/animations/f_walk_neutral_01.glb",
       "bytes": 46748,

@@ -104,6 +104,8 @@ jobs:
         run: node tests/mafia-dealer-rig-runtime.test.cjs
       - name: Verify Mafia dealer rig scene mounting and cleanup (dependency validation order)
         run: node tests/mafia-dealer-rig-scene.test.cjs
+      - name: Verify offline Mafia dealer preview harness
+        run: node tests/mafia-dealer-preview.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'
@@ -347,4 +349,44 @@ jobs:
             echo "Push race on attempt $attempt; retrying after fetching the branch."
           done
           echo "Unable to push source candidates after three fast-forward attempts."
+          exit 1
+
+  build-mafia-three-bundle:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[build-three]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: redesign/portal-foundation
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Three.js and esbuild
+        run: npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.0
+      - name: Build local Three.js, GLTFLoader and MeshoptDecoder bundle
+        run: node scripts/build-mafia-three-bundle.mjs
+      - name: Commit local runtime bundle and license
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/mafia-shared/vendor/mafia-three.bundle.js projects/mafia-shared/vendor/THREE-LICENSE.txt
+          if git diff --cached --quiet; then
+            echo "Three.js runtime bundle is already current."
+            exit 0
+          fi
+          git commit -m "Vendor local Three.js dealer runtime and MIT notice [three-bundle]"
+          for attempt in 1 2 3; do
+            git fetch origin redesign/portal-foundation
+            git rebase origin/redesign/portal-foundation
+            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying after fetching the branch."
+          done
+          echo "Unable to push Three.js bundle after three fast-forward attempts."
           exit 1

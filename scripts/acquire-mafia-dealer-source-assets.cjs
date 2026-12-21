@@ -122,8 +122,8 @@ function inspectClip(doc,label,modelBones,modelNodeNames){
  if(!notices.size)throw new Error("no upstream copyright notice found in GLB asset metadata; refusing to create incomplete MIT notice");
  if(licenseTexts.size>1)throw new Error("source GLBs contain conflicting MIT license texts");
  const licenseBody=licenseTexts.size?[...licenseTexts][0]:mit;
- const missingNotices=[...notices].filter(notice=>!licenseBody.includes(notice.replace(/\\.\\s*MIT License\\.$/i,"")));
- const licenseText=(missingNotices.length?missingNotices.join("\\n")+"\\n\\n":"")+licenseBody;
+ const missingNotices=[...notices].filter(notice=>!licenseBody.includes(notice.replace(/\.\s*MIT License\.$/i,"")));
+ const licenseText=(missingNotices.length?missingNotices.join("\n")+"\n\n":"")+licenseBody;
  fs.writeFileSync(path.join(output,"LICENSE-MIT.txt"),licenseText);
  const report={schemaVersion:1,status:"source-candidates-only",source:"https://models.codelove.in/",license:"MIT",licenseFile:"LICENSE-MIT.txt",modelBoneSets,sharedBoneCount:commonBones.length,models:records,animations:clipRecords,notes:["Candidate assets only; do not mark the runtime manifest ready until visual, skeleton and integration review is complete.","The hand bone is reported as a candidate; choose the correct right-hand node after visual inspection.","No card-dealing animation is included; author and test it separately."]};
  fs.writeFileSync(path.join(output,"inspection.json"),JSON.stringify(report,null,2)+"\n");

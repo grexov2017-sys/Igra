@@ -42,7 +42,7 @@ function embedded(id,title,globalName){
 }
 const pokerBytes=embedded("umMafiaTemplate-poker","Mafia Poker Club","MafiaPokerCore");
 const durakBytes=embedded("umMafiaTemplate-durak","Mafia Durak Society","MafiaDurakCore");
-const pokerTemplateMatch=html.match(new RegExp('<template id="umMafiaTemplate-poker">([A-Za-z0-9+/=]+)<\\\\/template>'));
+const pokerTemplateMatch=html.match(/<template id="umMafiaTemplate-poker">([A-Za-z0-9+/=]+)<\/template>/);
 assert.ok(pokerTemplateMatch,"Poker template must be present in standalone");
 const pokerTemplate=Buffer.from(pokerTemplateMatch[1],"base64").toString("utf8");
 assert.ok(pokerTemplate.includes("post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;"),"standalone embeds the short-big-blind preflop price fix");

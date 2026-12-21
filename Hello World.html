@@ -32125,7 +32125,7 @@ snd("place");vb(12);sync(st);
 var s=read(st.cells);
 if(s&&truth(s)){win(st,s);return;}
 if(st.used>=st.limit){snd("bad");vb(50);tst("❌ Ходы кончились -- «Отменить ход» или «Сброс»",2400);}}
-function win(st,s){st.solved=true;P.solved++;P.streak++;P.cur=cl(st.lv+1,1,3000);P.unl=Math.max(P.unl,P.cur);sv();
+function win(st,s){st.solved=true;P.solved++;P.streak++;P.cur=cl(Math.max(P.cur,st.lv+1),1,3000);P.unl=Math.max(P.unl,P.cur);sv();
 try{A.FX.confetti(120);}catch(e){}
 snd("win");vb([25,45,25,45,70]);
 A.Play.win("🔥 Верно: "+s+" · ходов "+st.used+"/"+st.limit+".");
@@ -32184,7 +32184,7 @@ A.mount(ROOT);
 UI={root:ROOT,lv:lvP,md:mdP,sc:scP,task:task,slots:slots,stage:stage,board:board,bR:bR,bU:bU,bH:bH};
 st.ui=UI;scale(st);sync(st);}
 var ADAPTER={
-gen:function(c){return make(P.cur);},
+gen:function(c){var lv=(A&&A.Play&&A.Play.mode==="level"&&c&&c.level)?c.level:P.cur;return make(lv);},
 draw:function(st){if(!st||!st.mtFix)st=make(P.cur);S=st;
 if(!ROOT||!ROOT.parentNode||st.ui!==UI)build(st);else{scale(st);sync(st);}},
 stop:function(){TMR.forEach(clearTimeout);TMR=[];

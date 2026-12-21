@@ -148,12 +148,18 @@ const {chromium}=require("playwright");
      type:Play.type,stateType:Play.stateType,hasState:!!Play.state,
      fallback:document.getElementById("stage").innerText.includes("Не удалось построить задание"),
      stageText:document.getElementById("stage").innerText.slice(0,120),
-     navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden
+     navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
+     fullscreen:document.body.classList.contains("fs"),
+     matchesReady:key!=="matches"||!!(Play.state&&Play.state.mtFix===1&&document.querySelector("#stage .mstage .mboard .mchar")),
+     seaBoard:key!=="sea"||document.querySelectorAll("#stage .sea-grid").length>=1
     }));
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": state did not start");
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": state lost after draw");
     if(rendered.fallback)failures.push(key+": draw fallback shown ("+rendered.stageText+")");
     if(!rendered.navHidden)failures.push(key+": bottom navigation visible during game");
+    if(rendered.fullscreen)failures.push(key+": unexpectedly entered fullscreen without player action");
+    if(!rendered.matchesReady)failures.push("matches: actual matchstick board module did not mount");
+    if(!rendered.seaBoard)failures.push("sea: board grid did not render");
     const exit=await page.evaluate(()=>{Screens.games();var n=document.getElementById("umPortalNav");return{state:Play.state,stateType:Play.stateType,navVisible:!!n&&!n.hidden};});
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": state not cleaned on exit");
     if(!exit.navVisible)failures.push(key+": navigation not restored on exit");

@@ -55,11 +55,11 @@ const G={chain:{draw(){draws++;}}},Play={win(){wins++;},lose(){losses++;}};
 const submit=new Function("live","bad","clearInterval","FX","Play","plural","fmtTime","G","Date",
 "return function(S){"+submitBody+"};")(
 ()=>true,()=>{bads++;},id=>cleared.push(id),{confetti(){}},Play,()=>"действий",()=>"0:01",G,Date);
-let S={over:false,input:"",ans:42,tries:0,lives:3,steps:[{op:"+",v:1}],timer:11,_h2:12,cdT:13,t0:Date.now()};
+let S={over:false,input:"",ans:42,tries:0,lives:3,steps:[{op:"+",v:1}],ui:{field:{}},timer:11,_h2:12,cdT:13,t0:Date.now()};
 submit(S);assert.equal(bads,1);assert.equal(S.tries,0);assert.equal(S.lives,3);
 S.input="41";submit(S);assert.equal(S.tries,1);assert.equal(S.lives,2);assert.equal(S.input,"");assert.equal(draws,1);
 S.input="42";submit(S);assert.equal(S.over,true);assert.equal(wins,1);assert.deepEqual(cleared,[11,12,13]);
-S={over:false,input:"41",ans:42,tries:1,lives:1,steps:[{op:"+",v:1}],timer:21,_h2:22,cdT:23,t0:Date.now()};
+S={over:false,input:"41",ans:42,tries:1,lives:1,steps:[{op:"+",v:1}],ui:{field:{}},timer:21,_h2:22,cdT:23,t0:Date.now()};
 submit(S);assert.equal(S.over,true);assert.equal(losses,1);assert.deepEqual(cleared,[11,12,13,21,22,23],"terminal loss clears all three timers");assert.deepEqual([S.timer,S._h2,S.cdT],[0,0,0]);
 let stopped=[];
 const stop=new Function("clearInterval","return function(S){"+stopBody+"};")(id=>stopped.push(id));

@@ -22,8 +22,6 @@ jobs:
         run: node --check portal/portal-shell.js
       - name: Verify all 3000 matches campaign levels
         run: node tests/matches-campaign.test.js
-      - name: Verify all 3000 sudoku campaign levels
-        run: node tests/sudoku-campaign.test.js
       - name: Verify all Sudoku campaign levels and difficulty settings
         run: node tests/sudoku-campaign.test.js
       - name: Verify portal assets are linked from the HTML entry point

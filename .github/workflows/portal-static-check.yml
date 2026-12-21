@@ -98,6 +98,8 @@ jobs:
         run: node tests/mafia-dealer-rig-loader.test.cjs
       - name: Verify Mafia dealer rig animation mixer adapter (public update API)
         run: node tests/mafia-dealer-rig-adapter.test.cjs
+      - name: Verify Mafia dealer rig animation runtime lifecycle
+        run: node tests/mafia-dealer-rig-runtime.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

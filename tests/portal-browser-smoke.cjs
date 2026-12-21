@@ -82,7 +82,7 @@ const {chromium}=require("playwright");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
     if(key==="coloring"){
      await page.locator("#stage button").filter({hasText:"Природа"}).click();
-     await page.locator("#stage button").filter({hasText:"Ромашка"}).click();
+     await page.locator("#stage button").filter({hasText:"Ромашка · 0001"}).click();
      const albumBoard=await page.evaluate(()=>({cells:document.querySelectorAll("#stage button[aria-label^=\"Строка\"]").length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
      if(albumBoard.cells!==144)failures.push("coloring: expected 144 touch cells, got "+albumBoard.cells);
      if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");

@@ -56,6 +56,7 @@ place(S,0);assert.deepEqual(S.slots,[0,-1,-1]);assert.equal(S.used[0],true);
 place(S,0);assert.deepEqual(S.slots,[0,-1,-1],"used tile cannot be placed twice");
 place(S,1);place(S,2);assert.equal(wins,1);assert.equal(confetti,1);
 S={w:"КОТ",letters:["Т","О","К"],slots:[-1,-1,-1],lock:[false,false,false],used:[false,false,false],tries:0,max:4,t0:Date.now()};
+Play.state=S;
 place(S,0);place(S,1);place(S,2);assert.equal(S.tries,1);assert.equal(bads,1);assert.equal(scheduled[0].ms,430);
 scheduled.shift().fn();assert.deepEqual(S.slots,[-1,-1,-1]);assert.deepEqual(S.used,[false,false,false]);
 S={w:"КОТ",letters:["К","О","Т"],slots:[0,-1,-1],lock:[true,false,false],used:[true,false,false],tries:0,max:4,t0:Date.now()};

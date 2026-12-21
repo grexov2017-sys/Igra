@@ -34,6 +34,8 @@ jobs:
         run: node tests/2048-rules.test.js
       - name: Verify Tetris geometry, movement, locking and line clearing
         run: node tests/tetris-geometry.test.js
+      - name: Verify Sea Battle fleet placement and shot rules
+        run: node tests/sea-battle-rules.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

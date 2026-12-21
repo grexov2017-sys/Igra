@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,"..");
 const manifestPath=path.join(root,"projects/mafia-shared/dealer-assets.json");
 function fail(message){throw new Error("Dealer asset gate: "+message);}
 function inside(base,relative){
-  if(typeof relative!=="string"||!relative||path.isAbsolute(relative)||relative.split(/[\\/]/).includes(".."))fail("asset paths must be relative and cannot traverse directories");
+  if(typeof relative!=="string"||!relative||/^[a-z][a-z0-9+.-]*:/i.test(relative)||relative.startsWith("//")||relative.includes("\\\\")||path.isAbsolute(relative)||relative.split(/[\\/]/).includes(".."))fail("asset paths must be relative and cannot traverse directories");
   const resolved=path.resolve(base,relative);
   if(resolved!==base&&!resolved.startsWith(base+path.sep))fail("asset path escapes repository");
   return resolved;

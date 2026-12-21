@@ -85,6 +85,16 @@ const {chromium}=require("playwright");
   assert.equal(reduced.deal,false,"reduced-motion preference must skip the card-dealing animation");
   assert.equal(reduced.sequenceState,"IDLE","reduced-motion preference must not start a stalled deal sequence");
   assert.equal(reduced.cardVisible,false,"reduced-motion preference must keep the card prop hidden");
-  console.log("Mafia game integration browser test: Poker and Durak run six procedural deal phases in multi-file and standalone modes, and reduced-motion preference skips the sequence.");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.setViewportSize({width:390,height:844});
+  for(const game of ["poker","durak"]){
+   const path=game==="poker"?"/projects/mafia-poker-club/index.html":"/projects/mafia-durak-society/index.html";
+   await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+   await page.waitForFunction(()=>window.__UMDealerGame&&window.__UMDealerGame.state==="ready",{timeout:15000});
+   const mobile=await page.locator("#mafiaDealerStage").evaluate(node=>{const rect=node.getBoundingClientRect(),canvas=node.querySelector("canvas");return {stage:[rect.width,rect.height],canvas:canvas?[canvas.width,canvas.height]:null};});
+   assert.ok(mobile.stage[0]>0&&mobile.stage[1]>0,game+" dealer stage must remain visible at 390x844");
+   assert.ok(mobile.canvas&&mobile.canvas[0]>0&&mobile.canvas[1]>0,game+" WebGL canvas must have a non-empty mobile drawing buffer");
+  }
+  console.log("Mafia game integration browser test: Poker and Durak run six procedural deal phases in multi-file and standalone modes, skip motion when requested, and keep both dealer stages visible at 390x844.");
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

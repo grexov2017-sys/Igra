@@ -787,3 +787,11 @@
 - В `tests/mafia-dealer-rig-adapter.test.cjs` добавлен интеграционный сценарий: настоящий `dealer-sequence.js` выполняет все шесть фаз через rig adapter на mock `AnimationMixer`, проверяются grip/release markers, передача карты к месту, возврат состояния в `IDLE` и teardown.
 - Отдельный статический прогон на commit `4ce0c12b0f99f69f33df0e8e85887c29aae8a04f` успешен: Portal Static #50746879999. Более ранний #50746815941 использовал старую версию теста и не является результатом последнего исправления. Mobile Browser Smoke #50746815992 — success.
 - Новый end-to-end тест добавлен в commit `6a0f61cfbd168ccb463c5585675686d1f9c1e36e`; его CI результат будет отмечен отдельно после завершения запуска.
+
+
+### Dealer rig adapter hardening (2026-12-21)
+
+- Адаптер теперь проверяет полный минимальный контракт AnimationMixer (`addEventListener/removeEventListener/clipAction/update`) до регистрации; контекст фазы может быть опущен без runtime exception.
+- Ошибка из callback grip/release marker больше не ломает render loop: текущий action останавливается, Promise фазы отклоняется исходной ошибкой, последовательность получает возможность восстановить карту.
+- Добавлены тесты на callback failure и отказ от неполного mixer. Коммиты: `0d6083b` и `3f2d8e7`.
+- Полная интеграционная последовательность шести фаз уже прошла Portal Static #50747271998 (success) на commit `6a0f61c`; новые hardening тесты ожидают отдельного прогона.

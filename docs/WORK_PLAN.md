@@ -138,3 +138,10 @@
 - Portal mobile browser smoke #73 прошёл полностью: обе версии портала (многфайловая и standalone), 32/32 игры, офлайн standalone, встроенные Poker/Durak и новые UM2 проверки. https://github.com/grexov2017-sys/Igra/actions/runs/50714342224.
 - Изменения тестов не потребовали пересборки приложения; standalone blob остался тем же (`afcb2b6b4bfc84a04976657150c9acd928c2df89`).
 - Ограничение: браузерный тест выполняется в изолированном Chromium-контексте и не заменяет ручную проверку экспорта/импорта файла и восстановления после перезапуска Android-браузера.
+
+
+### Итог статических проверок после UM2 smoke (2026-12-21)
+
+- Portal static checks #502 прошёл на commit `4ae2d7eb4d995ef3b85a94911867112552bb7f1b`: все генераторы/правила 32 игр, syntax check и проверка ресурсов успешны. https://github.com/grexov2017-sys/Igra/actions/runs/50714598024.
+- Browser smoke #73 прошёл на commit `30f927088cc6ec35c270ba86c4d603fda0356c70`: UM2 round-trip, multipart reverse-order restore, checksum rejection, idempotent import, 32 игры и два Mafia-проекта. https://github.com/grexov2017-sys/Igra/actions/runs/50714342224.
+- Остался только этап, который нельзя честно выполнить через CI: ручная сенсорная/визуальная приёмка на настоящем Android устройстве. Серверный этап остаётся заблокирован до этой приёмки.

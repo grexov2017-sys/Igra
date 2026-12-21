@@ -440,3 +440,13 @@
 - [x] Сверены существующие regression checks для Reaction stale callbacks, Snake RAF pause/resume, Chess/Expedition visibility handling и Mafia AI/hand animation timeouts.
 - [x] Не добавлялись спекулятивные исправления: оставшиеся короткие Slovolov tile-effect callbacks меняют только detached DOM-узлы после выхода и не меняют новое состояние игры.
 - [ ] Продолжить точечный аудит остальных игровых модулей. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia с rigged hands остаются незавершёнными.
+
+
+### Chess AI queued-dispatch cancellation (2026-12-21)
+
+- [x] Найден подтверждённый lifecycle-дефект в шахматном AI: 20-мс отложенный dispatch не хранил handle, поэтому `cancel()` мог отменить текущую задачу, но не мешал уже поставленному таймеру позже запустить Worker/local search после выхода из партии.
+- [x] Отложенный dispatch теперь регистрируется в `pending`; callback удаляет собственную запись, а `cancel()` очищает все ожидающие таймеры и завершает их Promise результатом `cancelled`.
+- [x] Добавлены регрессионные проверки в `tests/chess-checkers-rules.test.js` на регистрацию, очистку и draining ожидающих dispatches.
+- [ ] Portal Static CI для этого изменения должен завершиться успешно; текущий workflow: https://github.com/grexov2017-sys/Igra/actions/runs/50735634396. Пока не объявлять CI подтверждённым.
+- [ ] Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia с rigged hands остаются незавершёнными.
+- Изменения только в `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.

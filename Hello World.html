@@ -5390,7 +5390,10 @@ if(S.das){
 var left=(k==="ArrowLeft"||k==="a"||k==="A"||k==="ф"||k==="Ф");
 var right=(k==="ArrowRight"||k==="d"||k==="D"||k==="в"||k==="В");
 if((S.das.dir<0&&left)||(S.das.dir>0&&right))S.das=null;}};
-on(doc,"keyup",S._ku);},
+on(doc,"keyup",S._ku);
+if(S._vis)doc.removeEventListener("visibilitychange",S._vis);
+S._vis=function(){if(Play.state!==S||S.over)return;if(doc.hidden){if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}return;}if(!S.raf) {S.last=0;S.raf=requestAnimationFrame(function(t){G.tetris._loop(S,t);});}};
+doc.addEventListener("visibilitychange",S._vis);},
 function(){
 var u=S.ui;
 if(!u)return;
@@ -5419,14 +5422,14 @@ var el=u.cells[i2],v=disp[i2];
 if(v==="#ghost"){el.className="tzc gh";el.style.background="";}
 else if(v){el.className="tzc bl";el.style.background=TZ.COL[v];}
 else{el.className="tzc";el.style.background="";}}});
-if(!S.raf&&!S.over){
+if(!S.raf&&!S.over&&!doc.hidden){
 S.last=0;
 S.raf=requestAnimationFrame(function(t){G.tetris._loop(S,t);});}
 reflow=function(){
 if(Play.state!==S)return;
 S.ui.root=null;S._paint=null;G.tetris.draw(S);};},
 _loop:function(S,ts){
-if(Play.state!==S||S.over){S.raf=0;return;}
+if(Play.state!==S||S.over||doc.hidden){S.raf=0;return;}
 S.raf=requestAnimationFrame(function(t){G.tetris._loop(S,t);});
 if(!S.last)S.last=ts;
 var dt=Math.min(60,ts-S.last);
@@ -5456,6 +5459,7 @@ if(!S)return;
 if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}
 clearTimeout(S._ct);clearTimeout(S._tt);
 if(S._ku){doc.removeEventListener("keyup",S._ku);S._ku=null;}
+if(S._vis){doc.removeEventListener("visibilitychange",S._vis);S._vis=null;}
 lockStage(false);
 doc.body.classList.remove("fs");
 var fb=$("#fsBar");if(fb)fb.style.display="";},
@@ -5805,7 +5809,7 @@ function clsLive(){
 if(engines.length&&allowed())doc.body.classList.add("sea-water-live");
 else doc.body.classList.remove("sea-water-live");}
 function loop(ts){
-if(!allowed()){clsLive();return;}
+if(!allowed()){suspend();return;}
 raf=requestAnimationFrame(loop);
 clsLive();
 if(ts-lastTs<FRAME)return;
@@ -5839,6 +5843,7 @@ refresh:function(){engines.forEach(function(e){e.refresh();});start();},
 resume:function(){start();}
 };})();
 on(win,"resize",function(){SeaWater.sizeAll();});
+on(doc,"visibilitychange",function(){if(doc.hidden)SeaWater.suspend();else SeaWater.resume();});
 function seaBuildBoard(kind,caption,isEnemy){
 var root=E("div","sea-side");
 root.style.flex="0 0 auto";

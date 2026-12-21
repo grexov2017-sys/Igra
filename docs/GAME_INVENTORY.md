@@ -131,3 +131,16 @@ Keep the current economy working until a replacement is implemented and tested. 
 - Profile avatars and frames are currently rendered in the portal profile screen only. They are local profile cosmetics, not yet propagated into multiplayer identity or game HUDs.
 - Victory effects are not yet wired to a portal-owned item selection. Existing generic win confetti is gameplay feedback and must not be mistaken for a purchasable victory-effect renderer.
 - These are deliberate safeguards: do not sell cosmetic items that have no visible target integration.
+
+## Product change — Poker and Durak removed from active portal (2026-12-21)
+
+- Per the user's latest direction, Mafia Poker Club and Mafia Durak Society are removed from the active game catalogue, the extra-games section, the card-game filter and the shop categories. The visible catalogue now reports only the 32 core games.
+- Existing project source files are not destructively erased in this pass; they are retained as inactive historical material until the standalone build and all references are audited. They must not be presented as playable portal games.
+- The 32 core games remain the only active scope for the quality pass. Existing campaign/engine tests are useful but do not by themselves prove full UI, mobile fit, lifecycle or level-order correctness.
+
+## Mobile presentation pass (2026-12-21)
+
+- Increased central catalogue and Home game tiles to 138px minimum height (150px on wider layouts), with larger icon/title/description and spacing.
+- The game shell now uses the available viewport width up to 760px, removes unnecessary horizontal stage padding, and raises common game action touch targets to 48px (42px small, 38px extra-small).
+- These are shared-shell improvements, not proof that every individual board/canvas/control group now fits. Each game still needs viewport-specific runtime inspection at narrow portrait, landscape and short-height sizes.
+- Added regression assertions to the existing fullscreen-default test for larger cards, touch targets, 32-game catalogue and removal of Poker/Durak from active portal surfaces. Existing fullscreen assertions remain: fullscreen is opt-in.

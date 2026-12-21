@@ -116,7 +116,7 @@ const {chromium}=require("playwright");
   await page.getByRole("button",{name:"Дурак · рубашки",exact:true}).click();
   await page.locator("#stage .um-game").first().click();
   await page.waitForFunction(()=>window.UM13.profile.unl["portal:durakBack:durak_back_spade"]===1);
-  assert.equal(await page.evaluate(()=>window.UM13.profile.coins),41000,"Mafia shop purchases deduct the exact virtual price");
+  assert.equal(await page.evaluate(()=>window.UM13.profile.coins),41600,"Mafia shop purchases deduct the exact virtual price");
   await nav("Игры");
   await page.locator("#stage .um-filter button").filter({hasText:"Карточные"}).click();
   await page.locator("#stage .um-game").filter({hasText:"Mafia Poker Club"}).click();

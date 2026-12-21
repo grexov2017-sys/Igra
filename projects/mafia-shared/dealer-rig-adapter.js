@@ -18,9 +18,10 @@ function create(THREE,rig,options){
  function onFinished(event){
   if(active&&event&&event.action===active.action)finish(active);
  }
- if(typeof mixer.addEventListener!=="function"||typeof mixer.removeEventListener!=="function")throw new TypeError("AnimationMixer finished events are required");
+ if(typeof mixer.addEventListener!=="function"||typeof mixer.removeEventListener!=="function"||typeof mixer.clipAction!=="function"||typeof mixer.update!=="function")throw new TypeError("AnimationMixer event, clipAction and update methods are required");
  mixer.addEventListener("finished",onFinished);
  function animate(phase,context){
+  context=context||{};
   if(disposed)return Promise.reject(new Error("dealer rig adapter disposed"));
   var clipName=phaseClips[phase];
   var clip=clips[clipName];
@@ -48,13 +49,19 @@ function create(THREE,rig,options){
     var projectedTime=Number(record.action.time)||0;
     projectedTime+=step*(Number(record.action.timeScale)||1);
     ["grip","release"].forEach(function(marker){
-     if(record.markers[marker])return;
+     if(active!==record||record.markers[marker])return;
      var configured=markerAt[marker];
      if(configured===undefined||configured===null)return;
      var threshold=Math.max(0,Math.min(1,Number(configured)||0))*duration;
      if(projectedTime>=threshold){
       record.markers[marker]=true;
-      if(record.context.markers&&record.context.markers.indexOf(marker)>=0)record.context.mark(marker);
+      if(record.context.markers&&record.context.markers.indexOf(marker)>=0){
+       try{record.context.mark(marker);}
+       catch(error){
+        try{record.action.stop();}catch(e){}
+        finish(record,error);
+       }
+      }
      }
     });
    }

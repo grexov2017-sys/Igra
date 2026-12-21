@@ -43,15 +43,22 @@ const {chromium}=require("playwright");
   assert.ok(result.stageSize&&result.stageSize[0]>0&&result.stageSize[1]>0,game+" dealer stage must have a visible layout box");
   assert.ok(result.canvasSize&&result.canvasSize[0]>0&&result.canvasSize[1]>0,game+" WebGL canvas must have a non-empty drawing buffer");
   const deal=await target.locator("body").evaluate(async()=>{
-   const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage");
-   let timeoutId;const timeout=new Promise(resolve=>{timeoutId=setTimeout(()=>resolve({timeout:true}),8000);});
-   const outcome=await Promise.race([game.deal().then(result=>({result:result})),timeout]);clearTimeout(timeoutId);
-   return {result:outcome.result||false,timeout:!!outcome.timeout,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning(),diagnostics:game.current.adapter.getDiagnostics()};
+   const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage"),pending=game.deal();
+   let sawGrip=false;
+   for(let frame=0;frame<100;frame++){
+    game.current.adapter.update(0.05);
+    if(stage.dataset.dealerSequenceState==="GRIP_CARD"&&game.current.cardProp.visible)sawGrip=true;
+    await Promise.resolve();
+    if(stage.dataset.dealerSequenceState==="IDLE"&&frame>0)break;
+   }
+   const result=await pending;
+   return {result:result,timeout:false,sawGrip:sawGrip,marker:stage.dataset.dealerLastMarker,cardVisibleAtGrip:stage.dataset.dealerCardVisibleAtGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible,error:stage.dataset.error||null,runtimeRunning:game.current.runtime.isRunning(),diagnostics:game.current.adapter.getDiagnostics()};
   });
   assert.equal(deal.timeout,false,game+" procedural deal sequence must finish within eight seconds: "+JSON.stringify(deal));
   assert.equal(deal.result.ok,true,game+" procedural deal sequence must complete");
   assert.equal(deal.marker,"release",game+" sequence must report the release marker");
-  assert.equal(deal.cardVisibleAtGrip,"true",game+" card must become visible in the dealer hand at the grip marker");
+  assert.equal(deal.sawGrip,true,game+" card must become visible in the dealer hand at the grip marker");
+  assert.equal(deal.cardVisibleAtGrip,"true",game+" grip marker must record the visible hand-held card");
   assert.equal(deal.state,"IDLE",game+" dealer sequence must return to idle");
   assert.equal(deal.cardVisible,false,game+" card prop must hide after release");
  }

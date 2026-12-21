@@ -64,3 +64,11 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 .um-fav-toggle{position:absolute;top:7px;right:7px;z-index:1;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--gold,#fbbf24);font-size:21px;font-weight:900;line-height:1;display:grid;place-items:center}
 .um-fav-toggle[aria-pressed="true"]{background:var(--card2);border-color:var(--a1)}
 .um-fav-toggle:focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
+
+
+/* Embedded standalone Mafia projects */
+.um-mafia-layer{position:fixed;inset:0;z-index:100000;background:#101713;}
+.um-mafia-layer[hidden]{display:none!important;}
+.um-mafia-frame{display:block;width:100%;height:100%;border:0;background:#101713;}
+.um-mafia-close{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 10px);right:12px;min-width:42px;height:42px;padding:0 12px;border:1px solid #ffffff44;border-radius:12px;background:#17231eeF;color:#fff;font:800 13px/1 system-ui;box-shadow:0 3px 14px #0008;}
+.um-mafia-close:focus-visible{outline:3px solid #e5b85c;outline-offset:2px;}

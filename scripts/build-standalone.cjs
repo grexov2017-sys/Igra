@@ -15,6 +15,7 @@ const poker=read("projects/mafia-poker-club/index.html");
 const durak=read("projects/mafia-durak-society/index.html");
 if(/<script\b[^>]*\bsrc=["']engine\.js["']/i.test(poker+durak))throw new Error("Mafia app engine must be inlined before bundling");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
+if(!portal.includes("function openProject(kind)")||!portal.includes("tpl.innerHTML"))throw new Error("Portal embedded-project launcher is incomplete");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,
  '<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
 replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,

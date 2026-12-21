@@ -125,3 +125,12 @@ Other storage keys are built from constants or variables and do not appear in th
 - [x] Although serialized, profile `theme`, `daily`, `flash`, and `pid` are not applied. The receiving device retains its local theme/daily state/flash state/profile identity. Treat as a compatibility/identity boundary, not a confirmed defect; obtain an explicit product decision before changing it.
 - [x] Not included in UM2: `um16.opt` (presentation/board options), `um16.tx` (virtual-currency transaction log), `um16.day` (daily economy counters), every other unlisted/dynamic DB key, IndexedDB `imgs` binary cache, browser caches, and hot-update slots. UM2 must not be described as a complete device backup.
 - [ ] Add regression assertions for this inclusion/exclusion contract, and perform Android Chrome/WebView export/import acceptance. No storage data or schema was changed during this audit.
+
+
+## Delayed IndexedDB open during full reset (2026-12-21)
+
+- [x] Previous race: full reset could reload while `indexedDB.open("um15vault")` was still pending, before stores `kv` and `imgs` were cleared.
+- [x] `DB.wipeGame()` now records a pending wipe when the connection has not opened yet. The open-success handler clears both stores and calls the deferred finish only after the clear transaction completes.
+- [x] Browser smoke includes a regression assertion for the pending-open guard and both-store clear path.
+- [ ] CI verification pending for the source and test commits.
+- [ ] Android Chrome/WebView reset and restore still require physical-device acceptance, including blocked/timeout cases.

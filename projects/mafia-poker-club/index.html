@@ -341,9 +341,9 @@ body{background-image:
 const P=window.MafiaPokerCore,byId=id=>document.getElementById(id);
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("mafia-poker-v1")||"{}");}catch(e){return{};}})();
 let stacks=Array.isArray(saved.stacks)&&saved.stacks.length===4?saved.stacks:[1000,1000,1000,1000];
-let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0,gameEpoch=0,aiTimer=0;
+let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0,gameEpoch=0,aiTimer=0,handTimer=0;
 const streetNames={preflop:"Префлоп",flop:"Флоп",turn:"Тёрн",river:"Ривер"};
-function animateHand(){const stage=byId("playerHandStage");if(!stage)return;stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");setTimeout(()=>stage.classList.remove("hand-action"),680);}
+function animateHand(){const stage=byId("playerHandStage");if(!stage)return;if(handTimer){clearTimeout(handTimer);handTimer=0;}stage.classList.remove("hand-action");void stage.offsetWidth;stage.classList.add("hand-action");handTimer=setTimeout(()=>{stage.classList.remove("hand-action");handTimer=0;},680);}
 function persist(){stacks=game.stacks.slice();try{localStorage.setItem("mafia-poker-v1",JSON.stringify({stacks,wins,hands}));}catch(e){}}
 function cardHTML(c,hidden){if(hidden)return '<div class="card back">◆</div>';const red=c.s==="♥"||c.s==="♦";return '<div class="card '+(red?"red":"")+'"><span class="rank">'+P.rankName(c.r)+'</span><span class="suit">'+c.s+'</span></div>';}
 function seatHTML(i){const p=game.players[i],isYou=i===0,show=game.finished&&!p.folded;

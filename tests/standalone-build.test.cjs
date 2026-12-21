@@ -47,6 +47,11 @@ assert.ok(pokerTemplateMatch,"Poker template must be present in standalone");
 const pokerTemplate=Buffer.from(pokerTemplateMatch[1],"base64").toString("utf8");
 assert.ok(pokerTemplate.includes("post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;"),"standalone embeds the short-big-blind preflop price fix");
 assert.ok(!pokerTemplate.includes('s.street="preflop";s.currentBet=20;s.minRaise=20'),"standalone must not retain the fixed 20-chip preflop call price");
+const durakTemplateMatch=html.match(/<template id="umMafiaTemplate-durak">([A-Za-z0-9+/=]+)<\\/template>/);
+assert.ok(durakTemplateMatch,"Durak template must be present in standalone");
+const durakTemplate=Buffer.from(durakTemplateMatch[1],"base64").toString("utf8");
+assert.ok(durakTemplate.includes("gameEpoch++;if(aiTimer){clearTimeout(aiTimer);aiTimer=0;}"),"standalone embeds Durak AI timer cancellation on restart");
+assert.ok(durakTemplate.includes("const epoch=gameEpoch;aiTimer=setTimeout(()=>{\\nif(epoch!==gameEpoch)return;"),"standalone prevents stale AI callbacks from acting in a new game");
 const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
 for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){

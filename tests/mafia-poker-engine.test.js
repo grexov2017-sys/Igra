@@ -120,4 +120,21 @@ const oddSplit={
 P.settleShowdown(oddSplit);
 assert.deepEqual(oddSplit.players.map(p=>p.stack),[50,51,0,0],"odd split-pot chip must go to first tied winner clockwise after the dealer");
 
+
+const shortBigBlind=P.create(404,[500,500,500,5]);
+shortBigBlind.dealer=0;
+P.startHand(shortBigBlind);
+assert.equal(shortBigBlind.players[3].bet,5,"short big blind posts only its remaining stack");
+assert.equal(shortBigBlind.currentBet,5,"preflop call price follows the actual short big blind, not the nominal blind");
+assert.equal(P.act(shortBigBlind,0,"call").ok,true,"the first player may call the actual short blind");
+assert.equal(shortBigBlind.players[0].bet,5,"short-big-blind call must not overcharge the player");
+
+const shortSmallBlind=P.create(405,[500,5,500,500]);
+shortSmallBlind.dealer=0;
+P.startHand(shortSmallBlind);
+assert.equal(shortSmallBlind.players[1].bet,5,"short small blind posts only its remaining stack");
+assert.equal(shortSmallBlind.currentBet,20,"a full big blind still sets the full preflop call price");
+
+assert.ok(html.includes('s.currentBet=Math.max(s.players[sb].bet,s.players[bb].bet);'),"embedded Poker core must use the actual posted blind as the preflop call price");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

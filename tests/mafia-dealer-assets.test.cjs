@@ -9,7 +9,7 @@ const temp=fs.mkdtempSync(path.join(os.tmpdir(),"mafia-dealer-assets-"));
 function write(relative,data){const file=path.join(temp,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);return file;}
 function digest(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
 function minimalGLB(){
- const json=Buffer.from(JSON.stringify({asset:{version:"2.0"}}));
+ const json=Buffer.from(JSON.stringify({asset:{version:"2.0"},nodes:[{name:"Root"},{name:"RightHand"}],meshes:[{}],skins:[{joints:[0,1]}],animations:[{name:"Idle"},{name:"Deal"}],scenes:[{nodes:[0]}]}));
  const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);
  const total=12+8+padded.length;
  const header=Buffer.alloc(12);header.write("glTF",0,"ascii");header.writeUInt32LE(2,4);header.writeUInt32LE(total,8);
@@ -35,6 +35,10 @@ try{
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets\\dealer.glb"}]},temp),/asset paths must be relative/);
  assert.throws(()=>verify({...ready,characters:[{...item,commercialUse:false}]},temp),/commercial use and redistribution/);
  assert.throws(()=>verify({...ready,characters:[{...item,requiredBones:[]}]},temp),/requiredBones must include RightHand/);
+ const missingBone=write("assets/missing-bone.glb",(()=>{const b=minimalGLB();const start=20;const end=b.length;const doc=JSON.parse(b.toString("utf8",start,end).replace(/ +$/g,""));doc.nodes=[{name:"Root"}];const json=Buffer.from(JSON.stringify(doc));const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);const header=Buffer.alloc(12);header.write("glTF");header.writeUInt32LE(2,4);header.writeUInt32LE(20+padded.length,8);const chunk=Buffer.alloc(8);chunk.writeUInt32LE(padded.length,0);chunk.writeUInt32LE(0x4E4F534A,4);return Buffer.concat([header,chunk,padded]);})());
+ assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/missing-bone.glb",bytes:fs.statSync(missingBone).size,sha256:digest(missingBone)}]},temp),/missing required bone node RightHand/);
+ const missingClip=write("assets/missing-clip.glb",(()=>{const b=minimalGLB();const doc=JSON.parse(b.toString("utf8",20).replace(/ +$/g,""));doc.animations=[{name:"Idle"}];const json=Buffer.from(JSON.stringify(doc));const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);const header=Buffer.alloc(12);header.write("glTF");header.writeUInt32LE(2,4);header.writeUInt32LE(20+padded.length,8);const chunk=Buffer.alloc(8);chunk.writeUInt32LE(padded.length,0);chunk.writeUInt32LE(0x4E4F534A,4);return Buffer.concat([header,chunk,padded]);})());
+ assert.throws(()=>verify({...ready,characters:[{...item,requiredClips:["Idle","Deal"],model:"assets/missing-clip.glb",bytes:fs.statSync(missingClip).size,sha256:digest(missingClip)}]},temp),/missing required animation clip Deal/);
  assert.throws(()=>verify({...ready,characters:[{...item,bytes:item.bytes+1}]},temp),/declared byte size/);
  const badVersion=Buffer.from(minimalGLB());badVersion.writeUInt32LE(1,4);
  const badModel=write("assets/bad-version.glb",badVersion);
@@ -43,5 +47,5 @@ try{
  const badJSONModel=write("assets/bad-json.glb",badJSON);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/bad-json.glb",bytes:fs.statSync(badJSONModel).size,sha256:digest(badJSONModel)}]},temp),/invalid GLB JSON/);
  assert.throws(()=>verify({...ready,characters:[item,{...item}]},temp),/duplicate character id/);
- console.log("Mafia dealer asset gate: planned state, offline modules, GLB header, checksum, license, redistribution, hand bone and clip requirements verified.");
+ console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes and animation clips verified.");
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

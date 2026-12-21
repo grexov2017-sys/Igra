@@ -117,11 +117,13 @@ function inspectClip(doc,label,modelBones,modelNodeNames){
   if(doc.asset.copyright)notices.add(doc.asset.copyright);
   strings(doc.asset.extras||null,[]).forEach(value=>{if(/^copyright|©/i.test(value))notices.add(value);});
   if(doc.asset.extras&&typeof doc.asset.extras.licenseText==="string")licenseTexts.add(doc.asset.extras.licenseText);
-  clipRecords.push({id:clip.id,runtimeClipName:clip.runtimeClipName,file:clip.file,sourceUrl:clip.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",clips:inspections[0]});
+  clipRecords.push({id:clip.id,runtimeClipName:clip.runtimeClipName,clipNames:[clip.runtimeClipName],file:clip.file,sourceUrl:clip.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",clips:inspections[0]});
  }
  if(!notices.size)throw new Error("no upstream copyright notice found in GLB asset metadata; refusing to create incomplete MIT notice");
  if(licenseTexts.size>1)throw new Error("source GLBs contain conflicting MIT license texts");
- const licenseText=[...notices].join("\n")+"\n\n"+(licenseTexts.size?[...licenseTexts][0]:mit);
+ const licenseBody=licenseTexts.size?[...licenseTexts][0]:mit;
+ const missingNotices=[...notices].filter(notice=>!licenseBody.includes(notice.replace(/\\.\\s*MIT License\\.$/i,"")));
+ const licenseText=(missingNotices.length?missingNotices.join("\\n")+"\\n\\n":"")+licenseBody;
  fs.writeFileSync(path.join(output,"LICENSE-MIT.txt"),licenseText);
  const report={schemaVersion:1,status:"source-candidates-only",source:"https://models.codelove.in/",license:"MIT",licenseFile:"LICENSE-MIT.txt",modelBoneSets,sharedBoneCount:commonBones.length,models:records,animations:clipRecords,notes:["Candidate assets only; do not mark the runtime manifest ready until visual, skeleton and integration review is complete.","The hand bone is reported as a candidate; choose the correct right-hand node after visual inspection.","No card-dealing animation is included; author and test it separately."]};
  fs.writeFileSync(path.join(output,"inspection.json"),JSON.stringify(report,null,2)+"\n");

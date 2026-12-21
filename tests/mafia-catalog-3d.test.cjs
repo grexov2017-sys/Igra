@@ -22,7 +22,11 @@ assert.match(shell,/list\.length&&!MAFIA_COSMETICS\[kind\]\?list\[0\]\.id/,"prem
 for(const id of ["poker_room_skyline","poker_table_gold","poker_back_royal","durak_room_rooftop","durak_table_midnight","durak_back_legend"])assert.ok(shell.includes(id),"premium Mafia cosmetic: "+id);
 assert.match(shell,/--um-club-bg/,"equipped club interiors are applied to the isolated Mafia game");
 assert.match(poker,/background:var\(--um-club-bg/,"Poker supports equipped club interiors");
+assert.match(poker,/var\(--um-table-bg,linear-gradient\(135deg,#0b4838/,"Poker felt uses the equipped table surface");
+assert.match(poker,/\.card\.back\{background:var\(--um-card-back/,"Poker card backs use the equipped deck design");
 assert.match(durak,/background:var\(--um-club-bg/,"Durak supports equipped club interiors");
+assert.match(durak,/var\(--um-table-bg,linear-gradient\(135deg,#0b4638/,"Durak playing field uses the equipped table surface");
+assert.match(durak,/\.deck\{[^}]*background:var\(--um-card-back/,"Durak deck uses the equipped card back");
 assert.match(poker,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Poker must load the shared renderer");
 assert.match(durak,/src="\.\.\/mafia-shared\/webgl-renderer\.js"/,"Durak must load the shared renderer");
 assert.match(shell,/var categories=\["Все".*"Карточные"\]/);

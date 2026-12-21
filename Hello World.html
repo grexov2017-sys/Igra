@@ -9921,7 +9921,7 @@ card.addEventListener("pointerleave",function(){ent.boost=0;card.classList.remov
 card.addEventListener("pointerdown",function(){ent.boost=1;});
 card.addEventListener("pointerup",function(){ent.boost=0;});
 ents.push(ent);})(cards[i]);}}
-function sloop(t){if(!modal||!sren||!scv||!scont)return;sraf=requestAnimationFrame(sloop);if(doc.hidden)return;
+function sloop(t){if(!modal||!sren||!scv||!scont){sraf=0;return;}if(doc.hidden){sraf=0;return;}sraf=requestAnimationFrame(sloop);
 var dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
 var cr=scont.getBoundingClientRect();if(cr.width<4||cr.height<4)return;
 var dpr=Math.min(win.devicePixelRatio||1,2);
@@ -9945,6 +9945,7 @@ e.speed+=((e.boost?2.4:.6)-e.speed)*.1;
 e.obj.rotation.y+=dt*e.speed;
 e.cam.aspect=r.width/r.height;e.cam.updateProjectionMatrix();
 sren.render(e.sc,e.cam);}}
+on(doc,"visibilitychange",function(){if(!doc.hidden&&modal&&sren&&!sraf){lastT=0;sraf=requestAnimationFrame(sloop);}});
 function gridRender(){var w=W(),list=stab==="p"?SKP:SKB,own=stab==="p"?w.ownP:w.ownB,sel=stab==="p"?w.selP:w.selB,h="";
 for(var i=0;i<list.length;i++){var it=list[i],o=!!own[it.id],s=sel===it.id;
 h+='<div class="csCard'+(s?" sel":"")+'" data-id="'+it.id+'"><div class="csPv"></div><div class="csName">'+esc(it.n)+'</div>'+

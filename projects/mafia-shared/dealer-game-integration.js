@@ -37,7 +37,7 @@ function mount(){
  function rigLoaderFactory(THREE,loaderFactory){
   return global.UMDealerRigLoader.create(THREE,function(){
    var loader=loaderFactory(),original=loader.loadAsync.bind(loader);
-   loader.loadAsync=function(path){return original(assetUrls[path]||path);};
+   loader.loadAsync=function(path){return original(assetUrls[path]||("../mafia-shared/"+path));};
    return loader;
   });
  }

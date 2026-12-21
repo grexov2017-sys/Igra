@@ -10,7 +10,7 @@ function fixture(){
  const rig={scene:{name:"dealer"},dispose(){calls.push("rig-dispose");}};
  const adapter={update(){},dispose(){calls.push("adapter-dispose");}};
  let runtimeOptions=null,runtimeEnvironment=null;
- const runtime={start(){calls.push("runtime-start");return true;},dispose(){calls.push("runtime-dispose");}};
+ const runtime={start(){calls.push("runtime-start");return true;},dispose(){calls.push("runtime-dispose");adapter.dispose();}};
  const env={
   document:{hidden:false,addEventListener:(n,fn)=>{docListeners[n]=fn;},removeEventListener:(n,fn)=>{if(docListeners[n]===fn)delete docListeners[n];}},
   devicePixelRatio:3,
@@ -51,6 +51,16 @@ function fixture(){
  assert.equal(failed.mount.children.length,0);
  assert.ok(failed.calls.includes("rig-dispose"));
  assert.ok(failed.calls.includes("renderer-dispose"));
+
+ const hidden=fixture();
+ const hiddenStage=await sceneFactory.create(hidden.THREE,hidden.GLTFLoader,hidden.env).load({mount:hidden.mount,path:"assets/hidden.glb"});
+ hidden.listeners.pagehide();
+ assert.equal(hiddenStage.isDisposed(),true);
+ assert.equal(hidden.mount.children.length,0);
+ assert.ok(hidden.calls.includes("rig-dispose"));
+ assert.ok(hidden.calls.includes("renderer-dispose"));
+ assert.ok(hidden.calls.includes("adapter-dispose"));
+ assert.equal(hidden.listeners.pagehide,undefined);
 
  const invalid=fixture();
  assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);

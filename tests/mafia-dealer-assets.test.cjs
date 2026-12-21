@@ -31,19 +31,20 @@ try{
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
  const noEmbeddedModel=write("assets/no-embedded.glb",minimalGLB({animations:undefined}));
  const externalAnimation=write("assets/f_deal.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle"),clip("Thoughtful")]}));
- const externalItem={...item,model:"assets/no-embedded.glb",bytes:fs.statSync(noEmbeddedModel).size,sha256:digest(noEmbeddedModel),requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation)}]};
+ const externalItem={...item,model:"assets/no-embedded.glb",bytes:fs.statSync(noEmbeddedModel).size,sha256:digest(noEmbeddedModel),requiredClips:["Idle","Thoughtful"],animationAssets:[{path:"assets/f_deal.glb",bytes:fs.statSync(externalAnimation).size,sha256:digest(externalAnimation),clipNames:["Idle","Thoughtful"]}]};
  assert.deepEqual(verify({...ready,characters:[externalItem]},temp),{ready:true,characters:1});
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{...externalItem.animationAssets[0],clipNames:["Idle","Idle"]}]}]},temp),/duplicate animation clip alias Idle/);
  const wrongTarget=write("assets/wrong-target.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[clip("Idle",2)]}));
- assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-target.glb",bytes:fs.statSync(wrongTarget).size,sha256:digest(wrongTarget)}]}]},temp),/invalid target node/);
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-target.glb",bytes:fs.statSync(wrongTarget).size,sha256:digest(wrongTarget),clipNames:["Idle"]}]}]},temp),/invalid target node/);
  const foreignBone=write("assets/foreign-bone.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"},{name:"RightHand"},{name:"ForeignArm"}],animations:[clip("Idle",2)]}));
- assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/foreign-bone.glb",bytes:fs.statSync(foreignBone).size,sha256:digest(foreignBone)}]}]},temp),/targets node not present in dealer rig: ForeignArm/);
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/foreign-bone.glb",bytes:fs.statSync(foreignBone).size,sha256:digest(foreignBone),clipNames:["Idle"]}]}]},temp),/targets node not present in dealer rig: ForeignArm/);
  const missingSampler=write("assets/missing-sampler.glb",minimalGLB({animations:[{name:"Idle",samplers:[],channels:[{sampler:0,target:{node:1,path:"rotation"}}]}]}));
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/missing-sampler.glb",bytes:fs.statSync(missingSampler).size,sha256:digest(missingSampler)}]},temp),/must contain samplers and channels/);
 
  const wrongRigAnimation=write("assets/wrong-rig.glb",minimalGLB({meshes:undefined,skins:undefined,nodes:[{name:"Root"}],animations:[clip("Idle"),clip("Thoughtful")]}));
- assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-rig.glb",bytes:fs.statSync(wrongRigAnimation).size,sha256:digest(wrongRigAnimation)}]}]},temp),/animation GLB .* missing required bone node RightHand/);
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/wrong-rig.glb",bytes:fs.statSync(wrongRigAnimation).size,sha256:digest(wrongRigAnimation),clipNames:["Idle","Thoughtful"]}]}]},temp),/animation GLB .* missing required bone node RightHand/);
  const missingExternalClip=write("assets/empty-animation.glb",minimalGLB({meshes:undefined,skins:undefined,animations:[]}));
- assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/empty-animation.glb",bytes:fs.statSync(missingExternalClip).size,sha256:digest(missingExternalClip)}]}]},temp),/GLB must contain non-empty animations/);
+ assert.throws(()=>verify({...ready,characters:[{...externalItem,animationAssets:[{path:"assets/empty-animation.glb",bytes:fs.statSync(missingExternalClip).size,sha256:digest(missingExternalClip),clipNames:["Idle"]}]}]},temp),/GLB must contain non-empty animations/);
  const meshopt=write("assets/meshopt.glb",minimalGLB({extensionsRequired:["EXT_meshopt_compression"]}));
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/meshopt.glb",bytes:fs.statSync(meshopt).size,sha256:digest(meshopt)}]},temp),/requires EXT_meshopt_compression but no local decoderModule/);
  const decoder=write("vendor/meshopt_decoder.js","export const decode=true;");
@@ -71,5 +72,5 @@ try{
  const badJSONModel=write("assets/bad-json.glb",badJSON);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/bad-json.glb",bytes:fs.statSync(badJSONModel).size,sha256:digest(badJSONModel)}]},temp),/invalid GLB JSON/);
  assert.throws(()=>verify({...ready,characters:[item,{...item}]},temp),/duplicate character id/);
- console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, SPDX license text and HTTPS provenance, redistribution, actual skeleton nodes, animation sampler/channel indices, target node compatibility, embedded and separate animation GLBs, required offline compression decoder and animation rig compatibility verified.");
+ console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, SPDX license text and HTTPS provenance, redistribution, actual skeleton nodes, animation sampler/channel indices, target node compatibility, embedded and separate animation GLBs, semantic aliases for generic clip names, required offline compression decoder and animation rig compatibility verified.");
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

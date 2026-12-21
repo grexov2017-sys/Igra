@@ -56,13 +56,16 @@ function verify(manifest,base){
     if(!fs.existsSync(file)||!fs.statSync(file).isFile())fail("missing local decoder module: "+runtime.decoderModule);
   }
   if(!characters.length)fail("ready manifest requires at least one character");
+  const ids=new Set();
   for(const [index,item] of characters.entries()){
     if(!item||typeof item.id!=="string"||!item.id.trim())fail("character "+index+" needs an id");
+    if(ids.has(item.id))fail("duplicate character id: "+item.id);
+    ids.add(item.id);
     if(typeof item.model!=="string"||!item.model.endsWith(".glb"))fail(item.id+": model must be a local .glb");
     const model=inside(base,item.model);
     if(!fs.existsSync(model)||!fs.statSync(model).isFile())fail(item.id+": missing GLB "+item.model);
     const bytes=fs.readFileSync(model);
-    if(bytes.length<12||bytes.toString("ascii",0,4)!=="glTF")fail(item.id+": invalid GLB magic/header");
+    validateGLB(bytes,item.id);
     const declared=Number(item.bytes);
     if(!Number.isSafeInteger(declared)||declared!==bytes.length)fail(item.id+": declared byte size does not match file");
     if(bytes.length>4*1024*1024)fail(item.id+": GLB exceeds 4 MiB review threshold");

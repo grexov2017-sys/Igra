@@ -606,3 +606,9 @@
 - The renderer caps device pixel ratio, observes resize, pauses its animation frame while the document is hidden, respects reduced-motion preference, handles context loss/restoration, and disposes observers/listeners/GL resources on page teardown.
 - The standalone builder now inlines the shared renderer into both embedded Mafia documents, preserving offline distribution with no neighboring-file dependency. Static tests check renderer presence, fallback/lifecycle contracts, and embedded output.
 - Scope is intentionally limited: this is a WebGL shader backdrop for the felt/table surface, **not** a complete 3D card/character scene and **not** a rigged or skeletal hand. The hand remains the existing SVG/CSS illustration. Physical Android/WebView acceptance is still required.
+
+
+### Mafia renderer bundler regression and correction (2026-12-21)
+
+- The first standalone CI runs correctly caught that the builder's shared-renderer path matcher was over-escaped, leaving a neighboring-file reference inside the supposedly offline embedded documents. Corrected the matcher in `scripts/build-standalone.cjs` (`151fbab8`).
+- Added source-level assertions for the WebGL context, fallback, reduced motion, resize, visibility pause, context loss and page teardown. Re-running standalone/mobile CI is required to confirm the correction; the earlier failing standalone runs are not counted as passing.

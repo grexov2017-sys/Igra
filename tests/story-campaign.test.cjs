@@ -19,5 +19,8 @@ if(!story.includes('ov.id="umStoryIntro"')||!story.includes('setAttribute("aria-
 if(!story.includes('btn.onclick=close')||!story.includes('skip.onclick=close'))throw new Error("Intro needs start and skip actions");
 if(!html.includes("StoryCampaign.open(this.type)"))throw new Error("Story intro is not wired into the game start lifecycle");
 if(!html.includes("StoryCampaign.won(this.type)"))throw new Error("Story progress is not wired into wins");
+if(!html.includes('story:DB.get("um17.story",null)'))throw new Error("UM2 export must include local story progress");
+if(!html.includes('"board","gems","exp","story"'))throw new Error("UM2 validation must recognize story payloads");
+if(!html.includes('if(isObj(o.story))'))throw new Error("UM2 import must merge story progress");
 if(!inventory.includes("### 33. Mafia Poker Club")||!inventory.includes("### 34. Mafia Durak Society"))throw new Error("Story bible must include both separate Mafia projects");
 console.log("Offline story campaign: 32 unique catalog cold-opens, local progress, accessible modal, skip/start, and win tracking verified.");

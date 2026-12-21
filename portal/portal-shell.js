@@ -46,6 +46,15 @@ victories:[
 {id:"stars",n:"Звёздный дождь",i:"🌟",c:190,r:"Редкий",effect:"stars"},
 {id:"gold",n:"Золотые искры",i:"💫",c:270,r:"Эпический",effect:"gold"},
 {id:"aurora",n:"Северное сияние",i:"🌌",c:360,r:"Легендарный",effect:"aurora"}]};
+var MAFIA_COSMETICS={
+pokerRoom:[["poker_room_noir","Noir Executive Lounge","🏙️",1800,"radial-gradient(ellipse at 50% 0%,#4b2630,#17131c 58%,#08090d)"],["poker_room_velvet","Бархатный салон","🥀",3200,"radial-gradient(ellipse at 50% 0%,#713047,#28121f 58%,#09070c)"],["poker_room_onyx","Ониксовый кабинет","♟️",4800,"radial-gradient(ellipse at 50% 0%,#47505c,#171c25 58%,#080b10)"],["poker_room_royal","Золотой приват-клуб","👑",7200,"radial-gradient(ellipse at 50% 0%,#70502a,#241a12 58%,#090806)"],["poker_room_skyline","Пентхаус после полуночи","🌃",9500,"radial-gradient(ellipse at 50% 0%,#273f65,#111b31 58%,#060a14)"]],
+pokerTable:[["poker_table_walnut","Орех и латунь","🪵",1400,"radial-gradient(ellipse,#315344,#17372d 58%,#101b19)"],["poker_table_burgundy","Бордовый бархат","🍷",2600,"radial-gradient(ellipse,#762b3c,#421726 58%,#1d0b12)"],["poker_table_obsidian","Чёрный обсидиан","🖤",3900,"radial-gradient(ellipse,#424b50,#1a2025 58%,#080b0e)"],["poker_table_emerald","Императорский изумруд","💚",5600,"radial-gradient(ellipse,#18704e,#08402f 58%,#06251e)"],["poker_table_gold","Золотая коллекция","✨",8200,"radial-gradient(ellipse,#82602b,#493014 58%,#1d1308)"]],
+pokerBack:[["poker_back_crest","Герб синдиката","♠️",1200,"repeating-linear-gradient(45deg,#25101a,#25101a 5px,#9c6a43 5px,#9c6a43 7px)"],["poker_back_diamond","Чёрный бриллиант","💎",2400,"repeating-linear-gradient(45deg,#111827,#111827 5px,#64748b 5px,#64748b 7px)"],["poker_back_crown","Корона дона","👑",4200,"repeating-linear-gradient(45deg,#3b1b10,#3b1b10 5px,#d6a64f 5px,#d6a64f 7px)"],["poker_back_royal","Красный королевский","🂠",6800,"repeating-linear-gradient(45deg,#4b1022,#4b1022 5px,#e4bd7a 5px,#e4bd7a 7px)"]],
+durakRoom:[["durak_room_tavern","Закрытая комната казино","🚬",1600,"radial-gradient(ellipse at 50% 0%,#57402d,#201911 58%,#0b0908)"],["durak_room_club","Красный приват-клуб","🥃",3000,"radial-gradient(ellipse at 50% 0%,#682d3b,#27131d 58%,#0b080c)"],["durak_room_vault","Подземное хранилище","🔐",4600,"radial-gradient(ellipse at 50% 0%,#46534b,#1a211e 58%,#080d0a)"],["durak_room_palace","Дворец карт","🏛️",7000,"radial-gradient(ellipse at 50% 0%,#80623b,#302315 58%,#0c0906)"],["durak_room_rooftop","Крыша над городом","🌆",9200,"radial-gradient(ellipse at 50% 0%,#304d70,#17263b 58%,#070d17)"]],
+durakTable:[["durak_table_felt","Классический фетр","🟢",1300,"radial-gradient(ellipse,#28634a,#12402f 58%,#09251c)"],["durak_table_leather","Кожа коньячного цвета","🟤",2500,"radial-gradient(ellipse,#754b2d,#452719 58%,#1c100a)"],["durak_table_sapphire","Сапфировая гладь","🔷",3800,"radial-gradient(ellipse,#245a85,#153754 58%,#081a2b)"],["durak_table_mahogany","Красное дерево","🪵",5400,"radial-gradient(ellipse,#713a2e,#3b1c19 58%,#170b0a)"],["durak_table_midnight","Полночный оникс","🌑",8000,"radial-gradient(ellipse,#4b4d60,#242638 58%,#0b0c14)"]],
+durakBack:[["durak_back_spade","Пиковый туз","♠️",1100,"repeating-linear-gradient(135deg,#102b25,#102b25 5px,#c3a36a 5px,#c3a36a 7px)"],["durak_back_red","Красный козырь","♥️",2300,"repeating-linear-gradient(45deg,#4a1421,#4a1421 5px,#e1a3a3 5px,#e1a3a3 7px)"],["durak_back_gold","Золотая масть","♦️",4100,"repeating-linear-gradient(45deg,#3a260d,#3a260d 5px,#d9ad4b 5px,#d9ad4b 7px)"],["durak_back_legend","Чёрный джокер","🃏",6600,"repeating-linear-gradient(45deg,#11131a,#11131a 5px,#77708f 5px,#77708f 7px)"]]};
+Object.keys(MAFIA_COSMETICS).forEach(function(k){MAFIA_COSMETICS[k]=MAFIA_COSMETICS[k].map(function(a){return{id:a[0],n:a[1],i:a[2],c:a[3],r:a[3]>=6500?"Легендарный":a[3]>=2300?"Эпический":"Редкий",css:a[4]};});});
+
 function cosmeticProfile(){
 var p=W.UM13&&W.UM13.profile;
 if(!p)return null;
@@ -55,7 +64,7 @@ return p;
 }
 function cosmeticList(kind){
 var map={avatar:PORTAL_COSMETICS.avatars,frame:PORTAL_COSMETICS.frames,cardBack:PORTAL_COSMETICS.cardBacks,table:PORTAL_COSMETICS.tables,victory:PORTAL_COSMETICS.victories};
-return map[kind]||[];
+return map[kind]||MAFIA_COSMETICS[kind]||[];
 }
 function cosmeticOwned(kind,id){
 var p=cosmeticProfile(),list=cosmeticList(kind);
@@ -146,7 +155,7 @@ drawList();
 }
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
-var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы"];
+var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Рубашки карт","Столы","Победы","Poker · клубы","Poker · столы","Poker · рубашки","Дурак · клубы","Дурак · столы","Дурак · рубашки"];
 c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
@@ -163,6 +172,9 @@ else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{
 else if(tab==="Рубашки карт"){data=PORTAL_COSMETICS.cardBacks.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("cardBack",t.id),selected:cosmeticSelected("cardBack")===t.id,desc:"Рубашка карт в Mafia-проектах"};});kind="cardBack";}
 else if(tab==="Столы"){data=PORTAL_COSMETICS.tables.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("table",t.id),selected:cosmeticSelected("table")===t.id,desc:"Оформление игрового стола"};});kind="table";}
 else if(tab==="Победы"){data=PORTAL_COSMETICS.victories.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("victory",t.id),selected:cosmeticSelected("victory")===t.id,desc:"Эффект экрана победы"};});kind="victory";}
+else if(tab==="Poker · клубы"||tab==="Дурак · клубы"){kind=tab==="Poker · клубы"?"pokerRoom":"durakRoom";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Интерьер клуба"};});}
+else if(tab==="Poker · столы"||tab==="Дурак · столы"){kind=tab==="Poker · столы"?"pokerTable":"durakTable";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Покрытие игрового стола"};});}
+else if(tab==="Poker · рубашки"||tab==="Дурак · рубашки"){kind=tab==="Poker · рубашки"?"pokerBack":"durakBack";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Рубашка карт"};});}
 else{return;}
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
@@ -216,9 +228,11 @@ if(layer&&frameEl){
 var close=D.getElementById("umMafiaClose");
 if(close&&!close.__umBound){close.addEventListener("click",closeProject);close.__umBound=true;}
 hideNav();frameEl.title=kind==="poker"?"Mafia Poker Club":"Mafia Durak Society";
-var back=cosmeticList("cardBack").filter(function(x){return x.id===cosmeticSelected("cardBack");})[0];
-var table=cosmeticList("table").filter(function(x){return x.id===cosmeticSelected("table");})[0];
-frameEl.onload=function(){try{var d=frameEl.contentDocument;if(d&&d.documentElement){d.documentElement.style.setProperty("--um-card-back",back?back.css:"");d.documentElement.style.setProperty("--um-table-bg",table?table.css:"");}}catch(e){}};
+var isPoker=kind==="poker",roomKind=isPoker?"pokerRoom":"durakRoom",tableKind=isPoker?"pokerTable":"durakTable",backKind=isPoker?"pokerBack":"durakBack";
+var back=cosmeticList(backKind).filter(function(x){return x.id===cosmeticSelected(backKind);})[0]||cosmeticList("cardBack").filter(function(x){return x.id===cosmeticSelected("cardBack");})[0];
+var table=cosmeticList(tableKind).filter(function(x){return x.id===cosmeticSelected(tableKind);})[0]||cosmeticList("table").filter(function(x){return x.id===cosmeticSelected("table");})[0];
+var room=cosmeticList(roomKind).filter(function(x){return x.id===cosmeticSelected(roomKind);})[0];
+frameEl.onload=function(){try{var d=frameEl.contentDocument;if(d&&d.documentElement){d.documentElement.style.setProperty("--um-card-back",back?back.css:"");d.documentElement.style.setProperty("--um-table-bg",table?table.css:"");if(room)d.documentElement.style.setProperty("--um-club-bg",room.css);}}catch(e){}};
 if(tpl){
 var bin=atob((tpl.textContent||tpl.innerHTML||"").replace(/\s+/g,"")),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=typeof TextDecoder==="function"?new TextDecoder("utf-8").decode(bytes):decodeURIComponent(escape(bin));
 frameEl.removeAttribute("src");frameEl.srcdoc=doc;

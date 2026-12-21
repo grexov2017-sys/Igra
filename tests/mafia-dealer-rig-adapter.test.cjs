@@ -55,5 +55,29 @@ function fixture(){
  assert.equal(f.listeners.finished,undefined);
  assert.ok(f.calls.includes("stop-all"));
  assert.throws(()=>adapterFactory.create(null,f.rig),/THREE and a loaded dealer rig/);
+ const integrated=fixture(),sequenceMarkers=[],integratedCards=[];
+ const integratedAdapter=adapterFactory.create(integrated.THREE,integrated.rig,{
+  phaseClips:{REACH_DECK:"Reach",GRIP_CARD:"Grip",LIFT_CARD:"Lift",DEAL_TO_SEAT:"Deal",RELEASE_CARD:"Release",RETURN_TO_IDLE:"Return"},
+  markerAt:{grip:0.35,release:0.78},
+  attachCard:(card,seat)=>integratedCards.push("attach:"+card.id+":"+seat),
+  releaseCard:(card,seat)=>integratedCards.push("release:"+card.id+":"+seat),
+  restoreCard:(card,seat,ctx)=>integratedCards.push("restore:"+ctx.reason)
+ });
+ const flow=sequence.create(integratedAdapter,{onMarker:name=>sequenceMarkers.push(name)});
+ const deal=flow.deal({id:"ace-spades"},"seat-2");
+ for(let phase=0;phase<6;phase++){
+  integratedAdapter.update(0.4);
+  await Promise.resolve();
+  integratedAdapter.update(0.7);
+  await Promise.resolve();
+  await Promise.resolve();
+ }
+ const dealt=await deal;
+ assert.equal(dealt.ok,true);
+ assert.equal(flow.getState(),"IDLE");
+ assert.deepEqual(sequenceMarkers,["grip","release"]);
+ assert.deepEqual(integratedCards,["attach:ace-spades:seat-2","release:ace-spades:seat-2"]);
+ flow.destroy();
+ assert.equal(flow.isDestroyed(),true);
  console.log("Mafia dealer rig adapter: clip mapping, mixer markers, completion, cancellation and teardown verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

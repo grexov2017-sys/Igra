@@ -56,6 +56,8 @@ jobs:
         run: node tests/mines-campaign.test.js
       - name: Verify Wordle duplicate-letter scoring and hard mode
         run: node tests/wordle-rules.test.js
+      - name: Verify Wordle page-level adapter lifecycle
+        run: node tests/wordle-lifecycle.test.cjs
       - name: Verify 2048 merge rules and terminal states
         run: node tests/2048-rules.test.js
       - name: Verify Tetris geometry, movement, locking and line clearing

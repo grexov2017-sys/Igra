@@ -84,7 +84,7 @@ Never visually slide a card between hand and table. Use one prop transform with 
 - Mobile: tighter safe composition; dealer head/shoulders and dealing hand remain in frame, card area and buttons never overlap.
 - Fixed camera during player decisions. Brief non-blocking emphasis only on story beats or completed hands.
 - Respect `prefers-reduced-motion`: disable dolly, breathing loop and secondary gestures; preserve only essential card movement or static fallback.
-- Pause RAF/mixers while hidden; dispose on iframe teardown and recover from WebGL context loss.
+- Pause RAF/mixers while hidden; dispose on iframe teardown. If WebGL context is lost, hide the optional 3D canvas and fall back to the still-playable DOM game.
 
 ## 6. Performance and offline budgets
 
@@ -163,3 +163,10 @@ Production storyboard, not a rendered video file.
 5. Integrate first into Poker behind a feature flag; pass browser/mobile checks.
 6. Reuse controller in Durak with separate styling, anchors and timing.
 7. Only then add dealer cosmetics, cinematic camera beats, sound and trailer render.
+
+
+## 13. WebGL context-loss behavior (2026-12-21)
+
+- The isolated dealer stage listens for `webglcontextlost`, calls `preventDefault`, hides the optional canvas, stops the animation runtime and reports the loss through `onError`.
+- It deliberately does not promise context restoration: the safe behavior is to keep the HTML game interactive and leave the 3D layer disabled until the stage is recreated.
+- The listener is removed during idempotent stage disposal. Automated test covers event handling, runtime pause, fallback notification and listener teardown; CI is pending for this change.

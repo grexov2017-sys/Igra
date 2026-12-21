@@ -170,3 +170,11 @@
 - [x] Portal static checks #50717702301 — success: https://github.com/grexov2017-sys/Igra/actions/runs/50717702301.
 - [x] Portal mobile browser smoke #50717702276 — success: 32/32 игр в многфайловом портале и standalone, офлайн-проверка, Mafia Poker/Durak, запуск/выход, обычный размер окна и проверка выбора уровня «Спичек»: https://github.com/grexov2017-sys/Igra/actions/runs/50717702276.
 - [ ] Следующий шаг — ручная визуальная/сенсорная приёмка на Android по docs/ANDROID_ACCEPTANCE.md. До неё не заявлять Android/WebView-приёмку и не начинать сервер/Supabase.
+
+
+## Mafia club visual pass — 2026-12-21
+
+- [x] Poker and Durak now use a shared luxury private-club visual direction: dark walnut wall panels, warm sconce light, burgundy stitched leather upholstery, brass/gold table edging, green felt, layered material shading and responsive room framing.
+- [x] Added an illustrated hand beneath the player's actual cards in both games. Idle breathing motion, a reach-forward animation on player actions, and card deal/selection movement are wired to the existing game controls.
+- [x] Added Chromium smoke assertions for room rendering, hand SVG, idle animation, hand reach on moves, and narrow 320px layout. The first run exposed horizontal overflow from table pedestals; the negative horizontal insets were removed and smoke was rerun.
+- [ ] Photoreal final pass is not yet complete: current room materials and hand are CSS/SVG illustrations, not high-resolution scanned texture maps or a rigged 3D human hand. A true photoreal finish still needs high-resolution local image assets and a dedicated real-time 3D scene/hand animation pipeline. Do not describe the current pass as photoreal/WebGL.

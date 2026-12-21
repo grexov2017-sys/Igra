@@ -229,3 +229,16 @@
 ## Ограничения и честная маркировка
 
 На момент создания этой библии сюжетный runtime ещё не подключён к интерфейсу. Это полноценная контентная основа и спецификация, а не заявление, что кат-сцены уже проигрываются в приложении. Не добавлять внешние медиа-ссылки как обязательные ресурсы; не копировать известных киногероев, реплики или саундтреки. Все персонажи и истории оригинальные.
+
+
+## Runtime status update (2026-12-21)
+
+- [x] A first cinematic cold-open is wired into the first launch of each of the 32 main-catalog games. Each game has its own title, protagonist, scene and objective in the local `StoryCampaign` module.
+- [x] Start/skip actions and accessible dialog semantics are implemented; no network or remote assets are required.
+- [x] Local story flags (`um17.story`) track seen intros and per-game win counts.
+- [x] UM2 export, validation and import merge include story progress.
+- [x] Static regression test `tests/story-campaign.test.cjs` covers all 32 story keys and backup wiring.
+- [ ] Chapter scenes, twists and epilogues are not yet surfaced at milestones; story choices are not implemented.
+- [ ] Cinematic art, portraits, transitions, soundtrack/sound design and reduced-motion review remain.
+- [ ] Separate Mafia Poker Club and Mafia Durak Society need their own integrated story runtime; their story outlines exist in this bible only.
+- [ ] Confirm latest static + mobile/offline CI and add real browser assertions for first-launch/skip/UM2 round-trip before calling this runtime checkpoint accepted.

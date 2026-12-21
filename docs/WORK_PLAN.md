@@ -810,3 +810,5 @@
 - Добавлен `tests/mafia-dealer-rig-runtime.test.cjs` с fake RAF/Document: проверяются capped delta, pause/resume, отсутствие скачка после фонового режима, reduced motion, ошибка кадра и однократное освобождение.
 - Тест включён в Portal Static workflow. Коммиты runtime `f2b129e`, tests `8563e2f`, CI `5a3f167`.
 - Это готовый lifecycle helper, но он пока не импортируется играми: Three.js bundle и реальный GLB по-прежнему не включены.
+
+- CI result: Portal Static #50747562414 — success на commit `5f7a8cf`; rig-loader tests (включая deduplicated texture disposal) и rig-adapter tests прошли. Mobile Browser Smoke #50747549267 и runtime lifecycle runs остаются отдельными проверками.

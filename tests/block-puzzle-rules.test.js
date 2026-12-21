@@ -9,7 +9,7 @@ const chestStart=html.indexOf("function bpChest(S)",pieceStart);
 const blockStart=html.indexOf("G.block={",chestStart);
 const genStart=html.indexOf("gen:function(c){",blockStart);
 const drawStart=html.indexOf("draw:function(S){",genStart);
-const placeStart=html.indexOf("function bpPlace(S,ti,r,c)",drawStart);
+const placeStart=html.indexOf("function bpPlace(S,ti,r,c)",chestStart);
 const rotateStart=html.indexOf("function bpRotate(S)",placeStart);
 assert.ok(shapeStart>=0&&shapeEnd>shapeStart&&pieceStart>shapeEnd&&chestStart>pieceStart&&genStart>blockStart&&drawStart>genStart&&placeStart>drawStart&&rotateStart>placeStart);
 const shapes=html.slice(shapeStart,shapeEnd);

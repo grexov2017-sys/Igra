@@ -36,7 +36,7 @@ const embedded="<div id=\"umMafiaLayer\" class=\"um-mafia-layer\" hidden>"+
 "<iframe id=\"umMafiaFrame\" class=\"um-mafia-frame\" title=\"Дополнительная игра\" sandbox=\"allow-scripts allow-same-origin\"></iframe></div>"+
 "<script type=\"application/octet-stream\" id=\"umMafiaTemplate-poker\">"+poker+"</script>"+
 "<script type=\"application/octet-stream\" id=\"umMafiaTemplate-durak\">"+durak+"</script>";
-html=replaceRequired(html,/<\/body>/i,embedded+"\n</body>","embedded Mafia project templates");
+const bodyClose=html.lastIndexOf("</body>");if(bodyClose<0)throw new Error("Main HTML body close missing");html=html.slice(0,bodyClose)+embedded+"\n"+html.slice(bodyClose);
 const externalScripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m=>m[1]);
 const localLinks=[...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(m=>m[1]).filter(x=>!/^https?:|^data:/i.test(x));
 if(externalScripts.length)throw new Error("Standalone HTML has external script references: "+externalScripts.join(", "));

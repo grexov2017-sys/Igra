@@ -23,6 +23,9 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000}).catch(async e=>{console.error("BOOT_DIAGNOSTICS",JSON.stringify({title:await page.title(),url:page.url(),body:(await page.locator("body").innerText().catch(()=>"" )).slice(0,2000),pageErrors,failedRequests:failedRequests.slice(0,8),blockedExternalRequests:failedRequests.length}));throw e;});
   await page.waitForTimeout(150);
   assert.deepEqual(pageErrors,[],"no uncaught runtime errors during portal bootstrap");
+  const lifecycleSource=await page.evaluate(()=>document.documentElement.innerHTML);
+  assert.match(lifecycleSource,/wait\\(6500,finish\\)/,"IndexedDB restore wait outlasts the six-second open guard");
+  assert.match(lifecycleSource,/wait\\(7000,function\\(\\)\\{once\\(0\\);\\}\\)/,"portal bootstrap fallback cannot race a delayed IndexedDB open");
   const boot=await page.evaluate(()=>({
    app:!!document.getElementById("app"),stage:!!document.getElementById("stage"),
    nav:[...document.querySelectorAll("#umPortalNav button")].map(x=>x.innerText.trim()),

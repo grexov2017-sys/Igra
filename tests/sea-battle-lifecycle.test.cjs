@@ -37,6 +37,8 @@ assert.doesNotMatch(bsc,/setInterval\(function\(\)\{\s*var S=sea\(\);/);
 
 const intervals=new Map();
 let nextTimer=1;
+const timeouts=new Map();
+let nextTimeout=1;
 const listeners={};
 const state={my:{ships:[]},en:{ships:[]},phase:"setup",t0:1,hitsN:0,turn:"me",over:false};
 let drawCalls=0,stopCalls=0;
@@ -63,11 +65,13 @@ const context={
   window,document,Date,Math,Array,Object,String,Number,Boolean,JSON,
   setInterval(fn,ms){const id=nextTimer++;intervals.set(id,{fn,ms});return id;},
   clearInterval(id){intervals.delete(id);},
-  setTimeout,clearTimeout,console
+  setTimeout(fn,ms){const id=nextTimeout++;timeouts.set(id,{fn,ms});return id;},
+  clearTimeout(id){timeouts.delete(id);},console
 };
 vm.runInNewContext(s2,context,{timeout:1000});
 vm.runInNewContext(s3,context,{timeout:1000});
 vm.runInNewContext(bsc,context,{timeout:1000});
+for(const [id,t] of [...timeouts.entries()])if(t.ms===500){timeouts.delete(id);t.fn();}
 const fireVisibility=()=>{(listeners.visibilitychange||[]).forEach(fn=>fn());};
 assert.equal(intervals.size,0,"no Sea Battle polling intervals should run while another screen is active");
 A.Play.type="sea";A.Play.state=state;

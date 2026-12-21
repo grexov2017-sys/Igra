@@ -515,3 +515,10 @@
 - [x] Расширена browser smoke-проверка UM2: повторное применение payload теперь явно подтверждает, что локальные записи `profile.flash` сохраняются при объединении входящих записей; theme/daily/pid остаются локальными.
 - [ ] Дождаться Portal Static и Mobile Browser Smoke на новом тестовом коммите.
 - [ ] Android Chrome/WebView export/import/reset acceptance и полноценная WebGL Mafia-сцена с rigged hands остаются незакрытыми.
+
+
+### Delayed IndexedDB startup restore race (2026-12-21)
+
+- [x] Исправлен порядок таймеров: окно ожидания восстановления из IndexedDB увеличено до 6.5 с (после 6-секундного guard открытия), резервный запуск приложения — до 7 с, дополнительный fallback — до 7.5 с; аварийный reload guard — до 10 с.
+- [x] Mobile browser smoke проверяет, что таймер восстановления и fallback не запускают приложение раньше завершения окна открытия IndexedDB.
+- [ ] Подтвердить Portal Static и Mobile Browser Smoke на новых коммитах.

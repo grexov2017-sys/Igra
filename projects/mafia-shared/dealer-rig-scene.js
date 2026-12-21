@@ -3,8 +3,9 @@
 function create(THREE,GLTFLoader,environment){
  if(!THREE||typeof THREE.Scene!=="function"||typeof THREE.PerspectiveCamera!=="function"||typeof THREE.WebGLRenderer!=="function")throw new TypeError("Three.js scene, camera and renderer constructors are required");
  if(typeof GLTFLoader!=="function")throw new TypeError("local GLTFLoader constructor is required");
- if(!environment||!environment.document)throw new TypeError("browser document is required");
+ if(!environment)throw new TypeError("dealer scene environment is required");
  if(typeof environment.rigLoaderFactory!=="function"||typeof environment.adapterFactory!=="function"||typeof environment.runtimeFactory!=="function")throw new TypeError("rig loader, adapter and runtime factories are required");
+ if(!environment.document)throw new TypeError("browser document is required");
  if(typeof environment.requestAnimationFrame!=="function"||typeof environment.cancelAnimationFrame!=="function"||typeof environment.addEventListener!=="function"||typeof environment.removeEventListener!=="function")throw new TypeError("browser animation and lifecycle APIs are required");
  function load(options){
   options=options||{};

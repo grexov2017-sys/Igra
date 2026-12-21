@@ -5,11 +5,11 @@ function rankName(r){return NAMES[r]||String(r);}
 function makeDeck(){const d=[];for(const s of SUITS)for(const r of RANKS)d.push({r,s,id:r+"-"+s});return d;}
 function create(seed){
 let x=seed>>>0||1;const random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-return{random,deck:[],hands:[[],[]],trump:null,trumpSuit:null,attacker:0,defender:1,phase:"attack",current:0,table:[],finished:false,result:null,round:0};
+return{random,deck:[],hands:[[],[]],trump:null,trumpSuit:null,attacker:0,defender:1,phase:"attack",current:0,table:[],discard:[],finished:false,result:null,round:0};
 }
 function shuffle(a,rng){const d=a.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function init(s){
-s.deck=shuffle(makeDeck(),s.random);s.hands=[[],[]];s.table=[];s.finished=false;s.result=null;s.round=0;
+s.deck=shuffle(makeDeck(),s.random);s.hands=[[],[]];s.table=[];s.discard=[];s.finished=false;s.result=null;s.round=0;
 for(let n=0;n<6;n++){s.hands[0].push(s.deck.pop());s.hands[1].push(s.deck.pop());}
 s.trump=s.deck[s.deck.length-1];s.trumpSuit=s.trump.s;
 const low=[0,1].map(i=>s.hands[i].filter(c=>c.s===s.trumpSuit).reduce((m,c)=>Math.min(m,c.r),99));
@@ -80,7 +80,7 @@ finishRound(s,false);return{ok:true,passed:true};
 return{ok:false};
 }
 function autoAI(s,max=40){let n=0;while(!s.finished&&s.current===1&&n++<max){aiStep(s);}return n;}
-function cardCount(s){return s.deck.length+s.hands[0].length+s.hands[1].length+s.table.reduce((n,t)=>n+1+(t.defense?1:0),0);}
+function cardCount(s){return s.deck.length+s.hands[0].length+s.hands[1].length+s.discard.length+s.table.reduce((n,t)=>n+1+(t.defense?1:0),0);}
 const api={SUITS,RANKS,rankName,makeDeck,create,init,shuffle,beats,attack,defend,take,throwIn,finishRound,canBeat,canThrow,aiStep,autoAI,attackLimit,ranksOnTable,cardCount,sortHands};
 root.MafiaDurakCore=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

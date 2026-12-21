@@ -80,6 +80,12 @@ const {chromium}=require("playwright");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
+    if(key==="tetris"){
+     const tetrisUi=await page.evaluate(()=>({labels:Array.from(document.querySelectorAll("#stage .tz-ctl button")).map(b=>b.innerText),align:getComputedStyle(document.querySelector("#stage .tz-b")).alignItems,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
+     for(const label of ["Влево","Поворот","Вправо","Сброс"])if(!tetrisUi.labels.some(x=>x.includes(label)))failures.push("tetris: missing touch label "+label);
+     if(tetrisUi.align!=="center")failures.push("tetris: board is not vertically centered");
+     if(tetrisUi.overflow>1)failures.push("tetris: control layout overflows mobile viewport");
+    }
     if(key==="coloring"){
      await page.locator("#stage button").filter({hasText:"Природа"}).click();
      await page.locator("#stage button").filter({hasText:"Ромашка · 0001"}).click();

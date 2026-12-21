@@ -180,3 +180,17 @@
 - [ ] Photoreal final pass is not yet complete: current room materials and hand are CSS/SVG illustrations, not high-resolution scanned texture maps or a rigged 3D human hand. A true photoreal finish still needs high-resolution local image assets and a dedicated real-time 3D scene/hand animation pipeline. Do not describe the current pass as photoreal/WebGL.
 
 - [x] Повторная сборка standalone после финальной анимации руки проверена browser smoke #110: отдельные Poker/Durak HTML вшиты в один файл, оба `#playerHandStage` доступны в iframe; offline и мобильные проверки прошли. https://github.com/grexov2017-sys/Igra/actions/runs/50721339505. Static #563 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50721339596. Standalone `dist/Igra-standalone.html` blob SHA `7ad6616a6f67973082d0a32785f19ab7229eb0c9`.
+
+
+### Проверка логики Mafia Poker/Durak и повторная сборка (2026-12-21)
+
+- [x] Во время анализа showdown найден дефект Poker: верхний слой банка, сформированный только сброшенными игроками, пропускался при отсутствии активного участника с такой суммой ставок. Эти фишки терялись. Исправлено: «мёртвые» взносы верхнего слоя теперь распределяются между оставшимися участниками showdown по старшинству комбинации.
+- [x] В tests/mafia-catalog-3d.test.cjs добавлен регрессионный сценарий: сумма всех наград showdown должна совпадать с суммой всех взносов, а общий стек после раздачи — сохранять баланс.
+- [x] Добавлена независимая детерминированная проверка 100 полных партий Durak с контролем сохранения всех 36 карт на каждом шаге. Отдельный Mafia engine workflow также прошёл существующие проверки Poker и 150 полных партий Durak.
+- [x] Portal static checks #571 прошёл, включая регрессию side-pot и 100 симуляций Durak: https://github.com/grexov2017-sys/Igra/actions/runs/50722518405.
+- [x] Separate Mafia game engine checks #33 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50722316479.
+- [x] Portal mobile browser smoke #112 прошёл: 32 игры, офлайн standalone, встроенные Poker/Durak и мобильные размеры; standalone пересобран и опубликован: https://github.com/grexov2017-sys/Igra/actions/runs/50722316379.
+- [x] dist/Igra-standalone.html обновлён; blob SHA 87d2ab3b69ee3fdae0a8337451de9376964c2d5f. Встроенный Poker-проект проверен декодированием HTML-шаблона: исправление side-pot действительно находится внутри standalone.
+- [ ] Полный проект ещё не принят: остаётся ручная проверка на реальном Android/WebView по docs/ANDROID_ACCEPTANCE.md; автоматический Chromium не заменяет её.
+- [ ] Фотореалистичный 3D-этап Mafia ещё не завершён: текущая комната и рука остаются CSS/SVG, не rigged 3D-моделью. Не заявлять полную визуальную готовность.
+- [ ] Сервер/Supabase и main не трогать до пользовательской Android-приёмки.

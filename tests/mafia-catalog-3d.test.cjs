@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
+const vm=require("node:vm");
 const shell=fs.readFileSync("portal/portal-shell.js","utf8");
 const durak=fs.readFileSync("projects/mafia-durak-society/index.html","utf8");
 const poker=fs.readFileSync("projects/mafia-poker-club/index.html","utf8");
@@ -27,4 +28,21 @@ for(const [name,html] of [["Durak",durak],["Poker",poker]]){
 }
 assert.match(durak,/Подкидывание/i);
 assert.match(poker,/виртуальные фишки/i);
-console.log("Mafia unified catalog and 3D visual contracts verified (34 catalog entries).");
+
+const pokerCoreSource=poker.match(/<script>\\s*("use strict";[\\s\\S]*?)<\\/script>/);
+assert.ok(pokerCoreSource,"Poker core script must be extractable for deterministic logic tests");
+const pokerModule={exports:{}};
+vm.runInNewContext(pokerCoreSource[1],{module:pokerModule,globalThis:{}});
+const core=pokerModule.exports;
+const c=(r,s)=>({r,s,id:r+"-"+s});
+const showdown={players:[
+ {stack:0,cards:[c(14,"♠"),c(14,"♥")],totalBet:100,folded:false},
+ {stack:0,cards:[c(13,"♠"),c(13,"♥")],totalBet:50,folded:false},
+ {stack:0,cards:[c(12,"♠"),c(12,"♥")],totalBet:200,folded:true},
+ {stack:0,cards:[c(11,"♠"),c(11,"♥")],totalBet:0,folded:true}
+],board:[c(2,"♣"),c(3,"♦"),c(4,"♣"),c(5,"♦"),c(9,"♣")],stacks:[],finished:false};
+core.settleShowdown(showdown);
+assert.equal(showdown.result.awards.reduce((a,b)=>a+b,0),core.pot(showdown),"all committed chips must be awarded across main/side pots");
+assert.equal(showdown.result.awards[0],350,"folded-only upper contribution layers must remain dead money for live showdown players");
+assert.equal(showdown.players.reduce((n,p)=>n+p.stack,0),350,"showdown must not create or destroy chips");
+\nconsole.log("Mafia visual contracts and deterministic poker side-pot logic verified.");

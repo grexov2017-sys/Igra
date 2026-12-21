@@ -4,24 +4,40 @@ const fs=require("node:fs");
 const path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const root=path.resolve(__dirname,"..");
-const out=path.join(root,"dist","Igra-standalone-candidate.html");
-execFileSync(process.execPath,[path.join(root,"scripts","build-standalone.cjs"),"dist/Igra-standalone-candidate.html"],{stdio:"inherit"});
+const out=path.join(root,"dist","Igra-standalone.html");
+execFileSync(process.execPath,[path.join(root,"scripts","build-standalone.cjs"),"dist/Igra-standalone.html"],{stdio:"inherit"});
 const html=fs.readFileSync(out,"utf8");
-assert.ok(Buffer.byteLength(html,"utf8")>2_000_000,"standalone bundle includes the full game runtime");
+const bytes=Buffer.byteLength(html,"utf8");
+assert.ok(bytes>2_300_000,"standalone bundle contains the full portal and game runtime");
 for(const asset of ["portal-shell.css","games/slovolov.js","portal-shell.js"])assert.ok(html.includes('data-um-bundle="'+asset+'"'),"embedded asset: "+asset);
 assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required local script files remain");
 assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");
-assert.ok(html.includes('content="candidate"'));
-assert.ok(!html.includes('W.location.href="projects/mafia-poker-club/index.html"'));
-assert.ok(!html.includes('W.location.href="projects/mafia-durak-society/index.html"'));
+assert.ok(html.includes('content="1"'));
+assert.ok(html.includes('id="umMafiaLayer"')&&html.includes('id="umMafiaFrame"'));
+const order=html.match(/var ORDER=\[([^\]]+)\]/);
+assert.ok(order,"32-game catalogue order exists");
+assert.equal((order[1].match(/"/g)||[]).length/2,32,"all 32 catalogue games included");
+function embedded(id,title,globalName){
+ const re=new RegExp('<template id="'+id+'">([A-Za-z0-9+/=]+)<\\/template>');
+ const m=html.match(re);assert.ok(m,"embedded "+title+" template exists");
+ const doc=Buffer.from(m[1],"base64").toString("utf8");
+ assert.ok(doc.includes("<title>"+title+"</title>"),title+" document is UTF-8 intact");
+ assert.ok(doc.includes(globalName),title+" engine is embedded");
+ assert.ok(!/<script\b[^>]*\bsrc=["']engine\.js["']/i.test(doc),title+" has no neighboring engine.js dependency");
+ const tags=[...doc.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
+ const local=[];
+ for(const tag of tags)for(const a of tag[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){
+  if(!/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\/\/)/i.test(a[1]))local.push(a[1]);
+ }
+ assert.deepEqual(local,[],title+" has no required neighboring files");
+ return Buffer.byteLength(doc,"utf8");
+}
+const pokerBytes=embedded("umMafiaTemplate-poker","Mafia Poker Club","MafiaPokerCore");
+const durakBytes=embedded("umMafiaTemplate-durak","Mafia Durak Society","MafiaDurakCore");
 const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
-for(const m of tags){
- const attrs=[...m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)];
- for(const a of attrs){
-  const u=a[1];
-  if(!/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\/\/)/i.test(u))local.push(u);
- }
+for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){
+ const u=a[1];if(!/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\/\/)/i.test(u))local.push(u);
 }
-assert.deepEqual(local,[],"no neighboring local files required by bundled HTML");
-console.log("Standalone build test: "+Buffer.byteLength(html,"utf8")+" bytes; 3 local runtime assets embedded; no required neighboring files; Mafia projects remain separate placeholders.");
+assert.deepEqual(local,[],"no neighboring local files required by bundled portal");
+console.log("Standalone build test: "+bytes+" bytes; 32 portal games; Mafia Poker ("+pokerBytes+" bytes) and Durak ("+durakBytes+" bytes) embedded; no required neighboring files.");

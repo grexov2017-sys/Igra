@@ -28,7 +28,7 @@ api.draw=()=>{};
 let checked=0;
 for(const level of [1,2,80,399,400,900,1399,1400,2000,2500,2999,3000]){
  for(let diff=0;diff<3;diff++){
-  const S=api.gen({level,t:(level-1)/2999,diff,variant:"campaign-test"});
+  const S=api.gen({level,t:(level-1)/2999,diff,variant:0});
   assert.ok(S.rows>=5&&S.rows<=9&&S.cols>=6&&S.cols<=10);
   assert.ok(S.boxes.length>=1&&S.boxes.length<=5);
   assert.equal(S.goals.length,S.boxes.length);

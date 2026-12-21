@@ -38,6 +38,8 @@ jobs:
         run: node tests/sea-battle-rules.test.js
       - name: Verify Snake animation lifecycle
         run: node tests/snake-lifecycle.test.js
+      - name: Verify Fifteen Puzzle campaign solvability
+        run: node tests/fifteen-puzzle-campaign.test.js
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

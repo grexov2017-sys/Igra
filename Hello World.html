@@ -7377,7 +7377,7 @@ G.nono={
 gen:function(c){
 var n=clamp(5+Math.floor(c.t*4)+(c.diff>=1?1:0)+(c.diff===2?2:0),5,12);
 var R=rngOf(seedOf(c.level,"nono",c.variant));
-var pic=null,logic=null,fallback=null,t0=Date.now();
+var pic=null,logic=null,t0=Date.now();
 var budgetMs=UMX.HW.weak?120:190;
 for(var att=0;att<26&&Date.now()-t0<budgetMs;att++){
 var g=[],r,x;
@@ -7399,17 +7399,22 @@ if(R.chance(.55))for(r=0;r<n;r++)for(x=0;x<Math.floor(n/2);x++)g[r][n-1-x]=g[r][
 if(!G.nono.okPic(g,n))continue;
 var rows=g.map(nonoRuns),cols=[];
 for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(g[r][x]);cols.push(nonoRuns(col));}
-if(!fallback)fallback={pic:g,rows:rows,cols:cols};
 var res=nonoLogic(rows,cols,n);
 if(res.solved){pic=g;logic=res.grid;break;}}
-if(!pic&&fallback)pic=fallback.pic;
 if(!pic){
-pic=[];
-var holes=R.shuffle(Array.from({length:n},function(_,i){return i;}));
-for(var r2=0;r2<n;r2++){
-var row2=new Array(n).fill(1);
-row2[holes[r2]]=0;row2[holes[(r2+1)%n]]=0;
-pic.push(row2);}}
+var safe={
+5:"10101/11110/10000/00110/11010",
+6:"000100/101001/111101/011111/011111/110000",
+7:"0000110/0101010/0000111/1010101/0010100/1010100/1001111",
+8:"01110010/00001000/01101111/10110101/00001010/01100010/11111000/00100110",
+9:"001010000/111111010/100100011/010111011/110001011/100101001/101010001/010100010/001101101",
+10:"1110101100/1000001010/0010100000/0110000000/0100000000/0101011011/1000110010/1110000010/1111101111/0000010010",
+11:"10011000110/10001111010/00011001011/00111000110/01011110111/00101110101/11100010111/00111100100/00000011011/01101000100/10101011001",
+12:"100000111111/000001111111/111100000110/111001110100/001001001111/101110110000/010110010001/101000101100/110001101000/101001010000/010101010010/000011110011"
+};
+var base=safe[n].split("/"),rp=R.shuffle(Array.from({length:n},function(_,i){return i;})),
+cp=R.shuffle(Array.from({length:n},function(_,i){return i;})),invert=R.chance(.5);
+pic=rp.map(function(y){var row=[];for(var x=0;x<n;x++){var v=+base[y].charAt(cp[x]);row.push(invert?1-v:v);}return row;});}
 var rws=pic.map(nonoRuns),cls2=[];
 for(var x3=0;x3<n;x3++){var cl=[];for(var r3=0;r3<n;r3++)cl.push(pic[r3][x3]);cls2.push(nonoRuns(cl));}
 if(!logic){var lr=nonoLogic(rws,cls2,n);logic=lr.solved?lr.grid:null;}

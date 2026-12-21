@@ -242,6 +242,7 @@ layer.hidden=false;return;
 }
 if(paths[kind])W.location.href=paths[kind];
 }
+W.__UMOpenMafiaProject=function(kind){if(kind!=="poker"&&kind!=="durak")return false;openProject(kind);return true;};
 function closeProject(){
 var layer=D.getElementById("umMafiaLayer"),frameEl=D.getElementById("umMafiaFrame");
 if(frameEl){frameEl.onload=null;frameEl.removeAttribute("srcdoc");frameEl.src="about:blank";}

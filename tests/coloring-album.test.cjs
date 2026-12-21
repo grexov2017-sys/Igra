@@ -41,7 +41,7 @@ assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
 mounted.children[3].children[0].children[targetIndex].onclick();
 assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
-assert.deepEqual(storage["umColoring.paint.v1"]["nature:1"].map(row=>Array.from(row)),S.grid.map(row=>Array.from(row)),"the stored paint matrix matches the completed board");
+assert.deepEqual(Array.from(storage["umColoring.paint.v1"]["nature:1"],row=>Array.from(row)),Array.from(S.grid,row=>Array.from(row)),"the stored paint matrix matches the completed board");
 assert.equal(storage["umColoring.album.v1"].nature,2,"correct completion unlocks exactly the next image");
 assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress remains independent");
 const reloaded=A.G.coloring.gen({level:2});
@@ -50,7 +50,7 @@ assert.equal(reloaded.progress.animals,1,"uncompleted categories stay at their f
 A.G.coloring.draw(reloaded);
 mounted.children[3].children[1].onclick();
 mounted.children[5].children[0].onclick();
-assert.deepEqual(reloaded.paint.map(row=>Array.from(row)),reloaded.grid.map(row=>Array.from(row)),"the current picture is restored after a new game state");
+assert.deepEqual(Array.from(reloaded.paint,row=>Array.from(row)),Array.from(reloaded.grid,row=>Array.from(row)),"the current picture is restored after a new game state");
 const board=mounted.children[3].children[0].children;
 let wrongCell=-1,wrongValue=0;
 for(let i=0;i<reloaded.grid.length*reloaded.grid.length;i++){const v=reloaded.grid[Math.floor(i/12)][i%12];if(v&&v!==1){wrongCell=i;wrongValue=v;break;}}

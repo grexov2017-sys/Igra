@@ -1070,3 +1070,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - The current standalone distribution was published in commit `f220fc1` (`build: publish verified standalone Igra distribution [skip ci]`).
 - The remaining 1200/1200/900/700/600 ms Wordle adapters were not removed: tests confirm one-time installation and mode-gated callbacks; no correctness defect was demonstrated. Any further reduction should be a separate event-driven refactor with its own transition/DOM regression, not cleanup in `G.wordle.stop`.
 - Scope: only `redesign/portal-foundation`; Wordle scoring, hard-mode rules, dictionary data, saves, `main`, server and Supabase are unchanged. Physical Android acceptance remains outstanding.
+
+
+### HTML acceptance gate — current branch checkpoint (2026-12-21)
+
+- Final Wordle quiet-mode change is included in `Hello World.html`; its event-driven DOM observer and bounded API bootstrap are covered by `tests/wordle-lifecycle.test.cjs`. Remaining Wordle page adapters stay one-time and mode-gated; no unsupported cleanup was added to `G.wordle.stop`.
+- Portal Static on final source checkpoint #1097 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/50770022656. Documentation checkpoint #1098 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/50770625424; earlier documentation checkpoint #1097-equivalent #50770616247 also SUCCESS.
+- Final-head Portal Mobile Browser Smoke #? SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/50770022764. It covered the 3D GLB/WebGL preview, Poker/Durak in multi-file and standalone modes, all 32 mobile games, offline standalone and embedded Mafia projects.
+- Current standalone artifact `dist/Igra-standalone.html` is published in `f220fc1`; verified tree size is 12,103,584 bytes. It is built from the current HTML source, including the Wordle quiet-mode optimization.
+- The next required gate is physical Android Chrome/WebView acceptance using `docs/ANDROID_ACCEPTANCE.md`. Chromium viewport smoke is not a substitute. Do not start server/Supabase work or declare Android accepted before the device checklist is completed.
+- Only `redesign/portal-foundation` was changed. `main`, server, Supabase, local progress keys and user saves remain untouched.

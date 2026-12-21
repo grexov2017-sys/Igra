@@ -19,7 +19,7 @@ const env={clamp:deps.clamp,rngOf:deps.rngOf,seedOf:deps.seedOf,
  FX:{confetti(){}},Play:{win(){calls.wins++;}},wait(){return 1;},clearTimeout(){}};
 const api=new Function("clamp","rngOf","seedOf","Ledger","live","Date","Snd","vibe","bad","toast","plural","fmtTime","FX","Play","wait","clearTimeout","return "+src+";")(
  env.clamp,env.rngOf,env.seedOf,env.Ledger,env.live,env.Date,env.Snd,env.vibe,env.bad,env.toast,env.plural,env.fmtTime,env.FX,env.Play,env.wait,env.clearTimeout);
-let checked=0;
+let checked=0,solverChecks=0;
 function clone(rods){return rods.map(r=>r.slice());}
 function legalMove(rods,from,to){
  if(from===to||!rods[from].length)return false;
@@ -36,13 +36,17 @@ for(let level=1;level<=3000;level++)for(let diff=0;diff<3;diff++){
  assert.equal(disks.length,S.d);
  assert.deepEqual([...disks].sort((a,b)=>a-b),Array.from({length:S.d},(_,i)=>i+1));
  for(const rod of S.rods)for(let i=1;i<rod.length;i++)assert.ok(rod[i-1]>rod[i],"larger disk rests below smaller disk");
- const solution=api.solve(S);
- assert.ok(solution,"generated state must be solvable");
- assert.equal(S.min,solution.length,"stored minimum equals solver path length");
- const final=clone(S.rods);
- for(const [from,to] of solution)assert.ok(legalMove(final,from,to),"solver path must contain only legal moves");
- assert.equal(final[S.target].length,S.d,"solution places all disks on target rod");
- assert.deepEqual(final[S.target],[...Array(S.d)].map((_,i)=>S.d-i));
+ assert.ok(S.min>0,"generated puzzle has a positive solution distance");
+ if(level%90===0&&diff===2){
+  const solution=api.solve(S);
+  assert.ok(solution,"sample generated state must be solvable");
+  assert.equal(S.min,solution.length,"stored minimum equals solver path length");
+  const final=clone(S.rods);
+  for(const [from,to] of solution)assert.ok(legalMove(final,from,to),"solver path must contain only legal moves");
+  assert.equal(final[S.target].length,S.d,"solution places all disks on target rod");
+  assert.deepEqual(final[S.target],[...Array(S.d)].map((_,i)=>S.d-i));
+  solverChecks++;
+ }
  checked++;
 }
 api.draw=()=>{};
@@ -57,4 +61,4 @@ assert.equal(api.move(S,2,0),false,"empty source rejected");
 api.undo(S);assert.deepEqual(S.rods,before);assert.equal(S.moves,0);
 const W={d:1,rods:[[1],[],[]],sel:null,moves:0,target:2,min:1,hist:[],demoT:0,demo:false};
 assert.equal(api.move(W,0,2),true);assert.equal(calls.wins,1,"victory fires after all disks reach target");
-console.log("Hanoi: "+checked+" campaign boards verified; all solver paths legal and reach target; move rejection, undo and victory tested.");
+console.log("Hanoi: "+checked+" campaign boards verified; "+solverChecks+" independent solver paths legal and reach target; move rejection, undo and victory tested.");

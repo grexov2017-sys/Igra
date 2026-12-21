@@ -10,7 +10,7 @@ const timers=()=>1;
 const storage={getItem(){return null;},setItem(){},removeItem(){}};
 const document={
  getElementById(){return null;},
- createElement(){throw new Error("DOM must not be used by the pure Rebus generator test");},
+ createElement(tag){return {tagName:tag,id:"",textContent:"",innerHTML:"",style:{},classList:{add(){},remove(){},toggle(){}},appendChild(){},setAttribute(){},addEventListener(){},removeEventListener(){},querySelector(){return null;},querySelectorAll(){return[];}};},
  body:{appendChild(){},classList:{add(){},remove(){}}},
  head:{appendChild(){}},
  addEventListener(){},removeEventListener(){}

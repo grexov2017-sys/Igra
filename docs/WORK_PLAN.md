@@ -814,3 +814,11 @@
 - CI result: Portal Static #50747562414 — success на commit `5f7a8cf`; rig-loader tests (включая deduplicated texture disposal) и rig-adapter tests прошли. Mobile Browser Smoke #50747549267 и runtime lifecycle runs остаются отдельными проверками.
 
 - CI result: Portal Static #50747681197 — success; новый `dealer-rig-runtime.test.cjs` прошёл, включая visibility pause/resume, capped delta, reduced motion, обработку ошибки кадра и teardown. Mobile Browser Smoke #50747681355 ещё выполняется; проверка всего standalone bundle не завершена.
+
+
+### Dealer GLB scene stage orchestration (2026-12-21)
+
+- Добавлен `projects/mafia-shared/dealer-rig-scene.js`: соединяет уже написанные локальный rig loader, animation adapter и RAF runtime в единый Three.js stage. Создаёт сцену, камеру, базовый свет и renderer; ограничивает pixel ratio для мобильных GPU; передаёт фазы/карточные callbacks в адаптер; запускает reduced-motion-aware runtime.
+- Stage принимает только локальный GLB path через rig loader, принимает требуемые кости/клипы и сообщает ошибки через `onError`. Ошибка сборки освобождает частично созданные ресурсы; `dispose()` и `pagehide` освобождают runtime, rig, renderer, WebGL context и canvas.
+- Добавлены `tests/mafia-dealer-rig-scene.test.cjs` и CI шаг. Проверяются монтаж, camera/light, mobile pixel-ratio cap, передача параметров, ошибка инициализации, pagehide teardown и idempotent dispose. Commits `7be2beb`, `12b6e2f`, `4f90884`, `1e07f34`, `4a8c135`, `efdc35e`.
+- Stage пока остаётся изолированным модулем: игры не подключают его до появления локального проверенного Three.js/GLTFLoader bundle и реального лицензированного GLB.

@@ -33,3 +33,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Node tooling used only to build the local Mafia Three.js bundle
+node_modules/

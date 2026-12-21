@@ -1023,3 +1023,11 @@ The current shared Mafia WebGL module is only a shader-based felt/table backdrop
 - No binary GLB or license has been committed or verified in the repository. The current GitHub text-file interface cannot upload binary assets, and the web download endpoint did not yield a verifiable asset file. Do not add a remote CDN dependency to the offline standalone build or claim the dealer is implemented.
 
 Next implementation gate: obtain and commit the model plus license, inspect skeleton/materials/scale, prove animation retargeting on the chosen adult female rig, bundle a local glTF loader, author a hand-to-deck-to-seat dealing sequence, then test offline and mobile Chromium before adding dealer cosmetics to either shop.
+
+
+### Dealer animation pipeline refinement (2026-12-21)
+
+- Verified the actual Female Party 01 preview clip list: Bind pose, Idle, Look around, Talk, Thoughtful, Wave, Cheer, Clap, Dance, Walk and Run. There is no ready-made card-dealing clip. Model page: https://models.codelove.in/models/female-party-01/ .
+- Verified Marrow's exact everyday clip names: Pick up from table, Graceful, pick something up, Reach left / Reach right, Holding, and Set down a glass of water. Its instructions say to attach a held prop to the hand at the exact frame when the hand closes. A card animation therefore needs explicit grip and release frame markers to avoid visible sliding or a card stuck to the hand. Source: https://marrowrig.com/animations/everyday/ .
+- Proposed custom sequence: idle/breathing → reach to deck → close fingers + attach card at grip → move to player position → detach at release → return to idle. Poker and Durak can share the base motion with parameterized dealing positions; dealer identities and outfits remain distinct assets.
+- No binary model was added: the direct GLB endpoint is exposed as a binary download and cannot be inspected or retrieved through the current text-only tool path. No placeholder .glb or remote runtime URL was introduced.

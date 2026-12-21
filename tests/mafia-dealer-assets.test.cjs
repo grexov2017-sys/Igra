@@ -8,8 +8,8 @@ const {verify}=require("../scripts/verify-mafia-dealer-assets.cjs");
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),"mafia-dealer-assets-"));
 function write(relative,data){const file=path.join(temp,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);return file;}
 function digest(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
-function minimalGLB(){
- const json=Buffer.from(JSON.stringify({asset:{version:"2.0"},nodes:[{name:"Root"},{name:"RightHand"}],meshes:[{}],skins:[{joints:[0,1]}],animations:[{name:"Idle"},{name:"Deal"}],scenes:[{nodes:[0]}]}));
+function minimalGLB(overrides){
+ const json=Buffer.from(JSON.stringify(Object.assign({asset:{version:"2.0"},nodes:[{name:"Root"},{name:"RightHand"}],meshes:[{}],skins:[{joints:[0,1]}],animations:[{name:"Idle"},{name:"Deal"}],scenes:[{nodes:[0]}]},overrides||{})));
  const padded=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,0x20)]);
  const total=12+8+padded.length;
  const header=Buffer.alloc(12);header.write("glTF",0,"ascii");header.writeUInt32LE(2,4);header.writeUInt32LE(total,8);
@@ -28,6 +28,10 @@ try{
  const item={id:"vera",model:"assets/dealer.glb",bytes:fs.statSync(model).size,sha256:digest(model),licenseFile:"assets/LICENSE.txt",license:"CC0-1.0",commercialUse:true,redistribution:true,requiredBones:["RightHand"],requiredClips:["Idle"]};
  const ready={schemaVersion:1,status:"ready",runtime:{threeModule:path.relative(temp,three),gltfLoaderModule:path.relative(temp,loader),decoderModule:null},characters:[item]};
  assert.deepEqual(verify(ready,temp),{ready:true,characters:1});
+ const meshopt=write("assets/meshopt.glb",minimalGLB({extensionsRequired:["EXT_meshopt_compression"]}));
+ assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/meshopt.glb",bytes:fs.statSync(meshopt).size,sha256:digest(meshopt)}]},temp),/requires EXT_meshopt_compression but no local decoderModule/);
+ const decoder=write("vendor/meshopt_decoder.js","export const decode=true;");
+ assert.deepEqual(verify({...ready,runtime:{...ready.runtime,decoderModule:path.relative(temp,decoder)},characters:[{...item,model:"assets/meshopt.glb",bytes:fs.statSync(meshopt).size,sha256:digest(meshopt)}]},temp),{ready:true,characters:1});
  assert.throws(()=>verify({...ready,characters:[{...item,sha256:"0".repeat(64)}]},temp),/SHA-256 mismatch/);
  assert.throws(()=>verify({...ready,characters:[{...item,licenseFile:"assets/missing.txt"}]},temp),/license file missing/);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"https://cdn.invalid/dealer.glb"}]},temp),/paths must be relative/);
@@ -47,5 +51,5 @@ try{
  const badJSONModel=write("assets/bad-json.glb",badJSON);
  assert.throws(()=>verify({...ready,characters:[{...item,model:"assets/bad-json.glb",bytes:fs.statSync(badJSONModel).size,sha256:digest(badJSONModel)}]},temp),/invalid GLB JSON/);
  assert.throws(()=>verify({...ready,characters:[item,{...item}]},temp),/duplicate character id/);
- console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes and animation clips verified.");
+ console.log("Mafia dealer asset gate: planned state, offline modules, GLB structure, checksum, license, redistribution, actual skeleton nodes, animation clips and required offline compression decoder verified.");
 }finally{fs.rmSync(temp,{recursive:true,force:true});}

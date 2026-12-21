@@ -1006,3 +1006,8 @@ A targeted async lifecycle audit found a real cancellation gap in the chess AI w
 
 Персонажи-дилеры и их одежда здесь пока не продаются: до подключения настоящих rigged GLB-моделей и рабочих скелетных анимаций нельзя создавать видимость, что такая косметика уже реализована.
 
+
+### Mafia premium shop — CI acceptance (2026-12-21)
+
+Portal Static #50740630277 and Portal Mobile Smoke #50740630223 both passed. The mobile workflow exercised the multi-file portal, offline standalone HTML, and embedded Poker/Durak. Premium catalog purchase assertions are included in browser smoke. This does not constitute physical Android/WebView acceptance, nor does it mean 3D dealer characters are implemented.
+

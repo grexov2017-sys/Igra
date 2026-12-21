@@ -24,6 +24,7 @@ const {chromium}=require("playwright");
   await page.waitForTimeout(150);
   assert.deepEqual(pageErrors,[],"no uncaught runtime errors during portal bootstrap");
   const lifecycleSource=await page.evaluate(()=>document.documentElement.innerHTML);
+  // Keep the delayed-IDB startup timing contract covered in both portal and standalone smoke.
   assert.ok(lifecycleSource.includes("wait(6500,finish)"),"IndexedDB restore wait outlasts the six-second open guard");
   assert.ok(lifecycleSource.includes("wait(7000,function(){once(0);})"),"portal bootstrap fallback cannot race a delayed IndexedDB open");
   const boot=await page.evaluate(()=>({

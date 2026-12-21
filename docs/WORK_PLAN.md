@@ -718,3 +718,11 @@
 - Состояния gamesCompleted, chapterTwoSeen, finaleSeen, finaleChoice сохраняются отдельно в localStorage каждой игры. Правила, виртуальные фишки и локальный AI не менялись; сетевой multiplayer не добавлялся.
 - Static и browser smoke расширены проверками ветвления, открытия второй главы, финала и сохранения финального выбора. Новые проверки CI: Portal Static #50745160088 и Mobile Browser Smoke #50745160177 — выполняются; итог зафиксировать после завершения.
 - Это уже трёхэтапная офлайн-мини-кампания, но не полный кинематографический сериал: остаются визуальные кат-сцены/портреты, звук, дополнительные эпизоды и ручная Android WebView-приёмка. Полноценный rigged 3D-дилер по-прежнему не добавлен.
+
+
+### 3D dealer design package (2026-12-21)
+
+- Создана `docs/MAFIA_DEALER_3D_DESIGN.md`: раздельные art direction для Vera Sol / Mafia Poker Club и общества / Mafia Durak Society; общая архитектура слоёв; acceptance gate для лицензированного GLB; state machine анимации с grip/release/cancel; camera/mobile composition; offline/performance budgets; fallback/lifecycle contract; static/browser/manual acceptance plan.
+- В документ включён 45-секундный монтажный план общего трейлера двух игр (кадры, переходы, звуковые акценты и титры). Это раскадровка для будущего рендера, не готовый видеофайл.
+- Не подменял реальный риг статичной картинкой и не добавлял фиктивный GLB/CDN. Реальный ассет, лицензия и custom dealing clip остаются воротами перед реализацией персонажа.
+- Static check #50745160088 завершился success; Mobile Browser Smoke #50745160177 на момент записи ещё выполняется. Следить за его результатом отдельно.

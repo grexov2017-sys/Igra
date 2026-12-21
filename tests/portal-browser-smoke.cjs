@@ -71,6 +71,7 @@ const {chromium}=require("playwright");
   assert.equal(await page.evaluate(()=>!!window.UM13.profile.unl["portal:cardBack:sapphire"]),false,"insufficient balance cannot unlock a cosmetic");
   assert.equal(await page.evaluate(()=>window.UM13.profile.coins),0,"failed purchase leaves wallet unchanged");
   await nav("Профиль");
+  assert.match(await page.locator("#stage").innerText(),/Изумрудная.*Синий океан.*Конфетти/s,"profile reflects equipped card back, table and victory effect");
   const name=page.locator("#umProfileName");await name.fill("Browser Smoke");await name.press("Enter");
   await page.waitForFunction(()=>document.querySelector("#stage .um-h1")?.innerText==="Browser Smoke");
   const standalone=entry.startsWith("dist/");

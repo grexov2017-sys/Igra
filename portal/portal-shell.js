@@ -172,15 +172,16 @@ else if(tab==="Рамки"){data=PORTAL_COSMETICS.frames.map(function(t){return{
 else if(tab==="Рубашки карт"){data=PORTAL_COSMETICS.cardBacks.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("cardBack",t.id),selected:cosmeticSelected("cardBack")===t.id,desc:"Рубашка карт в Mafia-проектах"};});kind="cardBack";}
 else if(tab==="Столы"){data=PORTAL_COSMETICS.tables.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("table",t.id),selected:cosmeticSelected("table")===t.id,desc:"Оформление игрового стола"};});kind="table";}
 else if(tab==="Победы"){data=PORTAL_COSMETICS.victories.map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned("victory",t.id),selected:cosmeticSelected("victory")===t.id,desc:"Эффект экрана победы"};});kind="victory";}
-else if(tab==="Poker · клубы"||tab==="Дурак · клубы"){kind=tab==="Poker · клубы"?"pokerRoom":"durakRoom";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Интерьер клуба"};});}
-else if(tab==="Poker · столы"||tab==="Дурак · столы"){kind=tab==="Poker · столы"?"pokerTable":"durakTable";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Покрытие игрового стола"};});}
-else if(tab==="Poker · рубашки"||tab==="Дурак · рубашки"){kind=tab==="Poker · рубашки"?"pokerBack":"durakBack";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Рубашка карт"};});}
+else if(tab==="Poker · клубы"||tab==="Дурак · клубы"){kind=tab==="Poker · клубы"?"pokerRoom":"durakRoom";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Интерьер клуба"};});}
+else if(tab==="Poker · столы"||tab==="Дурак · столы"){kind=tab==="Poker · столы"?"pokerTable":"durakTable";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Покрытие игрового стола"};});}
+else if(tab==="Poker · рубашки"||tab==="Дурак · рубашки"){kind=tab==="Poker · рубашки"?"pokerBack":"durakBack";data=cosmeticList(kind).map(function(t){return{id:t.id,n:t.n,i:t.i,c:t.c,r:t.r,css:t.css,owned:cosmeticOwned(kind,t.id),selected:cosmeticSelected(kind)===t.id,desc:"Рубашка карт"};});}
 else{return;}
 data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
 var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
 b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));b.setAttribute("aria-pressed",it.selected?"true":"false");
 b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
+if(it.css)b.style.backgroundImage="linear-gradient(180deg,rgba(8,12,16,.18),rgba(8,12,16,.88)),"+it.css;
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){
 if(kind==="theme"){

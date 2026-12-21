@@ -12,7 +12,7 @@ const helper=html.slice(helperStart,reactStart);
 const startBody=html.slice(startStart+"startRound:function(S){".length,goStart).trim().replace(/},\s*$/,"");
 const reactionModule=html.slice(reactStart,reactEnd);
 assert.equal((reactionModule.match(/\bwait\(/g)||[]).length,0,"all Reaction delays must use lifecycle-guarded reactWait");
-assert.ok((reactionModule.match(/reactWait\(S,/g)||[]).length>=5);
+assert.ok((reactionModule.match(/reactWait\(S,/g)||[]).length>=5,"all delayed callbacks should route through reactWait");
 let nextId=0,timers=[],cleared=[];
 const Play={state:null};
 const wait=(ms,fn)=>{const id=++nextId;timers.push({id,ms,fn});return id;};

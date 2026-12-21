@@ -15,7 +15,7 @@ function raf(fn){const id=nextId++;queue.set(id,fn);return id;}
 function caf(id){cancelled.push(id);queue.delete(id);}
 const Play={state:null},doc={hidden:false};let simN=0,paintN=0,clickN=0;
 const loop=new Function("Play","requestAnimationFrame","doc","sim","paint",loopSrc+";return loop;")(Play,raf,doc,()=>simN++,()=>paintN++);
-const pause=new Function("Play","requestAnimationFrame","cancelAnimationFrame","Snd","loop","return function(S){"+pauseBody+"};")(Play,raf,caf,{click(){clickN++;}},loop);
+const pause=new Function("Play","requestAnimationFrame","cancelAnimationFrame","Snd","loop","return function(S){"+pauseBody+";")(Play,raf,caf,{click(){clickN++;}},loop);
 const S={_raf:0,_alive:true,_over:false,_paused:false,_last:0,ui:{pz:{textContent:""},pov:{style:{}}}};
 Play.state=S;
 S._paused=true;loop(S,10);assert.equal(S._raf,0);assert.equal(queue.size,0,"paused snake must not schedule RAF");

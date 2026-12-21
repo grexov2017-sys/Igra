@@ -239,3 +239,7 @@ A reproducible build script `scripts/build-mafia-three-bundle.mjs` now bundles p
 ### Runtime bone-name normalization
 
 The first real GLTFLoader run revealed a naming transformation: the source GLB JSON stores names such as `Bip01 R Hand`, while Three.js exposes the same bones as `Bip01_R_Hand` (spaces sanitized to underscores). The shared rig loader now indexes actual runtime names and normalized aliases, so callers and the source manifest can continue to use the exact source bone names. The preview still requires `Bip01 R Hand`; the loader resolves it to the runtime Bone object. This is a name normalization only; it does not rename the source GLB or alter animation tracks.
+
+### Game integration and standalone packaging gate
+
+The preview now proves the models and animation clips can load in a normal local browser page. Before mounting the stage inside either Mafia game, the integration must also work in the generated standalone HTML, where Poker and Durak are embedded as iframe/srcdoc content and relative sibling paths are not guaranteed to resolve. Do not add bare relative GLB/script URLs to the game pages and assume standalone mode will work. The next integration step must extend the standalone builder to embed the local Three bundle and GLB payloads (or provide an equivalent same-origin byte-loading bridge), while preserving the strict relative-path loader for normal multi-file mode. Add browser coverage for both multi-file and standalone modes before enabling the stage in the actual game screens.

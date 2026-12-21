@@ -24,7 +24,7 @@ const mafiaDealerRuntime=[
 ];
 const dealerClips=["female-idle.glb","female-talk.glb","female-thoughtful.glb","female-walk.glb"];
 const rendererRef=/<script\b[^>]*src=["']\.\.\/mafia-shared\/webgl-renderer\.js["'][^>]*>\s*<\/script\s*>/i;
-function inlineMafiaRenderer(doc,label){const hits=doc.match(rendererRef)||[];if(hits.length!==1)throw new Error(label+": expected one shared Mafia renderer reference, found "+hits.length);return doc.replace(rendererRef,'<script data-um-bundle="mafia-webgl-renderer">\n'+mafiaRenderer+'\n</script>');}
+function inlineMafiaRenderer(doc,label){const hits=doc.match(rendererRef)||[];if(hits.length!==1)throw new Error(label+": expected one shared Mafia renderer reference, found "+hits.length);return doc.replace(rendererRef,()=>'<script data-um-bundle="mafia-webgl-renderer">\n'+mafiaRenderer+'\n</script>');}
 const pokerEmbedded=inlineMafiaDealerRuntime(inlineMafiaRenderer(poker,"Poker"),"Poker");
 const durakEmbedded=inlineMafiaDealerRuntime(inlineMafiaRenderer(durak,"Durak"),"Durak");
 if(/<script\b[^>]*\bsrc=["']engine\.js["']/i.test(poker+durak))throw new Error("Mafia app engine must be inlined before bundling");

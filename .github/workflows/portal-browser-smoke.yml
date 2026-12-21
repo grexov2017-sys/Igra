@@ -20,6 +20,7 @@ on:
       - tests/mafia-*-engine.test.js
       - tests/mafia-catalog-3d.test.cjs
       - tests/mafia-dealer-preview-browser.test.cjs
+      - tests/mafia-dealer-rig-loader.test.cjs
       - .github/workflows/portal-browser-smoke.yml
       - .github/workflows/portal-static-check.yml
   pull_request:
@@ -33,6 +34,8 @@ on:
       - tests/standalone-browser-smoke.cjs
       - projects/**
       - scripts/**
+      - tests/mafia-dealer-preview-browser.test.cjs
+      - tests/mafia-dealer-rig-loader.test.cjs
       - .github/workflows/portal-browser-smoke.yml
 
 jobs:

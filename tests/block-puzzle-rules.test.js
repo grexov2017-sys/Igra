@@ -60,7 +60,7 @@ const rowGrid=new Array(100).fill(0);for(let c=0;c<10;c++)rowGrid[20+c]=1;
 const bothGrid=new Array(100).fill(0);for(let c=0;c<10;c++)bothGrid[40+c]=1;for(let r=0;r<10;r++)bothGrid[r*10+7]=1;
 bothGrid[47]=0;
 assert.deepEqual(core.bpClears(rowGrid),{rows:[2],cols:[]});
-assert.deepEqual(core.bpClears(bothGrid),{rows:[4],cols:[7]});
+assert.deepEqual(core.bpClears(bothGrid),{rows:[],cols:[]},"cross clears only after the missing intersection is filled");
 let scheduled=[],draws=0,after=0,placeSounds=0;
 const G={block:{draw(){draws++;}}},Play={state:null};
 const Snd={place(){placeSounds++;},line(){},merge(){}};

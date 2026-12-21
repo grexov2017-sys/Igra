@@ -762,3 +762,14 @@
 - Исправлена проверка decoded backslash в loader. Изменения: `5aa2bcfaff44db4b63522a142e3e0fad0a1e7663`, `0e02aa93e2c7f4ecde2c0cb77bfeb9cb69dce3dd`, `6457d78ae0caf98f7b3ae7b3d5f30df566a4b797`.
 - CI прогоны #50746368871 (Portal Static) и #50746368879 (Mobile Browser Smoke) обнаружены и на последней проверке ещё выполнялись. Эти прогоны начаты на промежуточном commit до последнего расширения тестов; окончательный статус нужно проверить отдельно.
 - Ветка остаётся `redesign/portal-foundation`; `main`, сервер и пользовательские данные не затрагивались.
+
+
+### Dealer rig animation adapter (2026-12-21)
+
+- Добавлен `projects/mafia-shared/dealer-rig-adapter.js`: мост между `THREE.AnimationMixer`, проверенным GLB rig и `dealer-sequence.js`.
+- Адаптер сопоставляет состояния раздачи с именами animation clips, воспроизводит одноразовые клипы, обрабатывает `finished` events, выдаёт grip/release markers по нормализованному времени клипа и поддерживает отмену/освобождение.
+- Передача карты остаётся через callbacks приложения (`attachCard`, `releaseCard`, `restoreCard`); адаптер не вмешивается в правила покера/дурака и не подменяет карточные игровые состояния.
+- Добавлен `tests/mafia-dealer-rig-adapter.test.cjs` с mock AnimationMixer: проверка clip mapping, маркеров, завершения, отмены и teardown.
+- Новый тест включён в `.github/workflows/portal-static-check.yml`.
+- Коммиты: adapter `0a88d8e8ff9921fa02038ca9ea0a0395b5734fce`; tests `985db65a882210f34e3f6778aa82117b95e21661`; CI wiring `c944c4dbeadde8b48462ad68f40949798865def6`.
+- Это интеграционный адаптер, не готовая сцена: GLB, локальный Three.js/GLTFLoader bundle, клипы конкретной модели и вызов `update(delta)` из render loop ещё не подключены к Poker/Durak. Нужен отдельный CI и реальный девайсный прогон после получения модели.

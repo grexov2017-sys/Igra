@@ -840,3 +840,11 @@
 - Исправлен порядок fail-fast в `projects/mafia-shared/dealer-rig-scene.js`: сначала проверяются три обязательные фабрики, затем Browser Document. Commit `ca6801c5cf091a14899dc7999d0d826b4e9721da`.
 - Mobile Browser Smoke #50748361529 завершился SUCCESS, включая standalone/offline и встраивание Poker/Durak.
 - Повторная проверка запущена: Portal Static #50748769846 и Mobile Browser Smoke #50748769883 (оба in_progress на момент записи); тест сцены в статическом workflow ещё ожидает своей очереди. Реальный GLB, локальный Three.js/GLTFLoader bundle и интеграция сцены в обе игры по-прежнему отсутствуют. Не считать 3D-дилера готовым.
+
+
+### Dealer scene CI and WebGL-loss fallback (2026-12-21)
+
+- Повторные проверки после fail-fast исправления прошли: Portal Static #50748769846 — SUCCESS; Mobile Browser Smoke #50748769883 — SUCCESS. Статический прогон подтвердил все 45 шагов, включая загрузчик, animation adapter, lifecycle runtime и mounting/cleanup сцены.
+- Следующий hardening шаг: сцена теперь слушает `webglcontextlost`, предотвращает дефолтное восстановление canvas, скрывает необязательный 3D-слой, останавливает rig runtime и сообщает ошибку через `onError`; DOM/HTML-игра остаётся доступной. Listener снимается при dispose.
+- Добавлен тест context-loss и teardown: `tests/mafia-dealer-rig-scene.test.cjs`. Изменения: scene `010f54f`, test `11c3efc`.
+- Эти два новых изменения ещё требуют CI-подтверждения. Модель GLB, локальный Three.js/GLTFLoader bundle и подключение к двум играм всё ещё отсутствуют.

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a16">
+<title>Mafia Poker Club</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--felt:#124b38;--felt2:#0b3025;--gold:#e5b85c;--text:#f7f4e9;--muted:#a9b5ad;--line:#ffffff22;--red:#d85b62}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#26372c,#101713 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+.app{width:min(100%,760px);margin:auto;padding:14px 12px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:950;letter-spacing:.07em;color:var(--gold);font-size:clamp(17px,5vw,24px)}.tag{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.notice{margin:10px 0;padding:9px 12px;border:1px solid #e5b85c55;border-radius:12px;color:#f2d89e;background:#e5b85c0d;font-size:12px;text-align:center}
+.table{margin:14px auto 10px;border:8px solid #563b25;border-radius:48% / 28%;background:radial-gradient(ellipse,#1c674c,var(--felt) 58%,var(--felt2));box-shadow:inset 0 0 0 2px #d6b36a66,0 12px 30px #0008;min-height:300px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;position:relative}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.seat{min-width:0;border:1px solid #ffffff20;background:#07140fb8;border-radius:13px;padding:8px 5px;text-align:center}.seat.active{border:1px solid var(--gold);box-shadow:0 0 0 2px #e5b85c44}.seat.you{border-color:#5bbd9b}.seat-name{font-weight:850;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat-stack{font-size:11px;color:#f0d99f;margin-top:3px}.seat-state{font-size:10px;color:var(--muted);min-height:14px;margin-top:2px}.mini-cards{display:flex;justify-content:center;gap:3px;margin-top:5px}
+.cards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:70px;align-items:center}.card{width:42px;height:60px;border-radius:7px;background:#fffdf6;color:#17221c;display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-weight:900;box-shadow:0 2px 6px #0006;line-height:1}.card.red{color:#bd3441}.card .rank{font-size:15px}.card .suit{font-size:16px;align-self:flex-end}.card.back{background:repeating-linear-gradient(45deg,#244d42,#244d42 4px,#d2b16a 4px,#d2b16a 6px);border:2px solid #e7d5a5;color:transparent}
+.center{text-align:center}.pot{font-size:13px;color:#f8df9f;font-weight:850}.street{font-size:11px;color:#c5d5ca;margin-top:3px}.board{margin:6px 0}.board .card{width:45px;height:64px}
+.panel{border:1px solid var(--line);background:#ffffff09;border-radius:16px;padding:12px;margin-top:10px}.panel h2{font-size:14px;margin:0 0 8px;color:var(--gold)}.result{font-size:13px;line-height:1.5;color:#f7e9c5;min-height:22px;text-align:center}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.btn{min-height:46px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0c;color:var(--text);font-size:12px;font-weight:850;padding:8px 5px}.btn.gold{background:linear-gradient(135deg,#f0cb78,#c18a37);color:#25190a;border:0}.btn.danger{border-color:#d85b6277;color:#ffb7bb}.btn.wide{grid-column:1/-1}
+.stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:8px}.rules{font-size:12px;color:var(--muted);line-height:1.55}.rules summary{color:var(--gold);font-weight:800;cursor:pointer}
+@media(max-width:390px){.table{min-height:280px;padding:14px 7px;border-width:6px}.seat{padding:7px 3px}.card{width:36px;height:53px}.board .card{width:39px;height:56px}.actions{gap:5px}.btn{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><div class="brand">♠ MAFIA POKER CLUB</div><div class="tag">Texas Hold’em · private table</div></div><div class="tag">SEASON 01</div></header>
+<div class="notice">Игра на виртуальные фишки. Это не деньги: нет платежей, вывода или переводов.</div>
+<section class="table" aria-label="Покерный стол">
+  <div class="seats" id="topSeats"></div>
+  <div class="center">
+    <div class="pot" id="pot">Банк: 0</div><div class="street" id="street">Префлоп</div>
+    <div class="cards board" id="board"></div>
+  </div>
+  <div class="seats" id="bottomSeats"></div>
+</section>
+<section class="panel">
+  <h2>Твоя рука</h2><div class="cards" id="myCards"></div>
+  <div class="result" id="result" aria-live="polite">Добро пожаловать за стол.</div>
+</section>
+<section class="panel">
+  <h2>Действие</h2>
+  <div class="actions">
+    <button class="btn danger" id="fold">Сбросить</button>
+    <button class="btn" id="checkCall">Чек</button>
+    <button class="btn gold" id="raise">Повысить +40</button>
+    <button class="btn" id="allin">All-in</button>
+    <button class="btn wide gold" id="next" hidden>Следующая раздача</button>
+    <button class="btn wide" id="reset" hidden>Начать новую игру</button>
+  </div>
+  <div class="stats"><span id="handNo">Раздача 1</span><span id="stack">Твои фишки: 1000</span><span id="turn">Твой ход</span></div>
+</section>
+<details class="panel rules"><summary>Правила клуба</summary>
+<p>Техасский холдем: у каждого игрока две закрытые карты, на столе открываются пять общих карт. Собери лучшую комбинацию из пяти карт. Порядок комбинаций: старшая карта, пара, две пары, тройка, стрит, флеш, фулл-хаус, каре, стрит-флеш.</p>
+<p>Ставки и банк существуют только внутри локальной тренировочной партии. Против тебя играют три компьютерных соперника. Прогресс хранится только на этом устройстве.</p>
+</details>
+</main>
+<script src="engine.js"></script>
+<script>
+(function(){
+"use strict";
+const P=window.MafiaPokerCore,byId=id=>document.getElementById(id);
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("mafia-poker-v1")||"{}");}catch(e){return{};}})();
+let stacks=Array.isArray(saved.stacks)&&saved.stacks.length===4?saved.stacks:[1000,1000,1000,1000];
+let game=P.create(Date.now(),stacks),busy=false,wins=+saved.wins||0,hands=+saved.hands||0;
+const streetNames={preflop:"Префлоп",flop:"Флоп",turn:"Тёрн",river:"Ривер"};
+function persist(){stacks=game.stacks.slice();try{localStorage.setItem("mafia-poker-v1",JSON.stringify({stacks,wins,hands}));}catch(e){}}
+function cardHTML(c,hidden){if(hidden)return '<div class="card back">◆</div>';const red=c.s==="♥"||c.s==="♦";return '<div class="card '+(red?"red":"")+'"><span class="rank">'+P.rankName(c.r)+'</span><span class="suit">'+c.s+'</span></div>';}
+function seatHTML(i){const p=game.players[i],isYou=i===0,show=game.finished&&!p.folded;
+const state=p.folded?"пас":p.allIn?"all-in":i===game.current&&!game.finished?"ход":p.bet?"ставка "+p.bet:"";
+const cards=show?p.cards.map(c=>cardHTML(c,false)).join(""):isYou?p.cards.map(c=>cardHTML(c,false)).join(""):p.cards.map(()=>cardHTML(null,true)).join("");
+return '<div class="seat '+(i===game.current&&!game.finished?"active ":"")+(isYou?"you":"")+'"><div class="seat-name">'+p.name+'</div><div class="seat-stack">🪙 '+p.stack+'</div><div class="seat-state">'+state+'</div><div class="mini-cards">'+cards+'</div></div>';}
+function render(){
+if(!game.players.length)return;
+byId("topSeats").innerHTML=[1,2,3].map(seatHTML).join("");
+byId("bottomSeats").innerHTML=seatHTML(0);
+byId("pot").textContent="Банк: "+P.pot(game)+" фишек";
+byId("street").textContent=streetNames[game.street]||"Шоудаун";
+byId("board").innerHTML=game.board.map(c=>cardHTML(c,false)).join("");
+byId("myCards").innerHTML=game.players[0].cards.map(c=>cardHTML(c,false)).join("");
+byId("handNo").textContent="Раздача "+game.handNo+" · побед "+wins;
+byId("stack").textContent="Твои фишки: "+game.players[0].stack;
+const human=game.players[0],turn=game.current===0&&!game.finished&&!busy;
+byId("turn").textContent=game.finished?"Раздача завершена":turn?"Твой ход":"Ход соперника";
+const need=Math.max(0,game.currentBet-human.bet);
+byId("checkCall").textContent=need?"Колл "+need:"Чек";
+byId("fold").disabled=!turn;byId("checkCall").disabled=!turn||need>human.stack;
+byId("raise").disabled=!turn||human.stack<need+Math.max(40,game.minRaise);
+byId("allin").disabled=!turn||human.stack<=0;
+byId("next").hidden=!game.finished||human.stack<=0;
+byId("reset").hidden=human.stack>0;
+byId("fold").hidden=game.finished;byId("checkCall").hidden=game.finished;byId("raise").hidden=game.finished;byId("allin").hidden=game.finished;
+}
+function say(text){byId("result").textContent=text;}
+function finishText(){
+if(!game.finished)return;
+const r=game.result;
+if(r.type==="fold"){say(game.players[r.winners[0]].name+" забирает банк без вскрытия · +"+r.pot);}
+else{
+const names=r.winners.map(i=>game.players[i].name).join(", ");
+const hand=r.winners.includes(0)?P.handName(game.players[0].cards.concat(game.board)):"";
+if(r.winners.includes(0))wins++;
+say("Банк: "+names+(hand?" · твоя комбинация: "+hand:"")+" · распределение завершено.");
+}
+hands++;persist();render();
+}
+function runAI(){
+if(game.finished||busy||game.current===0)return;
+busy=true;render();setTimeout(()=>{
+if(game.finished){busy=false;return;}
+const i=game.current,d=P.aiDecision(game,i);
+P.act(game,i,d.kind,d.raiseBy);
+busy=false;
+if(game.finished){finishText();return;}
+render();runAI();
+},520);
+}
+function human(kind,amount){
+if(game.finished||busy||game.current!==0)return;
+const r=P.act(game,0,kind,amount);
+if(!r.ok){say("Недостаточно фишек или действие недоступно.");return;}
+if(game.finished){finishText();return;}
+render();runAI();
+}
+function newHand(){
+if(game.players[0].stack<=0){say("Фишки закончились. Начни новый тренировочный вечер.");return;}
+game.stacks=game.players.map(p=>p.stack);
+if(game.stacks.slice(1).every(v=>v<=0))game.stacks=[game.stacks[0],1000,1000,1000];
+if(game.stacks[0]<=0)game.stacks[0]=1000;
+P.startHand(game);persist();say("Новая раздача. Смотри на позиции и размер банка.");render();runAI();
+}
+function reset(){game=P.create(Date.now()+Math.floor(Math.random()*100000),[1000,1000,1000,1000]);P.startHand(game);say("Новый вечер в клубе. Удачи за столом.");render();runAI();}
+byId("fold").addEventListener("click",()=>human("fold"));
+byId("checkCall").addEventListener("click",()=>human(game.currentBet>game.players[0].bet?"call":"check"));
+byId("raise").addEventListener("click",()=>human("raise",40));
+byId("allin").addEventListener("click",()=>human("allin"));
+byId("next").addEventListener("click",newHand);
+byId("reset").addEventListener("click",reset);
+if(game.stacks[0]<=0)game.stacks[0]=1000;
+P.startHand(game);render();runAI();
+})();
+</script>
+</body></html>

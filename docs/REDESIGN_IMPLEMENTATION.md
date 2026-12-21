@@ -863,3 +863,13 @@ Added `.github/workflows/portal-static-check.yml`. On pushes to the redesign bra
 - Important limitation: this is a high-detail CSS/SVG illustrated scene, not a photoreal raster environment or a rigged 3D human hand. True photoreal quality still requires bundled high-resolution texture/photo assets and a real-time 3D renderer/hand rig; do not claim WebGL/photoreal completion. `prefers-reduced-motion` is respected. No server, Supabase, or main branch changes.
 
 - [x] Повторная сборка standalone после финальной анимации руки проверена browser smoke #110: отдельные Poker/Durak HTML вшиты в один файл, оба `#playerHandStage` доступны в iframe; offline и мобильные проверки прошли. https://github.com/grexov2017-sys/Igra/actions/runs/50721339505. Static #563 прошёл: https://github.com/grexov2017-sys/Igra/actions/runs/50721339596. Standalone `dist/Igra-standalone.html` blob SHA `7ad6616a6f67973082d0a32785f19ab7229eb0c9`.
+
+
+## Poker showdown regression and Mafia engine verification
+
+- Fixed a side-pot accounting defect: when a contribution layer contains only folded players, it is still dead money and must be awarded to the best remaining live hand rather than skipped.
+- Added a deterministic regression asserting that all committed chips are awarded and conserved.
+- Added 100 seeded Durak full-game simulations with 36-card conservation checked after each action. Existing dedicated engine tests continue to cover 150 full Durak games and Poker hand ranking/betting.
+- Verification: Portal static checks #571 passed; separate Mafia engine checks #33 passed; mobile browser smoke #112 passed for the multi-file portal and standalone offline bundle.
+- Standalone was rebuilt and the embedded Poker template was inspected to confirm the side-pot fix is included.
+- Remaining acceptance boundary: no physical Android/WebView test has been performed. The room/hand visuals remain CSS/SVG illustration rather than a photoreal 3D environment and rigged hand.

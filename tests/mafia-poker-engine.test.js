@@ -67,4 +67,23 @@ assert.deepEqual(side.result.winners,[0,1,2],"each side-pot winner must be repor
 assert.deepEqual(side.players.map(p=>p.stack),[400,300,600,0],"side pots must be distributed by eligible hands");
 assert.equal(side.players.reduce((n,p)=>n+p.stack,0),1300,"side-pot chips conserved");
 
+// A short all-in raise increases the call price but does not reopen raising for players who already acted.
+const short=P.create(91,[1000,1000,1000,1000]);
+const seat=(name,stack,bet,acted)=>({name,stack,bet,totalBet:bet,cards:hand([[14,C[0]],[13,C[1]]]),folded:false,allIn:false,acted,raiseLocked:false});
+short.players=[seat("A",900,100,true),seat("B",30,100,false),seat("C",900,100,true),seat("D",900,100,true)];
+short.dealer=0;short.current=1;short.currentBet=100;short.minRaise=50;short.street="preflop";short.finished=false;short.board=[];short.deck=deck.slice();
+assert.equal(P.act(short,1,"allin").ok,true,"short all-in is a legal raise");
+assert.equal(short.currentBet,130);
+assert.equal(short.minRaise,50,"a short all-in must not lower the minimum raise");
+for(const i of [0,2,3])assert.equal(short.players[i].raiseLocked,true,"players who already acted cannot re-raise");
+assert.equal(P.canRaise(short,2,40),false);
+assert.equal(P.act(short,2,"raise",100).ok,false,"a raise is rejected while action is not reopened");
+assert.equal(P.act(short,2,"allin").ok,false,"all-in above the call amount is also a raise");
+assert.equal(P.act(short,2,"call").ok,true,"a locked player may still call");
+assert.equal(P.act(short,3,"call").ok,true);
+assert.equal(P.act(short,0,"call").ok,true);
+assert.equal(short.street,"flop","the betting round completes after all remaining players call");
+assert.ok(short.players.every(p=>!p.raiseLocked),"raising rights reset on the next street");
+assert.equal(P.canRaise(short,2,40),true,"raising is available again on the next street");
+
 console.log("Mafia Poker Club: 52-card deck, 10 hand categories, tie-breaks, betting rounds, showdown, fold win and chip conservation verified.");

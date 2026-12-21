@@ -86,8 +86,27 @@ const {chromium}=require("playwright");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
   assert.deepEqual(failures,[],"all 32 games must start, render and clean up");
-  assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors");
+  assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in the 32-game portal");
 
-  console.log("Portal browser smoke: mobile 390×844 and narrow 320×720; 5-tab navigation, 32-game catalogue, search/filter, favorites, shop/profile, and all 32 game start/render/exit cycles passed.");
+  await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.MafiaPokerCore&&document.querySelector("#myCards .card"),null,{timeout:10000});
+  assert.equal(await page.locator("#myCards .card").count(),2,"Poker deals two private cards");
+  assert.ok(await page.locator("#pot").innerText().then(x=>x.includes("Банк")),"Poker pot is rendered");
+  await page.waitForFunction(()=>!document.getElementById("checkCall").disabled,null,{timeout:10000});
+  await page.locator("#checkCall").click();
+  await page.waitForTimeout(650);
+  assert.ok(await page.locator("#stack").innerText().then(x=>x.includes("Твои фишки")),"Poker stack remains visible after a player action");
+
+  await page.goto(origin+"/projects/mafia-durak-society/index.html",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.MafiaDurakCore&&document.querySelector("#hand .card"),null,{timeout:10000});
+  assert.equal(await page.locator("#hand .card").count(),6,"Durak deals six cards");
+  await page.locator("#new").click();
+  assert.equal(await page.locator("#hand .card").count(),6,"Durak starts a fresh six-card hand");
+  await page.setViewportSize({width:320,height:720});
+  const mafiaOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  assert.ok(mafiaOverflow<=1,"Mafia standalone games fit a 320px viewport: "+mafiaOverflow);
+  assert.deepEqual(pageErrors,[],"no uncaught browser runtime errors in portal, Poker or Durak");
+
+  console.log("Mobile browser smoke passed: portal navigation and 32 game start/render/exit cycles, plus Poker and Durak standalone UI and actions at 390px/320px widths.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

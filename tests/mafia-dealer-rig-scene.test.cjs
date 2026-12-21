@@ -17,14 +17,14 @@ function fixture(){
   devicePixelRatio:3,
   requestAnimationFrame:fn=>{calls.push("raf");return 1;},cancelAnimationFrame:id=>calls.push("cancel:"+id),
   addEventListener:(n,fn)=>{listeners[n]=fn;},removeEventListener:n=>{delete listeners[n];},
-  matchMedia:()=>({matches:false}),getComputedStyle:()=>({position:"static"}),
+  matchMedia:()=>({matches:false}),getComputedStyle:()=>({position:"static"}),meshoptDecoder:{ready:Promise.resolve()},
   ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){calls.push("observe");}disconnect(){calls.push("disconnect");}},
-  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);assert.deepEqual(opts.requiredClips,path==="assets/vera.glb"?["Grip"]:[]);assert.deepEqual(opts.animationPaths,path==="assets/vera.glb"?["assets/f_idle.glb","assets/f_talk.glb"]:[]);return rig;}};},
+  rigLoaderFactory:(THREE,loaderFactory)=>{calls.push("loader-factory");return {load:async(path,opts)=>{const createdLoader=loaderFactory();assert.equal(createdLoader.decoder,env.meshoptDecoder);calls.push("load:"+path);assert.deepEqual(opts.requiredBones,path==="assets/vera.glb"?["RightHand"]:[]);assert.deepEqual(opts.requiredClips,path==="assets/vera.glb"?["Grip"]:[]);assert.deepEqual(opts.animationPaths,path==="assets/vera.glb"?["assets/f_idle.glb","assets/f_talk.glb"]:[]);return rig;}};},
   adapterFactory:(THREE,loaded,opts)=>{calls.push("adapter-factory");assert.equal(loaded,rig);if(opts.phaseClips&&opts.phaseClips.GRIP_CARD)assert.equal(opts.phaseClips.GRIP_CARD,"Grip");return adapter;},
   runtimeFactory:(a,e,o)=>{runtimeEnvironment=e;runtimeOptions=o;assert.equal(a,adapter);return runtime;}
  };
  const THREE={Scene,PerspectiveCamera:Camera,AmbientLight:Light,DirectionalLight:Light,WebGLRenderer:Renderer,SRGBColorSpace:"srgb",ACESFilmicToneMapping:1};
- class GLTFLoader{}
+ class GLTFLoader{setMeshoptDecoder(decoder){this.decoder=decoder;return this;}}
  return {calls,mount,env,listeners,canvasListeners,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
 }
 (async function(){
@@ -88,10 +88,13 @@ function fixture(){
  assert.ok(disposal.calls.includes("renderer-dispose"));
  assert.ok(disposal.calls.includes("adapter-dispose"));
 
+ const noDecoderSupport=fixture();
+ noDecoderSupport.GLTFLoader=class{};
+ await assert.rejects(sceneFactory.create(noDecoderSupport.THREE,noDecoderSupport.GLTFLoader,noDecoderSupport.env).load({mount:noDecoderSupport.mount,path:"assets/no-decoder.glb"}),/setMeshoptDecoder/);
  const invalid=fixture();
  assert.throws(()=>sceneFactory.create(invalid.THREE,invalid.GLTFLoader,{}),/rig loader, adapter and runtime factories/);
  await assert.rejects(sceneFactory.create(invalid.THREE,invalid.GLTFLoader,invalid.env).load({mount:invalid.mount,path:""}),/bundled dealer GLB path/);
  const noLoader=fixture();noLoader.env.rigLoaderFactory=()=>({});
  await assert.rejects(sceneFactory.create(noLoader.THREE,noLoader.GLTFLoader,noLoader.env).load({mount:noLoader.mount,path:"assets/no-loader.glb"}),/rig loader must expose load/);
- console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, external animation asset forwarding, fallback cleanup and idempotent disposal verified.");
+ console.log("Mafia dealer rig scene: local GLB stage mount, camera/lights, mobile pixel-ratio cap, external animation asset forwarding, local MeshoptDecoder injection, fallback cleanup and idempotent disposal verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

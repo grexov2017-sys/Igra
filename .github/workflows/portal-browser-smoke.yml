@@ -8,6 +8,9 @@ on:
       - Hello World.html
       - portal/**
       - tests/portal-browser-smoke.cjs
+      - projects/mafia-poker-club/**
+      - projects/mafia-durak-society/**
+      - tests/mafia-*-engine.test.js
       - .github/workflows/portal-browser-smoke.yml
   pull_request:
     branches:

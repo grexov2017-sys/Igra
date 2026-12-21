@@ -10,7 +10,7 @@ var S=W.Screens,P=W.Play;
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;
-var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
+var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные","Карточные"];
 
 var PORTAL_COSMETICS={
 avatars:[
@@ -131,13 +131,15 @@ r.appendChild(daily);
 function games(){
 if(oldGames)oldGames();
 var r=frame("games"),box=card();
-box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
+box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+(W.ORDER.length+2)+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
 box.appendChild(inp);var filt=el("div","um-filter");filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
 function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
 var term=query.trim().toLowerCase();W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k+" "+(groups[k]||"")).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
 list.appendChild(gameCard(k,drawList));shown++;});
-resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length;
+var projects=[{id:"poker",name:"Mafia Poker Club",icon:"♠️",desc:"Техасский холдем · 4 игрока · локальный ИИ",terms:"покер poker mafia карточные холдем"},{id:"durak",name:"Mafia Durak Society",icon:"♦️",desc:"Подкидной дурак · 36 карт · локальный ИИ",terms:"дурак durak mafia карточные подкидной"}];
+projects.forEach(function(g){var hay=(g.name+" "+g.desc+" "+g.terms).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&filter!=="Карточные")return;var b=el("button","um-game");b.type="button";b.innerHTML='<span class="gico">🌟</span><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+' · 3D стол</small>';b.setAttribute("aria-label","Открыть "+g.name+". "+g.desc);b.addEventListener("click",function(){openProject(g.id);});list.appendChild(b);shown++;});
+resultStatus.textContent="Показано игр: "+shown+" из "+(W.ORDER.length+2);
 if(!list.children.length){var empty=el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию.");empty.setAttribute("role","status");empty.setAttribute("aria-live","polite");list.appendChild(empty);}
 }
 drawList();

@@ -1,5 +1,8 @@
 name: Portal mobile browser smoke
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -24,6 +27,8 @@ on:
       - portal/**
       - tests/portal-browser-smoke.cjs
       - tests/standalone-build.test.cjs
+      - tests/standalone-browser-smoke.cjs
+      - projects/**
       - scripts/**
       - .github/workflows/portal-browser-smoke.yml
 
@@ -58,3 +63,22 @@ jobs:
         run: PORTAL_FILE='Hello World.html' node tests/portal-browser-smoke.cjs
       - name: Verify standalone HTML offline, 32 games and Mafia projects
         run: PORTAL_FILE='dist/Igra-standalone.html' node tests/portal-browser-smoke.cjs
+      - name: Verify embedded Poker and Durak inside standalone HTML
+        run: node tests/standalone-browser-smoke.cjs
+      - name: Commit verified standalone distribution
+        if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation'
+        run: |
+          git fetch origin redesign/portal-foundation
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/redesign/portal-foundation)" ]; then
+            echo "Branch advanced during smoke tests; a later run will publish the current bundle."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/Igra-standalone.html
+          if git diff --cached --quiet; then
+            echo "Standalone distribution is already up to date."
+            exit 0
+          fi
+          git commit -m "build: publish verified standalone Igra distribution [skip ci]"
+          git push origin HEAD:refs/heads/redesign/portal-foundation

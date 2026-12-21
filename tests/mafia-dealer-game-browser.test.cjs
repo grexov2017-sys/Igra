@@ -30,17 +30,31 @@ const {chromium}=require("playwright");
   const result=await target.locator("body").evaluate(()=>{
    const state=window.__UMDealerGame,current=state&&state.current,host=document.getElementById("mafiaDealerStage");
    const rect=host&&host.getBoundingClientRect(),canvas=host&&host.querySelector("canvas");
-   return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,canvas:!!canvas,stageSize:rect?[rect.width,rect.height]:null,canvasSize:canvas?[canvas.width,canvas.height]:null};
+   return {game:state&&state.game,state:state&&state.state,bones:current?new Set(Object.values(current.rig.bones)).size:0,rightHand:!!(current&&current.rig.bones["Bip01 R Hand"]),clips:current&&current.rig.clipNames,cardProp:!!(current&&current.cardProp&&current.cardProp.parent===current.rig.bones["Bip01 R Hand"]),cardVisible:!!(current&&current.cardProp&&current.cardProp.visible),canvas:!!canvas,stageSize:rect?[rect.width,rect.height]:null,canvasSize:canvas?[canvas.width,canvas.height]:null};
   });
   assert.equal(result.game,game);
   assert.equal(result.state,"ready");
   assert.equal(result.bones,80);
   assert.equal(result.rightHand,true);
-  assert.deepEqual(result.clips,["Idle","Talk","Thoughtful","Walk"]);
+  assert.deepEqual(result.clips,["Idle","Talk","Thoughtful","Walk","DealReach","DealGrip","DealLift","DealExtend","DealRelease","DealReturn"]);
+  assert.equal(result.cardProp,true,game+" card prop must be attached to the rigged right hand");
   assert.equal(result.canvas,true);
   assert.ok(result.stageSize&&result.stageSize[0]>0&&result.stageSize[1]>0,game+" dealer stage must have a visible layout box");
   assert.ok(result.canvasSize&&result.canvasSize[0]>0&&result.canvasSize[1]>0,game+" WebGL canvas must have a non-empty drawing buffer");
-  await target.locator("body").evaluate(()=>{window.__UMDealerGame.play("TALK");return true;});
+  const deal=await target.locator("body").evaluate(async()=>{
+   const game=window.__UMDealerGame,stage=document.getElementById("mafiaDealerStage"),pending=game.deal();
+   let sawGrip=false,start=performance.now();
+   while(performance.now()-start<3000){
+    if(stage.dataset.dealerSequenceState==="GRIP_CARD"&&game.current.cardProp.visible){sawGrip=true;break;}
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+   }
+   const result=await pending;
+   return {result:result,sawGrip:sawGrip,state:stage.dataset.dealerSequenceState,cardVisible:game.current.cardProp.visible};
+  });
+  assert.equal(deal.result.ok,true,game+" procedural deal sequence must complete");
+  assert.equal(deal.sawGrip,true,game+" card must become visible in the dealer hand at the grip marker");
+  assert.equal(deal.state,"IDLE",game+" dealer sequence must return to idle");
+  assert.equal(deal.cardVisible,false,game+" card prop must hide after release");
  }
  try{
   await page.goto(origin+"/projects/mafia-poker-club/index.html",{waitUntil:"domcontentloaded"});

@@ -106,7 +106,7 @@ function create(THREE,GLTFLoader,environment){
     },{
      reducedMotion:!!(environment.matchMedia&&environment.matchMedia("(prefers-reduced-motion: reduce)").matches),
      render:function(){renderer.render(stageScene,camera);},
-     onError:function(error){if(canvas)canvas.style.display="none";onError(error);}
+     onError:function(error){if(canvas)canvas.style.display="none";if(adapter&&typeof adapter.stop==="function")adapter.stop();onError(error);}
     });
     if(environment.ResizeObserver){observer=new environment.ResizeObserver(resize);observer.observe(mount);}
     else if(environment.addEventListener){resizeHandler=resize;environment.addEventListener("resize",resizeHandler);}

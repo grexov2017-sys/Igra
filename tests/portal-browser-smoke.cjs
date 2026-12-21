@@ -10,13 +10,15 @@ const {chromium}=require("playwright");
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
 
  const origin="http://127.0.0.1:8765";
+ const entry=process.env.PORTAL_FILE||"Hello World.html";
+ const entryUrl=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  await page.route("**/*",route=>{
   const u=new URL(route.request().url());
   if(u.origin===origin)return route.continue();
   return route.abort();
  });
  try{
-  await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
+  await page.goto(entryUrl,{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000}).catch(async e=>{console.error("BOOT_DIAGNOSTICS",JSON.stringify({title:await page.title(),url:page.url(),body:(await page.locator("body").innerText().catch(()=>"" )).slice(0,2000),pageErrors,failedRequests:failedRequests.slice(0,8),blockedExternalRequests:failedRequests.length}));throw e;});
   await page.waitForTimeout(150);
   assert.deepEqual(pageErrors,[],"no uncaught runtime errors during portal bootstrap");

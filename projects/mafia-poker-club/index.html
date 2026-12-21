@@ -229,8 +229,8 @@ body{background-image:
     s.smallBlind=sb;s.bigBlind=bb;
     s.handNo++;s.deck=shuffle(makeDeck(),s.random);s.board=[];
     s.players=s.stacks.map((stack,i)=>({name:["Ты","Дон Вито","Роза","Сальваторе"][i],stack:Math.max(0,stack|0),cards:[s.deck.pop(),s.deck.pop()],bet:0,totalBet:0,folded:stack<=0,allIn:false,acted:false,raiseLocked:false}));
-    s.street="preflop";s.currentBet=20;s.minRaise=20;s.finished=false;s.result=null;
-    post(s,sb,10);post(s,bb,20);
+    s.street="preflop";s.currentBet=0;s.minRaise=20;s.finished=false;s.result=null;
+    post(s,sb,10);post(s,bb,20);s.currentBet=s.players[bb].bet;
     s.current=next(s,bb,p=>!p.folded&&!p.allIn);
     if(s.current<0)advance(s);
     return true;

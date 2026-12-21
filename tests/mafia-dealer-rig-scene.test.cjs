@@ -2,16 +2,16 @@
 const assert=require("node:assert/strict");
 const sceneFactory=require("../projects/mafia-shared/dealer-rig-scene.js");
 function fixture(){
- const calls=[],listeners={},docListeners={},mount={style:{},clientWidth:800,clientHeight:450,children:[],appendChild(node){node.parentNode=this;this.children.push(node);},removeChild(node){this.children=this.children.filter(x=>x!==node);node.parentNode=null;},getBoundingClientRect(){return {width:800,height:450};}};
+ const calls=[],listeners={},docListeners={},canvasListeners={},mount={style:{},clientWidth:800,clientHeight:450,children:[],appendChild(node){node.parentNode=this;this.children.push(node);},removeChild(node){this.children=this.children.filter(x=>x!==node);node.parentNode=null;},getBoundingClientRect(){return {width:800,height:450};}};
  class Scene{constructor(){this.children=[];}add(node){this.children.push(node);}}
  class Camera{constructor(fov,aspect,near,far){this.fov=fov;this.position={set:(...v)=>{this.positionValue=v;}};}updateProjectionMatrix(){calls.push("projection");}}
  class Light{constructor(color,intensity){this.color=color;this.intensity=intensity;this.position={set:(...v)=>{this.positionValue=v;}};}}
- class Renderer{constructor(opts){this.options=opts;this.domElement={style:{},setAttribute(){},parentNode:null};this.outputColorSpace=null;this.toneMapping=null;}setPixelRatio(v){this.pixelRatio=v;}setSize(w,h){this.size=[w,h];}render(scene,camera){calls.push("render");}dispose(){calls.push("renderer-dispose");}forceContextLoss(){calls.push("context-loss");}}
+ class Renderer{constructor(opts){this.options=opts;this.domElement={style:{},setAttribute(){},addEventListener:(n,fn)=>{canvasListeners[n]=fn;},removeEventListener:(n,fn)=>{if(canvasListeners[n]===fn)delete canvasListeners[n];},parentNode:null};this.outputColorSpace=null;this.toneMapping=null;}setPixelRatio(v){this.pixelRatio=v;}setSize(w,h){this.size=[w,h];}render(scene,camera){calls.push("render");}dispose(){calls.push("renderer-dispose");}forceContextLoss(){calls.push("context-loss");}}
  const rigScene={name:"dealer",position:{set:(...v)=>{rigScene.positionValue=v;}},rotation:{set:(...v)=>{rigScene.rotationValue=v;}},scale:{set:(...v)=>{rigScene.scaleValue=v;}}};
  const rig={scene:rigScene,dispose(){calls.push("rig-dispose");}};
  const adapter={update(){},dispose(){calls.push("adapter-dispose");}};
  let runtimeOptions=null,runtimeEnvironment=null;
- const runtime={start(){calls.push("runtime-start");return true;},dispose(){calls.push("runtime-dispose");adapter.dispose();}};
+ const runtime={start(){calls.push("runtime-start");return true;},stop(){calls.push("runtime-stop");},dispose(){calls.push("runtime-dispose");adapter.dispose();}};
  const env={
   document:{hidden:false,addEventListener:(n,fn)=>{docListeners[n]=fn;},removeEventListener:(n,fn)=>{if(docListeners[n]===fn)delete docListeners[n];}},
   devicePixelRatio:3,
@@ -25,7 +25,7 @@ function fixture(){
  };
  const THREE={Scene,PerspectiveCamera:Camera,AmbientLight:Light,DirectionalLight:Light,WebGLRenderer:Renderer,SRGBColorSpace:"srgb",ACESFilmicToneMapping:1};
  class GLTFLoader{}
- return {calls,mount,env,listeners,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
+ return {calls,mount,env,listeners,canvasListeners,THREE,GLTFLoader,rig,adapter,runtime,get runtimeOptions(){return runtimeOptions;},get runtimeEnvironment(){return runtimeEnvironment;}};
 }
 (async function(){
  const f=fixture(),stage=sceneFactory.create(f.THREE,f.GLTFLoader,f.env);
@@ -46,6 +46,18 @@ function fixture(){
  for(const call of ["disconnect","runtime-dispose","rig-dispose","renderer-dispose","context-loss"])assert.ok(f.calls.includes(call),call);
  assert.equal(f.calls.filter(x=>x==="rig-dispose").length,1);
  assert.equal(f.calls.filter(x=>x==="renderer-dispose").length,1);
+
+ const lost=fixture(),lostErrors=[];
+ const lostStage=await sceneFactory.create(lost.THREE,lost.GLTFLoader,lost.env).load({mount:lost.mount,path:"assets/context-loss.glb",onError:e=>lostErrors.push(e)});
+ let prevented=false;
+ lost.canvasListeners.webglcontextlost({preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);
+ assert.equal(lostStage.renderer.domElement.style.display,"none");
+ assert.ok(lostErrors[0] instanceof Error);
+ assert.match(lostErrors[0].message,/WebGL context lost/);
+ assert.ok(lost.calls.includes("runtime-stop"),"WebGL loss pauses the dealer animation loop");
+ lostStage.dispose();
+ assert.equal(lost.canvasListeners.webglcontextlost,undefined);
 
  const failed=fixture(),failure=new Error("adapter init failed");
  failed.env.adapterFactory=()=>{throw failure;};

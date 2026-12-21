@@ -22,7 +22,7 @@ const {chromium}=require("playwright");
   const first=await page.evaluate(()=>{
    const state=window.__UMDealerPreview.current;
    const canvas=document.querySelector("#mount canvas");
-   return {boneCount:Object.keys(state.rig.bones).length,hasRightHand:!!state.rig.bones["Bip01 R Hand"],clips:state.rig.clipNames,canvas:!!canvas,canvasSize:canvas?[canvas.width,canvas.height]:null,webgl:!!(canvas&&(canvas.getContext("webgl2")||canvas.getContext("webgl")))};
+   return {boneCount:new Set(Object.values(state.rig.bones)).size,hasRightHand:!!state.rig.bones["Bip01 R Hand"],clips:state.rig.clipNames,canvas:!!canvas,canvasSize:canvas?[canvas.width,canvas.height]:null,webgl:!!(canvas&&(canvas.getContext("webgl2")||canvas.getContext("webgl")))};
   });
   assert.equal(first.boneCount,80,"Businesswoman model must load all 80 named bones");
   assert.equal(first.hasRightHand,true,"actual Bip01 R Hand bone must bind");
@@ -35,7 +35,7 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>document.querySelector("#status")?.textContent.includes("Клип завершён: walk"),null,{timeout:10000});
   await page.selectOption("#character","female-party-01");
   await page.waitForFunction(()=>document.querySelector("#status")?.textContent.includes("Готово"),null,{timeout:30000});
-  const second=await page.evaluate(()=>({boneCount:Object.keys(window.__UMDealerPreview.current.rig.bones).length,hasRightHand:!!window.__UMDealerPreview.current.rig.bones["Bip01 R Hand"],clips:window.__UMDealerPreview.current.rig.clipNames}));
+  const second=await page.evaluate(()=>({boneCount:new Set(Object.values(window.__UMDealerPreview.current.rig.bones)).size,hasRightHand:!!window.__UMDealerPreview.current.rig.bones["Bip01 R Hand"],clips:window.__UMDealerPreview.current.rig.clipNames}));
   assert.equal(second.boneCount,80,"Female Party model must load all 80 named bones");
   assert.equal(second.hasRightHand,true);
   assert.deepEqual(second.clips,["Idle","Talk","Thoughtful","Walk"]);

@@ -77,9 +77,9 @@ function inspectModel(doc,label){
  if(bones.length!==joints.length)throw new Error(label+": unnamed skin joint found");
  const handCandidates=bones.filter(name=>/hand|wrist/i.test(name));
  if(!handCandidates.length)throw new Error(label+": no hand/wrist bone found in actual skin joints");
- return {bones,handCandidates,extensionsRequired:doc.extensionsRequired||[],copyright:doc.asset.copyright||null,extras:doc.asset.extras||null};
+ return {bones,nodeNames:doc.nodes.map(node=>node&&node.name).filter(Boolean),handCandidates,extensionsRequired:doc.extensionsRequired||[],copyright:doc.asset.copyright||null,extras:doc.asset.extras||null};
 }
-function inspectClip(doc,label,modelBones){
+function inspectClip(doc,label,modelBones,modelNodeNames){
  if(!Array.isArray(doc.nodes)||!Array.isArray(doc.animations)||!doc.animations.length)throw new Error(label+": skeleton-only animation GLB has no clips/nodes");
  const nodeNames=new Set(doc.nodes.map(node=>node&&node.name).filter(Boolean));
  for(const bone of modelBones)if(!nodeNames.has(bone))throw new Error(label+": clip skeleton is missing model bone "+bone);
@@ -89,7 +89,7 @@ function inspectClip(doc,label,modelBones){
   for(const channel of clip.channels){
    if(!channel||!Number.isInteger(channel.sampler)||!clip.samplers[channel.sampler])throw new Error(label+": invalid animation sampler reference");
    const target=channel.target;
-   if(!target||!Number.isInteger(target.node)||!doc.nodes[target.node]||!modelBones.includes(doc.nodes[target.node].name))throw new Error(label+": clip targets a bone outside the model rig");
+   if(!target||!Number.isInteger(target.node)||!doc.nodes[target.node]||!modelNodeNames.includes(doc.nodes[target.node].name))throw new Error(label+": clip targets a bone outside the model rig");
   }
   clips.push({name:clip.name,channels:clip.channels.length});
  }
@@ -103,14 +103,14 @@ function inspectClip(doc,label,modelBones){
   if(bytes.length>4*1024*1024)throw new Error(model.id+": exceeds 4 MiB budget");
   strings({copyright:inspection.copyright,extras:inspection.extras},[]).forEach(value=>{if(/copyright|©|gowtham/i.test(value))notices.add(value);});
   records.push({id:model.id,file:model.file,sourceUrl:model.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",role:model.role,boneCount:inspection.bones.length,handCandidates:inspection.handCandidates,rootBones:inspection.bones.filter(name=>/^Bip01$/i.test(name)),extensionsRequired:inspection.extensionsRequired,copyright:inspection.copyright,extras:inspection.extras});
-  modelBoneSets.push({id:model.id,bones:inspection.bones});
+  modelBoneSets.push({id:model.id,bones:inspection.bones,nodeNames:inspection.nodeNames});
  }
  const commonBones=modelBoneSets[0].bones.filter(name=>modelBoneSets.every(model=>model.bones.includes(name)));
  if(!commonBones.length)throw new Error("the two selected characters do not share a Biped skeleton");
  const clipRecords=[];
  for(const clip of clips){
   const file=path.join(output,clip.file),bytes=await download(clip.url,file),doc=parseGLB(bytes,clip.id),inspections=[];
-  for(const model of modelBoneSets)inspections.push(inspectClip(doc,clip.id+" against "+model.id,model.bones));
+  for(const model of modelBoneSets)inspections.push(inspectClip(doc,clip.id+" against "+model.id,model.bones,model.nodeNames));
   strings({copyright:doc.asset.copyright||null,extras:doc.asset.extras||null},[]).forEach(value=>{if(/copyright|©|gowtham/i.test(value))notices.add(value);});
   clipRecords.push({id:clip.id,file:clip.file,sourceUrl:clip.url,bytes:bytes.length,sha256:sha(bytes),license:"MIT",clips:inspections[0]});
  }

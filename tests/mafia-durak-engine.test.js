@@ -48,7 +48,7 @@ limitGame.deck=[];limitGame.trumpSuit="♠";limitGame.attacker=0;limitGame.defen
 limitGame.hands[0]=[mk(6,"♥"),mk(7,"♣"),mk(8,"♣"),mk(9,"♣"),mk(10,"♣"),mk(11,"♣")];
 limitGame.hands[1]=[mk(7,"♥"),mk(8,"♥"),mk(9,"♥"),mk(10,"♥"),mk(11,"♥"),mk(12,"♥")];
 for(let i=0;i<5;i++){
- const a=limitGame.hands[0][0];assert.equal(D.attack(limitGame,0,a.id).ok,true);
+ const a=limitGame.hands[0][0];assert.equal((i===0?D.attack(limitGame,0,a.id):D.throwIn(limitGame,0,a.id)).ok,true);
  const target=limitGame.table[limitGame.table.length-1].attack;
  const beat=limitGame.hands[1].find(c=>D.beats(target,c,limitGame.trumpSuit));
  assert.ok(beat);assert.equal(D.defend(limitGame,1,beat.id).ok,true);

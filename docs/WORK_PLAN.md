@@ -354,3 +354,16 @@
 - [ ] Продолжить аудит остальных долгоживущих RAF/таймеров и переходов между играми; регрессии добавлять только на подтверждённые дефекты.
 - [ ] Не выполнены: физическая Android Chrome/WebView приёмка и настоящая WebGL 3D-сцена с rigged hands. Текущие Mafia hand/room visuals — CSS/SVG, не полноценный 3D rig.
 - Рабочая ветка: `redesign/portal-foundation`; `main`, Supabase/server и пользовательские данные не затрагивались.
+
+
+### Контрольная точка продолжения — lifecycle 3D chess renderer (2026-12-21)
+
+- [x] В ходе аудита RAF в `Hello World.html` найден ещё один подтверждённый фоновый цикл: 3D chess board renderer продолжал планировать кадры после `doc.hidden`.
+- [x] Исправлено: при скрытии вкладки renderer сбрасывает RAF handle и прекращает цикл; при возврате запускает один RAF; при destroy снимает обработчик `visibilitychange` и отменяет кадр.
+- [x] Добавлены регрессии в `tests/sea-water-render.test.cjs` на pause/resume/destroy 3D renderer.
+- [x] В Portal Static workflow lifecycle assertion расширена на весь HTML-документ, чтобы не зависеть от наличия нескольких независимых `visibilitychange` listeners (шахматный магазин и игровая оболочка). Последний workflow-only commit: `acaa9fe58b5c5a6d6ffb1b1f0c228adc5253d42a`.
+- [ ] Повторный Portal Static на HEAD после workflow assertion change ещё не подтверждён. #50731443267 на старом workflow упал на узком выборе lifecycle slice; #50731548806 проверяет исходник с 3D fix, но стартовал до последнего workflow-only изменения. Требуется новый прогон на актуальном HEAD.
+- [ ] Mobile Browser Smoke #50731548925 ещё выполняется; проверить результат и убедиться, что standalone distribution синхронизирован с актуальным исходником. Следующие commits после этого run могут потребовать ещё одной standalone parity сборки.
+- [ ] Продолжить аудит RAF: отдельно проверить Chess 3D module, SeaWater, шахматный shop, map/exploration render loops и game-specific loops на teardown/visibility.
+- [ ] Не выполнены: физическая Android Chrome/WebView приёмка и полноценная WebGL 3D сцена с rigged hands для Mafia. Не подменять эти пункты CSS/SVG-анимациями.
+- Рабочая ветка: `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.

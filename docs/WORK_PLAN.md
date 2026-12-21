@@ -725,4 +725,4 @@
 - Создана `docs/MAFIA_DEALER_3D_DESIGN.md`: раздельные art direction для Vera Sol / Mafia Poker Club и общества / Mafia Durak Society; общая архитектура слоёв; acceptance gate для лицензированного GLB; state machine анимации с grip/release/cancel; camera/mobile composition; offline/performance budgets; fallback/lifecycle contract; static/browser/manual acceptance plan.
 - В документ включён 45-секундный монтажный план общего трейлера двух игр (кадры, переходы, звуковые акценты и титры). Это раскадровка для будущего рендера, не готовый видеофайл.
 - Не подменял реальный риг статичной картинкой и не добавлял фиктивный GLB/CDN. Реальный ассет, лицензия и custom dealing clip остаются воротами перед реализацией персонажа.
-- Static check #50745160088 завершился success; Mobile Browser Smoke #50745160177 на момент записи ещё выполняется. Следить за его результатом отдельно.
+- Static check #50745160088 завершился success; Mobile Browser Smoke #50745160177 завершился success. Обе CI-проверки этой версии зелёные; это браузерная автоматизация, не ручная Android/WebView-приёмка.

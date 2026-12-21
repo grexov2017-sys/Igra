@@ -452,3 +452,13 @@
 - Изменения только в `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.
 
 - [x] Повторный Portal Static #50735704378 на checkpoint-коммите документации `34c94c02fa547fe8587eba230d8a9e1b67f426be` также success: https://github.com/grexov2017-sys/Igra/actions/runs/50735704378.
+
+
+### Mafia Poker/Durak async lifecycle audit and latest CI (2026-12-21)
+
+- [x] Повторно проверены встроенные UI-движки Poker и Durak: AI callbacks используют game epoch, а переход к новой раздаче/новой игре очищает ожидающий AI timeout и сбрасывает busy-state.
+- [x] Poker `newHand()` и `reset()` инвалидируют старый epoch и очищают AI timer; Durak `newGame()` делает то же до создания нового состояния. Устаревший callback не применяет ход к новой партии.
+- [x] Короткие hand-animation timeouts повторно заменяются при следующем действии; после уничтожения iframe могут отработать только на DOM старого документа и не изменяют состояние новой игры. Нового подтверждённого дефекта не найдено; спекулятивные правки не вносились.
+- [x] Portal static checks #50735896792 — success на checkpoint HEAD `08328c8fc63db37b3bdc33daccdfe13d0017003e`; все 40 шагов завершились успешно: https://github.com/grexov2017-sys/Igra/actions/runs/50735896792.
+- [ ] Продолжить точечный аудит остальных игровых модулей. Физическая Android Chrome/WebView-приёмка и полноценная WebGL Mafia-сцена с rigged hands остаются незавершёнными.
+- Ограничения соблюдены: только `redesign/portal-foundation`; `main`, сервер/Supabase и пользовательские данные не затрагивались.

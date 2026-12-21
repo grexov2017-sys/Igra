@@ -60,7 +60,7 @@ const {chromium}=require("playwright");
   await page.locator("#stage .um-game").nth(1).click();
   await page.waitForFunction(()=>window.UM13.profile.unl["portal:cardBack:emerald"]===1);
   assert.equal(await page.locator("#stage .um-game").nth(1).getAttribute("aria-pressed"),"true");
-  await page.locator("#stage .um-filter button").filter({hasText:"Столы"}).click();
+  await page.getByRole("button",{name:"Столы",exact:true}).click();
   assert.equal(await page.locator("#stage .um-game").count(),5,"table catalog is active");
   await page.locator("#stage .um-game").nth(1).click();
   await page.waitForFunction(()=>window.UM13.profile.unl["portal:table:ocean"]===1);

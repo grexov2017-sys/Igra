@@ -1762,7 +1762,7 @@ rq.onerror=function(){finish();};
 cq.onsuccess=function(ev){var cur=ev.target.result;
 if(cur){rows.push(cur.value);cur["continue"]();}else apply(rows);};
 cq.onerror=function(){finish();};}});
-wait(4000,finish);},
+wait(6500,finish);},
 wipeGame:function(){
 var keepPid="",keepName="",keepEmail="";
 try{var pr=this.parse(localStorage.getItem("um13.profile"),null);
@@ -16291,13 +16291,13 @@ if(started)return;
 started=true;
 try{if(n>0){Save.load();Stat.load();Ledger.load();UM13.init();}}catch(e){}
 try{startApp();}catch(e){recover(e&&e.message);}}
-var guard=wait(2500,function(){once(0);});
+var guard=wait(7000,function(){once(0);});
 try{
 DB.restore(function(n){clearTimeout(guard);once(n||0);});
-wait(4500,function(){once(0);});}
+wait(7500,function(){once(0);});}
 catch(e){clearTimeout(guard);once(0);}
 }
-wait(8000,function(){
+wait(10000,function(){
 if(_booted)return;
 try{
 if(sessionStorage.getItem("um12.heal"))return;

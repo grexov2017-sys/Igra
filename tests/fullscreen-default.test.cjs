@@ -1,0 +1,11 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("Hello World.html","utf8");
+assert.ok(html.includes("var BIG={};"),"the legacy full-screen manager must not force selected games into full-screen");
+assert.doesNotMatch(html,/D\.body\.classList\.add\(["']fs["']\);/,"game modules must not auto-enable full-screen");
+assert.doesNotMatch(html,/doc\.body\.classList\.add\(["']fs["']\);\s*try\{fsSync\(\);/,"legacy Tetris/Snake launch hooks must not auto-enable full-screen");
+assert.doesNotMatch(html,/if\(fresh&&!S\._fsDone\)\{\s*S\._fsDone=1;\s*if\(!doc\.body\.classList\.contains\(["']fs["']\)\)/,"Wordle must not auto-enable full-screen on first draw");
+assert.ok(html.includes('if(el&&Play.state&&!doc.body.classList.contains("fs"))doc.body.classList.add("fs");'),"actual browser fullscreen events still synchronize the visual state");
+assert.ok(html.includes('id="btnFS"'),"manual fullscreen control remains available");
+console.log("Fullscreen policy: games open in the normal layout; manual fullscreen control and browser-state sync remain.");

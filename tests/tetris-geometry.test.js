@@ -30,5 +30,5 @@ const g=tzGhost(empty,{k:"O",r:0,x:4,y:1});
 assert.equal(g.y,TZ.H-2,"ghost lands directly above floor");
 const blocked=empty.map(r=>r.slice());blocked[TZ.H-4][5]=1;
 const gb=tzGhost(blocked,{k:"O",r:0,x:4,y:1});
-assert.equal(gb.y,TZ.H-5,"ghost stops above occupied cells");
+assert.equal(gb.y,TZ.H-6,"ghost stops above occupied cells");
 console.log("Tetris: all 7 tetrominoes, rotation cell counts, four-turn cycle, wall/floor collisions and ghost landing verified.");

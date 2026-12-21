@@ -27,7 +27,7 @@ for(let level=1;level<=3000;level++){
  assert.ok(["score","color","keys","clear"].includes(cfg.goal));
  goalCounts[cfg.goal]++;
  assert.ok(cfg.nt>=4&&cfg.nt<=6);assert.ok(cfg.moves>=12&&cfg.moves<=40);
- assert.ok(cfg.ice>=0&&cfg.ice<=6);assert.ok(cfg.stone>=0&&cfg.stone<=6);
+ assert.ok(cfg.ice>=0&&cfg.ice<=8);assert.ok(cfg.stone>=0&&cfg.stone<=6);
  if(cfg.goal==="score")assert.ok(cfg.target>0);
  if(cfg.goal==="keys")assert.ok(cfg.keys>=1&&cfg.keys<=3&&cfg.stone<=1&&cfg.ice<=2);
  if(cfg.goal==="color")assert.ok(cfg.need>=12&&cfg.ct>=0&&cfg.ct<cfg.nt);

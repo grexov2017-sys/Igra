@@ -10,6 +10,7 @@ on:
       - "portal/portal-shell.js"
       - "scripts/build-standalone.cjs"
       - "tests/coloring-album.test.cjs"
+      - "tests/rebus-clear.test.cjs"
       - "tests/standalone-build.test.cjs"
       - ".github/workflows/coloring-album.yml"
   pull_request:
@@ -36,6 +37,8 @@ jobs:
         run: node --check games/coloring.js
       - name: Test album progression and persistence
         run: node tests/coloring-album.test.cjs
+      - name: Test Rebus clear during pending animation
+        run: node tests/rebus-clear.test.cjs
       - name: Build standalone HTML
         run: node scripts/build-standalone.cjs
       - name: Verify standalone package

@@ -116,3 +116,11 @@
 - The current SVG source still contains finite category-specific motif arrays plus indexed accents/decorations. The album exposes 1,000 unlockable entries per category, but the existence of 1,000 indices does not establish a catalog of 1,000 independently designed illustrations.
 - Keep both limitations visible in release tracking: (1) expand/curate distinct actual line-art scenes instead of cycling motifs; (2) make the fallback experience consistent with the illustrated album or clearly handle unsupported canvas environments. Verify both standalone HTML files stay byte-identical after source changes.
 - Latest visible Actions run for commit `03859e7af0583ec5a59893211efad5856c38e0e9` passed. This validates the current test suite only; it does not replace rendered-image inspection or device testing.
+
+
+## Coloring album visual navigation update (2026-12-22)
+- The category album now renders a real SVG illustration thumbnail in each numbered page tile instead of a generic 🎨/🔒 placeholder. Locked pages remain disabled and retain the same sequential-unlock rule; thumbnails are previews only and do not unlock pages.
+- The thumbnail SVG is generated from the same deterministic page illustrator used by the coloring canvas, so the album preview and opened page use the same scene definition.
+- Palette swatches retain explicit visible fills and readable number foreground colors in both renderers.
+- Added regression checks for actual SVG preview data URIs and ten distinct thumbnails on the first album page. Source module and both standalone HTML builds have been synchronized.
+- The known major art limitation remains: 1,000 unlock slots per category are not yet 1,000 independently curated scenes; cycle variants still reuse a finite set of base silhouettes. Do not mark the coloring art catalog complete until distinct scenes are genuinely authored and visually reviewed. The mobile browser run is still pending.

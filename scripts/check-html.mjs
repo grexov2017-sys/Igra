@@ -25,5 +25,8 @@ assert.match(html, /Math\.max\(0,lvl-1\)\*1\.2/, "Snake must gain speed smoothly
 assert.match(html, /id="umMobileGameControlsFix"/, "Mobile control sizing layer is missing");
 assert.doesNotMatch(html, /(?:D|doc)\.body\.classList\.add\("fs"\)/, "A game must not force fullscreen on launch");
 assert.match(html, /st\.hist\.push\(\{f:m\.f,t:m\.t\}\);sync\(st\);/, "Matchstick hint undo fix is missing");
+assert.match(html, /id="umColoringModule"/, "Coloring album must be embedded in the one-file build");
+assert.match(html, /META:META,ORDER:Object\.keys\(META\)/, "Game registry must expose metadata for extension modules");
+assert.match(html, /A\.META\.coloring=\{n:"Раскраски по номерам"/, "Coloring album must be registered in the game catalogue");
 
 console.log("HTML checks passed: " + compiled + " inline scripts compiled; version " + htmlVersion + ".");

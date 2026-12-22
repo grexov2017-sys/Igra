@@ -33,7 +33,7 @@ vm.runInNewContext(moduleSource.slice(artStart,artEnd),artContext);
 const artCategories=["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"];
 for(const category of artCategories){
   const variants=Array.from({length:10},(_,i)=>artContext.makeOriginalLineArt(category,i+1));
-  assert.ok(variants.every(svg=>svg.startsWith("<svg ")&&svg.includes('viewBox="0 0 480 600"')&&svg.endsWith("</svg>")),category+" variants are valid standalone SVG illustrations");
+  assert.ok(variants.every(svg=>typeof svg==="string"&&svg.startsWith("<svg ")&&svg.includes('viewBox="0 0 480 600"')&&svg.endsWith("</svg>")),category+" variants are valid standalone SVG illustrations: "+variants.map(svg=>String(svg).slice(0,100)+" … "+String(svg).slice(-80)).join(" | "));
   assert.equal(new Set(variants).size,10,category+" has ten distinct subject illustrations");
   assert.ok(variants.every(svg=>svg.includes('stroke="#171717"')),category+" uses the shared clear coloring-book line style");
 }

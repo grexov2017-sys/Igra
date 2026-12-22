@@ -4,6 +4,6 @@
 
 ## Мобильная сборка
 
-- [Скачать единый HTML-файл: портал, 32 игры, Mafia Poker Club и Mafia Durak Society](dist/Igra-standalone.html)
+- [Скачать единый HTML-файл: портал и 32 игры без Дурака и Покера](dist/Igra-standalone.html)
 - [Памятка проверки на Android](docs/ANDROID_ACCEPTANCE.md)
 - [Рабочий план и статус проекта](docs/WORK_PLAN.md)

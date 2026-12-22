@@ -45,3 +45,10 @@ jobs:
           exit 1
       - name: Launch all games on a mobile viewport
         run: node tests/mobile-browser-smoke.cjs
+      - name: Upload mobile visual audit screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-visual-audit
+          path: artifacts/*.png
+          if-no-files-found: ignore

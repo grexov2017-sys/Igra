@@ -9950,7 +9950,7 @@ card.addEventListener("pointerleave",function(){ent.boost=0;card.classList.remov
 card.addEventListener("pointerdown",function(){ent.boost=1;});
 card.addEventListener("pointerup",function(){ent.boost=0;});
 ents.push(ent);})(cards[i]);}}
-function sloop(t){if(!modal||!sren||!scv||!scont)return;sraf=requestAnimationFrame(sloop);if(doc.hidden)return;
+function sloop(t){if(!modal||!sren||!scv||!scont){sraf=0;return;}if(doc.hidden){sraf=0;return;}sraf=requestAnimationFrame(sloop);
 var dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
 var cr=scont.getBoundingClientRect();if(cr.width<4||cr.height<4)return;
 var dpr=Math.min(win.devicePixelRatio||1,2);
@@ -9984,6 +9984,7 @@ function shopClose(){if(sraf){cancelAnimationFrame(sraf);sraf=0;}entsClear();
 if(sren){try{sren.dispose();}catch(e){}sren=null;}
 if(scv&&scv.parentNode)scv.parentNode.removeChild(scv);scv=null;
 if(modal&&modal.parentNode)modal.parentNode.removeChild(modal);modal=null;sgrid=null;scont=null;}
+on(doc,"visibilitychange",function(){if(!doc.hidden&&modal&&sren&&!sraf){lastT=0;sraf=requestAnimationFrame(sloop);}});
 function applyLive(S){if(S&&S.ui&&S.ui.board&&S.ui.board.setSkin){try{S.ui.board.setSkin({hexL:sb(W().selB).lt,hexD:sb(W().selB).dk});}catch(e){}}}
 function shopOpen(S){css();
 need(function(ok){if(!ok){toast("3D недоступно -- магазин требует WebGL/CDN");return;}
@@ -14116,6 +14117,7 @@ function vnorm(v){var l=Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z)||1;return{x:v.x/l,y:v
 function vcross(a,b){return{x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x};}
 function mapDestroy(){if(!map)return;
 if(map.raf)cancelAnimationFrame(map.raf);
+doc.removeEventListener("visibilitychange",map.visibility);
 PointerBus.unbindAll("exp.");
 map.dead=true;map=null;}
 function artifact(ctx,x,y,s,t,col){
@@ -14257,9 +14259,11 @@ map=M;
 function req(){if(M.dead)return;
 if(!M.raf)M.raf=requestAnimationFrame(M.rm?function(){M.raf=0;step(M);draw(M);}:loop);}
 function loop(){if(M.dead){M.raf=0;return;}
+if(doc.hidden){M.raf=0;return;}
 M.raf=requestAnimationFrame(loop);
-if(doc.hidden)return;
 step(M);draw(M);}
+M.visibility=function(){if(doc.hidden){if(M.raf){cancelAnimationFrame(M.raf);M.raf=0;}return;}if(!M.rm&&!M.dead&&!M.raf)M.raf=requestAnimationFrame(loop);};
+doc.addEventListener("visibilitychange",M.visibility);
 M.req=req;
 M.nudge=function(k){M.tgt=clamp(Math.round(M.tgt)+k,0,DAYS-1);M.vel=0;req();Snd.tick();};
 function fit(){var w=host.clientWidth||300,h=host.clientHeight||280;
@@ -23939,7 +23943,7 @@ function burst(x,y,c){if(reduce)return;for(var i=0;i<46;i++){var a=Math.random()
 parts.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.012+Math.random()*.013,c:c||PAL[(Math.random()*PAL.length)|0],s:1+Math.random()*1.6});}
 if(parts.length>460)parts.splice(0,parts.length-460);bell(880+Math.random()*760,.5,.045);}
 function frame(ts){if(dead)return;if(!D.getElementById("splash")){destroy();return;}
-raf=W.requestAnimationFrame(frame);if(D.hidden||!ctx)return;
+if(D.hidden||!ctx){raf=0;return;}raf=W.requestAnimationFrame(frame);
 ctx.clearRect(0,0,w,h);
 if(ts>nextB){nextB=ts+820+Math.random()*700;burst(w*(.15+Math.random()*.7),h*(.10+Math.random()*.28),PAL[(Math.random()*6)|0]);}
 ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
@@ -23966,11 +23970,12 @@ if(box._h!==html){box._h=html;box.innerHTML=html;}
 syncSound();}
 function gesture(){if(gestured)return;gestured=true;if(!muted())jingle();}
 function onResize(){size();}
+function onVisibility(){if(D.hidden){if(raf){W.cancelAnimationFrame(raf);raf=0;}return;}if(!dead&&ctx&&!reduce&&!raf)raf=W.requestAnimationFrame(frame);}
 function destroy(){if(dead)return;dead=true;
 if(raf){W.cancelAnimationFrame(raf);raf=0;}
 if(timer){clearInterval(timer);timer=0;}
 if(guard){clearTimeout(guard);guard=0;}
-W.removeEventListener("resize",onResize);D.removeEventListener("pointerdown",gesture);
+W.removeEventListener("resize",onResize);D.removeEventListener("pointerdown",gesture);D.removeEventListener("visibilitychange",onVisibility);
 parts=[];ctx=null;fw=null;
 if(bc){try{bc.close();}catch(e){}bc=null;}}
 garland();
@@ -23983,7 +23988,7 @@ if(g)g.click();else{var a=api();if(a&&a.Save){a.Save.d.muted=a.Save.d.muted?0:1;
 syncSound();if(!muted())jingle();};
 syncSound();tickNY();timer=setInterval(tickNY,500);
 W.addEventListener("resize",onResize);
-D.addEventListener("pointerdown",gesture);
+D.addEventListener("pointerdown",gesture);D.addEventListener("visibilitychange",onVisibility);
 guard=setTimeout(destroy,15000);
 })();
 </script>

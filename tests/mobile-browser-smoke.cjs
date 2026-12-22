@@ -103,6 +103,22 @@ const {chromium}=require("playwright");
         fs.mkdirSync("artifacts",{recursive:true});
         await page.screenshot({path:"artifacts/chess-knight-mobile.png",fullPage:false});
       }
+      if(key==="mines"||key==="nono"){
+        const boardAudit=await page.evaluate(k=>{
+          const selector=k==="mines"?".mn":".nnwrap";
+          const root=document.querySelector("#stage "+selector);
+          const cells=root?[...root.querySelectorAll(k==="mines"?".mnc":".nnc")]:[];
+          const rect=root&&root.getBoundingClientRect();
+          return {root:!!root,width:rect&&rect.width,height:rect&&rect.height,
+            cellCount:cells.length,minCellWidth:cells.length?Math.min(...cells.map(x=>x.getBoundingClientRect().width)):0,
+            minCellHeight:cells.length?Math.min(...cells.map(x=>x.getBoundingClientRect().height)):0,
+            maxCellWidth:cells.length?Math.max(...cells.map(x=>x.getBoundingClientRect().width)):0};
+        },key);
+        assert.ok(boardAudit.root&&boardAudit.cellCount>0,key+" renders its interactive grid: "+JSON.stringify(boardAudit));
+        const fs=require("node:fs");
+        fs.mkdirSync("artifacts",{recursive:true});
+        await page.screenshot({path:"artifacts/"+key+"-mobile.png",fullPage:false});
+      }
       if(key==="wordsearch"){
         await page.waitForFunction(()=>{const app=document.querySelector("#stage #slovolov-app");return !!app&&app.querySelectorAll(".slv-tile").length>=25;},null,{timeout:5000});
         const slv=await page.locator("#stage #slovolov-app").evaluate(el=>({

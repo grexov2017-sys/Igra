@@ -50,7 +50,9 @@ for(const theme of themes){
     assert.ok(!svg.includes("M35 535 H445"),theme+" illustrations must not contain a detached decorative baseline");
     samples.push(svg);
   }
-  assert.equal(new Set(samples).size,1000,theme+" must have 1000 deterministic non-repeating line-art variants");
+  assert.equal(new Set(samples).size,1000,theme+" must have 1000 deterministic scene compositions");
+  assert.notEqual(sandbox.makeOriginalLineArt(theme,1),sandbox.makeOriginalLineArt(theme,11),theme+" must change its backdrop when the main subject repeats");
+  assert.notEqual(sandbox.makeOriginalLineArt(theme,1),sandbox.makeOriginalLineArt(theme,101),theme+" must change its contextual object as scene cycles advance");
   assert.equal(samples[0],sandbox.makeOriginalLineArt(theme,1),"generation must be deterministic");
 }
-console.log("Coloring line-art assets and 10,000 non-repeating procedural illustrations: OK");
+console.log("Coloring line-art assets and 10,000 composed scene variants: OK");

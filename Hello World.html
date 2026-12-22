@@ -1122,7 +1122,7 @@ body.fs #fsBar .ico{width:42px;height:42px;font-size:16px;border-radius:12px}
 #slovolov-app .slv-chips::-webkit-scrollbar-track{background:#ffffff0d;border-radius:99px}
 #slovolov-app .slv-chips::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--slv-a1),var(--slv-a2));border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 #slovolov-app .slv-chips::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--slv-a2),var(--slv-a1));background-clip:padding-box}
-#slovolov-app .slv-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--wc,var(--slv-a1));background:#ffffff10;color:var(--slv-ink);font-weight:800;font-size:13px;letter-spacing:1.5px;transition:transform .15s,opacity .2s,background .2s}
+#slovolov-app .slv-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:8px 12px;box-sizing:border-box;border-radius:99px;border:1px solid var(--wc,var(--slv-a1));background:#ffffff10;color:var(--slv-ink);font-weight:800;font-size:13px;letter-spacing:1.5px;transition:transform .15s,opacity .2s,background .2s}
 #slovolov-app .slv-chip:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wc,var(--slv-a1));box-shadow:0 0 8px var(--wc,var(--slv-a1))}
 #slovolov-app .slv-chip.is-done{opacity:.5;text-decoration:line-through;background:#3ddc9718;border-color:var(--slv-ok)}
 #slovolov-app .slv-chip.is-done:after{content:"✓";color:var(--slv-ok);font-weight:900;text-decoration:none}
@@ -24148,7 +24148,7 @@ poll();
 </script>
 <style id="w5HardCSS">
 body[data-game=wordle] .wl-card .chips{gap:8px}
-body[data-game=wordle] .wl-card .chips .w5h{margin:0 0 0 auto!important;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px 0 9px;border-radius:99px;border:1px solid var(--line2);background:#ffffff12;color:var(--dim);font-size:10.5px;font-weight:900;letter-spacing:.2px;white-space:nowrap;flex:0 0 auto;transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .1s}
+body[data-game=wordle] .wl-card .chips .w5h{margin:0 0 0 auto!important;display:inline-flex;align-items:center;gap:6px;height:36px;min-height:36px;padding:0 10px 0 11px;border-radius:99px;border:1px solid var(--line2);background:#ffffff12;color:var(--dim);font-size:10.5px;font-weight:900;letter-spacing:.2px;white-space:nowrap;flex:0 0 auto;transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .1s}
 body[data-game=wordle] .wl-card .chips .w5h i{font-style:normal;font-size:11px;line-height:1}
 body[data-game=wordle] .wl-card .chips .w5h s{width:24px;height:14px;border-radius:99px;background:#ffffff2e;position:relative;flex:0 0 auto;text-decoration:none;transition:background .18s}
 body[data-game=wordle] .wl-card .chips .w5h s:after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .18s}
@@ -24605,9 +24605,9 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",boot);else boo
 #game-rebus-root .rb2-fs.is-off{display:none}
 #game-rebus-root .rb2-fs-i{flex:0 0 auto;font-style:normal;font-size:clamp(13px,3.4vmin,18px);color:var(--rb-hi);text-shadow:0 0 12px var(--rb-glow);animation:rb2FsBlink 2.2s ease-in-out infinite}
 #game-rebus-root .rb2-fs-t{flex:1;min-width:0;font-size:clamp(9.5px,2.35vmin,12px);font-weight:800;line-height:1.35;color:#ffe9b0}
-#game-rebus-root .rb2-fs-b{flex:0 0 auto;min-height:clamp(24px,5.6vmin,32px);padding:0 clamp(7px,1.8vmin,12px);border-radius:99px;border:1px solid transparent;background:linear-gradient(120deg,var(--rb-hi),#ff9f45);color:#2a1704;font-weight:900;font-size:clamp(9.5px,2.35vmin,12px);white-space:nowrap;transition:transform .1s}
+#game-rebus-root .rb2-fs-b{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid transparent;background:linear-gradient(120deg,var(--rb-hi),#ff9f45);color:#2a1704;font-weight:900;font-size:clamp(9.5px,2.35vmin,12px);white-space:nowrap;transition:transform .1s}
 #game-rebus-root .rb2-fs-b:active{transform:scale(.94)}
-#game-rebus-root .rb2-fs-x{flex:0 0 auto;width:clamp(20px,5vmin,26px);height:clamp(20px,5vmin,26px);border-radius:8px;background:#ffffff12;border:1px solid #ffffff26;color:var(--rb-dim);font-size:clamp(9px,2.2vmin,12px);display:flex;align-items:center;justify-content:center}
+#game-rebus-root .rb2-fs-x{flex:0 0 auto;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff26;color:var(--rb-dim);font-size:clamp(9px,2.2vmin,12px);display:flex;align-items:center;justify-content:center}
 #game-rebus-root .rb2-fs-x:active{transform:scale(.9)}
 @keyframes rb2FsBlink{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.14)}}
 @media (max-height:620px){#game-rebus-root .rb2-fs{padding:3px 6px;gap:5px}#game-rebus-root .rb2-fs-t{font-size:9.5px;line-height:1.25}}
@@ -29342,7 +29342,7 @@ setTimeout(function(){install3();},1600);
 </script>
 <style id="anagramLockedCSS">
 /* === [LOCK_START: GAME_ANAGRAM] НЕ ИЗМЕНЯТЬ ПРИ ПРАВКЕ ДРУГИХ ИГР === */
-#game-anagram-root{--an-a1:#a78bfa;--an-a2:#22d3ee;--an-hi:#ffc247;--an-ink:#eaf0ff;--an-dim:#93a1c9;--an-ok:#3ddc97;--an-bad:#ff5f6d;--an-glow:rgba(167,139,250,.5);--an-slot:clamp(38px,11.5vmin,72px);--an-key:clamp(32px,9.4vmin,58px);position:relative;width:100%;height:100%;min-height:min(calc(100dvh - 60px),100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;border-radius:clamp(14px,3vmin,22px);color:var(--an-ink);isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+#game-anagram-root{--an-a1:#a78bfa;--an-a2:#22d3ee;--an-hi:#ffc247;--an-ink:#eaf0ff;--an-dim:#93a1c9;--an-ok:#3ddc97;--an-bad:#ff5f6d;--an-glow:rgba(167,139,250,.5);--an-slot:clamp(38px,11.5vmin,72px);--an-key:clamp(36px,10.2vmin,58px);position:relative;width:100%;height:100%;min-height:min(calc(100dvh - 60px),100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;border-radius:clamp(14px,3vmin,22px);color:var(--an-ink);isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 #game-anagram-root .an-bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:radial-gradient(120% 80% at 18% -10%,var(--an-glow),transparent 55%),radial-gradient(90% 70% at 110% 110%,rgba(34,211,238,.24),transparent 52%),linear-gradient(165deg,#0b1024,#05070f 72%)}
 #game-anagram-root .an-bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:clamp(24px,6vmin,42px) clamp(24px,6vmin,42px);-webkit-mask-image:radial-gradient(circle at 50% 34%,#000 18%,transparent 76%);mask-image:radial-gradient(circle at 50% 34%,#000 18%,transparent 76%)}
 #game-anagram-root .an-pt{position:absolute;bottom:-8vh;width:6px;height:6px;border-radius:50%;background:var(--an-a1);box-shadow:0 0 10px var(--an-a1);opacity:.45;animation:anKfFloat linear infinite;will-change:transform}
@@ -29396,8 +29396,8 @@ setTimeout(function(){install3();},1600);
 @keyframes anKfMix{0%{transform:translate(0,0) rotate(0)}45%{transform:translate(var(--mx,0),var(--my,-26px)) rotate(180deg) scale(.86)}100%{transform:none}}
 @keyframes anKfSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-60px)) scale(.2);opacity:0}}
 @keyframes anKfBoss{0%,100%{box-shadow:0 0 0 2px var(--an-hi),0 0 30px -10px var(--an-glow)}50%{box-shadow:0 0 0 3px var(--an-hi),0 0 54px -6px var(--an-glow)}}
-@media (max-height:620px){#game-anagram-root{--an-slot:clamp(30px,9vmin,50px);--an-key:clamp(27px,7.4vmin,42px)}#game-anagram-root .an-shell{gap:4px;padding:6px}#game-anagram-root .an-bank{max-height:20vh;padding:6px 5px}#game-anagram-root .an-btn{min-height:34px}}
-@media (max-width:340px){#game-anagram-root{--an-slot:clamp(32px,10.4vmin,56px);--an-key:clamp(28px,8.4vmin,46px)}}
+@media (max-height:620px){#game-anagram-root{--an-slot:clamp(30px,9vmin,50px);--an-key:clamp(34px,8.4vmin,42px)}#game-anagram-root .an-shell{gap:4px;padding:6px}#game-anagram-root .an-bank{max-height:20vh;padding:6px 5px}#game-anagram-root .an-btn{min-height:34px}}
+@media (max-width:340px){#game-anagram-root{--an-slot:clamp(32px,10.4vmin,56px);--an-key:clamp(36px,10.4vmin,46px)}}
 @media (prefers-reduced-motion:reduce){#game-anagram-root *,#game-anagram-root *:before,#game-anagram-root *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* === [LOCK_END: GAME_ANAGRAM] === */
 </style>
@@ -29852,7 +29852,7 @@ return API;
 </script>
 <style id="riddlesLockedCSS">
 /* === [LOCK_START: GAME_RIDDLES] НЕ ИЗМЕНЯТЬ ПРИ ПРАВКЕ ДРУГИХ ИГР === */
-#game-riddles-root{--rg-a1:#22d3ee;--rg-a2:#a78bfa;--rg-hi:#ffc247;--rg-ink:#eaf0ff;--rg-dim:#93a1c9;--rg-ok:#3ddc97;--rg-bad:#ff5f6d;--rg-glow:rgba(34,211,238,.4);--rg-glow2:rgba(167,139,250,.4);--rg-slot:clamp(34px,10.5vmin,64px);--rg-key:clamp(30px,8.8vmin,52px);position:relative;width:100%;height:100%;min-height:min(calc(100dvh - 60px),100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;border-radius:clamp(14px,3vmin,22px);color:var(--rg-ink);isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+#game-riddles-root{--rg-a1:#22d3ee;--rg-a2:#a78bfa;--rg-hi:#ffc247;--rg-ink:#eaf0ff;--rg-dim:#93a1c9;--rg-ok:#3ddc97;--rg-bad:#ff5f6d;--rg-glow:rgba(34,211,238,.4);--rg-glow2:rgba(167,139,250,.4);--rg-slot:clamp(34px,10.5vmin,64px);--rg-key:clamp(34px,9.4vmin,52px);position:relative;width:100%;height:100%;min-height:min(calc(100dvh - 60px),100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;border-radius:clamp(14px,3vmin,22px);color:var(--rg-ink);isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 #game-riddles-root .rg-bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:radial-gradient(120% 80% at 18% -10%,var(--rg-glow),transparent 55%),radial-gradient(90% 70% at 110% 110%,var(--rg-glow2),transparent 52%),linear-gradient(165deg,#081226,#05070f 72%)}
 #game-riddles-root .rg-bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:clamp(24px,6vmin,42px) clamp(24px,6vmin,42px);-webkit-mask-image:radial-gradient(circle at 50% 34%,#000 18%,transparent 76%);mask-image:radial-gradient(circle at 50% 34%,#000 18%,transparent 76%)}
 #game-riddles-root .rg-pt{position:absolute;bottom:-8vh;width:6px;height:6px;border-radius:50%;background:var(--rg-a1);box-shadow:0 0 10px var(--rg-a1);opacity:.45;animation:rgKfFloat linear infinite;will-change:transform}
@@ -29918,8 +29918,8 @@ return API;
 @keyframes rgKfSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-60px)) scale(.2);opacity:0}}
 @keyframes rgKfNext{0%,100%{box-shadow:0 0 0 2px rgba(255,194,71,.5)}50%{box-shadow:0 0 0 5px rgba(255,194,71,.8),0 0 18px rgba(255,194,71,.4)}}
 @keyframes rgKfBoss{0%,100%{box-shadow:0 0 0 2px var(--rg-hi),0 0 30px -10px var(--rg-glow)}50%{box-shadow:0 0 0 3px var(--rg-hi),0 0 54px -6px var(--rg-glow)}}
-@media (max-height:620px){#game-riddles-root{--rg-slot:clamp(28px,8.4vmin,48px);--rg-key:clamp(26px,7.2vmin,42px)}#game-riddles-root .rg-shell{gap:4px;padding:6px}#game-riddles-root .rg-q{font-size:clamp(11.5px,2.9vmin,14px);max-height:30vh}#game-riddles-root .rg-bank{max-height:20vh;padding:6px 5px}#game-riddles-root .rg-btn{min-height:34px}}
-@media (max-width:340px){#game-riddles-root{--rg-slot:clamp(30px,9.6vmin,52px);--rg-key:clamp(27px,8.2vmin,44px)}}
+@media (max-height:620px){#game-riddles-root{--rg-slot:clamp(28px,8.4vmin,48px);--rg-key:clamp(32px,8.2vmin,42px)}#game-riddles-root .rg-shell{gap:4px;padding:6px}#game-riddles-root .rg-q{font-size:clamp(11.5px,2.9vmin,14px);max-height:30vh}#game-riddles-root .rg-bank{max-height:20vh;padding:6px 5px}#game-riddles-root .rg-btn{min-height:34px}}
+@media (max-width:340px){#game-riddles-root{--rg-slot:clamp(30px,9.6vmin,52px);--rg-key:clamp(34px,9.6vmin,44px)}}
 @media (prefers-reduced-motion:reduce){#game-riddles-root *,#game-riddles-root *:before,#game-riddles-root *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* === [LOCK_END: GAME_RIDDLES] === */
 </style>

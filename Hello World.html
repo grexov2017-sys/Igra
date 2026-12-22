@@ -33329,7 +33329,7 @@ draw:function(S){
      position:start,moves:legal,candidate:candidate
     },{level:aiLevel,adaptive:false});
     if(checked.ok&&checked.move)chosen=checked.move;
-    else aiValidationErrors++;
+    else{aiValidationErrors++;break;}
    }
    var di=S.dice.indexOf(chosen.die);
    if(di<0||legal.every(function(m){return m.from!==chosen.from||m.to!==chosen.to||m.die!==chosen.die||m.off!==chosen.off;})){
@@ -33341,7 +33341,7 @@ draw:function(S){
    else{if(S.p[chosen.to]===1){S.bar[1]++;S.p[chosen.to]=0;}S.p[chosen.to]--;}
    S.moves++;used++;
   }
-  if(aiValidationErrors)S.aiValidationWarning="Проверка хода ИИ обнаружила некорректный кандидат; ход остановлен безопасно.";
+  if(aiValidationErrors){S.aiValidationWarning="Проверка хода ИИ обнаружила некорректный кандидат; ход остановлен безопасно.";S.log="⚠️ "+S.aiValidationWarning;}
   S.aiReason="Выбрана последовательность, использующая максимально возможное число костей; при выборе одной кости соблюдается правило старшей.";
   if(S.off[-1]>=15){S.dice=[];if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon","loss");FX.confetti(180);finishNew("backgammon","🤖 Компьютер выиграл партию в нарды!");return;}
   S.log="🤖 Компьютер выполнил "+used+" допустимых ход(а). "+(S.dice.length?"Неиспользованные кости: "+S.dice.join(" · ")+".":"Все кости использованы.");

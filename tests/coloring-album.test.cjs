@@ -73,4 +73,12 @@ mounted.children[4].children[2].onclick();
 assert.ok(reloaded.grid.every((row,y)=>row.every((v,x)=>v!==1||reloaded.paint[y][x]===1)),"fill-by-number colors all cells of the selected number");
 mounted.children[4].children[4].onclick();
 assert.equal(reloaded.zoom,1.1,"zoom control changes board scale");
+// Hint must still help when every paintable cell already has a wrong color.
+reloaded.done=false;
+reloaded.paint=reloaded.grid.map(row=>row.map(v=>v?(v===1?2:1):0));
+let mismatch=-1,expectedColor=0;
+for(let y=0;y<12&&mismatch<0;y++)for(let x=0;x<12;x++)if(reloaded.grid[y][x]&&reloaded.paint[y][x]!==reloaded.grid[y][x]){mismatch=y*12+x;expectedColor=reloaded.grid[y][x];break;}
+assert.ok(mismatch>=0,"wrongly painted board has a mismatch");
+A.G.coloring.hint(reloaded);
+assert.equal(reloaded.selected,expectedColor,"hint selects the correct number even when all cells are already painted incorrectly");
 console.log("Coloring album: category locks, sequential unlock, persistence, painting, undo, fill and zoom passed.");

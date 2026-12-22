@@ -130,3 +130,7 @@ Keep the current economy working until a replacement is implemented and tested. 
 - Victory effects are not yet wired to a portal-owned item selection. Existing generic win confetti is gameplay feedback and must not be mistaken for a purchasable victory-effect renderer.
 - These are deliberate safeguards: do not sell cosmetic items that have no visible target integration.
 \n## Removal of card-game projects\n\n- Mafia Poker Club and Mafia Durak Society, their dealer models, shared renderer, assets, tests, scripts, shop items and embedded launchers have been removed from this branch.\n- The remaining portal catalogue and its 32 core games are preserved.\n
+## Removal of card-game projects
+
+- Mafia Poker Club and Mafia Durak Society, their dealer models, shared renderer, assets, tests, scripts, shop items and embedded launchers have been removed from this branch.
+- The remaining portal catalogue and its 32 core games are preserved.

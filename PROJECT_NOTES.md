@@ -91,7 +91,7 @@
 
 
 ## Coloring line-art integration — 2026-12-22
-- Added ten original monochrome SVG line-art starter pages and embedded them in both `Hello World.html` and `ru.umnymozg.igra.html`.
-- The first page in each of the ten album categories now renders a full illustrated coloring page. Taps fill enclosed regions rather than numbered grid cells; palette selection, undo, clear, per-page color persistence, and category-specific sequential unlocking are retained.
+- Added twenty original monochrome SVG line-art pages across all ten categories and embedded them in both `Hello World.html` and `ru.umnymozg.igra.html`.
+- The available illustrated levels in the album categories render full line-art coloring pages; current image counts vary by category and are tracked in the source map. Taps fill enclosed regions rather than numbered grid cells; palette selection, undo, clear, per-page color persistence, and category-specific sequential unlocking are retained.
 - Added `games/coloring-regions.js` and regression coverage for enclosed-region detection and the ten embedded category assets.
-- Remaining work: expand the line-art catalog beyond the first page in each category; the later generated campaign entries still need genuine illustrations rather than the old grid generator.
+- Remaining work: continue expanding the line-art catalog to cover every campaign entry; later levels beyond the currently mapped illustrated pages still fall back to the legacy grid generator.

@@ -33392,7 +33392,8 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 2: добавлены поиск, фильтры категорий, учёт игр без назначенной категории, доступное сообщение о количестве результатов и клавиатурное управление. Проверено повторным чтением исходника; браузерное тестирование ещё требуется.
 - Этап 3: добавлен интеграционный слой существующих систем профиля, статистики, достижений и сохранений в UMProject. Проверена структура и наличие зависимостей; требуется функциональное тестирование в браузере.
 - Этап 4: добавлен единый интерфейс экономики поверх существующего кошелька UMX: баланс, начисление, списание, проверка доступности покупки, журнал операций и дневная сводка. Новое хранилище монет не создавалось; требуется функциональное тестирование покупок и начислений в браузере.
-- Этапы 5–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 5: добавлен реестр фактических генераторов по играм, диагностика наличия генератора/отрисовки/проверки, чтение текущего уровня и сложности, а также сводка уже записанных уникальных заданий через существующий Ledger. Сам объём 3000 уникальных заданий не заявляется без отдельной проверки наполнения.
+- Этапы 6–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33614,6 +33615,54 @@ return{ok:issues.length===0,issues:issues,balance:A.UMX.wallet()};
 };
 P.registerModule("virtualEconomy",economy);
 P.emit("economy:ready",{balance:economy.balance(),currency:economy.currency});
+}
+install();
+})(window);
+</script>
+
+<script id="umLevelCatalogBridgeV1">
+/* UM_LEVEL_CATALOG_BRIDGE_V1 — реестр фактических генераторов и учёт повторов. */
+(function(W){
+"use strict";
+if(W.__UM_LEVEL_CATALOG_BRIDGE_V1__)return;
+W.__UM_LEVEL_CATALOG_BRIDGE_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.ORDER||!A.META||!A.G||!A.Ledger||!A.Save){
+if(tries++<120)W.setTimeout(install,100);
+return;
+}
+if(P.hasModule("levelCatalog"))return;
+var catalog={
+version:1,
+list:function(){
+return A.ORDER.map(function(key){
+var m=A.META[key]||{},g=A.G[key]||{};
+return{key:key,name:String(m.n||key),description:String(m.d||""),
+hasGenerator:typeof g.gen==="function",hasDraw:typeof g.draw==="function",
+hasCheck:typeof g.check==="function"||typeof g.submit==="function"};
+});
+},
+current:function(){
+return{level:Math.max(1,+A.Save.d.level||1),difficulty:Math.max(0,Math.min(2,+A.Save.d.diff||0)),
+gameKey:A.Play&&A.Play.type?String(A.Play.type):""};
+},
+usage:function(){
+var u=A.Ledger.uniq(),out={},total=0;
+Object.keys(u||{}).forEach(function(k){out[k]=Math.max(0,+u[k]||0);total+=out[k];});
+return{uniqueRecorded:total,byGame:out,repeatCounter:Math.max(0,+A.Ledger.d.rep||0)};
+},
+inspect:function(key){
+if(A.ORDER.indexOf(key)<0)return{ok:false,reason:"unknown-game"};
+var g=A.G[key]||{},m=A.META[key]||{},u=A.Ledger.uniq();
+return{ok:true,key:key,name:String(m.n||key),generator:typeof g.gen==="function",
+renderer:typeof g.draw==="function",checker:typeof g.check==="function"||typeof g.submit==="function",
+recordedUnique:Math.max(0,+(u&&u[key])||0)};
+}
+};
+P.registerModule("levelCatalog",catalog);
+P.emit("levels:catalog-ready",{games:A.ORDER.length});
 }
 install();
 })(window);

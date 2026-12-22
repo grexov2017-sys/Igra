@@ -51,3 +51,11 @@
 - Reviewed the generated Mines and Nonogram screenshots: their boards, clues/status, and controls are visible and fit within the mobile game panel. Reviewed the chess screenshot: the 3D board and pieces render in the narrow viewport.
 - Per-screen diagnostics reported no horizontal overflow, clipped controls, or off-center game cards. Visible button touch targets met the configured 36px minimum; puzzle cells met the compact-grid threshold. The audit also checked that games do not auto-enter fullscreen.
 - Artifact `standalone-project-test-build` (ID `17512586925`) was generated successfully. Evidence is automated Chromium only; physical Honor/Android testing remains outstanding. Multiplayer remains disabled pending server-authoritative backend deployment and validation.
+
+
+## Full regression and mobile navigation-label audit — CI run #290 (2026-12-22)
+- Run #290 for commit `51b0312b39500d93d869427a19a94c2783c6f7a6` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle tests, Playwright/Chromium setup, and the 33-game mobile launch audit all passed.
+- The mobile smoke additionally measured every non-empty chess navigation button label for horizontal clipping. The new assertion passed; chess navigation remained visible within the stage and above the fixed dock.
+- Reviewed the actual #290 mobile screenshots at 320px: the 3D chessboard and pieces render, Mines' 8×8 grid and mode/hint/restart controls fit, and the Nonogram grid with row/column clues and mode/undo controls fits the game card.
+- Artifact `standalone-project-test-build` (ID `17513180949`) contains both standalone HTML files and the three reviewed screenshots. Main and release HTML are byte-identical in the artifact.
+- This remains automated Chromium coverage, not physical Honor/Android testing. The compact chess mode label is ellipsized in the screenshot but does not overflow its button; consider whether its wording/layout should be improved in a later visual-polish pass. Multiplayer remains disabled pending server-authoritative backend deployment and validation; Supabase migration is not deployed and universal invites are inactive.

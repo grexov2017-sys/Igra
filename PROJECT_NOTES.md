@@ -100,3 +100,6 @@
 - Verified Sudoku campaign suite: 9,000 generated puzzles, each with a valid complete solution and exactly one solution.
 - Verified Sea Battle water renderer uses local linear/radial gradients and no repeated bitmap tiling or remote texture dependency.
 - Rebuilt and verified card-free standalone distribution; `dist/Igra-standalone.html` synchronized with the latest verified standalone commit. No paths or HTML references matching Durak, Poker, Mafia dealer assets or templates remain in the four audited branches.
+
+- Additional mobile polish: 2D/3D chess mode switches and 3D overlay controls now have at least 42px touch targets on phones; the mobile smoke test explicitly asserts both chess mode buttons meet that size.
+- Multiplayer audit refinement: current browser `pid()` is a local profile identifier and requests use only the public Supabase key; neither is authenticated player identity. Before server-authoritative moves, add Supabase Auth without Google (anonymous Auth if enabled) and bind the server-side player to verified `auth.uid()`.

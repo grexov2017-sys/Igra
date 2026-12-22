@@ -348,7 +348,7 @@ body.fs .note{display:none}
 .btn-bad{background:linear-gradient(135deg,#ff5f6d,#dc2626);color:#fff;border-color:transparent}
 .btn-ghost{background:#ffffff0f;border-color:var(--line2)}
 .btn-sm{min-height:38px;padding:8px 10px;font-size:12.5px;border-radius:var(--r-s)}
-.btn-xs{min-height:32px;padding:5px 9px;font-size:11.5px;border-radius:10px}
+.btn-xs{min-height:36px;padding:7px 9px;font-size:11.5px;border-radius:10px}
 .btn-wide{width:100%}
 .row{display:flex}
 .row>*{flex:1;min-width:0}
@@ -16841,7 +16841,7 @@ s.textContent=
 '.chesspro-clk.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px #ffc24733}'+
 '.chesspro-clk.low{border-color:var(--bad);color:var(--bad)}'+
 '.chesspro-nav{display:flex;gap:5px;justify-content:center;margin-top:6px}'+
-'.chesspro-nav button{min-width:38px;height:30px;border-radius:9px;background:var(--card2);border:1px solid var(--line2);font-weight:900;font-size:13px;color:var(--txt)}'+
+'.chesspro-nav button{min-width:38px;min-height:36px;height:36px;border-radius:9px;background:var(--card2);border:1px solid var(--line2);font-weight:900;font-size:13px;color:var(--txt)}'+
 '.chesspro-mv{cursor:pointer;padding:1px 4px;border-radius:6px}'+
 '.chesspro-mv:hover{background:#ffffff14}.chesspro-mv.on{background:#ffc24733;color:var(--gold)}'+
 '.chesspro-evlab{font:900 11px ui-monospace,Menlo,Consolas,monospace;color:var(--dim);text-align:center;margin-top:3px}'+
@@ -16861,7 +16861,7 @@ s.textContent=
 '.chesspro-dot.on{background:#3ddc97;box-shadow:0 0 8px #3ddc9788}'+
 '.chesspro-fx{flex:1;min-width:0}'+
 '.chesspro-mini{display:flex;gap:5px;flex-wrap:wrap}'+
-'.chesspro-mini button{min-height:30px;padding:4px 9px;border-radius:9px;background:var(--card3);border:1px solid var(--line2);font-size:11px;font-weight:800;color:var(--txt)}'+
+'.chesspro-mini button{min-height:36px;padding:7px 9px;border-radius:9px;background:var(--card3);border:1px solid var(--line2);font-size:11px;font-weight:800;color:var(--txt)}'+
 '.chesspro-ed{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:10px auto;max-width:340px}'+
 '.chesspro-ed button{aspect-ratio:1/1;border-radius:6px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #00000044}'+
 '.chesspro-ed .lt{background:#f0d9b5}.chesspro-ed .dk{background:#a97a4e}'+
@@ -17785,10 +17785,10 @@ s.textContent=
 'body[data-game=chess] .b3-eval{height:6px;min-height:6px;max-height:6px}'+
 'body[data-game=chess] .chesspro-clocks{height:30px;min-height:30px;max-height:30px;align-items:stretch}'+
 'body[data-game=chess] .chesspro-clk{height:26px;line-height:20px;padding:2px 8px;font-size:13px;display:flex;align-items:center;justify-content:center}'+
-'body[data-game=chess] .chesspro-nav{height:30px;min-height:30px;max-height:30px}'+
+'body[data-game=chess] .chesspro-nav{height:auto;min-height:36px;max-height:none}'+
 'body[data-game=chess] #stage{padding-bottom:18px;scroll-padding-bottom:18px}'+
 'body[data-game=chess] #stage>.card{margin:0 auto 12px!important;flex:0 0 auto;min-height:max-content}'+
-'body[data-game=chess] .chesspro-nav button{height:30px}'+
+'body[data-game=chess] .chesspro-nav button{height:36px;min-height:36px}'+
 'body[data-game=chess] .chesspro-bar{height:50px;min-height:50px;max-height:50px}'+
 'body[data-game=chess] .chesspro-tile{min-height:50px;height:50px}'+
 'body[data-game=chess] .b2-wrap,body[data-game=chess] .chess3d-root,body[data-game=chess] .chess-board-host{transition:none!important;animation:none!important}'+
@@ -22842,7 +22842,7 @@ body[data-game=sea].bsc-on .bsp3-bar,
 body[data-game=sea].bsc-on .bsp-info{display:none!important}
 body[data-game=sea].bsc-on.bsc-battle .sea-ctrl,
 body[data-game=sea].bsc-on.bsc-battle .sea-dock{display:none!important}
-.bsc-btn{flex:0 0 auto;width:38px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-size:16px;display:flex;align-items:center;justify-content:center}
+.bsc-btn{flex:0 0 auto;width:38px;height:36px;min-height:36px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-size:16px;display:flex;align-items:center;justify-content:center}
 .bsc-btn:active{transform:scale(.92)}
 .bsc-ov{position:fixed;inset:0;z-index:94;display:none;align-items:flex-end;justify-content:center;background:#04070f99}
 .bsc-ov.on{display:flex}

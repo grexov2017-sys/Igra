@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 
 (async()=>{
   const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  const context=await browser.newContext({viewport:{width:320,height:740},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const page=await context.newPage(),errors=[];
   page.on("pageerror",e=>errors.push(e.stack||e.message));
   const origin="http://127.0.0.1:8765";
@@ -42,7 +42,30 @@ const {chromium}=require("playwright");
       assert.equal(start.fallback,false,key+" does not show generator fallback");
       assert.equal(view.fallback,false,key+" does not show a rendering fallback");
       assert.ok(view.stageWidth>250,key+" has a usable mobile stage width");
+      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2);
+      assert.equal(overflow,false,key+" has no horizontal page overflow");
     }
+    await page.evaluate(()=>{
+      const A=window.__UM_DEBUG__;
+      A.Screens.games();
+      A.Play.startFree("sudoku");
+    });
+    const sudoku=await page.evaluate(()=>{
+      const board=document.querySelector("#stage .sd");
+      const card=board&&board.closest(".card");
+      const cells=board?[...board.querySelectorAll(".sdc")]:[];
+      const pad=board&&board.parentElement.querySelector(".pad");
+      const b=board&&board.getBoundingClientRect(),c=card&&card.getBoundingClientRect();
+      return {boardWidth:b&&b.width,cardWidth:c&&c.width,cellWidth:cells[0]&&cells[0].getBoundingClientRect().width,
+        centerOffset:b&&c?Math.abs((b.left+b.right)/2-(c.left+c.right)/2):999,
+        padButtonHeight:pad&&pad.querySelector("button")&&pad.querySelector("button").getBoundingClientRect().height,
+        pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
+    });
+    assert.ok(sudoku.boardWidth>=250,"Sudoku board uses the 320px phone width: "+JSON.stringify(sudoku));
+    assert.ok(sudoku.cellWidth>=27,"Sudoku cells remain readable on a 320px phone: "+JSON.stringify(sudoku));
+    assert.ok(sudoku.centerOffset<=3,"Sudoku board is horizontally centered: "+JSON.stringify(sudoku));
+    assert.ok(sudoku.padButtonHeight>=40,"Sudoku number keys have touch-friendly height: "+JSON.stringify(sudoku));
+    assert.ok(sudoku.pageWidth<=sudoku.viewportWidth+2,"Sudoku does not cause horizontal page overflow");
     await page.evaluate(()=>{
       const A=window.__UM_DEBUG__;
       A.Screens.games();

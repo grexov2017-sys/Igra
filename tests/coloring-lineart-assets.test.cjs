@@ -20,7 +20,7 @@ assert.match(moduleText,/function drawLineArt\(S,root\)/);
 assert.match(moduleText,/function makeRegions\(\)/);
 assert.match(moduleText,/canvas\.addEventListener\("click"/);
 assert.match(moduleText,/persist\(\)/);
-assert.match(moduleText,/if\(LINE_ART_ASSETS\[S\.cat\]&&S\.index<=LINE_ART_ASSETS\[S\.cat\]\.length\)/);
+assert.match(moduleText,/if\(LINE_ART_ASSETS\[S\.cat\]&&S\.index<=LINE_ART_ASSETS\[S\.cat\]\.length&&typeof A\.E\("canvas"\)\.getContext==="function"\)/);
 assert.equal(html,release,"standalone release must match main HTML exactly");
 const mapStart=moduleText.indexOf("var LINE_ART_ASSETS=")+"var LINE_ART_ASSETS=".length;
 const mapEnd=moduleText.indexOf(";\nfunction drawLineArt",mapStart);

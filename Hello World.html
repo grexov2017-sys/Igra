@@ -33393,7 +33393,8 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 3: добавлен интеграционный слой существующих систем профиля, статистики, достижений и сохранений в UMProject. Проверена структура и наличие зависимостей; требуется функциональное тестирование в браузере.
 - Этап 4: добавлен единый интерфейс экономики поверх существующего кошелька UMX: баланс, начисление, списание, проверка доступности покупки, журнал операций и дневная сводка. Новое хранилище монет не создавалось; требуется функциональное тестирование покупок и начислений в браузере.
 - Этап 5: добавлен реестр фактических генераторов по играм, диагностика наличия генератора/отрисовки/проверки, чтение текущего уровня и сложности, а также сводка уже записанных уникальных заданий через существующий Ledger. Сам объём 3000 уникальных заданий не заявляется без отдельной проверки наполнения.
-- Этапы 6–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
+- Этапы 7–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33663,6 +33664,43 @@ recordedUnique:Math.max(0,+(u&&u[key])||0)};
 };
 P.registerModule("levelCatalog",catalog);
 P.emit("levels:catalog-ready",{games:A.ORDER.length});
+}
+install();
+})(window);
+</script>
+
+<script id="umMechanicsAuditV1">
+/* UM_MECHANICS_AUDIT_V1 — структурная диагностика игровых движков без вмешательства в ходы. */
+(function(W){
+"use strict";
+if(W.__UM_MECHANICS_AUDIT_V1__)return;
+W.__UM_MECHANICS_AUDIT_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.ORDER||!A.G||!A.Play){if(tries++<120)W.setTimeout(install,100);return;}
+if(P.hasModule("mechanicAudit"))return;
+var methods=["gen","draw","stop","key","hint","tap","resume","help"];
+var audit={
+methods:methods.slice(),
+inspect:function(key){
+if(A.ORDER.indexOf(key)<0)return{ok:false,reason:"unknown-game"};
+var g=A.G[key]||{},present={},missing=[];
+methods.forEach(function(k){present[k]=typeof g[k]==="function";if(k==="gen"||k==="draw")if(!present[k])missing.push(k);});
+return{ok:missing.length===0,key:key,handlers:present,missingCore:missing};
+},
+all:function(){
+var rows=A.ORDER.map(function(k){return this.inspect(k);},this),bad=rows.filter(function(x){return !x.ok;});
+return{total:rows.length,structurallyReady:rows.length-bad.length,issues:bad};
+},
+session:function(){
+var p=A.Play||{},active=!!p.type;
+return{active:active,game:active?String(p.type):"",mode:String(p.mode||""),
+level:Math.max(1,+p.level||+A.Save.d.level||1),hasState:!!p.state};
+}
+};
+P.registerModule("mechanicAudit",audit);
+P.emit("mechanics:audit-ready",audit.all());
 }
 install();
 })(window);

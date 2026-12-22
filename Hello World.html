@@ -22788,7 +22788,7 @@ body[data-game=sea].bsc-on.bsc-battle .sea-dock{display:none!important}
 /* [BS-CLEAN] МорБой: полный экран, ящик 🧰, без мигания. Изолировано, только sea. */
 (function(){
 "use strict";
-var W=window,D=document,A=null,tries=0;
+var W=window,D=document,A=null,tries=0,g=null,watchTimer=0;
 function poll(){A=W.__UM_DEBUG__;if(A&&A.G&&A.G.sea&&A.Play&&A.DB){install();return;}if(tries++<300)setTimeout(poll,120);}
 function sea(){var S=A.Play.state;return (A.Play.type==="sea"&&S&&S.my&&S.en)?S:null;}
 function online(){try{return !!(W.NetPlay&&W.NetPlay.inMatch&&W.NetPlay.inMatch());}catch(e){return false;}}
@@ -22845,9 +22845,14 @@ function mountBtn(S){var top=S.ui&&S.ui.root?S.ui.root.querySelector(".sea-top")
 if(!btn||!btn.parentNode){btn=A.E("button","bsc-btn","🧰");btn.type="button";btn.title="Всё лишнее -- здесь";
 btn.onclick=function(e){e.preventDefault();open();};top.appendChild(btn);}}
 function install(){if(W.__BSC__)return;W.__BSC__=1;
-setInterval(function(){
+g=A.G.sea;
+var odraw=g.draw,ostop=g.stop;
+g.draw=function(){if(sea())startWatch();return typeof odraw==="function"?odraw.apply(this,arguments):undefined;};
+g.stop=function(){var r=typeof ostop==="function"?ostop.apply(this,arguments):undefined;stopWatch();return r;};
+D.addEventListener("visibilitychange",watchVisibility);
+function watchTick(){
 var S=sea();
-if(!S){D.body.classList.remove("bsc-on","bsc-battle");close();return;}
+if(!S){D.body.classList.remove("bsc-on","bsc-battle");close();stopWatch();return;}
 D.body.classList.add("bsc-on");
 var battle=(S.phase==="battle"||S.phase==="over");
 D.body.classList.toggle("bsc-battle",battle);
@@ -22865,7 +22870,12 @@ if(free.length){var p=free[Math.floor(Math.random()*free.length)];A.toast("⏰ �
 }else deadline=0;
 }else if(ov){var t2=ov.querySelector('[data-r="tm"]');if(t2)t2.style.display="none";}
 lastTurn=S.turn;
-},300);}
+}
+function startWatch(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick,300);}
+function stopWatch(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchVisibility(){if(D.hidden)stopWatch();else if(sea())startWatch();}
+if(sea())startWatch();
+}
 poll();
 })();
 </script>

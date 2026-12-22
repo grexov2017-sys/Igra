@@ -26485,7 +26485,7 @@ if(!solved[flat])break;i=(i+1)%n;w=q[i];}
 return w;}
 function d3Status(){return D3.ready?("База: "+Math.min(D3GOAL,D3.words.length)+" ребусов"):"База: загрузка…";}
 API.dict3={load:d3Load,queue:d3Queue,word:d3WordFor,mark:d3Mark,solved:d3Solved,status:d3Status,goal:D3GOAL};
-d3Load(false);
+
 function hudFix(st){
 later(function(){
 if(!ROOT)return;
@@ -26509,6 +26509,7 @@ var D3COMPOUND=("ЗАМОК НАСОС ПОДНОС КОТЛЕТА РЫБАЛК�
 "БОМБОЧКА КОЛОКОЛЬЧИК МЯЧИК ПОДАРОЧЕК РЮКЗАЧОК ЧЕМОДАНЧИК ТЕЛЕФОНЧИК КОМПАСИК ВЕДЕРКО МЫЛЬНИЦА КОРЗИНКА "+
 "УНИТАЗИК ВАННОЧКА СТУЛЬЧИК КРОВАТКА МОНЕТКА НОСОРОГ КОСТОРЕЗ СНЕГОПАД СНЕГОВИК ДОЖДЕВИК ВОЛНОРЕЗ ЛИСТОПАД "+
 "ЗВЕЗДОПАД РОДИНА СТОЛИЦА ТРИБУНА СЕМЬЯ").split(/\s+/);
+d3Load(false);
 function d3Buildable(w){
 var L,p,k,i;
 for(L=Math.min(6,w.length-1);L>=2;L--)for(p=0;p+L<=w.length;p++){var s=w.substr(p,L);if(s!==w&&DIDX[s])return true;}

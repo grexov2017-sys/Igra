@@ -67,8 +67,8 @@ const {chromium}=require("playwright");
       assert.ok(view.stageWidth>250,key+" has a usable mobile stage width");
       await inspectScreen("game:"+key);
       if(key==="chess"){
-        await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-ico[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
-        const chessControl=await page.locator("#stage .chesspro-ico[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
+        await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-panel button[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
+        const chessControl=await page.locator("#stage .chesspro-panel button[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
       }
       if(key==="wordsearch"){

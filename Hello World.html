@@ -32870,8 +32870,13 @@ function drawLineArt(S,root){
     var labels=new Int32Array(n),queue=new Int32Array(n),regions=[{excluded:true,area:0}],id=0,big=0,bigArea=0;
     for(var s=0;s<n;s++){if(labels[s])continue;var p=s*4,lum=(d[p]*299+d[p+1]*587+d[p+2]*114)/1000;if(lum<205){labels[s]=-1;continue;}
       id++;var qh=0,qt=0,sumX=0,sumY=0;queue[qt++]=s;labels[s]=id;
-      while(qh<qt){var at=queue[qh++],x=at%w,y=(at/w)|0,nb=[];sumX+=x;sumY+=y;if(x)nb.push(at-1);if(x+1<w)nb.push(at+1);if(y)nb.push(at-w);if(y+1<h)nb.push(at+w);
-        for(var j=0;j<nb.length;j++){var ni=nb[j];if(labels[ni])continue;var z=ni*4,L=(d[z]*299+d[z+1]*587+d[z+2]*114)/1000;if(L>=205){labels[ni]=id;queue[qt++]=ni;}else labels[ni]=-1;}
+      while(qh<qt){
+        var at=queue[qh++],x=at%w,y=(at/w)|0;sumX+=x;sumY+=y;
+        var ni,z,L;
+        if(x){ni=at-1;if(!labels[ni]){z=ni*4;L=(d[z]*299+d[z+1]*587+d[z+2]*114)/1000;if(L>=205){labels[ni]=id;queue[qt++]=ni;}else labels[ni]=-1;}}
+        if(x+1<w){ni=at+1;if(!labels[ni]){z=ni*4;L=(d[z]*299+d[z+1]*587+d[z+2]*114)/1000;if(L>=205){labels[ni]=id;queue[qt++]=ni;}else labels[ni]=-1;}}
+        if(y){ni=at-w;if(!labels[ni]){z=ni*4;L=(d[z]*299+d[z+1]*587+d[z+2]*114)/1000;if(L>=205){labels[ni]=id;queue[qt++]=ni;}else labels[ni]=-1;}}
+        if(y+1<h){ni=at+w;if(!labels[ni]){z=ni*4;L=(d[z]*299+d[z+1]*587+d[z+2]*114)/1000;if(L>=205){labels[ni]=id;queue[qt++]=ni;}else labels[ni]=-1;}}
       }
       regions[id]={area:qt,excluded:qt<8,target:1+((id-1)%9),cx:sumX/qt,cy:sumY/qt};if(qt>bigArea){bigArea=qt;big=id;}
     }
@@ -32898,7 +32903,7 @@ function drawLineArt(S,root){
   img.onerror=function(){status.textContent="Не удалось загрузить контурный рисунок.";};
   var pageSvg=makeOriginalLineArt(S.cat,S.index);
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(pageSvg);
-  canvas.addEventListener("click",function(ev){if(!model||S.done)return;var r=canvas.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)*canvas.width/r.width),y=Math.floor((ev.clientY-r.top)*canvas.height/r.height),rid=model.labels[y*model.w+x],region=model.regions[rid];if(rid<=0||!region||region.excluded){A.toast("Выбери замкнутую область рисунка");return;}var nextColor=colors[S.lineColor].match(/\w\w/g).map(function(v){return parseInt(v,16);});if(paint[rid]&&paint[rid].join(",")===nextColor.join(","))return;history.push({id:rid,old:paint[rid]?paint[rid].slice():null});paint[rid]=nextColor;persist();render();undo.disabled=!history.length;check();});
+  canvas.addEventListener("click",function(ev){if(!model||S.done)return;var r=canvas.getBoundingClientRect(),x=Math.max(0,Math.min(canvas.width-1,Math.floor((ev.clientX-r.left)*canvas.width/r.width))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((ev.clientY-r.top)*canvas.height/r.height))),rid=model.labels[y*model.w+x],region=model.regions[rid];if(rid<=0||!region||region.excluded){A.toast("Выбери замкнутую область рисунка");return;}var nextColor=colors[S.lineColor].match(/\w\w/g).map(function(v){return parseInt(v,16);});if(paint[rid]&&paint[rid].join(",")===nextColor.join(","))return;history.push({id:rid,old:paint[rid]?paint[rid].slice():null});paint[rid]=nextColor;persist();render();undo.disabled=!history.length;check();});
   undo.onclick=function(){if(!history.length||S.done)return;var h=history.pop();if(h.old)paint[h.id]=h.old;else delete paint[h.id];persist();render();undo.disabled=!history.length;check();};
   reset.onclick=function(){if(S.done)return;paint={};history=[];persist();ctx.drawImage(img,0,0);render();undo.disabled=true;check();};
   S.ui={root:root,status:status,undo:undo};

@@ -15892,7 +15892,7 @@ function css(){
 if(doc.getElementById("netCSS"))return;
 var s=doc.createElement("style");s.id="netCSS";
 s.textContent='.net-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin:2px 0 8px}'+
-'.net-bar .chip{cursor:default}.net-btn{padding:7px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line2);font-size:12px;font-weight:800;color:var(--txt)}'+
+'.net-bar .chip{cursor:default}.net-btn{min-height:40px;padding:8px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line2);font-size:12px;font-weight:800;color:var(--txt);display:inline-flex;align-items:center;justify-content:center}'+
 '.net-btn.acc{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101f;border-color:transparent}'+
 '.net-code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;font-weight:900;color:var(--gold)}'+
 '.net-lobby .row{margin-top:8px}';

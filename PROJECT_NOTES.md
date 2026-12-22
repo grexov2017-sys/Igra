@@ -59,3 +59,10 @@
 - Reviewed the actual #290 mobile screenshots at 320px: the 3D chessboard and pieces render, Mines' 8×8 grid and mode/hint/restart controls fit, and the Nonogram grid with row/column clues and mode/undo controls fits the game card.
 - Artifact `standalone-project-test-build` (ID `17513180949`) contains both standalone HTML files and the three reviewed screenshots. Main and release HTML are byte-identical in the artifact.
 - This remains automated Chromium coverage, not physical Honor/Android testing. The compact chess mode label is ellipsized in the screenshot but does not overflow its button; consider whether its wording/layout should be improved in a later visual-polish pass. Multiplayer remains disabled pending server-authoritative backend deployment and validation; Supabase migration is not deployed and universal invites are inactive.
+
+
+## Product originality requirements — reaffirmed 2026-12-22
+- The portal «УМНЫЙ МОЗГ» must remain one coherent, independently designed original product, not a set of clones or lookalikes.
+- Every remaining game and portal screen must use original visual design, layout, wording, artwork, animations, and independently implemented game presentation. Do not copy third-party branding, signature screens, proprietary art, text, or distinctive interface arrangements; do not make superficial reskins of another product.
+- Generic genre conventions and well-known rules (for example, chess, Sudoku, or Snake) may be used, but the presentation, assets, code, progression, and product identity must be independently created. Check each substantial new feature against this requirement during review.
+- Keep the 33-game scope; «Дурак» and «Покер» remain removed.

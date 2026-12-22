@@ -132,7 +132,7 @@ box.appendChild(inp);var filt=el("div","um-filter");filt.setAttribute("role","gr
 function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
 var term=query.trim().toLowerCase();W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k+" "+(groups[k]||"")).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
 list.appendChild(gameCard(k,drawList));shown++;});
-resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length);
+resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length;
 if(!list.children.length){var empty=el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию.");empty.setAttribute("role","status");empty.setAttribute("aria-live","polite");list.appendChild(empty);}
 }
 drawList();

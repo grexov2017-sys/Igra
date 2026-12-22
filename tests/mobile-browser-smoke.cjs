@@ -218,6 +218,23 @@ const {chromium}=require("playwright");
     }));
     assert.ok(dimensions.document<=dimensions.viewport+2,"coloring album has no horizontal page overflow");
     assert.ok(dimensions.buttons.every(h=>h>=38),"coloring category and album controls have touch-friendly height");
+    await page.locator("#stage button").filter({hasText:"Животные"}).first().click();
+    await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll("#stage .color-swatch").length===9,null,{timeout:5000});
+    const paletteAudit=await page.locator("#stage .color-swatch").evaluateAll(els=>els.map(el=>({
+      number:(el.innerText||"").trim(),
+      background:getComputedStyle(el).backgroundColor,
+      foreground:getComputedStyle(el).color,
+      height:el.getBoundingClientRect().height,
+      label:el.getAttribute("aria-label")
+    })));
+    assert.equal(paletteAudit.length,9,"coloring page exposes all nine numbered color swatches");
+    assert.equal(new Set(paletteAudit.map(x=>x.background)).size,9,"coloring swatches render nine distinct real background colors: "+JSON.stringify(paletteAudit));
+    assert.ok(paletteAudit.every(x=>x.background!=="rgb(0, 0, 0)"&&x.background!=="rgba(0, 0, 0, 0)"&&x.foreground!=="rgb(0, 0, 0)"&&x.height>=54&&x.label),"coloring swatches are visible, numbered, touch-sized and accessible: "+JSON.stringify(paletteAudit));
+    const coloringCanvas=await page.locator("#stage canvas").count();
+    assert.ok(coloringCanvas>0,"coloring page renders its original line-art canvas");
+    const fs=require("node:fs");fs.mkdirSync("artifacts",{recursive:true});
+    await page.screenshot({path:"artifacts/coloring-palette-mobile.png",fullPage:false});
     assert.deepEqual(errors,[],"no uncaught browser errors while launching all games");
     // Repeat the sculpted 3D chess render at a desktop viewport so the model is
     // inspected at a useful scale as well as on the narrow mobile layout.

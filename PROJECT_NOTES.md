@@ -147,3 +147,11 @@
 - User explicitly requires every game shown in concept pictures to be realized in the project as closely as possible, including the complete visual presentation and working interactions; concept pictures are implementation specifications, not decorative mockups.
 - Added `VISUAL_IMPLEMENTATION_SPEC.md` as the acceptance contract for image-to-game implementation, original art/legal boundaries, per-game state coverage, phone/desktop visual review, and known release safeguards.
 - Continue using the approved original premium cartoon-3D blue/gold visual direction across the entire portal and all game screens. Do not claim completion until actual rendered screenshots and interactions have been reviewed.
+
+
+## Shared visual shell pass — larger game panels and phone controls (2026-12-22)
+- Increased the shared stage card width to a capped 900px and gave it responsive internal padding, so ordinary game panels use more of the available screen rather than looking cramped.
+- Applied the shared stage width rule to custom `#game-*` roots as well, while preserving each game's own board/artwork layout.
+- Kept ordinary controls in standard game cards at a 48px minimum height and enhanced the catalog tile icon's glossy highlight.
+- Added `tests/visual-shell.test.cjs` to guard the shared width, touch-height, glossy treatment, mobile rule and byte-identical standalone builds.
+- This is a shared layout/accessibility pass, not a claim that every game's full concept-image match is complete. Continue per-game rendered visual QA; automated CI/mobile Chromium does not replace physical Android review.

@@ -16816,6 +16816,8 @@ g.ai=function(S){try{aiMove(S);}catch(e){}};
 g.undo=function(S){try{undo(S);}catch(e){}};
 g.hint=function(S){try{hint(S);}catch(e){}};
 g.finish=function(S,st){try{finish(S,st);}catch(e){}};
+/* If the chess adapter is installed after the first board draw, attach its controls immediately. */
+if(Play.type==="chess"&&Play.state){try{decorate(Play.state);}catch(e){}}
 presence();rtOpen();
 if(!window.__UM_SOCIAL_POLL){window.__UM_SOCIAL_POLL=setInterval(function(){try{socialPoll(Play.type==="chess"?Play.state:null);}catch(e){}},8000);}
 return true;}

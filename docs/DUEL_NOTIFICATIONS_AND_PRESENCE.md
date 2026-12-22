@@ -31,3 +31,11 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 5. Closing the tab marks offline by stale-presence expiry; reconnect restores latest state.
 6. Test Android viewport and touch targets; notification must not cover critical controls and can be dismissed.
 7. Verify authorization/RLS and server-side room validation before enabling non-chess duel buttons.
+
+
+## Repository migration added (2026-12-22)
+- Added `supabase/migrations/202612220001_universal_presence_and_game_invites.sql`.
+- It defines authenticated presence, generic invite records with idempotency keys and expiry, private duel-room/member records, participant-only invite reads, sender-only pending invite creation, and recipient/sender RPCs for accept/decline and cancel.
+- Accepting a pending invite locks the invite row, checks recipient and expiry, then creates one room and both memberships in the same transaction. The function returns the existing status on repeat response, preventing a second room from being created.
+- This migration is committed to GitHub only. It has NOT been applied to the user's Supabase project. Do not claim presence or generic invites are live until the migration is applied and tested against the actual Supabase Auth configuration and RLS.
+- This migration provides presence/invitation/room membership only. It does NOT implement authoritative game moves, game-specific validators, push notifications, or non-chess multiplayer adapters.

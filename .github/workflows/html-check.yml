@@ -20,8 +20,10 @@ jobs:
           node-version: 22
       - name: Check HTML and game invariants
         run: node scripts/check-html.mjs
-      - name: Check coloring module syntax
-        run: node --check games/coloring.js
+      - name: Check game module syntax
+        run: |
+          node --check games/coloring.js
+          node --check games/tictactoe.js
       - name: Verify standalone release matches the main HTML
         run: node tests/release-sync.test.cjs
       - name: Test coloring album progression and persistence

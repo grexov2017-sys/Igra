@@ -26,10 +26,10 @@ assert.ok(html.includes("function frame(ts){if(dead)return;if(!D.getElementById(
 assert.ok(html.includes("function onVisibility(){if(D.hidden){if(raf){W.cancelAnimationFrame(raf);raf=0;}return;}if(!dead&&ctx&&!reduce&&!raf)raf=W.requestAnimationFrame(frame);}"));
 assert.ok(html.includes("D.removeEventListener(\"visibilitychange\",onVisibility);"));
 assert.ok(html.includes("D.addEventListener(\"visibilitychange\",onVisibility);"));
-/* Intro splash must release its polling interval and visibility listener after removal. */
-assert.ok(html.includes("function stop(){\nif(dead)return;dead=true;\nif(t){clearInterval(t);t=0;}\ndocument.removeEventListener(\"visibilitychange\",onVisibility);\n}"));
-assert.ok(html.includes("function onVisibility(){\nif(!document.getElementById(\"splash\")){stop();return;}"));
-assert.ok(html.includes("if(document.getElementById(\"splash\"))spSync();else stop();"));
+/* New Year splash must release RAF, timers and visibility listeners on teardown. */
+assert.ok(html.includes('function destroy(){if(dead)return;dead=true;\nif(raf){W.cancelAnimationFrame(raf);raf=0;}\nif(timer){clearInterval(timer);timer=0;}\nif(guard){clearTimeout(guard);guard=0;}\nW.removeEventListener("resize",onResize);D.removeEventListener("pointerdown",gesture);D.removeEventListener("visibilitychange",onVisibility);'));
+assert.ok(html.includes('if(!D.getElementById("splash")){destroy();return;}'));
+assert.ok(html.includes('guard=setTimeout(destroy,15000);'));
 
 /* Chess 3D renderer must stop RAF in background and resume exactly once. */
 assert.match(html,/function loop\(\)\{if\(st\.dead\)return;if\(doc\.hidden\)\{st\.raf=0;return;\}st\.raf=requestAnimationFrame\(loop\);/);

@@ -222,11 +222,12 @@ const {chromium}=require("playwright");
     await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
     await page.waitForFunction(()=>{const c=document.querySelector("#stage canvas");return !!c&&c.width>0&&c.height>0;},null,{timeout:10000});
     const coloringCanvas=await page.evaluate(()=>{
-      const canvas=document.querySelector("#stage canvas"),rect=canvas.getBoundingClientRect();
-      const root=canvas.parentElement.parentElement,note=root.querySelector(".note");
-      const before=note.textContent,palette=[...root.querySelectorAll(".color-swatch")];
+      const paletteNode=document.querySelector("#stage .color-swatch");
+      const root=paletteNode&&paletteNode.parentElement,canvas=root&&root.querySelector("canvas"),rect=canvas&&canvas.getBoundingClientRect();
+      if(!canvas)throw new Error("Coloring page canvas was not found beside its palette");
+      const note=root.querySelector(".note"),before=note.textContent,palette=[...root.querySelectorAll(".color-swatch")];
       const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-      let dark=0;for(let i=0;i<pixels.length;i+=16)if(pixels[i]<100&&pixels[i+1]<100&&pixels[i+2]<100)dark++;
+      let dark=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>0&&pixels[i]<100&&pixels[i+1]<100&&pixels[i+2]<100)dark++;
       canvas.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:rect.left+rect.width*.5,clientY:rect.top+rect.height*.34}));
       return {width:canvas.width,height:canvas.height,dark,filled:note.textContent!==before,status:note.textContent,
         palette:palette.length,backgrounds:palette.map(b=>getComputedStyle(b).backgroundColor),minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),

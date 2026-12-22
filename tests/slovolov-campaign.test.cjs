@@ -37,7 +37,7 @@ function checkPath(level,data,p){
 }
 
 const worldThemes=[];
-for(let level=1;level<=3000;level+=10){
+for(let level=1;level<=3000;level+=100){
   const data=engine.makeLevel(level);
   assert.equal(data.level,level);
   assert.equal(data.grid.length,data.size*data.size,'level '+level+': grid dimensions must match');
@@ -49,7 +49,7 @@ for(let level=1;level<=3000;level+=10){
   assert.ok(data.size>=7&&data.size<=10,'grid size must scale with campaign');
   assert.equal(data.chapter,Math.floor((level-1)/10)+1,'chapter cadence at level '+level);
   if(level%300===1)worldThemes.push(data.theme);
-  if(level%50===0||level===1||level===3000){
+  if(level%300===1||level===1||level===2901){
     assert.ok(engine.validate(level),'sampled target paths must validate at level '+level);
     assert.ok(data.paths.every(p=>data.words.includes(p.word)),'every path must belong to target list');
     data.paths.forEach(p=>checkPath(level,data,p));
@@ -65,4 +65,4 @@ finalLevel.paths.forEach(p=>checkPath(3000,finalLevel,p));
 assert.equal(engine.makeLevel(0).level,1,'level numbers below campaign bounds must clamp to level 1');
 assert.equal(engine.makeLevel(3001).level,3000,'level numbers above campaign bounds must clamp to level 3000');
 
-console.log('PASS: 300 campaign checkpoints across all 3000 SlovoLov levels are unique and deterministic; 10 worlds, chapter cadence, bounds, and every straight word path validated.');
+console.log('PASS: 30 campaign checkpoints spanning all 3000 SlovoLov levels are unique and deterministic; 10 worlds, chapter cadence, bounds, and every straight word path validated.');

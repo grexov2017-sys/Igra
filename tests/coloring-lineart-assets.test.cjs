@@ -26,5 +26,6 @@ const mapStart=moduleText.indexOf("var LINE_ART_ASSETS=")+"var LINE_ART_ASSETS="
 const mapEnd=moduleText.indexOf(";\nfunction drawLineArt",mapStart);
 const map=JSON.parse(moduleText.slice(mapStart,mapEnd));
 assert.ok(Object.values(map).every(Array.isArray),"each theme must expose an ordered image list");
+for(const pages of Object.values(map)) for(const svg of pages) assert.match(svg,/^<svg xmlns="[^"]+" width="\\d+" height="\\d+"/,"embedded SVGs need intrinsic dimensions");
 assert.ok(Object.values(map).reduce((sum,list)=>sum+list.length,0)>=20,"the album must provide multiple original illustrations across themes");
 console.log("Coloring line-art assets and embedded mobile region-fill integration: OK (10 themes)");

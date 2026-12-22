@@ -227,13 +227,8 @@ const {chromium}=require("playwright");
       const before=note.textContent,palette=[...root.querySelectorAll(".color-swatch")];
       const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
       let dark=0;for(let i=0;i<pixels.length;i+=16)if(pixels[i]<100&&pixels[i+1]<100&&pixels[i+2]<100)dark++;
-      for(let y=1;y<10;y++)for(let x=1;x<10;x++){
-        canvas.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:rect.left+rect.width*x/10,clientY:rect.top+rect.height*y/10}));
-        if(note.textContent!==before)return {width:canvas.width,height:canvas.height,dark,filled:true,status:note.textContent,
-          palette:palette.length,backgrounds:palette.map(b=>getComputedStyle(b).backgroundColor),minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
-          accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
-      }
-      return {width:canvas.width,height:canvas.height,dark,filled:false,status:note.textContent,
+      canvas.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:rect.left+rect.width*.5,clientY:rect.top+rect.height*.34}));
+      return {width:canvas.width,height:canvas.height,dark,filled:note.textContent!==before,status:note.textContent,
         palette:palette.length,backgrounds:palette.map(b=>getComputedStyle(b).backgroundColor),minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
         accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
     });

@@ -33417,7 +33417,7 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
 - Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этап 8: добавлены мобильные правила сенсорной доступности: минимальная высота основных кнопок 44 px, предотвращение автоматического масштабирования полей ввода на мобильных браузерах, адаптивное ограничение карточек по ширине и перенос длинных надписей на узких экранах. Принудительный fullscreen не добавлялся. Проверена структура и наличие правил; фактическое тестирование на Android ещё требуется.\n- Этап 9: добавлен модуль audioSettings поверх существующих Snd, Music и Save: единый снимок настроек, включение/выключение звука, независимая регулировка эффектов и музыки, запуск/остановка фоновой музыки и повторная попытка загрузки. Отдельное хранилище не создавалось. Проверена структура и вызовы существующих API; аудиотестирование в браузере ещё требуется.\n- Этап 10: добавлен модуль saveRecovery поверх штатных DB, Save, Stat, UM13 и Ledger. Он предоставляет диагностику доступности localStorage/IndexedDB, контроль ожидающих записей, принудительное сохранение, восстановление из зеркала IndexedDB и проверку основных полей профиля/статистики. Новое хранилище и отдельный формат сохранений не создавались. Проверена структура и соответствие существующим API; реальный сценарий восстановления в браузере требует отдельного теста.\n- Этап 11: добавлен integrityGuard для аудита реестра игр (дубликаты ID, отсутствующие META/модули, лишние записи, контроль отсутствия удалённых игр), рекурсивной проверки структурированных данных на небезопасные ключи/типы/глубину и фильтрации внешних URL до HTTP(S). Модуль не вмешивается в ход игры и не подменяет серверную проверку. Проверена структура и повторное чтение файла; полноценный аудит всех игровых сценариев ещё впереди.\n- Дополнение к этапу 5 / игра «СпичКи» (2026-12-22): генератор усилен проверкой каждого промежуточного состояния, проверкой обратного решения от стартовой позиции до целевого равенства, запретом преждевременной победы в многоходовых задачах и расширенным поиском уникального seed-варианта. Удалён небезопасный статический fallback, который мог выдавать повтор или некорректное решение. Изменение перечитано из GitHub; браузерные сценарии генерации 1/2/3 хода и Android-проверка ещё не выполнены.
 - Этап 12 (2026-12-22): добавлен onlineFoundation — единый контракт будущего транспорта, состояния offline/connected, проверка типов сетевых пакетов, ID комнаты/сообщения, sequence и размера/структуры payload, события состояния и безопасное отключение транспорта. Реального сервера, авторизации и сетевого подключения намеренно нет: пользователь ранее выбрал сначала завершить HTML-проект, затем подключать backend. Требуется браузерная проверка API; этап не считается завершённым.
-- Этап 13 (2026-12-22): добавлен personalCabinet — единый API личного кабинета поверх штатного профиля, статистики и достижений: снимок ID/имени/уровня/XP/монет/побед/серий/времени/игровой активности/достижений/коллекций, безопасное изменение отображаемого имени и проверка целостности данных. Новое хранилище не создавалось; существующие экраны профиля не дублируются. Проверена структура и повторное чтение; сценарии изменения имени и сохранения требуют браузерного теста.\n- Этапы 14–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 13 (2026-12-22): добавлен personalCabinet — единый API личного кабинета поверх штатного профиля, статистики и достижений: снимок ID/имени/уровня/XP/монет/побед/серий/времени/игровой активности/достижений/коллекций, безопасное изменение отображаемого имени и проверка целостности данных. Новое хранилище не создавалось; существующие экраны профиля не дублируются. Проверена структура и повторное чтение; сценарии изменения имени и сохранения требуют браузерного теста.\n- Этап 14 (частичная реализация): добавлен модуль virtualStore — единый программный каталог косметических тем, категории, цены только в виртуальных монетах, проверка владения, покупка через штатный THM/UMX, применение темы, снимок коллекции и аудит каталога. Полноценный общий экран магазина, дополнительные типы предметов и проверка покупок в браузере остаются в работе; этап не завершён.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -34076,6 +34076,97 @@ return{ok:issues.length===0,issues:issues};
 };
 P.registerModule("personalCabinet",api);
 P.emit("cabinet:ready",api.snapshot());
+}
+install();
+})(window);
+</script>
+
+
+<script id="umVirtualStoreV1">
+/* UM_VIRTUAL_STORE_V1 — единый каталог косметики на основе штатных тем и виртуального кошелька. */
+(function(W){
+"use strict";
+if(W.__UM_VIRTUAL_STORE_V1__)return;
+W.__UM_VIRTUAL_STORE_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.THM||!A.UMX||!A.UM13){
+if(tries++<160)W.setTimeout(install,100);
+return;
+}
+if(P.hasModule("virtualStore"))return;
+function text(v,n){return String(v==null?"":v).replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n);}
+function themes(){
+var list=Array.isArray(A.THM.list)?A.THM.list:[];
+return list.map(function(t){
+var id=text(t&&t.id,40),price=Math.max(0,Math.floor(+t.c||0));
+return{id:id,name:text(t&&t.n,80),icon:text(t&&t.i,12),category:"themes",
+price:price,currency:"UMC",owned:!!(id&&A.THM.unlocked(id)),
+equipped:!!(id&&A.UM13.profile&&A.UM13.profile.theme===id),
+free:price===0,realMoney:false};
+}).filter(function(x){return !!x.id;});
+}
+function find(id){var rows=themes();for(var i=0;i<rows.length;i++)if(rows[i].id===String(id))return rows[i];return null;}
+var api={
+version:1,
+currency:"UMC",
+paymentTypes:["virtual-coins"],
+categories:function(){return[{id:"themes",name:"Темы оформления",count:themes().length}];},
+list:function(options){
+options=options&&typeof options==="object"?options:{};
+var rows=themes();
+if(options.category)rows=rows.filter(function(x){return x.category===String(options.category);});
+if(options.owned===true)rows=rows.filter(function(x){return x.owned;});
+if(options.owned===false)rows=rows.filter(function(x){return !x.owned;});
+return rows;
+},
+get:function(id){return find(id);},
+balance:function(){return Math.max(0,Math.floor(+A.UMX.wallet()||0));},
+purchase:function(id){
+var item=find(id);
+if(!item)return{ok:false,reason:"item-not-found"};
+if(item.owned)return{ok:true,alreadyOwned:true,item:item,balance:api.balance()};
+if(item.realMoney||item.currency!=="UMC")return{ok:false,reason:"unsupported-payment"};
+if(item.price>api.balance())return{ok:false,reason:"insufficient-coins",required:item.price,balance:api.balance()};
+var ok=false;
+try{ok=!!A.THM.buy(item.id);}catch(e){return{ok:false,reason:"purchase-error",error:text(e&&e.message,120)};}
+var after=find(item.id);
+if(!ok||!after||!after.owned)return{ok:false,reason:"purchase-not-confirmed",balance:api.balance()};
+P.emit("store:purchased",{id:item.id,category:item.category,price:item.price,balance:api.balance()});
+return{ok:true,item:after,balance:api.balance()};
+},
+equip:function(id){
+var item=find(id);
+if(!item)return{ok:false,reason:"item-not-found"};
+if(!item.owned)return{ok:false,reason:"item-not-owned"};
+try{A.THM.apply(item.id);}catch(e){return{ok:false,reason:"equip-error",error:text(e&&e.message,120)};}
+var active=find(item.id);
+if(!active||!active.equipped)return{ok:false,reason:"equip-not-confirmed"};
+P.emit("store:equipped",{id:item.id,category:item.category});
+return{ok:true,item:active};
+},
+collection:function(){
+var rows=themes(),owned=rows.filter(function(x){return x.owned;});
+return{total:rows.length,owned:owned.length,locked:rows.length-owned.length,
+equipped:(rows.filter(function(x){return x.equipped;})[0]||null),
+items:owned,balance:api.balance(),currency:api.currency};
+},
+validate:function(){
+var rows=themes(),issues=[],seen=Object.create(null);
+rows.forEach(function(x){
+if(seen[x.id])issues.push("duplicate-item:"+x.id);
+seen[x.id]=1;
+if(!Number.isInteger(x.price)||x.price<0)issues.push("invalid-price:"+x.id);
+if(x.currency!=="UMC"||x.realMoney)issues.push("invalid-payment:"+x.id);
+});
+var equipped=rows.filter(function(x){return x.equipped;});
+if(equipped.length>1)issues.push("multiple-equipped-themes");
+return{ok:issues.length===0,issues:issues,total:rows.length,owned:rows.filter(function(x){return x.owned;}).length};
+}
+};
+P.registerModule("virtualStore",api);
+P.emit("store:ready",api.collection());
 }
 install();
 })(window);

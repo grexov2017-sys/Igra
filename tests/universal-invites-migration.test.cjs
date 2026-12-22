@@ -5,31 +5,31 @@ const path=require("node:path");
 const file=path.join(__dirname,"..","supabase","migrations","202612220001_universal_presence_and_game_invites.sql");
 const sql=fs.readFileSync(file,"utf8");
 const checks=[
-  ["migration has one transaction",/^begin;[\\s\\S]*^commit;\\s*$/m],
-  ["presence table has authenticated user identity",/create table if not exists public\\.um_presence \\([\\s\\S]*?user_id uuid primary key references auth\\.users\\(id\\)/],
-  ["registry table is complete and server-controlled",/create table if not exists public\\.um_multiplayer_game_registry \\([\\s\\S]*?enabled boolean not null default false[\\s\\S]*?\\);/],
-  ["room table exists before its membership foreign key",/create table if not exists public\\.um_game_rooms \\([\\s\\S]*?\\);[\\s\\S]*?create table if not exists public\\.um_game_room_members/],
-  ["invite table follows room table",/create table if not exists public\\.um_game_room_members[\\s\\S]*?create table if not exists public\\.um_game_invites/],
-  ["invite creation binds sender to auth.uid()",/values \\(\\s*auth\\.uid\\(\\),p_to_user,p_game_key/],
-  ["game invites are created only through a server RPC",/grant select on public\\.um_game_invites to authenticated/],
-  ["direct invite insert policy is absent",/drop policy if exists "invite participants read"[\\s\\S]*?drop policy if exists "room members read room"/],
-  ["direct invite writes are revoked",/revoke all on public\\.um_game_invites from anon, authenticated/],
-  ["room writes are revoked",/revoke all on public\\.um_game_rooms from anon, authenticated/],
+  ["migration has one transaction",/^begin;[\s\S]*^commit;\s*$/m],
+  ["presence table has authenticated user identity",/create table if not exists public\.um_presence \([\s\S]*?user_id uuid primary key references auth\.users\(id\)/],
+  ["registry table is complete and server-controlled",/create table if not exists public\.um_multiplayer_game_registry \([\s\S]*?enabled boolean not null default false[\s\S]*?\);/],
+  ["room table exists before its membership foreign key",/create table if not exists public\.um_game_rooms \([\s\S]*?\);[\s\S]*?create table if not exists public\.um_game_room_members/],
+  ["invite table follows room table",/create table if not exists public\.um_game_room_members[\s\S]*?create table if not exists public\.um_game_invites/],
+  ["invite creation binds sender to auth.uid()",/values \(\s*auth\.uid\(\),p_to_user,p_game_key/],
+  ["game invites are created only through a server RPC",/grant select on public\.um_game_invites to authenticated/],
+  ["direct invite insert policy is absent",/drop policy if exists "invite participants read"[\s\S]*?drop policy if exists "room members read room"/],
+  ["direct invite writes are revoked",/revoke all on public\.um_game_invites from anon, authenticated/],
+  ["room writes are revoked",/revoke all on public\.um_game_rooms from anon, authenticated/],
   ["multiplayer allowlist gates invitations",/where game_key = p_game_key and enabled = true/],
-  ["only chess is initially enabled",/values \\('chess',true\\)/],
-  ["invite expiry is fixed by server time",/now\\(\\)\\+interval '90 seconds'/],
-  ["only invite participants can read",/from_user = auth\\.uid\\(\\) or to_user = auth\\.uid\\(\\)/],
-  ["recipient-only response is enforced",/v_inv\\.to_user <> auth\\.uid\\(\\)/],
-  ["sender-only cancellation is enforced",/v_inv\\.from_user <> auth\\.uid\\(\\)/],
-  ["invite row is locked during response",/where id = p_invite_id\\s+for update/],
-  ["expired invites cannot be accepted",/v_inv\\.expires_at <= now\\(\\)/],
-  ["room and both members are created atomically",/insert into public\\.um_game_rooms[\\s\\S]*?insert into public\\.um_game_room_members[\\s\\S]*?update public\\.um_game_invites/],
-  ["duplicate invites are idempotency constrained",/unique \\(from_user,idempotency_key\\)/],
-  ["RPC execution is restricted to authenticated users",/grant execute on function public\\.um_respond_game_invite\\(uuid,boolean\\) to authenticated/],
-  ["all server-owned tables have RLS enabled",/alter table public\\.um_presence enable row level security[\\s\\S]*?alter table public\\.um_game_invites enable row level security[\\s\\S]*?alter table public\\.um_game_rooms enable row level security[\\s\\S]*?alter table public\\.um_game_room_members enable row level security/]
+  ["only chess is initially enabled",/values \('chess',true\)/],
+  ["invite expiry is fixed by server time",/now\(\)\+interval '90 seconds'/],
+  ["only invite participants can read",/from_user = auth\.uid\(\) or to_user = auth\.uid\(\)/],
+  ["recipient-only response is enforced",/v_inv\.to_user <> auth\.uid\(\)/],
+  ["sender-only cancellation is enforced",/v_inv\.from_user <> auth\.uid\(\)/],
+  ["invite row is locked during response",/where id = p_invite_id\s+for update/],
+  ["expired invites cannot be accepted",/v_inv\.expires_at <= now\(\)/],
+  ["room and both members are created atomically",/insert into public\.um_game_rooms[\s\S]*?insert into public\.um_game_room_members[\s\S]*?update public\.um_game_invites/],
+  ["duplicate invites are idempotency constrained",/unique \(from_user,idempotency_key\)/],
+  ["RPC execution is restricted to authenticated users",/grant execute on function public\.um_respond_game_invite\(uuid,boolean\) to authenticated/],
+  ["all server-owned tables have RLS enabled",/alter table public\.um_presence enable row level security[\s\S]*?alter table public\.um_game_invites enable row level security[\s\S]*?alter table public\.um_game_rooms enable row level security[\s\S]*?alter table public\.um_game_room_members enable row level security/]
 ];
 for(const [label,re] of checks) assert.match(sql,re,label);
 assert.equal((sql.match(/^begin;$/gm)||[]).length,1,"exactly one transaction begins");
 assert.equal((sql.match(/^commit;$/gm)||[]).length,1,"exactly one transaction commits");
-assert.doesNotMatch(sql,/create table if not exists public\\.um_multiplayer_game_registry \\(\\s*game_key[^;]*?\\n\\s*id uuid/,"no truncated registry declaration");
+assert.doesNotMatch(sql,/create table if not exists public\.um_multiplayer_game_registry \(\s*game_key[^;]*?\n\s*id uuid/,"no truncated registry declaration");
 console.log("Universal invites migration structure and security contract verified. Live Supabase SQL/runtime behavior still requires integration tests.");

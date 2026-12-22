@@ -32029,7 +32029,6 @@ function install(){var a=shell();if(!a||!a.G)return false;
 try{Object.defineProperty(a.G,"matches",{get:function(){return AD;},set:function(){},configurable:true,enumerable:true});}catch(e){a.G.matches=AD;}
 return true;}
 var t=0;(function w(){if(install())return;if(t++<300)setTimeout(w,120);})();
-setInterval(function(){var a=shell();if(a&&a.G&&a.G.matches!==AD)install();},1500);
 })();
 /* === [LOCK_END: GAME_MATCHES] === */
 </script>

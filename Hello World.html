@@ -4154,7 +4154,7 @@ on($("#landReset"),"click",function(){var S=Play.state;if(!S||Play.type!=="match
 on($("#landHint"),"click",function(){Play.hint();});
 /* === [LOCKED_GAME: SLOVOLOV] ЗАМОК: НЕ ИЗМЕНЯТЬ ПРИ РЕДАКТИРОВАНИИ ДРУГИХ ИГР === */
 /* Мост СловоЛов 2.0: ключ G.wordsearch сохранён для меню, марафона, HUD и umFit.
-   Движок кампании подключается на Этапе 2 через window.GameSlovolov.init(S). */
+   Движок кампании встроен ниже и запускается через window.GameSlovolov.init(S). */
 /* === SLOVOLOV 2.0 ENGINE START === */
 /* СловоЛов 2.0 — оригинальный генератор и движок кампании из 3000 уровней. */
 var GameSlovolov=(function(){
@@ -4238,7 +4238,7 @@ try{if(win.GameSlovolov&&typeof win.GameSlovolov.destroy==="function")win.GameSl
 if(S)S.ui=null;},
 key:function(S,e){if(win.GameSlovolov&&win.GameSlovolov.key){try{return win.GameSlovolov.key(S,e);}catch(_){}}return false;},
 hint:function(){if(win.GameSlovolov&&win.GameSlovolov.hint){try{win.GameSlovolov.hint();}catch(_){}return;}toast("💡 Подсказка недоступна",1600);},
-help:"СловоЛов 2.0: единая кампания уровней 1–3000 без выбора сложности. Тематические главы каждые 10 уровней, фигурные поля, лёд, змейка, шифры-боссы, бонусные слова и бустеры. 3000 уровней с тематическими главами, словами во всех направлениях и сохранением прогресса."};
+help:"СловоЛов 2.0: кампания из 3000 уникальных уровней, десять тематических миров, поиск слов по горизонтали, вертикали и диагонали в обоих направлениях, подсказки, награды и сохранение прогресса."};
 /* === [/LOCKED_GAME: SLOVOLOV] === */
 /* === 🎮 5 букв (Wordle) === */
 var WLKEYS=[

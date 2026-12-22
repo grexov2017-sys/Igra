@@ -31,6 +31,19 @@ create table if not exists public.um_game_rooms (
   created_at timestamptz not null default now()
 );
 
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'um_presence_room_id_fkey'
+      and conrelid = 'public.um_presence'::regclass
+  ) then
+    alter table public.um_presence
+      add constraint um_presence_room_id_fkey
+      foreign key (room_id) references public.um_game_rooms(id) on delete set null;
+  end if;
+end;
+$;
+
 create table if not exists public.um_game_room_members (
   room_id uuid not null references public.um_game_rooms(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -65,7 +78,7 @@ create index if not exists um_game_room_members_user_idx
   on public.um_game_room_members(user_id,joined_at desc);
 
 insert into public.um_multiplayer_game_registry(game_key,enabled)
-values ('chess',true)
+values ('chess',false)
 on conflict (game_key) do nothing;
 
 alter table public.um_presence enable row level security;
@@ -102,7 +115,7 @@ create policy "members read own membership" on public.um_game_room_members
   for select to authenticated using (user_id = auth.uid());
 
 -- The allowlist is server-controlled; clients cannot read or modify it.
--- Only chess is enabled until a server-authoritative game adapter is deployed.
+-- No game is enabled until its server-authoritative move/action adapter is deployed.
 revoke all on public.um_presence from anon, authenticated;
 revoke all on public.um_multiplayer_game_registry from anon, authenticated;
 revoke all on public.um_game_invites from anon, authenticated;

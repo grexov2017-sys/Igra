@@ -88,3 +88,10 @@
 - The browser audit now also opens the actual Three.js 3D Staunton chess mode at a 1280×900 desktop viewport and captures a desktop screenshot. The measured canvas is 445×445 CSS pixels, with no horizontal page overflow. The desktop screenshot was inspected: board, pieces, coordinate frame, controls and status are rendered; the knight silhouette is recognizable. The mobile 3D chess screenshot was also inspected at 320px CSS width; the board and pieces fit in the game card and controls remain visible.
 - Artifact `standalone-project-test-build` (ID `17514291328`) contains both HTML files and four screenshots (desktop chess, mobile chess, Mines, Nonogram). Main and standalone release HTML are byte-identical (SHA-256 `9ccbeb4d7f6adb092c4f04a8e9bdb4c903cd408885fc8cf4dd122b2c7a7e5612`).
 - This is automated Chromium evidence, not physical Honor/Android testing or a complete manual playthrough of every game. Multiplayer remains disabled pending server-authoritative backend deployment and validation; Supabase migration, presence and universal invitations are not active.
+
+
+## Coloring line-art integration — 2026-12-22
+- Added ten original monochrome SVG line-art starter pages and embedded them in both `Hello World.html` and `ru.umnymozg.igra.html`.
+- The first page in each of the ten album categories now renders a full illustrated coloring page. Taps fill enclosed regions rather than numbered grid cells; palette selection, undo, clear, per-page color persistence, and category-specific sequential unlocking are retained.
+- Added `games/coloring-regions.js` and regression coverage for enclosed-region detection and the ten embedded category assets.
+- Remaining work: expand the line-art catalog beyond the first page in each category; the later generated campaign entries still need genuine illustrations rather than the old grid generator.

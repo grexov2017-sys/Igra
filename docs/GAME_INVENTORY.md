@@ -120,14 +120,13 @@ Keep the current economy working until a replacement is implemented and tested. 
 2. Audit shared shell, save system, profile and currency before changing the visual layer.
 3. Audit games in small groups, starting with the core offline games.
 4. Build the new mobile-first portal shell around stable game adapters; preserve each game's identity and rules.
-5. Keep Mafia Poker Club and Mafia Durak Society as separate projects until each is complete and explicitly approved for catalog inclusion.
 
 
 ## Portal cosmetics: renderer integration blockers (2026-12-21)
 
-- The main 32-game `META`/`ORDER` catalog contains chess and checkers as board games, but no dedicated playing-card game. The separately planned Mafia Poker Club and Mafia Durak Society are not part of this catalog and must remain separate until independently ready.
 - Existing chessboard and chess-piece cosmetics have real renderer integration through `UMX.opt.skin`, `UMX.opt.set`, `UMX.board()` and `UMX.pieceSet()`. They can be exposed in the portal shop without inventing a new renderer.
 - A repository-wide source search did not identify a shared playing-card back renderer or a general table-surface skin contract in the main catalog. Therefore card backs and table designs remain non-purchasable in the portal shop. They should be activated only after a target renderer exposes a stable item ID and applies the selected skin in-game.
 - Profile avatars and frames are currently rendered in the portal profile screen only. They are local profile cosmetics, not yet propagated into multiplayer identity or game HUDs.
 - Victory effects are not yet wired to a portal-owned item selection. Existing generic win confetti is gameplay feedback and must not be mistaken for a purchasable victory-effect renderer.
 - These are deliberate safeguards: do not sell cosmetic items that have no visible target integration.
+\n## Removal of card-game projects\n\n- Mafia Poker Club and Mafia Durak Society, their dealer models, shared renderer, assets, tests, scripts, shop items and embedded launchers have been removed from this branch.\n- The remaining portal catalogue and its 32 core games are preserved.\n

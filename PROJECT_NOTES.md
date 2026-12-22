@@ -190,3 +190,9 @@
 - Fixed a turn guard that accidentally rejected every O move in local two-player mode. Both players can now alternate turns on the same board; the AI-only X-turn restriction is applied only in AI mode.
 - The mode switch now updates its action label and `aria-pressed`/`aria-label` state after each toggle, so the control communicates the next action and current mode accurately.
 - Added a mounted-game regression test that switches to local mode, plays X and O moves, then switches back to AI mode. The game rules and unbeatable AI remain unchanged.
+
+
+## Russian checkers — dimensional interchangeable pieces (2026-12-22)
+- Updated the shared 2D board renderer's Russian-checkers piece artwork in both standalone HTML builds. Ordinary pieces now render as dimensional cylindrical checkers with a visible thick side wall, beveled rim, inset glossy top, reflected highlights and a soft ground shadow instead of the previous shallow flat ellipse.
+- Kings receive a raised gold crown element on top of the same piece body. The board remains interactive and all pieces continue to be driven by the existing game state and legal-move engine; no rule or move logic was changed.
+- The two standalone HTML files were updated from the same exact source content. Await automated CI regression and screenshot review before calling the visual pass validated. Physical Honor/Android testing remains outstanding.

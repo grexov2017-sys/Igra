@@ -3,12 +3,12 @@ const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 
 (async()=>{
-  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-webgl"]});
   const context=await browser.newContext({viewport:{width:320,height:740},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const page=await context.newPage(),errors=[];
   page.on("pageerror",e=>errors.push(e.stack||e.message));
   const origin="http://127.0.0.1:8765";
-  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  await page.route("**/*",route=>{const u=route.request().url();if(u.startsWith(origin+"/"))return route.continue();if(u.includes("three.min.js"))return route.fulfill({path:require.resolve("three/build/three.min.js"),contentType:"application/javascript"});return route.abort();});
   const uiAudit=[];
   async function inspectScreen(label){
     const metrics=await page.evaluate(()=>{
@@ -91,6 +91,13 @@ const {chromium}=require("playwright");
         // The welcome layer is optional and may already have been removed by the game lifecycle.
         // Hide it without waiting for a DOM node that is not present in every game.
         await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
+        // Exercise the sculpted Three.js knight rather than only the 2D board.
+        await page.locator("#stage .chess-mode-btn").filter({hasText:"3D Staunton"}).click();
+        await page.waitForFunction(()=>!!document.querySelector("#stage .chess3d-root canvas")||!!document.querySelector("#stage .chess3d-load .btn"),null,{timeout:15000});
+        const knight3d=await page.evaluate(()=>{const root=document.querySelector("#stage .chess3d-root");const canvas=root&&root.querySelector("canvas");const fallback=root&&root.querySelector(".chess3d-load .btn");return {root:!!root,canvas:!!canvas,fallback:!!fallback,width:canvas&&canvas.getBoundingClientRect().width,height:canvas&&canvas.getBoundingClientRect().height};});
+        assert.ok(knight3d.root,"Chess 3D renderer mounts");
+        assert.ok(knight3d.canvas||knight3d.fallback,"Chess 3D renders or reports fallback: "+JSON.stringify(knight3d));
+        if(knight3d.canvas){await page.waitForTimeout(500);const fs=require("node:fs");fs.mkdirSync("artifacts",{recursive:true});await page.screenshot({path:"artifacts/chess-knight-mobile.png",fullPage:false});}
         const chessVisual=await page.evaluate(()=>{
           const stage=document.getElementById("stage");
           const canvas=[...stage.querySelectorAll("canvas")].find(el=>{const r=el.getBoundingClientRect();return r.width>120&&r.height>120;});

@@ -95,3 +95,11 @@
 - The available illustrated levels in the album categories render full line-art coloring pages; current image counts vary by category and are tracked in the source map. Taps fill enclosed regions rather than numbered grid cells; palette selection, undo, clear, per-page color persistence, and category-specific sequential unlocking are retained.
 - Added `games/coloring-regions.js` and regression coverage for enclosed-region detection and the ten embedded category assets.
 - Remaining work: continue expanding the line-art catalog to cover every campaign entry; later levels beyond the currently mapped illustrated pages still fall back to the legacy grid generator.
+
+
+## Coloring album illustration and palette pass — 2026-12-22
+- Corrected palette swatches to force their real fill colors above global button styles, removed inherited background images, and set high-contrast large numbered labels with accessible color names.
+- Expanded the original line-art generator with category-specific subject details and deterministic scene accents; all ten categories now generate 1,000 distinct SVG variants each (10,000 deterministic outputs), rather than repeating the same base file after a short rotation.
+- Updated both `Hello World.html` and `ru.umnymozg.igra.html` from the same coloring module source. The automated test checks palette color/number contrast, album locks, per-category progression, persistence, painting, undo, fill and zoom, as well as distinct illustration output.
+- Increased each Node regression test timeout to 180 seconds so the exhaustive 3,000-level word-search campaign and 10,000-illustration checks can finish without premature cancellation.
+- Full Playwright mobile regression still needs to complete after these source changes. Automated Chromium testing is not a physical Android device test.

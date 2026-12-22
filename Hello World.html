@@ -32743,8 +32743,8 @@ function progress(){var p=read(KEY);CATS.forEach(function(c){var n=+p[c.id];p[c.
 function title(cat,n){return cat.items[n-1]+" · "+DIFF[n-1];}
 function buildArt(cat,index){
 var k=index-1,regions=[],decor=[];
-function P(d,x,y,c){regions.push({d:d,x:x,y:y,c:c||1});}
-function E(x,y,rx,ry,c){P("M "+(x-rx)+" "+y+" a "+rx+" "+ry+" 0 1 0 "+2*rx+" 0 a "+rx+" "+ry+" 0 1 0 "+(-2*rx)+" 0",x,y,c);}
+function P(d,x,y,c){if(arguments.length===2){c=x;x=240;y=270;}else if(arguments.length===3){c=1;}d=String(d).trim();if(!/z$/i.test(d))d+=" Z";regions.push({d:d,x:Number.isFinite(+x)?+x:240,y:Number.isFinite(+y)?+y:270,c:Math.max(1,Math.min(10,Math.floor(+c||1)))});}
+function E(x,y,rx,ry,c){P("M "+(x-rx)+" "+y+" a "+rx+" "+ry+" 0 1 0 "+2*rx+" 0 a "+rx+" "+ry+" 0 1 0 "+(-2*rx)+" 0 Z",x,y,c);}
 function R(x,y,w,h,c){P("M "+x+" "+y+" h "+w+" v "+h+" h "+(-w)+" Z",x+w/2,y+h/2,c);}
 function Q(a,c){var d="M "+a[0][0]+" "+a[0][1];for(var i=1;i<a.length;i++)d+=" L "+a[i][0]+" "+a[i][1];P(d+" Z",a.reduce(function(v,p){return v+p[0];},0)/a.length,a.reduce(function(v,p){return v+p[1];},0)/a.length,c);}
 function L(d){decor.push(d);}
@@ -32873,7 +32873,7 @@ if(k===8){Q([[180,80],[240,25],[300,80],[285,145],[195,145]],8);R(195,270,90,95,
 if(k===9){E(240,155,78,82,6);E(240,155,52,55,1);R(175,245,130,185,8);P("M175 280 L95 370 L135 395 L220 320 Z",240,340,8);P("M305 280 L385 370 L345 395 L260 320 Z",325,340,8);}
 }
 switch(cat){case "animals":animal();break;case "nature":nature();break;case "space":space();break;case "fantasy":fantasy();break;case "sea":sea();break;case "transport":transport();break;case "food":food();break;case "city":city();break;case "patterns":patterns();break;case "people":people();break;}
-var extra=index<=3?0:index<=6?4:index<=8?9:15;
+E(60,78,13,13,4);E(420,78,13,13,6);E(65,455,10,10,3);var extra=index<=3?0:index<=6?4:index<=8?9:15;
 for(var d=0;d<extra;d++){var x=90+(d*67+k*23)%300,y=115+(d*43+k*17)%330;if(cat==="patterns")petal(240,280,13+d%3*4,28,d*41,2+d%7);else if(d%3===0)star(x,y,9+d%3*2,2+d%7);else if(d%3===1)E(x,y,8+d%3*2,10+d%2*3,2+d%7);else P("M"+(x-12)+" "+(y-10)+" Q"+x+" "+(y+18)+" "+(x+12)+" "+(y-10)+" Z",x,y,2+d%7);}
 var bg=index>=4?'<path d="M35 475 Q120 445 205 475 T445 475" fill="none" stroke="#718096" stroke-width="4"/>':"";
 if(index>=7)for(var z=0;z<5;z++)bg+='<path d="M'+(65+z*85)+' 90 l12 22 -12 22 -12 -22 Z" fill="none" stroke="#9aa5b5" stroke-width="3"/>';

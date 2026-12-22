@@ -1,0 +1,29 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+
+const html = readFileSync("Hello World.html", "utf8");
+const version = JSON.parse(readFileSync("version.json", "utf8"));
+
+assert.match(html, /var VERSION=win\.UM_VERSION\|\|"([^"]+)"/, "HTML must declare a version");
+const htmlVersion = html.match(/var VERSION=win\.UM_VERSION\|\|"([^"]+)"/)?.[1];
+assert.equal(htmlVersion, version.version, "HTML and version.json versions must match");
+
+const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+let compiled = 0;
+for (const [, attrs = "", source = ""] of scripts) {
+  if (!source.trim()) continue;
+  if (/type\\s*=\\s*["'](?:application\\/json|application\\/ld\\+json|text\\/template|text\\/plain)["']/i.test(attrs)) continue;
+  try {
+    new Function(source);
+    compiled++;
+  } catch (error) {
+    throw new Error(`Inline script #${compiled + 1} has a syntax error: ${error.message}`);
+  }
+}
+assert.ok(compiled >= 30, `Expected at least 30 executable inline scripts, found ${compiled}`);
+assert.match(html, /Math\\.max\\(0,lvl-1\\)\\*1\\.2/, "Snake must gain speed smoothly with level");
+assert.match(html, /id="umMobileGameControlsFix"/, "Mobile control sizing layer is missing");
+assert.doesNotMatch(html, /(?:D|doc)\\.body\\.classList\\.add\\("fs"\\)/, "A game must not force fullscreen on launch");
+assert.match(html, /st\\.hist\\.push\\(\\{f:m\\.f,t:m\\.t\\}\\);sync\\(st\\);/, "Matchstick hint undo fix is missing");
+
+console.log(`HTML checks passed: ${compiled} inline scripts compiled; version ${htmlVersion}.`);

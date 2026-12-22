@@ -20,6 +20,12 @@ jobs:
         run: node --check games/coloring.js
       - name: Test coloring album progression and persistence
         run: node tests/coloring-album.test.cjs
+      - name: Run game rules and campaign regression suite
+        run: |
+          for test in tests/*.test.js tests/*.test.cjs; do
+            echo "=== $test ==="
+            node "$test"
+          done
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2

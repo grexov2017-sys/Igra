@@ -1237,7 +1237,8 @@ body[data-game="wordsearch"] #dock #btnRules{flex:0 0 auto!important;min-width:5
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
 <!-- /* ВНИМАНИЕ ИИ: Все блоки [LOCKED_GAME] и [LOCKED_VIEWPORT] закрыты замком. Запрещено изменять любой код внутри заблокированных секций, если пользователь прямо не дал команду разблокировать конкретную игру по имени. */ -->
-<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock перед <style id="umMobileGameControlsFix">
+<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock. */ -->
+<style id="umMobileGameControlsFix">
 /* Mobile-first game sizing: readable panels and reliable touch targets without fullscreen. */
 @media (max-width: 600px) {
   #stage > .card,
@@ -1392,7 +1393,7 @@ var n=0,id=w.setInterval(function(){if(install()||++n>120)w.clearInterval(id);},
 @media(max-width:480px){.um-cat-chip{min-height:44px;padding:9px 14px}#umCatalogTools{padding:12px}}
 </style>
 
-\n<!-- CHECKPOINT 2026-12-22: изображения раскрасок удалены; альбом без миниатюр,\n     игровые задания используют нейтральную геометрическую сетку. Нарды: завершение\n     партии проверяет сохранность всех 15 шашек каждой стороны и 15 выведенных шашек\n     победителя; повторная выплата блокируется ключом комнаты/раунда до начисления\n     монет. Онлайн-результат по-прежнему синхронизируется через NetPlay; серверная\n     защита от подмены клиента и повторного фарминга требует отдельной серверной\n     проверки и не считается реализованной этим локальным журналом. -->\n</body> */ -->
+\n<!-- CHECKPOINT 2026-12-22: изображения раскрасок удалены; альбом без миниатюр,\n     игровые задания используют нейтральную геометрическую сетку. Нарды: завершение\n     партии проверяет сохранность всех 15 шашек каждой стороны и 15 выведенных шашек\n     победителя; повторная выплата блокируется ключом комнаты/раунда до начисления\n     монет. Онлайн-результат по-прежнему синхронизируется через NetPlay; серверная\n     защита от подмены клиента и повторного фарминга требует отдельной серверной\n     проверки и не считается реализованной этим локальным журналом. -->\n
 <noscript>
 <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070b18;color:#eaf0ff;font:16px/1.6 sans-serif;text-align:center;padding:24px;z-index:999">
 Для игры «Умный мозг» нужен включённый JavaScript.

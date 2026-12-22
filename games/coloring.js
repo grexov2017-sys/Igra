@@ -135,7 +135,7 @@ var LINE_ART_ASSETS={"animals":["<svg xmlns=\"http://www.w3.org/2000/svg\" width
 var MOTIFS={animals:"Животное",nature:"Растение",space:"Космический объект",fantasy:"Сказочный сюжет",sea:"Морское существо",transport:"Транспорт",food:"Угощение",city:"Архитектура",patterns:"Орнамент",people:"Персонаж"};
 function makeOriginalLineArt(cat,index){
   var slot=(index-1)%10,cycle=Math.floor((index-1)/10),tilt=[0,-3,2,-2,3,0,-1,2,-2,1][slot],scale=1+((cycle*7+slot*3)%9)/100;
-  var start='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><rect width="480" height="600" fill="#fff"/><g fill="#fff" stroke="#171717" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(240 285) rotate('+tilt+') scale('+scale+') translate(-240 -285)">';
+  var start='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><rect width="480" height="600" fill="#fff"/><g fill="none" stroke="#171717" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(240 285) rotate('+tilt+') scale('+scale+') translate(-240 -285)">';
   var art="",sets={
 animals:[
 '<ellipse cx="240" cy="345" rx="118" ry="76"/><circle cx="240" cy="205" r="92"/><path d="M165 145 L145 65 L210 125 L270 125 L335 65 L315 155 Z"/><path d="M205 205 Q220 185 232 205 M250 205 Q265 185 278 205 M225 245 Q240 260 255 245"/><path d="M150 350 L135 440 L195 440 L205 385 M275 385 L285 440 L345 440 L330 350"/><path d="M350 350 Q430 310 405 250 Q385 220 365 250"/>',

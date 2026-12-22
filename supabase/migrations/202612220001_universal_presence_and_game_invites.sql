@@ -76,6 +76,9 @@ create index if not exists um_game_invites_sender_idx
   on public.um_game_invites(from_user,created_at desc);
 create index if not exists um_game_room_members_user_idx
   on public.um_game_room_members(user_id,joined_at desc);
+-- Membership rows exist only while a room is active; a player can be in one active room.
+create unique index if not exists um_game_room_members_one_active_room_idx
+  on public.um_game_room_members(user_id);
 
 insert into public.um_multiplayer_game_registry(game_key,enabled)
 values ('chess',false)
@@ -317,12 +320,23 @@ begin
     raise exception 'game is no longer enabled for multiplayer' using errcode = '22023';
   end if;
 
+  if exists (
+    select 1 from public.um_game_room_members
+    where user_id in (v_inv.from_user,v_inv.to_user)
+  ) then
+    raise exception 'one of the players is already in an active game' using errcode = '23505';
+  end if;
+
   insert into public.um_game_rooms(game_key,created_by,status)
     values (v_inv.game_key,v_inv.from_user,'active')
     returning id into v_room;
 
-  insert into public.um_game_room_members(room_id,user_id)
-    values (v_room,v_inv.from_user),(v_room,v_inv.to_user);
+  begin
+    insert into public.um_game_room_members(room_id,user_id)
+      values (v_room,v_inv.from_user),(v_room,v_inv.to_user);
+  exception when unique_violation then
+    raise exception 'one of the players is already in an active game' using errcode = '23505';
+  end;
 
   update public.um_game_invites
     set status='accepted', room_id=v_room, responded_at=now()

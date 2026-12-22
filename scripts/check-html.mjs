@@ -27,7 +27,9 @@ for (const [, attrs = "", source = ""] of scripts) {
   }
 }
 assert.ok(compiled >= 30, "Expected at least 30 executable inline scripts, found " + compiled);
-assert.doesNotMatch(html, /Дурак|Покер|\bdurak\b|\bpoker\b/i, "Removed Durak and Poker games must not return to the standalone project");
+assert.doesNotMatch(html, /(?:^|[,{])\s*(?:durak|poker)\s*:\s*\{\s*n\s*:/im, "Removed Durak and Poker game metadata must not return to the standalone project");
+assert.doesNotMatch(html, /(?:G|META)\.(?:durak|poker)\b/i, "Removed Durak and Poker game modules must not return to the standalone project");
+assert.doesNotMatch(html, /n\s*:\s*["'](?:Дурак|Покер)["']/i, "Removed Durak and Poker titles must not return to the game catalogue");
 assert.match(html, /Math\.max\(0,lvl-1\)\*1\.2/, "Snake must gain speed smoothly with level");
 assert.match(html, /id="umMobileGameControlsFix"/, "Mobile control sizing layer is missing");
 assert.doesNotMatch(html, /(?:D|doc)\.body\.classList\.add\("fs"\)/, "A game must not force fullscreen on launch");

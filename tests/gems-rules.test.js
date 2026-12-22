@@ -65,5 +65,4 @@ assert.match(html,/function armHint\(S\)\{\nclearHint\(S\);/);
 assert.match(html,/S\._hintClearT=wait\(1600,function\(\)\{\nS\._hintClearT=0;\nif\(Play\.state!==S\)return;/);
 assert.match(html,/function clearHint\(S\)\{\nclearTimeout\(S\._hintT\);S\._hintT=0;\nclearTimeout\(S\._hintClearT\);S\._hintClearT=0;/);
 assert.match(html,/stop:function\(S\)\{\nif\(!S\)return;\nclearHint\(S\);\nif\(S\._raf\)/);
-assert.match(html,/S\._hintClearT=wait\(1800,function\(\)\{S\._hintClearT=0;if\(Play\.state!==S\)return;/);
 console.log("Gems: "+checked+" campaign configurations and initial boards verified; all four goal types, legal-swap availability, match detection, invalid-swap rollback and ice lock tested. Goals:",goalCounts);

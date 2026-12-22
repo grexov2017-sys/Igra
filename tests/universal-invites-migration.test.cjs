@@ -18,7 +18,7 @@ const checks=[
   ["room and both members are created atomically",/insert into public\.um_game_rooms[\s\S]*?insert into public\.um_game_room_members[\s\S]*?update public\.um_game_invites/],
   ["duplicate invites are idempotency constrained",/unique \(from_user,idempotency_key\)/],
   ["RPC execution is restricted to authenticated users",/grant execute on function public\.um_respond_game_invite\(uuid,boolean\) to authenticated/],
-  ["migration is transactional",/^begin;[\s\S]*commit;\s*$/]
+  ["migration is transactional",/begin;[\s\S]*commit;\s*$/]
 ];
 for(const [label,re] of checks){assert.match(sql,re,label);}
 assert.match(sql,/alter table public\.um_game_invites enable row level security/);

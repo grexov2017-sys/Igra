@@ -1458,7 +1458,42 @@ body.um-portal-on #stage .sol-reset{min-height:40px;padding:7px 12px;border:2px 
 body.um-portal-on #stage .sol-help{margin-top:9px;color:#d9f4ff;font-size:10px;line-height:1.4}
 body.um-portal-on #stage .sol-win{margin-top:10px;padding:10px;border-radius:12px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;text-align:center;font-weight:1000}
 @media(max-width:380px){body.um-portal-on #stage .sol-shell{padding:7px}body.um-portal-on #stage .sol-card{height:52px}body.um-portal-on #stage .sol-tableau{min-height:220px}body.um-portal-on #stage .sol-top{gap:3px}}
-\nbody.um-portal-on #stage .sol-top .sol-card{position:relative;left:auto;top:auto;width:100%;height:100%;min-height:44px}\n/* UMNY MOZG signature theme — premium cosmic arcade palette. */
+\nbody.um-portal-on #stage .sol-top .sol-card{position:relative;left:auto;top:auto;width:100%;height:100%;min-height:44px}\n
+body.um-portal-on #stage .bg-shell{width:100%;max-width:760px;margin:0 auto;padding:10px;border:2px solid #5bd8ff;border-radius:20px;background:linear-gradient(145deg,#0d68b7,#063675);box-shadow:0 6px 0 #02275d,0 13px 25px #00133c88;color:#fff}
+body.um-portal-on #stage .bg-head{text-align:center}.bg-kicker{font-size:9px;font-weight:1000;letter-spacing:1.4px;color:#ffe27a}
+body.um-portal-on #stage .bg-title{margin:3px 0;font-size:26px;font-weight:1000;text-align:center;text-shadow:0 3px 0 #03417d}
+body.um-portal-on #stage .bg-sub{margin:0 0 8px;text-align:center;color:#def5ff;font-size:11px}
+body.um-portal-on #stage .bg-status{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #ffe18a;border-radius:11px;background:linear-gradient(100deg,#ffcf37,#ff8615);color:#542600;font-size:12px;font-weight:950}
+body.um-portal-on #stage .bg-dice{display:flex;justify-content:center;gap:7px;min-height:44px;padding:8px}
+body.um-portal-on #stage .bg-die{display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff;border-radius:8px;background:linear-gradient(145deg,#fff,#dcecff);color:#0a3b79;font-size:19px;font-weight:1000;box-shadow:0 3px 0 #7da7d3}
+body.um-portal-on #stage .bg-dice-empty{color:#d8f3ff;font-size:12px}
+body.um-portal-on #stage .bg-board{overflow:hidden;padding:7px;border:4px solid #e6a43b;border-radius:13px;background:linear-gradient(145deg,#9a501e,#6d3217);box-shadow:inset 0 0 0 2px #ffd36d,0 5px 0 #4b220f}
+body.um-portal-on #stage .bg-points{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+body.um-portal-on #stage .bg-point{position:relative;display:flex;align-items:flex-start;justify-content:center;min-width:0;height:100px;padding:0!important;border:0!important;border-radius:3px!important;background:linear-gradient(180deg,#f3c77a,#d79a4c)!important;overflow:hidden}
+body.um-portal-on #stage .bg-points.bottom .bg-point{align-items:flex-end}
+body.um-portal-on #stage .bg-point:nth-child(even){background:linear-gradient(180deg,#7f321d,#b85a31)!important}
+body.um-portal-on #stage .bg-point:before{content:"";position:absolute;inset:0 2px;background:#a74a25;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.88}
+body.um-portal-on #stage .bg-points.bottom .bg-point:before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+body.um-portal-on #stage .bg-point:nth-child(even):before{background:#f0bb62}
+body.um-portal-on #stage .bg-point.selected{outline:3px solid #ffe35c!important;outline-offset:-3px;filter:brightness(1.2)}
+body.um-portal-on #stage .bg-stack{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;max-height:86px}
+body.um-portal-on #stage .bg-points.bottom .bg-stack{flex-direction:column-reverse}
+body.um-portal-on #stage .bg-checker{display:block;width:clamp(12px,3vw,19px);height:clamp(12px,3vw,19px);border:1.5px solid #fff;border-radius:50%;box-shadow:0 2px 2px #351708aa}
+body.um-portal-on #stage .bg-checker.white{background:radial-gradient(circle at 30% 25%,#fff,#e7e9ef 55%,#8994a9)}
+body.um-portal-on #stage .bg-checker.black{background:radial-gradient(circle at 30% 25%,#9fb5d0,#233b5b 55%,#07152b)}
+body.um-portal-on #stage .bg-count{position:absolute;z-index:2;bottom:0;padding:1px 3px;border-radius:5px;background:#fff;color:#092b58;font-size:9px}
+body.um-portal-on #stage .bg-point-num{position:absolute;z-index:2;bottom:2px;color:#fff;font-size:8px;font-weight:900;text-shadow:0 1px 2px #321200}
+body.um-portal-on #stage .bg-mid{display:flex;justify-content:center;align-items:center;gap:8px;padding:5px;background:#542812;color:#ffe3a2;font-size:9px;font-weight:900}
+body.um-portal-on #stage .bg-bar{padding:4px 8px;border:1px solid #ffdc72;border-radius:8px;background:#f3c65e;color:#5a2c0c;font-size:10px;font-weight:900}
+body.um-portal-on #stage .bg-bar-op{font-size:10px}
+body.um-portal-on #stage .bg-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+body.um-portal-on #stage .bg-action{min-height:42px;border:2px solid #a7eaff;border-radius:11px;background:linear-gradient(145deg,#176fc1,#06418b);color:#fff;font-size:11px;font-weight:900;box-shadow:0 3px 0 #02275d}
+body.um-portal-on #stage .bg-action.primary{background:linear-gradient(145deg,#8cff55,#20c94d);border-color:#dcffae;color:#064321;box-shadow:0 3px 0 #075c2b}
+body.um-portal-on #stage .bg-action:disabled{opacity:.5}
+body.um-portal-on #stage .bg-help{margin-top:8px;color:#d9f4ff;font-size:10px;line-height:1.4}
+body.um-portal-on #stage .bg-win{margin-top:8px;padding:10px;border-radius:12px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;text-align:center;font-weight:1000}
+@media(max-width:380px){body.um-portal-on #stage .bg-shell{padding:6px}body.um-portal-on #stage .bg-point{height:84px}body.um-portal-on #stage .bg-board{padding:4px}}
+/* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
 body.um-portal-on:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(2px 2px at 8% 12%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 24% 31%,#8ceaff 98%,transparent),radial-gradient(2px 2px at 77% 17%,#fff 98%,transparent),radial-gradient(1px 1px at 88% 42%,#b5eaff 98%,transparent),radial-gradient(1.5px 1.5px at 52% 8%,#fff 98%,transparent);background-size:230px 190px,310px 240px,270px 210px,350px 280px,190px 220px}
@@ -33402,6 +33437,51 @@ var board=el("div","sol-tableau");S.tab.forEach(function(col,ci){var column=el("
 var footer=el("div","sol-footer");footer.appendChild(el("span","","Ходы: "+S.moves));var reset=el("button","sol-reset","↻ Новая сдача");reset.type="button";reset.onclick=function(){api.draw(init());};footer.appendChild(reset);root.appendChild(footer);if(S.done)root.appendChild(el("div","sol-win","🏆 Все 52 карты собраны!"));root.appendChild(el("div","sol-help","Коснись карты, чтобы выбрать её и карты под ней. Перемещай на карту противоположного цвета на один ранг старше; пустую колонку начинает король."));A.mount(root);},
 stop:function(){},help:"Клондайк: собирай четыре масти от туза до короля, чередуй цвета в колонках, открывай закрытые карты и используй колоду."};
 function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.solitaire)return true;A.G.solitaire=api;A.ORDER.push("solitaire");A.META.solitaire={n:"Пасьянс",i:"🂡",d:"Разложи колоду по четырём мастям"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
+
+<script data-um-bundle="game-backgammon">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0;
+function fresh(){var b=Array(24).fill(0);b[23]=2;b[12]=5;b[7]=3;b[5]=5;b[0]=-2;b[11]=-5;b[16]=-3;b[18]=-5;return{board:b,bar:[0,0],off:[0,0],player:1,dice:[],selected:null,done:false,rolled:false};}
+function el(t,c,x){var n=D.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;}
+function side(S){return S.player===1?0:1;}
+function sign(S){return S.player===1?1:-1;}
+function home(S,i){return S.player===1?i>=0&&i<=5:i>=18&&i<=23;}
+function allHome(S){if(S.bar[side(S)]>0)return false;for(var i=0;i<24;i++)if(S.board[i]*sign(S)>0&&!home(S,i))return false;return true;}
+function dest(S,src,d){var sg=sign(S);if(src==="bar")return S.player===1?24-d:d-1;return src+(S.player===1?-d:d);}
+function valid(S,src,d){var sg=sign(S),to=dest(S,src,d);if(src!=="bar"&&(!Number.isInteger(src)||src<0||src>23||S.board[src]*sg<=0))return false;if(src==="bar"&&S.bar[side(S)]<=0)return false;
+if(to>=0&&to<24)return S.board[to]*(-sg)<2;
+if(!allHome(S))return false;
+if(S.player===1){if(src==="bar"||src>5)return false;if(d===src+1)return true;if(d>src+1){for(var i=src+1;i<=5;i++)if(S.board[i]>0)return false;return true;}}
+else{if(src==="bar"||src<18)return false;if(d===24-src)return true;if(d>24-src){for(var j=18;j<src;j++)if(S.board[j]<0)return false;return true;}}
+return false;}
+function sources(S){var a=[];if(S.bar[side(S)]>0)return["bar"];for(var i=0;i<24;i++)if(S.board[i]*sign(S)>0)a.push(i);return a;}
+function hasMove(S){return S.dice.some(function(d){return sources(S).some(function(src){return valid(S,src,d);});});}
+function move(S,src,to){if(!S.dice.length||!valid(S,src,S.dice[0])){var ix=S.dice.findIndex(function(d){return valid(S,src,d);});if(ix<0)return false;var d=S.dice[ix];}else{ix=0;d=S.dice[0];}
+var sg=sign(S),target=dest(S,src,d);if(src==="bar")S.bar[side(S)]--;else S.board[src]-=sg;
+if(target>=0&&target<24){if(S.board[target]===-sg){S.board[target]=0;S.bar[side(S)===0?1:0]++;}S.board[target]+=sg;}else S.off[side(S)]++;
+S.dice.splice(ix,1);S.selected=null;if(S.off[side(S)]>=15)S.done=true;return true;}
+function roll(S){if(S.dice.length||S.done)return;var a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);S.dice=a===b?[a,a,a,a]:[a,b];S.rolled=true;}
+function pointLabel(i){return String(i+1);}
+function apiDraw(S){if(!S)return;var root=el("section","bg-shell"),h=el("div","bg-head");h.appendChild(el("div","bg-kicker","КЛАССИЧЕСКАЯ СТРАТЕГИЯ"));h.appendChild(el("h2","bg-title","Нарды"));h.appendChild(el("p","bg-sub","Выводи шашки в свой дом, перекрывай путь сопернику и первым выведи все 15 шашек."));root.appendChild(h);
+var status=el("div","bg-status");status.appendChild(el("b","",S.done?(S.player===1?"Белые победили!":"Чёрные победили!"):(S.player===1?"Ход белых":"Ход чёрных")));status.appendChild(el("span","","Снято: "+S.off[0]+" : "+S.off[1]));root.appendChild(status);
+var dice=el("div","bg-dice");if(S.dice.length)S.dice.forEach(function(d){dice.appendChild(el("span","bg-die",String(d)));});else dice.appendChild(el("span","bg-dice-empty","Кубики ещё не брошены"));root.appendChild(dice);
+var board=el("div","bg-board");var top=el("div","bg-points top"),bottom=el("div","bg-points bottom");
+function makePoint(i,parent){var b=el("button","bg-point"+(S.selected===i?" selected":""));b.type="button";b.setAttribute("aria-label","Пункт "+pointLabel(i)+", шашек "+Math.abs(S.board[i]));var stack=el("span","bg-stack");var count=Math.min(5,Math.abs(S.board[i]));for(var k=0;k<count;k++)stack.appendChild(el("i","bg-checker "+(S.board[i]>0?"white":"black")));if(Math.abs(S.board[i])>5)stack.appendChild(el("b","bg-count",String(Math.abs(S.board[i]))));b.appendChild(stack);b.appendChild(el("small","bg-point-num",pointLabel(i)));b.onclick=function(){if(S.done||!S.dice.length)return;if(S.selected===null){if(S.board[i]*sign(S)>0&&S.bar[side(S)]===0)S.selected=i;}else if(S.selected===i)S.selected=null;else if(move(S,S.selected,dest(S,S.selected,S.dice[0]))){/* placeholder */}apiDraw(S);};parent.appendChild(b);}
+for(var i=12;i<24;i++)makePoint(i,top);for(var j=11;j>=0;j--)makePoint(j,bottom);
+board.appendChild(top);var bar=el("div","bg-mid");bar.appendChild(el("span","","БАР"));var barMe=el("button","bg-bar","Белые: "+S.bar[0]);barMe.type="button";barMe.disabled=!S.dice.length||S.bar[0]===0;barMe.onclick=function(){S.selected="bar";apiDraw(S);};bar.appendChild(barMe);var barOp=el("span","bg-bar-op","Чёрные: "+S.bar[1]);bar.appendChild(barOp);board.appendChild(bar);board.appendChild(bottom);root.appendChild(board);
+var actions=el("div","bg-actions");var rollBtn=el("button","bg-action primary",S.dice.length?"Кубики брошены":"🎲 Бросить кубики");rollBtn.type="button";rollBtn.disabled=!!S.dice.length||S.done;rollBtn.onclick=function(){roll(S);apiDraw(S);};actions.appendChild(rollBtn);
+var end=el("button","bg-action","Завершить ход");end.type="button";end.disabled=!S.dice.length||hasMove(S)||S.done;end.onclick=function(){S.player=S.player===1?-1:1;S.dice=[];S.selected=null;S.rolled=false;apiDraw(S);};actions.appendChild(end);
+var reset=el("button","bg-action","↻ Новая партия");reset.type="button";reset.onclick=function(){apiDraw(fresh());};actions.appendChild(reset);root.appendChild(actions);
+var hint=el("div","bg-help",S.selected==="bar"?"Выбрана шашка с бара: выбери открытый пункт входа по значению кубика.":S.selected!==null?"Выбери пункт назначения. Ход разрешён по выпавшему числу.":S.bar[side(S)]>0?"Сначала введи шашки с бара.":S.dice.length?(hasMove(S)?"Выбери шашку и пункт назначения.":"Нет доступных ходов — заверши ход."):"Локальная партия на двоих. Брось кубики, затем перемещай шашки.");root.appendChild(hint);
+if(S.done)root.appendChild(el("div","bg-win","🏆 Победа! Все 15 шашек выведены."));A.mount(root);}
+var api={gen:function(){return fresh();},draw:apiDraw,tap:function(S,src){if(S&&S.selected!==null)move(S,S.selected,src);apiDraw(S);},stop:function(){},help:"Нарды на двоих: бросай два кубика, перемещай шашки по выпавшим значениям, бей одиночные шашки соперника, вводи шашки с бара и выводи все 15 из дома."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.backgammon)return true;A.G.backgammon=api;A.ORDER.push("backgammon");A.META.backgammon={n:"Нарды",i:"🎲",d:"Перемести 15 шашек и выведи их с доски"};return true;}
 function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
 })();

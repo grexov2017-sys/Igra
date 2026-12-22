@@ -1305,13 +1305,17 @@ if(!A||!A.Screens||!A.META||!A.ORDER)return false;
 if(A.Screens.games.__catalogNav)return true;
 var original=A.Screens.games;
 var groups=[
-{id:"all",name:"Все игры",keys:A.ORDER},
+{id:"all",name:"Все игры",keys:A.ORDER.slice()},
 {id:"logic",name:"Логика",keys:["tictactoe","lights","pattern","matches","p15","hanoi","bulls","maze","sokoban","block"]},
 {id:"words",name:"Слова",keys:["rebus","anagram","riddles","wordsearch","wordle","cryptogram","cross","chain"]},
 {id:"numbers",name:"Числа",keys:["quiz","sudoku","g2048","nono","schulte","stroop"]},
 {id:"arcade",name:"Аркады",keys:["tetris","snake","react","gems","bubbles","jigsaw","drawing"]},
 {id:"board",name:"Настольные",keys:["sea","mines","memory","chess","checkers","backgammon","solitaire"]}
 ];
+var assigned=Object.create(null);
+groups.slice(1).forEach(function(g){g.keys.forEach(function(k){assigned[k]=true;});});
+var other=A.ORDER.filter(function(k){return !assigned[k];});
+if(other.length)groups.push({id:"other",name:"Другие",keys:other});
 A.Screens.games=function(){
 original.apply(this,arguments);
 var root=d.getElementById("stage");
@@ -1319,6 +1323,11 @@ if(!root)return;
 var head=root.firstElementChild;
 if(!head||root.querySelector("#umCatalogTools"))return;
 var tiles=Array.prototype.slice.call(root.querySelectorAll("button.tile"));
+if(!tiles.length)return;
+tiles.forEach(function(tile,index){
+var key=A.ORDER[index];
+if(key)tile.setAttribute("data-um-game-key",key);
+});
 var tools=d.createElement("section");
 tools.id="umCatalogTools";tools.className="card rise";
 tools.setAttribute("aria-label","Поиск и категории игр");
@@ -1333,12 +1342,14 @@ var active="all",query="";
 function apply(){
 var group=groups.filter(function(g){return g.id===active;})[0]||groups[0],shown=0;
 tiles.forEach(function(tile,index){
-var key=A.ORDER[index],meta=A.META[key]||{},hay=(meta.n+" "+meta.d).toLocaleLowerCase("ru");
+var key=tile.getAttribute("data-um-game-key")||A.ORDER[index],meta=A.META[key]||{},hay=(meta.n+" "+meta.d).toLocaleLowerCase("ru");
 var ok=group.keys.indexOf(key)>=0&&hay.indexOf(query)>=0;
 tile.hidden=!ok;if(ok)shown++;
 });
 var count=tools.querySelector("#umCatalogCount");
-if(count)count.textContent="Показано игр: "+shown+" из "+tiles.length;
+if(count)count.textContent=shown
+?"Показано игр: "+shown+" из "+tiles.length
+:"Ничего не найдено. Измени запрос или выбери другую категорию.";
 }
 groups.forEach(function(g){
 var b=d.createElement("button");b.type="button";b.className="um-cat-chip";
@@ -1351,7 +1362,11 @@ apply();
 chips.appendChild(b);
 });
 search.addEventListener("input",function(){query=search.value.trim().toLocaleLowerCase("ru");apply();});
+search.addEventListener("keydown",function(e){
+if(e.key==="Escape"){search.value="";query="";apply();search.blur();}
+});
 var count=d.createElement("div");count.id="umCatalogCount";count.className="um-cat-count";
+count.setAttribute("role","status");count.setAttribute("aria-live","polite");
 tools.appendChild(label);tools.appendChild(search);tools.appendChild(chips);tools.appendChild(count);
 head.parentNode.insertBefore(tools,head.nextSibling);
 apply();
@@ -1370,7 +1385,9 @@ var n=0,id=w.setInterval(function(){if(install()||++n>120)w.clearInterval(id);},
 .um-cat-chips{display:flex;flex-wrap:wrap;gap:7px}
 .um-cat-chip{min-height:40px;padding:8px 13px;border:1px solid #ffffff30;border-radius:999px;background:#ffffff0d;color:inherit;font:inherit;font-size:13px;font-weight:800;touch-action:manipulation}
 .um-cat-chip[aria-pressed=true]{background:linear-gradient(120deg,#7657c9,#c58b35);border-color:#ffffff55;color:#fff}
-.um-cat-count{font-size:12px;color:var(--muted,#b9c5df)}
+.um-cat-count{font-size:12px;color:var(--muted,#b9c5df);min-height:18px}
+.um-cat-chip:focus-visible,#umCatalogSearch:focus-visible{outline:3px solid #f6c65b;outline-offset:3px}
+#umCatalogTools{scroll-margin-top:12px}
 #stage .tile[hidden]{display:none!important}
 @media(max-width:480px){.um-cat-chip{min-height:44px;padding:9px 14px}#umCatalogTools{padding:12px}}
 </style>

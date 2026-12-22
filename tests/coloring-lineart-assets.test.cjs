@@ -23,7 +23,7 @@ assert.match(moduleText,/persist\(\)/);
 assert.match(moduleText,/if\(LINE_ART_ASSETS\[S\.cat\]&&S\.index<=LINE_ART_ASSETS\[S\.cat\]\.length\)/);
 assert.equal(html,release,"standalone release must match main HTML exactly");
 const mapStart=moduleText.indexOf("var LINE_ART_ASSETS=")+"var LINE_ART_ASSETS=".length;
-const mapEnd=moduleText.indexOf(";\\nfunction drawLineArt",mapStart);
+const mapEnd=moduleText.indexOf(";\nfunction drawLineArt",mapStart);
 const map=JSON.parse(moduleText.slice(mapStart,mapEnd));
 assert.ok(Object.values(map).every(Array.isArray),"each theme must expose an ordered image list");
 assert.ok(Object.values(map).reduce((sum,list)=>sum+list.length,0)>=20,"the album must provide multiple original illustrations across themes");

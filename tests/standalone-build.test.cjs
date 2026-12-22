@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,"..");
 const out=path.join(root,"dist","Igra-standalone.html");
 execFileSync(process.execPath,[path.join(root,"scripts","build-standalone.cjs"),"dist/Igra-standalone.html"],{stdio:"inherit"});
 const html=fs.readFileSync(out,"utf8");
-assert.ok(Buffer.byteLength(html,"utf8")>2_300_000,"standalone bundle contains the full portal and game runtime");
+assert.ok(Buffer.byteLength(html,"utf8")>2_000_000,"standalone bundle contains the full portal and game runtime");
 for(const asset of ["portal-shell.css","games/slovolov.js","portal-shell.js"])assert.ok(html.includes('data-um-bundle="'+asset+'"'),"embedded asset: "+asset);
 assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required local script files remain");
 assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");

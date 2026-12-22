@@ -1408,6 +1408,21 @@ body.um-portal-on #stage .draw-size-value{min-width:40px;color:#ffe27a;text-alig
 body.um-portal-on #stage .draw-canvas-frame{overflow:hidden;border:4px solid #ffdc61;border-radius:14px;background:#fff;box-shadow:0 5px 0 #8b4700,0 8px 16px #00133c88;touch-action:none}
 body.um-portal-on #stage .draw-canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
 @media(max-width:380px){body.um-portal-on #stage .draw-palette{gap:5px}body.um-portal-on #stage .draw-swatch{min-height:23px}}
+
+body.um-portal-on #stage .jigsaw-shell{width:100%;max-width:620px;margin:0 auto;padding:clamp(12px,3vw,20px);border:2px solid #5bd8ff;border-radius:22px;background:linear-gradient(145deg,#0e71c1,#063675);box-shadow:0 6px 0 #02275d,0 13px 25px #00133c88;color:#fff;text-align:center}
+body.um-portal-on #stage .jigsaw-kicker{font-size:10px;font-weight:1000;letter-spacing:1.6px;color:#ffe27a}
+body.um-portal-on #stage .jigsaw-title{margin:4px 0;font-size:clamp(24px,6vw,32px);font-weight:1000;text-shadow:0 3px 0 #03417d}
+body.um-portal-on #stage .jigsaw-sub{margin:0 0 12px;color:#def5ff;font-size:12px}
+body.um-portal-on #stage .jigsaw-info{display:flex;justify-content:space-between;gap:8px;margin:0 auto 10px;padding:9px 12px;border:1px solid #ffe18a;border-radius:12px;background:linear-gradient(100deg,#ffcf37,#ff8615);color:#542600;font-size:13px;font-weight:950}
+body.um-portal-on #stage .jigsaw-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:min(100%,440px);aspect-ratio:1;margin:0 auto;padding:6px;border:3px solid #ffdc61;border-radius:15px;background:#06306d;box-shadow:0 5px 0 #8b4700}
+body.um-portal-on #stage .jigsaw-piece{min-width:0;min-height:0;border:2px solid #e8faff!important;border-radius:7px!important;background-repeat:no-repeat!important;box-shadow:inset 0 1px 0 #fff8,0 2px 3px #001a4c88!important}
+body.um-portal-on #stage .jigsaw-piece.selected{outline:4px solid #ffe35c!important;outline-offset:-3px;transform:scale(.94);z-index:1}
+body.um-portal-on #stage .jigsaw-piece.placed{border-color:#9dff88!important}
+body.um-portal-on #stage .jigsaw-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px auto 0;max-width:440px}
+body.um-portal-on #stage .jigsaw-action{min-height:46px;padding:9px;border:2px solid #a7eaff;border-radius:12px;background:linear-gradient(145deg,#176fc1,#06418b);color:#fff;font-size:12px;font-weight:900;box-shadow:0 3px 0 #02275d}
+body.um-portal-on #stage .jigsaw-preview{width:min(100%,240px);aspect-ratio:1;margin:12px auto 0;border:3px solid #ffdf68;border-radius:12px;background-size:cover;background-position:center}
+body.um-portal-on #stage .jigsaw-win{margin:12px auto 0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;font-weight:1000}
+body.um-portal-on #stage .jigsaw-foot{margin:10px auto 0;color:#d9f4ff;font-size:11px;line-height:1.45}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
@@ -33262,6 +33277,31 @@ function end(){if(!active)return;active=null;save(S);undo.disabled=!S.strokes.le
 A.mount(root);paint(canvas,S);},
 stop:function(){},help:"Свободное рисование на сенсорном холсте. Выбирай цвет и толщину, отменяй последний штрих или очищай лист. Рисунок сохраняется на этом устройстве."};
 function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.drawing)return true;A.G.drawing=api;A.ORDER.push("drawing");A.META.drawing={n:"Рисование",i:"🎨",d:"Создавай рисунки на холсте"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
+
+<script data-um-bundle="game-jigsaw">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0;
+function svg(level){var palettes=[["#073b8c","#15b8ef","#ffcf38","#ff6b35"],["#4a1b85","#d65cff","#70e1ff","#ffe35c"],["#075d4a","#42d77a","#ffe16b","#ff7b55"],["#15356e","#6c9cff","#ff9fca","#fff18b"]],p=palettes[(level-1)%palettes.length];return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><linearGradient id="ship" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient></defs><rect width="600" height="600" fill="url(#sky)"/><g fill="#fff"><circle cx="70" cy="88" r="5"/><circle cx="140" cy="190" r="3"/><circle cx="510" cy="92" r="6"/><circle cx="450" cy="245" r="4"/><circle cx="80" cy="400" r="4"/><circle cx="535" cy="430" r="3"/></g><circle cx="470" cy="150" r="75" fill="'+p[2]+'"/><ellipse cx="470" cy="150" rx="120" ry="27" fill="none" stroke="#fff" stroke-width="13" transform="rotate(-22 470 150)"/><path d="M0 500 Q150 430 280 500 T600 490 V600 H0Z" fill="#082c60" opacity=".8"/><g transform="translate(95 145) rotate(-17 200 190)"><path d="M150 80 Q205 10 260 80 L300 290 Q205 360 110 290Z" fill="url(#ship)" stroke="#ffcf38" stroke-width="12"/><path d="M150 82 Q100 120 70 205 L135 220Z" fill="'+p[3]+'" stroke="#fff" stroke-width="8"/><path d="M260 82 Q310 120 340 205 L275 220Z" fill="'+p[3]+'" stroke="#fff" stroke-width="8"/><circle cx="205" cy="145" r="42" fill="#1684cb" stroke="#fff" stroke-width="14"/><circle cx="205" cy="145" r="22" fill="#061f55"/><path d="M155 295 L205 420 L255 295Z" fill="'+p[3]+'"/><path d="M178 340 L205 455 L232 340Z" fill="#ffb02e"/></g><g fill="'+p[2]+'"><circle cx="100" cy="510" r="22"/><circle cx="145" cy="530" r="16"/><circle cx="520" cy="525" r="25"/></g></svg>';}
+function shuffle(){var a=[0,1,2,3,4,5,6,7,8],blank=8,prev=-1;for(var k=0;k<70;k++){var opts=[blank-3,blank+3];if(blank%3)opts.push(blank-1);if(blank%3!==2)opts.push(blank+1);opts=opts.filter(function(x){return x>=0&&x<9&&x!==prev;});var n=opts[Math.floor(Math.random()*opts.length)];var t=a[blank];a[blank]=a[n];a[n]=t;prev=blank;blank=n;}return a;}
+function el(tag,cls,txt){var x=D.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;}
+function solved(S){return S.tiles.every(function(v,i){return v===i;});}
+var api={gen:function(c){var lv=c&&c.level||1;return{level:lv,tiles:shuffle(),selected:-1,moves:0,done:false,show:false};},
+tap:function(S,i){if(!S||S.done||i<0||i>8)return;if(S.selected<0){S.selected=i;api.draw(S);return;}if(S.selected===i){S.selected=-1;api.draw(S);return;}var a=S.tiles[S.selected];S.tiles[S.selected]=S.tiles[i];S.tiles[i]=a;S.selected=-1;S.moves++;if(solved(S))S.done=true;api.draw(S);},
+draw:function(S){if(!S)return;var root=el("section","jigsaw-shell"),h=el("div","jigsaw-head");h.appendChild(el("div","jigsaw-kicker","СОБЕРИ КАРТИНУ"));h.appendChild(el("h2","jigsaw-title","Пазлы"));h.appendChild(el("p","jigsaw-sub","Меняй фрагменты местами, пока космическая картина не сложится."));root.appendChild(h);
+var info=el("div","jigsaw-info");info.appendChild(el("span","","Уровень "+S.level));info.appendChild(el("span","","Ходы: "+S.moves));root.appendChild(info);
+var art=svg(S.level),url="url(\"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art)+"\")",board=el("div","jigsaw-board");board.setAttribute("role","group");board.setAttribute("aria-label","Пазл из девяти фрагментов");
+S.tiles.forEach(function(v,i){var b=el("button","jigsaw-piece"+(S.selected===i?" selected":"")+(v===i?" placed":""));b.type="button";b.style.backgroundImage=url;b.style.backgroundSize="300% 300%";b.style.backgroundPosition=((v%3)*50)+"% "+(Math.floor(v/3)*50)+"%";b.setAttribute("aria-label","Фрагмент "+(i+1));b.addEventListener("click",function(){api.tap(S,i);});board.appendChild(b);});root.appendChild(board);
+var actions=el("div","jigsaw-actions");var mix=el("button","jigsaw-action","🔀 Перемешать");mix.type="button";mix.onclick=function(){S.tiles=shuffle();S.selected=-1;S.moves=0;S.done=false;api.draw(S);};actions.appendChild(mix);var peek=el("button","jigsaw-action","👁 Показать образец");peek.type="button";peek.onclick=function(){S.show=!S.show;api.draw(S);};actions.appendChild(peek);root.appendChild(actions);
+if(S.show){var preview=el("div","jigsaw-preview");preview.style.backgroundImage=url;root.appendChild(preview);}
+if(S.done)root.appendChild(el("div","jigsaw-win","🏆 Картина собрана! Отличная работа!"));root.appendChild(el("div","jigsaw-foot","Выбери один фрагмент, затем второй — они поменяются местами. Правильные фрагменты подсвечиваются."));A.mount(root);},
+stop:function(){},help:"Собирай авторские космические иллюстрации из девяти фрагментов. Выбирай два фрагмента, чтобы поменять их местами."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.jigsaw)return true;A.G.jigsaw=api;A.ORDER.push("jigsaw");A.META.jigsaw={n:"Пазлы",i:"🧩",d:"Собери красочную картину из фрагментов"};return true;}
 function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
 })();

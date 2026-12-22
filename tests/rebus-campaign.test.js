@@ -20,6 +20,7 @@ const window={__UM_DEBUG__:null,fetch:null,navigator,setTimeout:timers,clearTime
 const API=new Function("window","document","navigator","localStorage","setTimeout","clearTimeout",
  source+";return window.GAME_REBUS_LOCKED;")(window,document,navigator,storage,timers,()=>{});
 assert.ok(API&&API.levels&&typeof API.levels.make==="function","Rebus level generator export");
+assert.ok(API.img&&typeof API.img.supports==="function"&&typeof API.img.asset==="function","Rebus exposes its verified 3D object registry");
 let unique=new Set(),types={},maxBlocks=0;
 for(let level=1;level<=3000;level++){
  const s=API.levels.make(level);
@@ -31,7 +32,7 @@ for(let level=1;level<=3000;level++){
  assert.ok(s.slots.every(x=>x==="")&&s.lock.every(x=>x===false));
  assert.ok(s.bank.length>=s.w.length+2&&s.bank.length<=s.w.length+6);
  for(const ch of s.w)assert.ok(s.bank.includes(ch),"letter bank contains answer");
- for(const b of s.blocks){assert.ok(b.t&&typeof b.out==="string"&&b.out.length>0);types[b.t]=(types[b.t]||0)+1;assert.ok(b.out.length<s.w.length);}
+ for(const b of s.blocks){assert.ok(b.t&&typeof b.out==="string"&&b.out.length>0);types[b.t]=(types[b.t]||0)+1;assert.ok(b.out.length<s.w.length);if((b.t==="pic"||b.t==="prep")&&b.w){assert.ok(API.img.supports(b.w),"3D image must be mapped for "+b.w+" at level "+level);assert.ok(API.img.asset(b.w),"3D image asset name must be present for "+b.w);}}
  assert.equal(s.boss,level%5===0);
  assert.ok(s.reward>=8);
  unique.add(s.w);maxBlocks=Math.max(maxBlocks,s.blocks.length);

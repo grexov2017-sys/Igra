@@ -72,8 +72,9 @@ const {chromium}=require("playwright");
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
         // The animated welcome/preload overlay can still cover the board in headless CI.
         // Remove only that presentation layer after the chess controls have rendered.
-        await page.evaluate(()=>{const splash=document.getElementById("splash");if(splash)splash.remove();});
+        await page.evaluate(()=>{const style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);});
         await page.waitForTimeout(180);
+        assert.equal(await page.locator("#splash").evaluate(el=>getComputedStyle(el).display),"none","preload splash is hidden for the chess visual audit");
         const chessVisual=await page.evaluate(()=>{
           const stage=document.getElementById("stage");
           const canvas=[...stage.querySelectorAll("canvas")].find(el=>{const r=el.getBoundingClientRect();return r.width>120&&r.height>120;});

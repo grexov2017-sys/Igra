@@ -3964,7 +3964,7 @@ return a;}
 function eqTrue(s){var p=String(s).split("=");if(p.length!==2)return false;
 var l=sideVal(p[0]),r=sideVal(p[1]);return l!==null&&r!==null&&l===r;}
 function mread(S){var parts=S.cells.map(mdecode);if(parts.some(function(x){return x===null;}))return null;return parts.join("");}
-var MRANGE=[[1,9],[2,19],[10,49]],MPOOL={};
+var MRANGE=[[1,19],[2,29],[10,49]],MPOOL={},MPOOL_SEEN={};
 function matchPool(diff,band){
 var d=clamp(diff,0,2),ck=d+"|"+(band%6);
 if(MPOOL[ck])return MPOOL[ck];
@@ -3975,12 +3975,12 @@ if(d>0)for(var a3=2;a3<=(d===1?9:12);a3++)for(var b3=2;b3<=9;b3++)eqs.push(a3+"�
 if(d===2){for(var a4=2;a4<=9;a4++)for(var b4=2;b4<=9;b4++)for(var c4=1;c4<=9;c4++){
 var v1=a4+b4-c4;if(v1>=0&&v1<=20)eqs.push(a4+"+"+b4+"-"+c4+"="+v1);
 var v2=a4*b4+c4;if(v2<=99)eqs.push(a4+"×"+b4+"+"+c4+"="+v2);}}
-var R=rngOf(seedOf(band%6,"mp",d)),list=R.shuffle(eqs),seen={},pool=[];
-for(var i=0;i<list.length&&pool.length<160;i++){
+var R=rngOf(seedOf(band%6,"mp",d)),list=R.shuffle(eqs),seen={},globalSeen=MPOOL_SEEN[d]||(MPOOL_SEEN[d]={}),pool=[];
+for(var i=0;i<list.length&&pool.length<500;i++){
 var T=list[i],cs=mcells(T),on=[],off=[];
 cs.forEach(function(c,ci){c.slots.forEach(function(s){if(c.on.has(s))on.push([ci,s]);else off.push([ci,s]);});});
-for(var ai=0;ai<on.length&&pool.length<160;ai++)
-for(var bi=0;bi<off.length&&pool.length<160;bi++){
+for(var ai=0;ai<on.length&&pool.length<500;ai++)
+for(var bi=0;bi<off.length&&pool.length<500;bi++){
 var f=on[ai],t=off[bi];
 if(f[0]===t[0]&&f[1]===t[1])continue;
 cs[f[0]].on["delete"](f[1]);cs[t[0]].on.add(t[1]);
@@ -3992,7 +3992,7 @@ var Sx=parts.join("");
 if(Sx===T||eqTrue(Sx))continue;
 var p=Sx.split("=");
 if(p.length!==2||sideVal(p[0])===null||sideVal(p[1])===null)continue;
-if(seen[Sx])continue;seen[Sx]=1;
+if(seen[Sx]||globalSeen[Sx])continue;seen[Sx]=1;globalSeen[Sx]=1;
 pool.push({start:Sx,solution:T,from:{c:t[0],s:t[1]},to:{c:f[0],s:f[1]}});}}
 if(!pool.length)pool.push({start:"7-1=2",solution:"1+1=2",from:{c:0,s:"a"},to:{c:1,s:"v"}});
 MPOOL[ck]=R.shuffle(pool);return MPOOL[ck];}
@@ -4103,7 +4103,7 @@ var r=E("button","btn btn-sm","🔄 Сброс");r.type="button";r.onclick=funct
 var h=E("button","btn btn-sm btn-gold","💡 Подсказка");h.type="button";h.onclick=function(){Play.hint();};
 var l=E("button","btn btn-sm btn-p","🔄 Экран");l.type="button";l.onclick=function(){Snd.click();landOpen?closeLand():openLand(S);};
 a.appendChild(r);a.appendChild(h);a.appendChild(l);c.appendChild(a);
-c.appendChild(E("div","note","Лёгкий -- числа до 9, Средний -- до 19, Сложный -- до 49 и два действия. «Экран» -- крупный альбомный вид. R -- сброс, L -- поворот экрана."));
+c.appendChild(E("div","note","Лёгкий -- числа до 19, Средний -- до 29 и умножение, Сложный -- до 49 и два действия. «Экран» -- крупный альбомный вид. R -- сброс, L -- поворот экрана."));
 S.ui.root=c;S.ui.slots=b.slots;S.ui.chip=c._chip;S.ui.eq=eq;},
 function(){syncMatches(S);});
 reflow=function(){S.ui.root=null;G.matches.draw(S);};},

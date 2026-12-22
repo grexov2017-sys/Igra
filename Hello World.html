@@ -7599,7 +7599,7 @@ var R=(c&&c.rng)?c.rng:rngOf(seedOf(c.level||1,"sn15",c.variant||0));
 var lvl=Play.mode==="level"?(c.level||1):0;
 var round=+DB.get("um13.snakeRound",0)||0;
 var goal=lvl>0?cl(6+(c.diff||0)*2+Math.floor((c.t||0)*8),6,20):cl(6+(c.diff||0)*2+round,6,60);
-var levelBoost=lvl>0?Math.min(90,Math.floor((lvl-1)/30)*2):Math.min(90,round*2);
+var levelBoost=lvl>0?Math.min(90,Math.max(0,lvl-1)*1.2):Math.min(90,round*2);
 var spd=155+levelBoost+Math.max(0,c.diff||0)*12+Math.max(0,c.t||0)*12+Math.min(12,goal*.25);
 var S={_hx:0,_hy:0,_ang:R.f()*TAU,_tgt:0,_spd:spd,_base:spd,
 _segs:18,_maxSeg:110,_goal:goal,_round:round,_eaten:0,_score:0,

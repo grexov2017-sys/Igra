@@ -40,6 +40,7 @@ const {chromium}=require("playwright");
     await page.waitForFunction(()=>window.__UM_DEBUG__&&window.__UM_DEBUG__.G&&document.getElementById("stage"),null,{timeout:20000});
     const keys=await page.evaluate(()=>Object.keys(window.__UM_DEBUG__.META));
     assert.equal(keys.length,34,"32 core games, coloring album, and tic-tac-toe must be registered");
+    assert.ok(!keys.some(k=>/durak|poker/i.test(k)),"Durak and Poker remain excluded from the game catalogue");
     assert.ok(keys.includes("coloring"),"coloring album is registered");
     assert.ok(keys.includes("tictactoe"),"tic-tac-toe is registered");
     for(const key of keys){

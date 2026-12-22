@@ -13572,11 +13572,22 @@ ai:function(S){
 S.thinking=true;api.draw(S);
 var checkersAI_job=(S._checkersAIjob=(S._checkersAIjob||0)+1);
 var checkersAI_press=(S._checkersAIpress==null?0:S._checkersAIpress);
-S._checkersAItoken=CheckersAI.thinkAsync(S.pos,S.level,function(m){
+var checkersHubMap=["beginner","easy","hard","expert"];
+var checkersHubRequested=checkersHubMap[clamp(S.level,0,3)];
+var checkersHubResolved=window.SmartBrainAI?window.SmartBrainAI.resolveLevel("checkers",checkersHubRequested,true):checkersHubRequested;
+var checkersEngineMap={beginner:0,easy:1,normal:1,hard:2,expert:3};
+var checkersEngineLevel=checkersEngineMap[checkersHubResolved]==null?S.level:checkersEngineMap[checkersHubResolved];
+S._checkersAItoken=CheckersAI.thinkAsync(S.pos,checkersEngineLevel,function(m){
 if(Play.state!==S||S._checkersAIjob!==checkersAI_job){S.thinking=false;return;}
 S._checkersAItoken=null;S.thinking=false;
 if(!m){api.draw(S);return;}
-var info=applyMove(S,m);
+var gatedMove=m;
+if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("checkers")){
+var gate=window.SmartBrainAI.recommend("checkers",{pos:S.pos,candidate:m},{level:checkersHubResolved,adaptive:false});
+if(!gate.ok||!gate.move){toast("ИИ шашек вернул ход, не прошедший проверку правил. Ход отменён.",3200);api.draw(S);return;}
+gatedMove=gate.move;
+}
+var info=applyMove(S,gatedMove);
 checkersAI_updatePressure(S);
 info.cap?Snd.capture():Snd.wood();
 api.draw(S);
@@ -13584,6 +13595,7 @@ var st=CheckersCore.status(S.pos);
 if(st.over)api.finish(S,st);},checkersAI_press);},
 finish:function(S,st){
 S.over=true;
+try{if(window.SmartBrainAI)window.SmartBrainAI.observe("checkers",st.winner===CheckersCore.W?"win":(st.winner===CheckersCore.B?"loss":"draw"));}catch(aiProfileError){}
 if(st.winner===CheckersCore.W){
 S.result="1-0";boardSave("checkers","w");FX.confetti(150);
 Play.win("Шашки: вы победили. Ходов: "+Math.ceil(S.hist.length/2)+".");}
@@ -34278,7 +34290,7 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 ДАЛЬНЕЙШИЕ ЭТАПЫ
 Этапы после 39 не детализировать и не нумеровать предположительно. Добавлять их в этот план только после отдельного проектирования и согласования следующего этапа.
 
-- Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам через UM_SMART_BRAIN_CHESS_ADAPTER_V1. Перед применением ответ ChessBrain проходит повторную проверку по CH.legalMoves; общий профиль фиксирует победы/поражения/ничьи игрока; накопленная статистика адаптивно выбирает один из четырёх уровней существующего шахматного движка. Адаптер не подменяет шахматные правила и сам не выбирает стратегический ход — стратегию по-прежнему рассчитывает ChessBrain. Требуется проверить интеграцию в браузере, затем подключить отдельные адаптеры шашек, нард и «Морского боя». Этап 39 не завершён.
+- Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам и русским шашкам через UM_SMART_BRAIN_CHESS_ADAPTER_V1 и UM_SMART_BRAIN_CHECKERS_ADAPTER_V1. Перед применением ответов ChessBrain и CheckersAI повторно проверяется по спискам легальных ходов соответствующих движков; профиль фиксирует результаты игрока отдельно по каждой игре; накопленная статистика адаптивно выбирает один из четырёх уровней существующих движков. Адаптеры не подменяют правила и стратегию: стратегические ходы рассчитывают ChessBrain и CheckersAI. Требуется браузерная проверка, затем подключение адаптеров нард и «Морского боя». Этап 39 не завершён.
 
 ТЕКУЩАЯ ТОЧКА
 Этап 39 «Искусственный интеллект в играх» находится в работе: общий Hub и шахматный адаптер подключены; требуется браузерная проверка и адаптеры остальных настольных игр. Не переходить к следующему общему этапу до завершения и фиксации этапа 39.
@@ -34432,6 +34444,25 @@ return state.pos.b[to]?"Ход с взятием фигуры; проверен 
 });
 w.__UM_SMART_BRAIN_CHESS_ADAPTER_V1__=true;
 }catch(e){w.__UM_SMART_BRAIN_CHESS_ADAPTER_ERROR__=String(e&&e.message||e);}
+try{
+var C=w.CheckersCore;
+if(C){
+w.SmartBrainAI.register("checkers",{
+legalMoves:function(state){return C.legal(state.pos);},
+applyMove:function(state,move){return C.make(state.pos,move);},
+sameMove:function(a,b){
+if(!a||!b||a.from!==b.from||a.to!==b.to)return false;
+var ac=a.caps||[],bc=b.caps||[];
+if(ac.length!==bc.length)return false;
+for(var i=0;i<ac.length;i++)if(ac[i]!==bc[i])return false;
+return true;
+},
+chooseMove:function(state){return state.candidate;},
+explain:function(state,move){return move.caps&&move.caps.length?"Ход с обязательным взятием; проверен по правилам русских шашек.":"Ход проверен по полному списку легальных ходов.";}
+});
+w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_V1__=true;
+}
+}catch(e){w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_ERROR__=String(e&&e.message||e);}
 })(window);
 </script>
 

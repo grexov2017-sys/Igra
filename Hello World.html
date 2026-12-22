@@ -13357,7 +13357,12 @@ var chessAI_job=(S._chessAIjob=(S._chessAIjob||0)+1);
 var chessAI_press=(S._chessAIpress==null?0:S._chessAIpress);
 wait(20,function(){
 if(Play.state!==S||!S.thinking||S._chessAIjob!==chessAI_job)return;
-ChessBrain.think(CH.pack(S.pos),S.level,function(info){
+var hubLevelMap=["beginner","easy","hard","expert"];
+var hubRequested=hubLevelMap[clamp(S.level,0,3)];
+var hubResolved=window.SmartBrainAI?window.SmartBrainAI.resolveLevel("chess",hubRequested,true):hubRequested;
+var hubEngineMap={beginner:0,easy:1,normal:1,hard:2,expert:3};
+var hubEngineLevel=hubEngineMap[hubResolved]==null?S.level:hubEngineMap[hubResolved];
+ChessBrain.think(CH.pack(S.pos),hubEngineLevel,function(info){
 if(Play.state!==S||!S.ui||S._chessAIjob!==chessAI_job)return;
 var sc=clamp(info.score||0,-900,900);
 S.evalPct=clamp(50-sc/18,4,96);
@@ -13367,7 +13372,13 @@ if(Play.state!==S||S._chessAIjob!==chessAI_job){S.thinking=false;return;}
 S.thinking=false;
 if(!r||r.cancelled||!r.move){api.draw(S);return;}
 chessAI_updatePressure(S,r.score||0);
-var info=applyMove(S,r.move);
+var gatedMove=r.move;
+if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("chess")){
+var gate=window.SmartBrainAI.recommend("chess",{pos:S.pos,candidate:r.move},{level:hubResolved,adaptive:false});
+if(!gate.ok||!gate.move){toast("ИИ вернул ход, который не прошёл проверку правил. Ход отменён.",3200);api.draw(S);return;}
+gatedMove=gate.move;
+}
+var info=applyMove(S,gatedMove);
 info.cap?Snd.capture():info.castle?Snd.castle():Snd.wood();
 S.evalPct=clamp(50-clamp(r.score||0,-900,900)/18,4,96);
 api.draw(S);
@@ -13379,6 +13390,7 @@ finish:function(S,st){
 S.over=true;S.result=st.result||"";
 var REASON={mate:"мат",stalemate:"пат",fifty:"правило 50 ходов",repetition:"троекратное повторение",material:"недостаточно материала"};
 var why=REASON[st.reason]||st.reason;
+try{if(window.SmartBrainAI)window.SmartBrainAI.observe("chess",st.result==="1-0"?"win":(st.result==="0-1"?"loss":"draw"));}catch(aiProfileError){}
 if(st.result==="1-0"){boardSave("chess","w");FX.confetti(150);
 Play.win("Шахматы: победа ("+why+"). Ходов: "+Math.ceil(S.hist.length/2)+".");}
 else if(st.result==="0-1"){boardSave("chess","l");
@@ -34266,11 +34278,10 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 ДАЛЬНЕЙШИЕ ЭТАПЫ
 Этапы после 39 не детализировать и не нумеровать предположительно. Добавлять их в этот план только после отдельного проектирования и согласования следующего этапа.
 
-- Этап 39 (начальная реализация): добавлен SmartBrainAI Hub v1 — единый реестр адаптеров ИИ, пять уровней сложности, адаптация уровня по накопленной статистике, проверка ответа ИИ по списку легальных ходов, ограничение списка ходов, краткое объяснение решения и локальный профиль результатов. Это базовый слой: игровые адаптеры и подключение к конкретным шахматам/шашкам/нардам/«Морскому бою» ещё не подключены и этап не завершён.
+- Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам через UM_SMART_BRAIN_CHESS_ADAPTER_V1. Перед применением ответ ChessBrain проходит повторную проверку по CH.legalMoves; общий профиль фиксирует победы/поражения/ничьи игрока; накопленная статистика адаптивно выбирает один из четырёх уровней существующего шахматного движка. Адаптер не подменяет шахматные правила и сам не выбирает стратегический ход — стратегию по-прежнему рассчитывает ChessBrain. Требуется проверить интеграцию в браузере, затем подключить отдельные адаптеры шашек, нард и «Морского боя». Этап 39 не завершён.
 
 ТЕКУЩАЯ ТОЧКА
-Последний полностью описанный этап: 38.
-Следующий этап для последовательной работы: 39.
+Этап 39 «Искусственный интеллект в играх» находится в работе: общий Hub и шахматный адаптер подключены; требуется браузерная проверка и адаптеры остальных настольных игр. Не переходить к следующему общему этапу до завершения и фиксации этапа 39.
 Состояние документа: план сохранён как проектная дорожная карта; этапы не считаются реализованными только из-за наличия этой записи.
 -->
 
@@ -34402,6 +34413,27 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 })(window);
 </script>
 
+<script id="umSmartBrainChessAdapterV1">
+/* UM_SMART_BRAIN_CHESS_ADAPTER_V1 — связывает общий ИИ с проверенным шахматным движком. */
+(function(w){
+"use strict";
+if(!w.SmartBrainAI||!w.CH||w.__UM_SMART_BRAIN_CHESS_ADAPTER_V1__)return;
+var R=w.CH;
+try{
+w.SmartBrainAI.register("chess",{
+legalMoves:function(state){return R.legalMoves(state.pos);},
+applyMove:function(state,move){var next=R.clone(state.pos);R.make(next,move);return next;},
+sameMove:function(a,b){return a===b;},
+chooseMove:function(state){return state.candidate;},
+explain:function(state,move){
+var to=(move>>7)&127;
+return state.pos.b[to]?"Ход с взятием фигуры; проверен по правилам шахмат.":"Ход проверен по полному списку легальных ходов.";
+}
+});
+w.__UM_SMART_BRAIN_CHESS_ADAPTER_V1__=true;
+}catch(e){w.__UM_SMART_BRAIN_CHESS_ADAPTER_ERROR__=String(e&&e.message||e);}
+})(window);
+</script>
 
 <!--
 =====================================================================

@@ -1,5 +1,9 @@
 name: HTML regression checks
 
+concurrency:
+  group: html-regression-main
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]

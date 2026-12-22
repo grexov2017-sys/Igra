@@ -26333,6 +26333,7 @@ HD_SVG["КОРОНА"]='<svg viewBox="0 0 100 100"><defs><linearGradient id="rb2
 function hdPath(w){var f=HD3D[norm(w)];return f?"assets/"+encodeURIComponent(f)+"/3D/"+hdFile(f):"";}
 API.img.supports=function(w){return !!HD3D[norm(w)];};
 API.img.asset=function(w){return HD3D[norm(w)]||"";};
+API.img.path=function(w){return hdPath(norm(w));};
 function hdURLs(w){var f=HD3D[w];if(!f)return[];var p=hdPath(w);
 var e=encodeURIComponent("raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/"+f+"/3D/"+hdFile(f));
 return["https://images.weserv.nl/?url="+e+"&w=256&output=webp&q=82",

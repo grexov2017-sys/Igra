@@ -88,8 +88,14 @@ alter table public.um_game_rooms enable row level security;
 alter table public.um_game_room_members enable row level security;
 
 drop policy if exists "presence read authenticated" on public.um_presence;
-create policy "presence read authenticated" on public.um_presence
-  for select to authenticated using (true);
+create policy "presence read self or shared room" on public.um_presence
+  for select to authenticated using (
+    user_id = auth.uid()
+    or exists (
+      select 1 from public.um_game_room_members m
+      where m.room_id = um_presence.room_id and m.user_id = auth.uid()
+    )
+  );
 drop policy if exists "presence insert own" on public.um_presence;
 drop policy if exists "presence update own" on public.um_presence;
 

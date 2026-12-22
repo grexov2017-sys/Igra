@@ -66,3 +66,11 @@
 - Every remaining game and portal screen must use original visual design, layout, wording, artwork, animations, and independently implemented game presentation. Do not copy third-party branding, signature screens, proprietary art, text, or distinctive interface arrangements; do not make superficial reskins of another product.
 - Generic genre conventions and well-known rules (for example, chess, Sudoku, or Snake) may be used, but the presentation, assets, code, progression, and product identity must be independently created. Check each substantial new feature against this requirement during review.
 - Keep the 33-game scope; «Дурак» and «Покер» remain removed.
+
+
+## Full regression and 33-game mobile audit — CI run #295 (2026-12-22)
+- Run #295 for commit `51516f957d48270978bb73eb26a236918a2f19de` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle regression tests, Playwright/Chromium setup, and the 33-game mobile launch audit all passed.
+- The mobile browser test launched all 33 registered games at a 320px CSS viewport and completed checks for game-stage/card geometry, visible and touch-sized controls, clipping, horizontal overflow, and automatic fullscreen behavior.
+- Reviewed the actual #295 screenshots: the 3D chessboard and sculpted pieces render in the narrow viewport; Mines' 8×8 grid, mode controls, hint and restart fit; Nonogram grid and clues fit its game panel. Main and standalone release HTML are included in the artifact.
+- Artifact `standalone-project-test-build` (ID `17514110337`) contains both HTML files and three mobile screenshots. This is automated Chromium evidence only, not a physical Honor/Android device test.
+- No claim is made that every game has received a full manual playthrough or that originality has been legally certified. Continue game-by-game functional/visual review and keep the original-product requirement above. Multiplayer remains disabled pending server-authoritative backend deployment and validation.

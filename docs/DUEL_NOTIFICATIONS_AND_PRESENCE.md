@@ -61,3 +61,9 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 - Added authenticated `um_set_presence(p_nickname,p_game_key,p_state)` RPC. It accepts only `online`, `lobby`, `opening_game`, and `playing`; it rejects client attempts to set `in_duel` or `offline`.
 - The RPC derives active duel state and room/game identifiers from server-side room membership. The client cannot supply a room id.
 - This remains an unapplied migration. SQL structure tests do not replace execution against a staging Supabase project.
+
+
+### Room lifecycle follow-up (2026-12-22)
+- Accepting a valid invitation now creates the room directly in `active` state.
+- Added `um_leave_game_room(room_id)`: only a room member can end the room; the RPC closes it, removes its memberships, and resets both participants' presence to `online` atomically.
+- Added source-level regression checks for activation, member-only exit, presence cleanup and authenticated execution. Live Supabase integration is still required before enabling any game.

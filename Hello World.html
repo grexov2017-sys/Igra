@@ -32399,9 +32399,9 @@ if(!simPath(cs,sol))continue;
 if(K>1&&scan1(cs))continue;
 P.seen[fp]=1;var ks=Object.keys(P.seen);if(ks.length>4000)for(i2=0;i2<ks.length-3000;i2++)delete P.seen[ks[i2]];sv();
 return stOf(lv,K,cs,s,tg,sol);}
-var fb,fi,sl,oi,zi,F,T,fs,fm;
-for(fi=0;fi<TP.length;fi++){
- var target=TP[fi],base=buildCells(target);sl=slotsOf(base);
+var fi,sl,oi,zi,F,T,fs,fm,FP=pool(3000);
+for(fi=0;fi<FP.length;fi++){
+ var target=FP[fi],base=buildCells(target);sl=slotsOf(base);
  for(oi=0;oi<sl.on.length;oi++)for(zi=0;zi<sl.off.length;zi++){
   F=sl.on[oi];T=sl.off[zi];if(!legal(base,F,T))continue;
   applyM(base,F,T);fs=read(base);fm=null;
@@ -32410,9 +32410,7 @@ for(fi=0;fi<TP.length;fi++){
   delete base[T[0]].on[T[1]];base[F[0]].on[F[1]]=1;
  }
 }
-var safe=buildCells("1+1=2"),safeMove=scan1(safe);
-if(safeMove){applyM(safe,safeMove.f,safeMove.t);var safeText=read(safe);if(safeText!==null&&!truth(safeText))return stOf(lv,1,safe,safeText,"1+1=2",[safeMove]);}
-return stOf(lv,1,buildCells("1+1=2"),"1+1=2","1+1=2",[]);}
+throw new Error("Не удалось построить решаемый резервный уровень «Спички»");}
 function targets(st,ci,k){var c=st.cells[ci];if(c.on[k])return false;
 if(st.sel)return legal(st.cells,st.sel,[ci,k]);
 c.on[k]=1;var ok=dec(c)!==null,j,s2;

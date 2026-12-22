@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.15";
+var UM_VERSION="16.4.16";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.15",BUILD=win.UM_BUILD||"2026-12-22";
+var VERSION=win.UM_VERSION||"16.4.16",BUILD=win.UM_BUILD||"2026-12-22";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -16187,7 +16187,14 @@ tx(function(st){st.backgammon=snap;if(winner)st.result=winner;return{turn:winner
 }
 function redraw(){var S=Play.state;if(S&&G[Play.type]&&G[Play.type].draw){try{G[Play.type].draw(S);}catch(e){}}}
 function wrapGame(t){
-var g=G[t],od=g.draw,os=g.stop;
+var g=G&&G[t];
+/* Некоторые игровые модули могут быть отключены/зарегистрированы под другим ID.
+   Онлайн-обвязка не должна останавливать загрузку всего портала из-за отсутствующей игры. */
+if(!g||typeof g.draw!=="function"||typeof g.stop!=="function"){
+try{(window.__UM_NETPLAY_WRAP_SKIPPED__||(window.__UM_NETPLAY_WRAP_SKIPPED__=[])).push({id:t,reason:!g?"game-module-missing":"draw-or-stop-missing"});}catch(e){}
+return false;
+}
+var od=g.draw,os=g.stop;
 g.draw=function(S){
 od.call(g,S);
 if(!S||!S.ui||!S.ui.root||Play.state!==S)return;
@@ -34610,6 +34617,17 @@ install();
 =====================================================================
 -->
 
+<!-- CORE STARTUP HOTFIX 2026-12-22:
+     По скриншоту Android: Uncaught TypeError Cannot read properties of undefined
+     (reading 'draw') в NetPlay.wrapGame. Причина: функция без проверки считала,
+     что каждый ID из chess/checkers/sea/backgammon обязательно присутствует в G.
+     Если модуль игры отсутствует/зарегистрирован под другим ID, обращение g.draw
+     аварийно прерывало инициализацию. Добавлена проверка существования модуля и
+     методов draw/stop; пропущенный адаптер фиксируется в __UM_NETPLAY_WRAP_SKIPPED__,
+     загрузка портала продолжается. Версия 16.4.16. Требуется повторный запуск
+     на Android и проверка фактических ID игр для восстановления онлайн-обвязки
+     отсутствующего модуля без заглушек.
+-->
 <!-- CORE REPAIR CHECKPOINT 2026-12-22:
      Найдена ошибка в хвостовом подключении SmartBrainAI: адаптеры обращались к
      window.CH/window.CheckersCore, хотя движки изолированы внутри ядра и

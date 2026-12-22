@@ -103,3 +103,9 @@
 
 - Additional mobile polish: 2D/3D chess mode switches and 3D overlay controls now have at least 42px touch targets on phones; the mobile smoke test explicitly asserts both chess mode buttons meet that size.
 - Multiplayer audit refinement: current browser `pid()` is a local profile identifier and requests use only the public Supabase key; neither is authenticated player identity. Before server-authoritative moves, add Supabase Auth without Google (anonymous Auth if enabled) and bind the server-side player to verified `auth.uid()`.
+
+
+## Chess mobile touch-target correction (2026-12-22)
+- The mobile smoke test was updated to inspect the visible chess toolbar switch `.chesspro-ico[data-a="view"]` instead of hidden legacy controls. The first run exposed a real UI mismatch: the visible toolbar buttons were still 36×36px while the test requires a 42×42px touch target.
+- Increased the shared `.chesspro-ico` width/height and minimum dimensions to 42px in `Hello World.html`, then synchronized `ru.umnymozg.igra.html` to the same full content.
+- Commits: `296d0d3a` (main HTML), `aa21251f` (release HTML). A fresh Actions run must pass before this correction is considered verified; do not mark the project ready based only on the source edit.

@@ -47,6 +47,7 @@ for(const theme of themes){
     assert.match(svg,/^<svg[^>]+width="480" height="600"/);
     assert.match(svg,/stroke="#171717"/);
     assert.match(svg,/<path|<ellipse|<circle/);
+    assert.ok(!svg.includes("M35 535 H445"),theme+" illustrations must not contain a detached decorative baseline");
     samples.push(svg);
   }
   assert.equal(new Set(samples).size,1000,theme+" must have 1000 deterministic non-repeating line-art variants");

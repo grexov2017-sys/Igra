@@ -259,6 +259,32 @@ people:[
 ]
 };
 var keys=["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"],arr=sets[cat]||sets.animals,body=arr[slot]||arr[0];
+var accents={
+animals:[
+'<path d="M170 125 L145 65 L205 115 M275 115 L335 65 L310 125"/>',
+'<path d="M330 315 Q440 270 390 190 Q365 150 345 195 Q385 225 355 260"/>',
+'<path d="M160 235 Q190 190 220 235 Q190 280 160 235 M260 235 Q290 190 320 235 Q290 280 260 235"/>',
+'<path d="M190 95 L175 45 L210 80 L240 35 L260 80 L300 45 L285 100"/>',
+'<path d="M145 235 Q185 205 215 240 M265 240 Q295 205 335 235"/>',
+'<path d="M135 215 Q240 160 345 215 M145 245 Q240 195 335 245"/>',
+'<path d="M175 125 L190 75 L205 120 M275 120 L290 75 L305 125"/>',
+'<path d="M110 245 Q70 190 100 150 Q140 145 150 205 M370 245 Q410 190 380 150 Q340 145 330 205"/>',
+'<path d="M190 300 Q240 335 290 300 M170 355 L310 355"/>',
+'<path d="M150 225 L180 195 L210 225 M270 225 L300 195 L330 225 M175 300 L190 325 M305 300 L290 325"/>'
+],
+people:[
+'<path d="M325 250 L390 200 L410 245 L350 300 Z M385 200 L410 175"/>',
+'<path d="M180 275 L110 350 L145 385 L215 315 M300 275 L370 350 L335 385 L265 315"/><path d="M205 275 L275 275 L275 350 L205 350"/>',
+'<path d="M365 260 L420 315 L365 370 L330 335 Z"/><circle cx="375" cy="315" r="15"/>',
+'<path d="M155 145 L110 105 L130 65 L180 110 M325 145 L370 105 L350 65 L300 110"/>',
+'<path d="M80 420 L80 180 L125 180 L125 420 M355 420 L355 180 L400 180 L400 420 M125 205 L355 205"/>',
+'<circle cx="370" cy="175" r="48"/><path d="M370 130 L370 220 M325 175 L415 175"/>',
+'<path d="M155 115 Q240 25 325 115 L310 160 L170 160 Z M180 160 L300 160"/>',
+'<path d="M120 275 L65 340 L110 390 L165 325 Z"/><path d="M320 275 L375 340 L330 390 L275 325"/>',
+'<circle cx="240" cy="150" r="90"/><circle cx="240" cy="150" r="72"/><path d="M205 150 L275 150 M240 115 L240 185"/>',
+'<path d="M135 240 L80 310 L125 360 L180 290 Z M345 240 L400 310 L355 360 L300 290 Z"/>'
+]};
+if(accents[cat])body+=accents[cat][slot];
 if(cycle){body=body.replace(/stroke-width="5"/g,'stroke-width="'+(5+(cycle%3))+'"');}
 art=body;
 return start+art+'</g><path d="M35 535 H445" fill="none" stroke="#aaa" stroke-width="2"/></svg>';
@@ -271,7 +297,7 @@ function drawLineArt(S,root){
   var palette=A.E("div");palette.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0";
   var colors=["#ef5350","#ffb74d","#fdd835","#66bb6a","#26c6da","#4285f4","#ab47bc","#8d6e63","#37474f"];
   S.lineColor=S.lineColor||0;
-  colors.forEach(function(color,i){var b=A.E("button","btn color-swatch");b.type="button";var chosen=S.lineColor===i;b.textContent=String(i+1);b.style.setProperty("min-height","54px","important");b.style.setProperty("padding","5px","important");b.style.setProperty("background",color+" !important","");b.style.setProperty("background-color",color,"important");b.style.setProperty("background-image","none","important");b.style.setProperty("-webkit-appearance","none","important");b.style.setProperty("appearance","none","important");b.style.setProperty("display","grid","important");b.style.setProperty("place-items","center","important");b.style.setProperty("color",i===2||i===5||i===8?"#fff":"#172033","important");b.style.setProperty("border",chosen?"3px solid #fff":"2px solid #263247","important");b.style.setProperty("font-size","20px","important");b.style.setProperty("font-weight","900","important");b.style.setProperty("text-shadow","0 1px 2px rgba(255,255,255,.55)","important");b.style.setProperty("box-shadow",chosen?"0 0 0 3px #fdd835,0 3px 9px #0005":"0 2px 5px #0003","important");b.setAttribute("aria-label","Цвет номер "+(i+1));b.setAttribute("aria-pressed",chosen?"true":"false");b.onclick=function(){S.lineColor=i;draw(S);};palette.appendChild(b);});
+  colors.forEach(function(color,i){var b=A.E("button","btn color-swatch");b.type="button";var chosen=S.lineColor===i;b.textContent=String(i+1);b.style.setProperty("min-height","54px","important");b.style.setProperty("padding","5px","important");b.style.setProperty("background",color,"important");b.style.setProperty("background-color",color,"important");b.style.setProperty("background-image","none","important");b.style.setProperty("-webkit-appearance","none","important");b.style.setProperty("appearance","none","important");b.style.setProperty("display","grid","important");b.style.setProperty("place-items","center","important");b.style.setProperty("color",i===5||i===8?"#fff":"#172033","important");b.style.setProperty("border",chosen?"3px solid #fff":"2px solid #263247","important");b.style.setProperty("font-size","20px","important");b.style.setProperty("font-weight","900","important");b.style.setProperty("text-shadow","0 1px 2px rgba(255,255,255,.55)","important");b.style.setProperty("box-shadow",chosen?"0 0 0 3px #fdd835,0 3px 9px #0005":"0 2px 5px #0003","important");b.setAttribute("aria-label","Цвет номер "+(i+1));b.setAttribute("aria-pressed",chosen?"true":"false");b.onclick=function(){S.lineColor=i;draw(S);};palette.appendChild(b);});
   root.appendChild(palette);
   var frame=A.E("div");frame.style.cssText="width:100%;max-width:520px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;touch-action:manipulation";
   var canvas=A.E("canvas");canvas.style.cssText="display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;touch-action:manipulation";

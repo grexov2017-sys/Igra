@@ -70,6 +70,19 @@ const {chromium}=require("playwright");
         await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-panel button[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
         const chessControl=await page.locator("#stage .chesspro-panel button[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
+        const lowerChessNav=page.locator("#stage .chesspro-nav").last();
+        if(await lowerChessNav.count()){
+          await lowerChessNav.scrollIntoViewIfNeeded();
+          const navVisibility=await lowerChessNav.evaluate(el=>{
+            const r=el.getBoundingClientRect(),stage=document.getElementById("stage").getBoundingClientRect(),dock=document.getElementById("dock"),d=dock&&getComputedStyle(dock).display!=="none"?dock.getBoundingClientRect():null;
+            const visible=Math.min(r.bottom,stage.bottom)-Math.max(r.top,stage.top);
+            return {height:r.height,visibleHeight:visible,stageBottom:stage.bottom,dockTop:d&&d.top,scrollTop:document.getElementById("stage").scrollTop,scrollHeight:document.getElementById("stage").scrollHeight};
+          });
+          assert.ok(navVisibility.height>=24,"Chess navigation controls have a usable height: "+JSON.stringify(navVisibility));
+          assert.ok(navVisibility.visibleHeight>=navVisibility.height-2,"Chess navigation can be fully scrolled into the visible stage above the bottom dock: "+JSON.stringify(navVisibility));
+          if(navVisibility.dockTop!==null)assert.ok(navVisibility.stageBottom<=navVisibility.dockTop+2,"Chess stage ends above the bottom dock: "+JSON.stringify(navVisibility));
+          await page.evaluate(()=>document.getElementById("stage").scrollTop=0);
+        }
         // The animated welcome/preload overlay can still cover the board in headless CI.
         // Remove only that presentation layer after the chess controls have rendered.
         await page.evaluate(()=>{const style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);});

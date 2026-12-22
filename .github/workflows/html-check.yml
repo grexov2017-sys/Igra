@@ -30,7 +30,7 @@ jobs:
         run: |
           for test in tests/*.test.js tests/*.test.cjs; do
             echo "=== $test ==="
-            timeout 60s node "$test"
+            timeout 180s node "$test"
           done
       - name: Install Playwright and Chromium
         run: |

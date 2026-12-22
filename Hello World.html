@@ -32859,6 +32859,7 @@ A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid||S.done)return;for(v
 
 
 
+
 /* === ORIGINAL GAME ADDITIONS === */
 /* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
 (function(){
@@ -32888,7 +32889,7 @@ function mountGame(S){
  var style=E("style");style.textContent=".um-ttt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:390px;margin:14px auto}.um-ttt-cell{aspect-ratio:1;border:2px solid #9de8ff;border-radius:18px;background:linear-gradient(145deg,#2c85c7,#104477);color:#fff;font-size:clamp(38px,12vw,68px);font-weight:900;text-shadow:0 3px 8px #001c46;box-shadow:0 5px 0 #062b59,inset 0 2px 0 #ffffff66;touch-action:manipulation}.um-ttt-cell:disabled{opacity:1}.um-ttt-cell:not(:empty){color:#ffe16a}@media(max-width:420px){.um-ttt-grid{gap:7px}.um-ttt-cell{border-radius:14px}}";
  root.appendChild(style);paint();mount(root);
 }
-win.UMTicTacToeRules={winner:winner,moves:moves,bestMove:bestMove};
+window.UMTicTacToeRules={winner:winner,moves:moves,bestMove:bestMove};
 G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",done:false};},draw:mountGame,hint:function(S){var p=bestMove(S.board,S.turn);if(p!=null)toast("Подсказка: попробуй клетку "+(p+1));},help:"Крестики-нолики: собери три знака подряд по горизонтали, вертикали или диагонали. Играй против ИИ или вдвоём на одном устройстве."};
 })();
 

@@ -45,7 +45,7 @@ assert.equal(mounted.children[3].children.length,10,"ten independent categories 
 mounted.children[3].children[1].onclick();
 assert.equal(S.cat,"nature","category can be selected independently");
 assert.ok(mounted.children[5].children.length>=24,"category album is paged and shows picture slots");
-assert.match(mounted.children[5].children[0].innerHTML,/<img[^>]+src="data:image\\/svg\\+xml/,"album slots show actual illustration previews rather than generic emoji placeholders");
+assert.ok(mounted.children[5].children[0].innerHTML.includes('data:image/svg+xml;charset=utf-8,'),"album slots show actual illustration previews rather than generic emoji placeholders");
 assert.ok(new Set(mounted.children[5].children.slice(0,10).map(card=>card.innerHTML.match(/src="([^"]+)"/)?.[1])).size===10,"the first ten album thumbnails display ten distinct illustrations");
 mounted.children[5].children[0].onclick();
 assert.ok(S.grid&&S.paint,"first picture opens");

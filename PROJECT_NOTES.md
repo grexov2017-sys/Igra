@@ -109,3 +109,10 @@
 - The mobile smoke test was updated to inspect the visible chess toolbar switch `.chesspro-ico[data-a="view"]` instead of hidden legacy controls. The first run exposed a real UI mismatch: the visible toolbar buttons were still 36×36px while the test requires a 42×42px touch target.
 - Increased the shared `.chesspro-ico` width/height and minimum dimensions to 42px in `Hello World.html`, then synchronized `ru.umnymozg.igra.html` to the same full content.
 - Commits: `296d0d3a` (main HTML), `aa21251f` (release HTML). A fresh Actions run must pass before this correction is considered verified; do not mark the project ready based only on the source edit.
+
+
+## Global game presence and duel notifications (2026-12-22)
+- Corrected the chess social poll so pending chess invitations are checked across the portal, not only while chess is open. The poll is started once by the chess/social module and the per-chess duplicate poll timer is disabled.
+- Existing chess challenge popups can now be surfaced while another mini-game or the portal menu is open. This does NOT yet implement invitations for every mini-game.
+- Added `docs/DUEL_NOTIFICATIONS_AND_PRESENCE.md` defining open/close presence states, generic invite lifecycle, authenticated server contract, reconnect behavior, and acceptance tests. Generic invitations require a database migration, RLS/server functions, and per-game server adapters; they must not be faked with client-only state.
+- Main client commit: `7b0b953f`; release HTML synchronized in the following commit. Keep generic all-game duels marked pending until backend and cross-device tests pass.

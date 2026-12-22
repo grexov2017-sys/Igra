@@ -33394,7 +33394,7 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 4: добавлен единый интерфейс экономики поверх существующего кошелька UMX: баланс, начисление, списание, проверка доступности покупки, журнал операций и дневная сводка. Новое хранилище монет не создавалось; требуется функциональное тестирование покупок и начислений в браузере.
 - Этап 5: добавлен реестр фактических генераторов по играм, диагностика наличия генератора/отрисовки/проверки, чтение текущего уровня и сложности, а также сводка уже записанных уникальных заданий через существующий Ledger. Сам объём 3000 уникальных заданий не заявляется без отдельной проверки наполнения.
 - Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
-- Этапы 7–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этапы 8–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33701,6 +33701,53 @@ level:Math.max(1,+p.level||+A.Save.d.level||1),hasState:!!p.state};
 };
 P.registerModule("mechanicAudit",audit);
 P.emit("mechanics:audit-ready",audit.all());
+}
+install();
+})(window);
+</script>
+
+<script id="umVisualEngineBridgeV1">
+/* UM_VISUAL_ENGINE_BRIDGE_V1 — единый доступ к существующим эффектам с учётом доступности. */
+(function(W){
+"use strict";
+if(W.__UM_VISUAL_ENGINE_BRIDGE_V1__)return;
+W.__UM_VISUAL_ENGINE_BRIDGE_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.FX||!A.THM){if(tries++<120)W.setTimeout(install,100);return;}
+if(P.hasModule("visualEngine"))return;
+var media=null;
+try{media=W.matchMedia("(prefers-reduced-motion: reduce)");}catch(e){}
+function reduced(){return !!(media&&media.matches);}
+var visual={
+version:1,
+capabilities:function(){
+return{canvasEffects:!!A.FX,themeCatalog:Array.isArray(A.THM.list)?A.THM.list.length:0,
+reducedMotion:reduced(),userEffectsEnabled:!!(A.Save&&A.Save.d&&A.Save.d.fx)};
+},
+burst:function(element,count){
+if(reduced())return false;
+A.FX.burst(element,Math.max(1,Math.min(40,+count||14)));return true;
+},
+confetti:function(count){
+if(reduced())return false;
+A.FX.confetti(Math.max(1,Math.min(120,+count||80)));return true;
+},
+clear:function(){A.FX.clear();},
+resume:function(){if(!reduced())A.FX.resume();},
+themes:function(){
+return A.THM.list.map(function(t){return{id:String(t.id),name:String(t.n),icon:String(t.i||""),price:Math.max(0,+t.c||0)};});
+},
+theme:function(id){var t=A.THM.get(String(id));return t?{id:t.id,name:t.n,icon:t.i,price:Math.max(0,+t.c||0),unlocked:A.THM.unlocked(t.id)}:null;}
+};
+if(media&&media.addEventListener){
+var onMotion=function(){if(reduced())A.FX.clear();};
+media.addEventListener("change",onMotion);
+P.addCleanup(function(){media.removeEventListener("change",onMotion);});
+}
+P.registerModule("visualEngine",visual);
+P.emit("visual:ready",visual.capabilities());
 }
 install();
 })(window);

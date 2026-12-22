@@ -6211,6 +6211,7 @@ var S={phase:"setup",my:seaCreateSide(),en:seaCreateSide(),turn:"me",over:false,
 sel:0,hor:true,place:null,hover:null,cursor:[4,4],aim:[4,4],aiming:false,aimValid:false,_pdown:false,
 viewMode:"auto",msg:"Расставь флот",aiParity:c.diff>=1,
 aiNoise:c.diff===0?0.9:c.diff===1?0.35:0,
+aiLevel:c.diff===0?"beginner":c.diff===1?"normal":"expert",
 shots:0,hitsN:0,log:[],t0:Date.now(),_t:0,_fitT:0,_fsAsked:false,_laidOnce:false,R:R};
 seaAutoPlace(S.en,R);
 Ledger.add("sea",S.en.ships.map(function(sh){return sh.size+(sh.hor?"h":"v")+sh.cells[0].join(".");}).join("|"));
@@ -6636,8 +6637,20 @@ else{S.log.push({text:coord+" попал",kind:"hit"});toast("Попадание
 G.sea.sync(S);},
 aiTurn:function(S){
 if(Play.state!==S||S.over||S.turn!=="foe")return;
+var seaHubLevel=S.aiLevel||"normal";
+if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("sea")){
+seaHubLevel=window.SmartBrainAI.resolveLevel("sea",seaHubLevel,true);
+var seaNoise={beginner:.9,easy:.65,normal:.35,hard:.12,expert:0};
+S.aiNoise=seaNoise[seaHubLevel]==null?S.aiNoise:seaNoise[seaHubLevel];
+S.aiParity=seaHubLevel!=="beginner"&&seaHubLevel!=="easy";
+}
 var p=seaAiChoose(S);
 if(!p){G.sea.finish(S,"me");return;}
+if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("sea")){
+var seaGate=window.SmartBrainAI.recommend("sea",{side:S.my,candidate:p},{level:seaHubLevel,adaptive:false});
+if(!seaGate.ok||!seaGate.move){toast("ИИ морского боя выбрал недопустимую клетку. Выстрел отменён.",3000);S.turn="me";G.sea.sync(S);return;}
+p=seaGate.move;
+}
 var out=seaFireAt(S.my,p[0],p[1]);
 var el=S.ui&&S.ui.my?S.ui.my.cells[p[0]*10+p[1]]:null;
 var coord=seaCoord(p[0],p[1]);
@@ -6664,6 +6677,7 @@ toast("Бой: веди пальцем по полю противника и о�
 finish:function(S,who){
 if(S.over)return;
 S.over=true;S.phase="over";S.winner=who;S.aiming=false;
+try{if(window.SmartBrainAI)window.SmartBrainAI.observe("sea",who==="me"?"win":"loss");}catch(aiProfileError){}
 seaLoupeHide(S);clearTimeout(S._t);
 var st=DB.get("um11.sb",{w:0,l:0,d:0});
 if(who==="me")st.w+=1;else st.l+=1;
@@ -34290,7 +34304,7 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 ДАЛЬНЕЙШИЕ ЭТАПЫ
 Этапы после 39 не детализировать и не нумеровать предположительно. Добавлять их в этот план только после отдельного проектирования и согласования следующего этапа.
 
-- Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам и русским шашкам через UM_SMART_BRAIN_CHESS_ADAPTER_V1 и UM_SMART_BRAIN_CHECKERS_ADAPTER_V1. Перед применением ответов ChessBrain и CheckersAI повторно проверяется по спискам легальных ходов соответствующих движков; профиль фиксирует результаты игрока отдельно по каждой игре; накопленная статистика адаптивно выбирает один из четырёх уровней существующих движков. Адаптеры не подменяют правила и стратегию: стратегические ходы рассчитывают ChessBrain и CheckersAI. Требуется браузерная проверка, затем подключение адаптеров нард и «Морского боя». Этап 39 не завершён.
+- Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам, русским шашкам и «Морскому бою» через UM_SMART_BRAIN_CHESS_ADAPTER_V1, UM_SMART_BRAIN_CHECKERS_ADAPTER_V1 и UM_SMART_BRAIN_SEA_ADAPTER_V1. Ответы ChessBrain и CheckersAI проверяются по спискам легальных ходов; выстрел морского боя — по списку ещё не обстрелянных клеток. Общий профиль хранит результаты отдельно по играм и адаптирует сложность. Стратегию по-прежнему рассчитывают профильные игровые алгоритмы; Hub отвечает за адаптацию, проверку и профиль. Требуется браузерная проверка и отдельное проектирование ИИ для нард (сейчас игра не имеет отдельного компьютерного соперника). Этап 39 не завершён.
 
 ТЕКУЩАЯ ТОЧКА
 Этап 39 «Искусственный интеллект в играх» находится в работе: общий Hub и шахматный адаптер подключены; требуется браузерная проверка и адаптеры остальных настольных игр. Не переходить к следующему общему этапу до завершения и фиксации этапа 39.
@@ -34463,6 +34477,20 @@ explain:function(state,move){return move.caps&&move.caps.length?"Ход с об�
 w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_V1__=true;
 }
 }catch(e){w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_ERROR__=String(e&&e.message||e);}
+try{
+w.SmartBrainAI.register("sea",{
+legalMoves:function(state){
+var out=[],shots=state.side.shots;
+for(var r=0;r<10;r++)for(var c=0;c<10;c++)if(shots[r][c]===0)out.push([r,c]);
+return out;
+},
+applyMove:function(state,move){return{row:move[0],col:move[1]};},
+sameMove:function(a,b){return !!a&&!!b&&a[0]===b[0]&&a[1]===b[1];},
+chooseMove:function(state){return state.candidate;},
+explain:function(state,move){return "Координата выстрела проверена: клетка ещё не обстреляна.";}
+});
+w.__UM_SMART_BRAIN_SEA_ADAPTER_V1__=true;
+}catch(e){w.__UM_SMART_BRAIN_SEA_ADAPTER_ERROR__=String(e&&e.message||e);}
 })(window);
 </script>
 

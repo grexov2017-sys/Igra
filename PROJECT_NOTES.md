@@ -169,3 +169,11 @@
 - The report records the 320×740 phone viewport, device scale factor, registered game keys/count, four portal screens, and measured visible-card centering, button sizes, clipping, grid-cell sizing and page overflow.
 - GitHub Actions uploads this JSON report with the screenshots so visual QA can review actual measurements instead of relying only on a pass/fail summary.
 - The report is generated only if the browser smoke reaches its end; an absent report means the run did not complete successfully. Do not treat queued or cancelled Actions runs as a successful validation.
+
+
+## Mobile screenshot review findings and audit hardening (2026-12-22)
+- Reviewed the available real phone-viewport captures from the previous successful Playwright run. Minesweeper and Nonogram fit the 320px layout with legible boards and usable controls; the 3D chess board is rendered in its actual Three.js scene.
+- The coloring-page capture shows a clean, simple cartoon kitten, but its main subject is still too sparse and generic to satisfy the user's requested detailed, picture-book-quality coloring illustrations. This is a confirmed visual release blocker, not a pass. Continue replacing simplistic/recycled motifs with richer, independently recognizable original scenes and review the rendered pages at phone size.
+- The earlier coloring screenshot also contained a transient difficulty toast over the bottom action row. The screenshot harness now hides transient toast overlays as well as the intro splash so per-game captures show the actual game UI rather than temporary notifications.
+- Corrected the mobile audit JSON writer to emit a valid newline-terminated JSON document and added in-test parsing/assertions for game count, complete game-key list and four portal screens.
+- Clarified the catalogue count: 33 core games already include tic-tac-toe; the separately registered coloring album makes 34 entries in the debug registry. Durak and Poker remain excluded.

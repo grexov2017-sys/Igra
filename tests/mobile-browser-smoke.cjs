@@ -39,7 +39,7 @@ const {chromium}=require("playwright");
     await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.__UM_DEBUG__&&window.__UM_DEBUG__.G&&document.getElementById("stage"),null,{timeout:20000});
     const keys=await page.evaluate(()=>Object.keys(window.__UM_DEBUG__.META));
-    assert.equal(keys.length,34,"32 core games, coloring album, and tic-tac-toe must be registered");
+    assert.equal(keys.length,34,"33 core games (including tic-tac-toe) plus the separate coloring album must be registered");
     assert.ok(!keys.some(k=>/durak|poker/i.test(k)),"Durak and Poker remain excluded from the game catalogue");
     assert.ok(keys.includes("coloring"),"coloring album is registered");
     assert.ok(keys.includes("tictactoe"),"tic-tac-toe is registered");
@@ -57,7 +57,7 @@ const {chromium}=require("playwright");
       },key);
       await page.waitForTimeout(60);
       // Hide the seasonal intro layer in every game screenshot so the actual board and controls are audited.
-      await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
+      await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}#toast{display:none!important}";document.head.appendChild(style);}});
       const view=await page.evaluate(()=>({
         type:window.__UM_DEBUG__.Play.type,
         hasState:!!window.__UM_DEBUG__.Play.state,
@@ -97,7 +97,7 @@ const {chromium}=require("playwright");
         }
         // The welcome layer is optional and may already have been removed by the game lifecycle.
         // Hide it without waiting for a DOM node that is not present in every game.
-        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
+        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}#toast{display:none!important}";document.head.appendChild(style);}});
         // Exercise the sculpted Three.js knight rather than only the 2D board.
         await page.locator("#stage .chess-mode-btn").filter({hasText:"3D Staunton"}).evaluate(el=>el.click());
         await page.waitForFunction(()=>!!document.querySelector("#stage .chess3d-root canvas")||!!document.querySelector("#stage .chess3d-load .btn"),null,{timeout:15000});
@@ -133,7 +133,7 @@ const {chromium}=require("playwright");
         },key);
         assert.ok(boardAudit.root&&boardAudit.cellCount>0,key+" renders its interactive grid: "+JSON.stringify(boardAudit));
         // Capture the board rather than the optional seasonal/welcome layer.
-        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
+        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}#toast{display:none!important}";document.head.appendChild(style);}});
         await page.waitForTimeout(650);
         const fs=require("node:fs");
         fs.mkdirSync("artifacts",{recursive:true});
@@ -279,7 +279,11 @@ const {chromium}=require("playwright");
     await page.screenshot({path:"artifacts/chess-knight-desktop.png",fullPage:false,timeout:60000,animations:"disabled"});
     assert.deepEqual(errors,[],"no uncaught browser errors after desktop 3D chess render");
     require("node:fs").mkdirSync("artifacts",{recursive:true});
-    require("node:fs").writeFileSync("artifacts/mobile-ui-audit.json",JSON.stringify({viewport:{width:320,height:740,deviceScaleFactor:2},gameCount:keys.length,gameKeys:keys,screenCount:4,checks:uiAudit},null,2)+"\\n");
+    require("node:fs").writeFileSync("artifacts/mobile-ui-audit.json",JSON.stringify({viewport:{width:320,height:740,deviceScaleFactor:2},gameCount:keys.length,gameKeys:keys,screenCount:4,checks:uiAudit},null,2)+"\n");
+    const auditReport=JSON.parse(require("node:fs").readFileSync("artifacts/mobile-ui-audit.json","utf8"));
+    assert.equal(auditReport.gameCount,keys.length,"mobile audit report records every registered game");
+    assert.deepEqual(auditReport.gameKeys,keys,"mobile audit report preserves the complete game key list");
+    assert.equal(auditReport.screenCount,4,"mobile audit report covers all four portal screens");
     console.log("Mobile browser smoke passed: "+keys.length+" games and 4 portal screens checked; UI geometry:",JSON.stringify(uiAudit));
   }finally{
     await browser.close();

@@ -116,3 +116,9 @@
 - Existing chess challenge popups can now be surfaced while another mini-game or the portal menu is open. This does NOT yet implement invitations for every mini-game.
 - Added `docs/DUEL_NOTIFICATIONS_AND_PRESENCE.md` defining open/close presence states, generic invite lifecycle, authenticated server contract, reconnect behavior, and acceptance tests. Generic invitations require a database migration, RLS/server functions, and per-game server adapters; they must not be faked with client-only state.
 - Main client commit: `7b0b953f`; release HTML synchronized in the following commit. Keep generic all-game duels marked pending until backend and cross-device tests pass.
+
+
+## Mobile regression follow-up (2026-12-22)
+- The mobile smoke failure in run #179 was traced to a stale test locator: the current chess toolbar uses `.chesspro-tile[data-a="friends"]`, but the second Playwright locator still queried the removed `.chesspro-btn` class. Updated both wait and element lookup; retained the 42px touch-target assertion.
+- Added a mobile smoke assertion for WordSearch: the live `GameSlovolov` module must mount its letter grid and at least three target words, must not render the interim fallback panel, and must occupy the mobile game width. The source contains a 3,000-level generator and category/theme data; this is a code inspection finding, not yet a passed browser test.
+- Run #180 tests the intermediate selector-only commit and is not the final verification. Run #181 targets the corrected chess locator plus WordSearch checks; do not mark mobile verification complete until that run passes.

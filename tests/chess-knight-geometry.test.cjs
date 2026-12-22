@@ -41,7 +41,7 @@ for (const feature of ["GEO.n.pedestal", "GEO.n.body", "GEO.n.mane", "GEO.n.ear"
   assert.ok(build.includes(feature), "knight assembly missing feature " + feature);
 }
 assert.match(build, /head\.rotation\.y\s*=\s*Math\.PI\s*\/\s*2/);
-assert.match(build, /castShadow\s*=\s*receiveShadow\s*=\s*true/);
+assert.match(build, /castShadow\s*=\s*receiveShadow\s*=\s*true/);\nassert.match(build, /me\.castShadow\s*=\s*me\.receiveShadow\s*=\s*true/);
 
 console.log("Chess knight geometry source checks passed: curved silhouette, beveled depth, smooth normals, mane, ears, eyes and muzzle.");
 console.log("Note: source checks do not replace visual rendering and human appearance review.");

@@ -6,7 +6,10 @@ const file=path.join(__dirname,"..","supabase","migrations","202612220001_univer
 const sql=fs.readFileSync(file,"utf8");
 const checks=[
   ["presence is keyed to Supabase Auth",/user_id uuid primary key references auth\.users\(id\)/],
-  ["invite sender is bound to auth.uid()",/from_user = auth\.uid\(\)/],
+  ["invite creation binds sender to auth.uid()",/values \(\s*auth\.uid\(\),p_to_user,p_game_key/],
+  ["game invites are created only through a server RPC",/grant select on public\.um_game_invites to authenticated/],
+  ["multiplayer game allowlist gates invitations",/where game_key = p_game_key and enabled = true/],
+  ["invite expiry is fixed by server time",/now\(\)\+interval '90 seconds'/],
   ["only invite participants can read",/from_user = auth\.uid\(\) or to_user = auth\.uid\(\)/],
   ["recipient-only response is enforced",/v_inv\.to_user <> auth\.uid\(\)/],
   ["sender-only cancellation is enforced",/v_inv\.from_user <> auth\.uid\(\)/],

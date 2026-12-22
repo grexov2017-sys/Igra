@@ -4652,6 +4652,7 @@ if(S.fixed[r][c])return;
 if(!n){G.sudoku.push(S,r,c);S.grid[r][c]=0;S.notes[r][c]={};Snd.click();G.sudoku.draw(S);return;}
 if(S.pencil){
 if(S.grid[r][c])return;
+G.sudoku.push(S,r,c);
 S.notes[r][c][n]=!S.notes[r][c][n];
 if(!S.notes[r][c][n])delete S.notes[r][c][n];
 Snd.tap();G.sudoku.draw(S);return;}

@@ -39,8 +39,9 @@ const {chromium}=require("playwright");
     await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.__UM_DEBUG__&&window.__UM_DEBUG__.G&&document.getElementById("stage"),null,{timeout:20000});
     const keys=await page.evaluate(()=>Object.keys(window.__UM_DEBUG__.META));
-    assert.equal(keys.length,33,"32 core games plus coloring album must be registered");
+    assert.equal(keys.length,34,"32 core games, coloring album, and tic-tac-toe must be registered");
     assert.ok(keys.includes("coloring"),"coloring album is registered");
+    assert.ok(keys.includes("tictactoe"),"tic-tac-toe is registered");
     for(const key of keys){
       const start=await page.evaluate(k=>{
         const A=window.__UM_DEBUG__;

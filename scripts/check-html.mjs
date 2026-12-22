@@ -17,13 +17,13 @@ for (const [, attrs = "", source = ""] of scripts) {
     new Function(source);
     compiled++;
   } catch (error) {
-    throw new Error(\`Inline script #\${compiled + 1} has a syntax error: \${error.message}\`);
+    throw new Error("Inline script #" + (compiled + 1) + " has a syntax error: " + error.message);
   }
 }
-assert.ok(compiled >= 30, \`Expected at least 30 executable inline scripts, found \${compiled}\`);
+assert.ok(compiled >= 30, "Expected at least 30 executable inline scripts, found " + compiled);
 assert.match(html, /Math\.max\(0,lvl-1\)\*1\.2/, "Snake must gain speed smoothly with level");
 assert.match(html, /id="umMobileGameControlsFix"/, "Mobile control sizing layer is missing");
 assert.doesNotMatch(html, /(?:D|doc)\.body\.classList\.add\("fs"\)/, "A game must not force fullscreen on launch");
 assert.match(html, /st\.hist\.push\(\{f:m\.f,t:m\.t\}\);sync\(st\);/, "Matchstick hint undo fix is missing");
 
-console.log(\`HTML checks passed: \${compiled} inline scripts compiled; version \${htmlVersion}.\`);
+console.log("HTML checks passed: " + compiled + " inline scripts compiled; version " + htmlVersion + ".");

@@ -22351,7 +22351,7 @@ var r=oat.apply(this,arguments);
 try{if(S)checkMines(S);}catch(e){}
 return r;};
 function watchTick(){
-var S=seaState();if(!S)return;
+var S=seaState();if(!S){stopWatch();return;}
 try{
 hookEn(S);hookMine(S);paintMines(S);render(S);
 if(S._bspT0!==S.t0){S._bspT0=S.t0;lastHits=S.hitsN||0;chargeAcc=0;deadline=0;S.bspLeft=null;S.bspAiBusy=false;}

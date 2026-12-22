@@ -32579,7 +32579,7 @@ function drawLineArt(S,root){
 function draw(S){
   var root=A.E("div");
   if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}
-  if(LINE_ART_ASSETS[S.cat]&&S.index<=LINE_ART_ASSETS[S.cat].length){drawLineArt(S,root);A.mount(root);return;}
+  if(LINE_ART_ASSETS[S.cat]&&S.index<=LINE_ART_ASSETS[S.cat].length&&typeof A.E("canvas").getContext==="function"){drawLineArt(S,root);A.mount(root);return;}
   drawCanvas(S,root);A.mount(root);
   if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}
 }

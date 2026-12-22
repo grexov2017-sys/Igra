@@ -16,3 +16,7 @@ jobs:
           node-version: 22
       - name: Check HTML and game invariants
         run: node scripts/check-html.mjs
+      - name: Check coloring module syntax
+        run: node --check games/coloring.js
+      - name: Test coloring album progression and persistence
+        run: node tests/coloring-album.test.cjs

@@ -70,6 +70,9 @@ const {chromium}=require("playwright");
         await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-panel button[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
         const chessControl=await page.locator("#stage .chesspro-panel button[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
+        const fs=require("node:fs");
+        fs.mkdirSync("artifacts",{recursive:true});
+        await page.screenshot({path:"artifacts/chess-knight-mobile.png",fullPage:false});
       }
       if(key==="wordsearch"){
         await page.waitForFunction(()=>{const app=document.querySelector("#stage #slovolov-app");return !!app&&app.querySelectorAll(".slv-tile").length>=25;},null,{timeout:5000});

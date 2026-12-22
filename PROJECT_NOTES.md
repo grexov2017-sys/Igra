@@ -91,3 +91,12 @@
 - Основной Hello World.html и канонический ru.umnymozg.igra.html синхронизированы; версия обновлена до 16.4.9.
 - В последнем завершённом полном CI до текущих визуальных правок проходили все тесты правил/кампаний и мобильный Playwright smoke для 33 игр на viewport 320 px. После текущих изменений запущен новый CI; до его завершения не объявлять сборку полностью проверенной.
 - Следующий этап: пройти весь портал по экранным сценариям (заставка, каталог, окна, кнопки, настройки, магазин, профиль/статистика, возврат из игры), затем отдельно проверить мобильные размеры/выравнивание каждой игровой панели. Проверить реальные изображения 3D на сетевом и офлайн-первом запуске; текущие Fluent 3D-ассеты являются 3D-рендерами PNG, а не интерактивными GLB-моделями.
+
+
+## Mobile layout and release verification (2026-12-22)
+- Corrected the Sudoku fit policy in `redesign/portal-foundation` and `portal-foundation`: calculate the 9×9 board from available width and allow vertical scrolling instead of shrinking the board to fit the full panel height. The 320px mobile browser smoke now passes.
+- Main branch release artifact `ru.umnymozg.igra.html` was synchronized byte-for-byte with `Hello World.html` after a CI failure reported stale release HTML.
+- Main HTML regression workflow passed: 38 inline scripts compiled, coloring progression/persistence tests passed, full game rules/campaign suite passed, mobile browser smoke launched all 33 games plus 4 portal screens at 320px without horizontal overflow, clipped controls, or automatic fullscreen.
+- Verified Sudoku campaign suite: 9,000 generated puzzles, each with a valid complete solution and exactly one solution.
+- Verified Sea Battle water renderer uses local linear/radial gradients and no repeated bitmap tiling or remote texture dependency.
+- Rebuilt and verified card-free standalone distribution; `dist/Igra-standalone.html` synchronized with the latest verified standalone commit. No paths or HTML references matching Durak, Poker, Mafia dealer assets or templates remain in the four audited branches.

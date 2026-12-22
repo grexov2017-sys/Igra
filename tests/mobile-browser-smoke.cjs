@@ -30,6 +30,8 @@ const {chromium}=require("playwright");
     assert.ok(metrics.stageWidth>250,label+" stage is usable on a phone");
     assert.ok(metrics.maxCardCenterOffset<=12,label+" cards remain horizontally centered: "+JSON.stringify(metrics));
     assert.equal(metrics.controlsOutside,0,label+" has no controls clipped beyond the viewport: "+JSON.stringify(metrics));
+    assert.equal(metrics.tiny.length,0,label+" has no undersized visible buttons (<30px): "+JSON.stringify(metrics));
+    if(metrics.buttons)assert.ok(metrics.minButtonHeight>=30,label+" keeps visible buttons at least 30px tall: "+JSON.stringify(metrics));
     assert.ok(metrics.pageWidth<=metrics.viewportWidth+2,label+" has no horizontal page overflow");
   }
   try{

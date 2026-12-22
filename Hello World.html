@@ -15884,7 +15884,9 @@ api("GET","?id=eq."+encodeURIComponent(N.room.id)+"&select=*").then(function(row
 var row=rows&&rows[0];
 if(!row){if(done)done(false);return;}
 var st=clone(row.state||{});
-var patch=fn(st,row)||{};
+var patch=fn(st,row);
+if(patch===false){if(done)done(false);return;}
+patch=patch||{};
 var up={state:st,version:row.version+1,updated_at:new Date().toISOString()};
 if(patch.turn)up.turn=patch.turn;
 if(patch.status)up.status=patch.status;
@@ -16004,7 +16006,7 @@ if(st.result&&!S.over)G.sea.finish(S,st.result===N.side?"me":"foe");
 redraw();}}
 function remoteChess(S,uci){
 var m=CH.findUci(S.pos,uci);
-if(!m){toast("⚠️ Рассинхрон партии");return;}
+if(!m){toast("⚠️ Рассинхрон партии: получен недопустимый ход");S.over=true;S.result="Ошибка синхронизации";return;}
 var from=m&127,to=(m>>7)&127,flag=(m>>23)&15,id=S.ids[from];
 var capSq=(flag&1)?to+(S.pos.turn===CH.WHITE?16:-16):(S.pos.b[to]?to:-1);
 if(capSq>=0&&S.pos.b[capSq]){(S.pos.turn===CH.WHITE?S.capW:S.capB).push(S.pos.b[capSq]&7);delete S.ids[capSq];}
@@ -16022,7 +16024,7 @@ function remoteCk(S,m){
 var legal=CheckersCore.legal(S.pos),use=null;
 for(var i=0;i<legal.length;i++){var q=legal[i];
 if(q.from===m.from&&q.to===m.to&&q.caps.join(",")===m.caps.join(",")){use=q;break;}}
-if(!use)use=m;
+if(!use){toast("⚠️ Некорректный ход соперника: партия остановлена");S.over=true;S.result="Ошибка синхронизации";return;}
 var id=S.ids[use.from];delete S.ids[use.from];
 for(var k=0;k<use.caps.length;k++)delete S.ids[use.caps[k]];
 S.ids[use.to]=id;
@@ -16168,7 +16170,7 @@ return odp.call(g,S,m);};
 g.ai=function(S){
 if(!(inMatch()&&N.game===t&&Play.state===S))return oa.call(g,S);
 var uci=S._netLastUci;S.thinking=true;g.draw(S);
-tx(function(st){st.moves.push({by:N.side,uci:uci});},function(ok){
+tx(function(st,row){if(row.turn!==N.side)return false;var moves=Array.isArray(st.moves)?st.moves:[];if(moves.length>2000)return false;st.moves.push({by:N.side,uci:uci});return{turn:oppSide()};},function(ok){
 if(!ok){toast("⚠️ Ход не отправлен");S.thinking=false;g.draw(S);}});};
 g.undo=function(S){if(inMatch()&&N.game===t){toast("🌐 Отмена ходов в онлайне недоступна");return;}return ou.call(g,S);};
 g.hint=function(S){if(inMatch()&&N.game===t){toast("🌐 Подсказки в онлайне отключены");return;}return oh.call(g,S);};
@@ -16202,7 +16204,7 @@ return odp2.call(g,S,m);};
 g.ai=function(S){
 if(!(inMatch()&&N.game===t&&Play.state===S))return oa2.call(g,S);
 var m=S._netLastCk;S.thinking=true;g.draw(S);
-tx(function(st){st.moves.push({by:N.side,m:{from:m.from,to:m.to,caps:m.caps,path:m.path,promo:!!m.promo}});},function(ok){
+tx(function(st,row){if(row.turn!==N.side)return false;var moves=Array.isArray(st.moves)?st.moves:[];if(moves.length>2000)return false;st.moves.push({by:N.side,m:{from:m.from,to:m.to,caps:m.caps,path:m.path,promo:!!m.promo}});return{turn:oppSide()};},function(ok){
 if(!ok){toast("⚠️ Ход не отправлен");S.thinking=false;g.draw(S);}});};
 g.undo=function(S){if(inMatch()&&N.game===t){toast("🌐 Отмена ходов в онлайне недоступна");return;}return ou2.call(g,S);};
 g.hint=function(S){if(inMatch()&&N.game===t){toast("🌐 Подсказки в онлайне отключены");return;}return oh2.call(g,S);};
@@ -16232,9 +16234,9 @@ S.shots++;
 var nextTurn=(out.res==="miss")?oppSide():N.side;
 if(out.res==="miss"){S.turn="foe";Snd.miss();}
 else{S.hitsN++;Snd.hit();if(out.res==="kill")toast("Корабль потоплен! 💥");}
-tx(function(st){st.shots[N.side].push({r:r,c:c});
+tx(function(st,row){if(row.turn!==N.side)return false;if(!st.shots)st.shots={host:[],guest:[]};if(!Array.isArray(st.shots[N.side]))st.shots[N.side]=[];if(st.shots[N.side].some(function(q){return q.r===r&&q.c===c;}))return false;st.shots[N.side].push({r:r,c:c});
 if(out.res==="kill"&&seaFleetDone(S.en))st.result=N.side;
-return{turn:nextTurn};});
+return{turn:nextTurn};},function(ok){if(!ok){toast("⚠️ Выстрел не подтверждён сервером");pull();}});
 if(out.res==="kill"&&seaFleetDone(S.en)){G.sea.finish(S,"me");return;}
 G.sea.sync(S);};
 g.finish=function(S,who){

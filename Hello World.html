@@ -33417,7 +33417,7 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
 - Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этап 8: добавлены мобильные правила сенсорной доступности: минимальная высота основных кнопок 44 px, предотвращение автоматического масштабирования полей ввода на мобильных браузерах, адаптивное ограничение карточек по ширине и перенос длинных надписей на узких экранах. Принудительный fullscreen не добавлялся. Проверена структура и наличие правил; фактическое тестирование на Android ещё требуется.\n- Этап 9: добавлен модуль audioSettings поверх существующих Snd, Music и Save: единый снимок настроек, включение/выключение звука, независимая регулировка эффектов и музыки, запуск/остановка фоновой музыки и повторная попытка загрузки. Отдельное хранилище не создавалось. Проверена структура и вызовы существующих API; аудиотестирование в браузере ещё требуется.\n- Этап 10: добавлен модуль saveRecovery поверх штатных DB, Save, Stat, UM13 и Ledger. Он предоставляет диагностику доступности localStorage/IndexedDB, контроль ожидающих записей, принудительное сохранение, восстановление из зеркала IndexedDB и проверку основных полей профиля/статистики. Новое хранилище и отдельный формат сохранений не создавались. Проверена структура и соответствие существующим API; реальный сценарий восстановления в браузере требует отдельного теста.\n- Этап 11: добавлен integrityGuard для аудита реестра игр (дубликаты ID, отсутствующие META/модули, лишние записи, контроль отсутствия удалённых игр), рекурсивной проверки структурированных данных на небезопасные ключи/типы/глубину и фильтрации внешних URL до HTTP(S). Модуль не вмешивается в ход игры и не подменяет серверную проверку. Проверена структура и повторное чтение файла; полноценный аудит всех игровых сценариев ещё впереди.\n- Дополнение к этапу 5 / игра «СпичКи» (2026-12-22): генератор усилен проверкой каждого промежуточного состояния, проверкой обратного решения от стартовой позиции до целевого равенства, запретом преждевременной победы в многоходовых задачах и расширенным поиском уникального seed-варианта. Удалён небезопасный статический fallback, который мог выдавать повтор или некорректное решение. Изменение перечитано из GitHub; браузерные сценарии генерации 1/2/3 хода и Android-проверка ещё не выполнены.
 - Этап 12 (2026-12-22): добавлен onlineFoundation — единый контракт будущего транспорта, состояния offline/connected, проверка типов сетевых пакетов, ID комнаты/сообщения, sequence и размера/структуры payload, события состояния и безопасное отключение транспорта. Реального сервера, авторизации и сетевого подключения намеренно нет: пользователь ранее выбрал сначала завершить HTML-проект, затем подключать backend. Требуется браузерная проверка API; этап не считается завершённым.
-- Этапы 13–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 13 (2026-12-22): добавлен personalCabinet — единый API личного кабинета поверх штатного профиля, статистики и достижений: снимок ID/имени/уровня/XP/монет/побед/серий/времени/игровой активности/достижений/коллекций, безопасное изменение отображаемого имени и проверка целостности данных. Новое хранилище не создавалось; существующие экраны профиля не дублируются. Проверена структура и повторное чтение; сценарии изменения имени и сохранения требуют браузерного теста.\n- Этапы 14–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -34007,6 +34007,75 @@ detach:function(){var t=transport;transport=null;connected=false;if(t){try{t.clo
 };
 P.registerModule("onlineFoundation",api);
 P.emit("online:foundation-ready",api.status());
+}
+install();
+})(window);
+</script>
+
+<script id="umPersonalCabinetV1">
+/* UM_PERSONAL_CABINET_V1 — единый API личного кабинета поверх штатного профиля и статистики. */
+(function(W){
+"use strict";
+if(W.__UM_PERSONAL_CABINET_V1__)return;
+W.__UM_PERSONAL_CABINET_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.UM13||!A.Save||!A.Stat||!A.Achiev){
+if(tries++<160)W.setTimeout(install,100);
+return;
+}
+if(P.hasModule("personalCabinet"))return;
+function text(v,max){
+return String(v==null?"":v).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max);
+}
+function profile(){return A.UM13.profile||{};}
+function snapshot(){
+var p=profile(),s=A.Stat.d||{},c=p.c||{},per=s.per||{},games=0;
+Object.keys(per).forEach(function(k){if(per[k]&&(+per[k].w||0)>0)games++;});
+var unlocked=0,total=Array.isArray(A.Achiev.reg)?A.Achiev.reg.length:0;
+try{unlocked=A.Achiev.unlockedCount();}catch(e){}
+return{
+playerId:text(p.pid,40),
+displayName:text(A.Save.d&&A.Save.d.name,18)||"Игрок",
+profileLevel:Math.max(1,+A.Achiev.level()||1),
+xp:Math.max(0,+p.xp||0),
+coins:Math.max(0,+p.coins||0),
+wins:Math.max(0,+s.won||0),
+currentStreak:Math.max(0,+s.streak||0),
+bestStreak:Math.max(0,+s.best||0),
+playTimeMs:Math.max(0,+s.ms||0),
+gamesWithWins:games,
+achievements:{unlocked:Math.max(0,+unlocked||0),total:total},
+dailyCompleted:Math.max(0,+c.dailyDone||0),
+themesOwned:Math.max(0,+c.themes||0),
+flashEvents:Object.keys(p.flash||{}).length
+};
+}
+var api={
+version:1,
+snapshot:snapshot,
+setDisplayName:function(value){
+var name=text(value,18);
+if(name.length<2)return{ok:false,reason:"name-too-short"};
+if(!A.Save.d||typeof A.Save.d!=="object")return{ok:false,reason:"profile-unavailable"};
+A.Save.d.name=name;
+try{A.Save.put();}catch(e){return{ok:false,reason:"save-failed"};}
+P.emit("cabinet:name-changed",{name:name});
+return{ok:true,name:name,snapshot:snapshot()};
+},
+validate:function(){
+var p=profile(),issues=[];
+if(!p.pid||typeof p.pid!=="string")issues.push("player-id");
+if(!A.Save.d||typeof A.Save.d.name!=="string")issues.push("display-name");
+if(!Number.isFinite(+p.xp)||+p.xp<0)issues.push("xp");
+if(!Number.isFinite(+p.coins)||+p.coins<0)issues.push("coins");
+if(!A.Stat.d||!Number.isFinite(+A.Stat.d.won)||+A.Stat.d.won<0)issues.push("wins");
+return{ok:issues.length===0,issues:issues};
+}
+};
+P.registerModule("personalCabinet",api);
+P.emit("cabinet:ready",api.snapshot());
 }
 install();
 })(window);

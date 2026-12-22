@@ -59,6 +59,9 @@ for(let level=1;level<=3000;level+=10){
 assert.equal(themes.size,10,'campaign must include ten original themes');
 assert.equal(worldThemes.length,10,'campaign must have ten worlds');
 assert.equal(new Set(worldThemes).size,10,'adjacent worlds must have distinct themes');
+const finalLevel=engine.makeLevel(3000);
+assert.ok(engine.validate(3000),'final campaign level must validate');
+finalLevel.paths.forEach(p=>checkPath(3000,finalLevel,p));
 assert.equal(engine.makeLevel(0).level,1,'level numbers below campaign bounds must clamp to level 1');
 assert.equal(engine.makeLevel(3001).level,3000,'level numbers above campaign bounds must clamp to level 3000');
 

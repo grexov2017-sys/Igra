@@ -34,7 +34,7 @@ jobs:
           done
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --package-lock=false playwright@1.58.2
+          npm install --no-save --package-lock=false playwright@1.58.2 three@0.128.0
           npx playwright install --with-deps chromium
       - name: Serve the standalone HTML
         run: |

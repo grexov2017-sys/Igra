@@ -32,7 +32,7 @@ for(let level=1;level<=3000;level++){
  assert.ok(s.slots.every(x=>x==="")&&s.lock.every(x=>x===false));
  assert.ok(s.bank.length>=s.w.length+2&&s.bank.length<=s.w.length+6);
  for(const ch of s.w)assert.ok(s.bank.includes(ch),"letter bank contains answer");
- for(const b of s.blocks){assert.ok(b.t&&typeof b.out==="string"&&b.out.length>0);types[b.t]=(types[b.t]||0)+1;assert.ok(b.out.length<s.w.length);if((b.t==="pic"||b.t==="prep")&&b.w){assert.ok(API.img.supports(b.w),"3D image must be mapped for "+b.w+" at level "+level);assert.ok(API.img.asset(b.w),"3D image asset name must be present for "+b.w);}}
+ for(const b of s.blocks){assert.ok(b.t&&typeof b.out==="string"&&b.out.length>0);types[b.t]=(types[b.t]||0)+1;assert.ok(b.out.length<s.w.length);if((b.t==="pic"||b.t==="prep")&&b.w){assert.ok(API.img.supports(b.w),"3D image must be mapped for "+b.w+" at level "+level);assert.ok(API.img.asset(b.w),"3D image asset name must be present for "+b.w);assert.match(API.img.path(b.w),/\/3D\/[^/]+_3d\.png$/,"3D image path must point to a 3D PNG for "+b.w);}}
  assert.equal(s.boss,level%5===0);
  assert.ok(s.reward>=8);
  unique.add(s.w);maxBlocks=Math.max(maxBlocks,s.blocks.length);

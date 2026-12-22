@@ -73,6 +73,27 @@ const {chromium}=require("playwright");
       await page.waitForTimeout(25);
       await inspectScreen("screen:"+screen);
     }
+    await page.evaluate(()=>window.__UM_DEBUG__.Screens.menu());
+    await page.locator("#stage button").filter({hasText:"Игровой центр"}).first().click();
+    await page.waitForTimeout(20);
+    assert.equal((await page.locator("#topSub").innerText()).trim(),"игровой центр","menu button opens the game catalogue");
+    await page.locator("#stage button").filter({hasText:"← В меню"}).last().click();
+    await page.locator("#stage button").filter({hasText:"Статистика"}).first().click();
+    await page.waitForTimeout(20);
+    assert.equal((await page.locator("#topSub").innerText()).trim(),"статистика","menu button opens statistics");
+    await page.locator("#stage button").filter({hasText:"← В меню"}).last().click();
+    await page.locator("#stage button").filter({hasText:"Настройки и темы"}).first().click();
+    await page.waitForTimeout(20);
+    assert.equal((await page.locator("#topSub").innerText()).trim(),"настройки","menu button opens settings");
+    await page.locator("#stage .seg button").filter({hasText:"Плотное"}).first().click();
+    assert.equal(await page.evaluate(()=>window.__UM_DEBUG__.UMX.opt.glass),0,"window density setting responds to touch");
+    await page.locator("#stage .seg button").filter({hasText:"Экономный"}).first().click();
+    assert.equal(await page.evaluate(()=>window.__UM_DEBUG__.UMX.opt.lite),1,"performance setting responds to touch");
+    await page.locator("#stage .seg button").filter({hasText:"Средний"}).first().click();
+    assert.equal(await page.evaluate(()=>window.__UM_DEBUG__.Save.d.diff),1,"global difficulty setting responds to touch");
+    await page.locator("#stage button").filter({hasText:"Готово"}).first().click();
+    await page.waitForTimeout(20);
+    assert.equal((await page.locator("#topSub").innerText()).trim(),"тренажёр мышления","settings completion returns to the main menu");
     await page.evaluate(()=>{
       const A=window.__UM_DEBUG__;
       A.Screens.games();

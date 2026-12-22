@@ -74,3 +74,11 @@
 - Reviewed the actual #295 screenshots: the 3D chessboard and sculpted pieces render in the narrow viewport; Mines' 8×8 grid, mode controls, hint and restart fit; Nonogram grid and clues fit its game panel. Main and standalone release HTML are included in the artifact.
 - Artifact `standalone-project-test-build` (ID `17514110337`) contains both HTML files and three mobile screenshots. This is automated Chromium evidence only, not a physical Honor/Android device test.
 - No claim is made that every game has received a full manual playthrough or that originality has been legally certified. Continue game-by-game functional/visual review and keep the original-product requirement above. Multiplayer remains disabled pending server-authoritative backend deployment and validation.
+
+
+## Repeat full regression and mobile screenshot audit — CI run #296 (2026-12-22)
+- Run #296 for commit `f3c780c77ebe4e55bb71eb3c9ed44f1224b4d87c` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, category-based coloring progression and persistence, all game rules/campaign/lifecycle suites, and the 33-game Playwright mobile launch audit passed.
+- The mobile browser launched all 33 registered games at a 320px CSS viewport. The audit completed its stage/card geometry, visible/touch-sized controls, clipping, horizontal overflow, and no-automatic-fullscreen checks.
+- Reviewed the #296 screenshots: the Three.js chessboard and pieces render in the narrow viewport; Mines' 8×8 grid, mode controls, hint and restart are visible; Nonogram grid and row/column clues fit within the game card. Main and standalone release HTML are both present in the artifact.
+- Artifact `standalone-project-test-build` (ID `17513352791`) contains both standalone HTML files and three mobile screenshots. This is automated Chromium evidence only, not a physical Honor/Android test or a complete manual playthrough of every game.
+- Continue game-by-game functional/visual review. Multiplayer remains disabled pending server-authoritative backend deployment and validation; no claim of deployed Supabase migration, presence, or universal invites.

@@ -304,8 +304,8 @@ begin
     return jsonb_build_object('status','declined','room_id',null);
   end if;
 
-  insert into public.um_game_rooms(game_key,created_by)
-    values (v_inv.game_key,v_inv.from_user)
+  insert into public.um_game_rooms(game_key,created_by,status)
+    values (v_inv.game_key,v_inv.from_user,'active')
     returning id into v_room;
 
   insert into public.um_game_room_members(room_id,user_id)
@@ -325,6 +325,49 @@ begin
   );
 end;
 $$;
+
+create or replace function public.um_leave_game_room(p_room_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_user uuid := auth.uid();
+  v_members uuid[];
+begin
+  if v_user is null then
+    raise exception 'authentication required' using errcode = '28000';
+  end if;
+  if p_room_id is null then
+    raise exception 'room id required' using errcode = '22023';
+  end if;
+
+  perform 1 from public.um_game_rooms
+    where id=p_room_id for update;
+  if not found then
+    raise exception 'room not found' using errcode = 'P0002';
+  end if;
+  if not exists (
+    select 1 from public.um_game_room_members
+    where room_id=p_room_id and user_id=v_user
+  ) then
+    raise exception 'only room members may leave' using errcode = '42501';
+  end if;
+
+  select coalesce(array_agg(user_id),'{}'::uuid[]) into v_members
+    from public.um_game_room_members where room_id=p_room_id;
+
+  update public.um_game_rooms set status='closed' where id=p_room_id;
+  delete from public.um_game_room_members where room_id=p_room_id;
+  update public.um_presence
+    set room_id=null,current_game_key=null,state='online',
+        last_seen=now(),updated_at=now()
+    where user_id=any(v_members);
+
+  return jsonb_build_object('status','closed','room_id',p_room_id);
+end;
+$;
 
 create or replace function public.um_cancel_game_invite(p_invite_id uuid)
 returns jsonb
@@ -365,9 +408,11 @@ revoke all on function public.um_set_presence(text,text,text) from public;
 revoke all on function public.um_create_game_invite(uuid,text,uuid) from public;
 revoke all on function public.um_respond_game_invite(uuid,boolean) from public;
 revoke all on function public.um_cancel_game_invite(uuid) from public;
+revoke all on function public.um_leave_game_room(uuid) from public;
 grant execute on function public.um_set_presence(text,text,text) to authenticated;
 grant execute on function public.um_create_game_invite(uuid,text,uuid) to authenticated;
 grant execute on function public.um_respond_game_invite(uuid,boolean) to authenticated;
 grant execute on function public.um_cancel_game_invite(uuid) to authenticated;
+grant execute on function public.um_leave_game_room(uuid) to authenticated;
 
 commit;

@@ -9,7 +9,7 @@ UMNY MOZG — ВНУТРЕННИЙ ПЛАН РАЗРАБОТКИ (рабочая
 4. Проверить мобильную компоновку: ширина 320–430 px, крупные области касания, отсутствие горизонтальной прокрутки и обрезанных элементов; без автоперехода в fullscreen.
 5. Проверить игровые правила, уровни, решения, сохранение прогресса и адаптивную сложность; исправить выявленные дефекты.
 6. Провести регрессионный просмотр основных экранов и каждой игры, затем обновить этот план отметками фактически завершённых этапов.
-СТАТУС: этап 1 — базовая CSS-тема и брендовая лента добавлены; требуется визуальная проверка на реальном мобильном рендере. Этапы 2–6 — в работе.
+СТАТУС: этап 1 — базовая CSS-тема главного экрана добавлена. Этап 2 — единая космическая палитра, объёмные кнопки, светлые поля ввода и игровые панели распространены на игровые экраны; требуется визуальная проверка всех типов игровых полей. Этапы 3–6 — в работе.
 НЕ СЧИТАТЬ ЭТАП ЗАВЕРШЁННЫМ БЕЗ ПРОВЕРКИ РЕНДЕРА И РАБОЧЕГО ПОВЕДЕНИЯ.
 -->
 
@@ -1353,6 +1353,25 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @media(min-width:520px){#stage .um-game-wrap,#stage .um-game{min-height:150px}}
 
 
+
+/* Consistent in-game surfaces: the portal look follows the player into every game. */
+body.um-portal-on #stage .btn,body.um-portal-on #stage button.btn{background:linear-gradient(145deg,#126fc4,#08428f 72%,#052d70)!important;border:1px solid #6bdcff!important;color:#fff!important;text-shadow:0 1px 2px #001c4d;box-shadow:0 3px 0 #02275d,inset 0 1px 0 #ffffff55!important;border-radius:13px;font-weight:850}
+body.um-portal-on #stage .btn.primary,body.um-portal-on #stage .btn.ok,body.um-portal-on #stage button.primary{background:linear-gradient(145deg,#8cff55,#24ca4e 65%,#07883a)!important;border-color:#d6ff9e!important;box-shadow:0 3px 0 #075c2b,inset 0 1px 0 #fff9!important;color:#073d22!important;text-shadow:0 1px 0 #d9ffbd}
+body.um-portal-on #stage .btn.warn,body.um-portal-on #stage .btn.gold{background:linear-gradient(145deg,#ffe66b,#ffae19 65%,#e96a08)!important;border-color:#fff0a5!important;color:#633000!important;text-shadow:0 1px 0 #fff6}
+body.um-portal-on #stage .btn.danger{background:linear-gradient(145deg,#ff8a91,#ed405c 70%,#b51f48)!important;border-color:#ffc1c8!important}
+body.um-portal-on #stage .btn:disabled,body.um-portal-on #stage button:disabled{filter:saturate(.45);opacity:.62}
+body.um-portal-on #stage .task{color:#fff!important;text-shadow:0 2px 3px #001c55;font-weight:850}
+body.um-portal-on #stage .note,body.um-portal-on #stage .hint,body.um-portal-on #stage .help{color:#e4f7ff!important}
+body.um-portal-on #stage input,body.um-portal-on #stage textarea,body.um-portal-on #stage select{background:linear-gradient(180deg,#f8fdff,#dceeff)!important;color:#102b56!important;border:2px solid #55cfff!important;border-radius:12px}
+body.um-portal-on #stage input::placeholder,body.um-portal-on #stage textarea::placeholder{color:#54749b!important}
+body.um-portal-on #stage .chips .chip,body.um-portal-on #stage .chip{background:linear-gradient(145deg,#ffe86c,#ffb51c)!important;border:1px solid #fff0a5!important;color:#553000!important;font-weight:850}
+body.um-portal-on #stage .tile,body.um-portal-on #stage .cell,body.um-portal-on #stage .key,body.um-portal-on #stage .choice{border-color:#69d8ff!important;box-shadow:inset 0 1px 0 #fff5,0 2px 4px #001b4d55}
+body.um-portal-on #stage .tile:focus-visible,body.um-portal-on #stage .cell:focus-visible,body.um-portal-on #stage .key:focus-visible,body.um-portal-on #stage .choice:focus-visible{outline:3px solid #ffe35c!important;outline-offset:2px}
+body.um-portal-on #stage .progress,body.um-portal-on #stage progress{accent-color:#42e96c}
+body.um-portal-on #stage .card .card,body.um-portal-on #stage .sheet{background:linear-gradient(150deg,#0b62b2,#073775)!important;border:1px solid #52caff!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff44,0 4px 12px #001b4d66}
+body.um-portal-on #stage .board,body.um-portal-on #stage .game-board{border:2px solid #56d4ff!important;box-shadow:0 5px 0 #03275f,0 10px 24px #00143d88}
+body.um-portal-on #stage .btn:active{filter:brightness(1.13);transform:translateY(2px)}
+@media(prefers-reduced-motion:no-preference){body.um-portal-on #stage .um-game-wrap{animation:um-card-float 5s ease-in-out infinite}body.um-portal-on #stage .um-game-wrap:nth-child(3n){animation-delay:-1.7s}body.um-portal-on #stage .um-game-wrap:nth-child(3n+1){animation-delay:-3.2s}@keyframes um-card-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}

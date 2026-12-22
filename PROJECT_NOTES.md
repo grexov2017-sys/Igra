@@ -13,3 +13,10 @@
 - The mobile screenshot audit no longer assumes the optional `#splash` element exists; it hides the seasonal welcome layer only when present, avoiding the false failure from CI run #247.
 - Inspected Mines and Nonogram screenshots: both boards render on a 320px-wide mobile viewport; Mines has an 8×8 playable grid and visible mode/hint/restart controls; Nonogram grid and row/column clues fit within the game card. The navy background and floating particles are the games' intentional visual theme, not a blocking overlay; the boards themselves are legible. Chessboard also fits the viewport and the knight is recognizable, though its small-scale 3D finish still merits a separate visual refinement.
 - This confirms automated Chromium coverage, not physical-device testing on Honor/Android. Continue with visual polish and multiplayer architecture; Supabase migration remains undeployed and universal invites are not active.
+
+
+## Mobile audit — CI run #253 (2026-12-22)
+- Run #253 for commit `249413af6a13088bcbd1253b0b9e8dc5208eb9cc` completed successfully. HTML invariants, coloring module syntax and album progression/persistence, all game rules/campaign/lifecycle tests, and Playwright/Chromium launch of all 33 games passed.
+- Mobile smoke now reports actionable button targets separately from Mines/Nonogram puzzle cells; puzzle-cell minimum size is checked independently (24px threshold), so grid tiles are not misclassified as compact controls.
+- Inspected the #253 screenshots at a 320px CSS viewport: Mines 8×8 board and controls fit; Nonogram grid and clues fit; chessboard fits and the lower controls remain visible. The chess screenshot shows the 2D chess-symbol presentation in this automated browser capture, so it does not certify the sculpted Three.js knight's appearance. A dedicated visual review of the 3D knight remains outstanding.
+- This is automated Chromium coverage, not physical-device testing on Honor/Android. Supabase migration remains undeployed; presence and universal duel invitations are not active, and server-authoritative chess moves remain future integration work.

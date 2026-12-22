@@ -7392,52 +7392,34 @@ G.nono={
 gen:function(c){
 var n=clamp(5+Math.floor(c.t*4)+(c.diff>=1?1:0)+(c.diff===2?2:0),5,12);
 var R=rngOf(seedOf(c.level,"nono",c.variant));
-var pic=null,logic=null,fallback=null,t0=Date.now();
-var budgetMs=UMX.HW.weak?450:750;
-for(var att=0;att<80&&Date.now()-t0<budgetMs;att++){
-var g=[],r,x;
-for(r=0;r<n;r++){var row=[];for(x=0;x<n;x++)row.push(0);g.push(row);}
-var target=Math.round(n*n*(.40+R.f()*.16+(c.diff===2?.06:0))),front=[],filled=0;
-var seeds=2+R.int(0,2);
-for(var s=0;s<seeds;s++){
-r=R.int(0,n-1);x=R.int(0,n-1);
-if(!g[r][x]){g[r][x]=1;filled++;front.push([r,x]);}}
-var guard=0;
-while(filled<target&&guard++<700&&front.length){
-var i=R.int(0,front.length-1),p=front[i],dirs=R.shuffle(D4),grew=false;
-for(var d=0;d<4;d++){
-var nr=p[0]+dirs[d][0],nc=p[1]+dirs[d][1];
-if(nr>=0&&nr<n&&nc>=0&&nc<n&&!g[nr][nc]){
-g[nr][nc]=1;filled++;front.push([nr,nc]);grew=true;break;}}
-if(!grew)front.splice(i,1);}
-if(R.chance(.55))for(r=0;r<n;r++)for(x=0;x<Math.floor(n/2);x++)g[r][n-1-x]=g[r][x];
-if(!G.nono.okPic(g,n))continue;
-var rows=g.map(nonoRuns),cols=[];
-for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(g[r][x]);cols.push(nonoRuns(col));}
-if(!fallback)fallback={pic:g,rows:rows,cols:cols};
-var res=nonoLogic(rows,cols,n);
-if(res.solved){pic=g;logic=res.grid;break;}}
-if(!pic){
-var safe={
-5:"10111/00100/10000/01010/11000",
-6:"011001/000101/101101/100100/100011/111100",
-7:"0110000/1111000/1001101/1010101/0000110/1000010/0011111",
-8:"11010011/01010111/00111000/10111000/01010111/11100001/01010001/01111011",
-9:"100111000/110111011/010010111/111100001/100000111/000011000/011111000/110110001/010101011",
-10:"0011001000/1111000110/1011000010/0011001001/0100000101/0011000111/0000001010/0011111101/1110100101/1110101110",
-11:"11111101101/00100101110/11001110001/11001001000/10000111101/11010001100/10111110001/01101111101/10011011001/10010000101/01110001001",
-12:"010011111100/011111011111/010000011110/111001111000/101000010011/000101011000/111001110101/010110001101/001011010111/111010100000/001101110100/011111011110"
-}[n];
-if(safe)pic=safe.split("/").map(function(line){return line.split("").map(Number);});
-else if(fallback)pic=fallback.pic;
-else{pic=[];for(var r2=0;r2<n;r2++){var row2=[];for(var x2=0;x2<n;x2++)row2.push(R.chance(.55)?1:0);pic.push(row2);}}}
+var ro=[],co=[],r,x;
+for(r=0;r<n;r++){ro.push(r);co.push(r);}
+ro=R.shuffle(ro);co=R.shuffle(co);
+var invert=R.chance(.5),pic=[];
+for(r=0;r<n;r++){
+var row=[],br=ro[r];
+for(x=0;x<n;x++){
+var bc=co[x],filled=br<n-1?(bc>=1&&bc<=br+1):(bc===0||bc>=2);
+row.push((filled?1:0)^(invert?1:0));}
+pic.push(row);}
 var rws=pic.map(nonoRuns),cls2=[];
-for(var x3=0;x3<n;x3++){var cl=[];for(var r3=0;r3<n;r3++)cl.push(pic[r3][x3]);cls2.push(nonoRuns(cl));}
-if(!logic){var lr=nonoLogic(rws,cls2,n);logic=lr.solved?lr.grid:null;}
+for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(pic[r][x]);cls2.push(nonoRuns(col));}
+var res=nonoLogic(rws,cls2,n),logic=res.solved?res.grid:null;
+if(!logic){
+var base=[];
+for(r=0;r<n;r++){
+var brw=[];
+for(x=0;x<n;x++)brw.push(r<n-1?(x>=1&&x<=r+1?1:0):(x===0||x>=2?1:0));
+base.push(brw);}
+pic=base;rws=pic.map(nonoRuns);cls2=[];
+for(x=0;x<n;x++){var bc2=[];for(r=0;r<n;r++)bc2.push(pic[r][x]);cls2.push(nonoRuns(bc2));}
+res=nonoLogic(rws,cls2,n);logic=res.solved?res.grid:null;
+if(!logic)throw new Error("Nonogram fallback pattern must be logically solvable");}
+pic=logic.map(function(row){return row.map(function(v){return v===1?1:0;});});
 Ledger.add("nono",n+"|"+pic.map(function(row){return row.join("");}).join("")+c.variant);
 return{n:n,pic:pic,rows:rws,cols:cls2,logic:logic,
 grid:pic.map(function(row){return row.map(function(){return 0;});}),
-markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};},
+markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};}},
 okPic:function(pic,n){
 for(var r=0;r<n;r++){var s=0;for(var x=0;x<n;x++)s+=pic[r][x];if(!s||s===n)return false;}
 for(var c=0;c<n;c++){var s2=0;for(var r2=0;r2<n;r2++)s2+=pic[r2][c];if(!s2||s2===n)return false;}

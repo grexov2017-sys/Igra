@@ -34266,11 +34266,141 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 ДАЛЬНЕЙШИЕ ЭТАПЫ
 Этапы после 39 не детализировать и не нумеровать предположительно. Добавлять их в этот план только после отдельного проектирования и согласования следующего этапа.
 
+- Этап 39 (начальная реализация): добавлен SmartBrainAI Hub v1 — единый реестр адаптеров ИИ, пять уровней сложности, адаптация уровня по накопленной статистике, проверка ответа ИИ по списку легальных ходов, ограничение списка ходов, краткое объяснение решения и локальный профиль результатов. Это базовый слой: игровые адаптеры и подключение к конкретным шахматам/шашкам/нардам/«Морскому бою» ещё не подключены и этап не завершён.
+
 ТЕКУЩАЯ ТОЧКА
 Последний полностью описанный этап: 38.
 Следующий этап для последовательной работы: 39.
 Состояние документа: план сохранён как проектная дорожная карта; этапы не считаются реализованными только из-за наличия этой записи.
 -->
+
+
+<script>
+/* UM_SMART_BRAIN_AI_HUB_V1 — общий слой ИИ; не подменяет правила конкретной игры. */
+(function (w) {
+  "use strict";
+  if (w.SmartBrainAI && w.SmartBrainAI.version === 1) return;
+  var adapters = Object.create(null);
+  var STORAGE_KEY = "um.ai.profile.v1";
+  var LEVELS = {
+    beginner: { label: "Начальный", budget: 180, mistake: 0.34, depth: 1 },
+    easy:     { label: "Лёгкий",     budget: 320, mistake: 0.22, depth: 2 },
+    normal:   { label: "Средний",    budget: 550, mistake: 0.10, depth: 3 },
+    hard:     { label: "Сложный",    budget: 850, mistake: 0.03, depth: 4 },
+    expert:   { label: "Эксперт",   budget: 1100, mistake: 0,    depth: 5 }
+  };
+  function now() { return Date.now ? Date.now() : +new Date(); }
+  function cleanGameId(value) {
+    var id = String(value == null ? "" : value).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 48);
+    if (!id) throw new TypeError("Для ИИ требуется идентификатор игры.");
+    return id;
+  }
+  function readStore() {
+    try {
+      var raw = w.localStorage && w.localStorage.getItem(STORAGE_KEY);
+      var data = raw ? JSON.parse(raw) : {};
+      return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    } catch (e) { return {}; }
+  }
+  var profiles = readStore();
+  function save() {
+    try { if (w.localStorage) w.localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles)); }
+    catch (e) { /* приватный режим/переполненное хранилище не должны ломать игру */ }
+  }
+  function profile(id) {
+    id = cleanGameId(id);
+    var p = profiles[id];
+    if (!p || typeof p !== "object") p = profiles[id] = { played: 0, wins: 0, losses: 0, draws: 0, streak: 0, skill: 0.5, updatedAt: 0 };
+    return p;
+  }
+  function levelKey(value) {
+    if (typeof value === "number") return ["beginner", "easy", "normal", "hard", "expert"][Math.max(0, Math.min(4, value | 0))];
+    return Object.prototype.hasOwnProperty.call(LEVELS, value) ? value : "normal";
+  }
+  function chooseLevel(id, requested, adaptive) {
+    var key = levelKey(requested), p = profile(id);
+    if (adaptive === false) return key;
+    var skill = Math.max(0, Math.min(1, Number(p.skill) || 0.5));
+    var offset = skill >= 0.82 ? 1 : (skill <= 0.28 ? -1 : 0);
+    var keys = ["beginner", "easy", "normal", "hard", "expert"];
+    return keys[Math.max(0, Math.min(4, keys.indexOf(key) + offset))];
+  }
+  function register(id, adapter) {
+    id = cleanGameId(id);
+    if (!adapter || typeof adapter !== "object" ||
+        typeof adapter.legalMoves !== "function" || typeof adapter.applyMove !== "function") {
+      throw new TypeError("Адаптер ИИ обязан предоставить legalMoves и applyMove.");
+    }
+    adapters[id] = adapter;
+    return true;
+  }
+  function legalList(adapter, state, context) {
+    var moves = adapter.legalMoves(state, context);
+    if (!Array.isArray(moves)) throw new Error("Адаптер вернул некорректный список ходов.");
+    return moves.slice(0, 512);
+  }
+  function recommend(id, state, options) {
+    id = cleanGameId(id);
+    options = options || {};
+    var adapter = adapters[id];
+    if (!adapter) return { ok: false, reason: "adapter-unavailable", move: null };
+    var level = chooseLevel(id, options.level, options.adaptive !== false);
+    var cfg = LEVELS[level], context = {
+      level: level, budget: cfg.budget, depth: cfg.depth,
+      mistake: cfg.mistake, hint: options.hint === true,
+      seed: (now() ^ (id.length * 2654435761)) >>> 0
+    };
+    try {
+      var legal = legalList(adapter, state, context);
+      if (!legal.length) return { ok: true, move: null, level: level, reason: "no-legal-moves" };
+      var result = typeof adapter.chooseMove === "function" ? adapter.chooseMove(state, legal.slice(), context) : legal[0];
+      var move = result && result.move !== undefined ? result.move : result;
+      var valid = false;
+      for (var i = 0; i < legal.length; i++) {
+        if (adapter.sameMove ? adapter.sameMove(move, legal[i]) : move === legal[i]) { valid = true; move = legal[i]; break; }
+      }
+      if (!valid) return { ok: false, reason: "illegal-ai-output", move: null, level: level };
+      var explanation = "";
+      if (typeof adapter.explain === "function") {
+        try { explanation = String(adapter.explain(state, move, context) || "").slice(0, 500); } catch (ignore) {}
+      }
+      return { ok: true, move: move, level: level, explanation: explanation,
+        score: result && typeof result === "object" && isFinite(result.score) ? result.score : null };
+    } catch (error) {
+      return { ok: false, reason: "adapter-error", message: String(error && error.message || error).slice(0, 180), move: null, level: level };
+    }
+  }
+  function observe(id, outcome) {
+    var p = profile(id), result = outcome === "win" ? "win" : (outcome === "loss" ? "loss" : "draw");
+    p.played++;
+    if (result === "win") { p.wins++; p.streak = Math.min(8, p.streak + 1); }
+    else if (result === "loss") { p.losses++; p.streak = Math.max(-8, p.streak - 1); }
+    else { p.draws++; p.streak = 0; }
+    var actual = result === "win" ? 1 : (result === "loss" ? 0 : 0.5);
+    p.skill = Math.max(0, Math.min(1, (Number(p.skill) || 0.5) * 0.82 + actual * 0.18));
+    p.updatedAt = now();
+    save();
+    return snapshot(id);
+  }
+  function snapshot(id) {
+    var p = profile(id);
+    return { played: p.played | 0, wins: p.wins | 0, losses: p.losses | 0,
+      draws: p.draws | 0, streak: p.streak | 0, skill: Math.max(0, Math.min(1, Number(p.skill) || 0.5)),
+      updatedAt: p.updatedAt | 0 };
+  }
+  function reset(id) {
+    id = cleanGameId(id);
+    delete profiles[id];
+    save();
+    return snapshot(id);
+  }
+  w.SmartBrainAI = {
+    version: 1, levels: LEVELS, register: register, hasAdapter: function (id) { return !!adapters[cleanGameId(id)]; },
+    recommend: recommend, observe: observe, profile: snapshot, resetProfile: reset,
+    resolveLevel: chooseLevel
+  };
+})(window);
+</script>
 
 </body>
 </html>

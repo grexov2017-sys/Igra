@@ -681,6 +681,11 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .mboard{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:6px;padding:18px 14px;background:linear-gradient(150deg,#1a2340,#0d1428);border-radius:16px;border:1px solid var(--line2)}
 .mchar{position:relative;width:46px;height:100px}
 .mslot{position:absolute;border-radius:4px;cursor:pointer}.mslot:hover{background:#ffffff14}
+.mslot.is-lit{z-index:6;filter:drop-shadow(0 0 7px #ff9f45)}
+.mslot.is-lit::after{content:"";position:absolute;left:-7px;top:-15px;width:17px;height:22px;border-radius:55% 45% 58% 42%;background:radial-gradient(ellipse at 50% 72%,#fffbd1 0 13%,#ffe16a 24%,#ff9f45 43%,#ff5f35 62%,#dc2626 72%,transparent 78%);box-shadow:0 0 8px #ff9f45aa;pointer-events:none;transform-origin:50% 90%;animation:matchIgnite .72s ease-in-out infinite alternate}
+.mslot.is-lit-h::after{left:-6px;top:-15px}
+.mslot.is-lit-v::after{left:-7px;top:-15px}
+@keyframes matchIgnite{0%{transform:rotate(-7deg) scale(.86);opacity:.84}100%{transform:rotate(8deg) scale(1.12);opacity:1}}
 #ovLand{position:fixed;inset:0;z-index:93;display:none;background:#04070fee}#ovLand.on{display:flex}
 .land-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 8px) 10px calc(var(--sb) + 8px)}
 .land-h{display:flex;align-items:center;gap:8px}.land-h .t{flex:1;font-size:12.5px;font-weight:800;color:var(--dim);text-align:center}
@@ -4042,6 +4047,10 @@ var on=S.cells[ci].on.has(k),
 sel=S.sel&&S.sel.c===ci&&S.sel.s===k,
 hf=S.show&&S.hf&&S.hf.c===ci&&S.hf.s===k,
 ht=S.show&&S.ht&&S.ht.c===ci&&S.ht.s===k;
+slot.classList.toggle("is-lit",!!sel);
+slot.classList.toggle("is-lit-h",p[4]==="h");
+slot.classList.toggle("is-lit-v",p[4]!=="h");
+slot.setAttribute("aria-pressed",sel?"true":"false");
 var tr=(p[5]?"rotate("+p[5]+"deg)":"")+(sel?" scale(1.2)":"");
 if(slot.style.transform!==tr)slot.style.transform=tr;
 var fl=sel?"drop-shadow(0 0 7px #4d9dff)":"";

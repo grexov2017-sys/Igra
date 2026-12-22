@@ -32043,6 +32043,7 @@ function rg(sd){var a=sd>>>0;function f(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(
 var KEY="umny_mozg_matches_fix_v1",DEF={cur:1,unl:1,solved:0,streak:0,seen:{}};
 function ld(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}if(!o||typeof o!=="object")o={};
 for(var k in DEF)if(o[k]===undefined)o[k]=JSON.parse(JSON.stringify(DEF[k]));
+if(!o.seen||typeof o.seen!=="object"||Array.isArray(o.seen))o.seen={};
 o.cur=cl(o.cur|0||1,1,3000);o.unl=cl(Math.max(o.unl|0||1,o.cur),o.cur,3000);return o;}
 var P=ld();function sv(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
 function snd(n){try{if(A&&A.Snd&&A.Snd[n])A.Snd[n]();}catch(e){}}

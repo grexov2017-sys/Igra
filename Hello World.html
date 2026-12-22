@@ -6019,7 +6019,7 @@ Ledger.add("sea",S.en.ships.map(function(sh){return sh.size+(sh.hor?"h":"v")+sh.
 return S;},
 draw:function(S){view(S,function(){
 seaEnterFS(S);
-if(UMX.HW.weak)doc.body.classList.add("sea-perf");
+if(UMX.HW.weak)if(UMX.HW&&UMX.HW.weak)doc.body.classList.add("sea-perf");
 var c=E("div","card sea-fit");
 var top=E("div","sea-top");
 var chip=E("span","chip acc","");
@@ -6075,8 +6075,8 @@ b.onclick=function(ev){ev.preventDefault();fn();};
 ctrl.appendChild(b);return b;};
 var btnHint,btnRotate,btnBattle,btnView,btnWater;
 btnWater=null;
-win.__SEA_PERF__=1;
-doc.body.classList.add("sea-perf");
+win.__SEA_PERF__=!!(UMX.HW&&UMX.HW.weak);
+if(UMX.HW&&UMX.HW.weak)doc.body.classList.add("sea-perf");
 if(S.phase==="setup"){
 mkBtn("🎲","Авто","acc",function(){
 if(!live(S))return;
@@ -16262,8 +16262,8 @@ st.textContent=
 '.sea-loupe-cell{border:1px solid rgba(125,211,252,.35)}'+
 '.sea-board{border:1px solid rgba(125,211,252,.35)}';
 doc.head.appendChild(st);
-win.__SEA_PERF__=1;
-doc.body.classList.add("sea-perf");
+win.__SEA_PERF__=!!(UMX.HW&&UMX.HW.weak);
+if(UMX.HW&&UMX.HW.weak)doc.body.classList.add("sea-perf");
 })();
 function boot(){
 var started=false;

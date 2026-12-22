@@ -49,7 +49,7 @@ const {chromium}=require("playwright");
       A.Play.startFree("coloring");
     });
     const album=await page.evaluate(()=>({
-      categories:[...document.querySelectorAll("#stage button")].filter(b=>/Животные|Природа|Космос|Фантазия|Подводный мир|Транспорт|Еда|Города и здания|Узоры|Персонажи/.test(b.innerText)).length,
+      categories:[...document.querySelectorAll("#stage button")].filter(b=>b.innerText.includes("/1000 открыто")).length,
       lockText:document.getElementById("stage").innerText.includes("Сначала заверши предыдущую")
     }));
     assert.equal(album.categories,10,"coloring album presents ten separate categories");

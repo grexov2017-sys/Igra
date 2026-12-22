@@ -59,4 +59,5 @@ jobs:
             ru.umnymozg.igra.html
             artifacts/*.png
             artifacts/games-mobile/*.png
+            artifacts/*.json
           if-no-files-found: ignore

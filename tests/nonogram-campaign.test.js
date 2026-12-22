@@ -18,9 +18,12 @@ function seedOf(l,t,x){return hash("um16|"+l+"|"+t+"|"+(x||0));}
 function tierOf(l){return clamp((l-1)/3000,0,1);}
 var D4=[[-1,0],[1,0],[0,-1],[0,1]],UMX={HW:{weak:false}},Ledger={add:function(){}},G={};
 ` + source + `
-var stats={levels:0,invalidPictures:0,clueMismatches:0,logicMismatches:0,logicUnavailable:0,sizes:{}};
+var stats={levels:0,invalidPictures:0,clueMismatches:0,logicMismatches:0,logicUnavailable:0,unique:0,sizes:{}},seen={};
 for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  var S=G.nono.gen({level:level,t:tierOf(level),diff:diff,variant:0}),n=S.n;
+ var sig=n+"|"+S.pic.map(function(row){return row.join("");}).join("");
+ assert.equal(seen[sig],undefined,"Repeated Nonogram picture at "+diff+"/"+level+" (already used by "+seen[sig]+")");
+ seen[sig]=diff+"/"+level;
  assert.ok(Array.isArray(S.pic)&&S.pic.length===n,"Picture height at "+diff+"/"+level);
  assert.ok(G.nono.okPic(S.pic,n),"Fallback or generated picture must have no empty/full rows or columns at "+diff+"/"+level);
  for(var r=0;r<n;r++)assert.equal(S.pic[r].length,n,"Picture width at "+diff+"/"+level);
@@ -33,10 +36,12 @@ for(var diff=0;diff<3;diff++)for(var level=1;level<=3000;level++){
  assert.deepEqual(S.logic,expected,"Deduction grid must match generated picture at "+diff+"/"+level);
  stats.levels++;stats.sizes[n]=(stats.sizes[n]||0)+1;
 }
+stats.unique=Object.keys(seen).length;
 return stats;
 `)(assert);
 assert.equal(result.levels,9000,"All 3,000 Nonogram levels at all three difficulty settings must be checked");
 assert.equal(result.invalidPictures,0,"Every Nonogram picture must be valid");
 assert.equal(result.clueMismatches,0);
 assert.equal(result.logicMismatches,0);
+assert.equal(result.unique,9000,"All Nonogram campaign pictures must be unique");
 console.log("Nonogram: 9,000 puzzles have valid pictures and consistent clues.",result);

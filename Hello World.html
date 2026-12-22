@@ -33394,7 +33394,7 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 4: добавлен единый интерфейс экономики поверх существующего кошелька UMX: баланс, начисление, списание, проверка доступности покупки, журнал операций и дневная сводка. Новое хранилище монет не создавалось; требуется функциональное тестирование покупок и начислений в браузере.
 - Этап 5: добавлен реестр фактических генераторов по играм, диагностика наличия генератора/отрисовки/проверки, чтение текущего уровня и сложности, а также сводка уже записанных уникальных заданий через существующий Ledger. Сам объём 3000 уникальных заданий не заявляется без отдельной проверки наполнения.
 - Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
-- Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этап 8: добавлены мобильные правила сенсорной доступности: минимальная высота основных кнопок 44 px, предотвращение автоматического масштабирования полей ввода на мобильных браузерах, адаптивное ограничение карточек по ширине и перенос длинных надписей на узких экранах. Принудительный fullscreen не добавлялся. Проверена структура и наличие правил; фактическое тестирование на Android ещё требуется.\n- Этап 9: добавлен модуль audioSettings поверх существующих Snd, Music и Save: единый снимок настроек, включение/выключение звука, независимая регулировка эффектов и музыки, запуск/остановка фоновой музыки и повторная попытка загрузки. Отдельное хранилище не создавалось. Проверена структура и вызовы существующих API; аудиотестирование в браузере ещё требуется.\n- Этапы 10–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этап 8: добавлены мобильные правила сенсорной доступности: минимальная высота основных кнопок 44 px, предотвращение автоматического масштабирования полей ввода на мобильных браузерах, адаптивное ограничение карточек по ширине и перенос длинных надписей на узких экранах. Принудительный fullscreen не добавлялся. Проверена структура и наличие правил; фактическое тестирование на Android ещё требуется.\n- Этап 9: добавлен модуль audioSettings поверх существующих Snd, Music и Save: единый снимок настроек, включение/выключение звука, независимая регулировка эффектов и музыки, запуск/остановка фоновой музыки и повторная попытка загрузки. Отдельное хранилище не создавалось. Проверена структура и вызовы существующих API; аудиотестирование в браузере ещё требуется.\n- Этап 10: добавлен модуль saveRecovery поверх штатных DB, Save, Stat, UM13 и Ledger. Он предоставляет диагностику доступности localStorage/IndexedDB, контроль ожидающих записей, принудительное сохранение, восстановление из зеркала IndexedDB и проверку основных полей профиля/статистики. Новое хранилище и отдельный формат сохранений не создавались. Проверена структура и соответствие существующим API; реальный сценарий восстановления в браузере требует отдельного теста.\n- Этапы 11–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33816,6 +33816,59 @@ return{ok:issues.length===0,issues:issues,settings:x};
 };
 P.registerModule("audioSettings",audio);
 P.emit("audio:settings-ready",audio.snapshot());
+}
+install();
+})(window);
+</script>
+
+<script id="umSaveRecoveryV1">
+/* UM_SAVE_RECOVERY_V1 — диагностика и восстановление существующих локальных сохранений. */
+(function(W){
+"use strict";
+if(W.__UM_SAVE_RECOVERY_V1__)return;
+W.__UM_SAVE_RECOVERY_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.DB||!A.Save||!A.Stat||!A.UM13||!A.Ledger){if(tries++<120)W.setTimeout(install,100);return;}
+if(P.hasModule("saveRecovery"))return;
+var busy=false;
+var api={
+status:function(){
+var keys=["um11.save","um11.stat","um11.ledger","um13.profile"];
+var present={};
+keys.forEach(function(k){present[k]=A.DB.get(k,null)!==null;});
+return{localStorage:!!A.DB.ok,indexedDB:!!A.DB._idbReady,indexedDBFailed:!!A.DB._idbFailed,
+pendingWrites:Object.keys(A.DB._dirty||{}).length,profilePresent:present["um13.profile"],
+savePresent:present["um11.save"],statsPresent:present["um11.stat"],ledgerPresent:present["um11.ledger"]};
+},
+flush:function(){
+try{A.saveFull();return{ok:true,status:this.status()};}
+catch(e){return{ok:false,error:String(e&&e.message||e)};}
+},
+restore:function(){
+if(busy)return Promise.resolve({ok:false,reason:"busy"});
+busy=true;
+return new Promise(function(resolve){
+var done=false;
+function finish(n){if(done)return;done=true;busy=false;
+try{A.Save.load();A.Stat.load();A.Ledger.load();A.UM13.init();}catch(e){}
+resolve({ok:true,restoredKeys:Math.max(0,+n||0),status:api.status()});}
+try{A.DB.restore(finish);}catch(e){busy=false;resolve({ok:false,error:String(e&&e.message||e)});}
+W.setTimeout(function(){if(!done)finish(0);},4500);
+});
+},
+validate:function(){
+var issues=[],d=A.Save.d,st=A.Stat.d,p=A.UM13.profile;
+if(!d||!Number.isFinite(+d.level)||+d.level<1)issues.push("save-level");
+if(!st||!Number.isFinite(+st.won)||+st.won<0)issues.push("stats-won");
+if(!p||!Number.isFinite(+p.xp)||+p.xp<0)issues.push("profile-xp");
+if(!p||!Number.isFinite(+p.coins)||+p.coins<0)issues.push("profile-coins");
+return{ok:issues.length===0,issues:issues,status:this.status()};
+}
+};
+P.registerModule("saveRecovery",api);
+P.emit("save:recovery-ready",api.status());
 }
 install();
 })(window);

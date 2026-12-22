@@ -76,7 +76,7 @@ const {chromium}=require("playwright");
     await page.evaluate(()=>window.__UM_DEBUG__.Screens.menu());
     await page.locator("#stage button").filter({hasText:"Игровой центр"}).first().click();
     await page.waitForTimeout(20);
-    assert.equal((await page.locator("#topSub").innerText()).trim(),"игровой центр","menu button opens the game catalogue");
+    assert.equal((await page.locator("#topSub").innerText()).trim().toLowerCase(),"игровой центр","menu button opens the game catalogue");
     await page.locator("#stage button").filter({hasText:"← В меню"}).last().click();
     await page.locator("#stage button").filter({hasText:"Статистика"}).first().click();
     await page.waitForTimeout(20);

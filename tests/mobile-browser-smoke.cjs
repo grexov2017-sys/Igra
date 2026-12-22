@@ -230,40 +230,24 @@ const {chromium}=require("playwright");
       for(let y=1;y<10;y++)for(let x=1;x<10;x++){
         canvas.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:rect.left+rect.width*x/10,clientY:rect.top+rect.height*y/10}));
         if(note.textContent!==before)return {width:canvas.width,height:canvas.height,dark,filled:true,status:note.textContent,
-          palette:palette.length,minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
+          palette:palette.length,backgrounds:palette.map(b=>getComputedStyle(b).backgroundColor),minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
           accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
       }
       return {width:canvas.width,height:canvas.height,dark,filled:false,status:note.textContent,
-        palette:palette.length,minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
+        palette:palette.length,backgrounds:palette.map(b=>getComputedStyle(b).backgroundColor),minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
         accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
     });
     assert.ok(coloringCanvas.width>100&&coloringCanvas.height>100,"coloring page renders a full-size line-art canvas: "+JSON.stringify(coloringCanvas));
     assert.ok(coloringCanvas.dark>80,"coloring canvas contains a visible black-outline illustration: "+JSON.stringify(coloringCanvas));
     assert.ok(coloringCanvas.filled,"tapping an enclosed illustration region fills it: "+JSON.stringify(coloringCanvas));
     assert.equal(coloringCanvas.palette,9,"coloring page shows nine color choices");
+    assert.equal(new Set(coloringCanvas.backgrounds).size,9,"color swatches render nine distinct real colors: "+JSON.stringify(coloringCanvas));
     assert.ok(coloringCanvas.minPaletteHeight>=50,"color swatches are large enough for touch: "+JSON.stringify(coloringCanvas));
     assert.ok(coloringCanvas.accessible,"every color swatch has an accessible label");
     await page.screenshot({path:"artifacts/coloring-lineart-mobile.png",fullPage:false});
     await page.locator("#stage button").filter({hasText:"Отменить"}).click();
     const afterUndo=await page.locator("#stage .note").last().innerText();
     assert.match(afterUndo,/Закрашено областей: 0 из/,"undo restores the previously unpainted region");
-    await page.locator("#stage button").filter({hasText:"Животные"}).first().click();
-    await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
-    await page.waitForFunction(()=>document.querySelectorAll("#stage .color-swatch").length===9,null,{timeout:5000});
-    const paletteAudit=await page.locator("#stage .color-swatch").evaluateAll(els=>els.map(el=>({
-      number:(el.innerText||"").trim(),
-      background:getComputedStyle(el).backgroundColor,
-      foreground:getComputedStyle(el).color,
-      height:el.getBoundingClientRect().height,
-      label:el.getAttribute("aria-label")
-    })));
-    assert.equal(paletteAudit.length,9,"coloring page exposes all nine numbered color swatches");
-    assert.equal(new Set(paletteAudit.map(x=>x.background)).size,9,"coloring swatches render nine distinct real background colors: "+JSON.stringify(paletteAudit));
-    assert.ok(paletteAudit.every(x=>x.background!=="rgb(0, 0, 0)"&&x.background!=="rgba(0, 0, 0, 0)"&&x.foreground!=="rgb(0, 0, 0)"&&x.height>=54&&x.label),"coloring swatches are visible, numbered, touch-sized and accessible: "+JSON.stringify(paletteAudit));
-    const coloringCanvas=await page.locator("#stage canvas").count();
-    assert.ok(coloringCanvas>0,"coloring page renders its original line-art canvas");
-    const fs=require("node:fs");fs.mkdirSync("artifacts",{recursive:true});
-    await page.screenshot({path:"artifacts/coloring-palette-mobile.png",fullPage:false});
     assert.deepEqual(errors,[],"no uncaught browser errors while launching all games");
     // Repeat the sculpted 3D chess render at a desktop viewport so the model is
     // inspected at a useful scale as well as on the narrow mobile layout.

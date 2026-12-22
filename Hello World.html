@@ -5826,6 +5826,7 @@ if(running||!engines.length)return;
 if(!allowed())return;
 running=true;lastTs=0;
 raf=requestAnimationFrame(loop);}
+on(doc,"visibilitychange",function(){if(doc.hidden)SeaWater.suspend();else SeaWater.resume();});
 return{
 make:function(cv,grid){
 if(!cv||!grid)return null;

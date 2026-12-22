@@ -20,10 +20,24 @@ const A={
   Play:{}
 };
 const context={window:{__UM_DEBUG__:A},console,Math,Date,isFinite,JSON,String,Array,Object,Number};
-vm.runInNewContext(fs.readFileSync("games/coloring.js","utf8"),context);
+const moduleSource=fs.readFileSync("games/coloring.js","utf8");
+vm.runInNewContext(moduleSource,context);
 assert.ok(A.G.coloring,"coloring adapter registered");
 assert.equal(A.ORDER.at(-1),"coloring");
 assert.equal(A.META.coloring.n,"Раскраски по номерам");
+const artStart=moduleSource.indexOf("var MOTIFS=");
+const artEnd=moduleSource.indexOf("function drawLineArt",artStart);
+assert.ok(artStart>=0&&artEnd>artStart,"original illustration generator is present");
+const artContext={};
+vm.runInNewContext(moduleSource.slice(artStart,artEnd),artContext);
+const artCategories=["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"];
+for(const category of artCategories){
+  const variants=Array.from({length:10},(_,i)=>artContext.makeOriginalLineArt(category,i+1));
+  assert.ok(variants.every(svg=>svg.startsWith("<svg ")&&svg.includes('viewBox="0 0 360 480"')&&svg.endsWith("</svg>")),category+" variants are valid standalone SVG illustrations");
+  assert.equal(new Set(variants).size,10,category+" has ten distinct pose variations");
+  assert.ok(variants.every(svg=>svg.includes('stroke="#171717"')),category+" uses the shared clear coloring-book line style");
+}
+
 const S=A.G.coloring.gen({level:1});
 A.G.coloring.draw(S);
 assert.ok(mounted,"album screen mounted");

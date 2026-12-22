@@ -32,7 +32,10 @@ const checks=[
   ["sender-only cancellation is enforced",/v_inv\.from_user <> auth\.uid\(\)/],
   ["invite row is locked during response",/where id = p_invite_id\s+for update/],
   ["expired invites cannot be accepted",/v_inv\.expires_at <= now\(\)/],
+  ["accepted invite activates the room",/insert into public\.um_game_rooms\(game_key,created_by,status\)[\s\S]*?values \(v_inv\.game_key,v_inv\.from_user,'active'\)/],
   ["room and both members are created atomically",/insert into public\.um_game_rooms[\s\S]*?insert into public\.um_game_room_members[\s\S]*?update public\.um_game_invites/],
+  ["room exit is membership-authorized and closes the room",/create or replace function public\.um_leave_game_room[\s\S]*?only room members may leave[\s\S]*?set status='closed'[\s\S]*?delete from public\.um_game_room_members[\s\S]*?set room_id=null,current_game_key=null,state='online'/],
+  ["room exit RPC is granted to authenticated users",/grant execute on function public\.um_leave_game_room\(uuid\) to authenticated/],
   ["duplicate invites are idempotency constrained",/unique \(from_user,idempotency_key\)/],
   ["RPC execution is restricted to authenticated users",/grant execute on function public\.um_respond_game_invite\(uuid,boolean\) to authenticated/],
   ["all server-owned tables have RLS enabled",/alter table public\.um_presence enable row level security[\s\S]*?alter table public\.um_game_invites enable row level security[\s\S]*?alter table public\.um_game_rooms enable row level security[\s\S]*?alter table public\.um_game_room_members enable row level security/]

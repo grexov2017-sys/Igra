@@ -1390,6 +1390,24 @@ body.um-portal-on #stage .ttt-action{min-height:48px;padding:11px 14px;border:2p
 body.um-portal-on #stage .ttt-action.primary{background:linear-gradient(145deg,#8cff55,#20c94d 70%,#07883a);border-color:#dcffae;color:#064321;box-shadow:0 4px 0 #075c2b}
 body.um-portal-on #stage .ttt-foot{margin:12px auto 0;max-width:390px;color:#d5efff;font-size:12px;line-height:1.45}
 @keyframes ttt-win{to{transform:scale(1.035);filter:brightness(1.1)}}
+
+body.um-portal-on #stage .draw-shell{width:100%;max-width:680px;margin:0 auto;padding:clamp(12px,3vw,20px);border:2px solid #58d5ff;border-radius:22px;background:linear-gradient(145deg,#0d68b7,#063675);box-shadow:0 6px 0 #02275d,0 13px 25px #00133c88;color:#fff}
+body.um-portal-on #stage .draw-head{text-align:center}
+body.um-portal-on #stage .draw-kicker{font-size:10px;font-weight:1000;letter-spacing:1.6px;color:#ffe27a}
+body.um-portal-on #stage .draw-title{margin:4px 0;font-size:clamp(24px,6vw,32px);font-weight:1000;text-shadow:0 3px 0 #03417d}
+body.um-portal-on #stage .draw-sub{margin:0 0 12px;color:#def5ff;font-size:12px}
+body.um-portal-on #stage .draw-tools{display:flex;gap:8px;margin-bottom:10px}
+body.um-portal-on #stage .draw-tool{flex:1;min-height:44px;border:2px solid #a7eaff;border-radius:12px;background:linear-gradient(145deg,#176fc1,#06418b);color:#fff;font-weight:900;box-shadow:0 3px 0 #02275d}
+body.um-portal-on #stage .draw-tool.danger{background:linear-gradient(145deg,#ff8a91,#d92e54);border-color:#ffc1c8}
+body.um-portal-on #stage .draw-palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:9px 0}
+body.um-portal-on #stage .draw-swatch{aspect-ratio:1;min-width:0;min-height:27px;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 2px 4px #001c55aa!important}
+body.um-portal-on #stage .draw-swatch.selected{outline:3px solid #ffe35c;outline-offset:2px;transform:scale(1.08)}
+body.um-portal-on #stage .draw-size-row{display:flex;align-items:center;gap:10px;margin:8px 0 11px;color:#fff;font-size:12px;font-weight:800}
+body.um-portal-on #stage .draw-size{flex:1;min-width:0;accent-color:#ffcf37}
+body.um-portal-on #stage .draw-size-value{min-width:40px;color:#ffe27a;text-align:right}
+body.um-portal-on #stage .draw-canvas-frame{overflow:hidden;border:4px solid #ffdc61;border-radius:14px;background:#fff;box-shadow:0 5px 0 #8b4700,0 8px 16px #00133c88;touch-action:none}
+body.um-portal-on #stage .draw-canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
+@media(max-width:380px){body.um-portal-on #stage .draw-palette{gap:5px}body.um-portal-on #stage .draw-swatch{min-height:23px}}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
@@ -33215,6 +33233,35 @@ var foot=el("div","ttt-foot",S.mode==="ai"?"Ты играешь крестика
 A.mount(root);},
 stop:function(){},help:"Классические крестики-нолики: три символа в ряд. Можно играть против компьютера или вдвоём на одном устройстве."};
 function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.tictactoe)return true;A.G.tictactoe=api;A.ORDER.push("tictactoe");A.META.tictactoe={n:"Крестики-нолики",i:"❎",d:"Собери три символа в линию"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
+
+<script data-um-bundle="game-drawing">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0,KEY="um_draw_v1",COLORS=["#ef4444","#f97316","#facc15","#22c55e","#06b6d4","#3b82f6","#8b5cf6","#ec4899","#172554","#ffffff"];
+function read(){try{return JSON.parse(W.localStorage.getItem(KEY)||"[]").slice(-180);}catch(e){return[];}}
+function save(S){try{W.localStorage.setItem(KEY,JSON.stringify(S.strokes.slice(-180)));}catch(e){}}
+function node(tag,cls,txt){var x=D.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;}
+function paint(c,S){var r=c.getBoundingClientRect(),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.lineCap="round";ctx.lineJoin="round";
+S.strokes.forEach(function(st){if(!st.pts.length)return;ctx.strokeStyle=st.color;ctx.lineWidth=st.size*Math.min(c.width/r.width,c.height/r.height);ctx.beginPath();ctx.moveTo(st.pts[0][0]*c.width,st.pts[0][1]*c.height);for(var i=1;i<st.pts.length;i++)ctx.lineTo(st.pts[i][0]*c.width,st.pts[i][1]*c.height);if(st.pts.length===1){ctx.lineTo(st.pts[0][0]*c.width+.1,st.pts[0][1]*c.height+.1);}ctx.stroke();});}
+var api={
+gen:function(){return{strokes:read(),color:COLORS[5],size:7,active:null};},
+draw:function(S){if(!S)return;var root=node("section","draw-shell"),head=node("div","draw-head");head.appendChild(node("div","draw-kicker","ТВОЯ ТВОРЧЕСКАЯ МАСТЕРСКАЯ"));head.appendChild(node("h2","draw-title","Рисование"));head.appendChild(node("p","draw-sub","Выбирай цвет, рисуй пальцем или мышью и сохраняй свои идеи."));root.appendChild(head);
+var tools=node("div","draw-tools"),undo=node("button","draw-tool","↶ Отменить"),clear=node("button","draw-tool danger","Очистить");undo.type=clear.type="button";undo.disabled=!S.strokes.length;undo.onclick=function(){S.strokes.pop();save(S);api.draw(S);};clear.onclick=function(){if(!S.strokes.length)return;S.strokes=[];save(S);api.draw(S);};tools.appendChild(undo);tools.appendChild(clear);root.appendChild(tools);
+var palette=node("div","draw-palette");COLORS.forEach(function(col){var b=node("button","draw-swatch"+(S.color===col?" selected":""));b.type="button";b.style.background=col;b.setAttribute("aria-label","Цвет "+col);b.setAttribute("aria-pressed",S.color===col?"true":"false");b.onclick=function(){S.color=col;api.draw(S);};palette.appendChild(b);});root.appendChild(palette);
+var sizeRow=node("label","draw-size-row","Толщина кисти");var range=node("input","draw-size");range.type="range";range.min="2";range.max="22";range.value=S.size;range.setAttribute("aria-label","Толщина кисти");range.oninput=function(){S.size=+range.value;sizeVal.textContent=S.size+" px";};var sizeVal=node("b","draw-size-value",S.size+" px");sizeRow.appendChild(range);sizeRow.appendChild(sizeVal);root.appendChild(sizeRow);
+var frame=node("div","draw-canvas-frame"),canvas=node("canvas","draw-canvas");canvas.width=1000;canvas.height=600;canvas.setAttribute("aria-label","Белый холст для рисования");frame.appendChild(canvas);root.appendChild(frame);
+var active=null;function point(e){var r=canvas.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];}
+canvas.addEventListener("pointerdown",function(e){e.preventDefault();canvas.setPointerCapture(e.pointerId);active={color:S.color,size:S.size,pts:[point(e)]};S.strokes.push(active);paint(canvas,S);});
+canvas.addEventListener("pointermove",function(e){if(!active)return;e.preventDefault();active.pts.push(point(e));paint(canvas,S);});
+function end(){if(!active)return;active=null;save(S);undo.disabled=!S.strokes.length;}canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);canvas.addEventListener("lostpointercapture",end);
+A.mount(root);paint(canvas,S);},
+stop:function(){},help:"Свободное рисование на сенсорном холсте. Выбирай цвет и толщину, отменяй последний штрих или очищай лист. Рисунок сохраняется на этом устройстве."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.drawing)return true;A.G.drawing=api;A.ORDER.push("drawing");A.META.drawing={n:"Рисование",i:"🎨",d:"Создавай рисунки на холсте"};return true;}
 function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
 })();

@@ -32088,7 +32088,7 @@ for(i2=0;i2<sl.on.length;i2++)for(q=0;q<sl.off.length;q++){var F=sl.on[i2],T=sl.
 if(F[0]===T[0]&&F[1]===T[1])continue;if(used[F.join(":")]||used[T.join(":")])continue;if(!legal(cs,F,T))continue;
 all.push([F,T]);if(F[0]===T[0])intra.push([F,T]);}
 if(!all.length){ok=false;break;}
-var pa=(intra.length&&R.f()<.55)?intra:all,pr=pa[R.int(pa.length)];
+var pa=(intra.length&&R()<.55)?intra:all,pr=pa[R.int(pa.length)];
 used[pr[0].join(":")]=1;used[pr[1].join(":")]=1;applyM(cs,pr[0],pr[1]);path.push({f:pr[0],t:pr[1]});}
 if(!ok)continue;var s=read(cs);if(s===null||s===tg||truth(s))continue;
 var sol=path.slice().reverse().map(function(m){return{f:m.t,t:m.f};});

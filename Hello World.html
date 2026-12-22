@@ -4530,14 +4530,17 @@ notes.push(row);}
 Ledger.add("sudoku",puzzle.join(""));
 return{grid:grid,fixed:fixed,solution:solution,notes:notes,sel:null,pencil:false,err:0,t0:Date.now(),badAt:null,badT:0,tmr:0,hist:[]};},
 push:function(S,r,c){S.hist.push({r:r,c:c,v:S.grid[r][c],n:Object.assign({},S.notes[r][c])});if(S.hist.length>200)S.hist.shift();},
+pushAllNotes:function(S){S.hist.push({type:"notes",notes:S.notes.map(function(row){return row.map(function(cell){return Object.assign({},cell);});}),sel:S.sel?{r:S.sel.r,c:S.sel.c}:null});if(S.hist.length>200)S.hist.shift();},
 undo:function(S){
 if(!live(S))return;
 var h=S.hist.pop();
 if(!h){toast("Отменять нечего");return;}
-S.grid[h.r][h.c]=h.v;S.notes[h.r][h.c]=h.n;S.sel={r:h.r,c:h.c};
+if(h.type==="notes"){S.notes=h.notes;S.sel=h.sel;}
+else{S.grid[h.r][h.c]=h.v;S.notes[h.r][h.c]=h.n;S.sel={r:h.r,c:h.c};}
 Snd.click();G.sudoku.draw(S);},
 autoNotes:function(S){
 if(!live(S))return;
+G.sudoku.pushAllNotes(S);
 var n=0;
 for(var r=0;r<9;r++)for(var c=0;c<9;c++){
 if(S.fixed[r][c]||S.grid[r][c])continue;
@@ -4574,6 +4577,7 @@ a.appendChild(pn);a.appendChild(au);a.appendChild(un);c.appendChild(a);
 var a2=E("div","acts");
 var cl=E("button","btn btn-sm","🧹 Стереть заметки");cl.type="button";
 cl.onclick=function(){if(!live(S))return;
+G.sudoku.pushAllNotes(S);
 for(var r=0;r<9;r++)for(var x=0;x<9;x++)S.notes[r][x]={};
 Snd.click();G.sudoku.draw(S);};
 a2.appendChild(cl);c.appendChild(a2);

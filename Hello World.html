@@ -32891,7 +32891,7 @@ function drawLineArt(S,root){
   }
   function check(){
     var total=0,done=0;
-    for(var i=1;i<model.regions.length;i++){var r=model.regions[i];if(r&&!r.excluded){total++;var want=colors[r.target-1].match(/\\w\\w/g).map(function(v){return parseInt(v,16);});if(paint[i]&&paint[i].join(",")===want.join(","))done++;}}
+    for(var i=1;i<model.regions.length;i++){var r=model.regions[i];if(r&&!r.excluded){total++;var want=colors[r.target-1].match(/\w\w/g).map(function(v){return parseInt(v,16);});if(paint[i]&&paint[i].join(",")===want.join(","))done++;}}
     status.textContent="Правильно закрашено: "+done+" из "+total+" областей";
     if(total&&done===total&&!S.done){var prog=progress(),before=prog[S.cat];if(S.index>=before&&before<1000)prog[S.cat]=before+1;write(prog);S.progress=prog;S.done=true;status.textContent="✨ Картина завершена! Следующая раскраска открыта.";try{A.Stat.win("coloring");}catch(e){}try{A.toast("🎨 Картина завершена!",2200);}catch(e){}undo.disabled=true;reset.disabled=true;}
   }
@@ -32899,7 +32899,7 @@ function drawLineArt(S,root){
   img.onerror=function(){status.textContent="Не удалось загрузить контурный рисунок.";};
   var pageSvg=makeOriginalLineArt(S.cat,S.index);
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(pageSvg);
-  canvas.addEventListener("click",function(ev){if(!model||S.done)return;var r=canvas.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)*canvas.width/r.width),y=Math.floor((ev.clientY-r.top)*canvas.height/r.height),rid=model.labels[y*model.w+x],region=model.regions[rid];if(rid<=0||!region||region.excluded){A.toast("Выбери замкнутую область рисунка");return;}var nextColor=colors[S.lineColor].match(/\\w\\w/g).map(function(v){return parseInt(v,16);});if(paint[rid]&&paint[rid].join(",")===nextColor.join(","))return;history.push({id:rid,old:paint[rid]?paint[rid].slice():null});paint[rid]=nextColor;persist();render();undo.disabled=!history.length;check();});
+  canvas.addEventListener("click",function(ev){if(!model||S.done)return;var r=canvas.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)*canvas.width/r.width),y=Math.floor((ev.clientY-r.top)*canvas.height/r.height),rid=model.labels[y*model.w+x],region=model.regions[rid];if(rid<=0||!region||region.excluded){A.toast("Выбери замкнутую область рисунка");return;}var nextColor=colors[S.lineColor].match(/\w\w/g).map(function(v){return parseInt(v,16);});if(paint[rid]&&paint[rid].join(",")===nextColor.join(","))return;history.push({id:rid,old:paint[rid]?paint[rid].slice():null});paint[rid]=nextColor;persist();render();undo.disabled=!history.length;check();});
   undo.onclick=function(){if(!history.length||S.done)return;var h=history.pop();if(h.old)paint[h.id]=h.old;else delete paint[h.id];persist();render();undo.disabled=!history.length;check();};
   reset.onclick=function(){if(S.done)return;paint={};history=[];persist();ctx.drawImage(img,0,0);render();undo.disabled=true;check();};
   S.ui={root:root,status:status,undo:undo};

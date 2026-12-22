@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.16";
+var UM_VERSION="16.4.17";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.16",BUILD=win.UM_BUILD||"2026-12-22";
+var VERSION=win.UM_VERSION||"16.4.17",BUILD=win.UM_BUILD||"2026-12-22";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -16194,6 +16194,8 @@ if(!g||typeof g.draw!=="function"||typeof g.stop!=="function"){
 try{(window.__UM_NETPLAY_WRAP_SKIPPED__||(window.__UM_NETPLAY_WRAP_SKIPPED__=[])).push({id:t,reason:!g?"game-module-missing":"draw-or-stop-missing"});}catch(e){}
 return false;
 }
+if(g.__netPlayWrapped)return true;
+g.__netPlayWrapped=true;
 var od=g.draw,os=g.stop;
 g.draw=function(S){
 od.call(g,S);
@@ -16317,6 +16319,19 @@ var res=(who==="me")?N.side:oppSide();
 tx(function(s2){if(!s2.result)s2.result=res;});}
 return of3.call(g,S,who);};}}
 wrapGame("chess");wrapGame("checkers");wrapGame("sea");wrapGame("backgammon");
+/* Нарды регистрируются отдельным поздним модулем ниже по HTML. Повторно подключаем
+   онлайн-обвязку после появления объекта игры, а не пропускаем её навсегда. */
+(function retryLateGameWrap(){
+var tries=0;
+function tick(){
+ if(G&&G.backgammon&&typeof G.backgammon.draw==="function"&&typeof G.backgammon.stop==="function"){
+   wrapGame("backgammon");return;
+ }
+ if(++tries<160)setTimeout(tick,50);
+ else try{window.__UM_NETPLAY_WRAP_ERROR__="backgammon-module-not-registered";}catch(e){}
+}
+setTimeout(tick,0);
+})();
 var _restart=Play.restart;
 Play.restart=function(){
 if(inMatch()){rematch();return;}
@@ -34617,6 +34632,17 @@ install();
 =====================================================================
 -->
 
+<!-- CORE ORDER FIX 2026-12-22:
+     Полный анализ порядка регистрации: NetPlay расположен около 929 КБ, а
+     G.backgammon объявляется отдельным поздним script около 2.2 МБ после NetPlay.
+     Поэтому первоначальный wrapGame("backgammon") выполнялся до регистрации игры:
+     защитная проверка не падала, но онлайн-обвязка нард не подключалась. Добавлен
+     идемпотентный маркер __netPlayWrapped и повторная проверка регистрации нард
+     каждые 50 мс (до 8 секунд); после появления draw/stop обвязка ставится один раз.
+     Версия 16.4.17. Остальные повторные G.* присваивания в файле являются поздними
+     патчами/расширениями; проверены синтаксис всех активных JS-блоков.
+     Реальный прогон Android и онлайн-партии всё ещё обязателен.
+-->
 <!-- CORE STARTUP HOTFIX 2026-12-22:
      По скриншоту Android: Uncaught TypeError Cannot read properties of undefined
      (reading 'draw') в NetPlay.wrapGame. Причина: функция без проверки считала,

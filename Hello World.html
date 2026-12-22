@@ -33163,7 +33163,7 @@ draw:function(S){
  function backgammonAiMoves(){
   var out=[],allHome=true;
   if(S.bar[-1]>0){
-   S.dice.forEach(function(d){var to=24-d;if(to>=0&&to<24&&S.p[to]>=-1)out.push({from:null,to:to,die:d,off:false});});
+   S.dice.forEach(function(d){var to=24-d;if(to>=0&&to<24&&S.p[to]<=1)out.push({from:null,to:to,die:d,off:false});});
    return out;
   }
   for(var z=0;z<24;z++)if(S.p[z]<0&&(z>5))allHome=false;
@@ -33171,7 +33171,7 @@ draw:function(S){
   S.dice.forEach(function(d){
    for(var from=0;from<24;from++)if(S.p[from]<0){
     var to=from-d;
-    if(to>=0&&to<24&&S.p[to]>=-1)out.push({from:from,to:to,die:d,off:false});
+    if(to>=0&&to<24&&S.p[to]<=1)out.push({from:from,to:to,die:d,off:false});
     if(allHome&&from<=5){
      var dist=from+1,farther=false;
      for(var q=0;q<from;q++)if(S.p[q]<0){farther=true;break;}

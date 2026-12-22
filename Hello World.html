@@ -30522,6 +30522,91 @@ return API;
 @media (max-width:340px){#game-matches-root .mt-pill{font-size:9.5px;padding:3px 7px}#game-matches-root .mt-task{font-size:10px}}
 @media (prefers-reduced-motion:reduce){#game-matches-root *,#game-matches-root *:before,#game-matches-root *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* === [LOCK_END: GAME_MATCHES] === */
+
+
+/* === UMNY MOZG ORIGINAL GLOSSY ARCADE IDENTITY · 2026 === */
+:root{
+ --void:#04183b;--ink:#08285b;--card:#123d78;--card2:#174d8d;--card3:#2466a9;--card4:#3283c4;
+ --line:#9edfff70;--line2:#c8efff99;--line3:#ffffffc7;
+ --txt:#fffdf5;--dim:#e3efff;--dim2:#c1d9f6;--dim3:#8db6e5;
+ --a1:#19c8ff;--a2:#ffd34d;--gold:#ffcf35;--amber:#ff9b24;--mint:#38e68c;--rose:#ff638c;--blue:#36baff;
+ --sh-1:0 3px 0 #05275a,0 6px 12px #00102c99;
+ --sh-2:0 5px 0 #062657,0 12px 24px #00102cb3;
+ --sh-3:0 8px 0 #031e4b,0 18px 34px #00102ccc;
+ --r-s:13px;--r-m:18px;--r-l:23px;--r-xl:29px;
+}
+body{
+ background:radial-gradient(ellipse at 50% 0%,#167bc7 0%,#07519a 35%,#062d68 68%,#03163d 100%) fixed;
+ color:var(--txt);
+}
+#app{position:relative}
+.card{
+ background:linear-gradient(155deg,#1d66aa 0%,#12477f 48%,#0a3267 100%)!important;
+ border:2px solid #8bdcff8c!important;
+ border-radius:22px!important;
+ box-shadow:0 4px 0 #06265b,0 10px 24px #00102c99,inset 0 2px 0 #ffffff35!important;
+}
+.card.rise{animation:umGlossRise .28s var(--ease) both}
+@keyframes umGlossRise{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.btn{
+ color:#fff!important;
+ border:2px solid #8be2ffb8!important;
+ border-radius:17px!important;
+ background:linear-gradient(180deg,#318fd0 0%,#1762a9 48%,#10457f 100%)!important;
+ box-shadow:0 4px 0 #06275b,0 7px 12px #00102c70,inset 0 2px 0 #ffffff55!important;
+ text-shadow:0 2px 2px #06234c;
+}
+.btn:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #06275b,inset 0 2px 0 #ffffff35!important}
+.btn-p,.btn-gold{
+ color:#fff!important;
+ background:linear-gradient(180deg,#a4f54b 0%,#45d52c 48%,#159a28 100%)!important;
+ border-color:#c8ff82!important;
+ box-shadow:0 5px 0 #08631f,0 9px 16px #00102c88,inset 0 2px 0 #ffffff88!important;
+ text-shadow:0 2px 2px #07521b!important;
+}
+.btn-gold{background:linear-gradient(180deg,#fff078 0%,#ffc52e 50%,#f28a13 100%)!important;border-color:#fff0a0!important;color:#4b2600!important;text-shadow:0 1px 0 #fff6c4!important;box-shadow:0 5px 0 #99500a,0 9px 16px #00102c88,inset 0 2px 0 #ffffffaa!important}
+.tile{
+ min-height:76px;padding:12px 14px!important;
+ border:2px solid #a4e7ffb8!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#ffcf50 0%,#ff9b24 55%,#e96a16 100%)!important;
+ box-shadow:0 5px 0 #9b4811,0 9px 16px #00102c88,inset 0 2px 0 #fff8c0!important;
+ color:#fff!important;text-shadow:0 2px 3px #73370d;
+}
+.tile:nth-child(6n+2),.tile:nth-child(6n+5){background:linear-gradient(145deg,#6eeaff 0%,#219be9 55%,#1262bd 100%)!important;box-shadow:0 5px 0 #06427f,0 9px 16px #00102c88,inset 0 2px 0 #eaffff!important}
+.tile:nth-child(6n+3),.tile:nth-child(6n+4){background:linear-gradient(145deg,#a5f56a 0%,#42ca50 55%,#15964c 100%)!important;box-shadow:0 5px 0 #075e37,0 9px 16px #00102c88,inset 0 2px 0 #f0ffe0!important}
+.tile-i{
+ width:54px!important;height:54px!important;flex-basis:54px!important;
+ border:2px solid #ffffffa8!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#ffffff65,#ffffff15)!important;
+ box-shadow:inset 0 2px 4px #ffffff77,0 3px 5px #00315d55!important;
+ font-size:29px!important;color:#fff!important;
+}
+.tile-x b{font-size:15px!important;color:#fff!important;text-shadow:0 2px 3px #063264}
+.tile-x small,.tile-s{color:#f4fbff!important;text-shadow:0 1px 2px #063264}
+.tile-s b{color:#fff!important}
+.chip{
+ background:linear-gradient(180deg,#2776b8,#14518f)!important;
+ border:1px solid #a5e5ff9c!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 #ffffff45,0 2px 4px #001b4470;
+}
+.stat,.mini div{
+ background:linear-gradient(145deg,#1c5d9c,#103b73)!important;
+ border:1px solid #8bdcff88!important;
+ box-shadow:inset 0 1px 0 #ffffff38,0 3px 7px #001b4466;
+}
+.stat u,.mini u{color:#d5eaff!important}
+.hero:before{background:radial-gradient(closest-side,#ffd34d66,transparent)!important}
+.hero-tx h1{color:#fff!important;text-shadow:0 3px 0 #07519a,0 5px 10px #001b44}
+.ring-c small{color:#e4f4ff!important}
+.note{color:#e2f1ff!important}
+#stage .task{color:#fff!important;text-shadow:0 2px 4px #00234f88}
+@media(max-width:600px){
+ .tile{min-height:82px;padding:11px!important;border-radius:18px!important}
+ .tile-i{width:50px!important;height:50px!important;flex-basis:50px!important;font-size:27px!important}
+ .tile-x b{font-size:14.5px!important}
+ .btn{min-height:48px!important}
+}
+
 </style>
 <script id="matchesLockedJS">
 /* === [LOCK_START: GAME_MATCHES] НЕ ИЗМЕНЯТЬ ПРИ ПРАВКЕ ДРУГИХ ИГР === */

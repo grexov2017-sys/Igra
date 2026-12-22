@@ -22,6 +22,8 @@ jobs:
         run: node scripts/check-html.mjs
       - name: Check coloring module syntax
         run: node --check games/coloring.js
+      - name: Verify standalone release matches the main HTML
+        run: node tests/release-sync.test.cjs
       - name: Test coloring album progression and persistence
         run: node tests/coloring-album.test.cjs
       - name: Run game rules and campaign regression suite

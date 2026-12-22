@@ -33416,7 +33416,8 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 5: добавлен реестр фактических генераторов по играм, диагностика наличия генератора/отрисовки/проверки, чтение текущего уровня и сложности, а также сводка уже записанных уникальных заданий через существующий Ledger. Сам объём 3000 уникальных заданий не заявляется без отдельной проверки наполнения.
 - Этап 6: добавлен структурный аудит игровых движков: проверка обязательных генератора и отрисовщика, инвентаризация обработчиков ввода/подсказок/остановки/возобновления и чтение состояния активной сессии. Корректность правил и ИИ не объявляется подтверждённой без реальных игровых сценариев.
 - Этап 7: добавлен адаптер visualEngine поверх существующих FX и THM: каталог тем, сведения о возможностях, ограничение эффектов при системной настройке reduced motion и очистка анимационных ресурсов при смене настройки. Проверена структура исходника и точка подключения; визуальное поведение требует браузерной проверки.\n- Этап 8: добавлены мобильные правила сенсорной доступности: минимальная высота основных кнопок 44 px, предотвращение автоматического масштабирования полей ввода на мобильных браузерах, адаптивное ограничение карточек по ширине и перенос длинных надписей на узких экранах. Принудительный fullscreen не добавлялся. Проверена структура и наличие правил; фактическое тестирование на Android ещё требуется.\n- Этап 9: добавлен модуль audioSettings поверх существующих Snd, Music и Save: единый снимок настроек, включение/выключение звука, независимая регулировка эффектов и музыки, запуск/остановка фоновой музыки и повторная попытка загрузки. Отдельное хранилище не создавалось. Проверена структура и вызовы существующих API; аудиотестирование в браузере ещё требуется.\n- Этап 10: добавлен модуль saveRecovery поверх штатных DB, Save, Stat, UM13 и Ledger. Он предоставляет диагностику доступности localStorage/IndexedDB, контроль ожидающих записей, принудительное сохранение, восстановление из зеркала IndexedDB и проверку основных полей профиля/статистики. Новое хранилище и отдельный формат сохранений не создавались. Проверена структура и соответствие существующим API; реальный сценарий восстановления в браузере требует отдельного теста.\n- Этап 11: добавлен integrityGuard для аудита реестра игр (дубликаты ID, отсутствующие META/модули, лишние записи, контроль отсутствия удалённых игр), рекурсивной проверки структурированных данных на небезопасные ключи/типы/глубину и фильтрации внешних URL до HTTP(S). Модуль не вмешивается в ход игры и не подменяет серверную проверку. Проверена структура и повторное чтение файла; полноценный аудит всех игровых сценариев ещё впереди.\n- Дополнение к этапу 5 / игра «СпичКи» (2026-12-22): генератор усилен проверкой каждого промежуточного состояния, проверкой обратного решения от стартовой позиции до целевого равенства, запретом преждевременной победы в многоходовых задачах и расширенным поиском уникального seed-варианта. Удалён небезопасный статический fallback, который мог выдавать повтор или некорректное решение. Изменение перечитано из GitHub; браузерные сценарии генерации 1/2/3 хода и Android-проверка ещё не выполнены.
-- Этапы 12–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 12 (2026-12-22): добавлен onlineFoundation — единый контракт будущего транспорта, состояния offline/connected, проверка типов сетевых пакетов, ID комнаты/сообщения, sequence и размера/структуры payload, события состояния и безопасное отключение транспорта. Реального сервера, авторизации и сетевого подключения намеренно нет: пользователь ранее выбрал сначала завершить HTML-проект, затем подключать backend. Требуется браузерная проверка API; этап не считается завершённым.
+- Этапы 13–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33946,6 +33947,65 @@ return u.href;}catch(e){return null;}
 };
 P.registerModule("integrityGuard",api);
 P.emit("security:audit-ready",api.audit());
+}
+install();
+})(window);
+</script>
+<script id="umOnlineFoundationV1">
+/* UM_ONLINE_FOUNDATION_V1 — контракт будущего сетевого слоя; не имитирует подключение к серверу. */
+(function(W){
+"use strict";
+if(W.__UM_ONLINE_FOUNDATION_V1__)return;
+W.__UM_ONLINE_FOUNDATION_V1__=true;
+var tries=0;
+function install(){
+var P=W.UMProject;
+if(!P){if(tries++<120)W.setTimeout(install,100);return;}
+if(P.hasModule("onlineFoundation"))return;
+var transport=null,connected=false,events=Object.create(null),lastError=null;
+var TYPES={hello:1,room_create:1,room_join:1,room_leave:1,room_state:1,game_move:1,game_state:1,player_ready:1,chat:1,ping:1,pong:1,ack:1,error:1};
+function cleanText(v,max){return typeof v==="string"?v.trim().slice(0,max):"";}
+function validId(v){return typeof v==="string"&&/^[a-zA-Z0-9_-]{1,64}$/.test(v);}
+function packet(value){
+if(!value||typeof value!=="object"||Array.isArray(value))return{ok:false,reason:"packet-object"};
+var type=cleanText(value.type,32),id=cleanText(value.id,64),room=cleanText(value.roomId,64);
+if(!TYPES[type])return{ok:false,reason:"packet-type"};
+if(value.id!=null&&!validId(id))return{ok:false,reason:"packet-id"};
+if(value.roomId!=null&&!validId(room))return{ok:false,reason:"room-id"};
+if(value.seq!=null&&(!Number.isSafeInteger(value.seq)||value.seq<0))return{ok:false,reason:"sequence"};
+if(value.payload!=null){
+var raw;try{raw=JSON.stringify(value.payload);}catch(e){return{ok:false,reason:"payload-json"};}
+if(raw.length>16000)return{ok:false,reason:"payload-size"};
+if(P.hasModule("integrityGuard")){
+var check=P.module("integrityGuard").validateRecord(value.payload,8);
+if(!check.ok)return{ok:false,reason:"payload-unsafe",issues:check.issues};
+}}
+return{ok:true,value:{type:type,id:id||null,roomId:room||null,seq:value.seq==null?null:value.seq,payload:value.payload==null?null:value.payload,at:Number.isFinite(+value.at)?+value.at:0}};
+}
+var api={
+status:function(){return{available:true,connected:connected,mode:connected?"transport-attached":"offline",serverConfigured:false,transportAttached:!!transport,lastError:lastError};},
+capabilities:function(){return{rooms:true,turnBasedMoves:true,realtimeSync:true,chat:true,presence:true,serverAuth:false,transportImplemented:false};},
+validatePacket:packet,
+on:function(name,fn){name=cleanText(name,48);if(!name||typeof fn!=="function")return false;(events[name]||(events[name]=[])).push(fn);return true;},
+off:function(name,fn){var a=events[name]||[],i=a.indexOf(fn);if(i>=0)a.splice(i,1);return i>=0;},
+emit:function(name,data){(events[name]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){}});},
+attachTransport:function(candidate){
+if(!candidate||typeof candidate.send!=="function"||typeof candidate.close!=="function"){lastError="transport-contract";return{ok:false,reason:lastError};}
+if(transport&&transport!==candidate){lastError="transport-already-attached";return{ok:false,reason:lastError};}
+transport=candidate;connected=!!candidate.isConnected;lastError=null;
+api.emit("status",api.status());return{ok:true,status:api.status()};
+},
+setConnected:function(value){if(!transport)return{ok:false,reason:"no-transport"};connected=!!value;api.emit("status",api.status());return{ok:true,status:api.status()};},
+send:function(value){
+var checked=packet(value);if(!checked.ok)return checked;
+if(!transport||!connected)return{ok:false,reason:"offline"};
+try{transport.send(checked.value);return{ok:true};}
+catch(e){lastError=String(e&&e.message||e);return{ok:false,reason:"send-failed"};}
+},
+detach:function(){var t=transport;transport=null;connected=false;if(t){try{t.close();}catch(e){lastError=String(e&&e.message||e);}}api.emit("status",api.status());return api.status();}
+};
+P.registerModule("onlineFoundation",api);
+P.emit("online:foundation-ready",api.status());
 }
 install();
 })(window);

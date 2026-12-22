@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.14";
+var UM_VERSION="16.4.15";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.11",BUILD=win.UM_BUILD||"2026-12-22";
+var VERSION=win.UM_VERSION||"16.4.15",BUILD=win.UM_BUILD||"2026-12-22";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -34452,28 +34452,37 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 </script>
 
 <script id="umSmartBrainChessAdapterV1">
-/* UM_SMART_BRAIN_CHESS_ADAPTER_V1 — связывает общий ИИ с проверенным шахматным движком. */
+/* UM_SMART_BRAIN_ADAPTERS_V2 — адаптеры подключаются к закрытым движкам через штатный debug bridge. */
 (function(w){
 "use strict";
-if(!w.SmartBrainAI||!w.CH||w.__UM_SMART_BRAIN_CHESS_ADAPTER_V1__)return;
-var R=w.CH;
+var attempts=0;
+function install(){
+var A=w.__UM_DEBUG__,H=w.SmartBrainAI;
+if(!H||!A){
+ if(attempts++<80){w.setTimeout(install,100);return;}
+ w.__UM_SMART_BRAIN_ADAPTER_ERROR__="core-bridge-unavailable";
+ return;
+}
+if(w.__UM_SMART_BRAIN_ADAPTERS_V2__)return;
+var R=A.CH,C=A.CK,registered=[];
+function sameBackgammon(a,b){
+return !!a&&!!b&&a.from===b.from&&a.to===b.to&&a.die===b.die&&!!a.off===!!b.off;
+}
 try{
-w.SmartBrainAI.register("chess",{
+if(R&&typeof R.legalMoves==="function"&&typeof R.clone==="function"&&typeof R.make==="function"){
+H.register("chess",{
 legalMoves:function(state){return R.legalMoves(state.pos);},
 applyMove:function(state,move){var next=R.clone(state.pos);R.make(next,move);return next;},
 sameMove:function(a,b){return a===b;},
 chooseMove:function(state){return state.candidate;},
-explain:function(state,move){
-var to=(move>>7)&127;
-return state.pos.b[to]?"Ход с взятием фигуры; проверен по правилам шахмат.":"Ход проверен по полному списку легальных ходов.";
-}
+explain:function(state,move){var to=(move>>7)&127;return state.pos.b[to]?"Ход со взятием проверен шахматным движком.":"Ход проверен полным списком легальных шахматных ходов.";}
 });
-w.__UM_SMART_BRAIN_CHESS_ADAPTER_V1__=true;
+registered.push("chess");
+}
 }catch(e){w.__UM_SMART_BRAIN_CHESS_ADAPTER_ERROR__=String(e&&e.message||e);}
 try{
-var C=w.CheckersCore;
-if(C){
-w.SmartBrainAI.register("checkers",{
+if(C&&typeof C.legal==="function"&&typeof C.make==="function"){
+H.register("checkers",{
 legalMoves:function(state){return C.legal(state.pos);},
 applyMove:function(state,move){return C.make(state.pos,move);},
 sameMove:function(a,b){
@@ -34484,25 +34493,41 @@ for(var i=0;i<ac.length;i++)if(ac[i]!==bc[i])return false;
 return true;
 },
 chooseMove:function(state){return state.candidate;},
-explain:function(state,move){return move.caps&&move.caps.length?"Ход с обязательным взятием; проверен по правилам русских шашек.":"Ход проверен по полному списку легальных ходов.";}
+explain:function(state,move){return move.caps&&move.caps.length?"Взятие проверено правилами русских шашек.":"Ход проверен полным списком легальных ходов.";}
 });
-w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_V1__=true;
+registered.push("checkers");
 }
 }catch(e){w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_ERROR__=String(e&&e.message||e);}
 try{
-w.SmartBrainAI.register("sea",{
+H.register("sea",{
 legalMoves:function(state){
-var out=[],shots=state.side.shots;
-for(var r=0;r<10;r++)for(var c=0;c<10;c++)if(shots[r][c]===0)out.push([r,c]);
+var shots=state&&state.side&&state.side.shots,out=[];
+if(!Array.isArray(shots))return out;
+for(var r=0;r<10;r++)for(var c=0;c<10;c++)
+ if(shots[r]&&shots[r][c]===0)out.push([r,c]);
 return out;
 },
 applyMove:function(state,move){return{row:move[0],col:move[1]};},
 sameMove:function(a,b){return !!a&&!!b&&a[0]===b[0]&&a[1]===b[1];},
 chooseMove:function(state){return state.candidate;},
-explain:function(state,move){return "Координата выстрела проверена: клетка ещё не обстреляна.";}
+explain:function(){return "Координата выстрела проверена: клетка ещё не обстреляна.";}
 });
-w.__UM_SMART_BRAIN_SEA_ADAPTER_V1__=true;
+registered.push("sea");
 }catch(e){w.__UM_SMART_BRAIN_SEA_ADAPTER_ERROR__=String(e&&e.message||e);}
+try{
+H.register("backgammon",{
+legalMoves:function(state){return state&&Array.isArray(state.moves)?state.moves:[];},
+applyMove:function(state,move){return{from:move.from,to:move.to,die:move.die,off:!!move.off};},
+sameMove:sameBackgammon,
+chooseMove:function(state){return state.candidate;},
+explain:function(state,move){return move.off?"Ход на вывод шашки проверен списком допустимых ходов.":"Перемещение проверено списком допустимых ходов нард.";}
+});
+registered.push("backgammon");
+}catch(e){w.__UM_SMART_BRAIN_BACKGAMMON_ADAPTER_ERROR__=String(e&&e.message||e);}
+w.__UM_SMART_BRAIN_ADAPTERS_V2__=true;
+w.__UM_SMART_BRAIN_ADAPTER_STATUS__={registered:registered.slice(),missing:["chess","checkers","sea","backgammon"].filter(function(id){return registered.indexOf(id)<0;})};
+}
+install();
 })(window);
 </script>
 
@@ -34585,6 +34610,18 @@ w.__UM_SMART_BRAIN_SEA_ADAPTER_V1__=true;
 =====================================================================
 -->
 
+<!-- CORE REPAIR CHECKPOINT 2026-12-22:
+     Найдена ошибка в хвостовом подключении SmartBrainAI: адаптеры обращались к
+     window.CH/window.CheckersCore, хотя движки изолированы внутри ядра и
+     экспортируются через window.__UM_DEBUG__. Из-за раннего return не
+     регистрировались chess/checkers/sea. Для нард адаптер вообще отсутствовал:
+     SmartBrainAI.recommend возвращал adapter-unavailable, после чего ход ИИ
+     прерывался и выставлялась ошибка проверки. Адаптеры переподключены через
+     __UM_DEBUG__.CH и .CK; добавлен адаптер нард с проверкой полного хода
+     (from/to/die/off); предусмотрены повторы установки при задержке ядра.
+     Версия 16.4.15 сбрасывает старый hot-cache. Статическая и изолированная
+     проверка адаптеров выполнена; реальный браузерный прогон требуется.
+-->
 <!-- STARTUP REPAIR CHECKPOINT 2026-12-22:
      Причина отказа запуска: незакрытый HTML-комментарий GAME_ARCHITECTURE_LOCK
      охватывал почти всю разметку приложения и основной JS. Комментарий закрыт

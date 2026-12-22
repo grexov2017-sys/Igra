@@ -338,7 +338,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_user uuid := auth.uid();
   v_members uuid[];
@@ -374,7 +374,7 @@ begin
 
   return jsonb_build_object('status','closed','room_id',p_room_id);
 end;
-$;
+$$;
 
 create or replace function public.um_cancel_game_invite(p_invite_id uuid)
 returns jsonb

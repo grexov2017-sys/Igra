@@ -52,7 +52,8 @@ assert.equal(palette.children.length,9,"nine numbered color swatches are visible
 assert.equal(palette.children[0].style["background-color"],"#ef5350","palette swatch keeps its actual color despite global button styles");
 assert.equal(palette.children[0].style["background-colorPriority"],"important","palette color overrides conflicting global button CSS");
 assert.equal(palette.children[0].textContent,"1","every swatch visibly displays its number");
-assert.equal(palette.children[0].style.color,"#172033","swatch number uses a readable contrasting foreground");
+assert.equal(palette.children[0].style.color,"#fff","dark swatches use a readable white number");
+assert.equal(palette.children[2].style.color,"#172033","yellow swatches use a readable dark number");
 assert.equal(S.progress.nature,1,"only the first picture is initially unlocked");
 let targetIndex=-1,target=0;
 for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x++)if(S.grid[y][x]){targetIndex=y*S.grid[y].length+x;target=S.grid[y][x];break;}

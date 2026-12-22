@@ -84,7 +84,7 @@ row.push(v);
 }g.push(row);}
 return g;
 }
-function title(cat,index){return (MOTIFS[cat.id]||cat.base[0])+" · вариант "+String(index).padStart(4,"0");}
+function title(cat,index){var item=cat.base[(Math.max(1,index)-1)%cat.base.length]||MOTIFS[cat.id]||"Иллюстрация";return item+" · №"+String(index).padStart(4,"0");}
 function gen(){var p=progress();return{cat:CATS[0].id,index:1,page:0,grid:null,paint:null,selected:1,progress:p,done:false,undo:[],zoom:1,ui:null};}
 function mountAlbum(S){
 var root=A.E("div","card rise");root.style.cssText="width:100%;max-width:760px;margin:0 auto;padding:12px;box-sizing:border-box";

@@ -227,6 +227,12 @@ begin
   if p_to_user is null or p_to_user = auth.uid() then
     raise exception 'invalid invite recipient' using errcode = '22023';
   end if;
+  if exists (
+    select 1 from public.um_game_room_members
+    where user_id in (auth.uid(),p_to_user)
+  ) then
+    raise exception 'one of the players is already in an active game' using errcode = '23505';
+  end if;
   if p_game_key is null or p_idempotency_key is null then
     raise exception 'game key and idempotency key required' using errcode = '22023';
   end if;
@@ -346,6 +352,14 @@ begin
     set room_id=v_room, current_game_key=v_inv.game_key,
         state='in_duel', updated_at=now(), last_seen=now()
     where user_id in (v_inv.from_user,v_inv.to_user);
+
+  -- Joining a duel invalidates all other outstanding challenges involving either player.
+  update public.um_game_invites
+    set status='cancelled', responded_at=now()
+    where id <> p_invite_id
+      and status='pending'
+      and (from_user in (v_inv.from_user,v_inv.to_user)
+           or to_user in (v_inv.from_user,v_inv.to_user));
 
   return jsonb_build_object(
     'status','accepted','room_id',v_room,'game_key',v_inv.game_key

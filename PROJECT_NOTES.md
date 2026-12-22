@@ -44,3 +44,10 @@
 - The mobile audit launched all 33 registered games at a 320px CSS viewport and completed the checks for stage/card geometry, visible control sizing, clipping, horizontal overflow, and automatic fullscreen behavior.
 - The latest mobile touch-target fixes include the Wordle utility buttons, Sea Battle online-room button, and Gems key/status indicator. The release copy was synchronized with the main HTML before the successful run.
 - This is automated Chromium evidence. Physical testing on the user's Honor/Android device remains outstanding. Multiplayer is still not enabled: the Supabase migration is undeployed, presence/universal invitations are inactive, and chess moves are not yet server-authoritative.
+
+
+## Mobile audit and screenshot review — CI run #285 (2026-12-22)
+- Run #285 for commit `0da65abe1b763bded75820af29bf5d038458cd59` completed successfully. The Playwright/Chromium mobile launch audit exercised all 33 registered games at a 320px CSS viewport; all game-rule/campaign regression suites and release-sync checks passed.
+- Reviewed the generated Mines and Nonogram screenshots: their boards, clues/status, and controls are visible and fit within the mobile game panel. Reviewed the chess screenshot: the 3D board and pieces render in the narrow viewport.
+- Per-screen diagnostics reported no horizontal overflow, clipped controls, or off-center game cards. Visible button touch targets met the configured 36px minimum; puzzle cells met the compact-grid threshold. The audit also checked that games do not auto-enter fullscreen.
+- Artifact `standalone-project-test-build` (ID `17512586925`) was generated successfully. Evidence is automated Chromium only; physical Honor/Android testing remains outstanding. Multiplayer remains disabled pending server-authoritative backend deployment and validation.

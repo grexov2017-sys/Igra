@@ -19,7 +19,7 @@ const {chromium}=require("playwright");
       const buttons=[...stage.querySelectorAll("button")].filter(visible);
       const controls=[...stage.querySelectorAll("button,input,select,textarea")].filter(visible);
       const out=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left< -2||r.right>vw+2;});
-      const tiny=buttons.filter(el=>el.offsetHeight<30&&!el.classList.contains("mnc")&&!el.classList.contains("nnc")).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:el.offsetHeight,cls:String(el.className||"").slice(0,50)}));
+      const tiny=buttons.filter(el=>el.offsetHeight<36&&!el.classList.contains("mnc")&&!el.classList.contains("nnc")).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:el.offsetHeight,cls:String(el.className||"").slice(0,50)}));
       const gridCellHeights=buttons.filter(el=>el.classList.contains("mnc")||el.classList.contains("nnc")).map(el=>el.offsetHeight);
       const unlabeled=buttons.filter(el=>!(el.innerText||"").trim()&&!el.getAttribute("aria-label")&&!el.title).length;
       const controlButtons=buttons.filter(el=>!el.classList.contains("mnc")&&!el.classList.contains("nnc"));
@@ -31,7 +31,7 @@ const {chromium}=require("playwright");
     assert.ok(metrics.stageWidth>250,label+" stage is usable on a phone");
     assert.ok(metrics.maxCardCenterOffset<=12,label+" cards remain horizontally centered: "+JSON.stringify(metrics));
     assert.equal(metrics.controlsOutside,0,label+" has no controls clipped beyond the viewport: "+JSON.stringify(metrics));
-    assert.equal(metrics.tiny.length,0,label+" has no undersized visible buttons (<30px): "+JSON.stringify(metrics));
+    assert.equal(metrics.tiny.length,0,label+" has no undersized visible buttons (<36px): "+JSON.stringify(metrics));
     assert.ok(metrics.gridCellMinHeight===0||metrics.gridCellMinHeight>=24,label+" keeps compact puzzle cells at least 24px tall: "+JSON.stringify(metrics));
     assert.ok(metrics.pageWidth<=metrics.viewportWidth+2,label+" has no horizontal page overflow");
   }

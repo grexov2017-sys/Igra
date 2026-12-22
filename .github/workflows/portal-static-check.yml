@@ -18,12 +18,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build and verify standalone 32-game HTML candidate
-        run: node tests/standalone-build.test.cjs
+      - name: Build and verify standalone 32-core-games plus coloring HTML candidate
+        run: node scripts/build-standalone.cjs && node tests/standalone-build.test.cjs
       - name: Check portal and game JavaScript syntax
         run: |
           node --check portal/portal-shell.js
           node --check games/slovolov.js
+          node --check games/coloring.js
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels
@@ -32,6 +33,8 @@ jobs:
         run: node tests/matches-module.test.cjs
       - name: Verify Matches delayed-callback lifecycle
         run: node tests/matches-lifecycle.test.cjs
+      - name: Verify visible matchstick ignition animation
+        run: node tests/matches-flame.test.cjs
       - name: Verify Sea Battle water texture renderer
         run: node tests/sea-water-render.test.cjs
       - name: Verify fullscreen is opt-in for every game
@@ -62,6 +65,8 @@ jobs:
         run: node tests/2048-rules.test.js
       - name: Verify Tetris geometry, movement, locking and line clearing
         run: node tests/tetris-geometry.test.js
+      - name: Verify Tetris centered mobile layout and touch labels
+        run: node tests/tetris-mobile-ui.test.cjs
       - name: Verify Sea Battle fleet placement and shot rules
         run: node tests/sea-battle-rules.test.js
       - name: Verify Sea Battle helper timer lifecycle
@@ -86,7 +91,7 @@ jobs:
         run: node tests/maze-rules.test.js
       - name: Verify Crossword campaign and grid rules
         run: node tests/crossword-rules.test.js
-      - name: Verify Chain arithmetic and timer rules
+      - name: Verify Chain arithmetic, numeric patterns, missing terms and timers
         run: node tests/chain-rules.test.js
       - name: Verify Reaction delayed-callback lifecycle
         run: node tests/react-lifecycle.test.cjs
@@ -94,24 +99,10 @@ jobs:
         run: node tests/anagram-rules.test.js
       - name: Verify Chess and Checkers rules engines
         run: node tests/chess-checkers-rules.test.js
-      - name: Verify Mafia catalog, CSS 3D presentation and card-game engines
-        run: node tests/mafia-catalog-3d.test.cjs
-      - name: Verify Mafia dealer sequence controller and cancellation safety
-        run: node tests/mafia-dealer-sequence.test.cjs
-      - name: Verify procedural Mafia dealer skeletal deal clips and card prop
-        run: node tests/mafia-dealer-procedural-clips.test.cjs
-      - name: Verify offline Mafia GLB rig loader and asset validation
-        run: node tests/mafia-dealer-rig-loader.test.cjs
-      - name: Verify licensed offline Mafia dealer asset manifest gate (animation channels and rig target compatibility)
-        run: node tests/mafia-dealer-assets.test.cjs && node scripts/verify-mafia-dealer-assets.cjs
-      - name: Verify Mafia dealer rig animation mixer adapter (public update API)
-        run: node tests/mafia-dealer-rig-adapter.test.cjs
-      - name: Verify Mafia dealer rig animation runtime lifecycle
-        run: node tests/mafia-dealer-rig-runtime.test.cjs
-      - name: Verify Mafia dealer rig scene mounting and cleanup (dependency validation order)
-        run: node tests/mafia-dealer-rig-scene.test.cjs
-      - name: Verify offline Mafia dealer preview harness
-        run: node tests/mafia-dealer-preview.test.cjs
+      - name: Verify sequential coloring album, persistence and controls
+        run: node tests/coloring-album.test.cjs
+      - name: Verify Rebus clear during pending animation
+        run: node tests/rebus-clear.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'
@@ -150,10 +141,7 @@ jobs:
           for screen in ("home", "games", "shop", "profile", "more"):
               assert f'["{screen}"' in shell, f"Missing primary navigation destination: {screen}"
           assert 'P.startFree' in shell and 'P.startLevel' in shell, "Game launch adapters are missing"
-          assert 'cardBack:PORTAL_COSMETICS.cardBacks,table:PORTAL_COSMETICS.tables,victory:PORTAL_COSMETICS.victories' in shell, "Card backs, table designs and victory effects must have real shop catalogues"
-          assert 'else if(tab==="Рубашки карт")' in shell and 'else if(tab==="Столы")' in shell and 'else if(tab==="Победы")' in shell, "All three Mafia cosmetic categories must be purchasable through the shop"
-          assert 'W.UMX.spend(item.c,"Портал: "+item.n)' in shell and 'cosmeticEquip(kind,it.id)' in shell, "Mafia cosmetics must use the virtual wallet and persist their selected state"
-          assert 'setProperty("--um-card-back",back?back.css:"")' in shell and 'setProperty("--um-table-bg",table?table.css:"")' in shell, "Selected card backs and table designs must be applied to embedded Mafia games"
+          assert 'W.UMX.spend(item.c,"Портал: "+item.n)' in shell and 'cosmeticEquip(kind,it.id)' in shell, "Portal cosmetics must use the virtual wallet and persist their selected state"
           assert 'function bindVictoryEffects()' in shell and 'um-victory-"+item.effect' in shell, "Selected victory effects must be rendered on the shared win overlay"
           assert 'b.setAttribute("aria-pressed",tab===name?"true":"false")' in shell, "Shop category selection must expose its pressed state"
           assert 'filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям")' in shell, "Game category filters must have an accessible group name"
@@ -172,9 +160,12 @@ jobs:
           meta_start = html.find("var META={")
           meta_end = html.find("var G={", meta_start)
           game_meta = html[meta_start:meta_end]
-          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain 32 unique game keys"
+          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain the 32 unique core game keys"
           assert all(f"{key}:{{" in game_meta for key in game_order), "Every ordered game must have catalogue metadata"
-          assert all(f"G.{key}=" in html for key in game_order), "Every catalogue game must have a registered game adapter"
+          assert all(f"G.{key}=" in html for key in game_order), "Every core catalogue game must have a registered game adapter"
+          coloring = Path("games/coloring.js").read_text(encoding="utf-8")
+          assert '<script src="games/coloring.js"></script>' in html and 'A.ORDER.push("coloring")' in coloring, "The additional coloring album must register in the catalogue"
+          assert "umColoring.album.v1" in coloring and "umColoring.paint.v1" in coloring, "Coloring album and painting progress must persist"
 
           assert 'flushLocal:function(){' in html, "Synchronous pending-save flush is missing"
           assert 'this._flushT=wait(0,function(){' in html and 'this._flushT=reactWait(S,0,function(){' not in html, "Database deferred writes must use the storage timer, not the reaction-game callback guard"
@@ -205,7 +196,7 @@ jobs:
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
           group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
           assert len(order_keys) == 32, f"Expected 32 legacy games, found {len(order_keys)}"
-          assert set(order_keys) == set(group_keys), "Portal categories do not cover the exact 32-game catalogue"
+          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 32 core games plus coloring"
 
           # Check source-level return/cleanup contracts; these are not browser tests.
           assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"
@@ -272,7 +263,7 @@ jobs:
           assert 'id="umShopWallet"' in shop and 'wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)' in shop, "Shop wallet must refresh after purchases and category redraws"
           assert 'b.setAttribute("aria-pressed",filter===c?"true":"false")' in shell, "Game category filters must expose their selected state"
           assert 'empty.setAttribute("role","status");empty.setAttribute("aria-live","polite")' in shell, "Empty game search results must be announced to assistive technology"
-          assert 'resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite")' in shell and 'resultStatus.textContent="Показано игр: "+shown+" из "+(W.ORDER.length+2)' in shell, "Catalogue must announce the current filtered result count"
+          assert 'resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite")' in shell and 'resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length' in shell, "Catalogue must announce the current filtered result count"
           assert 'var term=query.trim().toLowerCase();' in shell and '(groups[k]||"")' in shell and 'if(term&&hay.indexOf(term)<0)return;' in shell, "Catalog search must trim whitespace and match game categories as well as names, descriptions and keys"
           assert 'W.DB.get("umPortal.recentGames",[])' in shell and 'W.DB.set("umPortal.recentGames",a.slice(0,5))' in shell, "Recently played games must persist locally with a bounded list"
           assert 'P.startFree(key);rememberGame(key);' in shell, "A game must enter recent history only after its launch succeeds"
@@ -319,80 +310,3 @@ jobs:
           print("Portal assets, lifecycle, catalogue coverage and complex adapter cleanup: OK")
           PY
 
-  acquire-mafia-dealer-source-candidates:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[acquire-assets]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out working branch
-        uses: actions/checkout@v4
-        with:
-          ref: redesign/portal-foundation
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Download and inspect upstream GLB candidates
-        run: node scripts/acquire-mafia-dealer-source-assets.cjs
-      - name: Commit inspected source candidates to the working branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/mafia-shared/assets/source-candidates
-          if git diff --cached --quiet; then
-            echo "No source candidate changes to commit."
-            exit 0
-          fi
-          git commit -m "Add inspected licensed Mafia dealer GLB source candidates [assets-acquired]"
-          for attempt in 1 2 3; do
-            git fetch origin redesign/portal-foundation
-            git rebase origin/redesign/portal-foundation
-            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
-              exit 0
-            fi
-            echo "Push race on attempt $attempt; retrying after fetching the branch."
-          done
-          echo "Unable to push source candidates after three fast-forward attempts."
-          exit 1
-
-  build-mafia-three-bundle:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation' && contains(github.event.head_commit.message, '[build-three]')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out working branch
-        uses: actions/checkout@v4
-        with:
-          ref: redesign/portal-foundation
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install pinned Three.js and esbuild
-        run: npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.0
-      - name: Build local Three.js, GLTFLoader and MeshoptDecoder bundle
-        run: node scripts/build-mafia-three-bundle.mjs
-      - name: Commit local runtime bundle and license
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/mafia-shared/vendor/mafia-three.bundle.js projects/mafia-shared/vendor/THREE-LICENSE.txt
-          if git diff --cached --quiet; then
-            echo "Three.js runtime bundle is already current."
-            exit 0
-          fi
-          git commit -m "Vendor local Three.js dealer runtime and MIT notice [three-bundle]"
-          for attempt in 1 2 3; do
-            git fetch origin redesign/portal-foundation
-            git rebase origin/redesign/portal-foundation
-            if git push origin HEAD:refs/heads/redesign/portal-foundation; then
-              exit 0
-            fi
-            echo "Push race on attempt $attempt; retrying after fetching the branch."
-          done
-          echo "Unable to push Three.js bundle after three fast-forward attempts."
-          exit 1

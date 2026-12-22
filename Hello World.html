@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="Умный мозг -- тренажёр мышления: 3000 уровней и 32 полноценные игры. Логика, память, речь, счёт, реакция, шахматы, шашки, блок-пазл 10×10 и кристаллы «три в ряд».">
-<title>Умный мозг -- 3000 уровней · 32 игры</title>
+<meta name="description" content="Умный мозг -- тренажёр мышления: 3000 уровней, 32 основные игры и альбом раскрасок. Логика, память, речь, счёт, реакция, шахматы, шашки, блок-пазл 10×10 и кристаллы «три в ряд».">
+<title>Умный мозг -- 3000 уровней · 32 игры и раскраски</title>
 <script>
 window.addEventListener("error",function(e){
 try{
@@ -681,6 +681,11 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .mboard{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:6px;padding:18px 14px;background:linear-gradient(150deg,#1a2340,#0d1428);border-radius:16px;border:1px solid var(--line2)}
 .mchar{position:relative;width:46px;height:100px}
 .mslot{position:absolute;border-radius:4px;cursor:pointer}.mslot:hover{background:#ffffff14}
+.mslot.is-lit{z-index:5;background:#ffb13b24;box-shadow:0 0 10px #ff8a3d99,0 0 20px #ff5b2b55}
+.mslot.is-lit::after{content:"";position:absolute;z-index:6;width:13px;height:18px;pointer-events:none;border-radius:55% 45% 55% 45%;background:radial-gradient(ellipse at 50% 72%,#fff8b1 0 16%,#ffd45b 28%,#ff8b32 53%,#f04425 70%,transparent 78%);filter:drop-shadow(0 0 5px #ff9a38);animation:matchIgnite .22s ease-in-out infinite alternate}
+.mslot.is-lit-h::after{left:-7px;top:50%;transform:translateY(-50%) rotate(-25deg)}
+.mslot.is-lit-v::after{top:-8px;left:50%;transform:translateX(-50%) rotate(25deg)}
+@keyframes matchIgnite{from{opacity:.72;filter:brightness(.88) drop-shadow(0 0 3px #ff9a38)}to{opacity:1;filter:brightness(1.25) drop-shadow(0 0 8px #ffdc72)}}
 #ovLand{position:fixed;inset:0;z-index:93;display:none;background:#04070fee}#ovLand.on{display:flex}
 .land-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 8px) 10px calc(var(--sb) + 8px)}
 .land-h{display:flex;align-items:center;gap:8px}.land-h .t{flex:1;font-size:12.5px;font-weight:800;color:var(--dim);text-align:center}
@@ -733,7 +738,7 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .tz{display:flex;flex-direction:column;margin:0 auto}
 .tz-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:9.5px;font-weight:800;color:var(--dim);padding:2px 2px 6px}
 .tz-h b{color:var(--txt);font-size:13px;margin-left:3px}
-.tz-b{display:flex;gap:8px;justify-content:center;flex:1;min-height:0}.tz-w{position:relative}
+.tz-b{display:flex;gap:8px;justify-content:center;align-items:center;flex:1;min-height:0}.tz-w{position:relative}
 .tz-g{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;padding:4px 4px 12px;background:#050810;border:2px solid var(--line2);border-radius:10px;box-shadow:inset 0 0 24px #00000088}
 .tzc{background:#0d1526;border-radius:2px}
 .tzc.bl{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -2px 0 #00000044;border-radius:3px}
@@ -749,7 +754,7 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .tz-box.tap{cursor:pointer;border-color:var(--line2)}
 .tz-m{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;width:82%;height:82%}.tz-m i{border-radius:1px}
 .tz-ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.tz-ctl button{height:50px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);font-size:21px;font-weight:900}
+.tz-ctl button{height:58px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);font-size:20px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tz-ctl button small{font-size:9px;line-height:1;font-weight:800;opacity:.82}
 .tz-ctl .rot{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101f}
 .tz-ctl .drop{background:linear-gradient(135deg,#ffc247,#ff9f45);color:#2a1704}
 body[data-game=sea] #app{max-width:none;padding-left:max(5px,var(--sl));padding-right:max(5px,var(--sr))}
@@ -4062,6 +4067,8 @@ hf=S.show&&S.hf&&S.hf.c===ci&&S.hf.s===k,
 ht=S.show&&S.ht&&S.ht.c===ci&&S.ht.s===k;
 var tr=(p[5]?"rotate("+p[5]+"deg)":"")+(sel?" scale(1.2)":"");
 if(slot.style.transform!==tr)slot.style.transform=tr;
+slot.classList.toggle("is-lit",!!sel);slot.classList.toggle("is-lit-h",p[4]==="h");slot.classList.toggle("is-lit-v",p[4]!=="h");
+slot.setAttribute("aria-pressed",sel?"true":"false");
 var fl=sel?"drop-shadow(0 0 7px #4d9dff)":"";
 if(slot.style.filter!==fl)slot.style.filter=fl;
 var bg=hf?"#ff5f6d66":ht?"#3ddc9755":"";
@@ -4167,7 +4174,7 @@ try{if(win.GameSlovolov&&typeof win.GameSlovolov.destroy==="function")win.GameSl
 if(S)S.ui=null;},
 key:function(S,e){if(win.GameSlovolov&&win.GameSlovolov.key){try{return win.GameSlovolov.key(S,e);}catch(_){}}return false;},
 hint:function(){if(win.GameSlovolov&&win.GameSlovolov.hint){try{win.GameSlovolov.hint();}catch(_){}return;}toast("💡 Подсказка недоступна",1600);},
-help:"СловоЛов: найди все спрятанные русские слова на поле 10–14 клеток. Выделение пальцем по горизонтали, вертикали и диагонали, подсказки и кампания из 3000 уровней."};
+help:"СловоЛов: найди все спрятанные русские слова на поле 10–14 клеток. Проводи пальцем по соседним буквам: прямо, по диагонали, зигзагом и с поворотами на 90°. Обратное направление тоже засчитывается. Кампания из 3000 уровней."};
 /* === [/LOCKED_GAME: SLOVOLOV] === */
 /* === 🎮 5 букв (Wordle) === */
 var WLKEYS=[
@@ -4475,13 +4482,13 @@ S.notes[r][c]=o;}
 Snd.reveal();G.sudoku.draw(S);
 toast("Кандидаты заполнены: "+n+" "+plural(n,"вариант","варианта","вариантов"),2200);},
 draw:function(S){view(S,function(){
-var px=UM13.boxPx(9,54,1,80);
-var c=panel("Цифры 1–9 без повторов в строке, столбце и блоке 3×3","⏱ 0:00 · Ошибок: 0");
-var g=E("div","sd");g.style.width=(px*9+8)+"px";
+var sdNode=doc.getElementById("stage"),sdHost=(sdNode&&sdNode.clientWidth)||(stage&&stage.clientWidth)||doc.documentElement.clientWidth||win.innerWidth||320;var sdAvail=Math.min(sdHost,720)-16;var px=Math.max(28,Math.min(UM13.desk()?88:64,Math.floor((sdAvail-8)/9)));
+var c=panel("Цифры 1–9 без повторов в строке, столбце и блоке 3×3","⏱ 0:00 · Ошибок: 0");c.style.width="100%";c.style.maxWidth="none";c.style.boxSizing="border-box";c.style.padding="8px";
+var g=E("div","sd");g.style.setProperty("width",(px*9+8)+"px","important");g.style.setProperty("max-width","none","important");g.style.minWidth="0";g.style.flex="0 0 auto";g.style.gridTemplateColumns="repeat(9,minmax(0,1fr))";g.dataset.cellSize=String(px);g.style.boxSizing="border-box";g.style.marginLeft="auto";g.style.marginRight="auto";
 var els=[];
 for(var r=0;r<9;r++)for(var x=0;x<9;x++)(function(r,x){
 var el=E("div","sdc"+(S.fixed[r][x]?" fix":""));
-el.style.width=px+"px";el.style.height=px+"px";el.style.fontSize=Math.round(px*.52)+"px";
+el.style.width=px+"px";el.style.height=px+"px";el.style.aspectRatio="1";el.style.fontSize=Math.round(px*.52)+"px";
 if(x===2||x===5)el.classList.add("br");
 if(r===2||r===5)el.classList.add("bb");
 var val=E("span"),nt=E("div","nt"),ns=[];
@@ -5339,13 +5346,13 @@ var nm=E("div","tz-m");nb.appendChild(nm);
 side.appendChild(nb);nbs.push(nm);}
 body.appendChild(side);c.appendChild(body);
 var ctl=E("div","tz-ctl");
-[["◀",function(){tzMove(S,-1);}],
-["⟳",function(){tzRotate(S,1);}],
-["▶",function(){tzMove(S,1);}],
-["⤓",function(){tzHard(S);}]].forEach(function(p,i){
-var b=E("button",i===1?"rot":i===3?"drop":"",p[0]);
-b.type="button";
-b.onclick=function(ev){ev.preventDefault();p[1]();};
+[["◀","Влево",function(){tzMove(S,-1);}],
+["⟳","Поворот",function(){tzRotate(S,1);}],
+["▶","Вправо",function(){tzMove(S,1);}],
+["⤓","Уронить",function(){tzHard(S);}]].forEach(function(p,i){
+var b=E("button",i===1?"rot":i===3?"drop":"");
+b.type="button";b.innerHTML=p[0]+'<small>'+p[1]+'</small>';b.title=p[1];b.setAttribute("aria-label",p[1]);
+b.onclick=function(ev){ev.preventDefault();p[2]();};
 ctl.appendChild(b);});
 c.appendChild(ctl);
 S.ui={root:c,cells:cells,grid:grid,px:px,ov:ov,toast:ts,pz:pz,
@@ -8946,6 +8953,58 @@ G.chain={
 gen:function(c){
 var len=clamp(3+Math.floor(c.t*4)+c.diff,3,10);
 var R=rngOf(seedOf(c.level,"chain162",c.variant));
+var cycle=["arithmetic","sequence","geometric","square","triangular","fibonacci","prime","alternating","missing"];
+var mode=cycle[(c.level-1)%cycle.length];
+if(mode!=="arithmetic"){
+var kind=mode==="missing"?R.pick(["sequence","geometric","square","triangular","fibonacci","prime","alternating"]):mode;
+var ordinal=Math.floor((c.level-1)/cycle.length),seqLen=clamp(4+Math.floor(c.t*2)+c.diff,4,8),seq=[],v,a,b,step,factor,primes=[],candidate,d,primeOK;
+if(kind==="sequence"){
+v=ordinal+1;step=R.int(1,20);
+for(var i=0;i<seqLen;i++)seq.push(v+i*step);
+}else if(kind==="geometric"){
+v=ordinal+1;factor=R.int(2,3);
+for(var j=0;j<seqLen;j++){seq.push(v);v*=factor;}
+}else if(kind==="square"){
+v=ordinal+1;
+for(var k=0;k<seqLen;k++)seq.push((v+k)*(v+k));
+}else if(kind==="triangular"){
+v=ordinal+1;
+for(var q=0;q<seqLen;q++){var n=v+q;seq.push(n*(n+1)/2);}
+}else if(kind==="fibonacci"){
+a=ordinal+1;b=a+R.int(1,12);seq=[a,b];
+while(seq.length<seqLen)seq.push(seq[seq.length-1]+seq[seq.length-2]);
+}else if(kind==="prime"){
+candidate=2;
+while(primes.length<ordinal+seqLen){
+primeOK=true;
+for(d=2;d*d<=candidate;d++)if(candidate%d===0){primeOK=false;break;}
+if(primeOK)primes.push(candidate);
+candidate++;}
+seq=primes.slice(ordinal,ordinal+seqLen);
+}else{
+v=100+ordinal;var plus=R.int(1,20),minus=R.int(1,15);
+seq.push(v);
+for(var z=1;z<seqLen;z++){v+=z%2?plus:-minus;seq.push(v);}
+}
+var missingIndex=-1,steps,answer;
+if(mode==="missing"){
+missingIndex=R.int(1,seq.length-2);
+steps=seq.slice(1).map(function(x){return{op:"pattern",v:x,text:String(x)};});
+answer=seq[missingIndex];
+}else{
+steps=seq.slice(1,-1).map(function(x){return{op:"pattern",v:x,text:String(x)};});
+answer=seq[seq.length-1];
+}
+var labels={sequence:"арифметическая последовательность",geometric:"геометрическая последовательность",square:"квадраты чисел",triangular:"треугольные числа",fibonacci:"ряд Фибоначчи",prime:"ряд простых чисел",alternating:"чередующиеся шаги"};
+var prompt=mode==="missing"?"Найди пропущенное число · "+labels[kind]:"Продолжи закономерность: "+labels[kind];
+Ledger.add("chain","pattern|"+mode+"|"+kind+"|"+seq.join(",")+"|"+missingIndex);
+return{mode:mode,kind:kind,prompt:prompt,patternValues:seq.slice(),missingIndex:missingIndex,
+missingStep:missingIndex<0?-1:missingIndex-1,start:seq[0],steps:steps,ans:answer,
+showAll:c.diff===0,showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
+revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,input:"",hidden:false,
+phase:c.diff===0?"input":"show",over:false,t0:Date.now(),timer:0,_h2:0,
+_stepIdx:0,_hideT0:0,limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};
+}
 var ops=["+","−"];
 if(c.diff>=1||c.t>.3)ops.push("×");
 if(c.diff>=1&&c.t>.5)ops.push("÷");
@@ -8970,15 +9029,15 @@ if(!ps.length){op="×";n2=2;res=val*2;}
 else{n2=R.pick(ps);res=val*n2/100;}}
 if(res<0||res!==Math.floor(res)||res>999999){op="+";n2=R.int(1,10);res=val+n2;}
 val=res;steps.push({op:op,v:n2,text:op+" "+n2});}
-Ledger.add("chain",start+"|"+steps.map(function(s){return s.text;}).join(""));
-return{start:start,steps:steps,ans:val,showAll:c.diff===0,
-showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
-revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,
-input:"",hidden:false,phase:c.diff===0?"input":"show",over:false,
-t0:Date.now(),timer:0,_h2:0,_stepIdx:0,_hideT0:0,
-limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};},
+Ledger.add("chain","arith|"+start+"|"+steps.map(function(x){return x.text;}).join(""));
+return{mode:"arithmetic",kind:"operations",prompt:"Посчитай цепочку действий и впиши итог",start:start,steps:steps,ans:val,
+showAll:c.diff===0,showMs:clamp(2600-steps.length*120-c.diff*300,1400,3200),
+revealed:c.diff===0?steps.length:0,lives:3,tries:0,max:2,input:"",hidden:false,
+phase:c.diff===0?"input":"show",over:false,t0:Date.now(),timer:0,_h2:0,_stepIdx:0,_hideT0:0,
+limit:clamp(14000+steps.length*2600-c.diff*2000,9000,45000),cdT:0};
+},
 draw:function(S){view(S,function(){
-var c=panel("Посчитай цепочку в уме и впиши итог","Жизни: 3");
+var c=panel(S.prompt||"Посчитай цепочку в уме и впиши итог","Жизни: 3");
 var top=E("div","chnn",String(S.start));
 c.appendChild(top);
 var steps=E("div","chn-steps");
@@ -8996,7 +9055,7 @@ field.setAttribute("aria-label","Итог цепочки");
 var go=E("button","btn btn-sm btn-p","✔ Ответ");
 go.type="button";go.onclick=function(){G.chain.submit(S);};
 inp.appendChild(field);inp.appendChild(go);c.appendChild(inp);
-c.appendChild(E("div","note",S.showAll?"Все действия видны -- считай внимательно.":"Запомни цепочку: она исчезнет, когда полоса времени опустеет. Пробел -- показать снова на секунду."));
+c.appendChild(E("div","note",S.mode==="arithmetic"?(S.showAll?"Все действия видны -- считай внимательно.":"Запомни цепочку: она исчезнет, когда полоса времени опустеет. Пробел -- показать снова на секунду."):(S.showAll?"Все числа видны. Найди правило последовательности.":"Запомни числа и закономерность: ряд исчезнет, когда полоса времени опустеет. Пробел покажет его снова на секунду.")));
 S.ui.root=c;S.ui.top=top;S.ui.steps=steps;S.ui.bar=bar;S.ui.field=field;S.ui.chip=c._chip;S.ui.cd=cd;
 field.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();G.chain.submit(S);}};
 field.oninput=function(){S.input=field.value.replace(/\D/g,"");field.value=S.input;};},
@@ -9004,9 +9063,10 @@ function(){
 txt(S.ui.chip,"Жизни: "+S.lives+" · Попытка "+(S.tries+1)+"/"+(S.max+1)+" · ⏱ "+fmtTime(Date.now()-S.t0));
 var html='<div class="chn-step">'+S.start+'</div>';
 S.steps.forEach(function(st,i){
+if(S.mode==="missing"&&i===S.missingStep){html+='<div class="chn-step miss">?</div>';return;}
 if(i<S.revealed)html+='<div class="chn-step '+(S.hidden?"done":"on")+'">'+esc(st.text)+'</div>';
 else html+='<div class="chn-step">•</div>';});
-html+='<div class="chn-step">= ?</div>';
+if(S.mode!=="missing")html+='<div class="chn-step">= ?</div>';
 S.ui.steps.innerHTML=html;
 if(S.ui.field.value!==S.input)S.ui.field.value=S.input;
 var leftMs=S.limit-(Date.now()-S.t0);
@@ -9065,7 +9125,7 @@ toast("Цепочка показана -- успей посчитать",2000);
 wait(2600,function(){
 if(Play.state!==S||S.over)return;
 S.hidden=true;S.revealed=0;G.chain.draw(S);});},
-help:"Устный счёт цепочкой: стартовое число и последовательность действий. На лёгком уровне все действия видны до конца. На среднем и сложном цепочка появляется по шагам, а когда полоса времени опустеет -- значения скрываются, и итог приходится считать по памяти.<br><br>Пробел показывает скрытую цепочку на секунду, подсказка -- на две с половиной. Enter отправляет ответ. Три жизни: две ошибки или истечение времени завершают задание."};
+help:"Цепочка теперь проверяет не только устный счёт: встречаются арифметические действия, арифметические и геометрические последовательности, квадраты, треугольные числа, Фибоначчи, простые числа, чередующиеся шаги и поиск пропущенного числа. На среднем и сложном уровне ряд показывается по шагам, затем скрывается -- нужно запомнить закономерность. Пробел временно показывает ряд, подсказка раскрывает его. Enter отправляет ответ. Три жизни: две ошибки или истечение времени завершают задание."};
 function reactWait(S,ms,fn){var token=S._lifeToken||0;return wait(ms,function(){if(Play.state!==S||S.over||token!==(S._lifeToken||0))return;fn();});}
 G.react={
 gen:function(c){
@@ -16529,11 +16589,14 @@ memory:function(S){
   u.px=f.px;
 },
 sudoku:function(S){
-  var f=fitGrid(S,".sd",9,9,1,.52,8,8,110);if(!f)return;
-  var u=S.ui,g=u.els[0].el.parentNode;
-  g.style.width=(f.px*9+8)+"px";g.style.gridTemplateColumns="repeat(9,"+f.px+"px)";
-  u.els.forEach(function(o){setCell(o.el,f.px,.52);o.nt.style.fontSize=Math.max(7,Math.round(f.px*.17))+"px";});
-  u.px=f.px;
+  var u=S.ui;if(!u||!u.els||!u.els.length)return;
+  /* Sudoku is width-first on phones: preserve readable cells and allow vertical scrolling. */
+  var b=box(),gap=1,px=Math.floor((b.w-26-8-gap*8)/9);
+  px=clamp(px,18,110);
+  var g=u.els[0].el.parentNode;
+  g.style.width=(px*9+8)+"px";g.style.gridTemplateColumns="repeat(9,"+px+"px)";
+  u.els.forEach(function(o){setCell(o.el,px,.52);o.nt.style.fontSize=Math.max(7,Math.round(px*.17))+"px";});
+  u.px=px;
 },
 nono:function(S){
   var u=S.ui;if(!u||!u.els)return;
@@ -25758,13 +25821,17 @@ S.src[k]=-1;S.slots[k]="";
 SND.back();vibe(6);syncBoard(S);}
 function clearAll(S){
 ensure(S);
-if(S.solved||S.busy)return;
+if(S.solved)return;
+/* A letter may still be in its 330ms fly animation when the player presses Clear.
+   Clear is an explicit reset action: release the pending input lock and empty every
+   editable slot. A late animation callback only re-syncs the now-empty board. */
+S.busy=false;
 var n=0,i;
 for(i=0;i<S.slots.length;i++){
 if(S.lock[i]||!S.slots[i])continue;
 var q=S.src[i];if(q>=0)S.used[q]=false;
 S.src[i]=-1;S.slots[i]="";n++;}
-if(!n){SND.back();return;}
+if(!n){SND.back();syncBoard(S);return;}
 SND.click();vibe(10);syncBoard(S);}
 function shuffleBank(S){
 ensure(S);
@@ -32351,7 +32418,7 @@ W.addEventListener("resize",function(){if(S&&UI)scale(S);});
 })();
 </script>
 <script src="games/slovolov.js"></script>
+<script src="games/coloring.js"></script>
 <script src="portal/portal-shell.js"></script>
-
 </body>
 </html>

@@ -2,6 +2,8 @@
 
 ## Status
 
+Текущее решение пользователя от 2026-12-21: Poker и Durak исключены из активного продукта и standalone. Текущий объём — 32 основные игры; приоритет — их индивидуальная логика, порядок уровней и мобильная компоновка.
+
 This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 
 Target branch: `redesign/portal-foundation`
@@ -1140,3 +1142,44 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Mobile browser smoke #369 passed on the same source commit: https://github.com/grexov2017-sys/Igra/actions/runs/50782027348. The run verified GLB/WebGL dealer animation, Poker and Durak in multi-file and standalone modes, all 32 games in the mobile browser, standalone offline behaviour, Mafia projects and embedded Poker/Durak.
 - The workflow completed `Commit verified standalone distribution` successfully and published commit `0c939abc091e977e76bcaace18bfe39aa3783b81`. The branch artifact `dist/Igra-standalone.html` was fetched and checked (11,885,397 characters); it contains the current Snake speed formula with base 151 and the first-level normal-speed policy comment.
 - Automated Chromium coverage is not physical Android Chrome/WebView acceptance. The manual device gate in `docs/ANDROID_ACCEPTANCE.md` remains outstanding; no backend/Supabase/OAuth work is authorized before it.
+
+### Пользовательское решение: убрать Poker/Durak и усилить мобильный UX (2026-12-21)
+
+- Убраны обе карточные игры из активного каталога, категории, раздела дополнительных игр и магазинных категорий. Физическое удаление исходников отложено до проверки ссылок/standalone, чтобы не повредить сборку или историю; в интерфейсе игры больше не предлагаются.
+- Карточки игр в центральном каталоге и на главной увеличены: min-height 138px, на широком экране 150px, более крупные иконки и текст.
+- Общая игровая оболочка расширена до 760px на больших экранах, stage получил полную доступную ширину; общие кнопки — touch targets 48px (малые варианты 42/38px).
+- Автоматический тест fullscreen-default расширен: fullscreen остаётся opt-in, каталог содержит только 32 основные игры, а новые размеры карточек и touch targets закреплены проверками.
+- Это первый общий pass. Он не подтверждает, что все 32 индивидуальные игровые сцены уже адаптированы; следующая работа — пройти каждую игру на нескольких viewport, проверить полную логику, кампанию и порядок уровней, исправлять по фактическим дефектам.
+
+
+### Новый альбом «Раскраски по номерам» и standalone gate — 2026-12-21
+
+- Добавлен games/coloring.js: 10 категорий, генератор 1000 нумерованных процедурных пиксельных картин на категорию (10 000 шаблонов), палитра, очистка, постраничный альбом.
+- В каждой категории изначально доступна только первая картина. Следующая открывается только после точного заполнения всех непустых клеток; прогресс категорий хранится независимо в umColoring.album.v1.
+- Игра зарегистрирована в META/ORDER, добавлена в фильтр «Головоломки» портала и подключена к исходному HTML. Главные 32 игры сохранены; новый альбом добавлен как дополнительная 33-я позиция.
+- Сборщик scripts/build-standalone.cjs обновлён для встраивания games/coloring.js; tests/standalone-build.test.cjs теперь требует присутствия модуля и его альбома в standalone.
+- Добавлен функциональный VM-тест tests/coloring-album.test.cjs на регистрацию, 10 категорий, начальную блокировку, завершение картины, последовательное открытие и независимое сохранение прогресса. Сам тест пока не исполнен в CI; реальный браузерный smoke тоже ещё не выполнен.
+- Ограничение контента: 10 000 — количество процедурно генерируемых шаблонов, а не 10 000 вручную нарисованных/отобранных иллюстраций. Разнообразие визуальных шаблонов требует отдельной проверки и дальнейшего расширения.
+- Standalone пересобран вручную по той же последовательности replaceOne, что и scripts/build-standalone.cjs; новый dist/Igra-standalone.html (blob SHA 80f7f8494a95d7f560d36770f6b8e5d04e8d2b86) содержит coloring bundle, marker, формулу скорости Змейки и не содержит карточную разметку. Проверка ссылок на обязательные соседние файлы выполнена на содержимом сборки. Запуск Node-тестов и mobile browser smoke всё ещё ожидают CI.
+- Отдельно разобран старый сбой standalone static test: в логах того запуска тест видел запрещённую карточную разметку, однако при повторном чтении текущих Hello World.html и dist/Igra-standalone.html соответствующие строки отсутствовали. Причина расхождения не доказана; требуется новый актуальный CI прогон, не маскировать старый сбой.
+- Все изменения сделаны только в redesign/portal-foundation. main, backend/Supabase, OAuth и пользовательские сохранения не затрагивались. Android/WebView не тестировались.
+
+
+### Расширение «Цепочки» и проверка альбома раскрасок — 2026-12-21
+
+- «Цепочки» расширены за пределы устного счёта: добавлены восемь типов числовых закономерностей/задач с пропуском, генерация зависит от номера уровня, ответы выводятся из той же последовательности, что отображается игроку. Для пропуска индекс и ответ согласованы; справка игры обновлена.
+- Тест `tests/chain-rules.test.js` расширен на 3000 уровней × 3 сложности: повторное вычисление ответа, допустимые целые числа, корректность каждого ряда, режимы показа/скрытия, лимиты времени и разнообразие задач. Результат ожидается в Portal static checks #1208.
+- Coloring Album Checks #22 SUCCESS: VM-тест подтвердил категории, доступность первой картины, последовательное открытие, независимый прогресс, сохранение окраски, undo, заливку по номеру и zoom.
+- На тестовом прогоне выявлена ошибка самой тестовой обвязки (неверный путь к кнопке клетки); исправлена адресация через доступную подпись строки/столбца. Последующий run #22 прошёл.
+- Не заявлять, что все игры прошли полный аудит: работа продолжается; финальный standalone и Android-приёмка ещё не готовы.
+
+
+### Rebus / Chain / Matches / Tetris follow-up — 2026-12-21
+
+- Rebus Clear now explicitly releases the pending animation lock before clearing editable slots. Hint-locked cells remain intact; tests/rebus-clear.test.cjs is included in static checks.
+- Chain now cycles through eight puzzle families across the 3000-level campaign: legacy arithmetic operations, arithmetic progression, geometric progression, squares, triangular numbers, Fibonacci, consecutive primes, alternating increments/decrements and missing-term puzzles. Pattern sequences retain the same show/hide memory mechanic and numeric input flow. tests/chain-rules.test.js validates 9000 level/difficulty combinations, exact answers and uniqueness signatures; it passed in static run #1211.
+- Matches now animates a small flame and glow around the selected match head, with separate horizontal/vertical placement and aria-pressed state. tests/matches-flame.test.cjs is included in static checks.
+- Tetris playfield is vertically centered within the game area. Touch controls now show readable labels and accessible names: left, rotate, right and hard drop.
+- Browser smoke now exercises the real in-game catalogue button rather than calling Screens.games() directly; it also checks the coloring album and Tetris mobile controls. Sudoku and Crossword board size/contrast checks were added and are pending the latest browser run.
+- Static workflow no longer runs retired Poker/Durak-specific gates; it builds standalone before structural checks and validates the new album and regression tests.
+- Android WebView/manual Honor device acceptance has not been performed.

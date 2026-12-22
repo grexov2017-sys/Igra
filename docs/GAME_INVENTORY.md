@@ -129,8 +129,8 @@ Keep the current economy working until a replacement is implemented and tested. 
 - Profile avatars and frames are currently rendered in the portal profile screen only. They are local profile cosmetics, not yet propagated into multiplayer identity or game HUDs.
 - Victory effects are not yet wired to a portal-owned item selection. Existing generic win confetti is gameplay feedback and must not be mistaken for a purchasable victory-effect renderer.
 - These are deliberate safeguards: do not sell cosmetic items that have no visible target integration.
-\n## Removal of card-game projects\n\n- Mafia Poker Club and Mafia Durak Society, their dealer models, shared renderer, assets, tests, scripts, shop items and embedded launchers have been removed from this branch.\n- The remaining portal catalogue and its 32 core games are preserved.\n
+
 ## Removal of card-game projects
 
-- Mafia Poker Club and Mafia Durak Society, their dealer models, shared renderer, assets, tests, scripts, shop items and embedded launchers have been removed from this branch.
-- The remaining portal catalogue and its 32 core games are preserved.
+- Mafia Poker Club and Mafia Durak Society have been removed from the repository branch, including dealer models, animation clips, renderer assets, tests, scripts, shop items and embedded launchers.
+- The remaining 32 core portal games and their shared portal infrastructure are retained.

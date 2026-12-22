@@ -31,7 +31,7 @@ create table if not exists public.um_game_rooms (
   created_at timestamptz not null default now()
 );
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint where conname = 'um_presence_room_id_fkey'
@@ -42,7 +42,7 @@ begin
       foreign key (room_id) references public.um_game_rooms(id) on delete set null;
   end if;
 end;
-$;
+$$;
 
 create table if not exists public.um_game_room_members (
   room_id uuid not null references public.um_game_rooms(id) on delete cascade,
@@ -123,6 +123,8 @@ grant select on public.um_game_rooms, public.um_game_room_members to authenticat
 
 -- Clients may request ordinary presence states, but cannot assign room membership,
 -- offline status, or duel status. Active duel membership is derived from server tables.
+-- Clients may request ordinary presence states, but cannot assign room membership,
+-- offline status, or duel status. Active duel membership is derived from server tables.
 create or replace function public.um_set_presence(
   p_nickname text default null,
   p_game_key text default null,
@@ -132,7 +134,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_user uuid := auth.uid();
   v_room uuid;
@@ -146,180 +148,7 @@ begin
   if p_state is null or p_state not in ('online','lobby','opening_game','playing') then
     raise exception 'invalid client presence state' using errcode = '22023';
   end if;
-  if p_game_key is not null and p_game_key !~ '^[a-z0-9_-]{1,48}
-  p_to_user uuid,
-  p_game_key text,
-  p_idempotency_key uuid
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_id uuid;
-  v_existing public.um_game_invites%rowtype;
-begin
-  if auth.uid() is null then
-    raise exception 'authentication required' using errcode = '28000';
-  end if;
-  if p_to_user is null or p_to_user = auth.uid() then
-    raise exception 'invalid invite recipient' using errcode = '22023';
-  end if;
-  if p_game_key is null or p_idempotency_key is null then
-    raise exception 'game key and idempotency key required' using errcode = '22023';
-  end if;
-  if not exists (
-    select 1 from public.um_multiplayer_game_registry
-    where game_key = p_game_key and enabled = true
-  ) then
-    raise exception 'game is not enabled for multiplayer invites' using errcode = '22023';
-  end if;
-
-  insert into public.um_game_invites(
-    from_user,to_user,game_key,status,created_at,expires_at,idempotency_key
-  )
-  values (
-    auth.uid(),p_to_user,p_game_key,'pending',now(),now()+interval '90 seconds',p_idempotency_key
-  )
-  on conflict (from_user,idempotency_key) do nothing
-  returning id into v_id;
-
-  if v_id is null then
-    select * into v_existing from public.um_game_invites
-    where from_user=auth.uid() and idempotency_key=p_idempotency_key
-    for update;
-    if v_existing.to_user <> p_to_user or v_existing.game_key <> p_game_key then
-      raise exception 'idempotency key reused with different invite data' using errcode = '22023';
-    end if;
-    return jsonb_build_object(
-      'id',v_existing.id,'status',v_existing.status,
-      'game_key',v_existing.game_key,'expires_at',v_existing.expires_at
-    );
-  end if;
-
-  return jsonb_build_object(
-    'id',v_id,'status','pending','game_key',p_game_key,
-    'expires_at',now()+interval '90 seconds'
-  );
-end;
-$$;
-
-create or replace function public.um_respond_game_invite(
-  p_invite_id uuid,
-  p_accept boolean
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_inv public.um_game_invites%rowtype;
-  v_room uuid;
-begin
-  if auth.uid() is null then
-    raise exception 'authentication required' using errcode = '28000';
-  end if;
-
-  select * into v_inv
-  from public.um_game_invites
-  where id = p_invite_id
-  for update;
-
-  if not found then
-    raise exception 'invite not found' using errcode = 'P0002';
-  end if;
-  if v_inv.to_user <> auth.uid() then
-    raise exception 'only recipient may respond' using errcode = '42501';
-  end if;
-
-  if v_inv.status <> 'pending' then
-    return jsonb_build_object('status',v_inv.status,'room_id',v_inv.room_id);
-  end if;
-
-  if v_inv.expires_at <= now() then
-    update public.um_game_invites
-      set status='expired', responded_at=now()
-      where id=p_invite_id;
-    return jsonb_build_object('status','expired','room_id',null);
-  end if;
-
-  if not p_accept then
-    update public.um_game_invites
-      set status='declined', responded_at=now()
-      where id=p_invite_id;
-    return jsonb_build_object('status','declined','room_id',null);
-  end if;
-
-  insert into public.um_game_rooms(game_key,created_by)
-    values (v_inv.game_key,v_inv.from_user)
-    returning id into v_room;
-
-  insert into public.um_game_room_members(room_id,user_id)
-    values (v_room,v_inv.from_user),(v_room,v_inv.to_user);
-
-  update public.um_game_invites
-    set status='accepted', room_id=v_room, responded_at=now()
-    where id=p_invite_id;
-
-  update public.um_presence
-    set room_id=v_room, current_game_key=v_inv.game_key,
-        state='in_duel', updated_at=now(), last_seen=now()
-    where user_id in (v_inv.from_user,v_inv.to_user);
-
-  return jsonb_build_object(
-    'status','accepted','room_id',v_room,'game_key',v_inv.game_key
-  );
-end;
-$$;
-
-create or replace function public.um_cancel_game_invite(p_invite_id uuid)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_inv public.um_game_invites%rowtype;
-begin
-  if auth.uid() is null then
-    raise exception 'authentication required' using errcode = '28000';
-  end if;
-
-  select * into v_inv
-  from public.um_game_invites
-  where id = p_invite_id
-  for update;
-
-  if not found then
-    raise exception 'invite not found' using errcode = 'P0002';
-  end if;
-  if v_inv.from_user <> auth.uid() then
-    raise exception 'only sender may cancel' using errcode = '42501';
-  end if;
-
-  if v_inv.status = 'pending' then
-    update public.um_game_invites
-      set status='cancelled', responded_at=now()
-      where id=p_invite_id;
-    return jsonb_build_object('status','cancelled');
-  end if;
-  return jsonb_build_object('status',v_inv.status,'room_id',v_inv.room_id);
-end;
-$$;
-
-revoke all on function public.um_set_presence(text,text,text) from public;
-revoke all on function public.um_create_game_invite(uuid,text,uuid) from public;
-revoke all on function public.um_respond_game_invite(uuid,boolean) from public;
-revoke all on function public.um_cancel_game_invite(uuid) from public;
-grant execute on function public.um_set_presence(text,text,text) to authenticated;
-grant execute on function public.um_create_game_invite(uuid,text,uuid) to authenticated;
-grant execute on function public.um_respond_game_invite(uuid,boolean) to authenticated;
-grant execute on function public.um_cancel_game_invite(uuid) to authenticated;
-
-commit;
- then
+  if p_game_key is not null and p_game_key !~ '^[a-z0-9_-]{1,48}$' then
     raise exception 'invalid game key' using errcode = '22023';
   end if;
   if p_state = 'playing' and p_game_key is null then
@@ -369,7 +198,7 @@ commit;
     'room_id',v_room,'state',v_state
   );
 end;
-$;
+$$;
 
 create or replace function public.um_create_game_invite(
   p_to_user uuid,

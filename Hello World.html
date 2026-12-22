@@ -32489,9 +32489,9 @@ if(!cs[f[0]].on[f[1]]||cj.on[t[1]]||cj.slots.indexOf(t[1])<0)return false;
 var same=f[0]===t[0];if(same)delete cs[f[0]].on[f[1]];cj.on[t[1]]=1;var ok=dec(cj)!==null;delete cj.on[t[1]];if(same)cs[f[0]].on[f[1]]=1;return ok;}
 function applyM(cs,f,t){delete cs[f[0]].on[f[1]];cs[t[0]].on[t[1]]=1;}
 function slotsOf(cs){var on=[],off=[],i,j,k;for(i=0;i<cs.length;i++)for(j=0;j<cs[i].slots.length;j++){k=cs[i].slots[j];(cs[i].on[k]?on:off).push([i,k]);}return{on:on,off:off};}
-function scan1(cs){var sl=slotsOf(cs),i,j,f,t,ok;for(i=0;i<sl.on.length;i++)for(j=0;j<sl.off.length;j++){f=sl.on[i];t=sl.off[j];
-if(!legal(cs,f,t))continue;applyM(cs,f,t);ok=truth(read(cs));delete cs[t[0]].on[t[1]];cs[f[0]].on[f[1]]=1;if(ok)return{f:f,t:t};}return null;}
-function simPath(cs,sol){var c=clone(cs),i,m;for(i=0;i<sol.length;i++){m=sol[i];if(!legal(c,m.f,m.t))return false;applyM(c,m.f,m.t);}return truth(read(c));}
+function scan1(cs,target){var sl=slotsOf(cs),i,j,f,t,ok;for(i=0;i<sl.on.length;i++)for(j=0;j<sl.off.length;j++){f=sl.on[i];t=sl.off[j];
+if(!legal(cs,f,t))continue;applyM(cs,f,t);var result=read(cs);ok=truth(result)&&(target===undefined||result===target);delete cs[t[0]].on[t[1]];cs[f[0]].on[f[1]]=1;if(ok)return{f:f,t:t};}return null;}
+function simPath(cs,sol,target){var c=clone(cs),i,m;for(i=0;i<sol.length;i++){m=sol[i];if(!legal(c,m.f,m.t))return false;applyM(c,m.f,m.t);}var result=read(c);return result===target&&truth(result);}
 function pool(lv){var o=[],a,b,hi=lv<10?9:lv<30?12:lv<80?19:29;
 for(a=1;a<=hi;a++)for(b=1;b<=hi;b++){o.push(a+"+"+b+"="+(a+b));if(a>b)o.push(a+"-"+b+"="+(a-b));}
 if(lv>=10)for(a=2;a<=12;a++)for(b=2;b<=9;b++)if(a*b<=99)o.push(a+"×"+b+"="+(a*b));return o;}
@@ -32509,7 +32509,7 @@ used[pr[0].join(":")]=1;used[pr[1].join(":")]=1;applyM(cs,pr[0],pr[1]);path.push
 if(!ok)continue;var s=read(cs);if(s===null||s===tg||truth(s))continue;
 var sol=path.slice().reverse().map(function(m){return{f:m.t,t:m.f};});
 var fp=s+"|"+K;if(P.seen[fp])continue;
-if(!simPath(cs,sol))continue;
+if(!simPath(cs,sol,tg))continue;
 if(K>1&&scan1(cs))continue;
 P.seen[fp]=1;var ks=Object.keys(P.seen);if(ks.length>4000)for(i2=0;i2<ks.length-3000;i2++)delete P.seen[ks[i2]];sv();
 return stOf(lv,K,cs,s,tg,sol);}
@@ -32520,7 +32520,7 @@ for(fi=0;fi<FP.length;fi++){
   F=sl.on[oi];T=sl.off[zi];if(!legal(base,F,T))continue;
   applyM(base,F,T);fs=read(base);fm=null;
   if(fs!==null&&fs!==target&&!truth(fs))fm=scan1(base);
-  if(fm&&simPath(base,[fm]))return stOf(lv,1,base,fs,target,[fm]);
+  if(fm&&simPath(base,[fm],target))return stOf(lv,1,base,fs,target,[fm]);
   delete base[T[0]].on[T[1]];base[F[0]].on[F[1]]=1;
  }
 }
@@ -32545,7 +32545,7 @@ UI.lv.textContent="🔥 Уровень "+st.lv+" / 3000";
 UI.md.textContent="🧮 Арифметика · "+st.limit+" "+(st.limit===1?"ход":st.limit<5?"хода":"ходов");
 UI.sc.textContent="🏆 "+P.solved+" · 🔥 "+P.streak;
 var s=read(st.cells),ok=truth(s);
-UI.task.textContent=(s?("Текущее: "+s+(ok?" ✅":" ❌")):"⚠ Символ разобран -- верни спичку")+" · ходов "+st.used+"/"+st.limit;
+UI.task.textContent="Цель: "+st.target+" · Сейчас: "+(s?(s+(ok?" ✅":" ❌")):"⚠ символ разобран")+" · ходов "+st.used+"/"+st.limit;
 UI.task.style.color=ok?"var(--ok)":s?"var(--warn)":"var(--bad)";
 for(i=0;i<st.cells.length;i++){c=st.cells[i];
 for(j=0;j<c.slots.length;j++){k=c.slots[j];el=UI.slots[i][k];if(!el)continue;
@@ -32568,7 +32568,7 @@ if(!legal(st.cells,f,t)){snd("bad");return;}
 applyM(st.cells,f,t);st.used++;st.hist.push({f:f,t:t});st.sel=null;st.show=null;
 snd("place");vb(12);sync(st);
 var s=read(st.cells);
-if(s&&truth(s)){win(st,s);return;}
+if(s&&truth(s)&&s===st.target&&st.used===st.limit){win(st,s);return;}
 if(st.used>=st.limit){snd("bad");vb(50);tst("❌ Ходы кончились -- «Отменить ход» или «Сброс»",2400);}}
 function win(st,s){st.solved=true;P.solved++;P.streak++;P.cur=cl(st.lv+1,1,3000);P.unl=Math.max(P.unl,P.cur);sv();
 try{A.FX.confetti(120);}catch(e){}
@@ -32584,7 +32584,7 @@ st.used=Math.max(0,st.used-1);st.sel=null;st.show=null;snd("click");sync(st);}
 function reset(st){if(!st||st.solved)return;st.cells=clone(st.startCells);st.used=0;st.hist=[];st.sel=null;st.show=null;
 snd("click");sync(st);tst("Поле возвращено к началу",1400);}
 function hint(st){if(!st||st.solved)return;
-var mv=scan1(st.cells);
+var mv=scan1(st.cells,st.target);
 if(!mv&&st.sol&&st.sol.length&&legal(st.cells,st.sol[0].f,st.sol[0].t))mv=st.sol[0];
 if(!mv){tst("💡 Нажми «Сброс» -- покажу ход с начала",2400);return;}
 st.hintN++;st.show=mv;sync(st);snd("hint");

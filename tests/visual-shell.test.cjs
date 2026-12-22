@@ -11,4 +11,5 @@ assert.match(html,/#stage > \.card \.btn:not\(\.btn-sm\)\s*\{\s*min-height:48px/
 assert.match(html,/radial-gradient\(circle at 28% 18%,#ffffffa8/s,"game tile icons should use the shared glossy highlight");
 assert.match(html,/@media\(max-width:600px\)\s*\{\s*#stage > \.card/s,"the larger panel must have a phone-specific layout rule");
 assert.match(html,/УМНЫЙ МОЗГ/,"brand identity remains present");
+assert.match(html,/\.brand-t small\\{[^}]*white-space:normal;overflow:visible;text-overflow:clip/s,"the brand subtitle must wrap instead of being clipped on narrow phones");
 console.log("Shared game stage scale, touch targets and glossy brand shell: OK");

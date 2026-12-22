@@ -9496,43 +9496,52 @@ function knPed(){var p=baseP();qp(p,.11,.10,.10,.15,6);p.push(V(.155,.195),V(.16
 function knBody(H){var s=new T3.Shape();
 s.moveTo(-.170,.248);
 s.quadraticCurveTo(-.248,.372,-.238,.520);
-s.quadraticCurveTo(-.206,.706,-.132,.812);
-s.lineTo(-.100,.906);
-s.quadraticCurveTo(-.070,.964,-.020,.986);
-s.lineTo(.058,.976);
-s.quadraticCurveTo(.126,.952,.152,.930);
-s.quadraticCurveTo(.300,.812,.440,.700);
-s.quadraticCurveTo(.482,.672,.496,.646);
-s.quadraticCurveTo(.506,.612,.474,.596);
-s.quadraticCurveTo(.430,.584,.382,.582);
-s.lineTo(.316,.584);
-s.quadraticCurveTo(.286,.548,.252,.530);
-s.quadraticCurveTo(.186,.542,.140,.586);
-s.quadraticCurveTo(.108,.616,.104,.640);
-s.quadraticCurveTo(.176,.520,.172,.420);
-s.quadraticCurveTo(.166,.320,.136,.248);
+s.bezierCurveTo(-.226,.690,-.164,.824,-.112,.900);
+s.bezierCurveTo(-.082,.958,-.038,.990,.014,.990);
+s.bezierCurveTo(.104,.986,.172,.922,.242,.862);
+s.bezierCurveTo(.330,.786,.424,.710,.476,.676);
+s.quadraticCurveTo(.510,.652,.500,.622);
+s.quadraticCurveTo(.490,.594,.454,.590);
+s.bezierCurveTo(.394,.578,.332,.592,.286,.570);
+s.bezierCurveTo(.246,.550,.218,.526,.190,.526);
+s.bezierCurveTo(.156,.526,.126,.566,.112,.612);
+s.bezierCurveTo(.142,.520,.166,.444,.164,.382);
+s.quadraticCurveTo(.160,.298,.136,.248);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.185,bevelEnabled:true,bevelThickness:.024,bevelSize:.022,bevelSegments:4,curveSegments:22});
+var g=new T3.ExtrudeGeometry(s,{depth:.185,bevelEnabled:true,bevelThickness:.030,bevelSize:.026,bevelSegments:7,curveSegments:36});
 g.translate(0,0,-.0925);
 var pos=g.attributes.position;
 for(var i=0;i<pos.count;i++){var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),f=1;
-if(x>.14)f=1-.40*Math.min(1,(x-.14)/.34);
-if(x>-.06&&x<.17&&y>.62)f*=1.10;
+if(x>.14)f=1-.32*Math.min(1,(x-.14)/.36);
+if(x>-.06&&x<.17&&y>.62)f*=1.08;
 pos.setZ(i,z*f);}
 pos.needsUpdate=true;g.scale(H,H,H);g.computeVertexNormals();return g;}
-function knMane(H){var crest=[[-.020,.986],[-.086,.916],[-.126,.812],[-.186,.700],[-.232,.560],[-.238,.430],[-.196,.320],[-.170,.252]];
-var s=new T3.Shape();s.moveTo(crest[0][0],crest[0][1]);
-for(var i=1;i<crest.length;i++)s.lineTo(crest[i][0],crest[i][1]);
-var teeth=9;
-for(var k=teeth;k>=0;k--){var t=k/teeth,idx=t*(crest.length-1),i0=Math.floor(idx),i1=Math.min(crest.length-1,i0+1),f=idx-i0;
-var x=crest[i0][0]+(crest[i1][0]-crest[i0][0])*f,y=crest[i0][1]+(crest[i1][1]-crest[i0][1])*f;
-var out=(k%2===0)?.078:.036;s.lineTo(x-out,y+(k%2===0?.016:-.016));}
+function knMane(H){
+/* Грива — единая скульптурная лента с мягкими волнами, без зубцов. */
+var s=new T3.Shape();
+s.moveTo(-.018,.972);
+s.bezierCurveTo(-.070,.946,-.094,.884,-.122,.824);
+s.bezierCurveTo(-.158,.748,-.204,.690,-.228,.602);
+s.bezierCurveTo(-.258,.500,-.254,.396,-.206,.292);
+s.bezierCurveTo(-.192,.264,-.166,.250,-.138,.254);
+s.bezierCurveTo(-.164,.336,-.174,.424,-.154,.512);
+s.bezierCurveTo(-.132,.622,-.080,.708,-.040,.790);
+s.bezierCurveTo(.004,.874,.044,.930,.096,.944);
+s.bezierCurveTo(.060,.974,.020,.990,-.018,.972);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:2,curveSegments:8});
-g.translate(0,0,-.0575);g.scale(H,H,H);g.computeVertexNormals();return g;}
-function knEar(H){var s=new T3.Shape();s.moveTo(-.026,0);s.lineTo(.028,.008);s.lineTo(.004,.118);s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:2});
-g.translate(0,0,-.015);g.scale(H,H,H);g.computeVertexNormals();return g;}
+var g=new T3.ExtrudeGeometry(s,{depth:.112,bevelEnabled:true,bevelThickness:.022,bevelSize:.018,bevelSegments:7,curveSegments:32});
+g.translate(0,0,-.056);g.scale(H,H,H);g.computeVertexNormals();return g;}
+function knEar(H){
+/* Округлое ухо с плавно закруглённой вершиной. */
+var s=new T3.Shape();
+s.moveTo(-.030,.006);
+s.bezierCurveTo(-.036,.040,-.018,.092,.002,.122);
+s.bezierCurveTo(.014,.140,.034,.126,.032,.104);
+s.bezierCurveTo(.030,.068,.026,.030,.030,.008);
+s.quadraticCurveTo(0,-.006,-.030,.006);
+s.closePath();
+var g=new T3.ExtrudeGeometry(s,{depth:.034,bevelEnabled:true,bevelThickness:.010,bevelSize:.008,bevelSegments:6,curveSegments:24});
+g.translate(0,0,-.017);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function buildGeo(){if(GEO)return GEO;
 GEO={1:[lathe(pawnP(),KH*REL[1])],
 4:[lathe(rookP(),KH*REL[4]),cren(KH*REL[4])],

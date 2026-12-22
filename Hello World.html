@@ -32039,7 +32039,7 @@ setInterval(function(){var a=shell();if(a&&a.G&&a.G.matches!==AD)install();},150
 var W=window,D=document,A=null,tries=0,ROOT=null,S=null,UI=null,TMR=[];
 function cl(v,a,b){return v<a?a:v>b?b:v;}
 function hs(s){var h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function rg(sd){var a=sd>>>0;function f(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return(((t^(t>>>14))>>>0)/4294967296);}f.int=function(n){return Math.floor(f()*Math.max(1,n));};return f;}
+function rg(sd){var a=sd>>>0;function f(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return(((t^(t>>>14))>>>0)/4294967296);}f.f=f;f.int=function(n){return Math.floor(f()*Math.max(1,n));};return f;}
 var KEY="umny_mozg_matches_fix_v1",DEF={cur:1,unl:1,solved:0,streak:0,seen:{}};
 function ld(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}if(!o||typeof o!=="object")o={};
 for(var k in DEF)if(o[k]===undefined)o[k]=JSON.parse(JSON.stringify(DEF[k]));

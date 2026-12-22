@@ -219,6 +219,32 @@ const {chromium}=require("playwright");
     assert.ok(dimensions.document<=dimensions.viewport+2,"coloring album has no horizontal page overflow");
     assert.ok(dimensions.buttons.every(h=>h>=38),"coloring category and album controls have touch-friendly height");
     assert.deepEqual(errors,[],"no uncaught browser errors while launching all games");
+    // Repeat the sculpted 3D chess render at a desktop viewport so the model is
+    // inspected at a useful scale as well as on the narrow mobile layout.
+    await page.setViewportSize({width:1280,height:900});
+    await page.evaluate(()=>{
+      const A=window.__UM_DEBUG__;
+      A.Screens.games();
+      A.Play.startFree("chess");
+    });
+    await page.waitForFunction(()=>!!document.querySelector("#stage .chess-mode-btn"),null,{timeout:10000});
+    await page.locator("#stage .chess-mode-btn").filter({hasText:"3D Staunton"}).evaluate(el=>el.click());
+    await page.waitForFunction(()=>!!document.querySelector("#stage .chess3d-root canvas")||!!document.querySelector("#stage .chess3d-load .btn"),null,{timeout:20000});
+    const desktopChess=await page.evaluate(()=>{
+      const root=document.querySelector("#stage .chess3d-root");
+      const canvas=root&&root.querySelector("canvas");
+      const r=canvas&&canvas.getBoundingClientRect();
+      return {root:!!root,canvas:!!canvas,width:r&&r.width,height:r&&r.height,
+        stageWidth:document.getElementById("stage").getBoundingClientRect().width,
+        pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
+    });
+    assert.ok(desktopChess.root&&desktopChess.canvas,"Desktop chess must render the actual Three.js canvas: "+JSON.stringify(desktopChess));
+    assert.ok(desktopChess.width>=500&&desktopChess.height>=400,"Desktop 3D chess canvas has enough area for visual inspection: "+JSON.stringify(desktopChess));
+    assert.ok(desktopChess.pageWidth<=desktopChess.viewportWidth+2,"Desktop chess has no horizontal page overflow");
+    await page.waitForTimeout(500);
+    require("node:fs").mkdirSync("artifacts",{recursive:true});
+    await page.screenshot({path:"artifacts/chess-knight-desktop.png",fullPage:false});
+    assert.deepEqual(errors,[],"no uncaught browser errors after desktop 3D chess render");
     console.log("Mobile browser smoke passed: "+keys.length+" games and 4 portal screens checked; UI geometry:",JSON.stringify(uiAudit));
   }finally{
     await browser.close();

@@ -33231,37 +33231,91 @@ draw:function(S){
    }
   });
  }
+ function backgammonTurnSearch(position,dice){
+  var best={used:-1,score:-Infinity,moves:[]},initialDice=dice.slice();
+  function legal(pos,rolls){
+   var out=[],allHome=true;
+   if(pos.bar[-1]>0){
+    rolls.forEach(function(d){var to=24-d;if(to>=0&&to<24&&pos.p[to]<=1)out.push({from:null,to:to,die:d,off:false});});
+    return out;
+   }
+   for(var z=0;z<24;z++)if(pos.p[z]<0&&z>5)allHome=false;
+   if(pos.off[-1]+pos.p.reduce(function(a,v){return a+Math.max(0,-v);},0)!==15)allHome=false;
+   rolls.forEach(function(d){
+    for(var from=0;from<24;from++)if(pos.p[from]<0){
+     var to=from-d;
+     if(to>=0&&to<24&&pos.p[to]<=1)out.push({from:from,to:to,die:d,off:false});
+     if(allHome&&from<=5){
+      var dist=from+1,farther=false;
+      for(var q=from+1;q<6;q++)if(pos.p[q]<0){farther=true;break;}
+      if(d===dist||(d>dist&&!farther))out.push({from:from,to:null,die:d,off:true});
+     }
+    }
+   });
+   return out;
+  }
+  function apply(pos,m){
+   var next={p:pos.p.slice(),bar:{1:pos.bar[1],"-1":pos.bar[-1]},off:{1:pos.off[1],"-1":pos.off[-1]}};
+   if(m.from===null)next.bar[-1]--;else next.p[m.from]++;
+   if(m.off)next.off[-1]++;
+   else{if(next.p[m.to]===1){next.bar[1]++;next.p[m.to]=0;}next.p[m.to]--;}
+   return next;
+  }
+  function walk(pos,rolls,path){
+   var moves=legal(pos,rolls);
+   if(!moves.length||!rolls.length){
+    var used=path.length,score=evaluateBackgammonPosition(pos);
+    if(used>best.used||(used===best.used&&score>best.score))best={used:used,score:score,moves:path.slice()};
+    return;
+   }
+   var seen={};
+   moves.forEach(function(m){
+    var key=String(m.from)+":"+String(m.to)+":"+m.die+":"+m.off;
+    if(seen[key])return;seen[key]=1;
+    var at=rolls.indexOf(m.die);if(at<0)return;
+    var rest=rolls.slice();rest.splice(at,1);
+    walk(apply(pos,m),rest,path.concat([m]));
+   });
+  }
+  walk(position,initialDice,[]);
+  if(best.used===1&&initialDice.length===2&&initialDice[0]!==initialDice[1]){
+   var high=Math.max(initialDice[0],initialDice[1]);
+   var highMoves=legal(position,initialDice).filter(function(m){return m.die===high;});
+   if(highMoves.length){
+    var highBest={used:-1,score:-Infinity,moves:[]};
+    highMoves.forEach(function(m){
+     var rest=initialDice.slice(),at=rest.indexOf(m.die);rest.splice(at,1);
+     var branch={used:-1,score:-Infinity,moves:[]},saved=best;
+     best=branch;walk(apply(position,m),rest,[m]);
+     if(best.used>highBest.used||(best.used===highBest.used&&best.score>highBest.score))highBest=best;
+     best=saved;
+    });
+    best=highBest;
+   }
+  }
+  return best;
+ }
  function backgammonAiTurn(){
   if(S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
-  var guard=0;
-  while(S.dice.length&&guard++<4){
-   var moves=backgammonAiMoves();
-   if(!moves.length){finishTurn();break;}
-   moves.forEach(function(m){
-    var hit=m.to!==null&&S.p[m.to]===1?1:0;
-    var ownStack=m.to!==null&&S.p[m.to]<0?1:0;
-    var blot=m.from!==null&&S.p[m.from]===-1?1:0;
-    m.score=(m.off?520:0)+(m.from===null?230:0)+(hit?170:0)+(ownStack?42:0)+(m.to!==null&&S.p[m.to]===0?18:0)+(m.from!==null&&m.to!==null?(m.from-m.to)*2:0)-blot*24;
-   });
-   ensureBackgammonAdapter();
-   var m=null,aiLevel=S.aiLevel||"normal";
-   if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("backgammon")){
-    aiLevel=window.SmartBrainAI.resolveLevel("backgammon",aiLevel,true);
-    var gate=window.SmartBrainAI.recommend("backgammon",{moves:moves,position:{p:S.p,bar:S.bar,off:S.off}},{level:aiLevel,adaptive:false});
-    if(!gate.ok||!gate.move){S.log="ИИ не смог подтвердить допустимый ход. Ход передан игроку.";finishTurn();break;}
-    m=gate.move;S.aiReason=gate.explanation||"";
-   }else{moves.sort(function(a,b){return b.score-a.score;});m=moves[0];}
-   S.aiLevelResolved=aiLevel;
-   var di=S.dice.indexOf(m.die);
-   if(di<0){finishTurn();break;}
-   S.dice.splice(di,1);
+  var start={p:S.p.slice(),bar:{1:S.bar[1],"-1":S.bar[-1]},off:{1:S.off[1],"-1":S.off[-1]}};
+  var plan=backgammonTurnSearch(start,S.dice.slice()),used=0;
+  if(!plan.moves.length){S.log="Нет допустимых ходов — очередь переходит сопернику.";finishTurn();return;}
+  ensureBackgammonAdapter();
+  var aiLevel=S.aiLevel||"normal";
+  if(window.SmartBrainAI)aiLevel=window.SmartBrainAI.resolveLevel("backgammon",aiLevel,true);
+  S.aiLevelResolved=aiLevel;
+  plan.moves.forEach(function(m){
+   var di=S.dice.indexOf(m.die);if(di<0)return;S.dice.splice(di,1);
    if(m.from===null)S.bar[-1]--;else S.p[m.from]++;
-   if(m.off){S.off[-1]++;S.moves++;S.log="🤖 ИИ вывел шашку. Осталось снять "+(15-S.off[-1])+".";if(S.off[-1]>=15){S.dice=[];if(S.mode==="ai"&&window.SmartBrainAI)window.SmartBrainAI.observe("backgammon","loss");FX.confetti(180);finishNew("backgammon","🤖 Компьютер выиграл партию в нарды!");break;}}
-   else{if(S.p[m.to]===1){S.bar[1]++;S.p[m.to]=0;}S.p[m.to]--;S.moves++;S.log="🤖 ИИ переместил шашку. Остались кости: "+(S.dice.length?S.dice.join(" · "):"нет")+".";
-   }
-   if(!S.dice.length||!hasMove()){finishTurn();break;}
-  }
+   if(m.off)S.off[-1]++;
+   else{if(S.p[m.to]===1){S.bar[1]++;S.p[m.to]=0;}S.p[m.to]--;}
+   S.moves++;used++;
+  });
+  S.aiReason="Выбрана последовательность, использующая максимально возможное число костей; при выборе одной кости соблюдается правило старшей.";
+  if(S.off[-1]>=15){S.dice=[];if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon","loss");FX.confetti(180);finishNew("backgammon","🤖 Компьютер выиграл партию в нарды!");return;}
+  S.log="🤖 Компьютер выполнил "+used+" допустимых ход(а). "+(S.dice.length?"Неиспользованные кости: "+S.dice.join(" · ")+".":"Все кости использованы.");
+  if(!S.dice.length||!hasMove())finishTurn();
   G.backgammon.draw(S);
  }
  function hasMove(){if(S.bar[S.turn]){for(var d=0;d<S.dice.length;d++){var to=S.turn===1?S.dice[d]-1:24-S.dice[d];if(to>=0&&to<24&&S.p[to]*S.turn>=-1)return true;}return false;}for(var from=0;from<24;from++)if(S.p[from]*S.turn>0)for(var k=0;k<S.dice.length;k++){var to2=from+S.turn*S.dice[k];if(to2>=0&&to2<24&&S.p[to2]*S.turn>=-1)return true;var home=S.turn===1?from>=18:from<=5;if(home){var dist=S.turn===1?24-from:from+1,die=S.dice[k],farther=false;if(die>=dist){if(die===dist)return true;for(var q=S.turn===1?18:from+1;q<(S.turn===1?from:6);q++)if(S.p[q]*S.turn>0){farther=true;break;}if(!farther)return true;}}}return false;}
@@ -34412,6 +34466,7 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
 Этапы после 39 не детализировать и не нумеровать предположительно. Добавлять их в этот план только после отдельного проектирования и согласования следующего этапа.
 
 - Этап 39 (в работе): SmartBrainAI Hub v1 подключён к шахматам, русским шашкам, «Морскому бою» и нардам. Шахматы и шашки повторно проверяют ответы по спискам легальных ходов; «Морской бой» — по нестреляным клеткам. Для нард добавлен локальный компьютерный соперник v1: режим против ИИ по умолчанию, переключение на двух игроков, пять выбираемых уровней с адаптацией через SmartBrainAI, проверка кандидата по списку легальных ходов и запись результата в профиль. Позиционная оценка ИИ учитывает продвижение шашек, закрытые пункты и последовательные блоки, одиночные шашки под угрозой, бар и выведенные шашки; уровень сложности влияет на вероятность выбора не лучшего из легальных ходов. Исправлена стартовая расстановка синих шашек, проверка закрытых пунктов и правило выведения с перебором для обоих направлений (ИИ, проверка доступности хода и кнопка выведения). В изолированной тестовой среде подтверждены стартовый баланс 15/15, автоматический ответ ИИ на всех пяти уровнях, сохранение количества шашек, ход на собственный занятый пункт, взятие одиночной шашки, а также запрет и разрешение выведения с перебором в зависимости от наличия более дальних шашек у обеих сторон; синтаксис всех 61 script-блока проверен; отдельными тестами адаптеров подтверждено принятие допустимых и отклонение недопустимых ответов для шахмат, русских шашек и «Морского боя». Полноценная браузерная проверка ещё не выполнялась; стратегию нард требуется развивать и тестировать дальше. Этап 39 не завершён.
+Этап 39 — продолжение: для ИИ нард добавлен поиск полной последовательности хода по всем выпавшим костям, а не жадный выбор каждого перемещения по отдельности. Поиск сравнивает ветви по числу использованных костей, затем по оценке конечной позиции; при возможности использовать только одну из двух разных костей выбирает старшую. Реализация записана, но перед объявлением этапа завершённым необходимы тесты на партии и браузерная проверка.
 
 ТЕКУЩАЯ ТОЧКА
 Этап 39 «Искусственный интеллект в играх» находится в работе: Hub подключён к шахматам, русским шашкам, «Морскому бою» и нардам; для нард реализован локальный соперник v1 с пятью уровнями сложности и проверкой легальности ходов. Требуются полноценная браузерная проверка всех подключений, проверка партии в нарды по полному циклу, развитие стратегического поиска и анализ качества ИИ. Не переходить к следующему общему этапу до завершения и фиксации этапа 39.

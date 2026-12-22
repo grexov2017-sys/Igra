@@ -84,6 +84,8 @@ const {chromium}=require("playwright");
             return {height:r.height,visibleHeight:visible,stageBottom:stage.bottom,dockTop:d&&d.top,scrollTop:document.getElementById("stage").scrollTop,scrollHeight:document.getElementById("stage").scrollHeight};
           });
           assert.ok(navVisibility.height>=24,"Chess navigation controls have a usable height: "+JSON.stringify(navVisibility));
+          const navLabels=await lowerChessNav.locator("button").evaluateAll(els=>els.map(el=>({text:(el.innerText||el.textContent||"").trim(),width:el.getBoundingClientRect().width,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,whiteSpace:getComputedStyle(el).whiteSpace})).filter(x=>x.text));
+          assert.ok(navLabels.every(x=>x.scrollWidth<=x.clientWidth+2),"Chess navigation button labels are not clipped on mobile: "+JSON.stringify(navLabels));
           assert.ok(navVisibility.visibleHeight>=navVisibility.height-2,"Chess navigation can be fully scrolled into the visible stage above the bottom dock: "+JSON.stringify(navVisibility));
           if(navVisibility.dockTop!==null)assert.ok(navVisibility.stageBottom<=navVisibility.dockTop+2,"Chess stage ends above the bottom dock: "+JSON.stringify(navVisibility));
           await page.evaluate(()=>document.getElementById("stage").scrollTop=0);

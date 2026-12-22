@@ -141,3 +141,9 @@
 - Legal/originality guardrails: do not copy the reference image's exact layout/composition, artwork, mascot, rocket/planet illustrations, icon drawings, lettering, logos, or any third-party game's recognizable assets. Create independently composed original assets and a distinct composition under the project's own name. Use only assets created for this project or assets with documented licenses and permitted commercial use; retain license/attribution records where required. Do not treat "same style" as permission to reproduce specific expression.
 - Initial implementation pass may use CSS-only visual skinning of shared UI primitives; game rules and locked gameplay modules must not be rewritten as part of a visual-only pass. Verify standalone HTML files remain byte-identical and run the complete CI/mobile-browser smoke suite after each coherent batch.
 - User's reference is a visual direction, not an asset to embed as the project's home screen or background.
+
+
+## User requirement — exact realization of all approved game concepts (2026-12-22)
+- User explicitly requires every game shown in concept pictures to be realized in the project as closely as possible, including the complete visual presentation and working interactions; concept pictures are implementation specifications, not decorative mockups.
+- Added `VISUAL_IMPLEMENTATION_SPEC.md` as the acceptance contract for image-to-game implementation, original art/legal boundaries, per-game state coverage, phone/desktop visual review, and known release safeguards.
+- Continue using the approved original premium cartoon-3D blue/gold visual direction across the entire portal and all game screens. Do not claim completion until actual rendered screenshots and interactions have been reviewed.

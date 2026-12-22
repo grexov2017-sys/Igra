@@ -1337,6 +1337,59 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 #stage .um-game small{font-size:11px;line-height:1.4}
 @media(min-width:520px){#stage .um-game-wrap,#stage .um-game{min-height:150px}}
 
+
+/* UMNY MOZG signature theme — premium cosmic arcade palette. */
+:root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
+body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
+body.um-portal-on:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(2px 2px at 8% 12%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 24% 31%,#8ceaff 98%,transparent),radial-gradient(2px 2px at 77% 17%,#fff 98%,transparent),radial-gradient(1px 1px at 88% 42%,#b5eaff 98%,transparent),radial-gradient(1.5px 1.5px at 52% 8%,#fff 98%,transparent);background-size:230px 190px,310px 240px,270px 210px,350px 280px,190px 220px}
+body.um-portal-on #app,body.um-portal-on #stage,body.um-portal-on #top,body.um-portal-on #hud{position:relative;z-index:1}
+body.um-portal-on #top{background:linear-gradient(180deg,#064ba7ee,#05347de8)!important;border-bottom:1px solid #48d9ff88;box-shadow:0 5px 22px #00133c88}
+body.um-portal-on #top .brand-i{background:linear-gradient(145deg,#fff1a8,#ff9e08 58%,#e65b00)!important;border:2px solid #ffe27b;box-shadow:0 4px 0 #8e3b00,0 0 20px #ffc92899!important}
+body.um-portal-on #top .brand-t b{color:#fff!important;text-shadow:0 2px 0 #06326c,0 4px 10px #00133c}
+body.um-portal-on #top .brand-t small{color:#ffe18a!important}
+body.um-portal-on #stage{max-width:980px;margin:0 auto}
+body.um-portal-on #stage .card{background:linear-gradient(150deg,#0876ceee,#063d8fee 58%,#05265fef)!important;border:2px solid #49caff!important;border-radius:22px!important;box-shadow:0 7px 0 #03245f,0 13px 28px #00133c88,inset 0 1px 0 #ffffff66!important;color:#fff!important}
+body.um-portal-on #stage .um-home-hero{position:relative;overflow:hidden;padding:18px 16px 20px!important;background:radial-gradient(circle at 82% 32%,#20d7ff77,transparent 32%),linear-gradient(145deg,#14a9ef,#0751b5 56%,#092c77)!important;border:3px solid #ffcf39!important;box-shadow:0 7px 0 #8b4700,0 14px 28px #00133c99,inset 0 2px 0 #fff9!important}
+body.um-portal-on #stage .um-home-hero:after{content:"🧠";position:absolute;right:13px;top:2px;font-size:clamp(72px,19vw,124px);line-height:1;opacity:.24;filter:drop-shadow(0 6px 5px #001c55);pointer-events:none}
+body.um-portal-on #stage .um-home-hero .um-profile-row,body.um-portal-on #stage .um-home-hero>.um-muted,body.um-portal-on #stage .um-home-hero .um-metrics{position:relative;z-index:1}
+body.um-portal-on #stage .um-home-hero .um-eyebrow{color:#fff0a8;text-shadow:0 1px 3px #00336c}
+body.um-portal-on #stage .um-home-hero .um-h1{color:#fff;font-size:clamp(24px,6vw,34px);text-shadow:0 2px 0 #03417d,0 4px 10px #00245c}
+body.um-portal-on #stage .um-home-hero .um-muted{color:#e8f8ff}
+body.um-portal-on #stage .um-avatar{background:linear-gradient(145deg,#ffdf69,#ff8a17)!important;border:3px solid #fff2a8!important;box-shadow:0 4px 0 #9c4a00,0 0 18px #ffcf3d99;font-size:32px}
+body.um-portal-on #stage .um-metric{background:linear-gradient(145deg,#ffffff33,#001d5b55);border:1px solid #b6edff99;box-shadow:inset 0 1px 0 #fff7}
+body.um-portal-on #stage .um-metric b{color:#fff;text-shadow:0 2px 4px #001c55}
+body.um-portal-on #stage .um-metric small{color:#ffeb9c}
+body.um-portal-on #stage .um-section-head b{color:#fff;font-size:17px;text-shadow:0 2px 3px #00265e}
+body.um-portal-on #stage .um-section-head button{color:#ffe27a}
+body.um-portal-on #stage .um-game-grid{gap:11px}
+body.um-portal-on #stage .um-game-wrap{position:relative;min-height:145px;border-radius:19px;filter:drop-shadow(0 5px 0 #02275d)}
+body.um-portal-on #stage .um-game{position:relative;overflow:hidden;width:100%;height:100%;min-height:145px;padding:13px 12px 14px!important;border:3px solid #ffe18a!important;border-radius:19px!important;color:#fff!important;text-align:center!important;background:linear-gradient(145deg,#ffbd25,#ed6b09 65%,#b83b06)!important;box-shadow:inset 0 2px 0 #fff9,inset 0 -5px 0 #8f310055,0 2px 0 #8e4a00!important;text-shadow:0 2px 2px #632500}
+body.um-portal-on #stage .um-game:before{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(180deg,#fff5,transparent);pointer-events:none}
+body.um-portal-on #stage .um-game .gico{position:relative;display:grid;place-items:center;min-height:65px;font-size:clamp(34px,9vw,52px)!important;line-height:1.05;margin:0 auto 7px!important;filter:drop-shadow(0 4px 2px #57250066)}
+body.um-portal-on #stage .um-game b{position:relative;font-size:clamp(13px,3.5vw,16px)!important;line-height:1.18;color:#fff!important;text-shadow:0 2px 2px #632500}
+body.um-portal-on #stage .um-game small{position:relative;color:#fff5d6!important;font-size:10px!important}
+body.um-portal-on #stage .um-game-wrap:nth-child(6n+2) .um-game{background:linear-gradient(145deg,#36baff,#1766dc 65%,#073b9a)!important;border-color:#a6e8ff!important;box-shadow:inset 0 2px 0 #fff9,inset 0 -5px 0 #062b7855,0 2px 0 #06458a!important}
+body.um-portal-on #stage .um-game-wrap:nth-child(6n+3) .um-game{background:linear-gradient(145deg,#42e96c,#0d9b48 65%,#06602f)!important;border-color:#b9ff9c!important;box-shadow:inset 0 2px 0 #fff9,inset 0 -5px 0 #004b2855,0 2px 0 #075d32!important}
+body.um-portal-on #stage .um-game-wrap:nth-child(6n+4) .um-game{background:linear-gradient(145deg,#b78aff,#7545d9 65%,#45208f)!important;border-color:#e4caff!important}
+body.um-portal-on #stage .um-game-wrap:nth-child(6n+5) .um-game{background:linear-gradient(145deg,#ff7c91,#e83d61 65%,#a91f4b)!important;border-color:#ffc1c8!important}
+body.um-portal-on #stage .um-game-wrap:nth-child(6n) .um-game{background:linear-gradient(145deg,#44e2e8,#087eb7 65%,#064e8b)!important;border-color:#b7ffff!important}
+body.um-portal-on #stage .um-fav-toggle{background:linear-gradient(145deg,#ffdf70,#f18b09)!important;border:2px solid #fff0a5!important;color:#623000!important;box-shadow:0 3px 0 #874000}
+body.um-portal-on #stage .um-portal-btn,body.um-portal-on #stage .um-action{background:linear-gradient(145deg,#ffcf37,#ff8615 70%,#db4b08)!important;border:2px solid #fff0a5!important;border-radius:15px!important;color:#fff!important;text-shadow:0 2px 2px #713000;box-shadow:0 4px 0 #8a4300,inset 0 1px 0 #fff9!important}
+body.um-portal-on #stage .um-portal-btn.primary{background:linear-gradient(145deg,#8cff45,#22c947 60%,#07913a)!important;border-color:#d6ff9e!important;box-shadow:0 4px 0 #075c2b,inset 0 1px 0 #fff9!important}
+body.um-portal-on #stage .um-filter button{background:linear-gradient(145deg,#1269bd,#073d88)!important;border:1px solid #62cfff!important;color:#fff!important}
+body.um-portal-on #stage .um-filter button.on{background:linear-gradient(145deg,#ffe35b,#ff9417)!important;color:#552500!important;border-color:#fff0a5!important}
+body.um-portal-on #stage .um-search{background:#f4fbff!important;color:#102b56!important;border:2px solid #5bd7ff!important}
+body.um-portal-on #umPortalNav{background:linear-gradient(145deg,#0755a8f5,#031d55f5)!important;border:2px solid #40cfff!important;box-shadow:0 6px 0 #02133d,0 12px 30px #00133c99,inset 0 1px 0 #fff6!important}
+body.um-portal-on #umPortalNav button{color:#d7efff}
+body.um-portal-on #umPortalNav button[aria-current="page"]{background:linear-gradient(145deg,#ffdc45,#ff8515)!important;color:#552600!important;border:1px solid #fff0a5!important}
+body.um-portal-on #stage .um-empty{background:#073a83aa;border:2px dashed #5ecfff;color:#e5f7ff}
+body.um-portal-on #stage .chips .chip{background:#ffdf4a;color:#553000;border:1px solid #fff0a5}
+body.um-portal-on #stage .um-brand-ribbon{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:10px 2px 13px;padding:10px 12px;border:2px solid #ffdb57;border-radius:16px;background:linear-gradient(100deg,#ffb51c,#ff7a0b 48%,#ffb51c);box-shadow:0 4px 0 #8b4200,0 8px 18px #001b4d88,inset 0 1px 0 #fff9;color:#542300;text-align:center;text-shadow:0 1px 0 #fff8}
+body.um-portal-on #stage .um-brand-ribbon b{font-size:15px;font-weight:1000;letter-spacing:.5px}
+body.um-portal-on #stage .um-brand-ribbon span:not(.um-brand-crown):not(.um-brand-award){font-size:9px;font-weight:1000;letter-spacing:.6px}
+body.um-portal-on #stage .um-brand-ribbon .um-brand-crown,body.um-portal-on #stage .um-brand-ribbon .um-brand-award{font-size:20px;filter:drop-shadow(0 2px 1px #813900)}
+@media(max-width:380px){body.um-portal-on #stage .um-game,body.um-portal-on #stage .um-game-wrap{min-height:132px}body.um-portal-on #stage .um-game .gico{min-height:56px;font-size:36px!important}body.um-portal-on #stage .um-game{padding:10px 7px!important}}
+@media(min-width:700px){body.um-portal-on #stage .um-game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}body.um-portal-on #stage .um-game,body.um-portal-on #stage .um-game-wrap{min-height:158px}body.um-portal-on #stage .um-game .gico{min-height:76px;font-size:56px!important}}
 </style>
 <meta name="um-standalone-build" content="1">
 </head>
@@ -32962,6 +33015,7 @@ var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
 hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
+var brandRibbon=el("div","um-brand-ribbon");brandRibbon.innerHTML='<span class="um-brand-crown">👑</span><b>УМНЫЙ МОЗГ</b><span>ИГРАЙ · РАЗВИВАЙСЯ · ПОБЕЖДАЙ!</span><span class="um-brand-award">🏆</span>';r.appendChild(brandRibbon);
 r.appendChild(heading("Продолжить"));
 r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){launchLevel(save.level||1);},"um-portal-btn primary"));
 r.appendChild(heading("Быстрый доступ"));

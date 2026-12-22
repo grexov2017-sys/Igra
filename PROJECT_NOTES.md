@@ -136,3 +136,7 @@
 
 - Серверная безопасность присутствия: найден риск прямой подмены клиентом `state` и `room_id`. В миграции убраны прямые INSERT/UPDATE права на `um_presence`; добавлена RPC `um_set_presence`, которая принимает только обычные состояния и вычисляет активную дуэль/комнату по серверному членству. Обновлены структурные тесты и документация. Коммиты: `496d42770e9efe22a4685351fa7b2214e7c8deac`, `6319a9f20a0e67ad63593fe75810fe9783e39037`, `f42130c8e07462f2895eceadb19ce374c59f782c`, `04ad1ea632278ae2c91581cfc8b9df8e6b67e1a6`, `a9d6b5a549ce230b5456029c46c7aa546bf60115`, `7b657c7a8fbca64ba735c3844ae278947282a881`.
 - Важно: миграция всё ещё только в репозитории; в Supabase не применялась. Нужен CI и затем staging-интеграционный тест SQL/RLS/RPC до включения presence/дуэлей.
+
+
+## Multiplayer room lifecycle hardening — 2026-12-22
+- Accepted invitations create active rooms; `um_leave_game_room` closes a room, removes all memberships, and resets both players' presence. Source-level tests cover access checks and cleanup. Migration remains undeployed pending staging validation.

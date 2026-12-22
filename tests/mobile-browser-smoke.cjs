@@ -51,6 +51,8 @@ const {chromium}=require("playwright");
         };
       },key);
       await page.waitForTimeout(60);
+      // Hide the seasonal intro layer in every game screenshot so the actual board and controls are audited.
+      await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
       const view=await page.evaluate(()=>({
         type:window.__UM_DEBUG__.Play.type,
         hasState:!!window.__UM_DEBUG__.Play.state,

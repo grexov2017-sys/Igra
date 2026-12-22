@@ -273,7 +273,7 @@ const {chromium}=require("playwright");
     assert.ok(desktopChess.pageWidth<=desktopChess.viewportWidth+2,"Desktop chess has no horizontal page overflow");
     await page.waitForTimeout(500);
     require("node:fs").mkdirSync("artifacts",{recursive:true});
-    await page.screenshot({path:"artifacts/chess-knight-desktop.png",fullPage:false});
+    await page.screenshot({path:"artifacts/chess-knight-desktop.png",fullPage:false,timeout:60000,animations:"disabled"});
     assert.deepEqual(errors,[],"no uncaught browser errors after desktop 3D chess render");
     console.log("Mobile browser smoke passed: "+keys.length+" games and 4 portal screens checked; UI geometry:",JSON.stringify(uiAudit));
   }finally{

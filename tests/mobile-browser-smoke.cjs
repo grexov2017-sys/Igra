@@ -218,6 +218,23 @@ const {chromium}=require("playwright");
     }));
     assert.equal(album.categories,10,"coloring album presents ten separate categories");
     assert.ok(album.lockText,"later pictures show sequential lock guidance");
+    const albumLayout=await page.evaluate(()=>{
+      const root=document.querySelector("#stage .card");
+      const categories=[...root.querySelectorAll("button")].filter(b=>/\/1000 открыто/.test(b.innerText));
+      const chips=[...root.querySelectorAll(".chips .chip")];
+      return {
+        categoryCount:categories.length,
+        categoryTextOverflow:categories.filter(b=>{const s=b.children[1];return !s||s.scrollWidth>s.clientWidth+2||s.getBoundingClientRect().right>b.getBoundingClientRect().right+2;}).length,
+        chipOverflow:chips.filter(c=>c.scrollWidth>c.clientWidth+2).length,
+        cardOverflow:categories.filter(b=>b.scrollWidth>b.clientWidth+2).length,
+        pageWidth:document.documentElement.scrollWidth,
+        viewportWidth:document.documentElement.clientWidth
+      };
+    });
+    assert.equal(albumLayout.categoryCount,10,"all ten coloring categories render their own responsive cards");
+    assert.equal(albumLayout.categoryTextOverflow,0,"coloring category names and progress labels fit inside their cards: "+JSON.stringify(albumLayout));
+    assert.equal(albumLayout.chipOverflow,0,"coloring album summary chips wrap instead of clipping: "+JSON.stringify(albumLayout));
+    assert.equal(albumLayout.cardOverflow,0,"coloring category cards have no internal horizontal overflow: "+JSON.stringify(albumLayout));
     const dimensions=await page.evaluate(()=>({
       viewport:document.documentElement.clientWidth,
       document:document.documentElement.scrollWidth,

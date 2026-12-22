@@ -177,3 +177,10 @@
 - The earlier coloring screenshot also contained a transient difficulty toast over the bottom action row. The screenshot harness now hides transient toast overlays as well as the intro splash so per-game captures show the actual game UI rather than temporary notifications.
 - Corrected the mobile audit JSON writer to emit a valid newline-terminated JSON document and added in-test parsing/assertions for game count, complete game-key list and four portal screens.
 - Clarified the catalogue count: 33 core games already include tic-tac-toe; the separately registered coloring album makes 34 entries in the debug registry. Durak and Poker remain excluded.
+
+
+## Coloring album mobile text-fit correction (2026-12-22)
+- Reviewed all 34 per-game phone screenshots from the completed Playwright run. The coloring album's two-column category cards clipped long Russian names and the summary chip was forced into one horizontal line on a 320px viewport, even though the page itself had no horizontal document overflow.
+- Updated the album summary chips to wrap, and constrained category and page tiles with `min-width:0`, responsive font sizing, explicit flex sizing and safe word wrapping. Long labels such as «Подводный мир» and «Города и здания» now wrap inside their own cards rather than being cut off.
+- Added browser-level geometry assertions for all ten category cards, their text/progress labels and the summary chips. The main and standalone HTML builds were re-embedded from the exact same `games/coloring.js` module and remain byte-identical.
+- This is a mobile layout correction only; the separately recorded coloring illustration quality blocker remains open.

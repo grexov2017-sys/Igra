@@ -16597,6 +16597,34 @@ if(doc.readyState==="loading")on(doc,"DOMContentLoaded",function(){boot();});
 else boot();
 }
 </script>
+<script id="umStartupRecoveryV1">
+/* Независимая страховка запуска: не вмешивается в обычный запуск и не перезапускает активную игру. */
+(function(w,d){
+"use strict";
+function show(message){
+ if(d.getElementById("umStartupRecoveryNotice"))return;
+ var box=d.createElement("div");
+ box.id="umStartupRecoveryNotice";
+ box.style.cssText="position:fixed;inset:auto 10px 10px;z-index:100000;background:#32101a;color:#fff;padding:16px;border:1px solid #ff7785;border-radius:14px;font:14px/1.5 system-ui;box-shadow:0 8px 32px #0009";
+ var p=d.createElement("div");p.textContent=message;
+ var b=d.createElement("button");b.type="button";b.textContent="Перезапустить без старого кэша";
+ b.style.cssText="margin-top:12px;padding:12px 16px;border:0;border-radius:10px;font-weight:800;background:#ffd36b;color:#241600";
+ b.onclick=function(){try{location.hash="safe";location.reload();}catch(e){location.reload();}};
+ box.appendChild(p);box.appendChild(b);(d.body||d.documentElement).appendChild(box);
+}
+function check(){
+ var A=w.__UM_DEBUG__,body=d.body,stage=d.getElementById("stage");
+ if(!A||!A.Screens){
+  show("Игровое ядро не завершило инициализацию. Перезапуск без старого кэша может устранить конфликт сохранённого обновления.");
+  return;
+ }
+ if(body&&body.getAttribute("data-game")==="menu"&&stage&&!stage.querySelector("button.tile")){
+  try{A.Screens.menu();}catch(e){show("Не удалось восстановить главное меню: "+String(e&&e.message||e));}
+ }
+}
+w.setTimeout(check,12000);
+})(window,document);
+</script>
 <!-- ============================================================
      UM FIT · ПОЛНАЯ АДАПТАЦИЯ ИГРОВЫХ ПОЛЕЙ ПОД ЛЮБОЙ ЭКРАН
      Вставить целиком ПЕРЕД закрывающим </body> (после основного скрипта).

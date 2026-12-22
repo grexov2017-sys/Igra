@@ -33976,8 +33976,9 @@ if(value.seq!=null&&(!Number.isSafeInteger(value.seq)||value.seq<0))return{ok:fa
 if(value.payload!=null){
 var raw;try{raw=JSON.stringify(value.payload);}catch(e){return{ok:false,reason:"payload-json"};}
 if(raw.length>16000)return{ok:false,reason:"payload-size"};
-if(P.hasModule("integrityGuard")){
-var check=P.module("integrityGuard").validateRecord(value.payload,8);
+var guard=P.getModule("integrityGuard");
+if(guard){
+var check=guard.validateRecord(value.payload,8);
 if(!check.ok)return{ok:false,reason:"payload-unsafe",issues:check.issues};
 }}
 return{ok:true,value:{type:type,id:id||null,roomId:room||null,seq:value.seq==null?null:value.seq,payload:value.payload==null?null:value.payload,at:Number.isFinite(+value.at)?+value.at:0}};

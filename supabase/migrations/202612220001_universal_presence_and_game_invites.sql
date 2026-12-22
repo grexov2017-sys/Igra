@@ -123,8 +123,6 @@ grant select on public.um_game_rooms, public.um_game_room_members to authenticat
 
 -- Clients may request ordinary presence states, but cannot assign room membership,
 -- offline status, or duel status. Active duel membership is derived from server tables.
--- Clients may request ordinary presence states, but cannot assign room membership,
--- offline status, or duel status. Active duel membership is derived from server tables.
 create or replace function public.um_set_presence(
   p_nickname text default null,
   p_game_key text default null,

@@ -9823,7 +9823,7 @@ cv.addEventListener("touchmove",function(e){for(var i=0;i<e.changedTouches.lengt
 cv.addEventListener("touchend",function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];pu(t.identifier,t.clientX,t.clientY);}e.preventDefault();},{passive:false});}
 cv.addEventListener("wheel",function(e){e.preventDefault();st.trd=clamp(st.trd*(e.deltaY>0?1.1:.9),5,34);st.user=true;},{passive:false});
 cv.addEventListener("contextmenu",function(e){e.preventDefault();});}
-function loop(){if(st.dead)return;st.raf=requestAnimationFrame(loop);if(doc.hidden)return;
+function loop(){if(st.dead)return;if(doc.hidden){st.raf=0;return;}st.raf=requestAnimationFrame(loop);
 var t=hrNow(),i,id;
 for(i=st.tw.length-1;i>=0;i--){var w=st.tw[i],k=(t-w.t0)/w.d;if(k<0)continue;if(k>1)k=1;
 w.u(w.e(k));if(k===1){st.tw.splice(i,1);if(w.n)w.n();st.shDirty=true;}}
@@ -9854,6 +9854,8 @@ dp[i*3+1]=dustBase[i*3+1]+Math.sin(t*.0003+dustPh[i])*.45;}
 dustGeo.attributes.position.needsUpdate=true;
 if(st.tw.length||st.shDirty){ren.shadowMap.needsUpdate=true;st.shDirty=false;}
 ren.render(scn,cam);}
+function visibility(){if(doc.hidden){if(st.raf){cancelAnimationFrame(st.raf);st.raf=0;}return;}if(st.ready&&!st.dead&&!st.raf)st.raf=requestAnimationFrame(loop);}
+doc.addEventListener("visibilitychange",visibility);
 need(function(ok){if(st.dead)return;if(!ok){fail("Не удалось загрузить 3D-движок (CDN)");return;}init();});
 return{mode:"3d",root:root,
 render:function(list){st.list=list||[];if(st.ready)pieces();},
@@ -9863,7 +9865,7 @@ dots:function(arr){st.dots=arr||[];st.fxDirty=true;},
 onTap:function(cb){st.tap=cb;},
 size:function(){fit(false);},
 setSkin:function(){if(st.ready)applySkins();},
-destroy:function(){st.dead=true;if(st.raf)cancelAnimationFrame(st.raf);if(ro)ro.disconnect();
+destroy:function(){st.dead=true;doc.removeEventListener("visibilitychange",visibility);if(st.raf)cancelAnimationFrame(st.raf);st.raf=0;if(ro)ro.disconnect();
 for(var id in st.pieces){var d=st.pieces[id].g.userData.disp||[];
 for(var j=0;j<d.length;j++){if(d[j]&&d[j].dispose)d[j].dispose();}}
 st.pieces={};

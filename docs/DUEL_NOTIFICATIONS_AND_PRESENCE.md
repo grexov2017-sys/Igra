@@ -54,3 +54,10 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 - A source audit found the first migration draft had a truncated table declaration and misplaced SQL fragments; it was replaced with a complete ordered schema, explicit room foreign-key constraint, and the same locked/idempotent RPC contract.
 - The migration test now checks table ordering, required constraints, disabled-by-default multiplayer, RLS/grants, atomic room creation, and transaction boundaries. The CI run must pass this updated test before the migration is considered verified.
 - Multiplayer registry rows are deliberately disabled by default (including chess). This prevents creating a duel room that has no server-authoritative game engine behind it.
+
+
+### Presence write hardening (2026-12-22)
+- Direct client INSERT/UPDATE on `um_presence` is revoked; authenticated clients have read-only table access.
+- Added authenticated `um_set_presence(p_nickname,p_game_key,p_state)` RPC. It accepts only `online`, `lobby`, `opening_game`, and `playing`; it rejects client attempts to set `in_duel` or `offline`.
+- The RPC derives active duel state and room/game identifiers from server-side room membership. The client cannot supply a room id.
+- This remains an unapplied migration. SQL structure tests do not replace execution against a staging Supabase project.

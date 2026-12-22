@@ -22,8 +22,9 @@ const {chromium}=require("playwright");
       const tiny=buttons.filter(el=>el.offsetHeight<30&&!el.classList.contains("mnc")&&!el.classList.contains("nnc")).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:el.offsetHeight,cls:String(el.className||"").slice(0,50)}));
       const gridCellHeights=buttons.filter(el=>el.classList.contains("mnc")||el.classList.contains("nnc")).map(el=>el.offsetHeight);
       const unlabeled=buttons.filter(el=>!(el.innerText||"").trim()&&!el.getAttribute("aria-label")&&!el.title).length;
-      return {stageWidth:Math.round(sr.width),cards:cards.length,maxCardCenterOffset:Math.round(Math.max(0,...offsets)),buttons:buttons.length,
-        minButtonHeight:buttons.length?Math.min(...buttons.map(el=>el.offsetHeight)):0,
+      const controlButtons=buttons.filter(el=>!el.classList.contains("mnc")&&!el.classList.contains("nnc"));
+      return {stageWidth:Math.round(sr.width),cards:cards.length,maxCardCenterOffset:Math.round(Math.max(0,...offsets)),buttons:controlButtons.length,
+        minButtonHeight:controlButtons.length?Math.min(...controlButtons.map(el=>el.offsetHeight)):0,
         gridCellMinHeight:gridCellHeights.length?Math.min(...gridCellHeights):0,tiny:tiny.slice(0,8),unlabeled,controlsOutside:out.length,pageWidth:document.documentElement.scrollWidth,viewportWidth:vw};
     });
     uiAudit.push({screen:label,...metrics});

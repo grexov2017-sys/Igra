@@ -277,6 +277,8 @@ const {chromium}=require("playwright");
     require("node:fs").mkdirSync("artifacts",{recursive:true});
     await page.screenshot({path:"artifacts/chess-knight-desktop.png",fullPage:false,timeout:60000,animations:"disabled"});
     assert.deepEqual(errors,[],"no uncaught browser errors after desktop 3D chess render");
+    require("node:fs").mkdirSync("artifacts",{recursive:true});
+    require("node:fs").writeFileSync("artifacts/mobile-ui-audit.json",JSON.stringify({viewport:{width:320,height:740,deviceScaleFactor:2},gameCount:keys.length,gameKeys:keys,screenCount:4,checks:uiAudit},null,2)+"\\n");
     console.log("Mobile browser smoke passed: "+keys.length+" games and 4 portal screens checked; UI geometry:",JSON.stringify(uiAudit));
   }finally{
     await browser.close();

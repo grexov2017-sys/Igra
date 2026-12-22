@@ -5820,12 +5820,20 @@ var side=S.my,r,c;
 var hits=[];
 for(r=0;r<10;r++)for(c=0;c<10;c++)if(side.shots[r][c]===2)hits.push([r,c]);
 if(hits.length){
-var list=[],seen={};
-hits.forEach(function(p){
-D4.forEach(function(d){
-var a=p[0]+d[0],b=p[1]+d[1],key=a+","+b;
-if(a>=0&&a<10&&b>=0&&b<10&&!seen[key]){
-seen[key]=1;list.push([a,b]);}});});
+var list=[],seen={},sameRow=hits.every(function(p){return p[0]===hits[0][0];}),sameCol=hits.every(function(p){return p[1]===hits[0][1];});
+/* При двух и более попаданиях в одну линию проверяем только оба конца найденной цепочки.
+   При единственном попадании или неоднозначной геометрии проверяем четыре соседние клетки. */
+if(hits.length>1&&(sameRow||sameCol)){
+ var axis=sameRow?1:0,fixed=hits[0][1-axis];
+ var coords=hits.map(function(p){return p[axis];}),lo=Math.min.apply(Math,coords),hi=Math.max.apply(Math,coords);
+ [[lo-1,fixed],[hi+1,fixed]].forEach(function(q){var rr=axis===1?q[1]:q[0],cc=axis===1?q[0]:q[1],key=rr+","+cc;if(rr>=0&&rr<10&&cc>=0&&cc<10&&!seen[key]){seen[key]=1;list.push([rr,cc]);}});
+}else{
+ hits.forEach(function(p){
+  D4.forEach(function(d){
+   var a=p[0]+d[0],b=p[1]+d[1],key=a+","+b;
+   if(a>=0&&a<10&&b>=0&&b<10&&!seen[key]){seen[key]=1;list.push([a,b]);}});
+ });
+}
 var valid=list.filter(function(p){return side.shots[p[0]][p[1]]===0;});
 if(valid.length){
 if(S.aiNoise&&Math.random()<S.aiNoise*.5)return valid[Math.floor(Math.random()*valid.length)];

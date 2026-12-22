@@ -48,6 +48,6 @@ console.log("Tetris: all 7 tetrominoes, rotation cell counts, four-turn cycle, w
 /* Tetris RAF must stop in background, resume once, and unregister on teardown. */
 assert.ok(html.includes('if(!S.raf&&!S.over&&!doc.hidden){'),"Tetris draw must not start RAF while hidden");
 assert.ok(html.includes('if(Play.state!==S||S.over||doc.hidden){S.raf=0;return;}'),"Tetris RAF loop must terminate when hidden");
-assert.ok(html.includes('if(S._vis)doc.removeEventListener("visibilitychange",S._vis);'),"Tetris redraw must remove its previous visibility listener");
+assert.ok(html.includes("if(!S._vis){"),"Tetris installs one stable visibility listener instead of re-registering each frame");
 assert.ok(html.includes('doc.addEventListener("visibilitychange",S._vis);'),"Tetris must register a visibility listener");
 assert.ok(html.includes('if(S._vis){doc.removeEventListener("visibilitychange",S._vis);S._vis=null;}'),"Tetris stop must remove its visibility listener");

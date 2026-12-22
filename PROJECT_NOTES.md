@@ -196,3 +196,11 @@
 - Updated the shared 2D board renderer's Russian-checkers piece artwork in both standalone HTML builds. Ordinary pieces now render as dimensional cylindrical checkers with a visible thick side wall, beveled rim, inset glossy top, reflected highlights and a soft ground shadow instead of the previous shallow flat ellipse.
 - Kings receive a raised gold crown element on top of the same piece body. The board remains interactive and all pieces continue to be driven by the existing game state and legal-move engine; no rule or move logic was changed.
 - The two standalone HTML files were updated from the same exact source content. Await automated CI regression and screenshot review before calling the visual pass validated. Physical Honor/Android testing remains outstanding.
+
+
+## Текущая контрольная точка — CI после интеграции личного кабинета (2026-12-22)
+- Проверен последний commit main: `5a760f60a4e4a7ff17c3bf7a7d6af64f39bb536a` («Добавить интеграционный модуль личного кабинета»).
+- GitHub Actions run #581 завершился ошибкой на первом шаге `scripts/check-html.mjs`: канонический `Hello World.html` и standalone release HTML различаются. Остальные проверки этого запуска были пропущены, поэтому нельзя считать личный кабинет или сборку прошедшими полную регрессию.
+- Следующий обязательный блокер перед завершением текущего этапа: устранить рассинхронизацию канонической сборки и release-файла, затем повторно выполнить полный CI и мобильный smoke всех 33 игр. Не отмечать этап готовым до успешного результата.
+- Не менять правила игр и не возвращать «Дурака»/«Покер». Не заявлять физическую проверку на Honor/Android: её ещё не было.
+- По ограничению рабочего исходника продолжать функциональную разработку только в `Hello World.html`; не менять остальные исходники без отдельного разрешения. Запись контрольной точки добавлена в заметки, чтобы ошибка CI не потерялась между чатами.

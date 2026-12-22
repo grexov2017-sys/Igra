@@ -1372,6 +1372,24 @@ body.um-portal-on #stage .card .card,body.um-portal-on #stage .sheet{background:
 body.um-portal-on #stage .board,body.um-portal-on #stage .game-board{border:2px solid #56d4ff!important;box-shadow:0 5px 0 #03275f,0 10px 24px #00143d88}
 body.um-portal-on #stage .btn:active{filter:brightness(1.13);transform:translateY(2px)}
 @media(prefers-reduced-motion:no-preference){body.um-portal-on #stage .um-game-wrap{animation:um-card-float 5s ease-in-out infinite}body.um-portal-on #stage .um-game-wrap:nth-child(3n){animation-delay:-1.7s}body.um-portal-on #stage .um-game-wrap:nth-child(3n+1){animation-delay:-3.2s}@keyframes um-card-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
+
+/* Original tactile three-in-a-row game surface. */
+body.um-portal-on #stage .ttt-shell{width:100%;max-width:560px;margin:0 auto;padding:clamp(14px,4vw,24px);border:2px solid #5bd8ff;border-radius:24px;background:radial-gradient(circle at 50% 0%,#168bdc,#07428e 62%,#04245e);box-shadow:0 7px 0 #021b4c,0 16px 30px #00133c99,inset 0 2px 0 #ffffff66;color:#fff;text-align:center}
+body.um-portal-on #stage .ttt-kicker{color:#ffe27a;font-size:11px;font-weight:1000;letter-spacing:2px}
+body.um-portal-on #stage .ttt-title{margin:4px 0;color:#fff;font-size:clamp(23px,6vw,32px);font-weight:1000;text-shadow:0 3px 0 #03417d,0 5px 12px #001c55}
+body.um-portal-on #stage .ttt-sub{margin:0 0 13px;color:#d9f4ff;font-size:13px}
+body.um-portal-on #stage .ttt-status{margin:0 auto 13px;padding:10px 12px;border:1px solid #ffe18a;border-radius:13px;background:linear-gradient(100deg,#ffcf37,#ff8615);color:#542600;font-weight:950;box-shadow:0 3px 0 #8b4200}
+body.um-portal-on #stage .ttt-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(100%,390px);margin:0 auto}
+body.um-portal-on #stage .ttt-cell{aspect-ratio:1;min-width:0;min-height:74px;border:3px solid #b5edff!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#cceaff)!important;color:#0b4a92!important;font-size:clamp(40px,12vw,68px)!important;font-weight:1000;line-height:1;box-shadow:inset 0 3px 0 #fff,0 5px 0 #04346f,0 8px 13px #001a4c88!important;text-shadow:0 2px 0 #fff}
+body.um-portal-on #stage .ttt-cell.x{color:#0874dc!important}
+body.um-portal-on #stage .ttt-cell.o{color:#ed6b0a!important}
+body.um-portal-on #stage .ttt-cell.win{background:linear-gradient(145deg,#fff18a,#ffb51c)!important;border-color:#fff!important;animation:ttt-win .55s ease-in-out infinite alternate}
+body.um-portal-on #stage .ttt-cell:disabled{opacity:1}
+body.um-portal-on #stage .ttt-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:14px auto 0;max-width:390px}
+body.um-portal-on #stage .ttt-action{min-height:48px;padding:11px 14px;border:2px solid #a9eaff;border-radius:14px;background:linear-gradient(145deg,#1676c8,#06418c);color:#fff;font-weight:900;box-shadow:0 4px 0 #02275d}
+body.um-portal-on #stage .ttt-action.primary{background:linear-gradient(145deg,#8cff55,#20c94d 70%,#07883a);border-color:#dcffae;color:#064321;box-shadow:0 4px 0 #075c2b}
+body.um-portal-on #stage .ttt-foot{margin:12px auto 0;max-width:390px;color:#d5efff;font-size:12px;line-height:1.45}
+@keyframes ttt-win{to{transform:scale(1.035);filter:brightness(1.1)}}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
@@ -33165,5 +33183,42 @@ if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();
 })();
 </script>
+
+<script data-um-bundle="game-tictactoe">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0;
+function line(b){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<L.length;i++){var a=L[i];if(b[a[0]]&&b[a[0]]===b[a[1]]&&b[a[1]]===b[a[2]])return{who:b[a[0]],cells:a};}return null;}
+function empty(b){var a=[];for(var i=0;i<9;i++)if(!b[i])a.push(i);return a;}
+function result(S){var w=line(S.board);if(w){S.done=true;S.winner=w.who;S.winning=w.cells;return;}if(!empty(S.board).length){S.done=true;S.winner="draw";}}
+function place(S,i){if(S.done||S.board[i])return false;S.board[i]=S.turn;S.moves++;result(S);if(!S.done)S.turn=S.turn==="X"?"O":"X";return true;}
+function aiMove(S){
+var e=empty(S.board);if(!e.length)return;
+function pick(mark){for(var j=0;j<e.length;j++){var b=S.board.slice();b[e[j]]=mark;if(line(b))return e[j];}return -1;}
+var n=pick("O");if(n<0)n=pick("X");if(n<0&&S.board[4]==="")n=4;
+if(n<0){var c=e.filter(function(x){return x%2===0;});if(c.length)n=c[Math.floor(Math.random()*c.length)];}
+if(n<0)n=e[Math.floor(Math.random()*e.length)];
+if(n>=0)place(S,n);
+}
+function el(tag,cls,txt){var x=D.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;}
+var api={
+gen:function(c){return{board:["","","","","","","","",""],turn:"X",mode:"ai",done:false,winner:null,winning:[],moves:0,level:c&&c.level||1};},
+tap:function(S,i){if(!S||S.done||i<0||i>8||S.board[i]||(S.mode==="ai"&&S.turn!=="X"))return;place(S,i);if(!S.done&&S.mode==="ai"&&S.turn==="O")aiMove(S);api.draw(S);},
+draw:function(S){if(!S)return;var root=el("section","ttt-shell");var head=el("div","ttt-head");head.appendChild(el("div","ttt-kicker","ДУЭЛЬ УМА"));head.appendChild(el("h2","ttt-title","Крестики-нолики"));head.appendChild(el("p","ttt-sub","Продумай ход и собери три символа в линию."));root.appendChild(head);
+var score=el("div","ttt-status");score.textContent=S.done?(S.winner==="draw"?"Ничья! Отличная партия.":(S.winner==="X"?"Победа!":"Победили нолики!")):(S.mode==="ai"?(S.turn==="X"?"Твой ход — крестики":"Компьютер думает…"):"Ход игрока "+S.turn);root.appendChild(score);
+var board=el("div","ttt-board");board.setAttribute("role","group");board.setAttribute("aria-label","Поле крестики-нолики");
+for(var i=0;i<9;i++){(function(n){var b=el("button","ttt-cell"+(S.winning.indexOf(n)>=0?" win":"")+(S.board[n]==="X"?" x":"")+(S.board[n]==="O"?" o":""),S.board[n]||"");b.type="button";b.disabled=!!S.done||!!S.board[n]||(S.mode==="ai"&&S.turn!=="X");b.setAttribute("aria-label","Клетка "+(n+1)+(S.board[n]?", "+(S.board[n]==="X"?"крестик":"нолик"):" пустая"));b.addEventListener("click",function(){api.tap(S,n);});board.appendChild(b);})(i);}
+root.appendChild(board);
+var actions=el("div","ttt-actions");var mode=el("button","ttt-action",S.mode==="ai"?"👥 Играть вдвоём":"🤖 Играть против компьютера");mode.type="button";mode.setAttribute("aria-pressed",S.mode==="local"?"true":"false");mode.addEventListener("click",function(){S.mode=S.mode==="ai"?"local":"ai";S.board=["","","","","","","","",""];S.turn="X";S.done=false;S.winner=null;S.winning=[];S.moves=0;api.draw(S);});actions.appendChild(mode);
+var reset=el("button","ttt-action primary","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){S.board=["","","","","","","","",""];S.turn="X";S.done=false;S.winner=null;S.winning=[];S.moves=0;api.draw(S);});actions.appendChild(reset);root.appendChild(actions);
+var foot=el("div","ttt-foot",S.mode==="ai"?"Ты играешь крестиками. Компьютер блокирует угрозы и ищет выигрышный ход.":"Передавай устройство сопернику после каждого хода.");root.appendChild(foot);
+A.mount(root);},
+stop:function(){},help:"Классические крестики-нолики: три символа в ряд. Можно играть против компьютера или вдвоём на одном устройстве."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.tictactoe)return true;A.G.tictactoe=api;A.ORDER.push("tictactoe");A.META.tictactoe={n:"Крестики-нолики",i:"❎",d:"Собери три символа в линию"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
 </body>
 </html>

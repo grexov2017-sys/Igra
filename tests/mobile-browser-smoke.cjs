@@ -220,6 +220,35 @@ const {chromium}=require("playwright");
     assert.ok(dimensions.buttons.every(h=>h>=38),"coloring category and album controls have touch-friendly height");
     await page.locator("#stage button").filter({hasText:"Животные"}).first().click();
     await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
+    await page.waitForFunction(()=>{const c=document.querySelector("#stage canvas");return !!c&&c.width>0&&c.height>0;},null,{timeout:10000});
+    const coloringCanvas=await page.evaluate(()=>{
+      const canvas=document.querySelector("#stage canvas"),rect=canvas.getBoundingClientRect();
+      const root=canvas.parentElement.parentElement,note=root.querySelector(".note");
+      const before=note.textContent,palette=[...root.querySelectorAll(".color-swatch")];
+      const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+      let dark=0;for(let i=0;i<pixels.length;i+=16)if(pixels[i]<100&&pixels[i+1]<100&&pixels[i+2]<100)dark++;
+      for(let y=1;y<10;y++)for(let x=1;x<10;x++){
+        canvas.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:rect.left+rect.width*x/10,clientY:rect.top+rect.height*y/10}));
+        if(note.textContent!==before)return {width:canvas.width,height:canvas.height,dark,filled:true,status:note.textContent,
+          palette:palette.length,minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
+          accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
+      }
+      return {width:canvas.width,height:canvas.height,dark,filled:false,status:note.textContent,
+        palette:palette.length,minPaletteHeight:Math.min(...palette.map(b=>b.getBoundingClientRect().height)),
+        accessible:palette.every(b=>!!b.getAttribute("aria-label"))};
+    });
+    assert.ok(coloringCanvas.width>100&&coloringCanvas.height>100,"coloring page renders a full-size line-art canvas: "+JSON.stringify(coloringCanvas));
+    assert.ok(coloringCanvas.dark>80,"coloring canvas contains a visible black-outline illustration: "+JSON.stringify(coloringCanvas));
+    assert.ok(coloringCanvas.filled,"tapping an enclosed illustration region fills it: "+JSON.stringify(coloringCanvas));
+    assert.equal(coloringCanvas.palette,9,"coloring page shows nine color choices");
+    assert.ok(coloringCanvas.minPaletteHeight>=50,"color swatches are large enough for touch: "+JSON.stringify(coloringCanvas));
+    assert.ok(coloringCanvas.accessible,"every color swatch has an accessible label");
+    await page.screenshot({path:"artifacts/coloring-lineart-mobile.png",fullPage:false});
+    await page.locator("#stage button").filter({hasText:"Отменить"}).click();
+    const afterUndo=await page.locator("#stage .note").last().innerText();
+    assert.match(afterUndo,/Закрашено областей: 0 из/,"undo restores the previously unpainted region");
+    await page.locator("#stage button").filter({hasText:"Животные"}).first().click();
+    await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
     await page.waitForFunction(()=>document.querySelectorAll("#stage .color-swatch").length===9,null,{timeout:5000});
     const paletteAudit=await page.locator("#stage .color-swatch").evaluateAll(els=>els.map(el=>({
       number:(el.innerText||"").trim(),

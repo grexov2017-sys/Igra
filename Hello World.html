@@ -32562,7 +32562,12 @@ function makeOriginalLineArt(cat,index){
   } else {
     art='<circle cx="180" cy="135" r="55"/><path d="M125 125 Q180 65 235 125 L245 145 L115 145 Z"/><path d="M140 190 L220 190 L250 315 L110 315 Z"/><path d="M140 215 L65 285 L85 305 L155 260 M220 215 L295 285 L275 305 L205 260"/><path d="M145 315 L130 410 L170 410 L180 325 M215 315 L230 410 L190 410 L180 325"/><rect x="220" y="225" width="45" height="75" rx="8"/><path d="M155 140 Q180 155 205 140"/>';
   }
-  return start+art+'</g><path d="M25 440 H335" fill="none" stroke="#aaa" stroke-width="2"/></svg>';
+  var decor="";
+  for(var d=0;d<2+(cycle%5);d++){
+    var dx=22+((cycle*37+d*53)%316),dy=30+((cycle*61+d*31)%410),dr=3+((cycle+d)%5);
+    decor+='<circle cx="'+dx+'" cy="'+dy+'" r="'+dr+'"/>';
+  }
+  return start+art+decor+'</g><path d="M25 440 H335" fill="none" stroke="#aaa" stroke-width="2"/></svg>';
 }
 function drawLineArt(S,root){
   var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0];

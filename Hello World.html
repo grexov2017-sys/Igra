@@ -33187,10 +33187,13 @@ function finishBackgammon(S,winnerTurn){
   var paid=DB.get("um.backgammon.rewarded.v1",{});
   if(!paid||typeof paid!=="object")paid={};
   if(!paid[partyKey]){
-   paid[partyKey]=Date.now();var keys=Object.keys(paid);
-   if(keys.length>500){keys.sort(function(a,b){return paid[a]-paid[b];});for(var z=0;z<keys.length-400;z++)delete paid[keys[z]];}
-   DB.set("um.backgammon.rewarded.v1",paid);
-   try{UMX.add(playerWon?18:8,"Нарды · "+(playerWon?"победа":"участие")+" · "+(net?"онлайн":"ИИ"));}catch(e){}
+   var credited=false;
+   try{credited=UMX.add(playerWon?18:8,"Нарды · "+(playerWon?"победа":"участие")+" · "+(net?"онлайн":"ИИ"))>0;}catch(e){}
+   if(credited){
+    paid[partyKey]=Date.now();var keys=Object.keys(paid);
+    if(keys.length>500){keys.sort(function(a,b){return paid[a]-paid[b];});for(var z=0;z<keys.length-400;z++)delete paid[keys[z]];}
+    DB.set("um.backgammon.rewarded.v1",paid);
+   }
   }
  }
  try{if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon",playerWon?"win":"loss");}catch(e2){}

@@ -6753,7 +6753,7 @@ if(r2<0||r2>=n||c2<0||c2>=n||(y2===0&&x2===0))continue;
 var q2=S.g[r2][c2];
 if(q2.f)fl++;else if(!q2.o)closed++;}
 if(closed>0)best=Math.min(best,(q.n-fl)/closed);}
-return best;},
+return Math.max(0,Math.min(1,best));},
 draw:function(S){view(S,function(){
 var n=S.n,px=UM13.boxPx(n,54,3,80);
 var c=panel("Открой все клетки без мин. Флажок -- режим 🚩 или долгое нажатие.","Мин: "+S.m);

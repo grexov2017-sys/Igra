@@ -55,11 +55,13 @@ assert.ok(promotion&&promotion.promo);assert.equal(CK.make(cp,promotion).b[idx(0
 cp={b:Array(64).fill(0),turn:CK.W,half:30};cp.b[idx(5,0)]=CK.W;cp.b[idx(2,1)]=CK.B;
 assert.equal(CK.status(cp).reason,"draw");
 
-const chessAiStart=html.indexOf("var book=null,wk=null,broken=false,seq=0,jobs={},pending={},local=null,localT=0;");
-assert.ok(chessAiStart>0,"chess AI tracks not-yet-dispatched requests");
+const chessAiStart=html.indexOf("var book=null,wk=null,broken=false,seq=0,jobs={},local=null,localT=0;");
+assert.ok(chessAiStart>0,"chess AI request registry is present");
 const chessAiEnd=html.indexOf("/* === ChessBrain:",chessAiStart);
 const chessAiSource=html.slice(chessAiStart,chessAiEnd);
-assert.match(chessAiSource,/pending\[gate\]=\{resolve:resolve,timer:setTimeout/,"chess AI registers its delayed dispatch timer");
-assert.match(chessAiSource,/Object\.keys\(pending\)\.forEach/,"chess AI cancellation drains pending dispatches");
-assert.match(chessAiSource,/clearTimeout\(q\.timer\)/,"chess AI cancellation clears the delayed dispatch timer");
+assert.match(chessAiSource,/jobs\[id\]=\{res:finish,onInfo:onInfo,watch:0\}/,"chess AI tracks active worker requests");
+assert.match(chessAiSource,/jobs\[id\]\.watch=setTimeout/,"chess AI guards worker requests with a timeout");
+assert.match(chessAiSource,/Object\.keys\(jobs\)\.forEach/,"chess AI cancellation drains active jobs");
+assert.match(chessAiSource,/clearTimeout\(j\.watch\)/,"chess AI cancellation clears each request timeout");
+assert.match(chessAiSource,/j\.res\(\{move:0,cancelled:true\}\)/,"cancelled requests resolve cleanly rather than hanging");
 console.log("Chess and Checkers: chess perft/reference positions, castling, en passant, promotion, mate/stalemate; mandatory capture, multi-capture, flying kings and draughts promotion verified.",self.log);

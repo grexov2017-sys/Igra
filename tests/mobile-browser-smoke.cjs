@@ -67,10 +67,9 @@ const {chromium}=require("playwright");
       assert.ok(view.stageWidth>250,key+" has a usable mobile stage width");
       await inspectScreen("game:"+key);
       if(key==="chess"){
-        await page.waitForFunction(()=>{const nodes=[...document.querySelectorAll("#stage .chess-mode-btn")];return nodes.length===2&&nodes.every(el=>el.getBoundingClientRect().height>=42);},null,{timeout:5000});
-        const modeHeights=await page.locator("#stage .chess-mode-btn").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().height));
-        assert.equal(modeHeights.length,2,"Chess exposes both 2D and 3D mode controls");
-        assert.ok(modeHeights.every(height=>height>=42),"Chess mode controls have 42px mobile touch targets: "+JSON.stringify(modeHeights));
+        await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-ico[data-a=\"view\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
+        const modeControl=await page.locator("#stage .chesspro-ico[data-a=\"view\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
+        assert.ok(modeControl.height>=42&&modeControl.width>=42,"Chess 2D/3D mode toggle has a touch-friendly 42px target: "+JSON.stringify(modeControl));
       }
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2);
       assert.equal(overflow,false,key+" has no horizontal page overflow");

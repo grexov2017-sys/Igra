@@ -30927,20 +30927,32 @@ if(cfg.two){if(d===3){a=num(100,200);b=num(100,200);}else{a=num(lo,hi);b=num(lo,
 a=num(lo,hi);b=num(lo,hi);return a+"+"+b+"="+(a+b);}
 function scramble(target,k,R){
 var base=cellsOf(target),att,j;
-for(att=0;att<90;att++){
+for(att=0;att<120;att++){
 var cs=cloneCells(base),path=[],used={},ok=true;
 for(j=0;j<k;j++){
 var sl=slotsAll(cs),f,t,g=0,key;
+if(!sl.on.length||!sl.off.length){ok=false;break;}
 do{f=sl.on[R.int(sl.on.length)];t=sl.off[R.int(sl.off.length)];key=f.join(":")+"|"+t.join(":");g++;}
-while(g<70&&(used[key]||(f[0]===t[0]&&f[1]===t[1])));
-if(g>=70){ok=false;break;}
-used[key]=1;applyMove(cs,f,t);path.push({f:f,t:t});}
+while(g<90&&(used[key]||(f[0]===t[0]&&f[1]===t[1])));
+if(g>=90){ok=false;break;}
+used[key]=1;applyMove(cs,f,t);
+var mid=readCells(cs);
+if(mid===null||truth(mid).ok){ok=false;break;}
+path.push({f:f,t:t});}
 if(!ok)continue;
-var s=readCells(cs);
-if(s===null||s===target||truth(s).ok)continue;
+var start=readCells(cs);
+if(start===null||start===target||truth(start).ok)continue;
 if(k>1&&oneMove(cs,1).length)continue;
-var sol=[];for(j=path.length-1;j>=0;j--)sol.push({f:path[j].t,t:path[j].f});
-return{cells:cs,start:s,sol:sol};}
+var sol=[],test=cloneCells(cs),valid=true;
+for(j=path.length-1;j>=0;j--){
+var rev={f:path[j].t,t:path[j].f};
+if(!test[rev.f[0]]||!test[rev.f[0]].on[rev.f[1]]||!test[rev.t[0]]||test[rev.t[0]].on[rev.t[1]]){valid=false;break;}
+applyMove(test,rev.f,rev.t);
+var step=readCells(test);
+if(step===null||(j>0&&truth(step).ok)){valid=false;break;}
+sol.push(rev);}
+if(!valid||readCells(test)!==target||!truth(readCells(test)).ok)continue;
+return{cells:cs,start:start,sol:sol};}
 return null;}
 function planFor(lv){
 var boss=lv%10===0,kind="arith";
@@ -30960,21 +30972,28 @@ cells:puz.cells,start:puz.start,target:target,sol:puz.sol,fp:fp,
 hist:[],sel:null,hint:0,t0:Date.now(),solved:false,ui:null};}
 function makeLevel(lv,variant){
 lv=cl(Math.round(lv)||1,1,MAX);
-var plan=planFor(lv),att,v=(variant|0);
-for(att=0;att<40;att++){
-var R=mb32(hash("matches|v1|"+lv+"|"+(v+att)));
+var plan=planFor(lv),att,v=(variant|0),last=null;
+for(att=0;att<256;att++){
+var R=mb32(hash("matches|v2|"+lv+"|"+(v+att)));
 var target=targetFor(R,plan);
 var puz=scramble(target,plan.moves,R);
 if(!puz)continue;
 var fp=puz.start+"|"+plan.moves;
+last={target:target,start:puz.start,fp:fp};
 if(P.solvedLevels[fp])continue;
+if(puz.sol.length!==plan.moves||readCells(puz.cells)!==puz.start||truth(puz.start).ok)continue;
+var test=cloneCells(puz.cells),valid=true;
+for(var z=0;z<puz.sol.length;z++){
+var mv=puz.sol[z];
+if(!test[mv.f[0]]||!test[mv.f[0]].on[mv.f[1]]||!test[mv.t[0]]||test[mv.t[0]].on[mv.t[1]]){valid=false;break;}
+applyMove(test,mv.f,mv.t);
+var check=readCells(test);
+if(check===null||(z<puz.sol.length-1&&truth(check).ok)){valid=false;break;}}
+if(!valid||readCells(test)!==target||!truth(readCells(test)).ok)continue;
 P.solvedLevels[fp]=lv;trimReg();save();
 return finishState(lv,plan,puz,target,fp);}
-var fb=["1+1=2","2+2=4","1+2=3","3-1=2","2-1=1"],q;
-for(q=0;q<fb.length;q++){var R2=mb32(hash("matches|fb|"+lv+"|"+q)),p2=scramble(fb[q],1,R2);
-if(p2)return finishState(lv,{kind:"arith",boss:false,moves:1,dig:1,ops:["+","-"],two:false},p2,fb[q],p2.start+"|1");}
-return finishState(lv,{kind:"arith",boss:false,moves:1,dig:1,ops:["+","-"],two:false},
-{cells:cellsOf("7-1=2"),start:"7-1=2",sol:[{f:[0,"a"],t:[1,"v"]}]},"1+1=2","7-1=2|1");}
+throw new Error("Не удалось создать новое уникальное решаемое задание уровня "+lv+
+(last?" (последняя проверка: "+last.start+")":""));}
 function doMove(st,f,t){
 if(!st||st.solved||st.used>=st.limit)return false;
 if(!st.cells[f[0]]||!st.cells[f[0]].on[f[1]])return false;

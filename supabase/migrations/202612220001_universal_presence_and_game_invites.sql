@@ -304,6 +304,13 @@ begin
     return jsonb_build_object('status','declined','room_id',null);
   end if;
 
+  if not exists (
+    select 1 from public.um_multiplayer_game_registry
+    where game_key=v_inv.game_key and enabled=true
+  ) then
+    raise exception 'game is no longer enabled for multiplayer' using errcode = '22023';
+  end if;
+
   insert into public.um_game_rooms(game_key,created_by,status)
     values (v_inv.game_key,v_inv.from_user,'active')
     returning id into v_room;

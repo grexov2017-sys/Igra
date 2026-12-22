@@ -140,3 +140,10 @@
 
 ## Multiplayer room lifecycle hardening — 2026-12-22
 - Accepted invitations create active rooms; `um_leave_game_room` closes a room, removes all memberships, and resets both players' presence. Source-level tests cover access checks and cleanup. Migration remains undeployed pending staging validation.
+
+
+## Mobile visual audit — CI run #240 (2026-12-22)
+- Run #240 for commit `ff9116043c2344132458c27af85873f32cb4ed1d` completed successfully: all source invariants, coloring syntax/progression/persistence, game rules/campaign regressions, and the 33-game + 4-screen Playwright mobile smoke passed at 320×740.
+- Downloaded and inspected the actual `mobile-visual-audit` screenshot. Unlike the earlier failed audit, this image shows the chessboard and rendered pieces rather than the welcome splash. The board fits the phone width and the chess toolbar is visible. The knight is recognizable and smoothly curved at this scale, but this single viewport screenshot is not enough to certify the requested premium horse-head finish or desktop/3D appearance.
+- Visual follow-up: the fixed bottom action dock overlaps the lower chess navigation controls in the captured viewport. The current smoke checks horizontal clipping and touch targets but does not detect vertical occlusion. Add a vertical-visibility/overlap assertion and correct the chess panel's mobile bottom spacing/scroll behavior before considering mobile chess UI complete.
+- This is automated Chromium evidence only, not a physical Honor/Android acceptance test. Server-authoritative chess moves, anonymous Supabase Auth wiring, deployed migration, universal invitations for every game, and cross-device duel tests remain outstanding. Do not mark the project ready.

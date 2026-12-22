@@ -32292,7 +32292,6 @@ var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],bar=A.E("div"
 var grid=A.E("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
 var first=S.page*24+1,last=Math.min(1000,first+23);for(var i=first;i<=last;i++){(function(n){
 var unlocked=n<=S.progress[cat.id],b=A.E("button","btn");b.type="button";b.disabled=!unlocked;b.style.cssText="min-height:76px;white-space:normal;text-align:left;display:flex;gap:8px;align-items:center;opacity:"+(unlocked?"1":".48");
-var thumb=picture(cat,n),preview=thumb.map(function(row){return row.map(function(v){return v?String(v):"0";}).join("");}).join("/");
 b.innerHTML='<span style="font-size:26px">'+(unlocked?"🎨":"🔒")+'</span><span><b>'+title(cat,n)+'</b><br><small>'+(unlocked?"Открыта":"Сначала заверши предыдущую")+'</small></span>';
 b.onclick=function(){if(!unlocked)return;S.index=n;S.grid=picture(cat,n);S.paint=loadPaint(cat.id,n,S.grid);S.undo=[];S.done=false;draw(S);};grid.appendChild(b);
 })(i);}
@@ -32327,7 +32326,7 @@ draw(S);
 }
 function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
 A.ORDER.push("coloring");A.META.coloring={n:"Раскраски по номерам",i:"🖍️",d:"Альбом из 10 тематических коллекций"};
-A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран номер "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и закрашивай клетки цветом с соответствующим номером. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
+A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid||S.done)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&S.paint[y][x]!==S.grid[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбери цвет №"+S.selected+" для незавершённых клеток");return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и закрашивай клетки цветом с соответствующим номером. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
 })();
 
 </script>

@@ -67,6 +67,7 @@ const {chromium}=require("playwright");
       assert.ok(view.stageWidth>250,key+" has a usable mobile stage width");
       await inspectScreen("game:"+key);
       if(key==="chess"){
+        await page.waitForFunction(()=>{const nodes=[...document.querySelectorAll("#stage .chess-mode-btn")];return nodes.length===2&&nodes.every(el=>el.getBoundingClientRect().height>=42);},null,{timeout:5000});
         const modeHeights=await page.locator("#stage .chess-mode-btn").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().height));
         assert.equal(modeHeights.length,2,"Chess exposes both 2D and 3D mode controls");
         assert.ok(modeHeights.every(height=>height>=42),"Chess mode controls have 42px mobile touch targets: "+JSON.stringify(modeHeights));

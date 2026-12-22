@@ -32056,7 +32056,7 @@ function cellD(ch){var on={},j;for(j in BITS)if(DM[+ch]&BITS[j])on[j]=1;return{t
 function cellS(ch){if(ch==="=")return{t:"s",slots:["t","b2"],on:{t:1,b2:1},allow:"="};
 if(ch==="×")return{t:"s",slots:["x1","x2"],on:{x1:1,x2:1},allow:"×"};
 return{t:"s",slots:["h","v"],on:ch==="+"?{h:1,v:1}:{h:1},allow:"+-"};}
-function buildCells(s){var o=[],i,ch;for(i=0;i<s.length;i++){ch=s.charAt(i);o.push(ch>="0"&&ch<="9"?cellD(ch):cellS(ch));}return o;}
+function build(s){var o=[],i,ch;for(i=0;i<s.length;i++){ch=s.charAt(i);o.push(ch>="0"&&ch<="9"?cellD(ch):cellS(ch));}return o;}
 function dec(c){var k,arr=[],m=0,i;for(k in c.on)if(c.on[k])arr.push(k);
 if(c.t==="d"){for(i=0;i<arr.length;i++)m|=BITS[arr[i]]||0;for(var d=0;d<=9;d++)if(DM[d]===m)return String(d);return null;}
 arr.sort();var s=arr.join(",");for(i=0;i<c.allow.length;i++){var ch=c.allow.charAt(i);if((PAT[ch]||"").split(",").sort().join(",")===s)return ch;}return null;}
@@ -32082,7 +32082,7 @@ if(lv>=10)for(a=2;a<=12;a++)for(b=2;b<=9;b++)if(a*b<=99)o.push(a+"×"+b+"="+(a*b
 function stOf(lv,K,cs,s,tg,sol){return{mtFix:1,lv:lv,limit:K,used:0,cells:cs,startCells:clone(cs),start:s,target:tg,sol:sol,hist:[],sel:null,show:null,solved:false,hintN:0,t0:Date.now(),ui:null};}
 function make(lv){lv=cl(lv|0||1,1,3000);
 var K=lv%10===0?3:lv<40?1:2,TP=pool(lv),att,j;
-for(att=0;att<240;att++){var R=rg(hs("mfix|"+lv+"|"+att)),tg=TP[R.int(TP.length)],cs=buildCells(tg),path=[],ok=true,used={},i2;
+for(att=0;att<240;att++){var R=rg(hs("mfix|"+lv+"|"+att)),tg=TP[R.int(TP.length)],cs=build(tg),path=[],ok=true,used={},i2;
 for(j=0;j<K;j++){var sl=slotsOf(cs),intra=[],all=[],q;
 for(i2=0;i2<sl.on.length;i2++)for(q=0;q<sl.off.length;q++){var F=sl.on[i2],T=sl.off[q];
 if(F[0]===T[0]&&F[1]===T[1])continue;if(used[F.join(":")]||used[T.join(":")])continue;if(!legal(cs,F,T))continue;
@@ -32097,7 +32097,7 @@ if(!simPath(cs,sol))continue;
 if(K>1&&scan1(cs))continue;
 P.seen[fp]=1;var ks=Object.keys(P.seen);if(ks.length>4000)for(i2=0;i2<ks.length-3000;i2++)delete P.seen[ks[i2]];sv();
 return stOf(lv,K,cs,s,tg,sol);}
-var cs2=buildCells("7-1=2");return stOf(lv,1,cs2,"7-1=2","1+1=2",[{f:[0,"a"],t:[1,"v"]}]);}
+var cs2=build("7-1=2");return stOf(lv,1,cs2,"7-1=2","1+1=2",[{f:[0,"a"],t:[1,"v"]}]);}
 function targets(st,ci,k){var c=st.cells[ci];if(c.on[k])return false;
 var src=(st.sel&&st.sel[0]===ci)?st.sel[1]:null;
 c.on[k]=1;var ok,j,s2;
@@ -32178,7 +32178,7 @@ if(c.on[k]){if(st.sel&&st.sel[0]===ci&&st.sel[1]===k)st.sel=null;else{st.sel=[ci
 if(!st.sel){tst("Сначала выбери спичку",1500);snd("back");return;}
 if(!targets(st,ci,k)){tst("Сюда нельзя",1400);snd("back");return;}
 commit(st,st.sel,[ci,k]);}
-function build(st){TMR.forEach(clearTimeout);TMR=[];
+function renderBoard(st){TMR.forEach(clearTimeout);TMR=[];
 ROOT=A.E("div","card rise");
 var ch=A.E("div","chips");
 var lvP=A.E("span","chip acc",""),mdP=A.E("span","chip",""),scP=A.E("span","chip gold","");
@@ -32207,7 +32207,7 @@ st.ui=UI;scale(st);sync(st);}
 var ADAPTER={
 gen:function(c){var lv=(A&&A.Play&&A.Play.mode==="level"&&c&&c.level)?c.level:P.cur;return make(lv);},
 draw:function(st){if(!st||!st.mtFix)st=make(P.cur);S=st;
-if(!ROOT||!ROOT.parentNode||st.ui!==UI)build(st);else{scale(st);sync(st);}},
+if(!ROOT||!ROOT.parentNode||st.ui!==UI)renderBoard(st);else{scale(st);sync(st);}},
 stop:function(){TMR.forEach(clearTimeout);TMR=[];
 if(ROOT&&ROOT.parentNode)ROOT.parentNode.removeChild(ROOT);
 ROOT=null;UI=null;S=null;},

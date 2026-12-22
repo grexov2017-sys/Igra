@@ -68,8 +68,21 @@ const {chromium}=require("playwright");
       await inspectScreen("game:"+key);
       if(key==="chess"){
         await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-tile[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42;},null,{timeout:5000});
-        const chessControl=await page.locator("#stage .chesspro-btn[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
+        const chessControl=await page.locator("#stage .chesspro-tile[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
+      }
+      if(key==="wordsearch"){
+        await page.waitForFunction(()=>{const app=document.querySelector("#stage #slovolov-app");return !!app&&app.querySelectorAll(".slv-tile").length>=25;},null,{timeout:5000});
+        const slv=await page.locator("#stage #slovolov-app").evaluate(el=>({
+          tiles:el.querySelectorAll(".slv-tile").length,
+          targets:el.querySelectorAll(".slv-chip").length,
+          interim:!!el.querySelector(".slv-interim"),
+          width:el.getBoundingClientRect().width
+        }));
+        assert.ok(slv.tiles>=25,"WordSearch renders a playable letter grid: "+JSON.stringify(slv));
+        assert.ok(slv.targets>=3,"WordSearch renders word targets: "+JSON.stringify(slv));
+        assert.equal(slv.interim,false,"WordSearch does not show an interim placeholder");
+        assert.ok(slv.width>250,"WordSearch uses the mobile game width: "+JSON.stringify(slv));
       }
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2);
       assert.equal(overflow,false,key+" has no horizontal page overflow");

@@ -70,6 +70,21 @@ const {chromium}=require("playwright");
         await page.waitForFunction(()=>{const el=document.querySelector("#stage .chesspro-panel button[data-a=\"friends\"]");return !!el&&el.getBoundingClientRect().height>=42&&el.getBoundingClientRect().width>=42;},null,{timeout:5000});
         const chessControl=await page.locator("#stage .chesspro-panel button[data-a=\"friends\"]").evaluate(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}));
         assert.ok(chessControl.height>=42,"Chess friends tile has a touch-friendly 42px target: "+JSON.stringify(chessControl));
+        // The animated welcome/preload overlay can still cover the board in headless CI.
+        // Remove only that presentation layer after the chess controls have rendered.
+        await page.evaluate(()=>{const splash=document.getElementById("splash");if(splash)splash.remove();});
+        await page.waitForTimeout(180);
+        const chessVisual=await page.evaluate(()=>{
+          const stage=document.getElementById("stage");
+          const canvas=[...stage.querySelectorAll("canvas")].find(el=>{const r=el.getBoundingClientRect();return r.width>120&&r.height>120;});
+          const board=[...stage.querySelectorAll("svg,canvas,[class]")].find(el=>{
+            const c=String(el.className&&el.className.baseVal||el.className||"");
+            const r=el.getBoundingClientRect();
+            return /chess|board/i.test(c)&&r.width>120&&r.height>120;
+          });
+          return {canvas:!!canvas,board:!!board,stageText:(stage.innerText||"").slice(0,500)};
+        });
+        assert.ok(chessVisual.canvas||chessVisual.board,"Chess visual board is present before screenshot: "+JSON.stringify(chessVisual));
         const fs=require("node:fs");
         fs.mkdirSync("artifacts",{recursive:true});
         await page.screenshot({path:"artifacts/chess-knight-mobile.png",fullPage:false});

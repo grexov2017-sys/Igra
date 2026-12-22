@@ -13063,6 +13063,10 @@ var modeSwitch=E("div","chess-mode-switch");
 var btn2d=E("button","chess-mode-btn","♟ 2D Классика");
 var btn3d=E("button","chess-mode-btn","🧊 3D Staunton");
 btn2d.type="button";btn3d.type="button";
+/* Keep the mode selector measurable and tappable even when a theme resets generic button styles. */
+modeSwitch.style.cssText="display:flex;flex-wrap:nowrap;gap:8px;justify-content:center;align-items:stretch;width:100%;max-width:440px;min-height:42px;margin:2px auto 10px";
+btn2d.style.cssText="box-sizing:border-box;display:inline-flex;flex:1 1 0;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:9px 10px;line-height:1.25;touch-action:manipulation";
+btn3d.style.cssText=btn2d.style.cssText;
 modeSwitch.appendChild(btn2d);modeSwitch.appendChild(btn3d);
 c.appendChild(modeSwitch);
 var boardHost=E("div","chess-board-host");

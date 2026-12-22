@@ -33235,8 +33235,177 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Сверить новые игры с пользовательским референсом после его повторной загрузки.
 - Перед итоговым сообщением проверить последний commit и повторно прочитать этот HTML.
 
+
+ПОЛНЫЙ УКРУПНЁННЫЙ ПЛАН ЭТАПОВ РАЗРАБОТКИ (1–43)
+01. Единая архитектура игрового портала.
+02. Каталог игр, категории и навигация.
+03. Профиль игрока, статистика, достижения и прогресс.
+04. Виртуальная экономика, монеты и баланс.
+05. Генераторы заданий, уровни и сложность.
+06. Игровая механика, правила, победы и ИИ.
+07. Графика, 3D-объекты, анимации и фирменный стиль.
+08. Мобильная версия и сенсорное управление.
+09. Звуки, музыка, настройки, уведомления и доступность.
+10. Сохранения, восстановление прогресса и офлайн-режим.
+11. Безопасность и защита игрового процесса.
+12. Онлайн-инфраструктура и многопользовательские игры.
+13. Личный кабинет.
+14. Магазин, виртуальные предметы и коллекции.
+15. Реклама и монетизация.
+16. Ежедневные задания, испытания, события и турниры.
+17. Административная панель.
+18. Техническая интеграция, сборка и контроль качества.
+19. Подготовка запуска, публикация и развитие.
+20. Полная спецификация и технический регламент.
+21. Инвентаризация игр и индивидуальные технические паспорта.
+22. Игровые режимы, дополнительные механики и повторное прохождение.
+23–25. Ранее утверждённые промежуточные этапы: сохранить исходный порядок и содержание из истории проектирования; не заменять догадками и не перескакивать через них.
+26. Друзья, социальные функции, приглашения и общение игроков.
+27. Центр поддержки игроков и обратная связь.
+28. Глобальные уведомления, новости, объявления и события.
+29. Многоязычность и региональная локализация.
+30. Производительность, оптимизация и управление памятью.
+31. PWA, установка, автономная работа и безопасные обновления.
+32. Комплексная система тестирования всех игр.
+33. Финальный аудит и устранение недостатков.
+34. Пользовательское тестирование и исправление замечаний.
+35. Финальная комплектация игрового портала.
+36. Архитектура финальной сборки и объединение игровых модулей.
+37. Полная спецификация игрового движка.
+38. Генерация интеллектуального контента.
+39. Искусственный интеллект в играх.
+40. Продвинутая графика, анимационный движок и 3D-сцены.
+41. Звуковой движок, музыка и голосовые эффекты.
+42. Академия обучения и персональные тренировки.
+43. Турниры, чемпионаты, рейтинги и соревновательная инфраструктура.
+
+ПОРЯДОК РЕАЛИЗАЦИИ
+- Выполнять этапы последовательно, начиная с №1.
+- На каждом этапе сначала изучать существующую реализацию в Hello World.html.
+- Вносить минимальные совместимые изменения, не ломая работающие игры.
+- После изменения перечитывать файл из GitHub и проверять изменённый участок.
+- Синтаксическую проверку отличать от полноценного браузерного тестирования.
+- Не отмечать функциональность как реализованную или протестированную без фактической проверки.
+- После завершения этапа фиксировать его статус и переходить к следующему.
+- Все изменения проекта — только в Hello World.html; остальные файлы репозитория не трогать.
+
+СТАТУС РЕАЛИЗАЦИИ
+- Этап 1: добавлен базовый архитектурный модуль UMProject (реестр модулей, события, статусы приложения и очистка ресурсов). Требуется дальнейшая интеграция и функциональное тестирование.
+- Этапы 2–43: запланированы; не считать реализованными до внесения и проверки соответствующего кода.
+
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
+
+
+<script>
+/* UM_ARCH_FOUNDATION_V1 — безопасный фундамент общей архитектуры портала. */
+(function (window) {
+  "use strict";
+  if (window.UMProject && window.UMProject.foundationVersion === 1) return;
+
+  var modules = Object.create(null);
+  var listeners = Object.create(null);
+  var cleanups = [];
+  var status = "ready";
+
+  function emit(type, payload) {
+    var queue = (listeners[type] || []).slice();
+    for (var i = 0; i < queue.length; i++) {
+      try { queue[i](payload); } catch (error) {
+        try { console.error("[УМНЫЙ МОЗГ] Ошибка обработчика события " + type, error); } catch (_) {}
+      }
+    }
+  }
+
+  function on(type, handler) {
+    if (typeof type !== "string" || !type || typeof handler !== "function") {
+      throw new TypeError("Для подписки нужны название события и функция.");
+    }
+    if (!listeners[type]) listeners[type] = [];
+    listeners[type].push(handler);
+    var active = true;
+    return function () {
+      if (!active) return;
+      active = false;
+      off(type, handler);
+    };
+  }
+
+  function off(type, handler) {
+    var list = listeners[type];
+    if (!list) return false;
+    var index = list.indexOf(handler);
+    if (index < 0) return false;
+    list.splice(index, 1);
+    if (!list.length) delete listeners[type];
+    return true;
+  }
+
+  function registerModule(name, instance) {
+    if (typeof name !== "string" || !name.trim()) throw new TypeError("Имя модуля обязательно.");
+    if (!instance || (typeof instance !== "object" && typeof instance !== "function")) {
+      throw new TypeError("Модуль должен быть объектом или функцией.");
+    }
+    if (modules[name] && modules[name] !== instance) {
+      throw new Error("Модуль уже зарегистрирован: " + name);
+    }
+    modules[name] = instance;
+    emit("module:registered", { name: name, module: instance });
+    return instance;
+  }
+
+  function getModule(name) { return modules[name] || null; }
+  function hasModule(name) { return Object.prototype.hasOwnProperty.call(modules, name); }
+  function listModules() { return Object.keys(modules); }
+
+  function addCleanup(callback) {
+    if (typeof callback !== "function") throw new TypeError("Очистка должна быть функцией.");
+    cleanups.push(callback);
+    return callback;
+  }
+
+  function setStatus(next) {
+    var allowed = ["ready", "starting", "running", "paused", "stopping", "stopped", "error"];
+    if (allowed.indexOf(next) < 0) throw new Error("Неизвестное состояние приложения: " + next);
+    var previous = status;
+    status = next;
+    if (previous !== next) emit("app:status", { previous: previous, current: next });
+    return status;
+  }
+
+  function destroy() {
+    setStatus("stopping");
+    for (var i = cleanups.length - 1; i >= 0; i--) {
+      try { cleanups[i](); } catch (error) {
+        try { console.error("[УМНЫЙ МОЗГ] Ошибка очистки ресурса", error); } catch (_) {}
+      }
+    }
+    cleanups.length = 0;
+    setStatus("stopped");
+    emit("app:destroyed", {});
+  }
+
+  var api = {
+    foundationVersion: 1,
+    project: "УМНЫЙ МОЗГ",
+    registerModule: registerModule,
+    getModule: getModule,
+    hasModule: hasModule,
+    listModules: listModules,
+    on: on,
+    off: off,
+    emit: emit,
+    addCleanup: addCleanup,
+    setStatus: setStatus,
+    getStatus: function () { return status; },
+    destroy: destroy
+  };
+
+  window.UMProject = api;
+  registerModule("foundation", api);
+  emit("foundation:ready", { version: 1 });
+})(window);
+</script>
 
 </body>
 </html>

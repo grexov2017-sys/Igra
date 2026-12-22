@@ -22457,7 +22457,7 @@ body[data-game=sea][data-bsp3=radar] .sea-cell.bsp3-fog{background:#010b06!impor
    В онлайне ИИ/миссии/бусты отключены. */
 (function(){
 "use strict";
-var W=window,D=document,A=null,g=null,tries=0,cfg=null;
+var W=window,D=document,A=null,g=null,tries=0,cfg=null,watchTimer=0;
 var P=W.BSPro||(W.BSPro={});
 var KEY="um26.bsp3";
 var RANKS=[["Юнга",0],["Матрос",30],["Старшина",80],["Мичман",150],["Лейтенант",250],["Капитан 3 ранга",400],["Капитан 1 ранга",600],["Контр-адмирал",850],["Вице-адмирал",1150],["Адмирал",1500],["Адмирал флота",2000]];
@@ -22713,12 +22713,12 @@ var r=ofin.apply(this,arguments);
 try{if(S&&A.Play.type==="sea"&&!S.b3done&&!online()){S.b3done=true;career(S,who);}}catch(e){}
 return r;};
 g.stop=function(S){
-var r=os.apply(this,arguments);
+stopWatch3();var r=os.apply(this,arguments);
 try{D.body.removeAttribute("data-bsp3");if(S)S.b3busy=false;}catch(e){}
 return r;};
-setInterval(function(){
+function watchTick3(){
 var S=seaState();
-if(!S){D.body.removeAttribute("data-bsp3");return;}
+if(!S){D.body.removeAttribute("data-bsp3");stopWatch3();return;}
 try{
 applyTheme();render(S);fog(S);
 var old=S.ui&&S.ui.root?S.ui.root.querySelectorAll(".bs2-panel"):[];
@@ -22726,7 +22726,15 @@ for(var i=0;i<old.length;i++)if(old[i].parentNode)old[i].parentNode.removeChild(
 if(S.b3mis&&S.b3mis.id==="shells"&&S.phase==="battle"&&!S.over&&!online()&&S.shots>S.b3mis.limit){
 A.toast("💣 Лимит снарядов исчерпан -- миссия провалена",2400);
 g.finish(S,"foe");}
-}catch(e){}},300);
+}catch(e){}}
+function startWatch3(){if(D.hidden||watchTimer)return;watchTimer=setInterval(watchTick3,300);}
+function stopWatch3(){if(watchTimer){clearInterval(watchTimer);watchTimer=0;}}
+function watchVisibility3(){if(D.hidden)stopWatch3();else if(seaState())startWatch3();}
+D.addEventListener("visibilitychange",watchVisibility3);
+var odraw=g.draw;
+g.draw=function(){if(seaState())startWatch3();return typeof odraw==="function"?odraw.apply(this,arguments):undefined;};
+if(seaState())startWatch3();
+
 P.s3={cfg:function(){return cfg;},ranks:RANKS};}
 poll();
 })();

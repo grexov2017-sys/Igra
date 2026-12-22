@@ -5451,6 +5451,7 @@ else S.lockT=0;}
 G.tetris.draw(S);},
 stop:function(S){
 if(!S)return;
+if(S._vis)doc.removeEventListener("visibilitychange",S._vis);
 if(S._vis){doc.removeEventListener("visibilitychange",S._vis);S._vis=null;}
 if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}
 clearTimeout(S._ct);clearTimeout(S._tt);

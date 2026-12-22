@@ -5,6 +5,7 @@ const path=require("node:path");
 const file=path.join(__dirname,"..","supabase","migrations","202612220001_universal_presence_and_game_invites.sql");
 const sql=fs.readFileSync(file,"utf8");
 const checks=[
+  ["foreign key DO block uses valid dollar quoting",/do \$\$[\s\S]*?end;\s*\$\$;/],
   ["migration has one transaction",/^begin;[\s\S]*^commit;\s*$/m],
   ["presence table has authenticated user identity",/create table if not exists public\.um_presence \([\s\S]*?user_id uuid primary key references auth\.users\(id\)/],
   ["registry table is complete and server-controlled",/create table if not exists public\.um_multiplayer_game_registry \([\s\S]*?enabled boolean not null default false[\s\S]*?\);/],
@@ -40,4 +41,6 @@ for(const [label,re] of checks) assert.match(sql,re,label);
 assert.equal((sql.match(/^begin;$/gm)||[]).length,1,"exactly one transaction begins");
 assert.equal((sql.match(/^commit;$/gm)||[]).length,1,"exactly one transaction commits");
 assert.doesNotMatch(sql,/create table if not exists public\.um_multiplayer_game_registry \(\s*game_key[^;]*?\n\s*id uuid/,"no truncated registry declaration");
+assert.doesNotMatch(sql,/grant [^;]*\b(insert|update|all)\b[^;]*on public\.um_presence to authenticated/,"clients cannot write presence directly");
+assert.match(sql,/grant execute on function public\.um_set_presence\(text,text,text\) to authenticated/);
 console.log("Universal invites migration structure and security contract verified. Live Supabase SQL/runtime behavior still requires integration tests.");

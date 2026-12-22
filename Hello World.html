@@ -7417,10 +7417,20 @@ for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(g[r][x]);cols.push(nonoRuns
 if(!fallback)fallback={pic:g,rows:rows,cols:cols};
 var res=nonoLogic(rows,cols,n);
 if(res.solved){pic=g;logic=res.grid;break;}}
-if(!pic&&fallback)pic=fallback.pic;
 if(!pic){
-pic=[];
-for(var r2=0;r2<n;r2++){var row2=[];for(var x2=0;x2<n;x2++)row2.push(R.chance(.55)?1:0);pic.push(row2);}}
+var safe={
+5:"10111/00100/10000/01010/11000",
+6:"011001/000101/101101/100100/100011/111100",
+7:"0110000/1111000/1001101/1010101/0000110/1000010/0011111",
+8:"11010011/01010111/00111000/10111000/01010111/11100001/01010001/01111011",
+9:"100111000/110111011/010010111/111100001/100000111/000011000/011111000/110110001/010101011",
+10:"0011001000/1111000110/1011000010/0011001001/0100000101/0011000111/0000001010/0011111101/1110100101/1110101110",
+11:"11111101101/00100101110/11001110001/11001001000/10000111101/11010001100/10111110001/01101111101/10011011001/10010000101/01110001001",
+12:"010011111100/011111011111/010000011110/111001111000/101000010011/000101011000/111001110101/010110001101/001011010111/111010100000/001101110100/011111011110"
+}[n];
+if(safe)pic=safe.split("/").map(function(line){return line.split("").map(Number);});
+else if(fallback)pic=fallback.pic;
+else{pic=[];for(var r2=0;r2<n;r2++){var row2=[];for(var x2=0;x2<n;x2++)row2.push(R.chance(.55)?1:0);pic.push(row2);}}}
 var rws=pic.map(nonoRuns),cls2=[];
 for(var x3=0;x3<n;x3++){var cl=[];for(var r3=0;r3<n;r3++)cl.push(pic[r3][x3]);cls2.push(nonoRuns(cl));}
 if(!logic){var lr=nonoLogic(rws,cls2,n);logic=lr.solved?lr.grid:null;}

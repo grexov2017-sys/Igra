@@ -5650,21 +5650,25 @@ for(var k=0;k<=i;k++)if(SEA_SHIP_SEQ[k]===size)want++;
 side.ships.forEach(function(sh){if(sh.size===size)have++;});
 return have>=want;}
 function seaAutoRemaining(side,R,depth){
-R=R||rngOf((Math.random()*1e9)>>>0);
-depth=depth||0;
 var need=seaRemaining(side);
-for(var i=0;i<need.length;i++){
-var size=need[i],ok=false;
-for(var t=0;t<400&&!ok;t++){
-var hor=R.chance(.5),r=R.int(0,9),c=R.int(0,9);
-if(seaCanPlace(side.grid,r,c,size,hor)){seaPlaceShip(side,r,c,size,hor);ok=true;}}
-if(!ok){
-if(depth<6){seaClearSide(side);return seaAutoRemaining(side,R,depth+1);}
-var rest=seaRemaining(side);
-for(var k=0;k<rest.length;k++)
-if(!seaScanPlace(side,rest[k]))return false;
-return true;}}
-return true;}
+function solve(n){
+if(n>=need.length)return true;
+var size=need[n],candidates=[];
+for(var hor=0;hor<2;hor++)for(var r=0;r<10;r++)for(var c=0;c<10;c++)
+if(seaCanPlace(side.grid,r,c,size,!!hor))candidates.push([r,c,!!hor]);
+for(var i=candidates.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1)),tmp=candidates[i];
+candidates[i]=candidates[j];candidates[j]=tmp;}
+for(var k=0;k<candidates.length;k++){
+var p=candidates[k];
+if(!seaCanPlace(side.grid,p[0],p[1],size,p[2]))continue;
+var id=seaPlaceShip(side,p[0],p[1],size,p[2]);
+if(solve(n+1))return true;
+var sh=side.ships.pop();
+sh.cells.forEach(function(cell){side.grid[cell[0]][cell[1]]=-1;});
+}
+return false;}
+return solve(0);}
 function seaAutoPlace(side,R){seaClearSide(side);return seaAutoRemaining(side,R,0);}
 function seaAllPlaced(side){
 return side.ships.length===SEA_SHIP_SEQ.length&&seaRemaining(side).length===0;}

@@ -7392,34 +7392,41 @@ G.nono={
 gen:function(c){
 var n=clamp(5+Math.floor(c.t*4)+(c.diff>=1?1:0)+(c.diff===2?2:0),5,12);
 var R=rngOf(seedOf(c.level,"nono",c.variant));
-var ro=[],co=[],r,x;
-for(r=0;r<n;r++){ro.push(r);co.push(r);}
-ro=R.shuffle(ro);co=R.shuffle(co);
-var invert=R.chance(.5),pic=[];
+var pic=null,logic=null,rws=[],cls2=[],r,x;
+for(var att=0;att<160&&!pic;att++){
+var left=0,right=R.int(1,n-2),candidate=[];
 for(r=0;r<n;r++){
-var row=[],br=ro[r];
-for(x=0;x<n;x++){
-var bc=co[x],filled=br<n-1?(bc>=1&&bc<=br+1):(bc===0||bc>=2);
-row.push((filled?1:0)^(invert?1:0));}
-pic.push(row);}
-var rws=pic.map(nonoRuns),cls2=[];
-for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(pic[r][x]);cls2.push(nonoRuns(col));}
-var res=nonoLogic(rws,cls2,n),logic=res.solved?res.grid:null;
-if(!logic){
+if(r>0&&r<n-1){
+if(left<n-2&&R.chance(.55))left++;
+if(right<n-2&&(right<=left||R.chance(.72)))right++;
+if(right<left)right=left;}
+if(r===n-1){left=Math.max(1,left);right=n-1;}
+var row=[];
+for(x=0;x<n;x++)row.push(x>=left&&x<=right?1:0);
+candidate.push(row);}
+if(!G.nono.okPic(candidate,n))continue;
+var rr=candidate.map(nonoRuns),cc=[];
+for(x=0;x<n;x++){var col=[];for(r=0;r<n;r++)col.push(candidate[r][x]);cc.push(nonoRuns(col));}
+var solved=nonoLogic(rr,cc,n);
+if(solved.solved){
+pic=solved.grid.map(function(row){return row.map(function(v){return v===1?1:0;});});
+logic=solved.grid;rws=rr;cls2=cc;}}
+if(!pic){
 var base=[];
 for(r=0;r<n;r++){
 var brw=[];
 for(x=0;x<n;x++)brw.push(r<n-1?(x>=1&&x<=r+1?1:0):(x===0||x>=2?1:0));
 base.push(brw);}
-pic=base;rws=pic.map(nonoRuns);cls2=[];
-for(x=0;x<n;x++){var bc2=[];for(r=0;r<n;r++)bc2.push(pic[r][x]);cls2.push(nonoRuns(bc2));}
-res=nonoLogic(rws,cls2,n);logic=res.solved?res.grid:null;
-if(!logic)throw new Error("Nonogram fallback pattern must be logically solvable");}
-pic=logic.map(function(row){return row.map(function(v){return v===1?1:0;});});
+rws=base.map(nonoRuns);cls2=[];
+for(x=0;x<n;x++){var bc2=[];for(r=0;r<n;r++)bc2.push(base[r][x]);cls2.push(nonoRuns(bc2));}
+var fallback=nonoLogic(rws,cls2,n);
+if(!fallback.solved)throw new Error("Nonogram fallback pattern must be logically solvable");
+pic=fallback.grid.map(function(row){return row.map(function(v){return v===1?1:0;});});
+logic=fallback.grid;}
 Ledger.add("nono",n+"|"+pic.map(function(row){return row.join("");}).join("")+c.variant);
 return{n:n,pic:pic,rows:rws,cols:cls2,logic:logic,
 grid:pic.map(function(row){return row.map(function(){return 0;});}),
-markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};},
+markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};}},
 okPic:function(pic,n){
 for(var r=0;r<n;r++){var s=0;for(var x=0;x<n;x++)s+=pic[r][x];if(!s||s===n)return false;}
 for(var c=0;c<n;c++){var s2=0;for(var r2=0;r2<n;r2++)s2+=pic[r2][c];if(!s2||s2===n)return false;}

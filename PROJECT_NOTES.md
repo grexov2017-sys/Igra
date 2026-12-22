@@ -184,3 +184,9 @@
 - Updated the album summary chips to wrap, and constrained category and page tiles with `min-width:0`, responsive font sizing, explicit flex sizing and safe word wrapping. Long labels such as «Подводный мир» and «Города и здания» now wrap inside their own cards rather than being cut off.
 - Added browser-level geometry assertions for all ten category cards, their text/progress labels and the summary chips. The main and standalone HTML builds were re-embedded from the exact same `games/coloring.js` module and remain byte-identical.
 - This is a mobile layout correction only; the separately recorded coloring illustration quality blocker remains open.
+
+
+## Tic-tac-toe local multiplayer fix (2026-12-22)
+- Fixed a turn guard that accidentally rejected every O move in local two-player mode. Both players can now alternate turns on the same board; the AI-only X-turn restriction is applied only in AI mode.
+- The mode switch now updates its action label and `aria-pressed`/`aria-label` state after each toggle, so the control communicates the next action and current mode accurately.
+- Added a mounted-game regression test that switches to local mode, plays X and O moves, then switches back to AI mode. The game rules and unbeatable AI remain unchanged.

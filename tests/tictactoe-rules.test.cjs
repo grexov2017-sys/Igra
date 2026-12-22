@@ -20,3 +20,33 @@ test("AI never chooses an occupied cell",()=>{
  const b=["X",null,null,null,"O",null,null,null,"X"];
  assert.ok(R.bestMove(b,"O")!==0&&R.bestMove(b,"O")!==4&&R.bestMove(b,"O")!==8);
 });
+
+test("local two-player mode accepts alternating X and O moves and labels the toggle",()=>{
+ class Node{
+  constructor(tag,cls,text){this.tag=tag;this.className=cls||"";this.textContent=text||"";this.children=[];this.attrs={};this.style={};this.disabled=false;this.onclick=null;this._html="";}
+  appendChild(n){this.children.push(n);n.parentNode=this;return n;}
+  setAttribute(k,v){this.attrs[k]=String(v);}
+  set innerHTML(v){this._html=v;if(v==="")this.children=[];}
+  get innerHTML(){return this._html;}
+ }
+ let mounted;
+ const ui={window:{},G:{},E:(tag,cls,text)=>new Node(tag,cls,text),Play:{win(){},restart(){}},mount:n=>mounted=n,toast(){}};
+ vm.runInNewContext(src,ui);
+ const state=ui.G.tictactoe.gen();
+ ui.G.tictactoe.draw(state);
+ const actions=mounted.children[3],mode=actions.children[1],grid=mounted.children[2];
+ mode.onclick();
+ assert.equal(state.mode,"local");
+ assert.equal(mode.textContent,"🤖 Играть против ИИ");
+ assert.equal(mode.attrs["aria-pressed"],"true");
+ grid.children[0].onclick();
+ assert.equal(state.board[0],"X");
+ assert.equal(state.turn,"O");
+ grid.children[1].onclick();
+ assert.equal(state.board[1],"O","second local player can make a move");
+ assert.equal(state.turn,"X");
+ mode.onclick();
+ assert.equal(state.mode,"ai");
+ assert.equal(mode.textContent,"👥 Играть вдвоём");
+ assert.equal(mode.attrs["aria-pressed"],"false");
+});

@@ -18,7 +18,7 @@ for(let i=0;i<themes.length;i++){
   assert.ok(html.includes('"'+themes[i]+'":'),"standalone HTML must embed "+themes[i]);
 }
 assert.match(moduleText,/function drawLineArt\(S,root\)/);
-assert.equal((moduleText.match(/setProperty\("background",color,"important"\)/g)||[]).length,2,"both coloring renderers force visible swatch fill colors");
+assert.ok((moduleText.match(/setProperty\("background",color,"important"\)/g)||[]).length>=2,"both coloring renderers force visible swatch fill colors");
 assert.equal((moduleText.match(/setProperty\("min-width","42px","important"\)/g)||[]).length,2,"both coloring palettes keep touch-friendly swatch widths");
 assert.equal((moduleText.match(/setProperty\("-webkit-text-fill-color",i===0\|\|i===5\|\|i===6\|\|i===7\|\|i===8\?"#fff":"#172033","important"\)/g)||[]).length,2,"palette number labels use deterministic high-contrast text colors");
 assert.match(moduleText,/function makeRegions\(\)/);

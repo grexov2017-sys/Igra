@@ -1,7 +1,7 @@
 name: HTML regression checks
 
 concurrency:
-  group: html-regression-main
+  group: html-regression-main-recovery-20261222
   cancel-in-progress: true
 
 on:

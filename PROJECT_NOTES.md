@@ -37,3 +37,10 @@
 - Inspected the 3D chess artifact: the Three.js board and pieces render in the 3D mode on the narrow viewport; the knight silhouette is recognizable. This remains a small-screen visual check, not a full-scale artistry review.
 - Main and release HTML are byte-identical in the artifact (SHA-256 `4d3165da18a8aa4b4ea6a761a2c0a1fefae80c64370b0ada375e8bb7a749e9e9`).
 - Automated Chromium evidence only; no physical Honor/Android device test has been performed. Multiplayer is still not enabled: the Supabase migration is undeployed, presence/universal invites are inactive, and chess moves are not server-authoritative.
+
+
+## Mobile touch-target and full regression audit — CI run #284 (2026-12-22)
+- Run #284 for commit `33b297cc0fbaaf78143ad69f1c3154c98b0b9a2c` completed successfully. HTML invariants, standalone release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle regression suites, and the Playwright mobile browser audit passed.
+- The mobile audit launched all 33 registered games at a 320px CSS viewport and completed the checks for stage/card geometry, visible control sizing, clipping, horizontal overflow, and automatic fullscreen behavior.
+- The latest mobile touch-target fixes include the Wordle utility buttons, Sea Battle online-room button, and Gems key/status indicator. The release copy was synchronized with the main HTML before the successful run.
+- This is automated Chromium evidence. Physical testing on the user's Honor/Android device remains outstanding. Multiplayer is still not enabled: the Supabase migration is undeployed, presence/universal invitations are inactive, and chess moves are not yet server-authoritative.

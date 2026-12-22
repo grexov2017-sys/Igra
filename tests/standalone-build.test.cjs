@@ -9,8 +9,8 @@ execFileSync(process.execPath,[path.join(root,"scripts","build-standalone.cjs"),
 const html=fs.readFileSync(out,"utf8");
 assert.ok(Buffer.byteLength(html,"utf8")>2_300_000,"standalone bundle contains the full portal and game runtime");
 for(const asset of ["portal-shell.css","games/slovolov.js","portal-shell.js"])assert.ok(html.includes('data-um-bundle="'+asset+'"'),"embedded asset: "+asset);
-assert.ok(!/<script\\b[^>]*\\bsrc=["'](?:portal|games)\\//i.test(html),"no required local script files remain");
-assert.ok(!/<link\\b[^>]*\\bhref=["']portal\\//i.test(html),"no required local stylesheet remains");
+assert.ok(!/<script\b[^>]*\bsrc=["'](?:portal|games)\//i.test(html),"no required local script files remain");
+assert.ok(!/<link\b[^>]*\bhref=["']portal\//i.test(html),"no required local stylesheet remains");
 assert.ok(html.includes('content="1"'));
 assert.ok(!html.includes("umMafiaLayer")&&!html.includes("umMafiaFrame"),"no card-game iframe remains");
 assert.ok(!html.includes("Mafia Poker Club")&&!html.includes("Mafia Durak Society"),"no card-game project remains");
@@ -26,13 +26,13 @@ assert.equal(snakeSpeed({diff:2,t:.9},1,0),151,"Snake first level stays normal a
 assert.equal(snakeSpeed({diff:0,t:.3},2,0),159,"Snake accelerates on next level");
 assert.equal(snakeSpeed({diff:2,t:.9},2,0),163,"Snake accelerates faster at higher difficulty");
 assert.equal(snakeSpeed({diff:0,t:.3},20,0),271,"Snake caps level acceleration");
-const order=html.match(/var ORDER=\\[([^\\]]+)\\]/);
+const order=html.match(/var ORDER=\[([^\]]+)\]/);
 assert.ok(order,"32-game catalogue order exists");
 assert.equal((order[1].match(/"/g)||[]).length/2,32,"all 32 catalogue games included");
-const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\\b[^>]*>/gi)];
+const tags=[...html.matchAll(/<(?:script|link|img|audio|video|source|iframe)\b[^>]*>/gi)];
 const local=[];
-for(const m of tags)for(const a of m[0].matchAll(/\\b(?:src|href)=["']([^"']+)["']/gi)){
- const u=a[1];if(!/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\\/\\/)/i.test(u))local.push(u);
+for(const m of tags)for(const a of m[0].matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){
+ const u=a[1];if(!/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\/\/)/i.test(u))local.push(u);
 }
 assert.deepEqual(local,[],"no neighboring local files required by bundled portal");
 console.log("Standalone build test: "+Buffer.byteLength(html,"utf8")+" bytes; 32 games; no Durak, Poker, dealer models or card shop.");

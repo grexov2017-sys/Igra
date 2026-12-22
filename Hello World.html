@@ -26533,7 +26533,7 @@ function d3Fallback(){
 if(D3.ready)return;
 var seen={},out=[],i,w;
 for(i=0;i<D3RES.length;i++){w=norm(D3RES[i]);if(d3ok(w)&&!seen[w]){seen[w]=1;out.push(w);}}
-for(i=0;i<D3COMPOUND.length;i++){w=norm(D3COMPOUND[i]);if(w.length>=4&&w.length<=12&&!seen[w]){seen[w]=1;out.push(w);}}
+for(i=0;i<D3COMPOUND.length;i++){w=norm(D3COMPOUND[i]||"");if(w&&w.length>=4&&w.length<=12&&!seen[w]){seen[w]=1;out.push(w);}}
 D3.words=out;D3.ready=true;D3.src="резерв";D3.queue=null;}
 function d3Queue(){
 if(D3.queue&&D3.queue.length)return D3.queue;

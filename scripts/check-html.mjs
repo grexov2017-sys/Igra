@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 const html = readFileSync("Hello World.html", "utf8");
 const version = JSON.parse(readFileSync("version.json", "utf8"));
+const releaseHtml = readFileSync("ru.umnymozg.igra.html", "utf8");
+assert.equal(releaseHtml, html, "release HTML and canonical one-file build must stay synchronized");
 
 assert.match(html, /var VERSION=win\.UM_VERSION\|\|"([^"]+)"/, "HTML must declare a version");
 const htmlVersion = html.match(/var VERSION=win\.UM_VERSION\|\|"([^"]+)"/)?.[1];

@@ -127,7 +127,7 @@ const {chromium}=require("playwright");
         assert.ok(boardAudit.root&&boardAudit.cellCount>0,key+" renders its interactive grid: "+JSON.stringify(boardAudit));
         // Capture the board rather than the optional seasonal/welcome layer.
         await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
-        await page.waitForTimeout(180);
+        await page.waitForTimeout(650);
         const fs=require("node:fs");
         fs.mkdirSync("artifacts",{recursive:true});
         await page.screenshot({path:"artifacts/"+key+"-mobile.png",fullPage:false});

@@ -14,6 +14,7 @@ const checks=[
   ["invite table follows room table",/create table if not exists public\.um_game_room_members[\s\S]*?create table if not exists public\.um_game_invites/],
   ["presence direct writes are revoked",/revoke all on public\.um_presence from anon, authenticated/],
   ["presence grants read-only access",/grant select on public\.um_presence to authenticated/],
+  ["presence reads are limited to self or shared room",/create policy "presence read self or shared room" on public\.um_presence[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?from public\.um_game_room_members m[\s\S]*?m\.user_id = auth\.uid\(\)/],
   ["presence cannot be directly inserted or updated",/drop policy if exists "presence insert own"[\s\S]*?drop policy if exists "presence update own"/],
   ["presence RPC derives duel room from server membership",/create or replace function public\.um_set_presence[\s\S]*?from public\.um_game_room_members m[\s\S]*?join public\.um_game_rooms r on r\.id=m\.room_id/],
   ["presence RPC rejects client-forged duel and offline states",/p_state not in \('online','lobby','opening_game','playing'\)/],

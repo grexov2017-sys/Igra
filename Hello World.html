@@ -681,6 +681,11 @@ body.um-desk #app{max-width:1180px}body.modal-open{overflow:hidden}
 .mboard{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:6px;padding:18px 14px;background:linear-gradient(150deg,#1a2340,#0d1428);border-radius:16px;border:1px solid var(--line2)}
 .mchar{position:relative;width:46px;height:100px}
 .mslot{position:absolute;border-radius:4px;cursor:pointer}.mslot:hover{background:#ffffff14}
+.mslot.is-lit{z-index:8}
+.mslot.is-lit::after{content:"";position:absolute;inset:-8px;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 50% 72%,rgba(255,255,255,.98) 0%,#fff8 12%,#ffd166d9 28%,#ff7b00bb 48%,#ff3b00 66%,transparent 78%);filter:blur(1px);animation:matchIgnite .72s ease-in-out infinite alternate}
+.mslot.is-lit-h::after{transform-origin:50% 50%}
+.mslot.is-lit-v::after{transform-origin:50% 50%}
+@keyframes matchIgnite{0%{opacity:.55;transform:scale(.78) translateY(2px)}100%{opacity:1;transform:scale(1.18) translateY(-1px)}}
 .mslot.is-lit{z-index:6;filter:drop-shadow(0 0 7px #ff9f45)}
 .mslot.is-lit::after{content:"";position:absolute;left:-7px;top:-15px;width:17px;height:22px;border-radius:55% 45% 58% 42%;background:radial-gradient(ellipse at 50% 72%,#fffbd1 0 13%,#ffe16a 24%,#ff9f45 43%,#ff5f35 62%,#dc2626 72%,transparent 78%);box-shadow:0 0 8px #ff9f45aa;pointer-events:none;transform-origin:50% 90%;animation:matchIgnite .72s ease-in-out infinite alternate}
 .mslot.is-lit-h::after{left:-6px;top:-15px}
@@ -4047,6 +4052,10 @@ var on=S.cells[ci].on.has(k),
 sel=S.sel&&S.sel.c===ci&&S.sel.s===k,
 hf=S.show&&S.hf&&S.hf.c===ci&&S.hf.s===k,
 ht=S.show&&S.ht&&S.ht.c===ci&&S.ht.s===k;
+slot.classList.toggle("is-lit",!!sel);
+slot.classList.toggle("is-lit-h",p[4]==="h");
+slot.classList.toggle("is-lit-v",p[4]!=="h");
+slot.setAttribute("aria-pressed",sel?"true":"false");
 slot.classList.toggle("is-lit",!!sel);
 slot.classList.toggle("is-lit-h",p[4]==="h");
 slot.classList.toggle("is-lit-v",p[4]!=="h");

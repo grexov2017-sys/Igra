@@ -60,6 +60,7 @@ alter table public.um_presence enable row level security;
 alter table public.um_game_invites enable row level security;
 alter table public.um_game_rooms enable row level security;
 alter table public.um_game_room_members enable row level security;
+alter table public.um_multiplayer_game_registry enable row level security;
 
 drop policy if exists "presence read authenticated" on public.um_presence;
 create policy "presence read authenticated" on public.um_presence
@@ -74,8 +75,7 @@ create policy "presence update own" on public.um_presence
 drop policy if exists "invite participants read" on public.um_game_invites;
 create policy "invite participants read" on public.um_game_invites
   for select to authenticated using (from_user = auth.uid() or to_user = auth.uid());
-drop policy if exists "sender creates pending invite" on public.um_game_invites;
-
+-- Invite creation is allowed only through the authenticated SECURITY DEFINER RPC below.
 drop policy if exists "room members read room" on public.um_game_rooms;
 create policy "room members read room" on public.um_game_rooms
   for select to authenticated using (
@@ -247,10 +247,15 @@ grant execute on function public.um_create_game_invite(uuid,text,uuid) to authen
 grant execute on function public.um_respond_game_invite(uuid,boolean) to authenticated;
 grant execute on function public.um_cancel_game_invite(uuid) to authenticated;
 
+revoke all on public.um_presence from anon, authenticated;
+revoke all on public.um_game_invites from anon, authenticated;
+revoke all on public.um_game_rooms from anon, authenticated;
+revoke all on public.um_game_room_members from anon, authenticated;
+revoke all on public.um_multiplayer_game_registry from anon, authenticated;
+
 grant select,insert,update on public.um_presence to authenticated;
 grant select on public.um_game_invites to authenticated;
 grant select on public.um_game_rooms, public.um_game_room_members to authenticated;
-revoke all on public.um_multiplayer_game_registry from anon, authenticated;
 
 commit;
 ),

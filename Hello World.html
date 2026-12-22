@@ -33391,7 +33391,8 @@ P5. ЗАВЕРШАЮЩАЯ ПРИЁМКА
 - Этап 1: добавлен базовый архитектурный модуль UMProject (реестр модулей, события, статусы приложения и очистка ресурсов); последующая интеграция продолжается.
 - Этап 2: добавлены поиск, фильтры категорий, учёт игр без назначенной категории, доступное сообщение о количестве результатов и клавиатурное управление. Проверено повторным чтением исходника; браузерное тестирование ещё требуется.
 - Этап 3: добавлен интеграционный слой существующих систем профиля, статистики, достижений и сохранений в UMProject. Проверена структура и наличие зависимостей; требуется функциональное тестирование в браузере.
-- Этапы 4–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
+- Этап 4: добавлен единый интерфейс экономики поверх существующего кошелька UMX: баланс, начисление, списание, проверка доступности покупки, журнал операций и дневная сводка. Новое хранилище монет не создавалось; требуется функциональное тестирование покупок и начислений в браузере.
+- Этапы 5–43: в работе по порядку; не считать реализованными до внесения и проверки соответствующего кода.
 
 КОНЕЦ ВНУТРЕННЕГО ПЛАНА
 -->
@@ -33568,6 +33569,51 @@ P.registerModule("playerStatistics",statistics);
 P.registerModule("playerAchievements",achievements);
 P.registerModule("playerProgress",progress);
 P.emit("progress:ready",progress.snapshot());
+}
+install();
+})(window);
+</script>
+
+<script id="umEconomyBridgeV1">
+/* UM_ECONOMY_BRIDGE_V1 — общий API виртуальных монет поверх UMX. */
+(function(W){
+"use strict";
+if(W.__UM_ECONOMY_BRIDGE_V1__)return;
+W.__UM_ECONOMY_BRIDGE_V1__=true;
+var tries=0;
+function install(){
+var A=W.__UM_DEBUG__,P=W.UMProject;
+if(!A||!P||!A.UMX||!A.UM13||!A.DB){
+if(tries++<120)W.setTimeout(install,100);
+return;
+}
+if(P.hasModule("virtualEconomy"))return;
+var economy={
+currency:"UMC",
+balance:function(){return A.UMX.wallet();},
+canSpend:function(amount){amount=Math.max(0,Math.floor(+amount||0));return A.UMX.can(amount);},
+earn:function(amount,reason){amount=Math.max(0,Math.floor(+amount||0));if(!amount)return 0;return A.UMX.add(amount,reason||"Награда");},
+spend:function(amount,reason){amount=Math.max(0,Math.floor(+amount||0));return A.UMX.spend(amount,reason||"Покупка");},
+transactions:function(limit){
+var rows=A.DB.get("um16.tx",[]);
+if(!Array.isArray(rows))rows=[];
+limit=Math.max(1,Math.min(200,Math.floor(+limit||50)));
+return rows.slice(-limit).map(function(x){return{time:+x.t||0,type:String(x.k||""),amount:+x.n||0,note:String(x.m||"")};});
+},
+dailySummary:function(){
+var d=A.UMX.day()||{};
+return{date:String(d.k||""),earned:Math.max(0,+d.coins||0),spent:Math.max(0,+d.spent||0),
+freeHints:Math.max(0,+d.free||0),paidHints:Math.max(0,+d.hints||0)};
+},
+validate:function(){
+var p=A.UM13.profile||{},v=+p.coins,rows=A.DB.get("um16.tx",[]),issues=[];
+if(!isFinite(v)||v<0||Math.floor(v)!==v)issues.push("wallet.balance");
+if(!Array.isArray(rows))issues.push("wallet.transactions");
+return{ok:issues.length===0,issues:issues,balance:A.UMX.wallet()};
+}
+};
+P.registerModule("virtualEconomy",economy);
+P.emit("economy:ready",{balance:economy.balance(),currency:economy.currency});
 }
 install();
 })(window);

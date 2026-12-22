@@ -1294,6 +1294,87 @@ body[data-game="wordsearch"] #dock #btnRules{flex:0 0 auto!important;min-width:5
   }
 }
 </style>
+
+<script id="umCatalogNavV1">
+/* UM_CATALOG_NAV_V1 — поиск и тематическая фильтрация существующего каталога. */
+(function(w,d){
+"use strict";
+function install(){
+var A=w.__UM_DEBUG__;
+if(!A||!A.Screens||!A.META||!A.ORDER)return false;
+if(A.Screens.games.__catalogNav)return true;
+var original=A.Screens.games;
+var groups=[
+{id:"all",name:"Все игры",keys:A.ORDER},
+{id:"logic",name:"Логика",keys:["tictactoe","lights","pattern","matches","p15","hanoi","bulls","maze","sokoban","block"]},
+{id:"words",name:"Слова",keys:["rebus","anagram","riddles","wordsearch","wordle","cryptogram","cross","chain"]},
+{id:"numbers",name:"Числа",keys:["quiz","sudoku","g2048","nono","schulte","stroop"]},
+{id:"arcade",name:"Аркады",keys:["tetris","snake","react","gems","bubbles","jigsaw","drawing"]},
+{id:"board",name:"Настольные",keys:["sea","mines","memory","chess","checkers","backgammon","solitaire"]}
+];
+A.Screens.games=function(){
+original.apply(this,arguments);
+var root=d.getElementById("stage");
+if(!root)return;
+var head=root.firstElementChild;
+if(!head||root.querySelector("#umCatalogTools"))return;
+var tiles=Array.prototype.slice.call(root.querySelectorAll("button.tile"));
+var tools=d.createElement("section");
+tools.id="umCatalogTools";tools.className="card rise";
+tools.setAttribute("aria-label","Поиск и категории игр");
+var label=d.createElement("label");
+label.className="um-cat-label";label.htmlFor="umCatalogSearch";label.textContent="Найти игру";
+var search=d.createElement("input");
+search.id="umCatalogSearch";search.type="search";search.placeholder="Название или описание…";
+search.setAttribute("autocomplete","off");
+search.setAttribute("aria-label","Поиск игры по названию или описанию");
+var chips=d.createElement("div");chips.className="um-cat-chips";chips.setAttribute("role","group");chips.setAttribute("aria-label","Категории игр");
+var active="all",query="";
+function apply(){
+var group=groups.filter(function(g){return g.id===active;})[0]||groups[0],shown=0;
+tiles.forEach(function(tile,index){
+var key=A.ORDER[index],meta=A.META[key]||{},hay=(meta.n+" "+meta.d).toLocaleLowerCase("ru");
+var ok=group.keys.indexOf(key)>=0&&hay.indexOf(query)>=0;
+tile.hidden=!ok;if(ok)shown++;
+});
+var count=tools.querySelector("#umCatalogCount");
+if(count)count.textContent="Показано игр: "+shown+" из "+tiles.length;
+}
+groups.forEach(function(g){
+var b=d.createElement("button");b.type="button";b.className="um-cat-chip";
+b.textContent=g.name;b.setAttribute("aria-pressed",g.id==="all"?"true":"false");
+b.addEventListener("click",function(){
+active=g.id;
+Array.prototype.forEach.call(chips.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+apply();
+});
+chips.appendChild(b);
+});
+search.addEventListener("input",function(){query=search.value.trim().toLocaleLowerCase("ru");apply();});
+var count=d.createElement("div");count.id="umCatalogCount";count.className="um-cat-count";
+tools.appendChild(label);tools.appendChild(search);tools.appendChild(chips);tools.appendChild(count);
+head.parentNode.insertBefore(tools,head.nextSibling);
+apply();
+};
+A.Screens.games.__catalogNav=true;
+return true;
+}
+if(install())return;
+var n=0,id=w.setInterval(function(){if(install()||++n>120)w.clearInterval(id);},100);
+})(window,document);
+</script>
+<style id="umCatalogNavCSS">
+#umCatalogTools{display:grid;gap:10px;margin:10px 0}
+#umCatalogSearch{width:100%;min-height:46px;padding:11px 14px;border:1px solid #ffffff35;border-radius:13px;background:#101a31;color:#fff;font:inherit;font-size:16px;box-sizing:border-box}
+.um-cat-label{font-size:13px;font-weight:800;color:var(--muted,#b9c5df)}
+.um-cat-chips{display:flex;flex-wrap:wrap;gap:7px}
+.um-cat-chip{min-height:40px;padding:8px 13px;border:1px solid #ffffff30;border-radius:999px;background:#ffffff0d;color:inherit;font:inherit;font-size:13px;font-weight:800;touch-action:manipulation}
+.um-cat-chip[aria-pressed=true]{background:linear-gradient(120deg,#7657c9,#c58b35);border-color:#ffffff55;color:#fff}
+.um-cat-count{font-size:12px;color:var(--muted,#b9c5df)}
+#stage .tile[hidden]{display:none!important}
+@media(max-width:480px){.um-cat-chip{min-height:44px;padding:9px 14px}#umCatalogTools{padding:12px}}
+</style>
+
 </body> */ -->
 <noscript>
 <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070b18;color:#eaf0ff;font:16px/1.6 sans-serif;text-align:center;padding:24px;z-index:999">

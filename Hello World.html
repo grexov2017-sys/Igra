@@ -9043,6 +9043,12 @@ wait(2600,function(){
 if(Play.state!==S||S.over)return;
 S.hidden=true;S.revealed=0;G.chain.draw(S);});},
 help:"Устный счёт цепочкой: стартовое число и последовательность действий. На лёгком уровне все действия видны до конца. На среднем и сложном цепочка появляется по шагам, а когда полоса времени опустеет -- значения скрываются, и итог приходится считать по памяти.<br><br>Пробел показывает скрытую цепочку на секунду, подсказка -- на две с половиной. Enter отправляет ответ. Три жизни: две ошибки или истечение времени завершают задание."};
+function reactWait(S,ms,fn){
+var token=(S._lifeToken||0)+1;S._lifeToken=token;
+var id=wait(ms,function(){
+if(Play.state!==S||S.over||S._lifeToken!==token)return;
+fn();});
+S.timer=id;return id;}
 G.react={
 gen:function(c){
 var rounds=5+(c.diff||0)*2;
@@ -9065,21 +9071,21 @@ var delay=1200+Math.random()*2800;
 var insertFalse=S.falseSig&&Math.random()<(S.falseP||.35);
 if(insertFalse){
 var f1=400+Math.random()*900;
-S.timer=wait(f1,function(){
+S.timer=reactWait(S,f1,function(){
 if(Play.state!==S||S.phase!=="wait")return;
 S.phase="false";
 S.ui.pad.className="rcpad false";
 S.ui.ico.textContent="🔵";
 S.ui.t.textContent="ЛОЖНЫЙ -- не жми!";
-wait(420,function(){
+reactWait(S,420,function(){
 if(Play.state!==S)return;
 if(S.phase==="false"){
 S.phase="wait";
 S.ui.pad.className="rcpad wait";
 S.ui.ico.textContent="🔴";
 S.ui.t.textContent="Жди зелёный сигнал…";
-S.timer=wait(Math.max(300,delay-f1),function(){G.react.go(S);});}});});}
-else S.timer=wait(delay,function(){G.react.go(S);});},
+S.timer=reactWait(S,Math.max(300,delay-f1),function(){G.react.go(S);});}});});}
+else S.timer=reactWait(S,delay,function(){G.react.go(S);});},
 go:function(S){
 if(Play.state!==S||S.over)return;
 S.phase="go";S.roundT0=hrNow();
@@ -9100,7 +9106,7 @@ S.ui.t.textContent="Фальстарт!";
 S.ui.s.textContent="Рано. Ждём зелёный.";
 S.fails++;Snd.bad();vibe(70);
 S.results.push({fail:true});
-wait(900,function(){
+reactWait(S,900,function(){
 if(Play.state!==S||S.over)return;
 S.idx++;G.react.startRound(S);});
 return;}
@@ -9111,7 +9117,7 @@ S.ui.pad.className="rcpad early";
 S.ui.ico.textContent="❌";
 S.ui.t.textContent="Это был ложный!";
 S.results.push({fail:true});
-wait(900,function(){
+reactWait(S,900,function(){
 if(Play.state!==S||S.over)return;
 S.idx++;G.react.startRound(S);});
 return;}
@@ -9127,7 +9133,7 @@ S.ui.ms.textContent=rt+" мс";
 S.ui.s.textContent=G.react.grade(rt);
 Snd.ok();vibe(20);
 G.react.draw(S);
-wait(900,function(){
+reactWait(S,900,function(){
 if(Play.state!==S||S.over)return;
 S.idx++;G.react.startRound(S);});}},
 grade:function(rt){
@@ -9175,7 +9181,7 @@ var r=S.results[i];
 html+='<div class="rc-r'+(r?(r.fail?" fail":" done"):(i===S.idx?" cur":""))+'"></div>';}
 S.ui.rounds.innerHTML=html;});
 reflow=function(){S.ui.root=null;G.react.draw(S);};},
-stop:function(S){if(S)clearTimeout(S.timer);},
+stop:function(S){if(S){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;}},
 key:function(S,e){
 if(e.key===" "||e.key==="Enter"){e.preventDefault();G.react.tap(S);return true;}
 return false;},

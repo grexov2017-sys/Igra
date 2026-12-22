@@ -5718,27 +5718,12 @@ var side=S.my,r,c;
 var hits=[];
 for(r=0;r<10;r++)for(c=0;c<10;c++)if(side.shots[r][c]===2)hits.push([r,c]);
 if(hits.length){
-var axis=null;
-if(hits.length>1){
-var sameRow=hits.every(function(p){return p[0]===hits[0][0];});
-var sameCol=hits.every(function(p){return p[1]===hits[0][1];});
-if(sameRow)axis="h";else if(sameCol)axis="v";}
-var list=[];
-if(axis==="h"){
-var rr=hits[0][0],cs=hits.map(function(p){return p[1];});
-var mn=Math.min.apply(null,cs),mx=Math.max.apply(null,cs);
-if(mn>0)list.push([rr,mn-1]);
-if(mx<9)list.push([rr,mx+1]);}
-else if(axis==="v"){
-var cc=hits[0][1],rs=hits.map(function(p){return p[0];});
-var mn2=Math.min.apply(null,rs),mx2=Math.max.apply(null,rs);
-if(mn2>0)list.push([mn2-1,cc]);
-if(mx2<9)list.push([mx2+1,cc]);}
-else{
+var list=[],seen={};
 hits.forEach(function(p){
 D4.forEach(function(d){
-var a=p[0]+d[0],b=p[1]+d[1];
-if(a>=0&&a<10&&b>=0&&b<10)list.push([a,b]);});});}
+var a=p[0]+d[0],b=p[1]+d[1],key=a+","+b;
+if(a>=0&&a<10&&b>=0&&b<10&&!seen[key]){
+seen[key]=1;list.push([a,b]);}});});
 var valid=list.filter(function(p){return side.shots[p[0]][p[1]]===0;});
 if(valid.length){
 if(S.aiNoise&&Math.random()<S.aiNoise*.5)return valid[Math.floor(Math.random()*valid.length)];

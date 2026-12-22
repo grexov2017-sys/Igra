@@ -155,3 +155,10 @@
 - Kept ordinary controls in standard game cards at a 48px minimum height and enhanced the catalog tile icon's glossy highlight.
 - Added `tests/visual-shell.test.cjs` to guard the shared width, touch-height, glossy treatment, mobile rule and byte-identical standalone builds.
 - This is a shared layout/accessibility pass, not a claim that every game's full concept-image match is complete. Continue per-game rendered visual QA; automated CI/mobile Chromium does not replace physical Android review.
+
+
+## Per-game mobile visual evidence capture (2026-12-22)
+- Extended the Playwright mobile-browser smoke test to save a real rendered phone-viewport screenshot for every registered game under `artifacts/games-mobile/<game-key>.png`.
+- Updated the GitHub Actions artifact upload to include the full per-game screenshot set, in addition to the existing special-case chess/coloring/board captures.
+- This makes concept-to-implementation visual review possible across the complete catalogue instead of relying on launch assertions or a few representative screenshots.
+- Screenshots are evidence for review, not automatic proof of a concept match; each game's composition, original assets, board readability and controls still need human visual acceptance.

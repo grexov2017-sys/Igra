@@ -223,7 +223,7 @@ const {chromium}=require("playwright");
     await page.waitForFunction(()=>{const c=document.querySelector("#stage canvas");return !!c&&c.width>0&&c.height>0;},null,{timeout:10000});
     const coloringCanvas=await page.evaluate(()=>{
       const paletteNode=document.querySelector("#stage .color-swatch");
-      const root=paletteNode&&paletteNode.parentElement,canvas=root&&root.querySelector("canvas"),rect=canvas&&canvas.getBoundingClientRect();
+      const root=paletteNode&&paletteNode.parentElement.parentElement,canvas=root&&root.querySelector("canvas"),rect=canvas&&canvas.getBoundingClientRect();
       if(!canvas)throw new Error("Coloring page canvas was not found beside its palette");
       const note=root.querySelector(".note"),before=note.textContent,palette=[...root.querySelectorAll(".color-swatch")];
       const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;

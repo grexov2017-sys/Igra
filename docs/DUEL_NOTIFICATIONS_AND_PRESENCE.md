@@ -46,3 +46,5 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 - Added a server-controlled `um_multiplayer_game_registry` allowlist. Only chess is seeded as enabled initially; add another game only after its authoritative server adapter is implemented and tested. Clients cannot read or modify the registry.
 - `um_create_game_invite` derives sender identity from `auth.uid()`, enforces a 90-second expiry using server time, and uses the caller's idempotency UUID to return the same invitation on retries. Reusing the key with different recipient/game data is rejected.
 - This is safer than accepting arbitrary client-supplied game keys or client timestamps. It remains a repository migration and is not deployed to Supabase.
+
+- Follow-up privilege hardening: the migration explicitly revokes all direct table privileges on invite, room, membership and registry tables from `anon` and `authenticated`, then grants only the required read access. The old direct-insert invite policy is removed; creation must use `um_create_game_invite`.

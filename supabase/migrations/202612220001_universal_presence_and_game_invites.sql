@@ -363,9 +363,11 @@ begin
 end;
 $$;
 
+revoke all on function public.um_set_presence(text,text,text) from public;
 revoke all on function public.um_create_game_invite(uuid,text,uuid) from public;
 revoke all on function public.um_respond_game_invite(uuid,boolean) from public;
 revoke all on function public.um_cancel_game_invite(uuid) from public;
+grant execute on function public.um_set_presence(text,text,text) to authenticated;
 grant execute on function public.um_create_game_invite(uuid,text,uuid) to authenticated;
 grant execute on function public.um_respond_game_invite(uuid,boolean) to authenticated;
 grant execute on function public.um_cancel_game_invite(uuid) to authenticated;

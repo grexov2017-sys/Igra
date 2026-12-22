@@ -39,3 +39,10 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 - Accepting a pending invite locks the invite row, checks recipient and expiry, then creates one room and both memberships in the same transaction. The function returns the existing status on repeat response, preventing a second room from being created.
 - This migration is committed to GitHub only. It has NOT been applied to the user's Supabase project. Do not claim presence or generic invites are live until the migration is applied and tested against the actual Supabase Auth configuration and RLS.
 - This migration provides presence/invitation/room membership only. It does NOT implement authoritative game moves, game-specific validators, push notifications, or non-chess multiplayer adapters.
+
+
+### Security hardening follow-up
+- Invite creation is now server-RPC-only: authenticated clients no longer receive direct INSERT permission on `um_game_invites`.
+- Added a server-controlled `um_multiplayer_game_registry` allowlist. Only chess is seeded as enabled initially; add another game only after its authoritative server adapter is implemented and tested. Clients cannot read or modify the registry.
+- `um_create_game_invite` derives sender identity from `auth.uid()`, enforces a 90-second expiry using server time, and uses the caller's idempotency UUID to return the same invitation on retries. Reusing the key with different recipient/game data is rejected.
+- This is safer than accepting arbitrary client-supplied game keys or client timestamps. It remains a repository migration and is not deployed to Supabase.

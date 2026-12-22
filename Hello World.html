@@ -8674,6 +8674,17 @@ var row3=[];
 for(var c3=minC;c3<=maxC;c3++)row3.push(grid[r3][c3]);
 out.push(row3);}
 placed.forEach(function(p){p.r-=minR;p.c-=minC;});
+var check={grid:out,words:placed,rows:out.length,cols:out[0].length};
+var numbered=crossNumber(check),expected={},actual={};
+placed.forEach(function(w){
+var k=(w.hor?"a":"d")+":"+w.r+":"+w.c+":"+w.w.length;
+expected[k]=(expected[k]||0)+1;});
+numbered.across.concat(numbered.down).forEach(function(w){
+var k=(numbered.across.indexOf(w)>=0?"a":"d")+":"+w.r+":"+w.c+":"+w.len;
+actual[k]=(actual[k]||0)+1;});
+var ek=Object.keys(expected),ak=Object.keys(actual);
+if(ek.length!==ak.length)return null;
+for(var qi=0;qi<ek.length;qi++)if(expected[ek[qi]]!==actual[ek[qi]])return null;
 return{grid:out,words:placed,rows:out.length,cols:out[0].length};}
 function crossNumber(res){
 var num=1,across=[],down=[],numMap={};

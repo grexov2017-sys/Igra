@@ -40,7 +40,7 @@ for(const theme of themes){
   const samples=[];
   for(let level=1;level<=1000;level++){
     const svg=sandbox.makeOriginalLineArt(theme,level);
-    assert.match(svg,/^<svg[^>]+width="360" height="480"/);
+    assert.match(svg,/^<svg[^>]+width="480" height="600"/);
     assert.match(svg,/stroke="#171717"/);
     assert.match(svg,/<path|<ellipse|<circle/);
     samples.push(svg);

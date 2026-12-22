@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 class Node{
-  constructor(tag,cls){this.tag=tag;this.className=cls||"";this.children=[];this.style={};this.attrs={};this.textContent="";this.innerHTML="";this.disabled=false;this.onclick=null;}
+  constructor(tag,cls){this.tag=tag;this.className=cls||"";this.children=[];this.style={setProperty(k,v,priority){this[k]=v;this[k+"Priority"]=priority||"";}};this.attrs={};this.textContent="";this.innerHTML="";this.disabled=false;this.onclick=null;}
   appendChild(n){this.children.push(n);n.parentNode=this;return n;}
   setAttribute(k,v){this.attrs[k]=v;}
   querySelector(){return null;}
@@ -33,6 +33,12 @@ assert.equal(S.cat,"nature","category can be selected independently");
 assert.ok(mounted.children[5].children.length>=24,"category album is paged and shows picture slots");
 mounted.children[5].children[0].onclick();
 assert.ok(S.grid&&S.paint,"first picture opens");
+const palette=mounted.children[2];
+assert.equal(palette.children.length,9,"nine numbered color swatches are visible");
+assert.equal(palette.children[0].style["background-color"],"#ef5350","palette swatch keeps its actual color despite global button styles");
+assert.equal(palette.children[0].style["background-colorPriority"],"important","palette color overrides conflicting global button CSS");
+assert.equal(palette.children[0].textContent,"1","every swatch visibly displays its number");
+assert.equal(palette.children[0].style.color,"#172033","swatch number uses a readable contrasting foreground");
 assert.equal(S.progress.nature,1,"only the first picture is initially unlocked");
 let targetIndex=-1,target=0;
 for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x++)if(S.grid[y][x]){targetIndex=y*S.grid[y].length+x;target=S.grid[y][x];break;}

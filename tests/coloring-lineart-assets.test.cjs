@@ -2,30 +2,31 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+const vm=require("node:vm");
 const repo=path.join(__dirname,"..");
 const moduleText=fs.readFileSync(path.join(repo,"games/coloring.js"),"utf8");
 const html=fs.readFileSync(path.join(repo,"Hello World.html"),"utf8");
 const release=fs.readFileSync(path.join(repo,"ru.umnymozg.igra.html"),"utf8");
 const themes=["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"];
-const assets=["kitten","roses","owl","unicorn","dolphin","ship","strawberries","castle","butterfly","person"];
-for(let i=0;i<themes.length;i++){
-  const svg=fs.readFileSync(path.join(repo,"games","assets","coloring-"+assets[i]+".svg"),"utf8");
-  assert.match(svg,/<svg[^>]*viewBox=/,"line-art asset must be an SVG with a viewBox");
-  assert.match(svg,/<path[^>]*fill="black"/,"line-art asset must contain black outlines");
-  assert.match(svg,/<rect[^>]*fill="white"/,"line-art asset must have a white coloring-page background");
-  assert.ok(moduleText.includes('"'+themes[i]+'":'),"source module must map "+themes[i]);
-  assert.ok(html.includes('"'+themes[i]+'":'),"standalone HTML must embed "+themes[i]);
-}
+assert.match(moduleText,/function makeOriginalLineArt\(cat,index\)/);
 assert.match(moduleText,/function drawLineArt\(S,root\)/);
 assert.match(moduleText,/function makeRegions\(\)/);
 assert.match(moduleText,/canvas\.addEventListener\("click"/);
 assert.match(moduleText,/persist\(\)/);
-assert.match(moduleText,/if\(LINE_ART_ASSETS\[S\.cat\]&&S\.index<=LINE_ART_ASSETS\[S\.cat\]\.length&&typeof A\.E\("canvas"\)\.getContext==="function"\)/);
+assert.match(moduleText,/makeOriginalLineArt\(S\.cat,S\.index\)/);
+assert.match(moduleText,/background-color","color","important"/);
 assert.equal(html,release,"standalone release must match main HTML exactly");
-const mapStart=moduleText.indexOf("var LINE_ART_ASSETS=")+"var LINE_ART_ASSETS=".length;
-const mapEnd=moduleText.indexOf(";\nfunction drawLineArt",mapStart);
-const map=JSON.parse(moduleText.slice(mapStart,mapEnd));
-assert.ok(Object.values(map).every(Array.isArray),"each theme must expose an ordered image list");
-for(const pages of Object.values(map)) for(const svg of pages) assert.match(svg,/^<svg xmlns="[^"]+" width="\d+" height="\d+"/,"embedded SVGs need intrinsic dimensions");
-assert.ok(Object.values(map).reduce((sum,list)=>sum+list.length,0)>=20,"the album must provide multiple original illustrations across themes");
-console.log("Coloring line-art assets and embedded mobile region-fill integration: OK (10 themes)");
+assert.ok(html.includes(moduleText),"standalone HTML must embed the exact current coloring module");
+const start=moduleText.indexOf("var MOTIFS=");
+const end=moduleText.indexOf("function drawLineArt",start);
+assert.ok(start>=0&&end>start,"original illustration generator block exists");
+const ctx={};
+vm.runInNewContext(moduleText.slice(start,end),ctx);
+for(const theme of themes){
+  const variants=Array.from({length:10},(_,i)=>ctx.makeOriginalLineArt(theme,i+1));
+  assert.ok(variants.every(svg=>/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(svg)&&svg.includes('viewBox="0 0 360 480"')&&svg.endsWith("</svg>")),theme+" illustrations are valid SVGs");
+  assert.equal(new Set(variants).size,10,theme+" has ten distinct pose variations");
+  assert.ok(variants.every(svg=>svg.includes('stroke="#171717"')),theme+" uses the same clear black-outline coloring style");
+  assert.ok(html.includes('"'+theme+'":'),"standalone module contains "+theme+" category");
+}
+console.log("Coloring original pose-series illustrations and embedded mobile integration: OK (10 themes × 10 variants)");

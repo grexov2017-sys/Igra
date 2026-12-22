@@ -7422,7 +7422,7 @@ pic=logic.map(function(row){return row.map(function(v){return v===1?1:0;});});
 Ledger.add("nono",n+"|"+pic.map(function(row){return row.join("");}).join("")+c.variant);
 return{n:n,pic:pic,rows:rws,cols:cls2,logic:logic,
 grid:pic.map(function(row){return row.map(function(){return 0;});}),
-markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};}},
+markMode:false,cur:0,hist:[],t0:Date.now(),tmr:0};},
 okPic:function(pic,n){
 for(var r=0;r<n;r++){var s=0;for(var x=0;x<n;x++)s+=pic[r][x];if(!s||s===n)return false;}
 for(var c=0;c<n;c++){var s2=0;for(var r2=0;r2<n;r2++)s2+=pic[r2][c];if(!s2||s2===n)return false;}

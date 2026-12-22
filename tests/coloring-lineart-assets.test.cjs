@@ -22,6 +22,7 @@ assert.match(moduleText,/function makeRegions\(\)/);
 assert.match(moduleText,/canvas\.addEventListener\("click"/);
 assert.match(moduleText,/persist\(\)/);
 assert.match(moduleText,/function makeOriginalLineArt\(cat,index\)/);
+assert.match(moduleText,/var pageSvg=makeOriginalLineArt\(S\.cat,S\.index\);/,"every album page must use the redesigned original illustration generator, not the legacy recycled asset set");
 assert.match(moduleText,/encodeURIComponent\(pageSvg\)/);
 assert.match(moduleText,/if\(typeof A\.E\("canvas"\)\.getContext==="function"\)/);
 assert.equal(html,release,"standalone release must match main HTML exactly");

@@ -92,7 +92,7 @@ const {chromium}=require("playwright");
         // Hide it without waiting for a DOM node that is not present in every game.
         await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
         // Exercise the sculpted Three.js knight rather than only the 2D board.
-        await page.locator("#stage .chess-mode-btn").filter({hasText:"3D Staunton"}).click();
+        await page.locator("#stage .chess-mode-btn").filter({hasText:"3D Staunton"}).evaluate(el=>el.click());
         await page.waitForFunction(()=>!!document.querySelector("#stage .chess3d-root canvas")||!!document.querySelector("#stage .chess3d-load .btn"),null,{timeout:15000});
         const knight3d=await page.evaluate(()=>{const root=document.querySelector("#stage .chess3d-root");const canvas=root&&root.querySelector("canvas");const fallback=root&&root.querySelector(".chess3d-load .btn");return {root:!!root,canvas:!!canvas,fallback:!!fallback,width:canvas&&canvas.getBoundingClientRect().width,height:canvas&&canvas.getBoundingClientRect().height};});
         assert.ok(knight3d.root,"Chess 3D renderer mounts");

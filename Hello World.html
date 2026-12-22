@@ -30981,7 +30981,7 @@ function mk2(lv){lv=cl(Math.round(lv)||1,1,MAX);
 var boss=lv%10===0,mode=(lv>=25&&lv%5===3)?"remove":(lv>=25&&lv%5===4)?"add":"move";
 var K=mode==="move"?(boss?3:lv<10?1:lv<40?2:3):(lv<60?1:2),T=tg2(lv),att,j;
 if(!P.solvedLevels)P.solvedLevels={};
-for(att=0;att<200;att++){var R=rn2(hash("m2|"+lv+"|"+att)),tg=T[R.int(T.length)],cs=cel2(tg),path=[],ok=true;
+for(att=0;att<2000;att++){var R=rn2(hash("m2|"+lv+"|"+att)),tg=T[R.int(T.length)],cs=cel2(tg),path=[],ok=true;
 for(j=0;j<K;j++){var s=sl2(cs),f,t,g=0;
 if(mode==="add"){if(!s.on.length){ok=false;break;}f=s.on[R.int(s.on.length)];delete cs[f[0]].on[f[1]];if(dec2(cs[f[0]])===null){ok=false;break;}path.push({f:f,t:null});}
 else if(mode==="remove"){if(!s.off.length){ok=false;break;}t=s.off[R.int(s.off.length)];cs[t[0]].on[t[1]]=1;if(dec2(cs[t[0]])===null){ok=false;break;}path.push({f:null,t:t});}

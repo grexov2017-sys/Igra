@@ -85,11 +85,9 @@ const {chromium}=require("playwright");
           if(navVisibility.dockTop!==null)assert.ok(navVisibility.stageBottom<=navVisibility.dockTop+2,"Chess stage ends above the bottom dock: "+JSON.stringify(navVisibility));
           await page.evaluate(()=>document.getElementById("stage").scrollTop=0);
         }
-        // The animated welcome/preload overlay can still cover the board in headless CI.
-        // Remove only that presentation layer after the chess controls have rendered.
-        await page.evaluate(()=>{const style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);});
-        await page.waitForTimeout(180);
-        assert.equal(await page.locator("#splash").evaluate(el=>getComputedStyle(el).display),"none","preload splash is hidden for the chess visual audit");
+        // The welcome layer is optional and may already have been removed by the game lifecycle.
+        // Hide it without waiting for a DOM node that is not present in every game.
+        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
         const chessVisual=await page.evaluate(()=>{
           const stage=document.getElementById("stage");
           const canvas=[...stage.querySelectorAll("canvas")].find(el=>{const r=el.getBoundingClientRect();return r.width>120&&r.height>120;});
@@ -117,6 +115,9 @@ const {chromium}=require("playwright");
             maxCellWidth:cells.length?Math.max(...cells.map(x=>x.getBoundingClientRect().width)):0};
         },key);
         assert.ok(boardAudit.root&&boardAudit.cellCount>0,key+" renders its interactive grid: "+JSON.stringify(boardAudit));
+        // Capture the board rather than the optional seasonal/welcome layer.
+        await page.evaluate(()=>{let style=document.getElementById("ci-hide-preload-splash");if(!style){style=document.createElement("style");style.id="ci-hide-preload-splash";style.textContent="#splash{display:none!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(style);}});
+        await page.waitForTimeout(180);
         const fs=require("node:fs");
         fs.mkdirSync("artifacts",{recursive:true});
         await page.screenshot({path:"artifacts/"+key+"-mobile.png",fullPage:false});

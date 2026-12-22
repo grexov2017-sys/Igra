@@ -16817,6 +16817,7 @@ g.undo=function(S){try{undo(S);}catch(e){}};
 g.hint=function(S){try{hint(S);}catch(e){}};
 g.finish=function(S,st){try{finish(S,st);}catch(e){}};
 presence();rtOpen();
+if(!window.__UM_SOCIAL_POLL){window.__UM_SOCIAL_POLL=setInterval(function(){try{socialPoll(Play.type==="chess"?Play.state:null);}catch(e){}},8000);}
 return true;}
 var bt=0;(function wait(){if(install())return;if(bt++<200)setTimeout(wait,120);})();
 M.openFriends=function(){if(bind())friendsModal();};
@@ -16982,8 +16983,7 @@ if(S.ui.chip)S.ui.chip.textContent="👁 Просмотр · полуход "+c.
 function startTimers(S){
 if(timers.clock)clearInterval(timers.clock);
 timers.clock=setInterval(function(){clockTick(S);},200);
-if(timers.poll)clearInterval(timers.poll);
-timers.poll=setInterval(function(){socialPoll(S);},8000);
+if(timers.poll){clearInterval(timers.poll);timers.poll=0;}
 if(timers.pres)clearInterval(timers.pres);
 timers.pres=setInterval(presence,45000);
 socialPoll(S);}
@@ -17314,7 +17314,8 @@ function badgePaint(){
 $$(".chesspro-badge").forEach(function(b){
 if(badgeN>0){b.textContent=badgeN;b.classList.remove("hide");}else b.classList.add("hide");});}
 function socialPoll(S){
-if(!A||Play.type!=="chess")return;
+if(!A)return;
+if(Play.type!=="chess")S=null;
 rq("GET","chesspro_friends?b=eq."+encodeURIComponent(pid())+"&status=eq.pending&select=id").then(function(r){
 var n=(r||[]).length;
 return rq("GET","chesspro_invites?to_pid=eq."+encodeURIComponent(pid())+"&status=eq.pending&select=*").then(function(iv){

@@ -16440,11 +16440,14 @@ memory:function(S){
   u.px=f.px;
 },
 sudoku:function(S){
-  var f=fitGrid(S,".sd",9,9,1,.52,8,8,110);if(!f)return;
-  var u=S.ui,g=u.els[0].el.parentNode;
-  g.style.width=(f.px*9+8)+"px";g.style.gridTemplateColumns="repeat(9,"+f.px+"px)";
-  u.els.forEach(function(o){setCell(o.el,f.px,.52);o.nt.style.fontSize=Math.max(7,Math.round(f.px*.17))+"px";});
-  u.px=f.px;
+  var u=S.ui;if(!u||!u.els||!u.els.length)return;
+  /* Sudoku is width-first on phones: keep all 9 columns readable and let the card scroll vertically. */
+  var b=box(),gap=1,px=Math.floor((b.w-26-8-gap*8)/9);
+  px=clamp(px,18,110);
+  var g=u.els[0].el.parentNode;
+  g.style.width=(px*9+8)+"px";g.style.gridTemplateColumns="repeat(9,"+px+"px)";
+  u.els.forEach(function(o){setCell(o.el,px,.52);o.nt.style.fontSize=Math.max(7,Math.round(px*.17))+"px";});
+  u.px=px;
 },
 nono:function(S){
   var u=S.ui;if(!u||!u.els)return;

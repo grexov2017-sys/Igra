@@ -1423,6 +1423,17 @@ body.um-portal-on #stage .jigsaw-action{min-height:46px;padding:9px;border:2px s
 body.um-portal-on #stage .jigsaw-preview{width:min(100%,240px);aspect-ratio:1;margin:12px auto 0;border:3px solid #ffdf68;border-radius:12px;background-size:cover;background-position:center}
 body.um-portal-on #stage .jigsaw-win{margin:12px auto 0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;font-weight:1000}
 body.um-portal-on #stage .jigsaw-foot{margin:10px auto 0;color:#d9f4ff;font-size:11px;line-height:1.45}
+
+body.um-portal-on #stage .bubble-shell{width:100%;max-width:620px;margin:0 auto;padding:clamp(12px,3vw,20px);border:2px solid #5bd8ff;border-radius:22px;background:linear-gradient(145deg,#0d68b7,#063675);box-shadow:0 6px 0 #02275d,0 13px 25px #00133c88;color:#fff;text-align:center}
+body.um-portal-on #stage .bubble-kicker{font-size:10px;font-weight:1000;letter-spacing:1.6px;color:#ffe27a}
+body.um-portal-on #stage .bubble-title{margin:4px 0;font-size:clamp(24px,6vw,32px);font-weight:1000;text-shadow:0 3px 0 #03417d}
+body.um-portal-on #stage .bubble-sub{margin:0 0 10px;color:#def5ff;font-size:12px}
+body.um-portal-on #stage .bubble-stats{display:flex;justify-content:space-between;margin:0 auto 9px;padding:8px 12px;border:1px solid #ffe18a;border-radius:12px;background:linear-gradient(100deg,#ffcf37,#ff8615);color:#542600;font-size:13px;font-weight:950}
+body.um-portal-on #stage .bubble-canvas{display:block;width:min(100%,520px);height:auto;margin:0 auto;border:3px solid #ffdc61;border-radius:15px;background:#062c68;box-shadow:0 5px 0 #8b4700;touch-action:pan-y}
+body.um-portal-on #stage .bubble-actions{margin:12px auto 0;max-width:520px}
+body.um-portal-on #stage .bubble-action{width:100%;min-height:48px;border:2px solid #dcffae;border-radius:13px;background:linear-gradient(145deg,#8cff55,#20c94d 70%,#07883a);color:#064321;font-weight:950;box-shadow:0 4px 0 #075c2b}
+body.um-portal-on #stage .bubble-result{margin:12px auto 0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;font-weight:1000}
+body.um-portal-on #stage .bubble-foot{margin:10px auto 0;color:#d9f4ff;font-size:11px;line-height:1.45}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
@@ -33302,6 +33313,38 @@ if(S.show){var preview=el("div","jigsaw-preview");preview.style.backgroundImage=
 if(S.done)root.appendChild(el("div","jigsaw-win","🏆 Картина собрана! Отличная работа!"));root.appendChild(el("div","jigsaw-foot","Выбери один фрагмент, затем второй — они поменяются местами. Правильные фрагменты подсвечиваются."));A.mount(root);},
 stop:function(){},help:"Собирай авторские космические иллюстрации из девяти фрагментов. Выбирай два фрагмента, чтобы поменять их местами."};
 function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.jigsaw)return true;A.G.jigsaw=api;A.ORDER.push("jigsaw");A.META.jigsaw={n:"Пазлы",i:"🧩",d:"Собери красочную картину из фрагментов"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
+
+<script data-um-bundle="game-bubbles">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0,C=["#ff4c70","#ffb72f","#27c9ef","#8d62f5","#42d979"];
+function rand(){return Math.floor(Math.random()*C.length);}
+function fresh(){var g=[];for(var r=0;r<5;r++){var row=[];for(var c=0;c<9;c++)row.push(rand());g.push(row);}return g;}
+function el(t,c,x){var n=D.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;}
+function neighbors(r,c){return[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(function(p){return p[0]>=0&&p[0]<10&&p[1]>=0&&p[1]<9;});}
+function cluster(g,r,c,color){var stack=[[r,c]],seen={},out=[];while(stack.length){var p=stack.pop(),k=p[0]+":"+p[1];if(seen[k])continue;seen[k]=1;if(!g[p[0]]||g[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
+function drawBall(ctx,x,y,r,color){var gr=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);gr.addColorStop(0,"#ffffff");gr.addColorStop(.18,color);gr.addColorStop(1,"#122b64");ctx.beginPath();ctx.fillStyle=gr;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#ffffffaa";ctx.stroke();ctx.beginPath();ctx.fillStyle="#ffffff99";ctx.ellipse(x-r*.28,y-r*.34,r*.23,r*.11,-.5,0,Math.PI*2);ctx.fill();}
+function cellXY(r,c){return{x:38+c*55,y:42+r*48};}
+function fire(S,angle){if(S.done)return;var dx=Math.sin(angle),dy=-Math.cos(angle),x=260,y=535,hit=null;for(var k=0;k<180;k++){x+=dx*5;y+=dy*5;if(x<20){x=20;dx=Math.abs(dx);}if(x>500){x=500;dx=-Math.abs(dx);}if(y<22){hit={x:x,y:22};break;}for(var r=0;r<S.grid.length;r++)for(var c=0;c<9;c++)if(S.grid[r][c]!==null){var p=cellXY(r,c);if(Math.hypot(x-p.x,y-p.y)<38){hit={x:x,y:y};break;} }if(hit)break;}
+if(!hit)hit={x:x,y:y};var best=null,bd=1e9;for(var rr=0;rr<10;rr++)for(var cc=0;cc<9;cc++){if(S.grid[rr]&&S.grid[rr][cc]!==null)continue;var q=cellXY(rr,cc),d=Math.hypot(q.x-hit.x,q.y-hit.y);if(d<bd){bd=d;best=[rr,cc];}}
+if(!best)return;while(S.grid.length<=best[0])S.grid.push(Array(9).fill(null));S.grid[best[0]][best[1]]=S.current;var group=cluster(S.grid,best[0],best[1],S.current);if(group.length>=3){group.forEach(function(p){S.grid[p[0]][p[1]]=null;});S.score+=group.length*10;S.popped+=group.length;}
+S.shots++;S.current=S.next;S.next=rand();var count=0;S.grid.forEach(function(row){row.forEach(function(v){if(v!==null)count++;});});if(count===0){S.done=true;S.won=true;}if(S.grid.length>=10&&S.grid[9].some(function(v){return v!==null;})){S.done=true;S.won=false;}if(S.shots%6===0&&!S.done){S.grid.push(Array.from({length:9},rand));}S.angle=0;}
+var api={gen:function(){return{grid:fresh(),current:rand(),next:rand(),score:0,shots:0,popped:0,angle:0,done:false,won:false};},
+draw:function(S){if(!S)return;var root=el("section","bubble-shell"),h=el("div","bubble-head");h.appendChild(el("div","bubble-kicker","ЦВЕТНАЯ АРКАДА"));h.appendChild(el("h2","bubble-title","Шарики"));h.appendChild(el("p","bubble-sub","Целься, стреляй и соединяй три или больше шариков одного цвета."));root.appendChild(h);
+var stats=el("div","bubble-stats");stats.appendChild(el("b","","Очки: "+S.score));stats.appendChild(el("span","","Выстрелов: "+S.shots));root.appendChild(stats);
+var cv=el("canvas","bubble-canvas");cv.width=520;cv.height=600;cv.setAttribute("aria-label","Поле игры Шарики. Коснись направления для выстрела.");var ctx=cv.getContext("2d");var bg=ctx.createLinearGradient(0,0,0,600);bg.addColorStop(0,"#063d8d");bg.addColorStop(1,"#031b50");ctx.fillStyle=bg;ctx.fillRect(0,0,520,600);
+for(var r=0;r<S.grid.length;r++)for(var c=0;c<9;c++){var v=S.grid[r][c];if(v!==null){var p=cellXY(r,c);drawBall(ctx,p.x,p.y,20,C[v]);}}
+ctx.save();ctx.translate(260,535);ctx.rotate(S.angle);ctx.fillStyle="#ffe16b";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-13,-12,26,70,12);ctx.fill();ctx.stroke();ctx.restore();drawBall(ctx,260,535,21,C[S.current]);drawBall(ctx,465,545,15,C[S.next]);ctx.fillStyle="#d9f4ff";ctx.font="bold 13px system-ui";ctx.fillText("СЛЕДУЮЩИЙ",420,575);
+cv.addEventListener("pointermove",function(e){if(S.done)return;var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;S.angle=Math.max(-1.28,Math.min(1.28,Math.atan2(x-260,535-y)));api.draw(S);});
+cv.addEventListener("pointerup",function(e){if(S.done)return;var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;var a=Math.atan2(x-260,535-y);fire(S,Math.max(-1.28,Math.min(1.28,a)));api.draw(S);});
+root.appendChild(cv);var controls=el("div","bubble-actions");var restart=el("button","bubble-action primary","↻ Новая игра");restart.type="button";restart.onclick=function(){var n=api.gen();api.draw(n);};controls.appendChild(restart);root.appendChild(controls);if(S.done)root.appendChild(el("div","bubble-result",S.won?"🏆 Все шарики лопнули! Победа!":"Игра окончена. Попробуй ещё раз!"));root.appendChild(el("div","bubble-foot","Коснись поля в направлении выстрела. Каждые шесть выстрелов сверху приходит новый ряд."));A.mount(root);},
+stop:function(){},help:"Стреляй цветными пузырями. Три и более соседних пузыря одного цвета исчезают и приносят очки."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.bubbles)return true;A.G.bubbles=api;A.ORDER.push("bubbles");A.META.bubbles={n:"Шарики",i:"🫧",d:"Соединяй цветные шарики и набирай очки"};return true;}
 function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
 })();

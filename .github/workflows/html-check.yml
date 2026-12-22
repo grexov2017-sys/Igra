@@ -51,6 +51,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-visual-audit
-          path: artifacts/*.png
+          name: standalone-project-test-build
+          path: |
+            Hello World.html
+            ru.umnymozg.igra.html
+            artifacts/*.png
           if-no-files-found: ignore

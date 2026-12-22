@@ -33153,7 +33153,7 @@ function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type=
 function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}
 /* Нарды: полноценная игровая доска с ходами по кубикам, взятием и сменой стороны. */
 G.backgammon={
-gen:function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=-a[1];});return{p:p,turn:1,dice:[],bar:{1:0,"-1":0},off:{1:0,"-1":0},sel:null,moves:0,mode:"ai",log:"Ты играешь белыми против ИИ. Брось кости, чтобы начать."};},
+gen:function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return{p:p,turn:1,dice:[],bar:{1:0,"-1":0},off:{1:0,"-1":0},sel:null,moves:0,mode:"ai",log:"Ты играешь белыми против ИИ. Брось кости, чтобы начать."};},
 draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));

@@ -220,7 +220,7 @@ const {chromium}=require("playwright");
     assert.ok(dimensions.buttons.every(h=>h>=38),"coloring category and album controls have touch-friendly height");
     await page.locator("#stage button").filter({hasText:"Животные"}).first().click();
     await page.locator("#stage button").filter({hasText:"Котёнок"}).first().click();
-    await page.waitForFunction(()=>{const c=document.querySelector("#stage canvas");return !!c&&c.width>0&&c.height>0;},null,{timeout:10000});
+    await page.waitForFunction(()=>{const p=document.querySelector("#stage .color-swatch"),root=p&&p.parentElement.parentElement,c=root&&root.querySelector("canvas");return !!c&&c.width>=400&&c.height>=500;},null,{timeout:10000});
     const coloringCanvas=await page.evaluate(()=>{
       const paletteNode=document.querySelector("#stage .color-swatch");
       const root=paletteNode&&paletteNode.parentElement.parentElement,canvas=root&&root.querySelector("canvas"),rect=canvas&&canvas.getBoundingClientRect();

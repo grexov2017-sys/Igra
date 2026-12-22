@@ -3994,7 +3994,7 @@ var p=Sx.split("=");
 if(p.length!==2||sideVal(p[0])===null||sideVal(p[1])===null)continue;
 if(seen[Sx])continue;seen[Sx]=1;
 pool.push({start:Sx,solution:T,from:{c:f[0],s:f[1]},to:{c:t[0],s:t[1]}});}}
-if(!pool.length)pool.push({start:"7-1=2",solution:"1+1=2",from:{c:1,s:"v"},to:{c:0,s:"a"}});
+if(!pool.length)pool.push({start:"7-1=2",solution:"1+1=2",from:{c:0,s:"a"},to:{c:1,s:"v"}});
 MPOOL[ck]=R.shuffle(pool);return MPOOL[ck];}
 function stickHTML(horiz){
 var wood=horiz?"linear-gradient(180deg,#f8e6c9,#e3c08d 55%,#b3854f)":"linear-gradient(90deg,#f8e6c9,#e3c08d 55%,#b3854f)";

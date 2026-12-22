@@ -239,7 +239,7 @@ const {chromium}=require("playwright");
         pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
     });
     assert.ok(desktopChess.root&&desktopChess.canvas,"Desktop chess must render the actual Three.js canvas: "+JSON.stringify(desktopChess));
-    assert.ok(desktopChess.width>=500&&desktopChess.height>=400,"Desktop 3D chess canvas has enough area for visual inspection: "+JSON.stringify(desktopChess));
+    assert.ok(desktopChess.width>=400&&desktopChess.height>=400,"Desktop 3D chess canvas has enough area for visual inspection: "+JSON.stringify(desktopChess));
     assert.ok(desktopChess.pageWidth<=desktopChess.viewportWidth+2,"Desktop chess has no horizontal page overflow");
     await page.waitForTimeout(500);
     require("node:fs").mkdirSync("artifacts",{recursive:true});

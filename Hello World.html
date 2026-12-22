@@ -16945,7 +16945,7 @@ h.innerHTML=html||"Ходов пока нет -- начните партию.";
 h.onclick=function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-p")){c.review=+t.getAttribute("data-p");Snd.click();G.chess.draw(S);}};
 var nav=h._cpNav;
 if(!nav||!nav.parentNode){nav=E("div","chesspro-nav");h.parentNode.insertBefore(nav,h.nextSibling);h._cpNav=nav;
-nav.innerHTML='<button type="button" data-n="0">⏮</button><button type="button" data-n="-1">‹</button><button type="button" data-n="1">›</button><button type="button" data-n="999">⏭</button><button type="button" data-n="live">▶ Игра</button>';
+nav.innerHTML='<button type="button" data-n="0" aria-label="В начало партии" title="В начало партии">⏮</button><button type="button" data-n="-1" aria-label="Предыдущий ход" title="Предыдущий ход">‹</button><button type="button" data-n="1" aria-label="Следующий ход" title="Следующий ход">›</button><button type="button" data-n="999" aria-label="Последний ход" title="Последний ход">⏭</button><button type="button" data-n="live" aria-label="Вернуться к текущей позиции" title="Вернуться к текущей позиции">▶</button>';
 nav.onclick=function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;var n=b.getAttribute("data-n");
 if(n==="live")c.review=null;else{var cur=c.review==null?S.hist.length:c.review;
 var v=n==="0"?0:n==="999"?S.hist.length:clamp(cur+(+n),0,S.hist.length);c.review=v>=S.hist.length?null:v;}

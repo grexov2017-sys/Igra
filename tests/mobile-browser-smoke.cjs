@@ -153,6 +153,11 @@ const {chromium}=require("playwright");
       }
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2);
       assert.equal(overflow,false,key+" has no horizontal page overflow");
+      // Keep a rendered evidence frame for every registered game, not just selected boards.
+      // These captures are reviewed against the approved concept art during visual QA.
+      const fs=require("node:fs");
+      fs.mkdirSync("artifacts/games-mobile",{recursive:true});
+      await page.screenshot({path:"artifacts/games-mobile/"+key+".png",fullPage:false,animations:"disabled",timeout:30000});
     }
     for(const screen of ["menu","games","stats","settings"]){
       await page.evaluate(name=>window.__UM_DEBUG__.Screens[name](),screen);

@@ -20328,7 +20328,6 @@ function win(K){
  A.Play.win("🗼 "+VN[K.variant]+": пирамида перенесена за "+K.moves+" ходов (оптимум "+K.par+"). "+"★".repeat(stars));
  if(A.Play.mode!=="level"){var nx=D.getElementById("winNext");
   if(nx){nx.textContent="Уровень "+(K.lv+1)+" →";nx.onclick=function(){D.getElementById("ovWin").classList.remove("on");start(K.lv+1);};}}}
-}
 function snd(n,v){if(!A||!A.Snd)return;if(A.DB.get("um20.gk.mute",0))return;try{if(n==="merge")A.Snd.merge(v||3);else if(A.Snd[n])A.Snd[n]();}catch(e){}}
 function bgCanvas(K,w,h){
  var cv=D.createElement("canvas");cv.width=w;cv.height=h;var g=cv.getContext("2d"),T=THEMES[K.theme];

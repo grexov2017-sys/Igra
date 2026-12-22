@@ -1392,7 +1392,7 @@ var n=0,id=w.setInterval(function(){if(install()||++n>120)w.clearInterval(id);},
 @media(max-width:480px){.um-cat-chip{min-height:44px;padding:9px 14px}#umCatalogTools{padding:12px}}
 </style>
 
-</body> */ -->
+\n<!-- CHECKPOINT 2026-12-22: изображения раскрасок удалены; альбом без миниатюр,\n     игровые задания используют нейтральную геометрическую сетку. Нарды: завершение\n     партии проверяет сохранность всех 15 шашек каждой стороны и 15 выведенных шашек\n     победителя; повторная выплата блокируется ключом комнаты/раунда до начисления\n     монет. Онлайн-результат по-прежнему синхронизируется через NetPlay; серверная\n     защита от подмены клиента и повторного фарминга требует отдельной серверной\n     проверки и не считается реализованной этим локальным журналом. -->\n</body> */ -->
 <noscript>
 <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070b18;color:#eaf0ff;font:16px/1.6 sans-serif;text-align:center;padding:24px;z-index:999">
 Для игры «Умный мозг» нужен включённый JavaScript.
@@ -32834,19 +32834,12 @@ W.UMColoringCatalogV2={categories:CATS.map(function(c){return{id:c.id,name:c.nam
      тестирования на Android; синтаксическая проверка не заменяет его.
 */
 /* AUDIT: «Раскраска по номерам», обновление 2026-12-22.
-   Старые случайные сетки и старый генератор line-art больше не используются.
-   Новый каталог: 10 тематических категорий, по 10 отдельных сюжетных иллюстраций
-   (всего 100), все изображения встроены в единый HTML как оригинальные SVG.
-   Каждая картинка состоит из явных замкнутых векторных областей; номер на области
-   совпадает с номером цвета в палитре. Выбор другого номера не закрашивает область.
-   Масштабирование кнопками и pinch-жестом, сохранение прогресса, отмена и очистка.
-   В каждой категории только первая картинка открыта изначально; следующие 9
-   открываются строго по порядку. Повторное прохождение не повторяет награду.
-   Проверка генератора: 100/100 SVG, 0 некорректных областей, 18–45 областей
-   на изображение, число областей строго растёт с каждым уровнем во всех темах.
-   Изолированный тест интерфейсной логики: сохранение, отказ неверного номера,
-   завершение, последовательное открытие и защита от повторной награды — пройдены.
-   Ручной визуальный тест на Android ещё нужен; он не подменяется этими проверками.
+   Сюжетные SVG-иллюстрации и миниатюры полностью убраны из альбома.
+   Категории и отдельное сохранение прогресса сохранены; задания теперь используют
+   нейтральную геометрическую сетку без изображений животных, предметов и персонажей.
+   Количество областей возрастает от 18 до 45; номера связаны с цветами палитры.
+   Синтаксис всех встроенных JS-блоков проверен после изменения; визуальная проверка
+   на Android ещё требуется.
 */
 /* === ORIGINAL GAME ADDITIONS === */
 /* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
@@ -32888,27 +32881,44 @@ function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type=
 function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}
 function finishBackgammon(S,winnerTurn){
  if(!S||S._bgFinished)return false;
+ if(winnerTurn!==1&&winnerTurn!==-1)return false;
+ var white=0,blue=0;
+ if(!Array.isArray(S.p)||S.p.length!==24||!S.bar||!S.off)return false;
+ for(var i=0;i<24;i++){white+=Math.max(0,S.p[i]||0);blue+=Math.max(0,-(S.p[i]||0));}
+ white+=Math.max(0,S.bar[1]||0)+Math.max(0,S.off[1]||0);
+ blue+=Math.max(0,S.bar[-1]||0)+Math.max(0,S.off[-1]||0);
+ if(white!==15||blue!==15||S.off[winnerTurn]!==15){
+  S.aiValidationWarning="Результат нард не прошёл проверку состава шашек; награда не начислена.";
+  S.log="⚠️ "+S.aiValidationWarning;
+  return false;
+ }
  S._bgFinished=true;S.over=true;S.winner=winnerTurn===1?"white":"blue";
  var net=(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())?NetPlay.state():null;
- var playerWon=net?(net.side==="host"?winnerTurn===1:winnerTurn===-1):(S.mode==="ai"?winnerTurn===1:true);
+ var playerWon=net?(net.side==="host"?winnerTurn===1:winnerTurn===-1):(S.mode==="ai"?winnerTurn===1:winnerTurn===1);
  var eligible=S.mode==="ai"||!!net;
  if(eligible){
   var partyKey=net?("online:"+net.room.id+":"+(net.nonce||0)):("ai:"+(S.roundId||""));
   var paid=DB.get("um.backgammon.rewarded.v1",{});
-  if(!paid||typeof paid!=="object")paid={};
+  if(!paid||typeof paid!=="object"||Array.isArray(paid))paid={};
   if(!paid[partyKey]){
+   paid[partyKey]=Date.now();
+   DB.set("um.backgammon.rewarded.v1",paid);
    var credited=false;
    try{credited=UMX.add(playerWon?18:8,"Нарды · "+(playerWon?"победа":"участие")+" · "+(net?"онлайн":"ИИ"))>0;}catch(e){}
+   if(!credited){delete paid[partyKey];DB.set("um.backgammon.rewarded.v1",paid);}
    if(credited){
-    paid[partyKey]=Date.now();var keys=Object.keys(paid);
-    if(keys.length>500){keys.sort(function(a,b){return paid[a]-paid[b];});for(var z=0;z<keys.length-400;z++)delete paid[keys[z]];}
-    DB.set("um.backgammon.rewarded.v1",paid);
+    var keys=Object.keys(paid);
+    if(keys.length>500){keys.sort(function(x,y){return paid[x]-paid[y];});for(var z=0;z<keys.length-400;z++)delete paid[keys[z]];DB.set("um.backgammon.rewarded.v1",paid);}
    }
   }
  }
- try{if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon",playerWon?"win":"loss");}catch(e2){}
- if(playerWon){FX.confetti(180);finishNew("backgammon","🏆 Вы выиграли партию в нарды!");}
- else{Play.lose("Партия в нарды завершена","Победил соперник. За участие начислена награда.");}
+ if(S.mode==="ai"){try{if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon",playerWon?"win":"loss");}catch(e2){}}
+ if(net||S.mode==="ai"){
+  if(playerWon){FX.confetti(180);finishNew("backgammon","🏆 Вы выиграли партию в нарды!");}
+  else{Play.lose("Партия в нарды завершена","Победил соперник. За участие начислена награда.");}
+ }else{
+  finishNew("backgammon","🏆 "+(winnerTurn===1?"Белые":"Синие")+" выиграли партию!");
+ }
  return true;
 }
 /* Нарды: полноценная игровая доска с ходами по кубикам, взятием и сменой стороны. */

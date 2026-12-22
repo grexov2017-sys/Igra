@@ -7,6 +7,10 @@ const version = JSON.parse(readFileSync("version.json", "utf8"));
 assert.match(html, /var VERSION=win\.UM_VERSION\|\|"([^"]+)"/, "HTML must declare a version");
 const htmlVersion = html.match(/var VERSION=win\.UM_VERSION\|\|"([^"]+)"/)?.[1];
 assert.equal(htmlVersion, version.version, "HTML and version.json versions must match");
+const runtimeVersion = html.match(/var UM_VERSION="([^"]+)"/)?.[1];
+const runtimeBuild = html.match(/var UM_BUILD="([^"]+)"/)?.[1];
+assert.equal(runtimeVersion, version.version, "Runtime UM_VERSION and version.json must match");
+assert.equal(runtimeBuild, version.build, "Runtime UM_BUILD and version.json must match");
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let compiled = 0;

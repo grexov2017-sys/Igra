@@ -35,7 +35,7 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 
 ## Repository migration added (2026-12-22)
 - Added `supabase/migrations/202612220001_universal_presence_and_game_invites.sql`.
-- It defines authenticated presence, generic invite records with idempotency keys and expiry, private duel-room/member records, participant-only invite reads, sender-only pending invite creation, and recipient/sender RPCs for accept/decline and cancel.
+- It defines authenticated presence, generic invite records with idempotency keys and expiry, private duel-room/member records, participant-only invite reads, and recipient/sender RPCs for accept/decline and cancel. Room membership is created atomically by the recipient response RPC.
 - Accepting a pending invite locks the invite row, checks recipient and expiry, then creates one room and both memberships in the same transaction. The function returns the existing status on repeat response, preventing a second room from being created.
 - This migration is committed to GitHub only. It has NOT been applied to the user's Supabase project. Do not claim presence or generic invites are live until the migration is applied and tested against the actual Supabase Auth configuration and RLS.
 - This migration provides presence/invitation/room membership only. It does NOT implement authoritative game moves, game-specific validators, push notifications, or non-chess multiplayer adapters.
@@ -48,3 +48,9 @@ Use authenticated Supabase identities (no Google login requirement; anonymous Au
 - This is safer than accepting arbitrary client-supplied game keys or client timestamps. It remains a repository migration and is not deployed to Supabase.
 
 - Follow-up privilege hardening: the migration explicitly revokes all direct table privileges on invite, room, membership and registry tables from `anon` and `authenticated`, then grants only the required read access. The old direct-insert invite policy is removed; creation must use `um_create_game_invite`.
+
+
+### Migration integrity correction (2026-12-22)
+- A source audit found the first migration draft had a truncated table declaration and misplaced SQL fragments; it was replaced with a complete ordered schema, explicit room foreign-key constraint, and the same locked/idempotent RPC contract.
+- The migration test now checks table ordering, required constraints, disabled-by-default multiplayer, RLS/grants, atomic room creation, and transaction boundaries. The CI run must pass this updated test before the migration is considered verified.
+- Multiplayer registry rows are deliberately disabled by default (including chess). This prevents creating a duel room that has no server-authoritative game engine behind it.

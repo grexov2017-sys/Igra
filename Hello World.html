@@ -32848,7 +32848,7 @@ else{R(110,180,260,300,6);for(var j=0;j<3;j++){R(145+j*80,225,55,55,3);R(145+j*8
 }
 function patterns(){
 var cx=240,cy=280;
-if(k===0){for(var i=0;i<8;i++)petal(cx,cy,40,115,i*45,2+i%5);E(cx,cy,48,48,3);for(var j=0;j<8;j++)E(cx+Math.cos(j*Math.PI/4)*170,cy+Math.sin(j*Math.PI/4)*170,18,18,5);}
+if(k===0){for(var i=0;i<6;i++)petal(cx,cy,40,115,i*60,2+i%5);E(cx,cy,48,48,3);for(var j=0;j<4;j++)E(cx+Math.cos(j*Math.PI/2)*170,cy+Math.sin(j*Math.PI/2)*170,18,18,5);}
 else if(k===1){for(var a=0;a<4;a++){R(95+a*75,150,65,260,2+a%5);R(95+a*75,150,65,65,6);R(95+a*75,345,65,65,3);}}
 else if(k===2){for(var b=0;b<12;b++)petal(cx,cy,28,125,b*30,2+b%6);E(cx,cy,55,55,3);}
 else if(k===3){for(var q=0;q<8;q++){var ang=q*Math.PI/4;Q([[cx,cy],[cx+170*Math.cos(ang-.25),cy+170*Math.sin(ang-.25)],[cx+205*Math.cos(ang),cy+205*Math.sin(ang)],[cx+170*Math.cos(ang+.25),cy+170*Math.sin(ang+.25)]],2+q%6);}E(cx,cy,45,45,3);}
@@ -32873,7 +32873,7 @@ if(k===8){Q([[180,80],[240,25],[300,80],[285,145],[195,145]],8);R(195,270,90,95,
 if(k===9){E(240,155,78,82,6);E(240,155,52,55,1);R(175,245,130,185,8);P("M175 280 L95 370 L135 395 L220 320 Z",240,340,8);P("M305 280 L385 370 L345 395 L260 320 Z",325,340,8);}
 }
 switch(cat){case "animals":animal();break;case "nature":nature();break;case "space":space();break;case "fantasy":fantasy();break;case "sea":sea();break;case "transport":transport();break;case "food":food();break;case "city":city();break;case "patterns":patterns();break;case "people":people();break;}
-E(60,78,13,13,4);E(420,78,13,13,6);E(65,455,10,10,3);var extra=index<=3?0:index<=6?4:index<=8?9:15;
+E(60,78,13,13,4);E(420,78,13,13,6);E(65,455,10,10,3);var targets=[18,21,24,27,30,33,36,39,42,45],extra=Math.max(0,targets[index-1]-regions.length);
 for(var d=0;d<extra;d++){var x=90+(d*67+k*23)%300,y=115+(d*43+k*17)%330;if(cat==="patterns")petal(240,280,13+d%3*4,28,d*41,2+d%7);else if(d%3===0)star(x,y,9+d%3*2,2+d%7);else if(d%3===1)E(x,y,8+d%3*2,10+d%2*3,2+d%7);else P("M"+(x-12)+" "+(y-10)+" Q"+x+" "+(y+18)+" "+(x+12)+" "+(y-10)+" Z",x,y,2+d%7);}
 var bg=index>=4?'<path d="M35 475 Q120 445 205 475 T445 475" fill="none" stroke="#718096" stroke-width="4"/>':"";
 if(index>=7)for(var z=0;z<5;z++)bg+='<path d="M'+(65+z*85)+' 90 l12 22 -12 22 -12 -22 Z" fill="none" stroke="#9aa5b5" stroke-width="3"/>';
@@ -32917,7 +32917,7 @@ var done=regions.filter(function(r,i){return S.paint[i+1]===r.c;}).length,progre
 var actions=A.E("div","acts"),back=A.E("button","btn btn-s","← К альбому"),undo=A.E("button","btn btn-s","↶ Отменить"),minus=A.E("button","btn btn-s","−"),plus=A.E("button","btn btn-s","+"),reset=A.E("button","btn btn-s","Очистить");
 back.type=undo.type=minus.type=plus.type=reset.type="button";back.onclick=function(){S.index=0;draw(S);};undo.disabled=!S.undo.length;undo.onclick=function(){var z=S.undo.pop();if(!z)return;if(z.old)S.paint[z.id]=z.old;else delete S.paint[z.id];persist(S);draw(S);};minus.onclick=function(){S.zoom=Math.max(1,S.zoom-.25);draw(S);};plus.onclick=function(){S.zoom=Math.min(2.5,S.zoom+.25);draw(S);};reset.onclick=function(){S.paint={};S.undo=[];persist(S);draw(S);};
 [back,undo,minus,plus,reset].forEach(function(b){actions.appendChild(b);});root.appendChild(actions);
-if(done===regions.length&&!S.done){S.done=true;var p=progress();if(S.index===p[S.cat]&&p[S.cat]<10)p[S.cat]=S.index+1;write(KEY,p);S.progress=p;status.textContent="🎉 Картина завершена! Следующий уровень открыт.";try{A.Stat.win("coloring");}catch(e){}try{A.toast("🎨 Отличная работа! Открыта следующая картинка.",2200);}catch(e){}}
+if(done===regions.length&&!S.done){S.done=true;var completed=read("umColoring.completed.v2"),doneKey=S.cat+":"+S.index,isNew=!completed[doneKey];if(isNew){completed[doneKey]=1;write("umColoring.completed.v2",completed);var p=progress();if(S.index===p[S.cat]&&p[S.cat]<10)p[S.cat]=S.index+1;write(KEY,p);S.progress=p;status.textContent=S.index<10?"🎉 Картина завершена! Следующий уровень открыт.":"🏆 Последняя картина категории завершена!";try{A.Stat.win("coloring");}catch(e){}try{A.toast("🎨 Отличная работа! Прогресс сохранён.",2200);}catch(e){}}else{status.textContent="✓ Эта картина уже завершена. Прогресс сохранён.";}}
 S.ui={root:root,status:status};
 }
 function draw(S){var root=A.E("div");if(!S.index){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);}

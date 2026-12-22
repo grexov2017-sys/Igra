@@ -33312,20 +33312,36 @@ draw:function(S){
  function backgammonAiTurn(){
   if(S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
-  var start={p:S.p.slice(),bar:{1:S.bar[1],"-1":S.bar[-1]},off:{1:S.off[1],"-1":S.off[-1]}};
-  var plan=backgammonTurnSearch(start,S.dice.slice()),used=0;
-  if(!plan.moves.length){S.log="Нет допустимых ходов — очередь переходит сопернику.";finishTurn();return;}
   ensureBackgammonAdapter();
   var aiLevel=S.aiLevel||"normal";
   if(window.SmartBrainAI)aiLevel=window.SmartBrainAI.resolveLevel("backgammon",aiLevel,true);
   S.aiLevelResolved=aiLevel;
-  plan.moves.forEach(function(m){
-   var di=S.dice.indexOf(m.die);if(di<0)return;S.dice.splice(di,1);
-   if(m.from===null)S.bar[-1]--;else S.p[m.from]++;
-   if(m.off)S.off[-1]++;
-   else{if(S.p[m.to]===1){S.bar[1]++;S.p[m.to]=0;}S.p[m.to]--;}
+  var used=0,guard=0,aiValidationErrors=0;
+  /* Пересчитываем полный план после каждого перемещения: так ИИ не продолжает устаревшую ветку,
+     если выбранный и проверенный ход изменил позицию. Каждый шаг проходит через общий Hub. */
+  while(S.dice.length&&guard++<4){
+   var start={p:S.p.slice(),bar:{1:S.bar[1],"-1":S.bar[-1]},off:{1:S.off[1],"-1":S.off[-1]}};
+   var plan=backgammonTurnSearch(start,S.dice.slice());
+   if(!plan.moves.length)break;
+   var candidate=plan.moves[0],legal=backgammonAiMoves(),chosen=candidate;
+   if(window.SmartBrainAI){
+    var checked=window.SmartBrainAI.recommend("backgammon",{
+     position:start,moves:legal,candidate:candidate
+    },{level:aiLevel,adaptive:false});
+    if(checked.ok&&checked.move)chosen=checked.move;
+    else aiValidationErrors++;
+   }
+   var di=S.dice.indexOf(chosen.die);
+   if(di<0||legal.every(function(m){return m.from!==chosen.from||m.to!==chosen.to||m.die!==chosen.die||m.off!==chosen.off;})){
+    aiValidationErrors++;break;
+   }
+   S.dice.splice(di,1);
+   if(chosen.from===null)S.bar[-1]--;else S.p[chosen.from]++;
+   if(chosen.off)S.off[-1]++;
+   else{if(S.p[chosen.to]===1){S.bar[1]++;S.p[chosen.to]=0;}S.p[chosen.to]--;}
    S.moves++;used++;
-  });
+  }
+  if(aiValidationErrors)S.aiValidationWarning="Проверка хода ИИ обнаружила некорректный кандидат; ход остановлен безопасно.";
   S.aiReason="Выбрана последовательность, использующая максимально возможное число костей; при выборе одной кости соблюдается правило старшей.";
   if(S.off[-1]>=15){S.dice=[];if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon","loss");FX.confetti(180);finishNew("backgammon","🤖 Компьютер выиграл партию в нарды!");return;}
   S.log="🤖 Компьютер выполнил "+used+" допустимых ход(а). "+(S.dice.length?"Неиспользованные кости: "+S.dice.join(" · ")+".":"Все кости использованы.");

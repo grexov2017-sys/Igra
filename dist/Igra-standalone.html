@@ -1434,6 +1434,30 @@ body.um-portal-on #stage .bubble-actions{margin:12px auto 0;max-width:520px}
 body.um-portal-on #stage .bubble-action{width:100%;min-height:48px;border:2px solid #dcffae;border-radius:13px;background:linear-gradient(145deg,#8cff55,#20c94d 70%,#07883a);color:#064321;font-weight:950;box-shadow:0 4px 0 #075c2b}
 body.um-portal-on #stage .bubble-result{margin:12px auto 0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;font-weight:1000}
 body.um-portal-on #stage .bubble-foot{margin:10px auto 0;color:#d9f4ff;font-size:11px;line-height:1.45}
+
+body.um-portal-on #stage .sol-shell{width:100%;max-width:760px;margin:0 auto;padding:10px;border:2px solid #5bd8ff;border-radius:20px;background:linear-gradient(145deg,#0d68b7,#063675);box-shadow:0 6px 0 #02275d,0 13px 25px #00133c88;color:#fff}
+body.um-portal-on #stage .sol-head{text-align:center}
+body.um-portal-on #stage .sol-kicker{font-size:9px;font-weight:1000;letter-spacing:1.4px;color:#ffe27a}
+body.um-portal-on #stage .sol-title{margin:3px 0;font-size:26px;font-weight:1000;text-shadow:0 3px 0 #03417d}
+body.um-portal-on #stage .sol-sub{margin:0 0 9px;color:#def5ff;font-size:11px}
+body.um-portal-on #stage .sol-top{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+body.um-portal-on #stage .sol-pile-wrap{min-width:0;aspect-ratio:.72}
+body.um-portal-on #stage .sol-pile{width:100%;height:100%;min-height:44px;border:1px dashed #9edfff!important;border-radius:6px!important;background:linear-gradient(145deg,#0b4a91,#082d66)!important;color:#ffdc5a!important;font-size:22px;font-weight:900}
+body.um-portal-on #stage .sol-spacer{grid-column:span 0}
+body.um-portal-on #stage .sol-card{position:absolute;left:0;width:100%;height:58px;padding:2px!important;border:1px solid #d5e7f7!important;border-radius:6px!important;background:linear-gradient(145deg,#fff,#eaf4ff)!important;box-shadow:0 2px 3px #001b4d66!important;text-align:left!important;overflow:hidden}
+body.um-portal-on #stage .sol-card.red{color:#dc244b!important}.sol-card.black{color:#12284b!important}
+body.um-portal-on #stage .sol-card.back{background:repeating-linear-gradient(45deg,#126cc2,#126cc2 4px,#084184 4px,#084184 8px)!important;border:2px solid #b8eaff!important;color:#ffe16b!important}
+body.um-portal-on #stage .sol-card.selected{outline:3px solid #ffe35c!important;outline-offset:-2px;z-index:30!important}
+body.um-portal-on #stage .sol-rank{position:absolute;left:3px;top:2px;font-size:10px;font-weight:1000}
+body.um-portal-on #stage .sol-suit{position:absolute;left:3px;top:15px;font-size:14px}
+body.um-portal-on #stage .sol-tableau{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:start;min-height:240px}
+body.um-portal-on #stage .sol-column{position:relative;min-width:0}
+body.um-portal-on #stage .sol-column .sol-card{top:0}
+body.um-portal-on #stage .sol-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;color:#ffe27a;font-size:12px;font-weight:900}
+body.um-portal-on #stage .sol-reset{min-height:40px;padding:7px 12px;border:2px solid #dcffae;border-radius:10px;background:linear-gradient(145deg,#8cff55,#20c94d);color:#064321;font-weight:900}
+body.um-portal-on #stage .sol-help{margin-top:9px;color:#d9f4ff;font-size:10px;line-height:1.4}
+body.um-portal-on #stage .sol-win{margin-top:10px;padding:10px;border-radius:12px;background:linear-gradient(145deg,#9aff61,#23c64d);color:#063d22;text-align:center;font-weight:1000}
+@media(max-width:380px){body.um-portal-on #stage .sol-shell{padding:7px}body.um-portal-on #stage .sol-card{height:52px}body.um-portal-on #stage .sol-tableau{min-height:220px}body.um-portal-on #stage .sol-top{gap:3px}}
 /* UMNY MOZG signature theme — premium cosmic arcade palette. */
 :root{--um-deep:#031b50;--um-blue:#087ee8;--um-cyan:#36d9ff;--um-gold:#ffbd19;--um-orange:#ff781b;--um-green:#21d85b}
 body.um-portal-on{background:radial-gradient(ellipse at 50% 0%,#087bd8 0%,#073c91 38%,#031747 78%,#020d2c 100%)!important;background-attachment:fixed!important}
@@ -33344,6 +33368,40 @@ cv.addEventListener("pointerup",function(e){if(S.done)return;var r=cv.getBoundin
 root.appendChild(cv);var controls=el("div","bubble-actions");var restart=el("button","bubble-action primary","↻ Новая игра");restart.type="button";restart.onclick=function(){var n=api.gen();api.draw(n);};controls.appendChild(restart);root.appendChild(controls);if(S.done)root.appendChild(el("div","bubble-result",S.won?"🏆 Все шарики лопнули! Победа!":"Игра окончена. Попробуй ещё раз!"));root.appendChild(el("div","bubble-foot","Коснись поля в направлении выстрела. Каждые шесть выстрелов сверху приходит новый ряд."));A.mount(root);},
 stop:function(){},help:"Стреляй цветными пузырями. Три и более соседних пузыря одного цвета исчезают и приносят очки."};
 function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.bubbles)return true;A.G.bubbles=api;A.ORDER.push("bubbles");A.META.bubbles={n:"Шарики",i:"🫧",d:"Соединяй цветные шарики и набирай очки"};return true;}
+function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
+})();
+</script>
+
+
+<script data-um-bundle="game-solitaire">
+(function(){
+"use strict";
+var W=window,D=document,A=null,tries=0,SUITS=["♠","♥","♦","♣"],RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function red(c){return c.s===1||c.s===2;}
+function el(t,c,x){var n=D.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;}
+function deck(){var a=[];for(var s=0;s<4;s++)for(var r=1;r<=13;r++)a.push({s:s,r:r,up:false});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function init(){var d=deck(),tab=[];for(var c=0;c<7;c++){var col=[];for(var k=0;k<=c;k++){var x=d.pop();x.up=k===c;col.push(x);}tab.push(col);}return{stock:d,waste:[],found:[[],[],[],[]],tab:tab,sel:null,moves:0,done:false};}
+function selectedCards(S){var q=S.sel;if(!q)return[];if(q.zone==="tab")return S.tab[q.col].slice(q.index);if(q.zone==="waste")return S.waste.length?[S.waste[S.waste.length-1]]:[];if(q.zone==="found")return S.found[q.suit].length?[S.found[q.suit][S.found[q.suit].length-1]]:[];return[];}
+function removeSelected(S){var q=S.sel,a=[];if(q.zone==="tab"){a=S.tab[q.col].splice(q.index);var top=S.tab[q.col][S.tab[q.col].length-1];if(top)top.up=true;}else if(q.zone==="waste")a=[S.waste.pop()];else if(q.zone==="found")a=[S.found[q.suit].pop()];S.sel=null;return a;}
+function validTableau(card,target){if(!target)return card.r===13;return target.up&&red(card)!==red(target)&&target.r===card.r+1;}
+function moveToTab(S,col){var moving=selectedCards(S);if(!moving.length)return false;var target=S.tab[col][S.tab[col].length-1];if(S.sel.zone==="tab"&&S.sel.col===col)return false;if(!validTableau(moving[0],target))return false;S.tab[col]=S.tab[col].concat(removeSelected(S));S.moves++;return true;}
+function moveToFound(S,suit){var moving=selectedCards(S);if(moving.length!==1)return false;var card=moving[0],pile=S.found[suit],top=pile[pile.length-1];if(card.s!==suit||(!top&&card.r!==1)||(top&&card.r!==top.r+1))return false;pile.push(removeSelected(S)[0]);S.moves++;check(S);return true;}
+function check(S){if(S.found.every(function(x){return x.length===13;}))S.done=true;}
+function tap(S,q){if(!S||S.done)return;if(q.zone==="stock"){S.sel=null;if(S.stock.length){var c=S.stock.pop();c.up=true;S.waste.push(c);}else if(S.waste.length){S.stock=S.waste.reverse().map(function(c){c.up=false;return c;});S.waste=[];}S.moves++;api.draw(S);return;}
+if(q.zone==="tab"){var col=S.tab[q.col],card=col[q.index];if(!card){if(S.sel&&moveToTab(S,q.col)){}else S.sel=null;api.draw(S);return;}if(S.sel){if(S.sel.zone==="tab"&&S.sel.col===q.col&&S.sel.index===q.index){S.sel=null;}else if(!card.up){S.sel=null;}else if(!moveToTab(S,q.col)){S.sel={zone:"tab",col:q.col,index:q.index};}}else if(card.up)S.sel={zone:"tab",col:q.col,index:q.index};}
+else if(q.zone==="waste"){if(!S.waste.length)return;if(S.sel&&S.sel.zone==="waste")S.sel=null;else S.sel={zone:"waste"};}
+else if(q.zone==="found"){if(S.sel){if(!moveToFound(S,q.suit))S.sel=null;}else if(S.found[q.suit].length)S.sel={zone:"found",suit:q.suit};}
+api.draw(S);}
+function cardNode(card,selected,down){var b=el("button","sol-card"+(down?" back":card&&red(card)?" red":" black")+(selected?" selected":""));b.type="button";if(down){b.textContent="✦";b.setAttribute("aria-label","Закрытая карта");}else if(card){var rank=el("span","sol-rank",RANKS[card.r-1]),suit=el("span","sol-suit",SUITS[card.s]);b.appendChild(rank);b.appendChild(suit);b.setAttribute("aria-label",RANKS[card.r-1]+" "+SUITS[card.s]);}return b;}
+var api={gen:function(){return init();},tap:tap,draw:function(S){if(!S)return;var root=el("section","sol-shell"),head=el("div","sol-head");head.appendChild(el("div","sol-kicker","КЛАССИЧЕСКАЯ КАРТОЧНАЯ ЛОГИКА"));head.appendChild(el("h2","sol-title","Пасьянс"));head.appendChild(el("p","sol-sub","Разложи все карты по мастям от туза до короля."));root.appendChild(head);
+var top=el("div","sol-top");var stock=el("button","sol-pile stock",S.stock.length?"✦":"↻");stock.type="button";stock.setAttribute("aria-label",S.stock.length?"Взять карту из колоды":"Перевернуть сброс");stock.onclick=function(){tap(S,{zone:"stock"});};top.appendChild(stock);
+var waste=el("div","sol-pile-wrap");var wc=S.waste[S.waste.length-1];var wb=cardNode(wc,!!(S.sel&&S.sel.zone==="waste"),!wc);wb.onclick=function(){tap(S,{zone:"waste"});};waste.appendChild(wb);top.appendChild(waste);
+top.appendChild(el("div","sol-spacer"));for(var f=0;f<4;f++){(function(n){var pile=S.found[n],c=pile[pile.length-1],wrap=el("div","sol-pile-wrap"),b=cardNode(c,!!(S.sel&&S.sel.zone==="found"&&S.sel.suit===n),!c);b.classList.add("foundation");b.onclick=function(){tap(S,{zone:"found",suit:n});};wrap.appendChild(b);top.appendChild(wrap);})(f);}root.appendChild(top);
+var board=el("div","sol-tableau");S.tab.forEach(function(col,ci){var column=el("div","sol-column");col.forEach(function(card,idx){var b=cardNode(card,!!(S.sel&&S.sel.zone==="tab"&&S.sel.col===ci&&idx>=S.sel.index),!card.up);b.style.top=(idx*(card.up?27:14))+"px";b.style.zIndex=idx+1;b.onclick=function(){tap(S,{zone:"tab",col:ci,index:idx});};column.appendChild(b);});column.style.height=Math.max(58,(col.length?((col.length-1)*28+58):58))+"px";column.addEventListener("click",function(e){if(e.target===column)tap(S,{zone:"tab",col:ci,index:col.length});});board.appendChild(column);});root.appendChild(board);
+var footer=el("div","sol-footer");footer.appendChild(el("span","","Ходы: "+S.moves));var reset=el("button","sol-reset","↻ Новая сдача");reset.type="button";reset.onclick=function(){api.draw(init());};footer.appendChild(reset);root.appendChild(footer);if(S.done)root.appendChild(el("div","sol-win","🏆 Все 52 карты собраны!"));root.appendChild(el("div","sol-help","Коснись карты, чтобы выбрать её и карты под ней. Перемещай на карту противоположного цвета на один ранг старше; пустую колонку начинает король."));A.mount(root);},
+stop:function(){},help:"Клондайк: собирай четыре масти от туза до короля, чередуй цвета в колонках, открывай закрытые карты и используй колоду."};
+function install(){A=W.__UM_DEBUG__;if(!A||!A.G||!A.ORDER||!A.META)return false;if(A.G.solitaire)return true;A.G.solitaire=api;A.ORDER.push("solitaire");A.META.solitaire={n:"Пасьянс",i:"🂡",d:"Разложи колоду по четырём мастям"};return true;}
 function poll(){if(install())return;if(tries++<300)W.setTimeout(poll,100);}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",poll);else poll();
 })();

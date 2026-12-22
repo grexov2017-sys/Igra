@@ -36,8 +36,8 @@ const checks=[
   ["room and both members are created atomically",/insert into public\.um_game_rooms[\s\S]*?insert into public\.um_game_room_members[\s\S]*?update public\.um_game_invites/],
   ["room exit is membership-authorized and closes the room",/create or replace function public\.um_leave_game_room[\s\S]*?only room members may leave[\s\S]*?set status='closed'[\s\S]*?delete from public\.um_game_room_members[\s\S]*?set room_id=null,current_game_key=null,state='online'/],
   ["room exit RPC is granted to authenticated users",/grant execute on function public\.um_leave_game_room\(uuid\) to authenticated/],
-  ["room exit RPC uses valid dollar quoting",/create or replace function public\\.um_leave_game_room\\(p_room_id uuid\\)[\\s\\S]*?as \\$\\$[\\s\\S]*?end;\\s*\\$\\$/],
-  ["invite acceptance rechecks the server game allowlist",/if not exists \\(\\s*select 1 from public\\.um_multiplayer_game_registry\\s*where game_key=v_inv\\.game_key and enabled=true\\s*\\) then[\\s\\S]*?game is no longer enabled for multiplayer/]
+  ["room exit RPC uses valid dollar quoting",/create or replace function public\.um_leave_game_room\(p_room_id uuid\)[\s\S]*?as \$\$[\s\S]*?end;\s*\$\$/],
+  ["invite acceptance rechecks the server game allowlist",/if not exists \(\s*select 1 from public\.um_multiplayer_game_registry\s*where game_key=v_inv\.game_key and enabled=true\s*\) then[\s\S]*?game is no longer enabled for multiplayer/],
   ["duplicate invites are idempotency constrained",/unique \(from_user,idempotency_key\)/],
   ["RPC execution is restricted to authenticated users",/grant execute on function public\.um_respond_game_invite\(uuid,boolean\) to authenticated/],
   ["all server-owned tables have RLS enabled",/alter table public\.um_presence enable row level security[\s\S]*?alter table public\.um_game_invites enable row level security[\s\S]*?alter table public\.um_game_rooms enable row level security[\s\S]*?alter table public\.um_game_room_members enable row level security/]

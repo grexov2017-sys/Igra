@@ -7393,8 +7393,8 @@ gen:function(c){
 var n=clamp(5+Math.floor(c.t*4)+(c.diff>=1?1:0)+(c.diff===2?2:0),5,12);
 var R=rngOf(seedOf(c.level,"nono",c.variant));
 var pic=null,logic=null,fallback=null,t0=Date.now();
-var budgetMs=UMX.HW.weak?120:190;
-for(var att=0;att<26&&Date.now()-t0<budgetMs;att++){
+var budgetMs=UMX.HW.weak?450:750;
+for(var att=0;att<80&&Date.now()-t0<budgetMs;att++){
 var g=[],r,x;
 for(r=0;r<n;r++){var row=[];for(x=0;x<n;x++)row.push(0);g.push(row);}
 var target=Math.round(n*n*(.40+R.f()*.16+(c.diff===2?.06:0))),front=[],filled=0;

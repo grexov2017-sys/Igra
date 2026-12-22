@@ -10880,15 +10880,20 @@ ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);
 ctx.globalAlpha=1;}}
 S._raf=requestAnimationFrame(loop);}
 function armHint(S){
-clearTimeout(S._hintT);
+clearHint(S);
 S._hintT=wait(4000,function(){
+S._hintT=0;
 if(Play.state!==S||S.state!=="IDLE"||S.over)return;
 var mv=hasMove(S.b);
 if(!mv)return;
 mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.add("hint");});
-wait(1600,function(){mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});});}
+S._hintClearT=wait(1600,function(){
+S._hintClearT=0;
+if(Play.state!==S)return;
+mv.forEach(function(i){if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");});});});}
 function clearHint(S){
-clearTimeout(S._hintT);
+clearTimeout(S._hintT);S._hintT=0;
+clearTimeout(S._hintClearT);S._hintClearT=0;
 for(var i=0;i<N*N;i++)if(S.b[i]&&S.b[i].el)S.b[i].el.classList.remove("hint");}
 function expandSpecials(S,set){
 var changed=true,guard=0;
@@ -11148,7 +11153,7 @@ renderGems(S);syncHud(S);
 reflow=function(){if(Play.state===S){S.ui.root=null;build(S);}};},
 stop:function(S){
 if(!S)return;
-clearTimeout(S._hintT);
+clearHint(S);
 if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}
 S._parts=[];},
 key:function(S,e){

@@ -6,3 +6,10 @@
 - Inspected the actual #244 mobile screenshot: chessboard and pieces render, board fits the narrow viewport, lower navigation controls remain inside the chess card, and the fixed bottom dock starts below the card rather than covering those controls.
 - Main and release HTML were synchronized at the tested commit. This is Chromium automation at 320px, not a physical Honor/Android test.
 - Remaining work is unchanged: manually inspect the knight at desktop/3D scale; continue auditing other games and portal screens; implement anonymous Supabase Auth and server-authoritative game adapters before enabling presence or universal duels. Migration is not deployed; all multiplayer registry entries remain disabled.
+
+
+## Mobile audit splash-layer fix — CI run #248 (2026-12-22)
+- Run #248 for commit `1c9e9149f0f1a1cb948eb3c5b55dde428f9901f5` completed successfully. HTML invariants, coloring module syntax, album progression/persistence, all game rules/campaign/lifecycle tests, and the 33-game Playwright mobile smoke passed.
+- The mobile screenshot audit no longer assumes the optional `#splash` element exists; it hides the seasonal welcome layer only when present, avoiding the false failure from CI run #247.
+- Inspected Mines and Nonogram screenshots: both boards render on a 320px-wide mobile viewport; Mines has an 8×8 playable grid and large mode/hint/restart controls; Nonogram grid and row/column clues fit within the game card. Screenshots remain visually dimmed by the game's overall intro/overlay presentation, so visual brightness/overlay cleanup remains a separate UI polish item.
+- This confirms automated Chromium coverage, not physical-device testing on Honor/Android. Continue with visual polish and multiplayer architecture; Supabase migration remains undeployed and universal invites are not active.

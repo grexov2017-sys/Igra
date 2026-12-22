@@ -21,7 +21,7 @@ const API=new Function("window","document","navigator","localStorage","setTimeou
  source+";return window.GAME_REBUS_LOCKED;")(window,document,navigator,storage,timers,()=>{});
 assert.ok(API&&API.levels&&typeof API.levels.make==="function","Rebus level generator export");
 assert.ok(API.img&&typeof API.img.supports==="function"&&typeof API.img.asset==="function","Rebus exposes its verified 3D object registry");
-assert.match(html,/rb2-hd-fallback\\{[^}]*font-size:clamp\\(/,"offline Rebus fallback must stay large and recognizable");
+assert.match(html,/rb2-hd-fallback\{[^}]*font-size:clamp\(/,"offline Rebus fallback must stay large and recognizable");
 let unique=new Set(),types={},maxBlocks=0;
 for(let level=1;level<=3000;level++){
  const s=API.levels.make(level);

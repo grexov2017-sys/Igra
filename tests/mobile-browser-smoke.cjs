@@ -9,6 +9,28 @@ const {chromium}=require("playwright");
   page.on("pageerror",e=>errors.push(e.stack||e.message));
   const origin="http://127.0.0.1:8765";
   await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const uiAudit=[];
+  async function inspectScreen(label){
+    const metrics=await page.evaluate(()=>{
+      const stage=document.getElementById("stage"),sr=stage.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+      const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden";};
+      const cards=[...stage.querySelectorAll(".card")].filter(visible);
+      const offsets=cards.filter(el=>el.getBoundingClientRect().width<sr.width-8).map(el=>Math.abs((el.getBoundingClientRect().left+el.getBoundingClientRect().right)/2-(sr.left+sr.right)/2));
+      const buttons=[...stage.querySelectorAll("button")].filter(visible);
+      const controls=[...stage.querySelectorAll("button,input,select,textarea")].filter(visible);
+      const out=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left< -2||r.right>vw+2;});
+      const tiny=buttons.filter(el=>el.getBoundingClientRect().height<30).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:Math.round(el.getBoundingClientRect().height),cls:String(el.className||"").slice(0,50)}));
+      const unlabeled=buttons.filter(el=>!(el.innerText||"").trim()&&!el.getAttribute("aria-label")&&!el.title).length;
+      return {stageWidth:Math.round(sr.width),cards:cards.length,maxCardCenterOffset:Math.round(Math.max(0,...offsets)),buttons:buttons.length,
+        minButtonHeight:buttons.length?Math.round(Math.min(...buttons.map(el=>el.getBoundingClientRect().height))):0,
+        tiny:tiny.slice(0,8),unlabeled,controlsOutside:out.length,pageWidth:document.documentElement.scrollWidth,viewportWidth:vw};
+    });
+    uiAudit.push({screen:label,...metrics});
+    assert.ok(metrics.stageWidth>250,label+" stage is usable on a phone");
+    assert.ok(metrics.maxCardCenterOffset<=12,label+" cards remain horizontally centered: "+JSON.stringify(metrics));
+    assert.equal(metrics.controlsOutside,0,label+" has no controls clipped beyond the viewport: "+JSON.stringify(metrics));
+    assert.ok(metrics.pageWidth<=metrics.viewportWidth+2,label+" has no horizontal page overflow");
+  }
   try{
     await page.goto(origin+"/Hello%20World.html",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.__UM_DEBUG__&&window.__UM_DEBUG__.G&&document.getElementById("stage"),null,{timeout:20000});
@@ -42,8 +64,14 @@ const {chromium}=require("playwright");
       assert.equal(start.fallback,false,key+" does not show generator fallback");
       assert.equal(view.fallback,false,key+" does not show a rendering fallback");
       assert.ok(view.stageWidth>250,key+" has a usable mobile stage width");
+      await inspectScreen("game:"+key);
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2);
       assert.equal(overflow,false,key+" has no horizontal page overflow");
+    }
+    for(const screen of ["menu","games","stats","settings"]){
+      await page.evaluate(name=>window.__UM_DEBUG__.Screens[name](),screen);
+      await page.waitForTimeout(25);
+      await inspectScreen("screen:"+screen);
     }
     await page.evaluate(()=>{
       const A=window.__UM_DEBUG__;
@@ -85,7 +113,7 @@ const {chromium}=require("playwright");
     assert.ok(dimensions.document<=dimensions.viewport+2,"coloring album has no horizontal page overflow");
     assert.ok(dimensions.buttons.every(h=>h>=38),"coloring category and album controls have touch-friendly height");
     assert.deepEqual(errors,[],"no uncaught browser errors while launching all games");
-    console.log("Mobile browser smoke passed: "+keys.length+" games launched, coloring album categories/locks visible, no automatic fullscreen or uncaught errors.");
+    console.log("Mobile browser smoke passed: "+keys.length+" games and 4 portal screens checked; UI geometry:",JSON.stringify(uiAudit));
   }finally{
     await browser.close();
   }

@@ -162,3 +162,10 @@
 - Updated the GitHub Actions artifact upload to include the full per-game screenshot set, in addition to the existing special-case chess/coloring/board captures.
 - This makes concept-to-implementation visual review possible across the complete catalogue instead of relying on launch assertions or a few representative screenshots.
 - Screenshots are evidence for review, not automatic proof of a concept match; each game's composition, original assets, board readability and controls still need human visual acceptance.
+
+
+## Structured mobile UI audit report (2026-12-22)
+- The all-game mobile Playwright pass now writes `artifacts/mobile-ui-audit.json` alongside the individual per-game screenshots.
+- The report records the 320×740 phone viewport, device scale factor, registered game keys/count, four portal screens, and measured visible-card centering, button sizes, clipping, grid-cell sizing and page overflow.
+- GitHub Actions uploads this JSON report with the screenshots so visual QA can review actual measurements instead of relying only on a pass/fail summary.
+- The report is generated only if the browser smoke reaches its end; an absent report means the run did not complete successfully. Do not treat queued or cancelled Actions runs as a successful validation.

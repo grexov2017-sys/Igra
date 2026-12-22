@@ -14258,7 +14258,7 @@ M.flies.push({n:i,a:R.f()*TAU,r:1.4+R.f()*1.2,ph:R.f()*TAU});}
 for(var s2=0;s2<70;s2++)M.stars.push({x:R0.f(),y:R0.f()*.55,s:.5+R0.f()*1.4,ph:R0.f()*TAU});
 for(var c2=0;c2<5;c2++)M.clouds.push({x:R0.f(),y:.12+R0.f()*.3,s:60+R0.f()*90,sp:4+R0.f()*7});
 map=M;
-function req(){if(M.dead)return;
+function req(){if(M.dead||doc.hidden)return;
 if(!M.raf)M.raf=requestAnimationFrame(M.rm?function(){M.raf=0;step(M);draw(M);}:loop);}
 function loop(){if(M.dead){M.raf=0;return;}
 if(doc.hidden){M.raf=0;return;}

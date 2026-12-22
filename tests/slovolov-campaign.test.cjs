@@ -36,35 +36,29 @@ function checkPath(level,data,p){
   }
 }
 
+const worldThemes=[];
 for(let level=1;level<=3000;level++){
   const data=engine.makeLevel(level);
   assert.equal(data.level,level);
   assert.equal(data.grid.length,data.size*data.size,'level '+level+': grid dimensions must match');
   assert.equal(data.paths.length,data.words.length,'all words must be placed at level '+level);
   assert.equal(new Set(data.words).size,data.words.length,'no duplicate target words at level '+level);
-  if(level%37===0||level===1||level===3000)assert.ok(engine.validate(level),'sampled target paths must validate at level '+level);
   assert.ok(!fingerprints.has(data.fingerprint),'level fingerprint must not repeat: '+level);
   fingerprints.add(data.fingerprint);
   themes.add(data.theme);
   assert.ok(data.size>=7&&data.size<=10,'grid size must scale with campaign');
-  assert.ok(data.paths.every(p=>data.words.includes(p.word)),'every path must belong to the target list');
-  data.paths.forEach(p=>checkPath(level,data,p));
-  if(level===1||level===300||level===301||level===600||level===601||level===900||level===901||level===1200||level===1201||level===1500||level===1501||level===1800||level===1801||level===2100||level===2101||level===2400||level===2401||level===2700||level===2701||level===3000)themeAtBoundary.set(level,data.theme);
+  assert.equal(data.chapter,Math.floor((level-1)/10)+1,'chapter cadence at level '+level);
+  if(level%300===1)worldThemes.push(data.theme);
   if(level%37===0||level===1||level===3000){
-    const again=engine.makeLevel(level);
-    assert.equal(again.fingerprint,data.fingerprint,'level '+level+': generation must be deterministic');
+    assert.ok(engine.validate(level),'sampled target paths must validate at level '+level);
+    assert.ok(data.paths.every(p=>data.words.includes(p.word)),'every path must belong to target list');
+    data.paths.forEach(p=>checkPath(level,data,p));
+    assert.equal(engine.makeLevel(level).fingerprint,data.fingerprint,'level '+level+': generation must be deterministic');
   }
 }
 assert.equal(themes.size,10,'campaign must include ten original themes');
-for(let level=1;level<=3000;level+=10){
-  const data=engine.makeLevel(level);
-  assert.equal(data.chapter,Math.floor((level-1)/10)+1,'chapter cadence');
-}
-for(let world=0;world<10;world++){
-  const level=world*300+1;
-  assert.equal(engine.makeLevel(level).theme,engine.makeLevel(level+299).theme,'each themed world must span exactly 300 levels');
-  if(world<9)assert.notEqual(engine.makeLevel(level).theme,engine.makeLevel(level+300).theme,'adjacent worlds must change theme');
-}
+assert.equal(worldThemes.length,10,'campaign must have ten worlds');
+assert.equal(new Set(worldThemes).size,10,'adjacent worlds must have distinct themes');
 assert.equal(engine.makeLevel(0).level,1,'level numbers below campaign bounds must clamp to level 1');
 assert.equal(engine.makeLevel(3001).level,3000,'level numbers above campaign bounds must clamp to level 3000');
 

@@ -9,16 +9,16 @@ function replaceOne(re,replacement,label){
  if(matches.length!==1)throw new Error(label+": expected exactly one reference, found "+matches.length);
  html=html.replace(re,replacement);
 }
-const css=read("portal/portal-shell.css").replace(/<\\/style/gi,"<\\\\/style");
-const slovolov=read("games/slovolov.js").replace(/<\\/script/gi,"<\\\\/script");
-const portal=read("portal/portal-shell.js").replace(/<\\/script/gi,"<\\\\/script");
-replaceOne(/<link\\b[^>]*href=["']portal\\/portal-shell\\.css["'][^>]*>/i,
- '<style data-um-bundle="portal-shell.css">\\n'+css+'\\n</style>',"portal stylesheet");
-replaceOne(/<script\\b[^>]*src=["']games\\/slovolov\\.js["'][^>]*>\\s*<\\/script\\s*>/i,
- '<script data-um-bundle="games/slovolov.js">\\n'+slovolov+'\\n</script>',"Slovolov script");
-replaceOne(/<script\\b[^>]*src=["']portal\\/portal-shell\\.js["'][^>]*>\\s*<\\/script\\s*>/i,
- '<script data-um-bundle="portal-shell.js">\\n'+portal+'\\n</script>',"portal script");
-html=html.replace("</head>","<meta name=\\"um-standalone-build\\" content=\\"1\\">\\n</head>");
+const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
+const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
+const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
+replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,
+ '<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
+replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,
+ '<script data-um-bundle="games/slovolov.js">\n'+slovolov+'\n</script>',"Slovolov script");
+replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,
+ '<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
+html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(html.includes("umMafiaLayer")||html.includes("umMafiaFrame"))throw new Error("Removed card-game iframe must not be present");
 if(html.includes("Mafia Poker Club")||html.includes("Mafia Durak Society"))throw new Error("Card-game projects must not be embedded");
 const out=process.argv[2]||"dist/Igra-standalone.html";

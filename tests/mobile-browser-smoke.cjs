@@ -19,11 +19,12 @@ const {chromium}=require("playwright");
       const buttons=[...stage.querySelectorAll("button")].filter(visible);
       const controls=[...stage.querySelectorAll("button,input,select,textarea")].filter(visible);
       const out=controls.filter(el=>{const r=el.getBoundingClientRect();return r.left< -2||r.right>vw+2;});
-      const tiny=buttons.filter(el=>el.getBoundingClientRect().height<30).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:Math.round(el.getBoundingClientRect().height),cls:String(el.className||"").slice(0,50)}));
+      const tiny=buttons.filter(el=>el.offsetHeight<30&&!el.classList.contains("mnc")&&!el.classList.contains("nnc")).map(el=>({text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,32),height:el.offsetHeight,cls:String(el.className||"").slice(0,50)}));
+      const gridCellHeights=buttons.filter(el=>el.classList.contains("mnc")||el.classList.contains("nnc")).map(el=>el.offsetHeight);
       const unlabeled=buttons.filter(el=>!(el.innerText||"").trim()&&!el.getAttribute("aria-label")&&!el.title).length;
       return {stageWidth:Math.round(sr.width),cards:cards.length,maxCardCenterOffset:Math.round(Math.max(0,...offsets)),buttons:buttons.length,
-        minButtonHeight:buttons.length?Math.round(Math.min(...buttons.map(el=>el.getBoundingClientRect().height))):0,
-        tiny:tiny.slice(0,8),unlabeled,controlsOutside:out.length,pageWidth:document.documentElement.scrollWidth,viewportWidth:vw};
+        minButtonHeight:buttons.length?Math.min(...buttons.map(el=>el.offsetHeight)):0,
+        gridCellMinHeight:gridCellHeights.length?Math.min(...gridCellHeights):0,tiny:tiny.slice(0,8),unlabeled,controlsOutside:out.length,pageWidth:document.documentElement.scrollWidth,viewportWidth:vw};
     });
     uiAudit.push({screen:label,...metrics});
     assert.ok(metrics.stageWidth>250,label+" stage is usable on a phone");

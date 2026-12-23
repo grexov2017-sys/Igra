@@ -17065,6 +17065,7 @@ function stopClock(){if(timers.clock){clearInterval(timers.clock);timers.clock=0
 function startClock(S){if(!S||S.over||document.hidden||timers.clock)return;timers.clock=setInterval(function(){clockTick(S);},200);clockTick(S);}
 document.addEventListener("visibilitychange",function(){if(document.hidden){stopClock();return;}if(Play&&curS&&Play.state===curS&&!curS.over)startClock(curS);});
 function startTimers(S){
+presence();rtOpen();
 startClock(S);
 if(timers.poll)clearInterval(timers.poll);
 timers.poll=setInterval(function(){socialPoll(S);},8000);

@@ -1547,3 +1547,5 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Realtime was closed by ChessPro cleanup on game exit but only opened once during adapter installation. Re-entering chess therefore relied on the slower polling fallback. startTimers now calls presence() and idempotent rtOpen() on every new game session.
 - Browser smoke instruments WebSocket construction and asserts that a new connection attempt occurs after exiting and re-entering chess, alongside the separate clock interval lifecycle test. Source 15e7857b4bf486f126a9ba62564bcf3f69ee70ba; test b55e5799197a07cf17c39ee0f4368f7b0f7a4f32.
 - Portal Static and Mobile Browser Smoke pending.
+
+- Final Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS, all 32 core games in multi-file portal and offline standalone, including SlovoLov timer lifecycle and ChessPro Realtime reconnect on re-entry. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.

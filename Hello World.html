@@ -20700,9 +20700,15 @@ function draw(K,tm){
   g.moveTo(x2,yy);g.lineTo(x2-8,yy-6);g.lineTo(x2-8,yy+6);g.closePath();g.fill();}
  g.restore();}
 function loop(K){
- if(!(A.Play.state&&A.Play.state.hn===K)){return;}
+ if(!(A.Play.state&&A.Play.state.hn===K)||D.hidden){K.raf=0;return;}
  draw(K,performance.now());
  K.raf=requestAnimationFrame(function(){loop(K);});}
+D.addEventListener("visibilitychange",function(){
+ var K=A.Play.state&&A.Play.state.hn;
+ if(!K)return;
+ if(D.hidden){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;}
+ else if(!K.raf)K.raf=requestAnimationFrame(function(){loop(K);});
+});
 function sync(K){
  var u=K.ui;if(!u){return;}
  u.vr.textContent="Ур. "+K.lv+" · "+VN[K.variant]+" · "+K.d+" дисков · "+K.pegs+" ст.";
@@ -20788,7 +20794,7 @@ var api={
   if(K.raf){cancelAnimationFrame(K.raf);K.raf=0;}
   if(K.ro){K.ro.disconnect();}
   if(K.rz){W.removeEventListener("resize",K.rz);W.removeEventListener("orientationchange",K.rz);}},
- resume:function(S){var K=S&&S.hn;if(K){K.over=false;K.busy=false;sync(K);}},
+ resume:function(S){var K=S&&S.hn;if(K){K.over=false;K.busy=false;sync(K);if(!D.hidden&&!K.raf)K.raf=requestAnimationFrame(function(){loop(K);});}},
  help:"Ханой+: вечный генератор, 6 вариантов башни, точный оптимум BFS, 6 процедурных текстур."};
 function install(){
  if(W.__HN2_INSTALLED__){return;}

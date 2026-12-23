@@ -34881,5 +34881,24 @@ SMART BRAIN AI ADAPTER COLLISION FIX · 2026-12-23:
      complete matches. Stage 39 remains OPEN.
 -->
 
+<!-- SMART BRAIN ADAPTER QA · 2026-12-23:
+     Continued isolated integration checks using the exact Hub source and the exact
+     chess/checkers/sea adapter installer extracted from this file, with a minimal
+     debug-bridge test double supplying controlled legal-move lists.
+     Results:
+     - Chess, checkers, and sea adapters each registered when the bridge was present.
+     - For each of those three adapters, the Hub accepted the supplied candidate
+       only when it was present in that adapter's legal-move list.
+     - Sea adapter rejected an out-of-board coordinate as illegal-ai-output.
+     - The exact lazy backgammon adapter was separately executed with the exact Hub
+       and passed all five difficulty-key checks plus forged-move rejection.
+     - Backgammon search passed 36/36 opening dice combinations, 500/500 generated
+       exhaustive-search comparisons, and 3/3 focused edge cases (recorded above).
+     Scope limitation: test doubles validate adapter contracts and registration,
+     not full live game-engine behavior. No real browser/Android session, visual
+     controls, online multiplayer, server sync, or complete game match was run.
+     Stage 39 remains OPEN pending full end-to-end testing.
+-->
+
 </body>
 </html>

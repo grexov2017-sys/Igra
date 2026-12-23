@@ -22095,9 +22095,12 @@ function hookBoard(S){
  },true);}
 function install(){
  if(W.__BS2_INSTALLED__)return;W.__BS2_INSTALLED__=1;
- var lastShots=-1,lastHits=-1,deadline=0,tick=0;
- setInterval(function(){
-  if(!isSea())return;
+ var lastShots=-1,lastHits=-1,deadline=0,watchTimer=0,watchObserver=null,watchActive=false;
+ function stopWatch(){
+  if(watchTimer){clearInterval(watchTimer);watchTimer=0;}
+  watchActive=false;deadline=0;lastShots=-1;lastHits=-1;}
+ function watchTick(){
+  if(D.hidden||!isSea()){stopWatch();return;}
   var S=st(),c=cfg();
   panel(S);hookBoard(S);refresh(S);
   if(S.phase!=="battle"||S.over){deadline=0;return;}
@@ -22115,7 +22118,25 @@ function install(){
     try{A.G.sea.tap(S,"en",pick[0],pick[1]);}catch(e){}
     A.toast("⏰ Время вышло -- автоматический залп",1400);}
   }
- },400);}
+ }
+ function startWatch(){
+  if(D.hidden||watchTimer||!isSea())return;
+  watchActive=true;watchTimer=setInterval(watchTick,400);}
+ function syncWatch(){
+  if(D.hidden||!isSea()){stopWatch();return;}
+  if(!watchActive){deadline=0;lastShots=-1;lastHits=-1;watchActive=true;}
+  startWatch();}
+ function watchVisibility(){syncWatch();}
+ function install(){
+  if(W.__BS2_INSTALLED__)return;W.__BS2_INSTALLED__=1;
+  var g=A.G.sea,oldStop=g.stop;
+  g.stop=function(){stopWatch();return typeof oldStop==="function"?oldStop.apply(this,arguments):undefined;};
+  var root=D.getElementById("stage")||D.body;
+  if(W.MutationObserver&&root){
+   watchObserver=new W.MutationObserver(syncWatch);
+   watchObserver.observe(root,{childList:true,subtree:true});}
+  D.addEventListener("visibilitychange",watchVisibility);
+  syncWatch();}
 poll();
 })();
 </script>

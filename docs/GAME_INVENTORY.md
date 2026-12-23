@@ -2,7 +2,7 @@
 
 Branch: `redesign/portal-foundation`
 Source: `Hello World.html` (source now includes external `games/extra-games.js`; lengths are tracked by current Git blobs)
-Source blob SHA: `86dbfd386766231c0fdff8083cc7085a81059347`
+Source blob SHA: `719732af9cda6e3074062d75d1ccbf82b1ad784a`
 
 ## Scope
 
@@ -61,7 +61,7 @@ This is an inventory of the 37 core entries registered in `ORDER`/`META`. The co
 
 ## Shared architecture confirmed
 
-- ``ORDER` contains the same 38 core keys as `META`; this is the intended catalog order.
+- `ORDER` contains the same 37 core keys as `META`; this is the intended catalog order.
 - The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 38 games independently contains 3,000 authored levels**.
 - The common game registry is `G`; game implementations/adapters are registered against these keys. A separate `Play` controller generates and starts games through `G[type]`.
 - Main profile settings are loaded from `um11.save`; aggregate statistics use `um11.stat`. The shared `DB` wrapper reads/writes localStorage and also initializes IndexedDB. This means a redesign must preserve existing storage keys and migration compatibility.

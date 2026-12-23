@@ -648,6 +648,23 @@ const {chromium}=require("playwright");
   }
   assert.deepEqual(failures,[],"all 32 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
   assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 33 game launch/exit flows");
+  // Repeated entry/exit and focus changes catch stale handlers and game loops that survive navigation.
+  await page.evaluate(()=>Screens.games());
+  for(let cycle=0;cycle<3;cycle++){
+   const opened=await page.evaluate(()=>{
+    const b=Array.from(document.querySelectorAll("#stage .um-game")).find(x=>x.getAttribute("aria-label")==="Открыть игру Тетрис");
+    if(!b)return false;b.click();return true;
+   });
+   assert.ok(opened,"Tetris is available for lifecycle cycle "+cycle);
+   await page.waitForFunction(()=>Play.type==="tetris"&&!!Play.state,{timeout:5000});
+   const beforeFocus=await page.evaluate(()=>({type:Play.type,state:!!Play.state,navHidden:document.getElementById("umPortalNav").hidden}));
+   await page.evaluate(()=>{window.dispatchEvent(new Event("blur"));window.dispatchEvent(new Event("focus"));});
+   await page.waitForTimeout(120);
+   const afterFocus=await page.evaluate(()=>({type:Play.type,state:!!Play.state,navHidden:document.getElementById("umPortalNav").hidden}));
+   assert.deepEqual(afterFocus,beforeFocus,"focus changes do not destroy or duplicate the active game session");
+   await page.locator("#btnHome").click();
+   await page.waitForFunction(()=>Play.state===null&&Play.stateType===null&&!document.getElementById("umPortalNav").hidden,{timeout:3000});
+  }
   await nav("Главная");
   const homeState=await page.evaluate(()=>{
    const grids=Array.from(document.querySelectorAll("#stage .um-game-grid"));

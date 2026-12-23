@@ -64,6 +64,9 @@ jigsawRules.moveGroup(grouped,0,1,0);
 assert.equal(p1.x-p0.x,relativeBefore,"dragging a connected group preserves relative piece offsets");
 assert.equal(jigsawRules.isSolved(grouped),false,"moving a connected group removes it from the solved board");
 assert.equal(jigsawRules.hint(grouped,2),true,"jigsaw hint places a selected piece and its group");
+assert.equal(grouped.history.length,1,"jigsaw hint saves the pre-hint state for undo");
+assert.notDeepEqual(grouped.history[0].map(x=>[x.x,x.y,x.placed]),grouped.pieces.map(x=>[x.x,x.y,x.placed]),"jigsaw hint history captures the state before placement");
+assert.equal(typeof jigsawRules.remember,"function","jigsaw exposes snapshot history for undo and redo");
 for(const [level,size] of [[1,3],[20,4],[100,5]]){
  const puzzle=G.jigsaw.gen({level});
  assert.equal(puzzle.n,size,"jigsaw difficulty size at level "+level);

@@ -1364,3 +1364,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Промежуточный #51262348897 падал на старом селекторе legacy menu; исправленный тестовый setup использует level runner, но сама победа и последующее продолжение проверяются через реальные UI-клики. Это не дефект игры.
 - Изменён только browser test; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Физическая Android Chrome/WebView-приёмка и реальное background/kill/restore остаются открытыми.
+
+
+### Playwright: keyboard input и кнопка следующего уровня — 2026-12-23
+
+- Browser smoke #51264364196 SUCCESS на commit `955ec8b1c47da2d468ffd487438e9aad8d8c15de`: multi-file portal и offline standalone HTML прошли все 32 основные игры + альбом раскрасок. https://github.com/grexov2017-sys/Igra/actions/runs/51264364196.
+- ТетраПад: к проверке сенсорных кнопок добавлен реальный ввод ArrowLeft/ArrowRight; координата фигуры меняется и возвращается к исходной в обоих вариантах сборки.
+- Кампания «НеоОгни»: после победы тест нажимает реальную кнопку `#winNext`, проверяет запуск следующего уровня правильного типа, выходит из него, перезагружает страницу и затем проверяет кнопку «Продолжить марафон» на главной. Сохранение следующего открытого уровня и UI-переходы прошли.
+- Static checks #51264364246 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51264364246.
+- Изменялись только browser tests; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Физическая Android Chrome/WebView-приёмка и реальная сенсорная/клавиатурная проверка на устройстве остаются ручными gate.

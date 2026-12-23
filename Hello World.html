@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.20";
+var UM_VERSION="16.4.21";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.20",BUILD=win.UM_BUILD||"2026-12-23";
+var VERSION=win.UM_VERSION||"16.4.21",BUILD=win.UM_BUILD||"2026-12-23";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -33255,22 +33255,65 @@ draw:function(S){var c=gameCard("🖌️ Рисование","Рисуй пал�
 help:"Свободное рисование: используй цветные кисти, меняй толщину, отменяй штрихи и сохраняй рисунок."};
 /* Аркада «Шарики» */
 G.bubbles={
-gen:function(){var rows=[];for(var r=0;r<8;r++){rows[r]=[];for(var c=0;c<9;c++)rows[r][c]=r<5?Math.floor(Math.random()*4):null;}return{rows:rows,ball:Math.floor(Math.random()*4),next:Math.floor(Math.random()*4),score:0,shots:0,over:false};},
+gen:function(){
+ var rows=[];for(var r=0;r<8;r++){rows[r]=[];for(var c=0;c<9;c++)rows[r][c]=r<5?Math.floor(Math.random()*4):null;}
+ return{rows:rows,ball:Math.floor(Math.random()*4),next:Math.floor(Math.random()*4),score:0,shots:0,missStreak:0,over:false,won:false};
+},
 draw:function(S){
- var c=gameCard("🫧 Шарики","Запускай шар в выбранную колонку. Собирай группы из трёх и более одинаковых цветов; висящие отдельно шарики тоже падают.");
- var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["🟢","🔴","🟡","🔵"],info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","Следующий: "+labels[S.next]));c.appendChild(info);
- var grid=E("div");grid.style.cssText="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;max-width:460px;margin:12px auto";
+ var c=gameCard("🫧 Шарики","Прицелься в колонку и запускай пузырёк вверх. Соединяй группы от трёх одинаковых цветов. После пяти промахов потолок опускается.");
+ var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["зелёный","красный","жёлтый","синий"],emoji=["🟢","🔴","🟡","🔵"];
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));c.appendChild(info);
+ var board=E("div");board.style.cssText="width:min(100%,430px);margin:14px auto 8px;padding:12px 8px 10px;border:1px solid #5d8bb8;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
+ var grid=E("div");grid.style.cssText="display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%";
  function neighbors(r,col){var odd=r%2?1:0;return[[r,col-1],[r,col+1],[r-1,col-1+odd],[r-1,col+odd],[r+1,col-1+odd],[r+1,col+odd]];}
  function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
- function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;}
- function shoot(col){if(S.over)return;var row=-1;for(var y=0;y<8;y++)if(S.rows[y][col]==null){row=y;break;}if(row<0){toast("Эта колонка заполнена");return;}S.rows[row][col]=S.ball;S.shots++;var group=groupAt(row,col,S.ball);if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});S.score+=group.length*10;dropFloating();}S.ball=S.next;S.next=Math.floor(Math.random()*4);var left=0,lowest=-1;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null){left++;lowest=Math.max(lowest,y);}if(!left){S.over=true;FX.confetti(150);finishNew("bubbles","Все шарики лопнули! Очки: "+S.score);}else if(lowest>=7){S.over=true;toast("Шарики дошли до нижней линии. Попробуй ещё раз.");}G.bubbles.draw(S);}
- S.rows.forEach(function(row,r){row.forEach(function(v,col){var b=gameBtn(v==null?"＋":"●",function(){if(v==null)shoot(col);else toast("Выбери пустую ячейку ниже или в соседней колонке");},"btn btn-sm");b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(27px,8.2vw,42px);min-width:0;min-height:27px;padding:0;aspect-ratio:1;border-radius:50%;font-size:0;line-height:0;color:transparent;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 30% 24%,#ffffff 0%,#ffffff 7%, "+colors[v]+" 32%, "+colors[v]+" 64%,#12365d 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008")+";";b.disabled=S.over;grid.appendChild(b);});});
- c.appendChild(grid);
- var cannon=E("div","chips");cannon.style.cssText="justify-content:center;align-items:center;margin-top:8px";cannon.appendChild(E("span","chip gold","Пуск: "+labels[S.ball]));cannon.appendChild(E("span","chip","Выбери пустую клетку"));c.appendChild(cannon);
- var a=E("div","acts");a.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(a);c.appendChild(E("div","note","Игровое поле имеет шестьугольную соседскую связь: после совпадения удаляются группы от трёх шаров, а все не связанные с верхним рядом шарики падают."));mount(c);
+ function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;return dropped;}
+ function landingRow(col){
+  for(var r=0;r<8;r++)if(S.rows[r][col]!=null)return r>0&&S.rows[r-1][col]==null?r-1:-1;
+  return 0;
+ }
+ function countLeft(){var n=0,low=-1;for(var r=0;r<8;r++)for(var x=0;x<9;x++)if(S.rows[r][x]!=null){n++;low=Math.max(low,r);}return{n:n,low:low};}
+ function shoot(col){
+  if(S.over)return;
+  var row=landingRow(col);
+  if(row<0){toast("В этой колонке нет свободного места для выстрела");return;}
+  S.rows[row][col]=S.ball;S.shots++;
+  var group=groupAt(row,col,S.ball),popped=0;
+  if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});popped=group.length;S.score+=popped*10;S.missStreak=0;dropFloating();Snd.ok();FX.confetti(24);}
+  else{S.missStreak++;Snd.place();}
+  S.ball=S.next;S.next=Math.floor(Math.random()*4);
+  if(S.missStreak>=5){
+   var overflow=S.rows[7].some(function(v){return v!=null;});
+   S.rows.pop();var newRow=[];for(var z=0;z<9;z++)newRow.push(Math.floor(Math.random()*4));S.rows.unshift(newRow);S.missStreak=0;
+   if(overflow){S.over=true;S.won=false;Play.lose("Пузырьки добрались до нижней линии","Поле переполнено. Попробуй другую тактику.");}
+  }
+  var left=countLeft();
+  if(!left.n&&!S.over){S.over=true;S.won=true;FX.confetti(150);finishNew("bubbles","Все пузырьки лопнули! Очки: "+S.score);}
+  else if(left.low>=7&&!S.over){S.over=true;S.won=false;Play.lose("Поле переполнено","Пузырьки дошли до нижней линии.");}
+  G.bubbles.draw(S);
+ }
+ S.rows.forEach(function(row,r){
+  var line=E("div");line.style.cssText="display:flex;justify-content:center;gap:2px;width:100%;"+(r%2?"transform:translateX(5.5%);":"");
+  row.forEach(function(v,col){
+   var b=gameBtn(v==null?"":emoji[v],function(){shoot(col);},"btn btn-sm");
+   b.setAttribute("aria-label",v==null?"Выстрелить в колонку "+(col+1):labels[v]+" пузырёк");
+   b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:39px;min-width:0;height:clamp(27px,8.2vw,39px);padding:0;border-radius:50%;font-size:clamp(15px,4.4vw,23px);line-height:1;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008") + ";";
+   b.disabled=S.over;line.appendChild(b);
+  });
+  grid.appendChild(line);
+ });
+ board.appendChild(grid);c.appendChild(board);
+ var cannon=E("div");cannon.style.cssText="display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto;padding:10px 14px;width:min(100%,300px);border:1px solid #6b94bd;border-radius:16px;background:linear-gradient(145deg,#193c60,#0b2038);box-shadow:0 5px 16px #0005";
+ var current=E("div");current.style.cssText="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.ball]+" 35%,#102b49 100%);border:2px solid #d8f3ff;box-shadow:inset -4px -5px 8px #001c3d88,0 3px 8px #0008";current.textContent=emoji[S.ball];
+ var next=E("div");next.style.cssText="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.next]+" 35%,#102b49 100%);border:2px solid #d8f3ff";next.textContent=emoji[S.next];
+ var labelsBox=E("div");labelsBox.style.cssText="display:flex;flex-direction:column;gap:3px;color:#eaf4ff;font-size:12px;font-weight:800";labelsBox.appendChild(E("span","","ТЕКУЩИЙ ПУЗЫРЁК"));labelsBox.appendChild(E("span","","Следующий: "+labels[S.next]));
+ cannon.appendChild(current);cannon.appendChild(labelsBox);cannon.appendChild(next);c.appendChild(cannon);
+ var actions=E("div","acts");actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(actions);
+ c.appendChild(E("div","note","Нажимай на любой столбец поля, чтобы направить туда пузырёк. Ряды расположены со смещением, группы считаются по шести соседним направлениям. Если пять выстрелов подряд не собрали группу, потолок опускается."));
+ mount(c);
 },
-help:"Шарики: запускай шар в свободную позицию, собирай группы одинакового цвета и сбрасывай висящие группы."
-};
+help:"Шарики: целься в столбец, соединяй от трёх одинаковых пузырьков, освобождай поле и не допускай опускания потолка до нижней линии."
+}
 })();
 })();
 
@@ -34634,6 +34677,13 @@ install();
 =====================================================================
 -->
 
+<!-- GAMEPLAY VISUAL PASS 16.4.21:
+     Bubbles rebuilt from column-drop placeholder into a staggered hex bubble field:
+     visible glossy bubble sprites, current/next launcher, six-neighbour grouping,
+     floating-cluster drop, score, miss counter, ceiling descent and explicit
+     win/loss states. Controls are large column targets suitable for touch.
+     Runtime validation on Android remains required; no publication-ready claim.
+-->
 <!-- GAME VISUAL/TOUCH PASS 2026-12-23 · 16.4.20:
      Solitaire tableau cards now render as playing cards with corner rank/suit,
      centered suit mark, distinct red/black ink, and patterned backs. Added touch/

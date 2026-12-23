@@ -33,7 +33,7 @@ assert.deepEqual(cleared,[12345],"Backgammon stop cancels its pending AI turn");
 assert.equal(backgammon._bgAiTimer,0,"Backgammon clears the owned timer handle");
 const bgSource=source.slice(source.indexOf("G.backgammon="),source.indexOf("G.solitaire="));
 assert.equal((bgSource.match(/setTimeout/g)||[]).length,2,"both Backgammon AI delays are tracked by the adapter state");
-assert.ok(bgSource.includes("Play.state===S&&(Play.stateType||Play.type)===\"backgammon\""),"delayed Backgammon AI work checks that its game is still active");
+assert.ok(bgSource.includes("Play.state===S&&Play.type===\"backgammon\""),"delayed Backgammon AI work checks that its game is still active");
 assert.equal(backgammon.p.length,24,"backgammon has 24 points");
 assert.equal(backgammon.p.reduce((n,v)=>n+Math.abs(v),0),30,"backgammon starts with 15 checkers per side");
 assert.equal(backgammon.bar[1]+backgammon.bar[-1]+backgammon.off[1]+backgammon.off[-1],0,"backgammon starts with empty bar and off trays");

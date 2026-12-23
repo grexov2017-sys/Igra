@@ -56,6 +56,7 @@ const {chromium}=require("playwright");
   assert.equal(keys.length,33);
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
+  await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});
   for(const key of keys){
    try{
     await page.evaluate(()=>Screens.games());

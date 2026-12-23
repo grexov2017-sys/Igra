@@ -114,8 +114,8 @@ const {chromium}=require("playwright");
      const undo=page.locator("#stage .acts button").filter({hasText:"Отменить ход"});
      if(!(await undo.isEnabled()))failures.push("matches: undo must become available after a legal move");
      else await undo.click();
-     const restored=await page.evaluate(()=>({used:Play.state?.used,start:Play.state?.start,current:Play.state?.cells?Play.state.cells.map(c=>c.slots.map(k=>c.on[k]?k:"").join("")).join("|"):""}));
-     if(restored.used!==0||restored.current!==restored.start)failures.push("matches: undo did not restore the initial board: "+JSON.stringify(restored));
+     const restored=await page.evaluate(()=>({used:Play.state?.used,restored:!!Play.state&&JSON.stringify(Play.state.cells)===JSON.stringify(Play.state.startCells)}));
+     if(restored.used!==0||!restored.restored)failures.push("matches: undo did not restore the initial board: "+JSON.stringify(restored));
      await page.locator("#stage .acts button").filter({hasText:"Сброс"}).click();
      if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
     }

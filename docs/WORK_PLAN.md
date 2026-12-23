@@ -1320,3 +1320,11 @@
 - Static checks #51266606259 SUCCESS, все 47 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51266606259.
 - Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku и Lights; остальные игры и полная accessibility проверка остаются в работе.
 - Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+### Nonogram keyboard controls — 2026-12-23
+
+- Browser smoke #51267376977 SUCCESS на commit 5d2f7bff15df3c4be9cc55ce859b026aee0ca784: multi-file + offline standalone; все 32 игры + альбом. В «Нонограмме» проверяются стрелочная навигация, Space для изменения выбранной клетки и Z для Undo с восстановлением сетки и длины истории. https://github.com/grexov2017-sys/Igra/actions/runs/51267376977.
+- Static checks #51267376904 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51267376904.
+- Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights и Nonogram; это ещё не полная проверка клавиатуры/accessibility для всех игр.
+- Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.

@@ -1560,3 +1560,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 
 - Reviewed continuous RAF ownership in Gems, Rebus, Anagram and Riddles. Each adapter's stop/destroy path reaches cleanup that cancels owned RAF callbacks, timeouts/intervals and event listeners. No runtime defect identified; added `tests/animation-lifecycle.test.cjs` and a Portal Static workflow step to preserve the contracts.
 - Commits: `0284e2c21e84ac27750b105a92b60723f4db92ba`, `69282c26157a6f3b6c70c51857924589c720adbb`, `0f7e2ab9bdfc1e8946bb2e52e5395a978c432fa3`, final `b80054dbc53a0afe6e1b21010a906489ca63e7b9`. Final static run #51285070271 queued; related earlier static/mobile runs pending.
+
+
+### Background suspension for remaining continuous canvas RAF loops — 2026-12-23 (CI pending)
+
+- Added visibility-aware RAF scheduling for Hanoi, Gems, Rebus, Anagram, Riddles and Matches. Hidden documents cancel pending frame handles and stop rescheduling; foreground restarts active loops without creating duplicate handles. Existing stop/destroy cleanup continues to release RAF, timers and listeners.
+- Regression coverage added to `tests/animation-lifecycle.test.cjs`; Portal Static workflow invokes it. Runtime commits: Hanoi `aa14cc05dc69d5a6188561740ce98417901f3ff3`, Gems `0ea0b4a37936cdda5b953ce7e651f220a930bc3d`, word puzzles `ff69dfe4e62068ca719cea99f0f91384833486f3`; test `5fc783f47f02a6709c600de3e62a61a41a85db2c`.
+- Portal Static #51285414614 and Mobile Browser Smoke #51285308119 pending.

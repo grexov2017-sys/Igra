@@ -679,9 +679,16 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden,{timeout:3000});
   await page.goto(entryUrl,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.UM13&&typeof window.UM13.pack==="function");
-  const backup=await page.evaluate(()=>{const U=UM13,code=U.pack(),decoded=U.unpack(code);return{prefix:code.slice(0,4),same:!!decoded&&decoded.profile.pid===U.profile.pid};});
+  const backup=await page.evaluate(()=>{
+   const U=UM13,code=U.pack(),decoded=U.unpack(code),parts=U.parts(code),reassembled=parts.slice().reverse().reduce((result,part)=>{const next=U.takePart(part);return next||result;},null);
+   let corruptRejected=false;try{U.unpack(code.slice(0,-1)+(code.endsWith("0")?"1":"0"));}catch(e){corruptRejected=/контрольная сумма/.test(e.message);}
+   return{prefix:code.slice(0,4),parts:parts.length,profileSame:JSON.stringify(decoded.profile)===JSON.stringify(U.profile),saveSame:JSON.stringify(decoded.save)===JSON.stringify(Save.d),statSame:JSON.stringify(decoded.stat)===JSON.stringify(Stat.d),ledgerSame:JSON.stringify(decoded.ledger)===JSON.stringify(Ledger.d),reassembled:!!reassembled&&JSON.stringify(reassembled.profile)===JSON.stringify(decoded.profile)&&JSON.stringify(reassembled.save)===JSON.stringify(decoded.save),corruptRejected};
+  });
   assert.equal(backup.prefix,"UM2.","export format remains compatible");
-  assert.equal(backup.same,true,"UM2 export/import round-trip preserves profile identity");
-  console.log("Portal browser smoke: 32 core games + coloring album; 320px layout; launch/render/exit; fullscreen opt-in; profile and UM2 persistence.");
+  assert.ok(backup.parts>=1,"UM2 backup is split into transportable parts");
+  assert.ok(backup.profileSame&&backup.saveSame&&backup.statSame&&backup.ledgerSame,"UM2 round-trip preserves profile, save, statistics and ledger: "+JSON.stringify(backup));
+  assert.ok(backup.reassembled,"UM2 parts reassemble correctly even when received out of order: "+JSON.stringify(backup));
+  assert.ok(backup.corruptRejected,"UM2 rejects a modified payload checksum");
+  console.log("Portal browser smoke: 32 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -157,7 +157,7 @@ const {chromium}=require("playwright");
     }
     if(key==="backgammon"){
      const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>{const ids=Array.from(el.querySelectorAll("button[data-point-index]")).map(b=>b.getAttribute("data-point-index"));return{points:new Set(ids).size,total:ids.length,bar:!!el.querySelector("[data-bg-center-bar]"),rows:el.children.length};});
-     if(bgVisual.points!==24||!bgVisual.bar||bgVisual.rows!==3)failures.push("backgammon: classic board must show 24 points, a center bar and two home halves: "+JSON.stringify(bgVisual));
+     if(bgVisual.points!==24||bgVisual.total!==24||!bgVisual.bar||bgVisual.rows!==3)failures.push("backgammon: classic board must show 24 points, a center bar and two home halves: "+JSON.stringify(bgVisual));
      const diceButton=page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Бросить кости"});
      await diceButton.click();
      const rolled=await page.evaluate(()=>Play.state?.dice?.slice()||[]);
@@ -221,8 +221,8 @@ const {chromium}=require("playwright");
      });
      const board=page.locator(bubbleRoot+' [data-bubble-board]');
      if(await board.count()!==1)failures.push("bubbles: interactive aiming board is missing");
-     const aimMeta=await board.evaluate(el=>({touch:getComputedStyle(el).touchAction,trajectory:!!el.querySelector('[data-bubble-trajectory]'),cells:el.querySelectorAll('[data-bubble-cell]').length}));
-     if(aimMeta.touch!=="none"||!aimMeta.trajectory||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
+     const aimMeta=await board.evaluate(el=>({touch:getComputedStyle(el).touchAction,trajectory:!!el.querySelector('[data-bubble-trajectory]'),cannon:!!el.querySelector('[data-bubble-cannon]'),cells:el.querySelectorAll('[data-bubble-cell]').length}));
+     if(aimMeta.touch!=="none"||!aimMeta.trajectory||!aimMeta.cannon||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
      await board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,clientX:x,clientY:y}));});
      const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
      if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));

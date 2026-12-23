@@ -3,28 +3,27 @@ const endpoint="https://commons.wikimedia.org/w/api.php";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const headers={"User-Agent":"IgraPuzzleCatalog/1.0 (https://github.com/grexov2017-sys/Igra; educational game)","Accept":"application/json"};
 const themes=[
- {id:"nature",roots:["Category:Quality images of nature","Category:Featured pictures of nature"]},
- {id:"animals",roots:["Category:Quality images of animals","Category:Featured pictures of animals"]},
- {id:"sea",roots:["Category:Quality images of bodies of water","Category:Featured pictures of natural phenomena"]},
- {id:"space",roots:["Category:Quality images of astronomy","Category:Featured pictures of astronomy","Category:Featured pictures of space exploration"]},
- {id:"cities",roots:["Category:Quality images of places","Category:Featured pictures of places"]},
- {id:"architecture",roots:["Category:Quality images of architecture","Category:Featured pictures of architecture"]},
- {id:"travel",roots:["Category:Quality images of geographical entities","Category:Featured pictures of places"]},
- {id:"art",roots:["Category:Quality images of works of art","Category:Featured pictures of static non-photographic media"]},
- {id:"transport",roots:["Category:Quality images of objects","Category:Featured pictures of objects"]},
- {id:"plants",roots:["Category:Quality images of plant life","Category:Featured pictures of plants"]}
+ {id:"nature",terms:["landscapes","forests","mountains","waterfalls"]},
+ {id:"animals",terms:["birds","mammals","wildlife","insects"]},
+ {id:"sea",terms:["oceans","seas","coral reefs","marine life"]},
+ {id:"space",terms:["astronomy","galaxies","nebulae","space exploration"]},
+ {id:"cities",terms:["cityscapes","urban landscapes","town squares","city skylines"]},
+ {id:"architecture",terms:["historic buildings","modern architecture","castles","bridges"]},
+ {id:"travel",terms:["national parks","landmarks","islands","travel destinations"]},
+ {id:"art",terms:["paintings","sculpture","mosaics","works of art"]},
+ {id:"transport",terms:["aircraft","trains","ships","cars"]},
+ {id:"plants",terms:["flowers","trees","botanical gardens","succulents"]}
 ];
 async function api(params,attempt=0){
  const url=new URL(endpoint);Object.entries({...params,action:"query",format:"json",formatversion:"2",maxlag:"5"}).forEach(([k,v])=>url.searchParams.set(k,v));
  let response,data;
  try{response=await fetch(url,{headers});data=await response.json();}
- catch(e){if(attempt>=4)throw e;await sleep(3000*Math.pow(2,attempt));return api(params,attempt+1);}
+ catch(e){if(attempt>=4)throw e;await sleep(2500*2**attempt);return api(params,attempt+1);}
  if(response.ok&&!data.error)return data;
  const code=data.error?.code||"HTTP "+response.status;
- if(attempt>=4||!(response.status===429||response.status>=500||code==="maxlag"||code==="cirrussearch-too-busy-error"))throw new Error(code+": "+(data.error?.info||response.statusText));
+ if(attempt>=4||!(response.status===429||response.status>=500||code==="maxlag"))throw new Error(code+": "+(data.error?.info||response.statusText));
  const retry=Number(response.headers.get("retry-after"))*1000;
- await sleep(retry>0?Math.min(retry,60000):3000*Math.pow(2,attempt));
- return api(params,attempt+1);
+ await sleep(retry>0?Math.min(retry,60000):2500*2**attempt);return api(params,attempt+1);
 }
 function plain(v){return String(v?.value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();}
 function license(meta){
@@ -34,41 +33,47 @@ function license(meta){
  if(/creativecommons\.org\/(publicdomain\/zero|publicdomain\/mark)/.test(s)||/public domain|cc0/.test(s))return "CC0/PDM";
  return "";
 }
-async function scanCategory(root,seenPages,seenFiles,counts){
- let next=null,pages=0,files=0;
+async function categories(term){
+ const q='intitle:"Quality images" '+term+' OR intitle:"Featured pictures" '+term;
+ const d=await api({list:"search",srsearch:q,srnamespace:"14",srlimit:"20"});
+ return (d.query?.search||[]).map(x=>x.title).filter(x=>/quality images|featured pictures/i.test(x.title||x));
+}
+async function inspectCategory(title,files,stats,depth=0){
+ if(stats.categories.has(title)||depth>1)return;
+ stats.categories.add(title);
+ let cont=null,seen=0;
  do{
-  const p={generator:"categorymembers",gcmtitle:root,gcmtype:"file|subcat",gcmlimit:"50",prop:"imageinfo",iiprop:"url|size|mime|extmetadata",iiurlwidth:"1600"};
-  if(next)Object.assign(p,next);
-  const data=await api(p);const rows=data.query?.pages||[];
-  for(const page of rows){
-   if(page.ns===14){if(!seenPages.has(page.title)){seenPages.add(page.title);counts.subcats++;}continue;}
-   if(page.ns!==6||seenFiles.has(page.pageid))continue;
-   seenFiles.add(page.pageid);files++;
-   const info=page.imageinfo?.[0],meta=info?.extmetadata||{},lic=license(meta);
-   if(info&&String(info.mime||"").startsWith("image/")&&!/svg|gif/i.test(String(info.mime||""))&&lic&&info.width>=1600&&info.height>=1000&&/^https:\/\//.test(info.url||"")&&/^https:\/\//.test(info.descriptionshorturl||"")&&/^https:\/\//.test(plain(meta.LicenseUrl))){
-    counts.valid++;
-    if(counts.samples.length<3)counts.samples.push({title:page.title,width:info.width,height:info.height,license:lic});
-   }
+  const p={list:"categorymembers",cmtitle:title,cmtype:depth===0?"file|subcat":"file",cmlimit:"50",prop:"imageinfo",iiprop:"url|size|mime|extmetadata"};
+  if(cont)Object.assign(p,cont);
+  const d=await api(p);
+  for(const page of d.query?.categorymembers||[]){
+   if(page.ns===14&&depth===0){stats.subcats++;await inspectCategory(page.title,files,stats,1);continue;}
+   if(page.ns!==6||files.has(page.pageid))continue;
+   files.set(page.pageid,{title:page.title,info:page.imageinfo?.[0]});
   }
-  pages+=rows.length;next=data.continue||null;
-  if(next)await sleep(350);
- }while(next&&pages<1000);
- return {pages,files};
+  seen+=(d.query?.categorymembers||[]).length;cont=d.continue||null;
+  if(cont)await sleep(250);
+ }while(cont&&seen<500);
 }
 (async()=>{
- const started=Date.now(),globalFiles=new Set(),results=[];
+ const global=new Set(),results=[];
  for(let i=0;i<themes.length;i++){
-  const t=themes[i],seenPages=new Set(),seenFiles=new Set(),counts={subcats:0,valid:0,samples:[]},rootStats=[];
-  for(const root of t.roots){
-   const stat=await scanCategory(root,seenPages,seenFiles,counts).catch(e=>({error:e.message}));
-   rootStats.push({root,...stat});await sleep(700);
+  const t=themes[i],files=new Map(),stats={categories:new Set(),subcats:0},terms=[];
+  for(const term of t.terms){
+   const found=await categories(term).catch(e=>{terms.push({term,error:e.message});return [];});
+   for(const c of found.slice(0,6)){terms.push({term,category:c});await inspectCategory(c,files,stats).catch(e=>terms.push({term,category:c,error:e.message}));}
+   await sleep(350);
   }
-  const uniqueBefore=globalFiles.size;
-  for(const id of seenFiles)globalFiles.add(id);
-  const item={theme:t.id,uniqueFiles:seenFiles.size,globallyNew:globalFiles.size-uniqueBefore,valid:counts.valid,subcategories:counts.subcats,roots:rootStats,samples:counts.samples};
-  results.push(item);process.stdout.write(JSON.stringify({step:i+1,total:themes.length,...item,elapsedSeconds:Math.round((Date.now()-started)/1000)})+"\n");
+  let valid=0;
+  for(const [id,file] of files){
+   global.add(String(id));
+   const x=file.info,m=x?.extmetadata||{},lic=license(m);
+   if(x&&String(x.mime||"").startsWith("image/")&&!/svg|gif/i.test(x.mime)&&lic&&x.width>=1600&&x.height>=1000&&/^https:\/\//.test(x.url||"")&&/^https:\/\//.test(x.descriptionshorturl||"")&&/^https:\/\//.test(plain(m.LicenseUrl)))valid++;
+  }
+  const row={theme:t.id,categories:stats.categories.size,files:files.size,valid,subcategories:stats.subcats,searches:terms};
+  results.push(row);process.stdout.write(JSON.stringify({step:i+1,total:10,...row})+"\n");
  }
- const summary={provider:"Wikimedia Commons Quality/Featured",target:1000,globalUniqueFiles:globalFiles.size,perTheme:results,elapsedSeconds:Math.round((Date.now()-started)/1000)};
- console.log(JSON.stringify(summary,null,2));
+ const report={provider:"Wikimedia Commons targeted category search",target:1000,globalUniqueFiles:global.size,perTheme:results};
+ console.log(JSON.stringify(report,null,2));
  if(results.some(x=>x.valid===0))process.exitCode=1;
-})().catch(e=>{console.error("Curated Commons audit failed:",e.message);process.exitCode=1;});
+})().catch(e=>{console.error("Targeted Commons audit failed:",e.message);process.exitCode=1;});

@@ -254,6 +254,6 @@
 - Остаются открытыми физическая Android Chrome/WebView-приёмка, ручные проверки на устройстве и длительная сессия.
 
 
-## Scope correction and six restored games — 2026-12-23
+## Scope correction and five restored games — 2026-12-23
 
-The current required scope is 38 core games plus the separate coloring album, not the previously tested 32. The six restored adapters are in `games/extra-games.js`. Browser smoke now iterates all 38 core keys in both multi-file and standalone builds; focused interaction checks were added for Tic-Tac-Toe, Backgammon, Solitaire, Jigsaw, Drawing and Bubbles. Pending: CI confirmation of the expanded smoke and manual Android Chrome/WebView acceptance of all 38 games.
+The current required scope is **37 core games plus the separate coloring album** (38 catalogue cards total). The five restored adapters are `tictactoe`, `backgammon`, `solitaire`, `jigsaw` and `bubbles` in `games/extra-games.js`. Browser smoke iterates all 37 core keys in both multi-file and standalone builds; focused interaction checks cover the five restored engines. Portal Static #51303352709 and Portal Mobile Browser Smoke #51303352682 passed on commit `4f2455246513a10be8d02046e9cf57a14289345e`. Manual Android Chrome/WebView acceptance and expert visual review remain pending.

@@ -1183,3 +1183,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Browser smoke now exercises the real in-game catalogue button rather than calling Screens.games() directly; it also checks the coloring album and Tetris mobile controls. Sudoku and Crossword board size/contrast checks were added and are pending the latest browser run.
 - Static workflow no longer runs retired Poker/Durak-specific gates; it builds standalone before structural checks and validates the new album and regression tests.
 - Android WebView/manual Honor device acceptance has not been performed.
+
+
+### Зафиксирован план полной системы качества игр — 2026-12-23
+
+- Создан `docs/GAME_QUALITY_ROADMAP.md`: целевая матрица инструментов, этапы A–J, обязательный per-game сценарий, standalone/build integrity, производительность, безопасность, Android/iOS приёмка и критерии релизного gate.
+- Обновлён `docs/WORK_PLAN.md`, чтобы roadmap стал частью очереди обязательной работы.
+- Это фиксация плана, а не отчёт о внедрении: новые инструменты не объявляются установленными, тесты не объявляются пройденными, Android не объявляется проверенным.
+- Объём и ограничения сверены с `AGENTS.md`: 32 активные игры + альбом раскрасок; Poker/Durak не возвращать; сохранять данные; не менять main/backend/Supabase/OAuth; физическая Android-приёмка отдельна.
+- Следующий шаг: получить актуальный статус CI/HEAD, сверить inventory/source/standalone и продолжить с первого незавершённого теста.

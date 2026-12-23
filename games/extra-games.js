@@ -490,6 +490,7 @@ draw:function(S){
   if(!catalog){libraryStatus.textContent="Каталог изображений недоступен. Встроенная иллюстрация остаётся доступной офлайн.";return;}
   libraryStatus.textContent="Загружаю изображения и проверяю качество и лицензии…";gallery.innerHTML="";moreImages.disabled=(S.catalogPage||1)>=5;
   catalog.search(S.catalogTheme||"nature",S.catalogPage||1).then(function(result){
+   if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
    gallery.innerHTML="";
    result.items.forEach(function(item){
     var card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");
@@ -504,7 +505,7 @@ draw:function(S){
    var loaded=catalog.getCount();libraryStatus.textContent="Найдено на этой странице: "+result.items.length+" · загружено в каталог: "+loaded+" из 1 000 · "+result.resultCount+" результатов в теме. Лицензия и автор сохранены для каждой работы.";
    libraryPage.textContent="Тема: "+(S.catalogPage||1)+" / "+Math.min(5,result.pageCount)+" · по 20 результатов";
    moreImages.disabled=(S.catalogPage||1)>=Math.min(5,result.pageCount)||result.items.length===0;
-  }).catch(function(error){libraryStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной.";});
+  }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;libraryStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной.";});
  }
  loadCatalogPage();
  var info=E("div","chips");info.appendChild(E("span","chip gold","Фрагментов: "+(S.n*S.n)));moveLabel=E("span","chip","Перемещений: "+S.moves);info.appendChild(moveLabel);c.appendChild(info);

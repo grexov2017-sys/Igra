@@ -502,7 +502,7 @@ const {chromium}=require("playwright");
       while(col>targetCol){await page.keyboard.press("ArrowLeft");col--;}
       while(col<targetCol){await page.keyboard.press("ArrowRight");col++;}
       await page.keyboard.press("Enter");
-      await page.waitForFunction(p=>Play.state?.tray?.[p.ti]?.used===true,p,{timeout:3000},placement);
+      await page.waitForFunction(p=>Play.state?.tray?.[p.ti]?.used===true,placement,{timeout:3000});
       const after=await page.evaluate(()=>({filled:Play.state?.g?.filter(Boolean).length,used:Play.state?.tray?.map(x=>!!x.used),score:Play.state?.score}));
       if(after.filled!==placement.filled+placement.added||!after.used[placement.ti]||after.score<=placement.score)failures.push("block: valid keyboard placement did not fill the board and score: "+JSON.stringify({placement,after}));
      }
@@ -518,7 +518,7 @@ const {chromium}=require("playwright");
      if(swap.error)failures.push("gems: "+swap.error);
      else{
       await page.mouse.move(swap.x1,swap.y1);await page.mouse.down();await page.mouse.move(swap.x2,swap.y2,{steps:5});await page.mouse.up();
-      await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,p,{timeout:5000},swap);
+      await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,swap,{timeout:5000});
       const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
       if(after.moves!==swap.moves-1||after.score<=swap.score)failures.push("gems: valid pointer swipe did not resolve a match and score: "+JSON.stringify({swap,after}));
      }

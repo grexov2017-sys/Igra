@@ -46,9 +46,9 @@ for(const id of ["rebusV2JS","anagramLockedJS","riddlesLockedJS","matchesLockedJ
 }
 
 for(const [id,loop,visibility] of [
-  ["grRoyalJS",/function loop\(K\)\{if\(!alive\(K\)\)return;if\(D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.gk;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)cancelAnimationFrame\(K\.raf\);K\.raf=0;\}else if\(!K\.raf\)loop\(K\);\}D\.addEventListener\("visibilitychange",onVisibility\)/],
-  ["hnProJS",/function loop\(K\)\{if\(!\(A\.Play\.state&&A\.Play\.state\.hn===K\)\)return;if\(D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.hn;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)cancelAnimationFrame\(K\.raf\);K\.raf=0;\}else if\(!K\.raf\)loop\(K\);\}D\.addEventListener\("visibilitychange",onVisibility\)/],
-  ["sn2JS",/function loop\(K,ts\)\{[\s\S]{0,150}D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.sn;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)W\.cancelAnimationFrame\(K\.raf\);K\.raf=0;K\.last=0;K\.acc=0;\}else if\(!K\.paused&&!K\.over&&!K\.raf\)\{K\.last=0;K\.raf=W\.requestAnimationFrame\(function\(ts\)\{loop\(K,ts\);\}\);\}\}D\.addEventListener\("visibilitychange",onVisibility\)/]
+  ["grRoyalJS",/function loop\(K\)\{if\(!alive\(K\)\)return;if\(D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.gk;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)cancelAnimationFrame\(K\.raf\);K\.raf=0;\}else if\(!K\.raf\)loop\(K\);\}\s*D\.addEventListener\("visibilitychange",onVisibility\)/],
+  ["hnProJS",/function loop\(K\)\{if\(!\(A\.Play\.state&&A\.Play\.state\.hn===K\)\)return;if\(D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.hn;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)cancelAnimationFrame\(K\.raf\);K\.raf=0;\}else if\(!K\.raf\)loop\(K\);\}\s*D\.addEventListener\("visibilitychange",onVisibility\)/],
+  ["sn2JS",/function loop\(K,ts\)\{[\s\S]{0,150}D\.hidden\)\{K\.raf=0;return;\}/,/function onVisibility\(\)\{var K=A\.Play\.state&&A\.Play\.state\.sn;if\(!K\)return;if\(D\.hidden\)\{if\(K\.raf\)W\.cancelAnimationFrame\(K\.raf\);K\.raf=0;K\.last=0;K\.acc=0;\}else if\(!K\.paused&&!K\.over&&!K\.raf\)\{K\.last=0;K\.raf=W\.requestAnimationFrame\(function\(ts\)\{loop\(K,ts\);\}\);\}\}\s*D\.addEventListener\("visibilitychange",onVisibility\)/]
 ]){
  const src=script(id);
  assert.match(src,loop,id+": continuous RAF must stop while hidden");

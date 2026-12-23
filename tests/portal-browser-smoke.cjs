@@ -198,27 +198,25 @@ const {chromium}=require("playwright");
       if(foundation.waste!==0||JSON.stringify(foundation.spades)!==JSON.stringify([1])||foundation.moves!==1)failures.push("solitaire: Ace did not move from waste to its suit foundation: "+JSON.stringify(foundation));
     }
     if(key==="jigsaw"){
-     const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
-     const pieces=page.locator('#stage [data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
-     const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const first=images[0],href=first.getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
-     if(!texture.ok)failures.push("jigsaw: every fragment must use the original illustration crop and a closed curved jigsaw edge: "+JSON.stringify(texture));
-     await pieces.nth(0).click();await pieces.nth(1).click();
-     const after=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,sel:Play.state?.sel}));
-     const expected=before.a?.slice();if(expected){const t=expected[0];expected[0]=expected[1];expected[1]=t;}
-     if(after.moves!==before.moves+1||JSON.stringify(after.a)!==JSON.stringify(expected)||after.sel!==-1)failures.push("jigsaw: selecting two fragments did not exchange them: "+JSON.stringify({before,after}));
-     const dragBefore=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves}));
-     await pieces.nth(0).dispatchEvent("pointerdown",{pointerId:7});
-     await pieces.nth(2).dispatchEvent("pointerup",{pointerId:7});
-     const dragAfter=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves}));
-     const dragExpected=dragBefore.a?.slice();if(dragExpected){const t=dragExpected[0];dragExpected[0]=dragExpected[2];dragExpected[2]=t;}
-     if(dragAfter.moves!==dragBefore.moves+1||JSON.stringify(dragAfter.a)!==JSON.stringify(dragExpected))failures.push("jigsaw: pointer drag did not move the selected fragment: "+JSON.stringify({dragBefore,dragAfter}));
-     const groupMove=await page.evaluate(()=>{
-      const s=Play.state,n=s.n,total=n*n,rest=Array.from({length:total-2},(_,i)=>total-1-i);
-      s.a=[0,1].concat(rest);s.moves=0;s.sel=-1;G.jigsaw.draw(s);
-      const group=s._jigsawGroupFor(0),before=s.a.slice(),ok=s._jigsawMove(0,n);
-      return{group:group,ok:ok,before:before,after:s.a.slice(),moves:s.moves};
-     });
-     if(groupMove.group.length!==2||!groupMove.ok||groupMove.after[5]!==0||groupMove.after[6]!==1||groupMove.after[0]!==groupMove.before[5]||groupMove.after[1]!==groupMove.before[6]||groupMove.moves!==1)failures.push("jigsaw: connected pieces did not move and snap as a group: "+JSON.stringify(groupMove));
+     const before=await page.evaluate(()=>({moves:Play.state?.moves,n:Play.state?.n,pieces:Play.state?.pieces?.map(x=>({id:x.id,x:x.x,y:x.y,group:x.group,placed:x.placed})),rules:!!window.UMJigsawRules}));
+     const pieces=page.locator('#stage [data-game-root="jigsaw"] button[data-piece-id]');
+     const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const href=images[0].getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
+     if(!texture.ok||!before.rules||before.pieces?.length!==before.n*before.n)failures.push("jigsaw: shaped image fragments, drag rules or complete piece model missing: "+JSON.stringify({texture,before}));
+     const board=page.locator('#stage [data-game-root="jigsaw"] [data-jigsaw-board]');
+     const dragPiece=async(id,targetX,targetY)=>{const piece=page.locator('#stage [data-game-root="jigsaw"] [data-piece-id="'+id+'"]'),box=await piece.boundingBox(),boardBox=await board.boundingBox(),cell=boardBox.width/before.n;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(boardBox.x+(targetX+.5)*cell,boardBox.y+(targetY+.5)*cell,{steps:8});await page.mouse.up();};
+     await dragPiece(0,0,0);
+     const firstSnap=await page.evaluate(()=>{const s=Play.state,p=s.pieces.find(x=>x.id===0);return{moves:s.moves,x:p.x,y:p.y,placed:p.placed,group:p.group};});
+     if(firstSnap.moves!==before.moves+1||!firstSnap.placed||Math.abs(firstSnap.x)>0.01||Math.abs(firstSnap.y)>0.01)failures.push("jigsaw: free pointer drag did not snap a fragment to its target: "+JSON.stringify(firstSnap));
+     await dragPiece(1,1,0);
+     const merged=await page.evaluate(()=>{const s=Play.state,a=s.pieces.find(x=>x.id===0),b=s.pieces.find(x=>x.id===1);return{moves:s.moves,a:{x:a.x,y:a.y,group:a.group},b:{x:b.x,y:b.y,group:b.group}};});
+     if(merged.moves!==before.moves+2||merged.a.group!==merged.b.group)failures.push("jigsaw: neighboring snapped pieces did not merge into a movable group: "+JSON.stringify(merged));
+     const groupBefore=await page.evaluate(()=>{const s=Play.state,a=s.pieces.find(x=>x.id===0),b=s.pieces.find(x=>x.id===1);return{a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}};});
+     const box=await page.locator('#stage [data-game-root="jigsaw"] [data-piece-id="0"]').boundingBox();
+     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+box.width,box.y+box.height/2,{steps:6});await page.mouse.up();
+     const groupAfter=await page.evaluate(()=>{const s=Play.state,a=s.pieces.find(x=>x.id===0),b=s.pieces.find(x=>x.id===1);return{a:{x:a.x,y:a.y,placed:a.placed},b:{x:b.x,y:b.y,placed:b.placed}};});
+     if(Math.abs((groupAfter.b.x-groupAfter.a.x)-(groupBefore.b.x-groupBefore.a.x))>.02||Math.abs((groupAfter.b.y-groupAfter.a.y)-(groupBefore.b.y-groupBefore.a.y))>.02||groupAfter.a.placed||groupAfter.b.placed)failures.push("jigsaw: dragging one connected fragment did not move the whole group with preserved offsets: "+JSON.stringify({groupBefore,groupAfter}));
+     const controls=await page.locator('#stage [data-game-root="jigsaw"] select, #stage [data-game-root="jigsaw"] button').allTextContents();
+     if(!controls.some(x=>x.includes("деталей"))||!controls.some(x=>x.includes("Повернуть"))||!controls.some(x=>x.includes("Перемешать")))failures.push("jigsaw: difficulty, rotation and shuffle controls are missing: "+JSON.stringify(controls));
     }
     if(key==="bubbles"){
      const bubbleRoot='#stage [data-game-root="bubbles"]';

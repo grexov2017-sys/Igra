@@ -51,6 +51,19 @@ const allCards=solitaire.cols.flat().concat(solitaire.stock);
 assert.equal(allCards.length,52,"solitaire deals a complete 52-card deck");
 assert.equal(new Set(allCards.map(x=>x.s+":"+x.v)).size,52,"solitaire deck contains no duplicate cards");
 
+const jigsawRules=window.UMJigsawRules;
+assert.ok(jigsawRules&&typeof jigsawRules.moveGroup==="function"&&typeof jigsawRules.snap==="function","jigsaw exposes drag, snap and group rules");
+const grouped={n:3,pieces:jigsawRules.createPieces(3,[0,1,2,3,4,5,6,7,8],false)};
+const p0=grouped.pieces.find(x=>x.id===0),p1=grouped.pieces.find(x=>x.id===1);
+p0.x=0;p0.y=0;p1.x=1;p1.y=0;
+assert.equal(jigsawRules.snap(grouped,0,.1),true,"jigsaw piece snaps to its exact target");
+assert.equal(jigsawRules.snap(grouped,1,.1),true,"jigsaw neighboring piece snaps to its exact target");
+assert.equal(p0.group,p1.group,"correctly adjacent jigsaw pieces merge into one group");
+const relativeBefore=p1.x-p0.x;
+jigsawRules.moveGroup(grouped,0,1,0);
+assert.equal(p1.x-p0.x,relativeBefore,"dragging a connected group preserves relative piece offsets");
+assert.equal(jigsawRules.isSolved(grouped),false,"moving a connected group removes it from the solved board");
+assert.equal(jigsawRules.hint(grouped,2),true,"jigsaw hint places a selected piece and its group");
 for(const [level,size] of [[1,3],[20,4],[100,5]]){
  const puzzle=G.jigsaw.gen({level});
  assert.equal(puzzle.n,size,"jigsaw difficulty size at level "+level);
@@ -67,3 +80,22 @@ assert.ok(bubbles.ball>=0&&bubbles.ball<4&&bubbles.next>=0&&bubbles.next<4,"curr
 assert.ok(source.includes("data-bubble-board")&&source.includes("function trace(angle)")&&source.includes("data-bubble-trajectory"),"Bubble Shooter includes pointer aiming, a predicted trajectory and collision-based landing");
 
 console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");
+
+(async function(){
+ const catalogWindow={};
+ catalogWindow.fetch=function(url){
+  const u=new URL(url),page=Number(u.searchParams.get("page")),query=u.searchParams.get("q");
+  const variant=query.includes("mountain")?0:query.includes("national")?1:2;
+  const results=Array.from({length:20},function(_,i){const n=(page-1)*20+i;return{id:"img-"+variant+"-"+n,title:"Nature image "+n,url:"https://images.example.org/"+variant+"-"+n+".jpg",thumbnail:"https://images.example.org/thumb-"+variant+"-"+n+".jpg",foreign_landing_url:"https://source.example.org/"+variant+"-"+n,license:"cc0",license_version:"1.0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",creator:"Open creator",creator_url:"https://creator.example.org",width:2400,height:1600,provider:"test"};});
+  if(page===1)results.push({id:"low-res",title:"Low resolution",url:"https://images.example.org/low.jpg",thumbnail:"https://images.example.org/low-thumb.jpg",foreign_landing_url:"https://source.example.org/low",license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",width:640,height:480});
+  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
+ };
+ const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise};
+ vm.runInNewContext(fs.readFileSync("games/jigsaw-catalog.js","utf8"),catalogContext,{timeout:10000});
+ const collection=await catalogWindow.UMJigsawCatalog.collectTheme("nature");
+ assert.equal(collection.uniqueCount,100,"jigsaw catalog collects 100 unique high-resolution images in a theme");
+ assert.equal(collection.complete,true,"jigsaw catalog marks a theme complete only after 100 verified items");
+ assert.equal(catalogWindow.UMJigsawCatalog.getCount(),100,"jigsaw catalog count is based on unique loaded image IDs");
+ assert.ok(collection.items.every(x=>x.width>=1200&&x.height>=800&&x.license==="CC0"&&x.sourceUrl.startsWith("https://")),"jigsaw catalog retains image quality, source and license metadata");
+ console.log("Jigsaw catalog: 100 unique, high-resolution, HTTPS-linked CC0 items and category completeness verified.");
+})().catch(function(error){console.error(error);process.exitCode=1;});

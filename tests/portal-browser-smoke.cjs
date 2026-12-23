@@ -925,28 +925,30 @@ const {chromium}=require("playwright");
      const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Открыта|Сначала заверши/.test(b.innerText)).slice(0,2).map(b=>({text:b.innerText,disabled:b.disabled})));
      if(lockState.length!==2||lockState[0].disabled||!lockState[1].disabled)failures.push("coloring: only the first image should be available before completion");
      await page.locator("#stage button").filter({hasText:"Ромашка · 0001"}).click();
-     const albumBoard=await page.evaluate(()=>({cells:document.querySelectorAll("#stage button[aria-label^=\"Строка\"]").length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,tools:document.getElementById("stage").innerText}));
-     if(albumBoard.cells!==144)failures.push("coloring: expected 144 touch cells, got "+albumBoard.cells);
+     const albumBoard=await page.evaluate(()=>({regions:document.querySelectorAll("#stage button[data-coloring-region]").length,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,tools:document.getElementById("stage").innerText}));
+     if(albumBoard.regions<3)failures.push("coloring: expected multiple interactive vector regions, got "+albumBoard.regions);
      if(albumBoard.overflow>1)failures.push("coloring: album board overflows narrow viewport by "+albumBoard.overflow+"px");
      if(!/Отменить/.test(albumBoard.tools)||!/Залить номер/.test(albumBoard.tools)||!/Очистить/.test(albumBoard.tools))failures.push("coloring: undo/fill/clear controls are missing");
      const interaction=await page.evaluate(()=>{
-      const cell=Array.from(document.querySelectorAll('#stage button[aria-label^="Строка"]')).find(b=>/номер [1-9]$/.test(b.getAttribute("aria-label")||""));
-      if(!cell)return{error:"no numbered cell",undo:false,painted:false,restored:false};
-      const label=cell.getAttribute("aria-label"),num=(label.match(/номер ([1-9])$/)||[])[1];
-      const palette=Array.from(document.querySelectorAll("#stage button[title]")).find(b=>b.textContent.trim()===num);
-      if(!palette)return{error:"palette button missing",undo:false,painted:false,restored:false};
+      const region=document.querySelector("#stage button[data-coloring-region]");
+      if(!region)return{error:"no vector region",undo:false,painted:false,restored:false};
+      const label=region.getAttribute("aria-label")||"",num=(label.match(/цвет (\\d+)/)||[])[1];
+      const palette=document.querySelector('#stage button[data-coloring-color="'+num+'"]');
+      if(!palette)return{error:"matching palette color missing",undo:false,painted:false,restored:false};
+      const before=Play.state?.paint?.map(row=>row.slice());
       palette.click();
-      const target=Array.from(document.querySelectorAll("#stage button[aria-label]")).find(b=>b.getAttribute("aria-label")===label);
-      if(!target)return{error:"cell disappeared after palette selection",undo:false,painted:false,restored:false};
+      const target=document.querySelector("#stage button[data-coloring-region]");
+      if(!target)return{error:"region disappeared after palette selection",undo:false,painted:false,restored:false};
       target.click();
-      const painted=target.textContent==="";
-      const undo=Array.from(document.querySelectorAll("#stage button")).find(b=>b.textContent.includes("Отменить"));
+      const after=Play.state?.paint?.map(row=>row.slice());
+      const painted=!!after&&JSON.stringify(after)!==JSON.stringify(before);
+      const undo=document.querySelector('#stage button[data-coloring-action="undo"]');
       const undoEnabled=!!undo&&!undo.disabled;
       if(undoEnabled)undo.click();
-      const restored=Array.from(document.querySelectorAll("#stage button[aria-label]")).some(b=>b.getAttribute("aria-label")===label&&b.textContent===num);
+      const restored=!!before&&JSON.stringify(Play.state?.paint)===JSON.stringify(before);
       return{error:"",undo:undoEnabled,painted,restored};
      });
-     if(interaction.error||!interaction.undo||!interaction.painted||!interaction.restored)failures.push("coloring: touch paint/undo interaction failed: "+JSON.stringify(interaction));
+     if(interaction.error||!interaction.undo||!interaction.painted||!interaction.restored)failures.push("coloring: vector region paint/undo interaction failed: "+JSON.stringify(interaction));
     }
     // Every game must survive viewport rotation/resizing and a background/foreground cycle.
     for(const viewport of [{width:320,height:568},{width:360,height:800},{width:390,height:844},{width:430,height:932},{width:844,height:320},{width:320,height:720}]){

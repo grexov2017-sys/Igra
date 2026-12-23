@@ -1511,3 +1511,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 
 - Portal Static #51279682432 SUCCESS, all 48 steps; Portal Mobile Browser Smoke #51279682374 SUCCESS, all 32 games in multi-file portal and offline standalone. The final browser run includes Sudoku timer pause in background, restart on foreground, and interval teardown on exit.
 - Test commit: f2cf7e9b7b7877eb3b67a77c4a7f90e6973b6fdd. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432 and https://github.com/grexov2017-sys/Igra/actions/runs/51279682374.
+
+
+### Timed-game clock background/resume parity — 2026-12-23 (CI pending)
+
+- Chess and Checkers now redraw on foreground so their elapsed-time clocks restart after the background handler cancels the previous intervals; AI turn resumes after the redraw when appropriate.
+- Stroop, Maze, Chess and Checkers clear paths now also reset interval handles to 0. Existing timed puzzle handlers for Chain, Sudoku, Schulte, Mines, Nonogram and Crossword retain their pause/resume paths.
+- Browser smoke now asserts every timed game's timer handle is zero while hidden, replaced after foreground, and released on exit; Maze added to exit cleanup coverage. Source: 959b42443c97970bd32cb4e55ae627f62b1e12ea, e99ec520b8770c7dfd086328387e01e34d738110. Tests: e23143712829798e3d240078199d6b2122535166, dfccb82a131ec92762143a476ff7381e81f34c60.
+- CI verification pending. Physical Android acceptance remains open.

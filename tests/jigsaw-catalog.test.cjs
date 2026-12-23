@@ -12,7 +12,7 @@ const window={fetch(url){
  {id:"missing-license",url:"https://images.example.test/x.jpg",foreign_landing_url:"https://example.test/x",width:2400,height:1600}
  ]})});
 }};
-vm.runInNewContext(source,{window,URLSearchParams,Promise,Error,Object,Number,String});
+vm.runInNewContext(source,{window,URL,URLSearchParams,Promise,Error,Object,Number,String});
 const c=window.UMJigsawCatalog;
 assert.equal(c.targetTotal,1000);
 assert.equal(c.themes.length,10);

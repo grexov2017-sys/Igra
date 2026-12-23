@@ -438,7 +438,7 @@ function jigsawHint(S,id){var p=S.pieces.find(function(x){return x.id===id;});if
 function jigsawSolved(S){return!!(S.pieces&&S.pieces.length===S.n*S.n&&S.pieces.every(function(p){return p.placed&&p.rotation%360===0&&Math.abs(p.x-p.id%S.n)<.001&&Math.abs(p.y-Math.floor(p.id/S.n))<.001;}));}
 window.UMJigsawRules={createPieces:jigsawCreatePieces,groupIds:jigsawGroupIds,moveGroup:jigsawMoveGroup,snap:jigsawSnap,hint:jigsawHint,mergePlaced:jigsawMergePlaced,isSolved:jigsawSolved};
 G.jigsaw={
-gen:function(ctx){var set=jigsawSettings(),n=set.size||((ctx.level||1)<20?3:4),a=jigsawShuffle(n);return{n:n,a:a,pieces:null,moves:0,sel:-1,drag:null,preview:false,image:null,imageIndex:-1,catalogTheme:set.theme,catalogPage:1,rotation:set.rotation,sound:set.sound,hints:set.hints,hintsUsed:0,completed:false};},
+gen:function(ctx){var set=jigsawSettings(),n=set.size||((ctx.level||1)<20?3:(ctx.level||1)<100?4:5),a=jigsawShuffle(n);return{n:n,a:a,pieces:null,moves:0,sel:-1,drag:null,preview:false,image:null,imageIndex:-1,catalogTheme:set.theme,catalogPage:1,rotation:set.rotation,sound:set.sound,hints:set.hints,hintsUsed:0,completed:false};},
 draw:function(S){
  var catalog=window.UMJigsawCatalog,settings=jigsawSettings(),c=gameCard("🧩 Собери картинку","Перетаскивай детали на поле. Правильно соединённые соседние фрагменты объединяются и двигаются вместе.");
  if(!S.pieces||S.pieces.length!==S.n*S.n)S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);
@@ -449,7 +449,7 @@ draw:function(S){
  board.setAttribute("data-jigsaw-board","true");board.style.cssText="position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border:2px solid #22d3ee;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#10182e,#172344);box-shadow:0 8px 22px #0008";
  var ghost=E("img");ghost.src=uri;ghost.alt="Образец изображения пазла";ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".10")+";pointer-events:none";board.appendChild(ghost);
  var boardGrid=E("div");boardGrid.style.cssText="position:absolute;inset:0;background-image:linear-gradient(#22d3ee33 1px,transparent 1px),linear-gradient(90deg,#22d3ee33 1px,transparent 1px);background-size:"+100/S.n+"% "+100/S.n+"%;pointer-events:none";board.appendChild(boardGrid);
- tray.setAttribute("data-jigsaw-tray","true");tray.style.cssText="position:absolute;left:0;top:calc(100% * .5 + 6px);width:100%;height:calc(100% * .5 - 6px);border:1px dashed #53658e;border-radius:12px;background:radial-gradient(#26345e 1px,transparent 1px),linear-gradient(145deg,#10182e,#0a1021);background-size:12px 12px,auto";
+ tray.setAttribute("data-jigsaw-tray","true");tray.style.cssText="position:absolute;left:0;top:calc(50% + 6px);width:100%;height:calc(50% - 6px);border:1px dashed #53658e;border-radius:12px;background:radial-gradient(#26345e 1px,transparent 1px),linear-gradient(145deg,#10182e,#0a1021);background-size:12px 12px,auto";
  pieceLayer.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:visible";
  workspace.appendChild(board);workspace.appendChild(tray);workspace.appendChild(pieceLayer);
  function edgeH(r,col){if(r===0||r===S.n)return 0;return((r*37+col*19+S.n)%2)?1:-1;}
@@ -476,11 +476,11 @@ draw:function(S){
   applyPositions();
  }
  function rebuild(){boardPx=workspace.getBoundingClientRect().width;cell=boardPx/S.n;paintPieces();}
- paintPieces();c.appendChild(workspace);
+ c.appendChild(workspace);rebuild();
  var info=E("div","chips");info.appendChild(E("span","chip gold","Деталей: "+S.n*S.n));info.appendChild(moveLabel);info.appendChild(groupLabel);c.appendChild(info);
  var settingsBox=E("div"),settingsTitle=E("div","note","НАСТРОЙКИ ПАЗЛА · сложность, поворот, подсказки и звук");settingsBox.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;padding:10px;border:1px solid #26345e;border-radius:14px;background:#0a1021";settingsBox.appendChild(settingsTitle);
  var sizeSelect=E("select");sizeSelect.style.cssText="grid-column:span 2;min-height:42px;padding:8px;border:1px solid #34466e;border-radius:9px;background:#10182e;color:#eaf0ff;font:inherit";[3,4,5,6,8,10].forEach(function(n){var o=E("option");o.value=String(n);o.textContent=n+" × "+n+" · "+n*n+" деталей";sizeSelect.appendChild(o);});sizeSelect.value=String(S.n);sizeSelect.onchange=function(){S.n=Number(sizeSelect.value);S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});boardGrid.style.backgroundSize=(100/S.n)+"% "+(100/S.n)+"%";info.children[0].textContent="Деталей: "+S.n*S.n;moveLabel.textContent="Перемещений: 0";paintPieces();};
- var rotationBtn=gameBtn(S.rotation?"↻ Поворот включён":"↻ Поворот выключен",function(){S.rotation=!S.rotation;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;moveLabel.textContent="Перемещений: 0";paintPieces();});
+ var rotationBtn=gameBtn(S.rotation?"↻ Поворот включён":"↻ Поворот выключен",function(){S.rotation=!S.rotation;rotationBtn.textContent=S.rotation?"↻ Поворот включён":"↻ Поворот выключен";jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;moveLabel.textContent="Перемещений: 0";paintPieces();});
  var soundBtn=gameBtn(S.sound?"🔊 Звук включён":"🔇 Звук выключен",function(){S.sound=!S.sound;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});soundBtn.textContent=S.sound?"🔊 Звук включён":"🔇 Звук выключен";});
  var hintsBtn=gameBtn(S.hints?"💡 Подсказки включены":"💡 Подсказки выключены",function(){S.hints=!S.hints;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});hintsBtn.textContent=S.hints?"💡 Подсказки включены":"💡 Подсказки выключены";});
  settingsBox.appendChild(sizeSelect);settingsBox.appendChild(rotationBtn);settingsBox.appendChild(soundBtn);settingsBox.appendChild(hintsBtn);c.appendChild(settingsBox);

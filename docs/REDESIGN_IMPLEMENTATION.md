@@ -1549,3 +1549,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static and Mobile Browser Smoke pending.
 
 - Final Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS, all 32 core games in multi-file portal and offline standalone, including SlovoLov timer lifecycle and ChessPro Realtime reconnect on re-entry. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.
+
+
+### Lifecycle audit checkpoint — verified (2026-12-23)
+
+- SlovoLov blitz timer pause/resume/teardown and ChessPro Realtime reconnect on game re-entry are covered by the final mobile smoke. Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS, multi-file + offline standalone, all 32 games.
+- Sea Battle helper lifecycle static test passes after its regex was aligned with the actual multiline leave handler; no runtime change was needed for that test correction.
+- Physical Android Chrome/WebView and process-kill/restore remain open. Continue with RAF/observer ownership in remaining standalone game adapters.

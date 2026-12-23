@@ -558,9 +558,15 @@ const {chromium}=require("playwright");
       const s=Play.state;if(!s)return{error:"sokoban state missing"};
       for(const [dr,dc,key] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){
        const r=s.pr+dr,c=s.pc+dc;
-       if(r>=0&&r<s.rows&&c>=0&&c<s.cols&&s.base[r][c]!=="#"&&!s.boxes.some(b=>b[0]===r&&b[1]===c))return{key,moves:s.moves,pr:s.pr,pc:s.pc,boxes:s.boxes.map(b=>b.slice())};
+       if(r<0||r>=s.rows||c<0||c>=s.cols||s.base[r][c]==="#")continue;
+       const box=s.boxes.find(b=>b[0]===r&&b[1]===c);
+       if(box){
+        const br=r+dr,bc=c+dc;
+        if(br<0||br>=s.rows||bc<0||bc>=s.cols||s.base[br][bc]==="#"||s.boxes.some(b=>b[0]===br&&b[1]===bc))continue;
+       }
+       return{key,moves:s.moves,pr:s.pr,pc:s.pc,boxes:s.boxes.map(b=>b.slice()),push:!!box};
       }
-      return{error:"no legal walking move exists"};
+      return{error:"no legal move (walk or push) exists"};
      });
      if(move.error)failures.push("sokoban: "+move.error);
      else{

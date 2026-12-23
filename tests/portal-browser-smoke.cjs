@@ -522,6 +522,23 @@ const {chromium}=require("playwright");
        const restored=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
        if(restored.moves!==before.moves||JSON.stringify(restored.g)!==JSON.stringify(before.g))failures.push("lights: undo did not restore the board: "+JSON.stringify({before,restored}));
       }
+      const keyboard=await page.evaluate(()=>{const s=Play.state;if(!s)return null;const n=s.n,r=(s.cursor/n)|0,c=s.cursor%n;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<n&&nc>=0&&nc<n)return{from:s.cursor,to:nr*n+nc,key,board:s.g.slice(),moves:s.moves};}return null;});
+      if(!keyboard)failures.push("lights: no adjacent cell available for keyboard cursor test");
+      else{
+       await page.keyboard.press(keyboard.key);
+       const selected=await page.evaluate(()=>Play.state?.cursor);
+       if(selected!==keyboard.to)failures.push("lights: arrow key did not move the keyboard cursor: "+JSON.stringify({keyboard,selected}));
+       else{
+        await page.keyboard.press("Enter");
+        const toggled=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
+        if(toggled.moves!==keyboard.moves+1||JSON.stringify(toggled.g)===JSON.stringify(keyboard.board))failures.push("lights: Enter did not toggle the selected cell: "+JSON.stringify({keyboard,toggled}));
+        else{
+         await page.keyboard.press("u");
+         const keyboardUndo=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
+         if(keyboardUndo.moves!==keyboard.moves||JSON.stringify(keyboardUndo.g)!==JSON.stringify(keyboard.board))failures.push("lights: keyboard undo did not restore the board: "+JSON.stringify({keyboard,keyboardUndo}));
+        }
+       }
+      }
      }
     }
     if(key==="quiz"){

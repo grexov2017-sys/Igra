@@ -70,7 +70,7 @@ const {chromium}=require("playwright");
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
     await page.waitForTimeout(100);
     const rendered=await page.evaluate(()=>{
-     const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
+     const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.cls||[];
      const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,

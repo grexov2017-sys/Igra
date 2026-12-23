@@ -1776,3 +1776,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Openverse live inventory #51356213401 is still running; no live 1,000-image claim is made. The independent Wikimedia Commons root-category probe #51356048088 completed FAILURE: 155 valid images across ten broad root categories, with no qualifying nature images and only one each in transport and plants. These broad root categories are not a viable finished catalog; use targeted subcategories and revalidate metadata before integrating any Commons items.
 - The earlier mobile smoke #51353835486 completed SUCCESS for all 37 games in multi-file and offline standalone modes, but it predates the new 429 retry changes. Latest mobile verification remains pending.
 - Physical Android Chrome/WebView testing and backend/Supabase remain outstanding/blocked respectively.
+
+
+### Jigsaw retry test and truthful catalogue target — checkpoint update (2026-12-23)
+
+- Portal Static #51356273001 completed SUCCESS (51 successful steps) for test commit `44a6519b6756ecc6e8bfda16593b5d4962476ba4`, including the new HTTP 429 / Retry-After recovery test.
+- Portal Mobile Browser Smoke #51356213507 completed SUCCESS (16 successful steps): all 37 games passed in the multi-file portal and the offline standalone bundle, including all 37 core adapters plus coloring. The workflow uploaded visual artifact `portal-game-visual-review-51356213507` (artifact ID `17673415451`). The workflow intentionally skipped publishing because the branch advanced during the run; a new mobile run #51357222264 on the current source is responsible for publishing the current standalone bundle.
+- UI copy in source commit `74a985fe3a46438ca94a5ab06907a2f525756d32` now says the jigsaw catalog is designed for up to 1,000 images (up to 100 per theme), with actual availability dependent on qualifying licensed photos. The bulk action now says “Загрузить до 1 000”; this avoids implying that all live slots are already populated.
+- Portal Static #51357222170 and Portal Mobile Browser Smoke #51357222264 are running on the truthful-copy source commit. Live Openverse verification #51356213401 is still running; no 1,000-image live claim is made.
+- The broad Wikimedia Commons probe remains insufficient (155 qualifying files total); targeted categories are still needed before Commons can be integrated.

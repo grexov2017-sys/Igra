@@ -34866,6 +34866,20 @@ SMART BRAIN AI ADAPTER COLLISION FIX · 2026-12-23:
      Android playthroughs and end-to-end testing of all four AI-enabled games are
      still required.
 -->
+<!-- BACKGAMMON AI HUB INTEGRATION QA · 2026-12-23:
+     Executed the exact SmartBrainAI Hub, exact backgammon position evaluator,
+     full-turn search, and lazy backgammon adapter extracted from this file in an
+     isolated runtime with a minimal storage stub.
+     Results: adapter registered successfully; all five fixed difficulty keys
+     (beginner/easy/normal/hard/expert) returned a move accepted by the Hub's
+     legal-move validator; a forged move was rejected as illegal-ai-output; Hub
+     self-test passed all three contract checks. The diagnostic ready flag correctly
+     remained false because the isolated test intentionally did not install the
+     browser debug bridge or the other three game adapters.
+     Scope limitation: isolated integration test only. It does not constitute a
+     full browser session or validate visual/mobile controls, online sync, or
+     complete matches. Stage 39 remains OPEN.
+-->
 
 </body>
 </html>

@@ -1654,3 +1654,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - The workflow published `dist/Igra-standalone.html` in commit `663408aebff11443c9cd012607b3e16c2fed07f8` (`build: publish verified standalone Igra distribution [skip ci]`); file blob SHA `318129cae7a3f3d228d740589a92a48b2f92d20f`, 2,292,662 bytes. Verified 37 unique ORDER keys, coloring album present, all five restored adapters inline, zero external script sources, and no Drawing, Poker or Durak.
 - Correction: the temporary backgammon oversize bear-off suspicion was retracted after checking the directional coordinate system. The existing white and blue scans in human move handling, `hasMove`, AI move generation and turn search are consistent with their movement directions; no change is warranted from that false alarm.
 - Remaining acceptance: detailed per-game visual/rules/input/lifecycle audit and physical Android Chrome/WebView testing, including orientation, touch behavior and OS process-kill/restore. Chromium automation is not physical-device acceptance. Backend/Supabase remains blocked until local and manual mobile acceptance are complete.
+
+
+### Bubble Shooter + coloring responsive visual fixes — 2026-12-23
+
+- Visual review of run #51309209385 found Bubble Shooter cells were tall ellipses because the shared `.btn` minimum height overrode the intended bubble dimensions. The bubble cells now explicitly reset `min-height`, use equal width/height and expose their target column in accessible labels.
+- Coloring category cards now allow their text flex item to shrink and use responsive type/padding so long Russian names remain fully visible on narrow screens.
+- Browser smoke now checks circular bubble geometry, occupied-column rejection, five-miss ceiling shift, a three-bubble clear plus detached-island removal, and all 10 coloring labels at 320px and 390px. These assertions run in multi-file and standalone modes.
+- Awaiting CI on this commit; do not treat either visual fix as accepted until both workflows pass and the new standalone is published.

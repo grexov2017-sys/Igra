@@ -432,8 +432,8 @@ draw:function(S){
   var line=E("div");line.style.cssText="display:flex;justify-content:center;gap:2px;width:100%;"+(r%2?"transform:translateX(5.5%);":"");
   row.forEach(function(v,col){
    var b=gameBtn(v==null?"":emoji[v],function(){shoot(col);},"btn btn-sm");
-   b.setAttribute("aria-label",v==null?"Выстрелить в колонку "+(col+1):labels[v]+" пузырёк");
-   b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:39px;min-width:0;height:clamp(27px,8.2vw,39px);padding:0;border-radius:50%;font-size:clamp(15px,4.4vw,23px);line-height:1;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008") + ";";
+   b.setAttribute("aria-label",v==null?"Выстрелить в колонку "+(col+1):labels[v]+" пузырёк · выстрелить в колонку "+(col+1));
+   b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:0 0 clamp(27px,8.2vw,39px);width:clamp(27px,8.2vw,39px);max-width:39px;min-width:0;height:clamp(27px,8.2vw,39px);min-height:0;aspect-ratio:1/1;padding:0;border-radius:50%;font-size:clamp(15px,4.4vw,23px);line-height:1;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008") + ";";
    b.disabled=S.over;line.appendChild(b);
   });
   grid.appendChild(line);

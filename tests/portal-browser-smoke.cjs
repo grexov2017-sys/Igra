@@ -218,13 +218,31 @@ const {chromium}=require("playwright");
       if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins!==winsBefore+1||!solved.won||!solved.locked)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify({winsBefore,solved}));
     }
     if(key==="bubbles"){
+     const bubbleRoot='#stage [data-game-root="bubbles"]';
      await page.evaluate(()=>{
-      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][4]=0;s.rows[0][5]=0;
+      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));for(let r=0;r<8;r++)s.rows[r][4]=2;
       s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
      });
-     await page.locator('#stage [data-game-root="bubbles"] button[aria-label="Выстрелить в колонку 4"]').first().click();
+     await page.locator(bubbleRoot+' button[aria-label*="пузырёк"]').first().click();
+     const blocked=await page.evaluate(()=>({shots:Play.state?.shots,column:Play.state?.rows?.map(row=>row[4])}));
+     if(blocked.shots!==0||blocked.column?.some(v=>v!==2))failures.push("bubbles: a completely occupied column accepted a shot: "+JSON.stringify(blocked));
+     await page.evaluate(()=>{
+      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][0]=2;
+      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;
+      window.__bubbleRandom=Math.random;Math.random=()=>0.25;G.bubbles.draw(s);
+     });
+     for(const col of [1,3,5,7,8])await page.locator(bubbleRoot+' button[aria-label="Выстрелить в колонку '+(col+1)+'"]').first().click();
+     const ceiling=await page.evaluate(()=>{Math.random=window.__bubbleRandom;delete window.__bubbleRandom;return{shots:Play.state?.shots,missStreak:Play.state?.missStreak,over:Play.state?.over,anchored:Play.state?.rows?.[1]?.[0],newTop:Play.state?.rows?.[0]?.slice()};});
+     if(ceiling.shots!==5||ceiling.missStreak!==0||ceiling.over||ceiling.anchored!==2||ceiling.newTop?.length!==9)failures.push("bubbles: five misses did not shift the ceiling down one row safely: "+JSON.stringify(ceiling));
+     await page.evaluate(()=>{
+      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][4]=0;s.rows[0][5]=0;s.rows[4][0]=2;
+      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
+     });
+     const shape=await page.locator(bubbleRoot+' button[aria-label*="пузырёк"]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return{width:r.width,height:r.height,minHeight:cs.minHeight,label:el.getAttribute("aria-label")||""};}));
+     if(shape.length!==3||shape.some(x=>x.minHeight!=="0px"||Math.abs(x.width-x.height)>2||!x.label.includes("колонку")))failures.push("bubbles: bubble cells must remain circular and expose their firing column: "+JSON.stringify(shape));
+     await page.locator(bubbleRoot+' button[aria-label="Выстрелить в колонку 5"]').first().click();
      const popped=await page.evaluate(()=>({shots:Play.state?.shots,score:Play.state?.score,over:Play.state?.over,won:Play.state?.won,left:Play.state?.rows?.flat().filter(v=>v!=null).length}));
-     if(popped.shots!==1||popped.score!==30||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and finish the board: "+JSON.stringify(popped));
+     if(popped.shots!==1||popped.score!==35||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and drop a disconnected island: "+JSON.stringify(popped));
     }
     if(key==="anagram"){
       const before=await page.evaluate(()=>({filled:Play.state?.rows?.[Play.state.act]?.slots?.filter(Boolean).length||0}));
@@ -898,6 +916,13 @@ const {chromium}=require("playwright");
      if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
     }
     if(key==="coloring"){
+     const originalViewport=page.viewportSize();
+     for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      const categoryLabels=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).map(button=>({button,label:button.querySelector("span:nth-child(2) b"),text:button.querySelector("span:nth-child(2)")})).filter(x=>x.label&&x.text).map(x=>{const b=x.button.getBoundingClientRect(),t=x.text.getBoundingClientRect();return{name:x.label.textContent,left:t.left,right:t.right,cardLeft:b.left,cardRight:b.right,scrollWidth:x.text.scrollWidth,clientWidth:x.text.clientWidth};}));
+      if(categoryLabels.length!==10||categoryLabels.some(x=>x.left<x.cardLeft+2||x.right>x.cardRight-2||x.scrollWidth>x.clientWidth+1))failures.push("coloring: category labels are clipped at "+width+"px: "+JSON.stringify(categoryLabels));
+     }
+     if(originalViewport)await page.setViewportSize(originalViewport);
      await page.locator("#stage button").filter({hasText:"Природа"}).click();
      const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Открыта|Сначала заверши/.test(b.innerText)).slice(0,2).map(b=>({text:b.innerText,disabled:b.disabled})));
      if(lockState.length!==2||lockState[0].disabled||!lockState[1].disabled)failures.push("coloring: only the first image should be available before completion");

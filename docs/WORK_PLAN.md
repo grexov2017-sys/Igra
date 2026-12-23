@@ -1501,3 +1501,10 @@
 - Audited standalone animated adapters with continuous RAF loops: Gems (`crystalsJS`), Rebus (`rebusV2JS`), Anagram (`anagramLockedJS`) and Riddles (`riddlesLockedJS`). Their exit hooks reach cleanup/destroy, which cancels owned RAF handles, timeouts/intervals and registered event listeners. No runtime defect was found in these four paths; added a focused regression so future changes cannot silently drop those contracts.
 - Added `tests/animation-lifecycle.test.cjs` and wired it into Portal Static. Commits: test `0284e2c21e84ac27750b105a92b60723f4db92ba`, workflow `69282c26157a6f3b6c70c51857924589c720adbb`, extraction fix `0f7e2ab9bdfc1e8946bb2e52e5395a978c432fa3`, final boundary fix `b80054dbc53a0afe6e1b21010a906489ca63e7b9`.
 - Portal Static #51285070271 queued on final test commit; earlier runs #51284944070/#51284972618 and mobile smoke #51284972651 are still running. Do not mark accepted until the final-commit run finishes.
+
+
+### Background suspension for remaining continuous canvas RAF loops — 2026-12-23 (CI pending)
+
+- Расширенный аудит выявил, что некоторые canvas-игры корректно отменяли RAF при выходе, но продолжали планировать кадры в фоне. Добавлена остановка/возобновление циклов при `document.hidden` для Hanoi, Gems и четырёх плиточных модулей (Rebus, Anagram, Riddles, Matches). На foreground каждый активный loop получает ровно один новый RAF handle; stop/destroy по-прежнему отменяет принадлежащие игре кадры.
+- Добавлены проверки в `tests/animation-lifecycle.test.cjs` для pause/resume и teardown, workflow Portal Static уже запускает этот тест. Runtime commits: Hanoi `aa14cc05dc69d5a6188561740ce98417901f3ff3`; Gems `0ea0b4a37936cdda5b953ce7e651f220a930bc3d`; word-puzzle loops `ff69dfe4e62068ca719cea99f0f91384833486f3`; expanded test `5fc783f47f02a6709c600de3e62a61a41a85db2c`.
+- Final static run #51285414614 is in progress; Mobile Browser Smoke #51285308119 and Static #51285308046 are also in progress on preceding runtime commit. CI acceptance pending.

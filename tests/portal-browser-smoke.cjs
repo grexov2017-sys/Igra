@@ -223,26 +223,27 @@ const {chromium}=require("playwright");
       const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));for(let r=0;r<8;r++)s.rows[r][4]=2;
       s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
      });
-     await page.locator(bubbleRoot+' button[aria-label*="пузырёк"]').first().click();
-     const blocked=await page.evaluate(()=>({shots:Play.state?.shots,column:Play.state?.rows?.map(row=>row[4])}));
-     if(blocked.shots!==0||blocked.column?.some(v=>v!==2))failures.push("bubbles: a completely occupied column accepted a shot: "+JSON.stringify(blocked));
-     await page.evaluate(()=>{
-      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][0]=2;
-      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;
-      window.__bubbleRandom=Math.random;Math.random=()=>0.25;G.bubbles.draw(s);
-     });
-     for(const col of [1,3,5,7,8])await page.locator(bubbleRoot+' button[aria-label="Выстрелить в колонку '+(col+1)+'"]').first().click();
-     const ceiling=await page.evaluate(()=>{Math.random=window.__bubbleRandom;delete window.__bubbleRandom;return{shots:Play.state?.shots,missStreak:Play.state?.missStreak,over:Play.state?.over,anchored:Play.state?.rows?.[1]?.[0],newTop:Play.state?.rows?.[0]?.slice()};});
-     if(ceiling.shots!==5||ceiling.missStreak!==0||ceiling.over||ceiling.anchored!==2||ceiling.newTop?.length!==9)failures.push("bubbles: five misses did not shift the ceiling down one row safely: "+JSON.stringify(ceiling));
+     const board=page.locator(bubbleRoot+' [data-bubble-board]');
+     if(await board.count()!==1)failures.push("bubbles: interactive aiming board is missing");
+     const aimMeta=await board.evaluate(el=>({touch:getComputedStyle(el).touchAction,trajectory:!!el.querySelector('[data-bubble-trajectory]'),cells:el.querySelectorAll('[data-bubble-cell]').length}));
+     if(aimMeta.touch!=="none"||!aimMeta.trajectory||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
+     await page.evaluate(()=>Play.state._bubbleShootAngle(-90));
+     const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
+     if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));
      await page.evaluate(()=>{
       const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][4]=0;s.rows[0][5]=0;s.rows[4][0]=2;
       s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
      });
-     const shape=await page.locator(bubbleRoot+' button[aria-label*="пузырёк"]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return{width:r.width,height:r.height,minHeight:cs.minHeight,label:el.getAttribute("aria-label")||""};}));
-     if(shape.length!==3||shape.some(x=>x.minHeight!=="0px"||Math.abs(x.width-x.height)>2||!x.label.includes("колонку")))failures.push("bubbles: bubble cells must remain circular and expose their firing column: "+JSON.stringify(shape));
-     await page.locator(bubbleRoot+' button[aria-label="Выстрелить в колонку 5"]').first().click();
+     await page.evaluate(()=>Play.state._bubbleShootAngle(-90));
      const popped=await page.evaluate(()=>({shots:Play.state?.shots,score:Play.state?.score,over:Play.state?.over,won:Play.state?.won,left:Play.state?.rows?.flat().filter(v=>v!=null).length}));
      if(popped.shots!==1||popped.score!==35||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and drop a disconnected island: "+JSON.stringify(popped));
+     await page.evaluate(()=>{
+      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][0]=2;
+      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
+     });
+     for(const angle of [-145,-125,-105,-75,-55])await page.evaluate(a=>Play.state._bubbleShootAngle(a),angle);
+     const ceiling=await page.evaluate(()=>({shots:Play.state?.shots,missStreak:Play.state?.missStreak,ceilingDrops:Play.state?.ceilingDrops,over:Play.state?.over,rows:Play.state?.rows?.length}));
+     if(ceiling.shots!==5||ceiling.ceilingDrops!==1||ceiling.missStreak!==0||ceiling.over||ceiling.rows!==8)failures.push("bubbles: five misses did not shift the ceiling down safely: "+JSON.stringify(ceiling));
     }
     if(key==="anagram"){
       const before=await page.evaluate(()=>({filled:Play.state?.rows?.[Play.state.act]?.slots?.filter(Boolean).length||0}));

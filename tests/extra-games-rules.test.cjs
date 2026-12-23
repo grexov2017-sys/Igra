@@ -63,5 +63,6 @@ assert.ok(bubbles.rows.every(row=>row.length===9),"bubble shooter rows have nine
 assert.ok(bubbles.rows.slice(0,5).every(row=>row.every(v=>Number.isInteger(v)&&v>=0&&v<4)),"initial bubble colors are valid");
 assert.ok(bubbles.rows.slice(5).every(row=>row.every(v=>v===null)),"lower rows are initially clear for shots");
 assert.ok(bubbles.ball>=0&&bubbles.ball<4&&bubbles.next>=0&&bubbles.next<4,"current and next bubbles use valid colors");
+assert.ok(source.includes("data-bubble-board")&&source.includes("function trace(angle)")&&source.includes("data-bubble-trajectory"),"Bubble Shooter includes pointer aiming, a predicted trajectory and collision-based landing");
 
 console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");

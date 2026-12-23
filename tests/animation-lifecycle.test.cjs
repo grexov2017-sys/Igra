@@ -38,6 +38,23 @@ adapterContract("crystalsJS",{
   stop:/cleanup\(\)/
 });
 
+for(const id of ["rebusV2JS","anagramLockedJS","riddlesLockedJS","matchesLockedJS"]){
+  const src=script(id);
+  assert.match(src,/function loop\([^)]*\)\{var h=\{id:0,dead:false,step:null\};function step\(t\)\{if\(h\.dead\)return;if\(D\.hidden\)\{h\.id=0;return;\}/,id+": RAF loop must stop scheduling while hidden");
+  assert.match(src,/function rafVisibility\(\)\{[\s\S]{0,300}if\(D\.hidden\)\{if\(h\.id\)W\.cancelAnimationFrame\(h\.id\);h\.id=0;\}else if\(!h\.dead&&!h\.id&&h\.step\)h\.id=W\.requestAnimationFrame\(h\.step\);\}/,id+": visibility handler must cancel and resume the owned RAF handle");
+  assert.match(src,/D\.addEventListener\("visibilitychange",rafVisibility\)/,id+": visibility handler must be registered once");
+}
+
+for(const [id,loop,visibility,resume] of [
+  ["crystalsJS",/function loop\(st\)\{[\s\S]{0,100}D\.hidden\|\|st\.over/,/D\.addEventListener\("visibilitychange",function\(\)\{if\(D\.hidden\)\{if\(BAG\.raf\)/,/resume:function\(st\)[\s\S]{0,180}BAG\.raf=W\.requestAnimationFrame/],
+  ["hn2JS",/function loop\(K\)\{[\s\S]{0,120}D\.hidden/,/D\.addEventListener\("visibilitychange",function\(\)\{[\s\S]{0,250}K\.raf=0;/,/resume:function\(S\)[\s\S]{0,180}K\.raf=requestAnimationFrame/]
+]){
+  const src=script(id);
+  assert.match(src,loop,id+": render loop must stop while hidden");
+  assert.match(src,visibility,id+": visibility handler must cancel its pending frame");
+  assert.match(src,resume,id+": adapter resume must restart rendering after foreground");
+}
+
 for(const id of ["rebusV2JS","anagramLockedJS","riddlesLockedJS"]){
   adapterContract(id,{
     cleanup:[

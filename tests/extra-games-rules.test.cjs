@@ -6,10 +6,12 @@ const source=fs.readFileSync("games/extra-games.js","utf8");
 const window={};
 const G={};
 const cleared=[];
+const dbStore={};
+const DB={get(key,fallback){return Object.prototype.hasOwnProperty.call(dbStore,key)?dbStore[key]:fallback;},set(key,value){dbStore[key]=value;}};
 function fakeElement(){return{style:{},dataset:{},children:[],appendChild(x){this.children.push(x);},setAttribute(){},addEventListener(){},classList:{add(){},remove(){},contains(){return false;}},textContent:"",innerHTML:""};}
 const Play={state:null,stateType:"backgammon",win(){},lose(){},restart(){}};
 vm.runInNewContext(source,{
- window,G,Play,
+ window,G,Play,DB,
  E:fakeElement,panel:fakeElement,mount(){},toast(){},
  Snd:{ok(){},place(){}},FX:{confetti(){}},
  document:{getElementById(){return fakeElement();},body:fakeElement(),createElement:fakeElement},
@@ -52,6 +54,22 @@ assert.equal(allCards.length,52,"solitaire deals a complete 52-card deck");
 assert.equal(new Set(allCards.map(x=>x.s+":"+x.v)).size,52,"solitaire deck contains no duplicate cards");
 
 const jigsawRules=window.UMJigsawRules;
+assert.equal(typeof jigsawRules.stableCatalogItems,"function","jigsaw exports stable catalog sequencing");
+const firstBatch=[{id:"a"},{id:"b"},{id:"c"}];
+const ordered1=jigsawRules.stableCatalogItems("nature",firstBatch);
+assert.deepEqual(ordered1.map(x=>x.id),["a","b","c"],"first catalog load establishes stable order");
+jigsawRules.completeCatalogItem("nature","a");
+const reordered=[{id:"c"},{id:"a"},{id:"d"}];
+const ordered2=jigsawRules.stableCatalogItems("nature",reordered);
+assert.deepEqual(ordered2.map(x=>x&&x.id),["a","c","d"],"new results append without reordering known IDs");
+const missing=jigsawRules.stableCatalogItems("nature",[{id:"d"},{id:"c"}]);
+assert.deepEqual(missing.map(x=>x&&x.id),[null,"c","d"],"temporarily missing IDs retain their sequence slots");
+const natureProgress=jigsawRules.themeProgress("nature");
+assert.deepEqual(natureProgress.order,["a","c","d"],"missing IDs remain persisted in the stable sequence");
+assert.equal(natureProgress.unlocked,2,"completing the first image unlocks only the next sequence slot");
+const animals=jigsawRules.stableCatalogItems("animals",[{id:"z"}]);
+assert.deepEqual(animals.map(x=>x&&x.id),["z"],"each category owns an independent image sequence");
+assert.equal(jigsawRules.themeProgress("animals").unlocked,1,"new categories start with exactly one unlocked image");
 assert.ok(jigsawRules&&typeof jigsawRules.moveGroup==="function"&&typeof jigsawRules.snap==="function","jigsaw exposes drag, snap and group rules");
 const grouped={n:3,pieces:jigsawRules.createPieces(3,[0,1,2,3,4,5,6,7,8],false)};
 const p0=grouped.pieces.find(x=>x.id===0),p1=grouped.pieces.find(x=>x.id===1);

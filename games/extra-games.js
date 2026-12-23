@@ -1,0 +1,457 @@
+/* === ORIGINAL GAME ADDITIONS === */
+/* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
+(function(){
+"use strict";
+var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winner(b){for(var i=0;i<LINES.length;i++){var l=LINES[i],v=b[l[0]];if(v&&v===b[l[1]]&&v===b[l[2]])return v;}return b.every(Boolean)?"draw":null;}
+function moves(b){var a=[];for(var i=0;i<9;i++)if(!b[i])a.push(i);return a;}
+function solve(b,turn,ai,depth,alpha,beta){
+ var w=winner(b);if(w===ai)return 10-depth;if(w&&w!=="draw")return depth-10;if(w==="draw")return 0;
+ var best=turn===ai?-Infinity:Infinity,ms=moves(b);
+ for(var i=0;i<ms.length;i++){var p=ms[i];b[p]=turn;var v=solve(b,turn==="X"?"O":"X",ai,depth+1,alpha,beta);b[p]=null;
+ if(turn===ai){best=Math.max(best,v);alpha=Math.max(alpha,best);}else{best=Math.min(best,v);beta=Math.min(beta,best);}if(beta<=alpha)break;}
+ return best;
+}
+function bestMove(b,ai){var ms=moves(b),best=-Infinity,choice=ms[0];for(var i=0;i<ms.length;i++){var p=ms[i];b[p]=ai;var v=solve(b,ai==="X"?"O":"X",ai,0,-Infinity,Infinity);b[p]=null;if(v>best){best=v;choice=p;}}return choice;}
+function mountGame(S){
+ var root=E("div","card rise"),bar=E("div","chips"),status=E("div","task"),grid=E("div","um-ttt-grid"),actions=E("div","row mt10");
+ bar.appendChild(E("span","chip acc","⭕ Крестики-нолики"));bar.appendChild(E("span","chip",S.mode==="local"?"Два игрока":"Против ИИ"));
+ root.appendChild(bar);root.appendChild(status);grid.setAttribute("role","group");grid.setAttribute("aria-label","Поле крестики-нолики");
+ function finish(){var w=winner(S.board);if(!w)return false;S.done=true;status.textContent=w==="draw"?"🤝 Ничья!":(w==="X"?"❌ Крестики":"⭕ Нолики")+" победили!";if(w==="draw"){Play.win("Поле заполнено без победной линии — ничья.");}else if(S.mode==="ai"&&w==="O"){Play.lose("Победил компьютер","ИИ собрал линию раньше тебя. Попробуй ещё раз!");}else{Play.win("Победная линия собрана.");}return true;}
+ function paint(){grid.innerHTML="";for(var i=0;i<9;i++){(function(p){var b=E("button","um-ttt-cell",S.board[p]||" ");b.type="button";b.disabled=!!S.board[p]||S.done||S.turn!=="X"&&S.mode==="ai";b.setAttribute("aria-label","Клетка "+(p+1)+(S.board[p]?", "+S.board[p]:" пустая"));b.onclick=function(){if(S.done||S.board[p]||(S.mode==="ai"&&S.turn!=="X"))return;S.board[p]=S.turn;S.turn=S.turn==="X"?"O":"X";if(!finish()&&S.mode==="ai"){var m=bestMove(S.board,"O");if(m!=null)S.board[m]="O";S.turn="X";finish();}paint();};grid.appendChild(b);})(i);}
+ status.textContent=S.done?status.textContent:(S.mode==="ai"?(S.turn==="X"?"Твой ход · ❌":"Ход компьютера · ⭕"):"Ход игрока "+(S.turn==="X"?"1 · ❌":"2 · ⭕"));
+ mode.textContent=S.mode==="ai"?"👥 Играть вдвоём":"🤖 Играть против ИИ";mode.setAttribute("aria-pressed",S.mode==="local"?"true":"false");mode.setAttribute("aria-label",S.mode==="ai"?"Переключить на игру вдвоём":"Переключить на игру против ИИ");
+ }
+ var reset=E("button","btn btn-gold","↻ Новая партия");reset.type="button";reset.onclick=function(){Play.restart();};
+ var mode=E("button","btn","👥 Играть вдвоём");mode.type="button";mode.setAttribute("aria-pressed","false");mode.onclick=function(){S.mode=S.mode==="ai"?"local":"ai";S.board=Array(9).fill(null);S.turn="X";S.done=false;paint();};
+ actions.appendChild(reset);actions.appendChild(mode);root.appendChild(grid);root.appendChild(actions);
+ var style=E("style");style.textContent=".um-ttt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:390px;margin:14px auto}.um-ttt-cell{aspect-ratio:1;border:2px solid #9de8ff;border-radius:18px;background:linear-gradient(145deg,#2c85c7,#104477);color:#fff;font-size:clamp(38px,12vw,68px);font-weight:900;text-shadow:0 3px 8px #001c46;box-shadow:0 5px 0 #062b59,inset 0 2px 0 #ffffff66;touch-action:manipulation}.um-ttt-cell:disabled{opacity:1}.um-ttt-cell:not(:empty){color:#ffe16a}@media(max-width:420px){.um-ttt-grid{gap:7px}.um-ttt-cell{border-radius:14px}}";
+ root.appendChild(style);paint();mount(root);
+}
+window.UMTicTacToeRules={winner:winner,moves:moves,bestMove:bestMove};
+G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",done:false};},draw:mountGame,hint:function(S){var p=bestMove(S.board,S.turn);if(p!=null)toast("Подсказка: попробуй клетку "+(p+1));},help:"Крестики-нолики: собери три знака подряд по горизонтали, вертикали или диагонали. Играй против ИИ или вдвоём на одном устройстве."};
+
+/* === ДОБАВЛЕННЫЕ ИГРЫ ИЗ ПОЛЬЗОВАТЕЛЬСКОГО РЕФЕРЕНСА === */
+(function(){
+function gameCard(title,desc){var c=panel(desc,title);c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
+function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type="button";b.onclick=fn;return b;}
+function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}
+function finishBackgammon(S,winnerTurn){
+ if(!S||S._bgFinished)return false;
+ if(winnerTurn!==1&&winnerTurn!==-1)return false;
+ var white=0,blue=0;
+ if(!Array.isArray(S.p)||S.p.length!==24||!S.bar||!S.off)return false;
+ for(var i=0;i<24;i++){white+=Math.max(0,S.p[i]||0);blue+=Math.max(0,-(S.p[i]||0));}
+ white+=Math.max(0,S.bar[1]||0)+Math.max(0,S.off[1]||0);
+ blue+=Math.max(0,S.bar[-1]||0)+Math.max(0,S.off[-1]||0);
+ if(white!==15||blue!==15||S.off[winnerTurn]!==15){
+  S.aiValidationWarning="Результат нард не прошёл проверку состава шашек; награда не начислена.";
+  S.log="⚠️ "+S.aiValidationWarning;
+  return false;
+ }
+ S._bgFinished=true;S.over=true;S.winner=winnerTurn===1?"white":"blue";
+ var net=(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())?NetPlay.state():null;
+ var playerWon=net?(net.side==="host"?winnerTurn===1:winnerTurn===-1):(S.mode==="ai"?winnerTurn===1:winnerTurn===1);
+ var eligible=S.mode==="ai"||!!net;
+ if(eligible){
+  var partyKey=net?("online:"+net.room.id+":"+(net.nonce||0)):("ai:"+(S.roundId||""));
+  var paid=DB.get("um.backgammon.rewarded.v1",{});
+  if(!paid||typeof paid!=="object"||Array.isArray(paid))paid={};
+  if(!paid[partyKey]){
+   paid[partyKey]=Date.now();
+   DB.set("um.backgammon.rewarded.v1",paid);
+   var credited=false;
+   try{credited=UMX.add(playerWon?18:8,"Нарды · "+(playerWon?"победа":"участие")+" · "+(net?"онлайн":"ИИ"))>0;}catch(e){}
+   if(!credited){delete paid[partyKey];DB.set("um.backgammon.rewarded.v1",paid);}
+   if(credited){
+    var keys=Object.keys(paid);
+    if(keys.length>500){keys.sort(function(x,y){return paid[x]-paid[y];});for(var z=0;z<keys.length-400;z++)delete paid[keys[z]];DB.set("um.backgammon.rewarded.v1",paid);}
+   }
+  }
+ }
+ if(S.mode==="ai"){try{if(window.SmartBrainAI)window.SmartBrainAI.observe("backgammon",playerWon?"win":"loss");}catch(e2){}}
+ if(net||S.mode==="ai"){
+  if(playerWon){FX.confetti(180);finishNew("backgammon","🏆 Вы выиграли партию в нарды!");}
+  else{Play.lose("Партия в нарды завершена","Победил соперник. За участие начислена награда.");}
+ }else{
+  finishNew("backgammon","🏆 "+(winnerTurn===1?"Белые":"Синие")+" выиграли партию!");
+ }
+ return true;
+}
+/* Нарды: полноценная игровая доска с ходами по кубикам, взятием и сменой стороны. */
+G.backgammon={
+gen:function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return{p:p,turn:1,dice:[],bar:{1:0,"-1":0},off:{1:0,"-1":0},sel:null,moves:0,roundId:"bg:"+Date.now()+":"+Math.floor(Math.random()*1e9),mode:"ai",aiLevel:"normal",log:"Ты играешь белыми против ИИ. Брось кости, чтобы начать."};},
+completeOnline:function(S,result){return finishBackgammon(S,result==="host"?1:-1);},
+draw:function(S){
+ var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
+ var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
+ var board=E("div");board.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:640px;margin:12px auto";
+ function point(i){var v=S.p[i],b=gameBtn((i+1)+"\n"+(v?(v>0?"⚪":"🔵")+" "+Math.abs(v):"·"),function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.dice.length){toast("Сначала брось кости");return;}if(S.bar[S.turn]>0){if(S.sel&&S.sel.from==="bar")return moveTo(i);toast("Сначала выбери шашку с бара");return;}if(!S.sel){if(v*S.turn>0){S.sel={from:"point",idx:i};G.backgammon.draw(S);}else toast("Выбери свою шашку");return;}if(S.sel.from==="point"&&S.sel.idx===i){S.sel=null;G.backgammon.draw(S);return;}if(v*S.turn>0){var src=S.sel.from==="bar"?null:S.sel.idx,dist=src===null?(S.turn===1?i+1:24-i):Math.abs(i-src),directionOk=src===null||i===src+S.turn*dist;if(directionOk&&S.dice.indexOf(dist)>=0&&S.p[i]*S.turn>=-1){moveTo(i);return;}S.sel={from:"point",idx:i};G.backgammon.draw(S);return;}moveTo(i);},"btn btn-sm");b.style.cssText="min-width:0;min-height:72px;padding:5px 2px;white-space:pre-line;font-size:clamp(12px,3.2vw,16px);background:"+(S.sel&&S.sel.from==="point"&&S.sel.idx===i?"#f4b52d":v>0?"#f2dfbd":v<0?"#537da9":"#25415d")+";color:"+(v?"#17243a":"#fff")+";border:2px solid #8bb9e7";board.appendChild(b);}
+ function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}
+ function netSave(){if(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())NetPlay.sendBackgammon(S);}
+ function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";setTimeout(function(){backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}
+ function backgammonAiMoves(){
+  var out=[],allHome=true;
+  if(S.bar[-1]>0){
+   S.dice.forEach(function(d){var to=24-d;if(to>=0&&to<24&&S.p[to]<=1)out.push({from:null,to:to,die:d,off:false});});
+   return out;
+  }
+  for(var z=0;z<24;z++)if(S.p[z]<0&&(z>5))allHome=false;
+  if(S.off[-1]+S.p.reduce(function(a,v){return a+Math.max(0,-v);},0)!==15)allHome=false;
+  S.dice.forEach(function(d){
+   for(var from=0;from<24;from++)if(S.p[from]<0){
+    var to=from-d;
+    if(to>=0&&to<24&&S.p[to]<=1)out.push({from:from,to:to,die:d,off:false});
+    if(allHome&&from<=5){
+     var dist=from+1,farther=false;
+     for(var q=from+1;q<6;q++)if(S.p[q]<0){farther=true;break;}
+     if(d===dist||(d>dist&&!farther))out.push({from:from,to:null,die:d,off:true});
+    }
+   }
+  });
+  return out;
+ }
+ function evaluateBackgammonPosition(pos){
+  /* Положительная оценка выгодна синему ИИ (-1), отрицательная — белому. */
+  var score=0,bluePips=pos.bar[-1]*25,whitePips=pos.bar[1]*25;
+  var blueBlots=0,whiteBlots=0,blueHomePoints=0,whiteHomePoints=0;
+  var blueAnchors=0,bluePrime=0,whitePrime=0,bestBluePrime=0,bestWhitePrime=0;
+  for(var i=0;i<24;i++){
+   var v=pos.p[i];
+   if(v<0){
+    bluePips+=(-v)*(i+1);
+    if(v===-1)blueBlots++;
+    if(v<=-2){
+     if(i<=5)blueHomePoints++;
+     if(i>=18)blueAnchors++;
+     bluePrime++;bestBluePrime=Math.max(bestBluePrime,bluePrime);
+    }else bluePrime=0;
+    whitePrime=0;
+   }else if(v>0){
+    whitePips+=v*(24-i);
+    if(v===1)whiteBlots++;
+    if(v>=2){
+     if(i>=18)whiteHomePoints++;
+     whitePrime++;bestWhitePrime=Math.max(bestWhitePrime,whitePrime);
+    }else whitePrime=0;
+    bluePrime=0;
+   }else{bluePrime=0;whitePrime=0;}
+  }
+  score-=bluePips*0.14;
+  score+=whitePips*0.10;
+  score+=pos.off[-1]*11+pos.bar[1]*5.5;
+  score-=blueBlots*2.35;
+  score+=whiteBlots*1.65;
+  score+=blueHomePoints*1.45+blueAnchors*0.8;
+  score-=whiteHomePoints*1.2;
+  score+=Math.max(0,bestBluePrime-1)*1.35;
+  score-=Math.max(0,bestWhitePrime-1)*1.0;
+  /* Учитываем реальную дальность удара обоих цветов по одиночной шашке. */
+  for(var p=0;p<24;p++){
+   if(pos.p[p]===-1){
+    for(var d=1;d<=6;d++){var whiteFrom=p-d;if(whiteFrom>=0&&pos.p[whiteFrom]>0){score-=2.2;break;}}
+   }else if(pos.p[p]===1){
+    for(var d2=1;d2<=6;d2++){var blueFrom=p+d2;if(blueFrom<24&&pos.p[blueFrom]<0){score+=2.0;break;}}
+   }
+  }
+  return score;
+ }
+ function ensureBackgammonAdapter(){
+  var A=window.SmartBrainAI;
+  if(!A||A.hasAdapter("backgammon"))return;
+  A.register("backgammon",{
+   legalMoves:function(state){return state.moves;},
+   applyMove:function(state,move){
+    var pos=state.position,next={p:pos.p.slice(),bar:{1:pos.bar[1],"-1":pos.bar[-1]},off:{1:pos.off[1],"-1":pos.off[-1]}};
+    if(move.from===null)next.bar[-1]--;else next.p[move.from]++;
+    if(move.off)next.off[-1]++;
+    else{if(next.p[move.to]===1){next.bar[1]++;next.p[move.to]=0;}next.p[move.to]--;}
+    return next;
+   },
+   sameMove:function(a,b){return !!a&&!!b&&a.from===b.from&&a.to===b.to&&a.die===b.die&&a.off===b.off;},
+   chooseMove:function(state,legal,context){
+    /* Сначала сохраняем первый ход оптимальной полной последовательности.
+       Ошибка уровня сложности допускается только если альтернативный ход
+       всё ещё позволяет использовать максимальное число выпавших костей. */
+    var chosen=state.candidate;
+    if(!chosen||!context.mistake||Math.random()>=context.mistake)return chosen;
+    var dice=(state.dice||[]).slice(),maxUsed=state.maxUsed|0,alternatives=[];
+    legal.forEach(function(move){
+     if(this.sameMove(move,chosen))return;
+     if(maxUsed===1&&dice.length===2&&dice[0]!==dice[1]&&move.die!==Math.max(dice[0],dice[1]))return;
+     var rest=dice.slice(),at=rest.indexOf(move.die);
+     if(at<0)return;
+     rest.splice(at,1);
+     var next=this.applyMove(state,move);
+     var tail=backgammonTurnSearch(next,rest);
+     if(1+tail.used===maxUsed)alternatives.push(move);
+    },this);
+    return alternatives.length?alternatives[Math.floor(Math.random()*alternatives.length)]:chosen;
+   },
+   explain:function(state,move,context){
+    if(move.off)return "Выведение шашки из домашней зоны.";
+    if(move.from===null)return "Возврат шашки с бара на свободный пункт.";
+    if(state.position.p[move.to]===1)return "Взятие одиночной шашки соперника.";
+    return "Выбран допустимый ход с учётом позиции и оставшихся костей.";
+   }
+  });
+ }
+ function backgammonTurnSearch(position,dice){
+  var best={used:-1,score:-Infinity,moves:[]},initialDice=dice.slice();
+  function legal(pos,rolls){
+   var out=[],allHome=true;
+   if(pos.bar[-1]>0){
+    rolls.forEach(function(d){var to=24-d;if(to>=0&&to<24&&pos.p[to]<=1)out.push({from:null,to:to,die:d,off:false});});
+    return out;
+   }
+   for(var z=0;z<24;z++)if(pos.p[z]<0&&z>5)allHome=false;
+   if(pos.off[-1]+pos.p.reduce(function(a,v){return a+Math.max(0,-v);},0)!==15)allHome=false;
+   rolls.forEach(function(d){
+    for(var from=0;from<24;from++)if(pos.p[from]<0){
+     var to=from-d;
+     if(to>=0&&to<24&&pos.p[to]<=1)out.push({from:from,to:to,die:d,off:false});
+     if(allHome&&from<=5){
+      var dist=from+1,farther=false;
+      for(var q=from+1;q<6;q++)if(pos.p[q]<0){farther=true;break;}
+      if(d===dist||(d>dist&&!farther))out.push({from:from,to:null,die:d,off:true});
+     }
+    }
+   });
+   return out;
+  }
+  function apply(pos,m){
+   var next={p:pos.p.slice(),bar:{1:pos.bar[1],"-1":pos.bar[-1]},off:{1:pos.off[1],"-1":pos.off[-1]}};
+   if(m.from===null)next.bar[-1]--;else next.p[m.from]++;
+   if(m.off)next.off[-1]++;
+   else{if(next.p[m.to]===1){next.bar[1]++;next.p[m.to]=0;}next.p[m.to]--;}
+   return next;
+  }
+  function walk(pos,rolls,path){
+   var moves=legal(pos,rolls);
+   if(!moves.length||!rolls.length){
+    var used=path.length,score=evaluateBackgammonPosition(pos);
+    if(used>best.used||(used===best.used&&score>best.score))best={used:used,score:score,moves:path.slice()};
+    return;
+   }
+   var seen={};
+   moves.forEach(function(m){
+    var key=String(m.from)+":"+String(m.to)+":"+m.die+":"+m.off;
+    if(seen[key])return;seen[key]=1;
+    var at=rolls.indexOf(m.die);if(at<0)return;
+    var rest=rolls.slice();rest.splice(at,1);
+    walk(apply(pos,m),rest,path.concat([m]));
+   });
+  }
+  walk(position,initialDice,[]);
+  if(best.used===1&&initialDice.length===2&&initialDice[0]!==initialDice[1]){
+   var high=Math.max(initialDice[0],initialDice[1]);
+   var highMoves=legal(position,initialDice).filter(function(m){return m.die===high;});
+   if(highMoves.length){
+    var highBest={used:-1,score:-Infinity,moves:[]};
+    highMoves.forEach(function(m){
+     var rest=initialDice.slice(),at=rest.indexOf(m.die);rest.splice(at,1);
+     var branch={used:-1,score:-Infinity,moves:[]},saved=best;
+     best=branch;walk(apply(position,m),rest,[m]);
+     if(best.used>highBest.used||(best.used===highBest.used&&best.score>highBest.score))highBest=best;
+     best=saved;
+    });
+    best=highBest;
+   }
+  }
+  return best;
+ }
+ function backgammonSelfTest(){
+  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false};
+  try{
+   var opening=backgammonTurnSearch({p:(function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return p;})(),bar:{1:0,"-1":0},off:{1:0,"-1":0}},[1,2]);
+   checks.openingUsesBothDice=!!(opening&&opening.used===2&&opening.moves.length===2);
+   var barPos={p:Array(24).fill(0),bar:{1:0,"-1":1},off:{1:0,"-1":0}};
+   barPos.p[0]=-14;barPos.p[23]=2;barPos.p[22]=1;
+   var barPlan=backgammonTurnSearch(barPos,[1,2]);
+   checks.barEntryHasPriority=!!(barPlan.moves.length&&barPlan.moves[0].from===null&&barPlan.moves[0].to===22);
+   var hitPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   hitPos.p[5]=-1;hitPos.p[3]=1;hitPos.p[23]=14;
+   var hitPlan=backgammonTurnSearch(hitPos,[2]);
+   checks.blotCanBeHit=!!(hitPlan.moves.length&&hitPlan.moves[0].from===5&&hitPlan.moves[0].to===3);
+   var highPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   highPos.p[0]=-1;highPos.p[23]=15;
+   var highPlan=backgammonTurnSearch(highPos,[1,6]);
+   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
+  }catch(error){checks.error=String(error&&error.message||error);}
+  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove;
+  checks.scope="backgammon search rules only; does not replace complete browser matches or online tests";
+  return checks;
+ }
+ window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,selfTest:backgammonSelfTest};
+ function backgammonAiTurn(){
+  if(S.mode!=="ai"||S.turn!==-1)return;
+  if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
+  ensureBackgammonAdapter();
+  var aiLevel=S.aiLevel||"normal";
+  if(window.SmartBrainAI)aiLevel=window.SmartBrainAI.resolveLevel("backgammon",aiLevel,true);
+  S.aiLevelResolved=aiLevel;
+  var used=0,guard=0,aiValidationErrors=0;
+  /* Пересчитываем полный план после каждого перемещения: так ИИ не продолжает устаревшую ветку,
+     если выбранный и проверенный ход изменил позицию. Каждый шаг проходит через общий Hub. */
+  while(S.dice.length&&guard++<4){
+   var start={p:S.p.slice(),bar:{1:S.bar[1],"-1":S.bar[-1]},off:{1:S.off[1],"-1":S.off[-1]}};
+   var plan=backgammonTurnSearch(start,S.dice.slice());
+   if(!plan.moves.length)break;
+   var candidate=plan.moves[0],legal=backgammonAiMoves(),chosen=candidate;
+   if(window.SmartBrainAI){
+    var checked=window.SmartBrainAI.recommend("backgammon",{
+     position:start,moves:legal,candidate:candidate,dice:S.dice.slice(),maxUsed:plan.used
+    },{level:aiLevel,adaptive:false});
+    if(checked.ok&&checked.move)chosen=checked.move;
+    else{aiValidationErrors++;break;}
+   }
+   var di=S.dice.indexOf(chosen.die);
+   if(di<0||legal.every(function(m){return m.from!==chosen.from||m.to!==chosen.to||m.die!==chosen.die||m.off!==chosen.off;})){
+    aiValidationErrors++;break;
+   }
+   S.dice.splice(di,1);
+   if(chosen.from===null)S.bar[-1]--;else S.p[chosen.from]++;
+   if(chosen.off)S.off[-1]++;
+   else{if(S.p[chosen.to]===1){S.bar[1]++;S.p[chosen.to]=0;}S.p[chosen.to]--;}
+   S.moves++;used++;
+  }
+  if(aiValidationErrors){S.aiValidationWarning="Проверка хода ИИ обнаружила некорректный кандидат; ход остановлен безопасно.";S.log="⚠️ "+S.aiValidationWarning;}
+  S.aiReason="Выбрана последовательность, использующая максимально возможное число костей; при выборе одной кости соблюдается правило старшей.";
+  if(S.off[-1]>=15){S.dice=[];finishBackgammon(S,-1);return;}
+  S.log="🤖 Компьютер выполнил "+used+" допустимых ход(а). "+(S.dice.length?"Неиспользованные кости: "+S.dice.join(" · ")+".":"Все кости использованы.");
+  if(!S.dice.length||!hasMove())finishTurn();
+  G.backgammon.draw(S);
+ }
+ function hasMove(){if(S.bar[S.turn]){for(var d=0;d<S.dice.length;d++){var to=S.turn===1?S.dice[d]-1:24-S.dice[d];if(to>=0&&to<24&&S.p[to]*S.turn>=-1)return true;}return false;}for(var from=0;from<24;from++)if(S.p[from]*S.turn>0)for(var k=0;k<S.dice.length;k++){var to2=from+S.turn*S.dice[k];if(to2>=0&&to2<24&&S.p[to2]*S.turn>=-1)return true;var home=S.turn===1?from>=18:from<=5;if(home){var dist=S.turn===1?24-from:from+1,die=S.dice[k],farther=false;if(die>=dist){if(die===dist)return true;for(var q=S.turn===1?18:from+1;q<(S.turn===1?from:6);q++)if(S.p[q]*S.turn>0){farther=true;break;}if(!farther)return true;}}}return false;}
+ function consume(d){var k=S.dice.indexOf(d);if(k>=0)S.dice.splice(k,1);if(!S.dice.length||!hasMove())finishTurn();}
+ function moveTo(to){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel)return;var from=S.sel.from==="bar"?null:S.sel.idx,dist=from===null?(S.turn===1?to+1:24-to):Math.abs(to-from);if(from!==null&&to!==from+S.turn*dist){toast("Нельзя двигаться против своего направления");return;}if(S.dice.indexOf(dist)<0){toast("Для этого хода нужна кость "+dist);return;}if(S.p[to]*S.turn<-1){toast("Пункт закрыт двумя или более шашками соперника");return;}if(from===null){S.bar[S.turn]--;}else S.p[from]-=S.turn;if(S.p[to]*S.turn===-1){S.bar[-S.turn]++;S.p[to]=0;}S.p[to]+=S.turn;S.moves++;S.sel=null;S.log="Ход выполнен. Используй оставшуюся кость или заверши ход.";consume(dist);netSave();G.backgammon.draw(S);}
+ for(var i=0;i<24;i++)point(i);
+ c.appendChild(board);
+ var controls=E("div","acts");
+ var aiLevels=["beginner","easy","normal","hard","expert"],aiNames={beginner:"Начальный",easy:"Лёгкий",normal:"Средний",hard:"Сложный",expert:"Эксперт"};
+ controls.appendChild(gameBtn("🧠 Сложность ИИ: "+(aiNames[S.aiLevel]||"Средний"),function(){var ix=aiLevels.indexOf(S.aiLevel);S.aiLevel=aiLevels[(ix+1)%aiLevels.length];G.backgammon.draw(S);},"btn btn-sm"));
+ controls.appendChild(gameBtn("🎲 Бросить кости",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(S.dice.length){toast("Сначала используй доступные кости");return;}S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];S.log="Выпало "+S.dice.join(" и ")+". Выбери шашку и пункт назначения.";if(!hasMove()){S.log="Нет допустимых ходов — очередь переходит сопернику.";finishTurn();}else netSave();G.backgammon.draw(S);},"btn btn-sm btn-gold"));
+ controls.appendChild(gameBtn("Вернуть с бара",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.bar[S.turn]){toast("На баре нет твоих шашек");return;}if(!S.dice.length){toast("Сначала брось кости");return;}S.sel={from:"bar"};G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn("Снять шашку",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel||S.sel.from!=="point"){toast("Сначала выбери шашку в домашней зоне");return;}var from=S.sel.idx,home=S.turn===1?from>=18:from<=5,allHome=true;for(var z=0;z<24;z++)if(S.p[z]*S.turn>0&&(S.turn===1?z<18:z>5)){allHome=false;break;}if(!home||!allHome){toast("Снимать можно только когда все шашки находятся в домашней зоне");return;}if(S.bar[S.turn]){toast("Сначала верни шашки с бара");return;}var dist=S.turn===1?24-from:from+1,die=-1;for(var k=0;k<S.dice.length;k++)if(S.dice[k]===dist){die=dist;break;}if(die<0){var overshoot=S.dice.filter(function(d){return d>dist;}).sort(function(a,b){return a-b;})[0];var farther=false;for(var q=S.turn===1?18:from+1;q<(S.turn===1?from:6);q++)if(S.p[q]*S.turn>0){farther=true;break;}if(overshoot&&!farther)die=overshoot;}if(die<0){toast("Нет подходящей кости для выведения этой шашки");return;}S.p[from]-=S.turn;S.off[S.turn]++;S.sel=null;S.moves++;var k2=S.dice.indexOf(die);S.dice.splice(k2,1);S.log="Шашка выведена. Осталось снять "+(15-S.off[S.turn])+".";if(S.off[S.turn]===15){S.over=true;S.dice=[];finishBackgammon(S,S.turn);}else if(!S.dice.length||!hasMove())finishTurn();netSave();G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn(S.mode==="online"?"🌐 Онлайн · режим закреплён":S.mode==="ai"?"🤖 ИИ: включён":"👥 2 игрока",function(){if(S.mode==="online"){toast("🌐 В онлайн-партии режим нельзя менять");return;}S.mode=S.mode==="ai"?"local":"ai";S.log=S.mode==="ai"?"Режим против ИИ. Ты играешь белыми.":"Режим для двух игроков включён.";if(S.mode==="ai"&&S.turn===-1)setTimeout(function(){backgammonAiTurn();},180);G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
+ c.appendChild(controls);c.appendChild(E("div","note","Направление белых: от 1 к 24; синих: от 24 к 1. Одиночную шашку соперника можно побить — она отправится на бар. Сначала возвращаются шашки с бара, затем разрешено выведение из домашней зоны."));
+ mount(c);
+},
+help:"Нарды: бросай две кости, перемещай шашки, бей одиночные шашки соперника, возвращай их с бара и выведи все 15 шашек из дома."
+};
+G.solitaire={
+gen:function(){
+ var deck=[];for(var su=0;su<4;su++)for(var v=1;v<=13;v++)deck.push({s:su,v:v,up:false});
+ for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t;}
+ var cols=[];for(var c=0;c<7;c++){cols[c]=deck.splice(0,c+1);cols[c][cols[c].length-1].up=true;}
+ return{cols:cols,stock:deck,waste:[],found:[[],[],[],[]],sel:null,moves:0,score:0,won:false};
+},
+draw:function(S){
+ var c=gameCard("🂡 Пасьянс «Косынка»","Собери четыре масти от туза до короля. В столбцах чередуй цвета и раскладывай карты по убыванию.");
+ var suits=["♠","♥","♣","♦"],red=function(x){return x.s===1||x.s===3;},face=function(x){return x.v===1?"A":x.v===11?"J":x.v===12?"Q":x.v===13?"K":String(x.v);};
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Ходы: "+S.moves));info.appendChild(E("span","chip","Очки: "+S.score));c.appendChild(info);
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0";
+ function pile(label,card,fn,kind){var b=gameBtn(label+(card?"\n"+face(card)+suits[card.s]:"\n—"),fn,"btn btn-sm");b.style.cssText="min-width:0;min-height:76px;padding:4px 2px;white-space:pre-line;font-size:13px;background:"+(card?"#fff":"#23466d")+";color:"+(card&&red(card)?"#d32f45":card?"#17243a":"#fff")+";border:2px solid "+(kind==="selected"?"#ffd54f":"#8bb9e7");top.appendChild(b);}
+ pile("Колода · "+S.stock.length,null,function(){if(S.stock.length){var x=S.stock.pop();x.up=true;S.waste.push(x);S.sel=null;}else if(S.waste.length){S.stock=S.waste.reverse().map(function(x){x.up=false;return x;});S.waste=[];S.sel=null;}else toast("Колода пуста");G.solitaire.draw(S);});
+ pile("Сброс",S.waste[S.waste.length-1],function(){if(!S.waste.length)return;S.sel={from:"waste",idx:S.waste.length-1};G.solitaire.draw(S);});
+ S.found.forEach(function(a,k){pile("Дом "+suits[k],a[a.length-1],function(){if(!S.sel){if(!a.length){toast("Сначала выбери карту");return;}S.sel={from:"found",suit:k,idx:a.length-1};G.solitaire.draw(S);return;}if(S.sel.from==="found"){toast("Из дома переноси карту обратно в столбец");return;}var card=S.sel.from==="waste"?S.waste[S.sel.idx]:S.cols[S.sel.col][S.sel.idx],prev=a[a.length-1];if(S.sel.from==="col"&&S.sel.idx!==S.cols[S.sel.col].length-1){toast("На фундамент можно перенести только одну верхнюю карту");return;}if(!card||card.s!==k||(!prev&&card.v!==1)||(prev&&card.v!==prev.v+1)){toast("Нужна следующая карта той же масти");return;}if(S.sel.from==="waste")S.waste.pop();else{S.cols[S.sel.col].pop();var reveal=S.cols[S.sel.col][S.cols[S.sel.col].length-1];if(reveal&&!reveal.up){reveal.up=true;S.score+=5;}}a.push(card);S.sel=null;S.moves++;S.score+=10;if(S.found.every(function(f){return f.length===13;})){S.won=true;FX.confetti(160);finishNew("solitaire","Пасьянс собран!");}G.solitaire.draw(S);});});
+ c.appendChild(top);
+ var board=E("div");board.style.cssText="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:start;margin:8px 0";
+ function take(src){if(src.from==="waste")return[S.waste[S.sel.idx]];if(src.from==="found")return[S.found[src.suit][S.sel.idx]];return S.cols[S.sel.col].slice(S.sel.idx);}
+ function removeSelected(){if(S.sel.from==="waste")S.waste.splice(S.sel.idx,1);else if(S.sel.from==="found")S.found[S.sel.suit].pop();else{S.cols[S.sel.col].splice(S.sel.idx);var rest=S.cols[S.sel.col],last=rest[rest.length-1];if(last&&!last.up){last.up=true;S.score+=5;}}}
+ function tryMove(dest){if(!S.sel)return false;var moving=take(S.sel),first=moving[0],target=S.cols[dest],last=target[target.length-1];if(S.sel.from==="col"&&S.sel.col===dest){S.sel=null;return true;}if(!first||!first.up)return false;if(!target.length&&first.v!==13)return false;if(last&&(!last.up||last.v!==first.v+1||red(last)===red(first)))return false;removeSelected();Array.prototype.push.apply(target,moving);S.sel=null;S.moves++;S.score+=5;return true;}
+ S.cols.forEach(function(col,ci){var stack=E("div");stack.style.cssText="min-width:0;min-height:230px;border:1px dashed #7da7d2;border-radius:8px;padding:3px;background:#102d4b22;display:flex;flex-direction:column;gap:4px";
+ if(!col.length){var empty=gameBtn("K",function(){if(tryMove(ci))G.solitaire.draw(S);else toast("В пустой столбец можно положить только короля");},"btn btn-sm");empty.style.cssText="min-height:44px;padding:2px;font-size:12px";stack.appendChild(empty);}
+ col.forEach(function(card,idx){var b=gameBtn(card.up?face(card)+suits[card.s]:"▣",function(){if(S.sel){if(tryMove(ci)){G.solitaire.draw(S);return;}}if(!card.up){if(idx===col.length-1){card.up=true;S.score+=5;S.moves++;G.solitaire.draw(S);}else toast("Открой верхнюю карту столбца");return;}S.sel={from:"col",col:ci,idx:idx};G.solitaire.draw(S);},"btn btn-sm");var selected=S.sel&&S.sel.from==="col"&&S.sel.col===ci&&idx>=S.sel.idx;b.dataset.solCol=String(ci);b.dataset.solIdx=String(idx);if(card.up){var suit=suits[card.s],ink=red(card)?"#d32f45":"#17243a";b.innerHTML='<span style="position:absolute;left:5px;top:3px;display:flex;flex-direction:column;align-items:center;font-size:clamp(10px,2.7vw,15px);line-height:1;font-weight:1000;color:'+ink+'">'+face(card)+'<span>'+suit+'</span></span><span aria-hidden="true" style="font-size:clamp(21px,6vw,32px);font-weight:900;color:'+ink+'">'+suit+'</span><span aria-hidden="true" style="position:absolute;right:5px;bottom:3px;display:flex;flex-direction:column;align-items:center;transform:rotate(180deg);font-size:clamp(10px,2.7vw,15px);line-height:1;font-weight:1000;color:'+ink+'">'+face(card)+'<span>'+suit+'</span></span>';b.style.position="relative";}else{b.innerHTML='<span aria-hidden="true" style="position:absolute;inset:4px;border:1px solid #d5e8ff;border-radius:4px;background:repeating-linear-gradient(45deg,#244e7a 0 4px,#396b9b 4px 7px);box-shadow:inset 0 0 0 2px #173a62;display:grid;place-items:center;color:#fff;font-size:20px">✦</span>';b.style.position="relative";}b.style.cssText="box-sizing:border-box;width:100%;min-width:0;min-height:clamp(48px,12vw,66px);padding:4px 1px;font-size:clamp(12px,3.2vw,17px);line-height:1.05;font-weight:1000;border-radius:8px;background:"+(card.up?"linear-gradient(145deg,#fff,#eaf1fa)":"linear-gradient(145deg,#4d82b5,#24486e)")+";color:"+(card.up?(red(card)?"#d32f45":"#17243a"):"#fff")+";border:2px solid "+(selected?"#ffd54f":"#9abce0")+";box-shadow:"+(selected?"0 0 0 2px #ffd54f88,0 4px 10px #0005":"0 2px 5px #0004")+";touch-action:manipulation;white-space:nowrap;";stack.appendChild(b);});
+ board.appendChild(stack);});
+ board.style.touchAction="pan-y";board.onpointerdown=function(e){var src=e.target.closest&&e.target.closest("[data-sol-col]");if(!src)return;var col=+src.dataset.solCol,idx=+src.dataset.solIdx,card=S.cols[col]&&S.cols[col][idx];if(!card||!card.up)return;S.__dragStart={col:col,idx:idx,x:e.clientX,y:e.clientY,time:Date.now()};};board.onpointerup=function(e){var start=S.__dragStart;if(!start)return;S.__dragStart=null;var dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)<18)return;var under=document.elementFromPoint(e.clientX,e.clientY),dest=under&&under.closest&&under.closest("[data-sol-col]");if(!dest)return;var targetCol=+dest.dataset.solCol;if(targetCol===start.col)return;S.sel={from:"col",col:start.col,idx:start.idx};if(tryMove(targetCol)){e.preventDefault();e.stopPropagation();G.solitaire.draw(S);}else{S.sel=null;toast("Эту последовательность нельзя сюда положить");}};
+ c.appendChild(board);
+ var actions=E("div","acts");actions.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.solitaire.draw(S);}));actions.appendChild(gameBtn("🔄 Новая раздача",function(){Play.restart();}));c.appendChild(actions);
+ c.appendChild(E("div","note","Нажми на любую открытую карту, чтобы выбрать её вместе с нижней последовательностью. Перенос разрешён на карту другого цвета на единицу старше; в пустой столбец — только король. Колода раздаёт по одной карте."));
+ mount(c);
+},
+help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
+};
+G.jigsaw={
+gen:function(ctx){var n=ctx.level<20?3:ctx.level<100?4:5,a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return{n:n,a:a,moves:0,sel:-1};},
+draw:function(S){
+ var c=gameCard("🧩 Собери картинку","Переставляй фрагменты, пока не восстановишь цельную иллюстрацию. Нажми два фрагмента по очереди, чтобы поменять их местами.");
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#9cdef7"/><circle cx="470" cy="105" r="58" fill="#ffd45c" stroke="#fff4b8" stroke-width="8"/><path d="M0 360 Q110 250 235 355 T480 340 T700 355 V600 H0Z" fill="#72c77a" stroke="#287c50" stroke-width="8"/><path d="M0 430 Q140 340 275 435 T600 420 V600 H0Z" fill="#3e9b63"/><path d="M205 345 L330 235 L455 345 V505 H205Z" fill="#f3a75c" stroke="#75452f" stroke-width="12"/><path d="M180 350 L330 210 L480 350" fill="none" stroke="#b94f45" stroke-width="28" stroke-linejoin="round"/><rect x="250" y="390" width="65" height="115" fill="#8a573c" stroke="#563622" stroke-width="8"/><rect x="350" y="370" width="65" height="65" fill="#c8f2ff" stroke="#5b8493" stroke-width="8"/><path d="M65 440 V280 M65 300 Q5 250 20 205 Q75 210 85 275 M65 330 Q125 265 145 300 Q125 365 65 365" fill="#2f8951" stroke="#21623c" stroke-width="10"/><path d="M0 520 Q130 480 240 530 T600 520" fill="none" stroke="#d7f0a2" stroke-width="12"/></svg>';
+ var uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),sel=S.sel==null?-1:S.sel;
+ var grid=E("div"),moveLabel=null;grid.style.cssText="display:grid;grid-template-columns:repeat("+S.n+",minmax(0,1fr));gap:4px;max-width:460px;margin:12px auto";
+ function paint(){grid.innerHTML="";S.a.forEach(function(v,i){var x=v%S.n,y=Math.floor(v/S.n),b=gameBtn("",function(){if(S.sel<0){S.sel=i;paint();return;}if(S.sel===i){S.sel=-1;paint();return;}var t=S.a[S.sel];S.a[S.sel]=S.a[i];S.a[i]=t;S.sel=-1;S.moves++;paint();if(moveLabel)moveLabel.textContent="Обменов: "+S.moves;if(S.a.every(function(q,k){return q===k;})){FX.confetti(120);finishNew("jigsaw","Картинка собрана за "+S.moves+" обменов!");}}, "btn btn-sm");b.style.cssText="aspect-ratio:1;min-width:0;padding:0;border:3px solid "+(S.sel===i?"#ffe36b":"#e7f6ff")+";border-radius:8px;background-image:url('"+uri+"');background-size:"+(S.n*100)+"% "+(S.n*100)+"%;background-position:"+(S.n===1?0:x/(S.n-1)*100)+"% "+(S.n===1?0:y/(S.n-1)*100)+"%;background-repeat:no-repeat;box-shadow:0 2px 6px #001a3a66";b.setAttribute("aria-label","Фрагмент "+(i+1)+", позиция "+(y+1)+" на "+(x+1));grid.appendChild(b);});}
+ paint();c.appendChild(grid);
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Фрагментов: "+(S.n*S.n)));moveLabel=E("span","chip","Обменов: "+S.moves);info.appendChild(moveLabel);c.appendChild(info);
+ var a=E("div","acts");a.appendChild(gameBtn("🔀 Перемешать",function(){for(var i=S.a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=S.a[i];S.a[i]=S.a[j];S.a[j]=t;}if(S.a.every(function(v,i){return v===i;})){var t=S.a[0];S.a[0]=S.a[1];S.a[1]=t;}S.sel=-1;S.moves=0;paint();if(moveLabel)moveLabel.textContent="Обменов: 0";}));a.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=-1;paint();}));a.appendChild(gameBtn("🔄 Новый пазл",function(){Play.restart();}));c.appendChild(a);c.appendChild(E("div","note","Иллюстрация создана специально для проекта. На следующих уровнях увеличивается число фрагментов: 3×3, 4×4 и 5×5."));mount(c);
+},
+help:"Пазлы: собирай оригинальную иллюстрацию из перемешанных фрагментов."
+};
+G.drawing={
+gen:function(){return{color:"#ef476f",size:8,strokes:[]};},
+draw:function(S){var c=gameCard("🖌️ Рисование","Рисуй пальцем или мышью. Выбирай цвет и толщину кисти.");var tools=E("div","acts");["#ef476f","#ffb703","#06d6a0","#118ab2","#8338ec","#202938","#ffffff"].forEach(function(col){var b=gameBtn("●",function(){S.color=col;}, "btn btn-sm");b.style.cssText="min-width:34px;background:"+col+";color:"+col+";border:2px solid #fff";tools.appendChild(b);});var range=E("input");range.type="range";range.min="2";range.max="28";range.value=S.size;range.oninput=function(){S.size=+range.value;};tools.appendChild(range);c.appendChild(tools);var cv=E("canvas");cv.width=900;cv.height=600;cv.style.cssText="display:block;width:100%;height:auto;aspect-ratio:3/2;background:#fff;border:3px solid #8edaff;border-radius:16px;touch-action:none";var ctx=cv.getContext("2d");ctx.lineCap="round";ctx.lineJoin="round";function drawStroke(st){if(!st.p.length)return;ctx.strokeStyle=st.c;ctx.lineWidth=st.z;ctx.beginPath();ctx.moveTo(st.p[0][0],st.p[0][1]);st.p.forEach(function(p){ctx.lineTo(p[0],p[1]);});ctx.stroke();}S.strokes.forEach(drawStroke);var active=null;function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}cv.onpointerdown=function(e){cv.setPointerCapture(e.pointerId);active={c:S.color,z:S.size,p:[pos(e)]};S.strokes.push(active);drawStroke(active);};cv.onpointermove=function(e){if(!active)return;active.p.push(pos(e));ctx.clearRect(0,0,cv.width,cv.height);S.strokes.forEach(drawStroke);};cv.onpointerup=cv.onpointercancel=function(){active=null;};var a=E("div","acts");a.appendChild(gameBtn("↶ Отменить штрих",function(){S.strokes.pop();ctx.clearRect(0,0,cv.width,cv.height);S.strokes.forEach(drawStroke);}));a.appendChild(gameBtn("🧽 Очистить",function(){S.strokes=[];ctx.clearRect(0,0,cv.width,cv.height);}));a.appendChild(gameBtn("⬇ Сохранить рисунок",function(){try{var u=cv.toDataURL("image/png"),link=E("a");link.href=u;link.download="umny-mozg-risunok.png";link.style.display="none";document.body.appendChild(link);link.click();link.remove();}catch(e){toast("Не удалось сохранить рисунок");}}));c.appendChild(cv);c.appendChild(a);mount(c);},
+help:"Свободное рисование: используй цветные кисти, меняй толщину, отменяй штрихи и сохраняй рисунок."};
+/* Аркада «Шарики» */
+G.bubbles={
+gen:function(){
+ var rows=[];for(var r=0;r<8;r++){rows[r]=[];for(var c=0;c<9;c++)rows[r][c]=r<5?Math.floor(Math.random()*4):null;}
+ return{rows:rows,ball:Math.floor(Math.random()*4),next:Math.floor(Math.random()*4),score:0,shots:0,missStreak:0,over:false,won:false};
+},
+draw:function(S){
+ var c=gameCard("🫧 Шарики","Прицелься в колонку и запускай пузырёк вверх. Соединяй группы от трёх одинаковых цветов. После пяти промахов потолок опускается.");
+ var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["зелёный","красный","жёлтый","синий"],emoji=["🟢","🔴","🟡","🔵"];
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));c.appendChild(info);
+ var board=E("div");board.style.cssText="width:min(100%,430px);margin:14px auto 8px;padding:12px 8px 10px;border:1px solid #5d8bb8;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
+ var grid=E("div");grid.style.cssText="display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%";
+ function neighbors(r,col){var odd=r%2?1:0;return[[r,col-1],[r,col+1],[r-1,col-1+odd],[r-1,col+odd],[r+1,col-1+odd],[r+1,col+odd]];}
+ function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
+ function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;return dropped;}
+ function landingRow(col){
+  for(var r=7;r>=0;r--)if(S.rows[r][col]!=null)return r+1<8?r+1:-1;
+  return 0;
+ }
+ function countLeft(){var n=0,low=-1;for(var r=0;r<8;r++)for(var x=0;x<9;x++)if(S.rows[r][x]!=null){n++;low=Math.max(low,r);}return{n:n,low:low};}
+ function shoot(col){
+  if(S.over)return;
+  var row=landingRow(col);
+  if(row<0){toast("В этой колонке нет свободного места для выстрела");return;}
+  S.rows[row][col]=S.ball;S.shots++;
+  var group=groupAt(row,col,S.ball),popped=0;
+  if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});popped=group.length;S.score+=popped*10;S.missStreak=0;dropFloating();Snd.ok();FX.confetti(24);}
+  else{S.missStreak++;Snd.place();}
+  S.ball=S.next;S.next=Math.floor(Math.random()*4);
+  if(S.missStreak>=5){
+   var overflow=S.rows[7].some(function(v){return v!=null;});
+   S.rows.pop();var newRow=[];for(var z=0;z<9;z++)newRow.push(Math.floor(Math.random()*4));S.rows.unshift(newRow);S.missStreak=0;
+   if(overflow){S.over=true;S.won=false;Play.lose("Пузырьки добрались до нижней линии","Поле переполнено. Попробуй другую тактику.");}
+  }
+  var left=countLeft();
+  if(!left.n&&!S.over){S.over=true;S.won=true;FX.confetti(150);finishNew("bubbles","Все пузырьки лопнули! Очки: "+S.score);}
+  else if(left.low>=7&&!S.over){S.over=true;S.won=false;Play.lose("Поле переполнено","Пузырьки дошли до нижней линии.");}
+  G.bubbles.draw(S);
+ }
+ S.rows.forEach(function(row,r){
+  var line=E("div");line.style.cssText="display:flex;justify-content:center;gap:2px;width:100%;"+(r%2?"transform:translateX(5.5%);":"");
+  row.forEach(function(v,col){
+   var b=gameBtn(v==null?"":emoji[v],function(){shoot(col);},"btn btn-sm");
+   b.setAttribute("aria-label",v==null?"Выстрелить в колонку "+(col+1):labels[v]+" пузырёк");
+   b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:39px;min-width:0;height:clamp(27px,8.2vw,39px);padding:0;border-radius:50%;font-size:clamp(15px,4.4vw,23px);line-height:1;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008") + ";";
+   b.disabled=S.over;line.appendChild(b);
+  });
+  grid.appendChild(line);
+ });
+ board.appendChild(grid);c.appendChild(board);
+ var cannon=E("div");cannon.style.cssText="display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto;padding:10px 14px;width:min(100%,300px);border:1px solid #6b94bd;border-radius:16px;background:linear-gradient(145deg,#193c60,#0b2038);box-shadow:0 5px 16px #0005";
+ var current=E("div");current.style.cssText="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.ball]+" 35%,#102b49 100%);border:2px solid #d8f3ff;box-shadow:inset -4px -5px 8px #001c3d88,0 3px 8px #0008";current.textContent=emoji[S.ball];
+ var next=E("div");next.style.cssText="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.next]+" 35%,#102b49 100%);border:2px solid #d8f3ff";next.textContent=emoji[S.next];
+ var labelsBox=E("div");labelsBox.style.cssText="display:flex;flex-direction:column;gap:3px;color:#eaf4ff;font-size:12px;font-weight:800";labelsBox.appendChild(E("span","","ТЕКУЩИЙ ПУЗЫРЁК"));labelsBox.appendChild(E("span","","Следующий: "+labels[S.next]));
+ cannon.appendChild(current);cannon.appendChild(labelsBox);cannon.appendChild(next);c.appendChild(cannon);
+ var actions=E("div","acts");actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(actions);
+ c.appendChild(E("div","note","Нажимай на любой столбец поля, чтобы направить туда пузырёк. Ряды расположены со смещением, группы считаются по шести соседним направлениям. Если пять выстрелов подряд не собрали группу, потолок опускается."));
+ mount(c);
+},
+help:"Шарики: целься в столбец, соединяй от трёх одинаковых пузырьков, освобождай поле и не допускай опускания потолка до нижней линии."
+}
+})();
+})();

@@ -9,6 +9,7 @@ on:
       - redesign/portal-foundation
     paths:
       - Hello World.html
+      - games/**
       - portal/**
       - projects/**
       - tests/portal-browser-smoke.cjs
@@ -29,6 +30,7 @@ on:
       - main
     paths:
       - Hello World.html
+      - games/**
       - portal/**
       - tests/portal-browser-smoke.cjs
       - tests/standalone-build.test.cjs
@@ -66,9 +68,9 @@ jobs:
           done
           cat /tmp/portal-http.log
           exit 1
-      - name: Verify mobile multi-file portal and all 32 games
+      - name: Verify mobile multi-file portal and all 38 games
         run: PORTAL_FILE='Hello World.html' node tests/portal-browser-smoke.cjs
-      - name: Verify standalone HTML offline and all 32 core games
+      - name: Verify standalone HTML offline and all 38 core games
         run: PORTAL_FILE='dist/Igra-standalone.html' node tests/portal-browser-smoke.cjs
       - name: Commit verified standalone distribution
         if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation'

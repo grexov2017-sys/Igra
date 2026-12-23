@@ -1296,3 +1296,11 @@
 - Static checks #51264364246 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51264364246.
 - Изменялись только browser tests; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Физическая Android Chrome/WebView-приёмка и реальная сенсорная/клавиатурная проверка на устройстве остаются ручными gate.
+
+
+### 2048 keyboard controls — 2026-12-23
+
+- Browser smoke #51265126755 SUCCESS на commit 2d79c16a327c6324b01da241825123fed6992297: multi-file + offline standalone; все 32 игры + альбом. Для «2048» после сенсорного хода/Undo тест перебирает стрелки до допустимого клавиатурного хода, затем Undo должен вернуть исходную сетку и счётчик ходов. https://github.com/grexov2017-sys/Igra/actions/runs/51265126755.
+- Static checks #51265126727 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51265126727.
+- Клавиатурные действия автоматически проверяются в Tetris, 2048, Maze, Hanoi и Sokoban; это ещё не полная проверка клавиатуры/accessibility для всех игр.
+- Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.

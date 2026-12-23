@@ -1374,3 +1374,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Static checks #51264364246 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51264364246.
 - Изменялись только browser tests; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Физическая Android Chrome/WebView-приёмка и реальная сенсорная/клавиатурная проверка на устройстве остаются ручными gate.
+
+
+### Playwright: keyboard arrows в 2048 — 2026-12-23
+
+- Browser smoke #51265126755 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. После проверки сенсорных кнопок тест отправляет ArrowLeft/ArrowUp/ArrowRight/ArrowDown, находит допустимый ход и подтверждает, что Undo возвращает исходную сетку и счётчик ходов. https://github.com/grexov2017-sys/Igra/actions/runs/51265126755.
+- Static checks #51265126727 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51265126727.
+- Keyboard smoke сейчас точечно покрывает Tetris, 2048, Maze, Hanoi и Sokoban; остальные игры и полная accessibility проверка остаются в работе.

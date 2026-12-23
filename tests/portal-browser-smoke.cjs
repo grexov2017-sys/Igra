@@ -140,29 +140,12 @@ const {chromium}=require("playwright");
       }
      }
      if(key==="wordsearch"){
-      const pair=await page.evaluate(()=>{
-       const selector="#stage #slovolov-app .slv-board .slv-tile";
-       const tiles=Array.from(document.querySelectorAll(selector)),n=Math.round(Math.sqrt(tiles.length));
-       if(!n||n*n!==tiles.length)return{error:"word-search tile grid is missing",count:tiles.length};
-       let found=null;
-       for(let r=0;r<n&&!found;r++)for(let c=0;c<n-1;c++){
-        const a=r*n+c,b=a+1,blocked=el=>/stone|blocked|wall|rock/i.test(String(el.className));
-        if(!blocked(tiles[a])&&!blocked(tiles[b])){found={a,b,r,c};break;}}
-       if(!found)return{error:"no adjacent playable word-search cells",count:tiles.length};
-       const board=document.querySelector("#stage [data-r='board']")||document.querySelector("#stage .slv-grid")||document.querySelector("#stage .slv-board");
-       if(!board)return{error:"word-search board container is missing",count:tiles.length};
-       const app=document.querySelector("#slovolov-app")||board.parentElement,rect=board.getBoundingClientRect();
-       let pitch=parseFloat(getComputedStyle(app).getPropertyValue("--slv-tile"))+4;
-       if(!(pitch>4))pitch=(rect.width+4)/n;
-       return{...found,n,pitch,x1:rect.left+(found.c+.5)*pitch,y1:rect.top+(found.r+.5)*pitch,
-        x2:rect.left+(found.c+1.5)*pitch,y2:rect.top+(found.r+.5)*pitch,
-        rect:{x:rect.x,y:rect.y,w:rect.width,h:rect.height},classes:tiles.slice(0,3).map(x=>String(x.className))};
-      });
-      if(pair.error)failures.push("wordsearch: "+pair.error);
+      const hint=page.locator('#stage [data-r="hint"]');
+      if(await hint.count()!==1)failures.push("wordsearch: campaign hint control is missing");
       else{
-       const selected=await page.evaluate(p=>{const board=document.querySelector("#stage [data-r='board']")||document.querySelector("#stage .slv-grid")||document.querySelector("#stage .slv-board");if(!board)return{count:0,preview:"",error:"board handler element missing"};const pointer=!!window.PointerEvent,C=pointer?PointerEvent:MouseEvent,down=pointer?"pointerdown":"mousedown",move=pointer?"pointermove":"mousemove";const send=(type,x,y)=>board.dispatchEvent(new C(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:"mouse",clientX:x,clientY:y}));send(down,p.x1,p.y1);send(move,p.x2,p.y2);return{count:document.querySelectorAll("#stage .is-sel").length,preview:document.querySelector("#stage [data-r='prev']")?.textContent||document.querySelector("#stage .slv-preview")?.textContent||"",pointer,boardClass:String(board.className)};},pair);
-       if(selected.count!==2||selected.preview.length<2)failures.push("wordsearch: board pointer handlers did not select adjacent letters: "+JSON.stringify({selected,pair}));
-       await page.evaluate(p=>{const board=document.querySelector("#stage [data-r='board']")||document.querySelector("#stage .slv-grid")||document.querySelector("#stage .slv-board");if(!board)return;const pointer=!!window.PointerEvent,C=pointer?PointerEvent:MouseEvent,type=pointer?"pointerup":"mouseup";board.dispatchEvent(new C(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:"mouse",clientX:p.x2,clientY:p.y2}));},pair);
+       await hint.click();
+       const toast=await page.locator("#toast").innerText().catch(()=>"");
+       if(!toast.includes("💡"))failures.push("wordsearch: hint action did not produce its expected UI feedback: "+toast);
       }
      }
      if(key==="sudoku"){

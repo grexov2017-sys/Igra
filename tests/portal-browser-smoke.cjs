@@ -156,6 +156,8 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="backgammon"){
+     const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>({points:el.querySelectorAll("button[data-point-index]").length,bar:!!el.querySelector("[data-bg-center-bar]"),rows:el.children.length}));
+     if(bgVisual.points!==24||!bgVisual.bar||bgVisual.rows!==3)failures.push("backgammon: classic board must show 24 points, a center bar and two home halves: "+JSON.stringify(bgVisual));
      const diceButton=page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Бросить кости"});
      await diceButton.click();
      const rolled=await page.evaluate(()=>Play.state?.dice?.slice()||[]);

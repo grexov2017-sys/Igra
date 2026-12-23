@@ -86,9 +86,9 @@ draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
  var board=E("div");board.className="um-bg-board";
- board.style.cssText="display:grid;grid-template-rows:1fr 1fr;gap:0;max-width:680px;margin:14px auto;padding:12px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
- var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(150px,34vw,220px);padding-bottom:7px;border-bottom:5px solid #241b28";
- var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(150px,34vw,220px);padding-top:7px";
+ board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:12px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(110px,25vw,160px);padding-bottom:5px;border-bottom:5px solid #241b28";
+ var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(110px,25vw,160px);padding-top:5px";
  function point(i,row){
   var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
   var b=gameBtn("",function(){
@@ -102,7 +102,7 @@ draw:function(S){
   },"btn btn-sm");
   b.setAttribute("data-point-index",String(i));
   b.setAttribute("aria-label","Пункт "+(i+1)+", "+(v?Math.abs(v)+" шашек":"пусто"));
-  b.style.cssText="position:relative;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:clamp(145px,32vw,210px);padding:4px 1px;border:1px solid "+(selected?"#ffe16a":"#c89b68")+";border-radius:3px;background:"+(selected?"linear-gradient(180deg,#ffc24766,#22d3ee44)":(i%2?"linear-gradient(180deg,#9b6250,#6d3e39)":"linear-gradient(180deg,#e1bc83,#9b704d)"))+";color:#f5eddf;box-shadow:"+(selected?"0 0 0 2px #22d3ee,0 0 12px #22d3ee88":"inset 0 0 7px #160d14aa")+";touch-action:manipulation;overflow:hidden";
+  b.style.cssText="position:relative;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:clamp(110px,25vw,160px);padding:4px 1px;border:1px solid "+(selected?"#ffe16a":"#c89b68")+";border-radius:3px;background:"+(selected?"linear-gradient(180deg,#ffc24766,#22d3ee44)":(i%2?"linear-gradient(180deg,#9b6250,#6d3e39)":"linear-gradient(180deg,#e1bc83,#9b704d)"))+";color:#f5eddf;box-shadow:"+(selected?"0 0 0 2px #22d3ee,0 0 12px #22d3ee88":"inset 0 0 7px #160d14aa")+";touch-action:manipulation;overflow:hidden";
   var tri=E("div");tri.style.cssText="position:absolute;"+(row==="top"?"top:0":"bottom:0")+";left:0;right:0;height:72%;background:"+(i%2?"#273b68":"#b58a55")+";clip-path:"+(row==="top"?"polygon(0 0,100% 0,50% 100%)":"polygon(50% 0,100% 100%,0 100%)")+";opacity:.94;pointer-events:none";
   b.appendChild(tri);
   var stack=E("div");stack.style.cssText="position:relative;z-index:1;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;gap:2px;width:100%;pointer-events:none";
@@ -115,7 +115,10 @@ draw:function(S){
  }
  for(var ti=23;ti>=12;ti--)point(ti,"top");
  for(var bi=0;bi<12;bi++)point(bi,"bottom");
- board.appendChild(top);board.appendChild(bottom);c.appendChild(board);
+ board.appendChild(top);
+ var centerBar=E("div");centerBar.setAttribute("data-bg-center-bar","true");centerBar.style.cssText="display:flex;align-items:center;justify-content:center;gap:18px;min-height:18px;padding:0 8px;background:linear-gradient(90deg,#241b28,#10182e 50%,#241b28);border-top:2px solid #d5ad78;border-bottom:2px solid #d5ad78;color:#f5eddf;font-size:10px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 3px #000";
+ centerBar.appendChild(E("span","","БАР · "+S.bar[1]+" ♙"));centerBar.appendChild(E("span","","♟ "+S.bar[-1]));
+ board.appendChild(centerBar);board.appendChild(bottom);c.appendChild(board);
  var boardNote=E("div","task","Светлые и синие шашки · верхняя и нижняя половины доски · центральный разделитель");
  boardNote.style.cssText="text-align:center;font-size:11px;opacity:.75;margin:-5px 0 8px";c.appendChild(boardNote);
  function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}
@@ -471,6 +474,7 @@ draw:function(S){
  a.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=-1;paint();}));
  a.appendChild(gameBtn(S.preview?"🙈 Скрыть образец":"👁️ Образец",function(){S.preview=!S.preview;paint();}));
  a.appendChild(gameBtn("🔄 Новый пазл",function(){Play.restart();}));
+ a.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";Array.from(a.children).forEach(function(btn){btn.style.minWidth="0";btn.style.whiteSpace="normal";});
  c.appendChild(a);c.appendChild(E("div","note","Каждый фрагмент имеет собственные выступы и выемки. Совмещай соседние края; можно перетаскивать детали или выбирать их касанием. Образец помогает сверить итоговую картинку."));mount(c);
 },
 help:"Пазлы: собирай оригинальную иллюстрацию из фигурных деталей с выступами и выемками."
@@ -484,9 +488,9 @@ gen:function(){
 draw:function(S){
  var c=gameCard("🫧 Шарики","Наводи прицел на поле и отпускай, чтобы выстрелить. Соединяй от трёх пузырьков одного цвета; непривязанные группы падают.");
  var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["зелёный","красный","жёлтый","синий"],emoji=["🟢","🔴","🟡","🔵"];
- var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));c.appendChild(info);
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));info.appendChild(E("span","chip","Следующий: "+labels[S.next]+" "+emoji[S.next]));c.appendChild(info);
  var board=E("div");board.setAttribute("data-bubble-board","true");board.setAttribute("role","application");board.setAttribute("aria-label","Поле пузырькового шутера: перемещай указатель для прицеливания, отпусти для выстрела");
- board.style.cssText="position:relative;isolation:isolate;touch-action:none;user-select:none;box-sizing:border-box;width:min(100%,430px);height:clamp(320px,110vw,430px);margin:14px auto 8px;padding:0;border:1px solid #5d8bb8;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
+ board.style.cssText="position:relative;isolation:isolate;touch-action:none;user-select:none;box-sizing:border-box;width:min(100%,430px);height:clamp(290px,96vw,390px);margin:14px auto 8px;padding:0;border:1px solid #5d8bb8;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
  function neighbors(r,col){var odd=r%2?1:0;return[[r,col-1],[r,col+1],[r-1,col-1+odd],[r-1,col+odd],[r+1,col-1+odd],[r+1,col+odd]];}
  function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
  function cell(r,col){return{x:62+col*100+(r%2?50:0),y:63+r*104};}
@@ -543,7 +547,7 @@ draw:function(S){
  board.setAttribute("tabindex","0");
  board.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();shoot(S.aimAngle||-90);}else if(e.key==="ArrowLeft"){S.aimAngle=Math.max(-150,(S.aimAngle||-90)-5);trajectory.style.transform="rotate("+S.aimAngle+"deg)";}else if(e.key==="ArrowRight"){S.aimAngle=Math.min(-30,(S.aimAngle||-90)+5);trajectory.style.transform="rotate("+S.aimAngle+"deg)";}});
  c.appendChild(board);
- var cannonInfo=E("div","chips");cannonInfo.appendChild(E("span","chip gold","Текущий: "+labels[S.ball]));cannonInfo.appendChild(E("span","chip","Следующий: "+labels[S.next]+" "+emoji[S.next]));c.appendChild(cannonInfo);
+ 
  var actions=E("div","acts");actions.appendChild(gameBtn("🎯 Выстрелить прямо",function(){shoot(-90);},"btn btn-sm btn-gold"));actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();},"btn btn-sm"));c.appendChild(actions);
  c.appendChild(E("div","note","Перемещай указатель или палец, чтобы навести пунктирную траекторию. Отпусти, чтобы выстрелить. Столкновение определяет место прилипания, стены отражают траекторию, группы из трёх и более лопаются, отдельные группы падают."));
  mount(c);

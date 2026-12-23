@@ -127,7 +127,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="chess"){
-     const more=page.locator('#stage .chesspro-ico[data-a="more"]');
+     const more=page.locator('#stage .chesspro-tile[data-a="more"]');
      if(await more.count()!==1)failures.push("chess: ChessPro settings control is missing");
      else{
       await more.click();
@@ -374,7 +374,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="anagram"){
-     const bank=page.locator("#stage .bank");
+     const bank=page.locator("#stage .ana .bank");
      if(await bank.count()<4)failures.push("anagram: visible letter bank is missing or incomplete");
      else{
       await bank.first().click();
@@ -383,7 +383,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="riddles"){
-     const input=page.locator("#stage input.field");
+     const input=page.locator("#stage input[type="text"]");
      await input.fill("НЕВОЗМОЖНОЕОТВЕТСТВИЕ");
      await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
      await page.waitForFunction(()=>document.querySelector("#stage .chip")?.textContent.includes("Попытка 2"),{timeout:3000});
@@ -443,7 +443,7 @@ const {chromium}=require("playwright");
       const input=page.locator('#stage input.cgi[data-ch="'+letter.ch+'"]').first();
       await input.fill(letter.plain);
       const after=await page.evaluate(ch=>({done:!!Play.state?.done?.[ch],used:Play.state?.used,plain:Play.state?.inv?.[ch]}),letter.ch);
-      if(!after.done||after.used!==letter.used+1||after.plain!==letter.plain)failures.push("cryptogram: correct letter input was not accepted: "+JSON.stringify({letter,after}));
+      if(!after.done||Object.keys(await page.evaluate(ch=>Play.state?.done||{},letter.ch)).length!==letter.done+1||after.plain!==letter.plain)failures.push("cryptogram: correct letter input was not accepted: "+JSON.stringify({letter,after}));
      }
     }
     if(key==="react"){

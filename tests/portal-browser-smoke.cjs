@@ -126,6 +126,33 @@ const {chromium}=require("playwright");
       }
      }
     }
+    if(key==="chess"){
+     const levelButtons=page.locator("#stage .seg.mt10 button");
+     if(await levelButtons.count()<4)failures.push("chess: expected four visible AI difficulty levels");
+     else await levelButtons.first().click();
+     const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),fen:CH.fen(Play.state.pos),hist:Play.state.hist.length,level:Play.state.level}));
+     if(before.level!==0)failures.push("chess: selecting the beginner AI level did not update game state: "+JSON.stringify(before));
+     else{
+      await page.locator('#stage .b2-sq[data-sq="52"]').click();
+      const selected=await page.evaluate(()=>({sel:Play.state?.sel,targets:Play.state?.targets?.map(m=>{const t=(m>>7)&127;return(t>>4)*8+(t&7);})||[],dots:document.querySelectorAll('#stage .b2-sq[data-sq="36"] .b2-dot').length}));
+      if(selected.sel!==100||!selected.targets.includes(36)||selected.dots<1)failures.push("chess: selecting the e2 pawn did not expose the legal e4 destination: "+JSON.stringify(selected));
+      else{
+       await page.locator('#stage .b2-sq[data-sq="36"]').click();
+       const playerMove=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
+       if(playerMove.hist!==1||!playerMove.thinking)failures.push("chess: e2-e4 did not start the AI reply: "+JSON.stringify(playerMove));
+       else{
+        await page.waitForFunction(()=>Play.state&&Play.state.hist.length>=2&&!Play.state.thinking,{timeout:30000});
+        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
+        if(afterAI.hist<2||afterAI.thinking)failures.push("chess: AI did not complete its reply: "+JSON.stringify(afterAI));
+        else{
+         await page.locator("#stage .acts button").filter({hasText:"↩️ Ход"}).click();
+         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg'}));
+         if(restored.hist!==0||restored.undo!==0||JSON.stringify(restored.board)!==JSON.stringify(before.board)||!restored.e2||restored.e4)failures.push("chess: undo did not restore the initial board after the AI reply: "+JSON.stringify(restored));
+        }
+       }
+      }
+     }
+    }
     if(key==="checkers"){
      await page.locator("#stage .seg button").first().click();
      const before=await page.evaluate(()=>{const s=Play.state,legal=CheckersCore.legal(s.pos);return{board:Array.from(s.pos.b),hist:s.hist.length,move:legal.length?{from:legal[0].from,to:legal[0].to}:null,thinking:s.thinking};});

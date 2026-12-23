@@ -1346,3 +1346,13 @@
 - Исправлен подтверждённый дефект в Hello World.html: глобальный Escape раньше сразу закрывал игру и не давал адаптеру «Блок-Пазла» выполнить собственную команду Escape (снять выбранную фигуру). Теперь событие сначала передаётся G.block.key; если адаптер обработал его, каталог не открывается. Статическая проверка закрепляет этот контракт.
 - Browser workflow автоматически пересобрал dist/Igra-standalone.html и создал commit 8438c2b3c4223d273af5d352bee96051598ce9b0 (build: publish verified standalone Igra distribution [skip ci]).
 - Клавиатурные runtime проверки покрывают Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram, Mines и Block Puzzle. Остальные игры и полная accessibility приёмка остаются в работе.
+
+
+
+### Generic Escape dispatch to active game — 2026-12-23
+
+- Browser smoke #51270960868 SUCCESS: multi-file + offline standalone; all 32 games and coloring album. https://github.com/grexov2017-sys/Igra/actions/runs/51270960868.
+- Static checks #51270960874 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51270960874.
+- Expanded the earlier Block Puzzle fix: Escape is now dispatched to the active game's own key handler before the portal exits to the catalog. If the adapter handles Escape, its own behavior wins (e.g. Block Puzzle deselects its tray piece; other adapters can clear their selection or pause). If no adapter handles it, the existing catalog exit remains.
+- Static workflow verifies the active adapter dispatch contract. Standalone distribution rebuilt automatically in commit 99813b742e89ba8cf91804877401c43bee780d27.
+- Android Chrome/WebView and full manual keyboard/accessibility checks remain outstanding.

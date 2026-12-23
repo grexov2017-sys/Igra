@@ -1419,3 +1419,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Найден и исправлен реальный конфликт: глобальный Escape handler вызывал Screens.games() до обработки клавиши адаптером Block Puzzle. В глобальном handler добавлена адресная передача Escape в G.block.key; проверка workflow теперь требует этот порядок.
 - Verified standalone был автоматически обновлён workflow build-коммитом 8438c2b3c4223d273af5d352bee96051598ce9b0.
 - Физическая Android Chrome/WebView-приёмка и полная клавиатурная доступность остальных игр остаются открытыми.
+
+
+
+### Generic Escape dispatch to active game adapter — 2026-12-23
+
+- Browser smoke #51270960868 SUCCESS: multi-file + offline standalone; all 32 games + coloring album. https://github.com/grexov2017-sys/Igra/actions/runs/51270960868.
+- Static checks #51270960874 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51270960874.
+- Extended the Block Puzzle regression fix to a general rule: the global Escape handler first asks the active adapter's key handler; handled Escape is consumed and does not navigate away. The existing catalog fallback remains for games that return false. This also makes adapter-level Escape handlers in other games reachable.
+- The standalone build was regenerated automatically in commit 99813b742e89ba8cf91804877401c43bee780d27.
+- Physical Android Chrome/WebView acceptance and full manual keyboard/accessibility testing remain open.

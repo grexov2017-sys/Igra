@@ -27564,7 +27564,7 @@ vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.38)");
 g.fillStyle=vg;g.fillRect(0,0,s,s);
 g.restore();}
 function loop(st){
-if(S!==st||!UI)return;
+if(S!==st||!UI||D.hidden||st.over){BAG.raf=0;return;}
 var now=nowMs(),dt=cl((now-(st._lt||now))/1000,0,.05);st._lt=now;
 if(!st.pops)st.pops=[];
 motion(st,dt,now);
@@ -27574,6 +27574,7 @@ for(var q=0;q<2;q++){var i=(Math.random()*N*N)|0,gg=st.b[i];
 if(gg&&gg.t>=0&&!gg.sw)gg.gl=now;}}
 paint(st,now);
 BAG.raf=W.requestAnimationFrame(function(){loop(st);});}
+D.addEventListener("visibilitychange",function(){if(D.hidden){if(BAG.raf){W.cancelAnimationFrame(BAG.raf);BAG.raf=0;}return;}if(S&&UI&&!S.over&&!BAG.raf)BAG.raf=W.requestAnimationFrame(function(){loop(S);});});
 /* --- ШАГ 4: спец-кристаллы · комбинации · камень --- */
 FEATURES.specials=true;
 function fxPush(st,arr,o){if(!st[arr])st[arr]=[];st[arr].push(o);if(st[arr].length>40)st[arr].shift();}
@@ -28931,7 +28932,7 @@ if(e.shiftKey&&st.sel>=0){trySwap(st,st.sel,idx(r,c));return true;}
 st.sel=idx(r,c);sync(st);return true;},
 hint:function(st){if(!st||!st.b)return;var m=hasMove(st);if(!m){reshuffle(st);sync(st);return;}
 st.hint=m;snd("hint");later(function(){st.hint=null;},2400);},
-resume:function(st){if(!st||!st.b)return;st.over=false;st.busy=false;st.moves+=5;sync(st);},
+resume:function(st){if(!st||!st.b)return;st.over=false;st.busy=false;st.moves+=5;sync(st);if(!D.hidden&&!BAG.raf)BAG.raf=W.requestAnimationFrame(function(){loop(st);});},
 help:"КрисТаллы: кампания 1 → 3000 без выбора сложности. Меняй соседние кристаллы, собирай 3+, каскады множат счёт. Цель и ходы -- в шапке."};
 function install(){var a=shell();if(!a||!a.G||!a.Play)return false;
 if(a.G.gems===ADAPTER)return true;

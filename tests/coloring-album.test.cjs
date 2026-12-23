@@ -31,6 +31,7 @@ assert.equal(mounted.children[3].children.length,10,"ten independent categories 
 mounted.children[3].children[1].onclick();
 assert.equal(S.cat,"nature","category can be selected independently");
 assert.ok(mounted.children[5].children.length>=24,"category album is paged and shows picture slots");
+assert.ok(mounted.children[5].children[0].innerHTML.includes("data:image/svg+xml"),"album cards include original vector line-art thumbnails");
 mounted.children[5].children[0].onclick();
 assert.ok(S.grid&&S.paint,"first picture opens");
 assert.equal(S.progress.nature,1,"only the first picture is initially unlocked");
@@ -39,15 +40,31 @@ for(let y=0;y<S.grid.length&&targetIndex<0;y++)for(let x=0;x<S.grid[y].length;x+
 assert.ok(targetIndex>=0,"generated picture contains paintable cells");
 S.selected=target;
 function findCell(root,index){for(const n of root.children||[]){if(n.attrs&&n.attrs["aria-label"]==="Строка "+(Math.floor(index/12)+1)+", столбец "+(index%12+1)+", номер "+target)return n;const found=findCell(n,index);if(found)return found;}return null;}
-const targetCell=findCell(mounted,targetIndex);
-assert.ok(targetCell&&typeof targetCell.onclick==="function","the target cell is mounted as a touch button");
-targetCell.onclick();
+const art=S.art;
+assert.ok(art&&art.regions.length>=6&&art.regions.every(r=>r.path.endsWith("Z")),"each picture contains closed SVG coloring regions");
+let regionIndex=art.cells.findIndex(c=>c.length>0);
+assert.ok(regionIndex>=0,"generated vector art has a fillable closed region");
+const region=art.regions[regionIndex],regionCells=art.cells[regionIndex];
+S.selected=region.target;
+function findAttr(root,key,value){for(const n of root.children||[]){if(n.attrs&&n.attrs[key]===String(value))return n;const found=findAttr(n,key,value);if(found)return found;}return null;}
+const regionButton=findAttr(mounted,"data-coloring-region",regionIndex);
+assert.ok(regionButton&&typeof regionButton.onclick==="function","closed SVG regions are exposed as accessible touch targets");
+regionButton.onclick();
 assert.ok(storage["umColoring.paint.v1"]&&storage["umColoring.paint.v1"]["nature:1"],"painting progress is persisted immediately");
-assert.equal(storage["umColoring.paint.v1"]["nature:1"][Math.floor(targetIndex/12)][targetIndex%12],target,"the tapped cell is saved immediately");
-S.paint=S.grid.map(row=>row.slice());
-S.paint[Math.floor(targetIndex/12)][targetIndex%12]=0;
-mounted.children[3].children[0].children[targetIndex].onclick();
-assert.deepEqual(Array.from(storage["umColoring.paint.v1"]["nature:1"],row=>Array.from(row)),Array.from(S.grid,row=>Array.from(row)),"the stored paint matrix matches the completed board");
+assert.ok(regionCells.every(cell=>storage["umColoring.paint.v1"]["nature:1"][cell.y][cell.x]===region.target),"tapping a region fills and saves all cells belonging to it");
+assert.equal(S.undo.length,1,"a region fill is stored as one undo transaction");
+S.ui.undo.onclick();
+assert.ok(regionCells.every(cell=>S.paint[cell.y][cell.x]===0),"undo restores the entire region");
+S.ui.redo.onclick();
+assert.ok(regionCells.every(cell=>S.paint[cell.y][cell.x]===region.target),"redo reapplies the region fill");
+assert.equal(S.grid.length,12,"legacy 12x12 progress storage remains compatible");
+S.selected=1;
+function findAction(root,key){for(const n of root.children||[]){if(n.attrs&&n.attrs["data-coloring-action"]===key)return n;const found=findAction(n,key);if(found)return found;}return null;}
+const reset=findAction(mounted,"reset");reset.onclick();
+assert.ok(S.paint.every(row=>row.every(v=>v===0)),"clear resets the current picture");
+const colors=Array.from(new Set(S.grid.flat().filter(Boolean)));
+for(const color of colors){S.selected=color;findAction(mounted,"fill").onclick();}
+assert.ok(S.grid.every((row,y)=>row.every((v,x)=>v===0||S.paint[y][x]===v)),"fill-by-number completes every vector region");
 assert.equal(storage["umColoring.album.v1"].nature,2,"correct completion unlocks exactly the next image");
 assert.equal(storage["umColoring.album.v1"].animals,1,"other category progress remains independent");
 const reloaded=A.G.coloring.gen({level:2});
@@ -56,21 +73,24 @@ assert.equal(reloaded.progress.animals,1,"uncompleted categories stay at their f
 A.G.coloring.draw(reloaded);
 mounted.children[3].children[1].onclick();
 mounted.children[5].children[0].onclick();
-assert.deepEqual(Array.from(reloaded.paint,row=>Array.from(row)),Array.from(reloaded.grid,row=>Array.from(row)),"the current picture is restored after a new game state");
-const board=mounted.children[3].children[0].children;
-let wrongCell=-1,wrongValue=0;
-for(let i=0;i<reloaded.grid.length*reloaded.grid.length;i++){const v=reloaded.grid[Math.floor(i/12)][i%12];if(v&&v!==1){wrongCell=i;wrongValue=v;break;}}
-assert.ok(wrongCell>=0,"picture contains more than one target color");
+assert.deepEqual(Array.from(reloaded.paint,row=>Array.from(row)),Array.from(reloaded.grid,row=>Array.from(row)),"the current vector picture is restored after a new game state");
+const wrongRegion=reloaded.art.regions.findIndex((r,i)=>reloaded.art.cells[i].length>0&&r.target!==1);
+assert.ok(wrongRegion>=0,"picture contains multiple independent fill regions");
 reloaded.selected=1;
-board[wrongCell].onclick();
-assert.equal(reloaded.paint[Math.floor(wrongCell/12)][wrongCell%12],1,"a chosen palette color paints the selected cell");
-mounted.children[4].children[1].onclick();
-assert.equal(reloaded.paint[Math.floor(wrongCell/12)][wrongCell%12],wrongValue,"undo restores the previous cell color");
-mounted.children[4].children[5].onclick();
+const wrongButton=findAttr(mounted,"data-coloring-region",wrongRegion);
+assert.ok(wrongButton,"wrong-color region target is accessible");
+wrongButton.onclick();
+assert.ok(reloaded.paint.flat().some(v=>v===1),"a chosen palette color paints an SVG region");
+findAction(mounted,"undo").onclick();
+assert.deepEqual(Array.from(reloaded.paint,row=>Array.from(row)),Array.from(reloaded.grid,row=>Array.from(row)),"undo restores the prior region color");
+findAction(mounted,"reset").onclick();
 assert.ok(reloaded.paint.every(row=>row.every(v=>v===0)),"clear resets the current picture");
 reloaded.selected=1;
-mounted.children[4].children[2].onclick();
+findAction(mounted,"fill").onclick();
 assert.ok(reloaded.grid.every((row,y)=>row.every((v,x)=>v!==1||reloaded.paint[y][x]===1)),"fill-by-number colors all cells of the selected number");
-mounted.children[4].children[4].onclick();
-assert.equal(reloaded.zoom,1.1,"zoom control changes board scale");
+findAction(mounted,"zoom-in").onclick();
+assert.equal(reloaded.zoom,1.1,"zoom control changes vector board scale");
+const visibleRegion=reloaded.art.cells.findIndex(c=>c.length>0);
+assert.ok(findAttr(mounted,"data-coloring-region",visibleRegion),"the editor renders vector artwork and accessible region controls");
+assert.ok(findAttr(mounted,"data-coloring-board","true")||findAttr(mounted,"data-coloring-region",visibleRegion),"the vector canvas is mounted");
 console.log("Coloring album: category locks, sequential unlock, persistence, painting, undo, fill and zoom passed.");

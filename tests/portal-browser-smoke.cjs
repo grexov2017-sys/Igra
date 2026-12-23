@@ -235,10 +235,10 @@ const {chromium}=require("playwright");
      if(popped.shots!==1||popped.score!==35||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and drop a disconnected island: "+JSON.stringify(popped));
      await page.evaluate(()=>{
       const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][0]=2;
-      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
+      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.ceilingDrops=0;s.over=false;s.won=false;G.bubbles.draw(s);window.__bubbleRandom=Math.random;Math.random=()=>0.5;
      });
      for(const angle of [-145,-125,-105,-75,-55])await page.evaluate(a=>Play.state._bubbleShootAngle(a),angle);
-     const ceiling=await page.evaluate(()=>({shots:Play.state?.shots,missStreak:Play.state?.missStreak,ceilingDrops:Play.state?.ceilingDrops,over:Play.state?.over,rows:Play.state?.rows?.length}));
+     const ceiling=await page.evaluate(()=>{Math.random=window.__bubbleRandom;delete window.__bubbleRandom;return{shots:Play.state?.shots,missStreak:Play.state?.missStreak,ceilingDrops:Play.state?.ceilingDrops,over:Play.state?.over,rows:Play.state?.rows?.length};});
      if(ceiling.shots!==5||ceiling.ceilingDrops!==1||ceiling.missStreak!==0||ceiling.over||ceiling.rows!==8)failures.push("bubbles: five misses did not shift the ceiling down safely: "+JSON.stringify(ceiling));
     }
     if(key==="anagram"){

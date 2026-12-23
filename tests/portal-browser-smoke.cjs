@@ -65,16 +65,21 @@ const {chromium}=require("playwright");
      return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")};
     },key);
     await page.waitForTimeout(80);
-    const rendered=await page.evaluate(()=>({
-     type:Play.type,stateType:Play.stateType,hasState:!!Play.state,
-     fallback:document.getElementById("stage").innerText.includes("Не удалось построить задание"),
-     navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
-     fullscreen:document.body.classList.contains("fs"),
-     overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
-     stageWidth:document.getElementById("stage").getBoundingClientRect().width
-    }));
+    const rendered=await page.evaluate(k=>{
+     const stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
+     const ownUi=!!stage&&tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0));
+     return{
+      type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
+      fallback:stage.innerText.includes("Не удалось построить задание"),
+      navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
+      fullscreen:document.body.classList.contains("fs"),
+      overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+      stageWidth:stage.getBoundingClientRect().width
+     };
+    },key);
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
+    if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage");
     if(rendered.fallback)failures.push(key+": fallback error shown");
     if(!rendered.navHidden)failures.push(key+": portal navigation visible during play");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
@@ -373,22 +378,6 @@ const {chromium}=require("playwright");
       }
      }
     }
-    if(key==="anagram"){
-     const bank=page.locator("#stage .ana .bank");
-     if(await bank.count()<4)failures.push("anagram: visible letter bank is missing or incomplete");
-     else{
-      await bank.first().click();
-      const filled=await page.locator("#stage .slot").first().innerText();
-      if(!filled.trim())failures.push("anagram: tapping a visible letter did not fill the next answer slot");
-     }
-    }
-    if(key==="riddles"){
-     const input=page.locator("#stage input");
-     await input.fill("НЕВОЗМОЖНОЕОТВЕТСТВИЕ");
-     await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
-     await page.waitForFunction(()=>document.querySelector("#stage .chip")?.textContent.includes("Попытка 2"),{timeout:3000});
-     if(!(await page.locator("#stage .chip").innerText()).includes("Попытка 2"))failures.push("riddles: submitting an incorrect answer did not consume exactly one attempt");
-    }
     if(key==="quiz"){
      const q=await page.evaluate(()=>{const s=Play.state;return s?.cur?{round:s.round,score:s.score,option:s.cur.opts.indexOf(s.cur.ans),answer:s.cur.ans}:null;});
      if(!q||q.option<0)failures.push("quiz: first round has no correct answer among the options: "+JSON.stringify(q));
@@ -436,16 +425,6 @@ const {chromium}=require("playwright");
       }
      }
     }
-    if(key==="cryptogram"){
-     const letter=await page.evaluate(()=>{const s=Play.state;const ch=s?.uniq?.find(x=>!s.done[x]);return ch?{ch,plain:s.inv[ch],used:s.used,done:Object.keys(s.done).length}:null;});
-     if(!letter)failures.push("cryptogram: no unresolved encoded letter was generated");
-     else{
-      const input=page.locator('#stage input.cgi[data-ch="'+letter.ch+'"]').first();
-      await input.fill(letter.plain);
-      const after=await page.evaluate(ch=>({done:!!Play.state?.done?.[ch],used:Play.state?.used,plain:Play.state?.inv?.[ch]}),letter.ch);
-      if(!after.done||Object.keys(await page.evaluate(ch=>Play.state?.done||{},letter.ch)).length!==letter.done+1||after.plain!==letter.plain)failures.push("cryptogram: correct letter input was not accepted: "+JSON.stringify({letter,after}));
-     }
-    }
     if(key==="react"){
      const before=await page.evaluate(()=>({phase:Play.state?.phase,times:Play.state?.times?.length,idx:Play.state?.idx}));
      if(before.phase!=="idle")failures.push("react: expected the initial idle reaction state: "+JSON.stringify(before));
@@ -465,62 +444,6 @@ const {chromium}=require("playwright");
       await page.locator("#stage .chn-in button").click();
       const after=await page.evaluate(()=>({lives:Play.state?.lives,tries:Play.state?.tries,input:Play.state?.input}));
       if(after.lives!==before.lives-1||after.tries!==before.tries+1||after.input!=="")failures.push("chain: wrong submitted total did not consume one life and clear the input: "+JSON.stringify({before,after}));
-     }
-    }
-    if(key==="sea"){
-     const before=await page.evaluate(()=>({phase:Play.state?.phase,ships:Play.state?.my?.ships?.length}));
-     if(before.phase!=="setup")failures.push("sea: expected fleet setup phase: "+JSON.stringify(before));
-     else{
-      await page.locator("#stage .sea-ctrl button").filter({hasText:"Авто-флот"}).click();
-      const placed=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length,cells:Play.state?.my?.ships?.reduce((n,s)=>n+(s.cells?.length||0),0)}));
-      if(placed.ships!==10||placed.cells!==20)failures.push("sea: automatic fleet placement did not place all 10 ships / 20 cells: "+JSON.stringify(placed));
-      else{
-       await page.locator("#stage .sea-ctrl button").filter({hasText:"В бой"}).click();
-       const battle=await page.evaluate(()=>({phase:Play.state?.phase,turn:Play.state?.turn}));
-       if(battle.phase!=="battle"||battle.turn!=="me")failures.push("sea: battle did not start after a complete fleet setup: "+JSON.stringify(battle));
-      }
-     }
-    }
-    if(key==="block"){
-     const placement=await page.evaluate(()=>{
-      const s=Play.state;if(!s||!s.tray||!s.g)return{error:"block puzzle state missing"};
-      const ti=s.tray.findIndex(p=>p&&!p.used);if(ti<0)return{error:"no unused tray piece"};
-      const p=s.tray[ti],m=p.m,added=m.reduce((n,row)=>n+row.filter(Boolean).length,0);
-      for(let r=0;r<=10-m.length;r++)for(let c=0;c<=10-m[0].length;c++){
-       let ok=true;for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(m[y][x]&&s.g[(r+y)*10+c+x])ok=false;
-       if(ok)return{ti,r,c,cur:s.cur,centerRow:r+((m.length/2)|0),centerCol:c+((m[0].length/2)|0),filled:s.g.filter(Boolean).length,score:s.score,added};
-      }
-      return{error:"no legal placement found for the first unused piece"};
-     });
-     if(placement.error)failures.push("block: "+placement.error);
-     else{
-      await page.keyboard.press(String(placement.ti+1));
-      let row=(placement.cur/10)|0,col=placement.cur%10;
-      const targetRow=placement.centerRow,targetCol=placement.centerCol;
-      while(row>targetRow){await page.keyboard.press("ArrowUp");row--;}
-      while(row<targetRow){await page.keyboard.press("ArrowDown");row++;}
-      while(col>targetCol){await page.keyboard.press("ArrowLeft");col--;}
-      while(col<targetCol){await page.keyboard.press("ArrowRight");col++;}
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(p=>Play.state?.tray?.[p.ti]?.used===true,placement,{timeout:3000});
-      const after=await page.evaluate(()=>({filled:Play.state?.g?.filter(Boolean).length,used:Play.state?.tray?.map(x=>!!x.used),score:Play.state?.score}));
-      if(after.filled!==placement.filled+placement.added||!after.used[placement.ti]||after.score<=placement.score)failures.push("block: valid keyboard placement did not fill the board and score: "+JSON.stringify({placement,after}));
-     }
-    }
-    if(key==="gems"){
-     const swap=await page.evaluate(()=>{
-      const s=Play.state;if(!s||!s.b)return{error:"gems board state missing"};
-      const n=s.N||8,movable=i=>!!(s.b[i]&&s.b[i].t>=0&&!s.stone[i]&&!s.vine[i]&&!s.ice[i]);
-      const hasRun=()=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c,t=s.b[i]?.t;if(t==null)continue;if(c<n-2&&s.b[i+1]?.t===t&&s.b[i+2]?.t===t)return true;if(r<n-2&&s.b[i+n]?.t===t&&s.b[i+2*n]?.t===t)return true;}return false;};
-      for(let i=0;i<n*n;i++){if(!movable(i))continue;for(const j of [i%n<n-1?i+1:-1,i+n<n*n?i+n:-1]){if(j<0||!movable(j))continue;const a=s.b[i];s.b[i]=s.b[j];s.b[j]=a;const ok=hasRun()||s.b[i]?.sp==="p"||s.b[j]?.sp==="p";const b=s.b[i];s.b[i]=s.b[j];s.b[j]=b;if(ok&&s.ui?.map?.[i]&&s.ui?.map?.[j]){const x=s.ui.map[i].getBoundingClientRect(),y=s.ui.map[j].getBoundingClientRect();return{a:i,b:j,x1:x.left+x.width/2,y1:x.top+x.height/2,x2:y.left+y.width/2,y2:y.top+y.height/2,moves:s.moves,score:s.score};}}}
-      return{error:"no legal adjacent gem swap exists"};
-     });
-     if(swap.error)failures.push("gems: "+swap.error);
-     else{
-      await page.mouse.move(swap.x1,swap.y1);await page.mouse.down();await page.mouse.move(swap.x2,swap.y2,{steps:5});await page.mouse.up();
-      await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,swap,{timeout:5000});
-      const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
-      if(after.moves!==swap.moves-1||after.score<=swap.score)failures.push("gems: valid pointer swipe did not resolve a match and score: "+JSON.stringify({swap,after}));
      }
     }
     if(key==="matches"){

@@ -1,15 +1,15 @@
 "use strict";
 const categories=[
- {id:"nature",q:"landscape nature mountains forest filetype:bitmap"},
- {id:"animals",q:"wildlife animals mammals birds filetype:bitmap"},
- {id:"sea",q:"ocean sea underwater coral reef filetype:bitmap"},
- {id:"space",q:"astronomy nebula planets galaxy filetype:bitmap"},
- {id:"cities",q:"city skyline streets panorama filetype:bitmap"},
- {id:"architecture",q:"historic modern architecture buildings filetype:bitmap"},
- {id:"travel",q:"travel landmarks scenic places filetype:bitmap"},
- {id:"art",q:"public domain painting still life art filetype:bitmap"},
- {id:"transport",q:"classic cars trains aircraft ships filetype:bitmap"},
- {id:"plants",q:"botanical flowers plants gardens filetype:bitmap"}
+ {id:"nature",category:"Category:Landscape photographs"},
+ {id:"animals",category:"Category:Wildlife photographs"},
+ {id:"sea",category:"Category:Underwater photographs"},
+ {id:"space",category:"Category:Astronomical images"},
+ {id:"cities",category:"Category:Cityscapes"},
+ {id:"architecture",category:"Category:Architecture"},
+ {id:"travel",category:"Category:Tourism"},
+ {id:"art",category:"Category:Paintings"},
+ {id:"transport",category:"Category:Vehicles"},
+ {id:"plants",category:"Category:Flowers"}
 ];
 const endpoint="https://commons.wikimedia.org/w/api.php"; // Official Wikimedia Commons MediaWiki Action API.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -25,7 +25,7 @@ function license(meta){
  const started=Date.now(),report=[];
  for(let i=0;i<categories.length;i++){
   const c=categories[i],u=new URL(endpoint);
-  Object.entries({action:"query",format:"json",formatversion:"2",generator:"search",gsrsearch:c.q,gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",iiprop:"url|size|extmetadata",iiurlwidth:"1280",maxlag:"5"}).forEach(([k,v])=>u.searchParams.set(k,v));
+  Object.entries({action:"query",format:"json",formatversion:"2",generator:"categorymembers",gcmtitle:c.category,gcmtype:"file",gcmlimit:"30",prop:"imageinfo",iiprop:"url|size|extmetadata",iiurlwidth:"1280",maxlag:"5"}).forEach(([k,v])=>u.searchParams.set(k,v));
   const response=await fetch(u,{headers:{"User-Agent":"IgraPuzzleCatalog/1.0 (https://github.com/grexov2017-sys/Igra; open-source educational game)","Accept":"application/json"}});
   if(!response.ok)throw new Error("Commons API HTTP "+response.status+" for "+c.id);
   const data=await response.json();
@@ -35,7 +35,7 @@ function license(meta){
    const info=p.imageinfo&&p.imageinfo[0],m=info&&info.extmetadata||{},lic=license(m);
    return info&&lic&&info.thumburl&&info.descriptionshorturl&&info.width>=1600&&info.height>=1000?{id:String(p.pageid),title:p.title,license:lic,width:info.width,height:info.height}:null;
   }).filter(Boolean);
-  report.push({category:c.id,found:pages.length,valid:valid.length,sample:valid.slice(0,2)});
+  report.push({category:c.id,sourceCategory:c.category,found:pages.length,valid:valid.length,sample:valid.slice(0,2)});
   process.stdout.write(JSON.stringify({step:i+1,total:categories.length,...report[report.length-1],elapsedSeconds:Math.round((Date.now()-started)/1000)})+"\n");
   if(i<categories.length-1)await sleep(1200);
  }

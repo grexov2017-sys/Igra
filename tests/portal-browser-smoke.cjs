@@ -75,12 +75,12 @@ const {chromium}=require("playwright");
       navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
       fullscreen:document.body.classList.contains("fs"),
       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
-      stageWidth:stage.getBoundingClientRect().width
+      stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
      };
     },key);
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
-    if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage");
+    if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage; text="+rendered.stageText+"; classes="+rendered.stageClasses.join("|"));
     if(rendered.fallback)failures.push(key+": fallback error shown");
     if(!rendered.navHidden)failures.push(key+": portal navigation visible during play");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");

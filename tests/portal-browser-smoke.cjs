@@ -126,6 +126,7 @@ const {chromium}=require("playwright");
      };
     });
     try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
+    if(key==="jigsaw")await page.waitForFunction(()=>{const p=document.querySelector('#stage [data-game-root="jigsaw"] [data-piece-id]');return!!p&&p.getBoundingClientRect().width>1;});
     await page.screenshot({path:path.join(screenshotDir,screenshotSet+"-"+key+".png")});
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");

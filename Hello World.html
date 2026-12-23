@@ -16536,7 +16536,8 @@ runAIRegression:function(){
  var tasks=[];
  try{tasks.push(ChessBrain.test().then(function(r){report.chess=r;},function(e){report.chess={ok:false,error:String(e&&e.message||e)};}));}
  catch(e){report.chess={ok:false,error:String(e&&e.message||e)};}
- try{var ckai=win.__UM_DEBUG__&&win.__UM_DEBUG__.CKAI;if(ckai&&typeof ckai.selfTest==="function")report.checkers=ckai.selfTest();else report.checkers={passed:false,error:"checkers-self-test-unavailable"};}catch(e){report.checkers={passed:false,error:String(e&&e.message||e)};}\n try{if(win.SmartBrainAI){report.hub=win.SmartBrainAI.selfTest();report.adapters=win.SmartBrainAI.diagnostics();}else report.hub={ok:false,error:"smart-brain-ai-unavailable"};}
+ try{var ckai=win.__UM_DEBUG__&&win.__UM_DEBUG__.CKAI;if(ckai&&typeof ckai.selfTest==="function")report.checkers=ckai.selfTest();else report.checkers={passed:false,error:"checkers-self-test-unavailable"};}catch(e){report.checkers={passed:false,error:String(e&&e.message||e)};}
+ try{if(win.SmartBrainAI){report.hub=win.SmartBrainAI.selfTest();report.adapters=win.SmartBrainAI.diagnostics();}else report.hub={ok:false,error:"smart-brain-ai-unavailable"};}
  catch(e){report.hub={ok:false,error:String(e&&e.message||e)};}
  try{if(win.UMBackgammonRules&&typeof win.UMBackgammonRules.selfTest==="function")report.backgammon=win.UMBackgammonRules.selfTest();}
  catch(e){report.backgammon={passed:false,error:String(e&&e.message||e)};}

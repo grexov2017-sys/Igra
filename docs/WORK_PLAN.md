@@ -1406,32 +1406,23 @@
 - Эти проверки покрывают автоматический lifecycle smoke, но не реальное завершение браузерного процесса/Android OS kill. Физическая Android Chrome/WebView-приёмка остаётся открытой.
 
 
-### Wordle dictionary mount lifecycle — 2026-12-23 (CI pending)
+### Wordle page-adapter lifecycle — observer migration verified (2026-12-23)
 
-- В трёх активных Wordle dictionary adapters обнаружены постоянные 900–1200 ms интервалы, которые регулярно проверяли DOM даже вне игры. Монтирование кнопки переведено на наблюдение за `#stage` через `MutationObserver`; начальный mount выполняется один раз, последующие DOM-переходы обрабатываются по событию.
-- Для браузеров без `MutationObserver` сохранён прежний interval fallback; словарь, сетевые источники, локальные ключи и формат кэша не менялись.
-- Source commit: `ea0aa137c61a3e871e498c085199c12ef35206e7`; regression test commit: `bef52bcc4e1d8feb094c91ade1fbc81a1677229c`.
-- Добавлена динамическая проверка observer target/options, однократного initial mount, отсутствия polling в современных браузерах и legacy fallback.
-- Portal Static #51276472325 для test commit ещё выполняется: https://github.com/grexov2017-sys/Igra/actions/runs/51276472325.
-- Portal Static #51276427948 и Mobile Browser Smoke #51276427830 для source commit ещё выполняются: https://github.com/grexov2017-sys/Igra/actions/runs/51276427948 и https://github.com/grexov2017-sys/Igra/actions/runs/51276427830.
-- Не отмечать эту работу принятой до зелёного CI и browser smoke. Android Chrome/WebView не проверялся.
+- Убраны пять постоянных page-wide polling loops Wordle: три dictionary adapters (900–1200 ms), noun-only gate (700 ms) и hard-mode painter (600 ms). Все пять теперь синхронизируются по изменениям `#stage` через `MutationObserver`; каждый выполняет initial sync один раз. Для старых браузеров без MutationObserver сохранён interval fallback.
+- Игровые правила, scoring/hard mode, словари, сетевые источники, Supabase calls, localStorage/DB keys, cache format и пользовательские данные не менялись.
+- Source commits: dictionary adapters `ea0aa137c61a3e871e498c085199c12ef35206e7`; noun gate `533bc96883faf170e12bdc55d023bb0859ac6ed9`; hard-mode painter `4f60b168c78accd05180f3db6f49d6b57c1c144d`.
+- Lifecycle regression coverage: `tests/wordle-lifecycle.test.cjs`; final test commit `59729d4bc7cd33e2e81bf5fdd0d6cd042174f937`. Проверяются observer target/options, initial sync, отсутствие современного polling и legacy fallback.
+- Portal Static #51279133606 SUCCESS, все 48 шагов: https://github.com/grexov2017-sys/Igra/actions/runs/51279133606.
+- Portal Mobile Browser Smoke #51278759072 SUCCESS: multi-file portal + offline standalone, все 32 основные игры, responsive/launch/exit checks: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
+- Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
+- Android Chrome/WebView на физическом устройстве не проверялся; ручная приёмка остаётся отдельным открытым gate.
 
+### Sea Battle bonus adapter timer lifecycle — исправление и проверка (2026-12-23)
 
-### Sea Battle bonus adapter timer lifecycle — 2026-12-23 (CI pending)
-
-- В bs2JS найден неограниченный 400 ms interval: он создавался при установке page-level adapter и продолжал тикать вне «Морского боя» и в фоне.
-- Переведено на lifecycle ownership: interval создаётся только при активном состоянии Sea Battle, отслеживается через #stage MutationObserver, останавливается при visibilitychange в background и синхронно очищается через G.sea.stop. При возвращении в игру создаётся ровно один interval; cadence игрового таймера остаётся 400 ms.
-- Source commit: 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; последующее восстановление wrapper установки adapter: 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
-- Добавлена динамическая регрессия в tests/sea-battle-lifecycle.test.cjs: отсутствие фонового poll, stage observer target/options, запуск только при активной игре, единичный interval, остановка при background/exit и повторный запуск.
-- Mobile browser smoke #51277938123 SUCCESS: multi-file portal + offline standalone; все 32 основные игры запустились и прошли responsive/exit smoke. https://github.com/grexov2017-sys/Igra/actions/runs/51277938123.
-- Coloring Album Checks #51278398124 SUCCESS на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
-- Portal Static #51278398068 и Mobile Browser Smoke #51278398143 на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94 ещё выполняются; не отмечать тест lifecycle завершённым до получения результата. https://github.com/grexov2017-sys/Igra/actions/runs/51278398068 и https://github.com/grexov2017-sys/Igra/actions/runs/51278398143.
-- Android Chrome/WebView на физическом устройстве не проверялся.
-
-
-### Lifecycle verification results — Wordle and Sea Battle — 2026-12-23
-
-- Wordle dictionary adapters, strict-noun gate and hard-mode controls: Portal Static #51277774504 SUCCESS; Mobile Browser Smoke #51277813723 SUCCESS (multi-file portal + offline standalone, all 32 games). Coloring Album Checks #51277744716 SUCCESS. The Wordle observer changes and singleton dictionary-control follow-up are accepted by automated CI. Physical Android remains untested.
-- Sea Battle bonus timer: the first VM harness run exposed a cross-realm strict-object comparison in the test (not a game failure). Replaced it with explicit boolean assertions. Portal Static #51279133606 SUCCESS on test commit f465c5636463bfbbab8a18624e12423440afcc7b. Mobile Browser Smoke #51278759072 SUCCESS on source commit c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe; all 32 games passed in multi-file and offline standalone. Coloring Album Checks #51278759145 SUCCESS. The lifecycle regression is now verified.
-- Sea Battle timer lifecycle commits: source 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; syntax repair c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe; regression harness f465c5636463bfbbab8a18624e12423440afcc7b.
-- Physical Android Chrome/WebView acceptance, real OS process termination and manual touch/orientation checks remain open.
+- 400 ms bonus timer теперь принадлежит активному экрану Sea Battle: запуск по stage observer, остановка при background, синхронный teardown через `G.sea.stop`, повторный запуск без дубликатов; игровая cadence 400 ms сохранена.
+- В промежуточной реализации были найдены и исправлены ошибки установки wrapper (лишняя вложенная функция/скобка) и cross-realm сравнения options в VM-тесте. Финальный source содержит один корректный install scope; regression проверяет запуск, повторный вход, background и exit.
+- Final adapter syntax fix: `c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe`; cross-realm test fix: `f465c5636463bfbbab8a18624e12423440afcc7b`.
+- Portal Static #51279133606 SUCCESS, все 48 шагов; Sea Battle lifecycle regression прошла: https://github.com/grexov2017-sys/Igra/actions/runs/51279133606.
+- Portal Mobile Browser Smoke #51278759072 SUCCESS: все 32 основные игры в multi-file и offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
+- Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
+- Android Chrome/WebView физическая приёмка остаётся открытой. Следующий шаг: продолжить lifecycle-аудит остальных game/page adapters по одному подтверждённому риску за раз.

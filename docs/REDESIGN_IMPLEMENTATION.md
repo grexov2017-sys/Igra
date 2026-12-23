@@ -1490,13 +1490,6 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Physical Android Chrome/WebView acceptance remains outstanding. Next: continue lifecycle audit of the remaining game/page adapters and add targeted regression coverage only for confirmed risks.
 
 
-### Sudoku background timer lifecycle — 2026-12-23 (CI pending)
-
-- Added Sudoku to the timed-game background suspend/resume path. Hidden state clears its 1s elapsed-time interval and resets the handle; foreground redraw reattaches a single interval while preserving the original elapsed-time baseline.
-- Browser smoke now captures Sudoku's timer handle and asserts that it is zero in background and replaced on foreground. Source b366f1ecbc621c0e16d2e9614768a63f008150dc; test ea60f31e1a03297460af77d49cdadd259d424cd9.
-- Portal Static and Mobile Browser Smoke are pending; Android physical acceptance remains open.
-
-
 ### Sudoku elapsed-time timer — background/foreground lifecycle verified (2026-12-23)
 
 - Added `sudoku` to the global visibility lifecycle dispatch. Backgrounding clears `S.tmr` and resets its handle; returning to the visible active game redraws Sudoku and starts one fresh timer.

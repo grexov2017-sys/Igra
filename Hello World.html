@@ -34486,6 +34486,36 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
       return { ok: false, reason: "adapter-error", message: String(error && error.message || error).slice(0, 180), move: null, level: level };
     }
   }
+  function selfTest() {
+    var id = "__hub_self_test__", checks = { validMove: false, illegalMoveRejected: false, noMovesHandled: false };
+    try {
+      adapters[id] = {
+        legalMoves: function (state) { return Array.isArray(state.moves) ? state.moves : []; },
+        applyMove: function (state, move) { return { value: state.value, move: move }; },
+        sameMove: function (a, b) { return a === b; },
+        chooseMove: function (state) { return state.candidate; }
+      };
+      var valid = recommend(id, { moves: [1, 2], candidate: 2, value: "test" }, { level: "normal", adaptive: false });
+      checks.validMove = !!(valid.ok && valid.move === 2);
+      var invalid = recommend(id, { moves: [1, 2], candidate: 3, value: "test" }, { level: "normal", adaptive: false });
+      checks.illegalMoveRejected = !!(!invalid.ok && invalid.reason === "illegal-ai-output");
+      var empty = recommend(id, { moves: [], candidate: null, value: "test" }, { level: "normal", adaptive: false });
+      checks.noMovesHandled = !!(empty.ok && empty.move === null && empty.reason === "no-legal-moves");
+    } catch (e) {
+      checks.error = String(e && e.message || e).slice(0, 180);
+    } finally {
+      delete adapters[id];
+    }
+    checks.passed = checks.validMove && checks.illegalMoveRejected && checks.noMovesHandled;
+    checks.scope = "hub-contract-only; does not replace browser tests of game engines";
+    return checks;
+  }
+  function diagnostics() {
+    var ids = Object.keys(adapters);
+    return { version: 1, registered: ids, expected: ["chess", "checkers", "sea", "backgammon"],
+      missing: ["chess", "checkers", "sea", "backgammon"].filter(function (id) { return ids.indexOf(id) < 0; }),
+      hubSelfTest: selfTest() };
+  }
   function observe(id, outcome) {
     var p = profile(id), result = outcome === "win" ? "win" : (outcome === "loss" ? "loss" : "draw");
     p.played++;
@@ -34513,7 +34543,7 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
   w.SmartBrainAI = {
     version: 1, levels: LEVELS, register: register, hasAdapter: function (id) { return !!adapters[cleanGameId(id)]; },
     recommend: recommend, observe: observe, profile: snapshot, resetProfile: reset,
-    resolveLevel: chooseLevel
+    resolveLevel: chooseLevel, selfTest: selfTest, diagnostics: diagnostics
   };
 })(window);
 </script>
@@ -34677,6 +34707,15 @@ install();
 =====================================================================
 -->
 
+<!-- SMART BRAIN AI HUB DIAGNOSTICS · 2026-12-23:
+     Added a non-invasive Hub self-test for valid candidate acceptance, illegal
+     candidate rejection, and empty legal-move handling. The temporary synthetic
+     adapter is removed in finally and is never retained as a game adapter.
+     Added diagnostics() to report registered/missing game adapters and Hub test
+     result. This validates the shared gateway contract only; it does not claim
+     browser, Android, strategy-strength, or full-game validation. Stage 39 remains
+     open until real game-engine/browser tests and complete AI match tests pass.
+-->
 <!-- GAMEPLAY VISUAL PASS 16.4.21:
      Bubbles rebuilt from column-drop placeholder into a staggered hex bubble field:
      visible glossy bubble sprites, current/next launcher, six-neighbour grouping,

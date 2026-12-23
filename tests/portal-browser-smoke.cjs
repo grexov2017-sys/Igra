@@ -644,8 +644,9 @@ const {chromium}=require("playwright");
   const homeState=await page.evaluate(()=>{
    const grids=Array.from(document.querySelectorAll("#stage .um-game-grid"));
    const tasks=Array.from(document.querySelectorAll("#stage .um-daily-list .um-daily-task"));
-   return{recent:grids[0]?.querySelectorAll(".um-game").length||0,favorites:grids[1]?.querySelectorAll(".um-game").length||0,daily:tasks.length,enabledDaily:tasks.filter(b=>!b.disabled).length,dbFavorites:DB.get("umPortal.favoriteGames",[]),localFavorites:localStorage.getItem("umPortal.favoriteGames"),dbOk:DB.ok,sections:document.getElementById("stage")?.innerText||""};
+   return{home:!!document.querySelector("#stage .um-home-hero"),recent:grids[0]?.querySelectorAll(".um-game").length||0,favorites:grids[1]?.querySelectorAll(".um-game").length||0,daily:tasks.length,enabledDaily:tasks.filter(b=>!b.disabled).length,dbFavorites:DB.get("umPortal.favoriteGames",[]),localFavorites:localStorage.getItem("umPortal.favoriteGames"),dbOk:DB.ok,sections:document.getElementById("stage")?.innerText||""};
   });
+  assert.ok(homeState.home,"Главная tab opens the redesigned home screen: "+JSON.stringify(homeState));
   assert.ok(homeState.recent>0,"home shows recently played games after actual launches");
   assert.ok(homeState.favorites>0,"home shows the saved favorite after reload: "+JSON.stringify(homeState));
   assert.ok(homeState.daily>0&&homeState.enabledDaily>0,"home shows actionable daily tasks");

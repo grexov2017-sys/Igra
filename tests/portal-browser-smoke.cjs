@@ -141,37 +141,45 @@ const {chromium}=require("playwright");
       }
      }
      if(key==="wordsearch"){
-      const diagnostic=await page.evaluate(()=>({
-       engine:typeof window.GameSlovolov,engineInit:typeof window.GameSlovolov?.init,engineKeys:Object.keys(window.GameSlovolov||{}),
-       debug:typeof window.__UM_DEBUG__,debugPlay:!!window.__UM_DEBUG__?.Play,adapter:typeof G.wordsearch?.draw,
-       adapterSource:String(G.wordsearch?.draw||"").slice(0,500),
-       state:Play.state?{level:Play.state.level,ui:!!Play.state.ui,uiRoot:!!Play.state.ui?.root,keys:Object.keys(Play.state)}:null,
-       root:!!document.querySelector("#stage #slovolov-app"),
-       stage:document.querySelector("#stage")?.innerText.slice(0,900)||"",
-       template:!!document.getElementById("slvTpl"),
-       hint:!!document.querySelector("#stage [data-r='hint']"),
-       bodyGame:document.body.getAttribute("data-game")
-      }));
-      if(!diagnostic.root||!diagnostic.state?.uiRoot)failures.push("wordsearch: campaign engine did not mount its own app: "+JSON.stringify(diagnostic));
-      const reset=page.locator("#stage").getByText("Заново",{exact:false}).first();
-      if(!(await reset.count()))failures.push("wordsearch: visible reset control is missing: "+JSON.stringify(diagnostic));
+      const target=await page.evaluate(()=>{
+       const s=Play.state,p=s?.slv?.placed?.[0];
+       return p?{word:p.word,size:s.slv.size,cells:p.cells,found:Object.keys(s._slvFound||{}).length}:{error:"first placed word is missing from the generated campaign"};
+      });
+      if(target.error)failures.push("wordsearch: "+target.error);
       else{
-       await reset.click();
-       const toast=await page.locator("#toast").innerText().catch(()=>"");
-       if(!toast.includes("Поле возвращено к началу"))failures.push("wordsearch: reset action did not restore the board: "+toast);
+       const points=[];
+       for(const [r,c] of target.cells){
+        const cell=page.locator('#stage .slv-cell[data-r="'+r+'"][data-c="'+c+'"]');
+        const rect=await cell.boundingBox();
+        if(!rect){points.length=0;break;}
+        points.push({x:rect.x+rect.width/2,y:rect.y+rect.height/2});
+       }
+       if(points.length!==target.cells.length)failures.push("wordsearch: a generated answer path has no visible touch cells");
+       else{
+        await page.mouse.move(points[0].x,points[0].y);
+        await page.mouse.down();
+        for(let i=1;i<points.length;i++)await page.mouse.move(points[i].x,points[i].y,{steps:1});
+        await page.mouse.up();
+        await page.waitForFunction(w=>!!Play.state?._slvFound?.[w],target.word,{timeout:3000});
+        const found=await page.evaluate(w=>({saved:!!Play.state?._slvFound?.[w],done:document.querySelectorAll("#stage .slv-word.done").length,status:document.querySelector("#stage .slv-status")?.textContent||""}),target.word);
+        if(!found.saved||found.done!==1)failures.push("wordsearch: pointer swipe did not find the generated word: "+JSON.stringify({target,found}));
+       }
       }
-      const controls=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Подсказка|Заново|Сброс/.test(b.innerText||"")).map(b=>{const r=b.getBoundingClientRect();return{text:b.innerText.trim(),className:String(b.className),x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility,handler:!!b.onclick};}));
-      const hintButton=page.locator("#stage button").filter({hasText:"Подсказка"}).first();
-      if(await hintButton.count()!==1)failures.push("wordsearch: exact hint button is missing: "+JSON.stringify({controls,diagnostic}));
-      else{
-       await page.waitForFunction(()=>!document.querySelector("#toast")?.classList.contains("on"),null,{timeout:3000});
-       await hintButton.click();
-       await page.waitForTimeout(120);
-       const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",active:!!document.querySelector("#toast")?.classList.contains("on"),highlighted:document.querySelectorAll("#stage .is-hint").length}));
-       if(!feedback.active||(!feedback.toast.includes("💡")&&feedback.highlighted<1))failures.push("wordsearch: hint button did not trigger fresh hint feedback: "+JSON.stringify({feedback,controls}));
-      }
+      const controls=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage .slv-actions button")).map(b=>{const r=b.getBoundingClientRect();return{text:b.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height};}));
+      const hintRect=controls.find(x=>x.text.includes("Подсказка")),resetRect=controls.find(x=>x.text.includes("Заново"));
+      if(!hintRect||!resetRect)failures.push("wordsearch: hint/reset controls are missing: "+JSON.stringify(controls));
+      else if(hintRect.x+hintRect.w>resetRect.x+1&&resetRect.x+resetRect.w>hintRect.x+1&&hintRect.y+hintRect.h>resetRect.y+1&&resetRect.y+resetRect.h>hintRect.y+1)failures.push("wordsearch: hint and reset touch targets overlap: "+JSON.stringify(controls));
+      const reset=page.locator("#stage .slv-actions button").filter({hasText:"Заново"});
+      await reset.click();
+      await page.waitForFunction(()=>Play.state&&Object.keys(Play.state._slvFound||{}).length===0,{timeout:3000});
+      const restored=await page.evaluate(()=>({found:Object.keys(Play.state?._slvFound||{}).length,done:document.querySelectorAll("#stage .slv-word.done").length,status:document.querySelector("#stage .slv-status")?.textContent||""}));
+      if(restored.found!==0||restored.done!==0)failures.push("wordsearch: reset did not clear the found-word progress: "+JSON.stringify(restored));
+      await page.locator("#stage .slv-actions button").filter({hasText:"Подсказка"}).click();
+      await page.waitForFunction(()=>document.querySelectorAll("#stage .slv-cell.hint").length>0&&/Подсказка:/.test(document.querySelector("#stage .slv-status")?.textContent||""),{timeout:2000});
+      const hinted=await page.evaluate(()=>({cells:document.querySelectorAll("#stage .slv-cell.hint").length,status:document.querySelector("#stage .slv-status")?.textContent||""}));
+      if(hinted.cells<1||!hinted.status.includes("Подсказка"))failures.push("wordsearch: hint did not highlight the first letter of an unfound word: "+JSON.stringify(hinted));
      }
-     if(key==="sudoku"){
+          if(key==="sudoku"){
      const sudokuUi=await page.evaluate(()=>{const g=document.querySelector("#stage .sd"),p=g?.parentElement,c=g?.closest(".card"),cell=g?.querySelector(".sdc"),r=cell?.getBoundingClientRect();return{cells:document.querySelectorAll("#stage .sd .sdc").length,width:g?.getBoundingClientRect().width||0,computed:g?getComputedStyle(g).width:"",inline:g?.style.width||"",parent:p?.getBoundingClientRect().width||0,card:c?.getBoundingClientRect().width||0,cardInline:c?.getAttribute("style")||"",stage:document.querySelector("#stage")?.clientWidth||0,cellWidth:r?.width||0,cellHeight:r?.height||0,zoom:getComputedStyle(document.body).zoom,transform:g?getComputedStyle(g).transform:""};});
      if(sudokuUi.cells!==81)failures.push("sudoku: expected an 81-cell board");
      if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width (metrics="+JSON.stringify(sudokuUi)+")");

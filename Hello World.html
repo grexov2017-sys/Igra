@@ -33191,6 +33191,29 @@ draw:function(S){
   }
   return best;
  }
+ function backgammonSelfTest(){
+  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false};
+  try{
+   var opening=backgammonTurnSearch({p:(function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return p;})(),bar:{1:0,"-1":0},off:{1:0,"-1":0}},[1,2]);
+   checks.openingUsesBothDice=!!(opening&&opening.used===2&&opening.moves.length===2);
+   var barPos={p:Array(24).fill(0),bar:{1:0,"-1":1},off:{1:0,"-1":0}};
+   barPos.p[0]=-14;barPos.p[23]=2;barPos.p[22]=1;
+   var barPlan=backgammonTurnSearch(barPos,[1,2]);
+   checks.barEntryHasPriority=!!(barPlan.moves.length&&barPlan.moves[0].from===null&&barPlan.moves[0].to===22);
+   var hitPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   hitPos.p[5]=-1;hitPos.p[3]=1;hitPos.p[23]=14;
+   var hitPlan=backgammonTurnSearch(hitPos,[2]);
+   checks.blotCanBeHit=!!(hitPlan.moves.length&&hitPlan.moves[0].from===5&&hitPlan.moves[0].to===3);
+   var highPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   highPos.p[0]=-1;highPos.p[23]=15;
+   var highPlan=backgammonTurnSearch(highPos,[1,6]);
+   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
+  }catch(error){checks.error=String(error&&error.message||error);}
+  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove;
+  checks.scope="backgammon search rules only; does not replace complete browser matches or online tests";
+  return checks;
+ }
+ window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,selfTest:backgammonSelfTest};
  function backgammonAiTurn(){
   if(S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
@@ -35105,6 +35128,32 @@ K. ИСТОЧНИКОВЫЙ СНИМОК И ПРОЦЕДУРА ПРОДОЛЖЕ�
 Подготовить и выполнить исполняемые регрессионные тесты AI Hub и адаптеров в браузерной среде; затем перейти к полным партиям шахмат/шашек на пяти уровнях, после чего отдельно проверить нарды и Морской бой. Проверить порядок загрузки адаптеров и фактическую регистрацию backgammon после запуска игры.
 
 СТАТУС ЭТАПА 39: НЕ ЗАВЕРШЁН. Код игры в этом шаге не менялся; изменён только журнал аудита.
+======================================================================
+
+
+======================================================================
+ЖУРНАЛ ПРОДОЛЖЕНИЯ ЭТАПА 39 — 2026-12-23 (ПОДЭТАП: НАРДЫ)
+======================================================================
+Исходный blob перед изменением: 8646bd0cefc6c2239bede473095de38d84663b12
+Файл: Hello World.html | Ветка: main
+
+ИЗМЕНЕНИЕ КОДА:
+Добавлен диагностический интерфейс window.UMBackgammonRules для поиска ходов и оценки позиции. В него добавлен backgammonSelfTest() с четырьмя детерминированными сценариями:
+1. Стартовая позиция — использование обеих костей, если это возможно.
+2. Приоритет обязательного входа шашки с бара.
+3. Возможность побить одиночную шашку соперника.
+4. Правило старшей кости, если можно использовать только одну из двух разных костей.
+
+ВАЖНО: тесты добавлены в исходник, но не объявляются пройденными. Они должны быть исполнены в реальном браузере после открытия игры «Нарды»: window.UMBackgammonRules.selfTest(). Результат и ошибки нужно зафиксировать после фактического запуска.
+
+ОСТАЮТСЯ НЕПРОВЕРЕННЫМИ:
+- полная партия против ИИ на каждом из пяти уровней;
+- корректность всех возможных комбинаций костей, бара, ударов и выведения;
+- мобильное управление;
+- две независимые онлайн-сессии и синхронизация;
+- начисление награды строго один раз.
+
+СТАТУС: подэтап инструментирования тестов нард добавлен; выполнение тестов и приёмка не завершены.
 ======================================================================
 
 КОНЕЦ НОВОГО АУДИТА

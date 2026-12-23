@@ -172,11 +172,12 @@ const {chromium}=require("playwright");
      await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Новый пазл"}).click();
      const reset=await page.evaluate(()=>({n:Play.state?.n,a:Play.state?.a?.slice(),moves:Play.state?.moves}));
      if(!reset.a||reset.a.length!==reset.n*reset.n||reset.moves!==0)failures.push("jigsaw: new puzzle did not create a fresh complete tile permutation: "+JSON.stringify(reset));
+      const winsBefore=await page.evaluate(()=>Stat.d.per.jigsaw?.w||0);
       await page.evaluate(()=>{const s=Play.state;s.a=Array.from({length:s.n*s.n},(_,i)=>i);s.a[0]=1;s.a[1]=0;s.moves=0;s.sel=-1;G.jigsaw.draw(s);});
       const solvePieces=page.locator('[data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
       await solvePieces.nth(0).click();await solvePieces.nth(1).click();
-      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,wins:Stat.d.per.jigsaw?.w||0}));
-      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins<1)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify(solved));
+      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,wins:Stat.d.per.jigsaw?.w||0,won:Play._won,locked:Play.lock}));
+      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins!==winsBefore+1||!solved.won||!solved.locked)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify({winsBefore,solved}));
     }
     if(key==="drawing"){
      const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");

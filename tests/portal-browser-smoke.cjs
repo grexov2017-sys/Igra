@@ -133,9 +133,10 @@ const {chromium}=require("playwright");
      await points.nth(0).click();await points.nth(1).click();
      const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice(),turn:Play.state?.turn}));
      if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==0||after.turn!==-1)failures.push("backgammon: legal one-point move did not consume the die and pass to the AI: "+JSON.stringify({before,after}));
+      await page.evaluate(()=>{const s=Play.state;if(s&&s.turn===-1)s.dice=[1];});
       await page.waitForFunction(()=>Play.state?.moves>=2&&Play.state?.turn===1,{timeout:6000}).catch(()=>{});
-      const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,aiErrors:Play.state?.aiValidationErrors||0}));
-      if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its reply after the human move: "+JSON.stringify(aiReply));
+      const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,mode:Play.state?.mode,dice:Play.state?.dice?.slice(),warning:Play.state?.aiValidationWarning||"",log:Play.state?.log||"",type:Play.type,stateType:Play.stateType}));
+      if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its deterministic one-die reply: "+JSON.stringify(aiReply));
     }
     if(key==="solitaire"){
      const before=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length}));

@@ -126,6 +126,31 @@ const {chromium}=require("playwright");
       }
      }
     }
+    if(key==="checkers"){
+     await page.locator("#stage .seg button").first().click();
+     const before=await page.evaluate(()=>{const s=Play.state,legal=CheckersCore.legal(s.pos);return{board:Array.from(s.pos.b),hist:s.hist.length,move:legal.length?{from:legal[0].from,to:legal[0].to}:null,thinking:s.thinking};});
+     if(!before.move)failures.push("checkers: initial position has no legal white move");
+     else{
+      await page.locator('#stage .b2-sq[data-sq="'+before.move.from+'"]').click();
+      const selected=await page.evaluate(()=>({sel:Play.state?.sel,targets:Play.state?.targets?.map(m=>m.to)||[]}));
+      if(selected.sel!==before.move.from||!selected.targets.includes(before.move.to))failures.push("checkers: selecting a piece did not expose its legal destination: "+JSON.stringify({before,selected}));
+      else{
+       await page.locator('#stage .b2-sq[data-sq="'+before.move.to+'"]').click();
+       const playerMove=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
+       if(playerMove.hist!==1||!playerMove.thinking)failures.push("checkers: legal player move did not start the AI reply: "+JSON.stringify(playerMove));
+       else{
+        await page.waitForFunction(()=>Play.state&&Play.state.hist.length>=2&&!Play.state.thinking,{timeout:30000});
+        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
+        if(afterAI.hist<2||afterAI.thinking)failures.push("checkers: AI did not complete its reply: "+JSON.stringify(afterAI));
+        else{
+         await page.locator("#stage .acts button").filter({hasText:"↩️ Ход"}).click();
+         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,board:Array.from(Play.state.pos.b)}));
+         if(restored.hist!==0||JSON.stringify(restored.board)!==JSON.stringify(before.board))failures.push("checkers: undo did not restore the initial board after the AI reply");
+        }
+       }
+      }
+     }
+    }
     if(key==="tetris"){
      const tetrisUi=await page.evaluate(()=>({labels:Array.from(document.querySelectorAll("#stage .tz-ctl button")).map(b=>b.innerText),align:getComputedStyle(document.querySelector("#stage .tz-b")).alignItems,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
      for(const label of ["Влево","Поворот","Вправо","Уронить"])if(!tetrisUi.labels.some(x=>x.includes(label)))failures.push("tetris: missing touch label "+label);

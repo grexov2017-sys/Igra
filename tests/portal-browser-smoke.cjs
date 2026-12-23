@@ -163,9 +163,11 @@ const {chromium}=require("playwright");
       const hintButton=page.locator("#stage button").filter({hasText:"Подсказка"}).first();
       if(await hintButton.count()!==1)failures.push("wordsearch: exact hint button is missing: "+JSON.stringify({controls,diagnostic}));
       else{
+       await page.waitForFunction(()=>!document.querySelector("#toast")?.classList.contains("on"),null,{timeout:3000});
        await hintButton.click();
-       const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",highlighted:document.querySelectorAll("#stage .is-hint").length}));
-       if(!feedback.toast.includes("💡")&&feedback.highlighted<1)failures.push("wordsearch: hint button did not trigger hint feedback (possible overlapping hit target): "+JSON.stringify({feedback,controls}));
+       await page.waitForTimeout(120);
+       const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",active:!!document.querySelector("#toast")?.classList.contains("on"),highlighted:document.querySelectorAll("#stage .is-hint").length}));
+       if(!feedback.active||(!feedback.toast.includes("💡")&&feedback.highlighted<1))failures.push("wordsearch: hint button did not trigger fresh hint feedback: "+JSON.stringify({feedback,controls}));
       }
      }
      if(key==="sudoku"){

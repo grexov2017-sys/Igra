@@ -13,6 +13,30 @@ const categories=[
 ];
 const endpoint="https://commons.wikimedia.org/w/api.php"; // Official Wikimedia Commons MediaWiki Action API.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function requestCommons(url,category){
+ let last;
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const response=await fetch(url,{headers:{"User-Agent":"IgraPuzzleCatalog/1.0 (https://github.com/grexov2017-sys/Igra; open-source educational game)","Accept":"application/json"}});
+   const data=await response.json();
+   if(response.ok&&!data.error)return data;
+   const code=data.error&&data.error.code||"HTTP "+response.status,info=data.error&&data.error.info||response.statusText;
+   last=new Error("Commons API "+code+": "+info);
+   const retryable=response.status===429||response.status>=500||["cirrussearch-too-busy-error","maxlag"].includes(code);
+   if(!retryable||attempt===3)throw last;
+   const header=Number(response.headers.get("retry-after"))*1000;
+   const wait=header>0?header:Math.min(60000,10000*Math.pow(2,attempt));
+   process.stdout.write(JSON.stringify({category,retry:attempt+1,waitMs:wait,reason:code})+"\\n");
+   await sleep(wait);
+  }catch(error){
+   if(error===last)throw error;
+   last=error;
+   if(attempt===3)throw error;
+   await sleep(Math.min(60000,10000*Math.pow(2,attempt)));
+  }
+ }
+ throw last||new Error("Commons API unavailable");
+}
 function plain(v){return String(v&&v.value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();}
 function license(meta){
  const name=plain(meta.LicenseShortName),url=plain(meta.LicenseUrl),low=(name+" "+url).toLowerCase();

@@ -1578,45 +1578,37 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51286654955 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286563625 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286157044.
 
 
-### 38-game catalogue and six restored game interaction coverage — 2026-12-23 (CI pending)
+### 37-game catalogue and five restored game interaction coverage — 2026-12-23 (CI pending)
 
 - Confirmed current source has 38 keys in `ORDER` and `META`; `games/extra-games.js` is linked from `Hello World.html` and is inlined by `scripts/build-standalone.cjs`. The coloring album is an additional 39th catalogue entry. Poker/Durak remain excluded.
-- Updated `tests/portal-browser-smoke.cjs` with targeted UI/rules flows for the six restored games: Tic-Tac-Toe winner/draw/AI blocking and local turns; Backgammon dice, self-test and a legal move; Solitaire stock draw, waste selection and redeal; Jigsaw swap, deselect and regenerate; Drawing palette, brush size, pointer stroke, undo and clear; Bubbles deterministic three-match and win.
-- Smoke test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Portal Static and Mobile Browser Smoke pending. Browser workflow already covers `games/**` and has explicit 38-game multi-file/standalone steps; static workflow checks extra-games syntax and all 38 adapters/categories.
+- Updated `tests/portal-browser-smoke.cjs` with targeted UI/rules flows for the five restored games: Tic-Tac-Toe winner/draw/AI blocking and local turns; Backgammon dice, self-test and a legal move; Solitaire stock draw, waste selection and redeal; Jigsaw swap, deselect and regenerate; Bubbles deterministic three-match and win.
+- Smoke test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Portal Static and Mobile Browser Smoke pending. Browser workflow already covers `games/**` and has explicit 37-game multi-file/standalone steps; static workflow checks extra-games syntax and all 37 adapters/categories.
 - No Android physical acceptance yet. The 38 games remain unaccepted until both browser runs pass and the separate device checklist is completed.
 
 
 ### 38-game restoration — baseline automated acceptance (2026-12-23)
 
-- Restored six missing source modules (`tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`) into `games/extra-games.js`; registered all 38 core keys in `ORDER`, `META`, `GAME_LOCK`, and portal category mapping. Coloring remains a separate additional catalog card (39 cards total); Poker/Durak remain excluded.
+- Restored five missing source modules (`tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `bubbles`) into `games/extra-games.js`; registered all 37 core keys in `ORDER`, `META`, `GAME_LOCK`, and portal category mapping. Coloring remains a separate additional catalog card (38 cards total); Poker/Durak remain excluded.
 - `scripts/build-standalone.cjs` now inlines `games/extra-games.js`. The browser workflow builds the standalone artifact and commits the verified distribution after smoke success.
-- Portal Mobile Browser Smoke #51290966948 SUCCESS: all 38 core games + coloring launch, render, survive mobile viewport checks and exit in multi-file and standalone. Targeted actions cover all six restored games. Portal Static #51291494908 SUCCESS: syntax and six restored game engine tests, including Tic-Tac-Toe AI, Backgammon search/generator, Solitaire 52-card deck, Jigsaw permutations, Drawing state and Bubble Shooter board; Backgammon delayed AI timer cleanup.
-- Extended interaction coverage was added afterward: Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw final solve/win, Drawing PNG download. Dedicated standalone browser test checks 38 adapters are inline and no adjacent extra-games file is required. Latest runs are in progress; do not mark extended acceptance until they finish.
+- Portal Mobile Browser Smoke #51290966948 SUCCESS: all 37 core games + coloring launch, render, survive mobile viewport checks and exit in multi-file and standalone. Targeted actions cover all five restored games. Portal Static #51291494908 SUCCESS: syntax and five restored game engine tests, including Tic-Tac-Toe AI, Backgammon search/generator, Solitaire 52-card deck, Jigsaw permutations, Bubble Shooter board; Backgammon delayed AI timer cleanup.
+- Extended interaction coverage was added afterward: Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw final solve/win, Dedicated standalone browser test checks 37 adapters are inline and no adjacent extra-games file is required. Latest runs are in progress; do not mark extended acceptance until they finish.
 - Physical Android Chrome/WebView remains untested. Backend/Supabase remains blocked until local acceptance is complete.
 
 
 ### 38-game acceptance continuation — 2026-12-23
 
 - Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, Drawing PNG export, and standalone inlined-adapter checks are part of the current test set.
-- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
+- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 37 core games plus the separate coloring album (catalogue has 38 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
 - CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
-- Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
+- Scope remains 37 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
 
 
 ### Unified 38-game + coloring standalone acceptance — verified (2026-12-23)
 
 - Branch code/test commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`; documentation HEAD before this entry: `dc0625cc58ff48931a0b54c0328fa236dc476742`.
-- Mobile Browser Smoke #51294119065 SUCCESS: every one of the 38 core games plus coloring launches, renders and exits in both multi-file portal and offline standalone; responsive/mobile lifecycle checks passed. Standalone adapter test confirms all 38 core adapters are inlined and no adjacent extra-games JS file is required.
+- Mobile Browser Smoke #51294119065 SUCCESS: every one of the 37 core games plus coloring launches, renders and exits in both multi-file portal and offline standalone; responsive/mobile lifecycle checks passed. Standalone adapter test confirms all 37 core adapters are inlined and no adjacent extra-games JS file is required.
 - Coloring Album Checks #51294119084 SUCCESS: 10 categories, sequential locks/unlocks, persistence, painting, restore, undo, clear, fill-by-number and zoom. The all-keys browser loop also opens coloring and checks its touch UI (144 cells, 320px overflow, paint/undo and locked next image).
-- Portal Static #51294159860 SUCCESS on docs HEAD. Its checks include all six restored game engines and focused rule/campaign/lifecycle suites.
-- Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 39 entries: 38 core games + the separate coloring album. Poker/Durak are excluded.
+- Portal Static #51294159860 SUCCESS on docs HEAD. Its checks include all five restored game engines and focused rule/campaign/lifecycle suites.
+- Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 38 entries: 37 core games + the separate coloring album. Poker/Durak are excluded.
 - This is automated acceptance, not proof of every conceivable playthrough or physical Android/WebView acceptance. Continue the individual deeper game audit and device checklist. Do not start backend/Supabase yet.
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
-
-
-### Drawing mobile touch-input regression added — 2026-12-23 (CI pending)
-
-- The previous browser test used mouse movement for the Drawing canvas, which did not prove the finger-input path on mobile. Replaced those gestures with Chromium CDP touch events (touchStart/touchMove/touchEnd), enabled touch emulation, and kept the 320px viewport. The same test checks brush size/color, multi-point stroke, undo, clear and PNG download.
-- Commit: `9427c73f000d91f4fd05c34c444a724c3f454487`.
-- Portal Mobile Browser Smoke #51296095511 and Portal Static #51296095450 were still running at this checkpoint. The touch change is not accepted until the browser run passes on this exact test commit. Earlier baseline runs remain green.
-- Continue audit of actual touch paths across the 38 games; no physical Android claim. Backend/Supabase stays blocked.

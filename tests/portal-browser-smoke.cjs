@@ -184,7 +184,7 @@ const {chromium}=require("playwright");
       const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][4]=0;s.rows[0][5]=0;
       s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
      });
-     await page.locator('#stage [data-game-root="bubbles"] button[aria-label="Выстрелить в колонку 4"]').click();
+     await page.locator('#stage [data-game-root="bubbles"] button[aria-label="Выстрелить в колонку 4"]').first().click();
      const popped=await page.evaluate(()=>({shots:Play.state?.shots,score:Play.state?.score,over:Play.state?.over,won:Play.state?.won,left:Play.state?.rows?.flat().filter(v=>v!=null).length}));
      if(popped.shots!==1||popped.score!==30||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and finish the board: "+JSON.stringify(popped));
     }

@@ -16,7 +16,8 @@ function adapterContract(id,{cleanup,stop}){
   const src=script(id);
   const cleanupStart=src.indexOf("function cleanup()");
   assert.ok(cleanupStart>=0,id+": cleanup function missing");
-  const cleanupEnd=src.indexOf("\n}",cleanupStart);
+  const boundaries=["\\n/*","\\nvar ","\\nfunction "].map(x=>src.indexOf(x.slice(1),cleanupStart)).filter(x=>x>cleanupStart);
+  const cleanupEnd=boundaries.length?Math.min.apply(null,boundaries):-1;
   assert.ok(cleanupEnd>cleanupStart,id+": cleanup function boundary missing");
   const body=src.slice(cleanupStart,cleanupEnd);
   for(const [label,re] of cleanup){

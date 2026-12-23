@@ -5,6 +5,10 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
+- Browser smoke #51261556747 SUCCESS на commit `120c727ee9dad30468e214b74829def6a6e04f6a`: multi-file + offline standalone, все 32 игры + альбом, visibility lifecycle для всех экранов и timer restart assertions для соответствующих активных таймеров. https://github.com/grexov2017-sys/Igra/actions/runs/51261556747.
+- Static checks #51261556896 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51261556896.
+- Физическая Android Chrome/WebView-приёмка, реальный background/kill/restore и комплексная accessibility-проверка остаются открытыми.
+
 - Browser smoke #51260628485 SUCCESS на commit `0761afa9a411c19360c34f12cc15a5b771df8c42`: multi-file portal + offline standalone, все 32 игры и альбом; visibility lifecycle для всех игр; Tetris pause/RAF/manual Continue flow. https://github.com/grexov2017-sys/Igra/actions/runs/51260628485.
 - Static checks #51260628421 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51260628421.
 - Физическая Android Chrome/WebView-приёмка, реальный background/kill/restore и комплексная accessibility-проверка остаются открытыми.

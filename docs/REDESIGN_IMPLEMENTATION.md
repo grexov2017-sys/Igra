@@ -1324,3 +1324,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Промежуточный smoke #51260612824 выявил ошибку самой тестовой обвязки: снимок состояния не включал поле `background.paused`, из-за чего assertion получил `undefined`. В следующем commit добавлено поле снимка; актуальный multi-file + standalone run #51260628485 прошёл. Это не дефект игры.
 - Изменялись только browser tests и документация; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Ограничения: эмуляция visibility API не заменяет физический Android background/restore, убийство процесса и WebView/Chrome-приёмку; полное покрытие всех игровых режимов и accessibility остаётся открытым.
+
+
+### Playwright: timer lifecycle after background/foreground — 2026-12-23
+
+- Browser smoke #51261556747 SUCCESS на commit `120c727ee9dad30468e214b74829def6a6e04f6a`: multi-file portal и offline standalone HTML; все 32 основные игры + альбом раскрасок. https://github.com/grexov2017-sys/Igra/actions/runs/51261556747.
+- Для игр с активным таймером тест фиксирует timer handle до перехода в background и подтверждает его перезапуск после возврата в foreground. В актуальную проверку включены только игры, у которых соответствующее поле действительно является активным timer handle; у «Лабиринта» и Stroop такое поле в данном lifecycle-сценарии не используется, поэтому их исключили из timer-specific assertion. Общая visibility-проверка сохранности игры остаётся для всех 33 экранов.
+- Static checks #51261556896 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51261556896.
+- Предыдущий smoke #51261233773 обнаружил только ошибочное допущение теста о таймерах Maze/Stroop (оба поля равны 0); игрового дефекта не выявлено. После сужения timer-specific списка повторный multi-file + standalone smoke прошёл.
+- Изменялись только browser tests и документация; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Ограничения: эмуляция visibility API в Chromium не заменяет физический Android background/restore, убийство процесса и WebView/Chrome-приёмку; полное покрытие всех игровых режимов и accessibility остаётся открытым.

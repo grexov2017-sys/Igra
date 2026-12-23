@@ -35,7 +35,7 @@ for(let level=1;level<=3000;level++)for(let diff=0;diff<3;diff++){
 }
 let scheduled=[],draws=0,win=0,dbWrites=0,fxBursts=0;
 const Play={state:null,win(){win++;}};
-const G={memory:{draw(){draws++;}}};
+const G={memory:{draw(){draws++;},schedule(S,ms,fn){scheduled.push({ms,fn});}}};
 const Snd={tap(){},ok(){},bad(){}};
 const FX={burst(){fxBursts++;},confetti(){}};
 const DB={get(){return {packs:{}};},set(){dbWrites++;}};

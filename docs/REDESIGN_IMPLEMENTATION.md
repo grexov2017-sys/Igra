@@ -1715,3 +1715,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Deterministic tests simulate interrupted Openverse recovery, concurrent category requests, and ten themes reaching 100 unique validated items each (1,000 unique IDs globally). This is mock-API acceptance, not proof that Openverse currently returns 1,000 live images; actual live collection counts must be checked after a real collection run.
 - Portal Mobile Browser Smoke #51342125982 passed multi-file and standalone checks for all 37 games plus coloring and published standalone commit `700e1c1d3932b4a01ca15b0c3d5e87ee15a4c3a3`. Portal Static #51342125919 exposed one stale assertion that treated a partial restored collection as complete; this patch updates that expectation and adds a separate complete-collection offline-restore assertion.
 - Rerun Portal Static and Mobile Browser Smoke on the corrected test commit. Physical Android Chrome/WebView acceptance remains outstanding; backend/Supabase stays blocked.
+
+
+### Jigsaw catalog recovery and unlock refresh — CI accepted (2026-12-23)
+
+- Source/test commit `7c7f5509fc3f490314d7314dea8acb53848e6df7`: Portal Static #51343040849 SUCCESS and Portal Mobile Browser Smoke #51343040723 SUCCESS.
+- Mobile workflow passed all 37 core games + coloring in multi-file and offline standalone modes, uploaded per-game visual screenshots, and published standalone commit `fa918d10f49bb19d11a67911bba3fd1ef63c33ae`.
+- Published `dist/Igra-standalone.html` blob `8dc7af8e71a47f96a2adc7e0ae276f6d00b92422`, 2,337,087 bytes; verified 37 unique core keys, coloring included, zero external script sources, and the updated catalog recovery/single-flight code is inlined.
+- Static tests passed: partial collection survives a failed request and resumes after reload; ten themes reach 100 unique high-resolution licensed images each in a deterministic mock API simulation; concurrent same-theme requests share one promise; completed saved collections restore without network access; both portrait and landscape images are accepted.
+- The 1,000-image test is deterministic mock-API coverage, not a live Openverse inventory. No claim is made that 1,000 real images have already been fetched. Actual live counts remain a separate verification step.
+- Physical Android Chrome/WebView orientation, real-device touch, process-kill/restore and extended sessions remain outstanding. Backend/Supabase remains blocked.

@@ -425,11 +425,11 @@ draw:function(S){
 help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
 };
 G.jigsaw={
-gen:function(ctx){var n=ctx.level<20?3:ctx.level<100?4:5,a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return{n:n,a:a,moves:0,sel:-1,dragFrom:null,draggedAt:0,preview:false};},
+gen:function(ctx){var n=ctx.level<20?3:ctx.level<100?4:5,a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return{n:n,a:a,moves:0,sel:-1,dragFrom:null,draggedAt:0,preview:false,image:null,catalogTheme:"nature",catalogPage:1};},
 draw:function(S){
  var c=gameCard("🧩 Собери картинку","Собери оригинальную иллюстрацию из настоящих фигурных фрагментов. Перетаскивай детали или выбери две по очереди.");
  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#9cdef7"/><circle cx="470" cy="105" r="58" fill="#ffd45c" stroke="#fff4b8" stroke-width="8"/><path d="M0 360 Q110 250 235 355 T480 340 T700 355 V600 H0Z" fill="#72c77a" stroke="#287c50" stroke-width="8"/><path d="M0 430 Q140 340 275 435 T600 420 V600 H0Z" fill="#3e9b63"/><path d="M205 345 L330 235 L455 345 V505 H205Z" fill="#f3a75c" stroke="#75452f" stroke-width="12"/><path d="M180 350 L330 210 L480 350" fill="none" stroke="#b94f45" stroke-width="28" stroke-linejoin="round"/><rect x="250" y="390" width="65" height="115" fill="#8a573c" stroke="#563622" stroke-width="8"/><rect x="350" y="370" width="65" height="65" fill="#c8f2ff" stroke="#5b8493" stroke-width="8"/><path d="M65 440 V280 M65 300 Q5 250 20 205 Q75 210 85 275 M65 330 Q125 265 145 300 Q125 365 65 365" fill="#2f8951" stroke="#21623c" stroke-width="10"/><path d="M0 520 Q130 480 240 530 T600 520" fill="none" stroke="#d7f0a2" stroke-width="12"/></svg>';
- var uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ var fallbackUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),uri=(S.image&&S.image.imageUrl)||fallbackUri;
  var grid=E("div"),moveLabel=null;grid.style.cssText="position:relative;isolation:isolate;display:grid;grid-template-columns:repeat("+S.n+",minmax(0,1fr));gap:0;max-width:460px;width:100%;margin:16px auto 12px;aspect-ratio:1;overflow:visible";
  function edgeH(r,col){if(r===0||r===S.n)return 0;return((r*37+col*19+S.n)%2)?1:-1;}
  function edgeV(r,col){if(col===0||col===S.n)return 0;return((r*23+col*41+S.n)%2)?1:-1;}
@@ -473,6 +473,40 @@ draw:function(S){
   if(S.preview){var shade=E("div");shade.style.cssText="position:absolute;z-index:80;inset:0;display:grid;place-items:center;padding:12px;background:#03050ce8;border:1px solid #22d3ee;border-radius:14px";var img=E("img");img.src=uri;img.alt="Образец собранной иллюстрации";img.style.cssText="display:block;width:100%;height:100%;object-fit:contain";shade.appendChild(img);shade.addEventListener("click",function(){S.preview=false;paint();});grid.appendChild(shade);}
  }
  paint();c.appendChild(grid);
+ var catalog=window.UMJigsawCatalog,library=E("div"),libraryHead=E("div"),themeSelect=E("select"),libraryStatus=E("div"),gallery=E("div"),libraryPage=E("div");
+ library.style.cssText="margin:12px 0;padding:12px;border:1px solid #26345e;border-radius:16px;background:linear-gradient(145deg,#10182e,#0a1021)";
+ libraryHead.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+ themeSelect.style.cssText="flex:1 1 160px;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #34466e;border-radius:10px;background:#10182e;color:#eaf0ff;font:inherit";
+ if(catalog&&catalog.themes){catalog.themes.forEach(function(t){var o=E("option");o.value=t.id;o.textContent=t.icon+" "+t.name;themeSelect.appendChild(o);});}
+ themeSelect.value=S.catalogTheme||"nature";
+ var loadImages=gameBtn("🌐 Найти картинки",function(){S.catalogTheme=themeSelect.value;S.catalogPage=1;loadCatalogPage();});
+ var moreImages=gameBtn("Ещё 20 изображений",function(){S.catalogTheme=themeSelect.value;S.catalogPage=Math.min(5,(S.catalogPage||1)+1);loadCatalogPage();});
+ libraryHead.appendChild(themeSelect);libraryHead.appendChild(loadImages);libraryHead.appendChild(moreImages);library.appendChild(libraryHead);
+ libraryStatus=E("div","note","Каталог: цель 1 000 изображений · 10 тем · по 100 работ. Выбери тему и загрузи фотографии из открытых коллекций.");libraryStatus.setAttribute("role","status");libraryStatus.setAttribute("aria-live","polite");libraryStatus.style.margin="8px 0";library.appendChild(libraryStatus);
+ gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";
+ libraryPage.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:#93a1c9;font-size:12px";
+ library.appendChild(gallery);library.appendChild(libraryPage);c.appendChild(library);
+ function loadCatalogPage(){
+  if(!catalog){libraryStatus.textContent="Каталог изображений недоступен. Встроенная иллюстрация остаётся доступной офлайн.";return;}
+  libraryStatus.textContent="Загружаю изображения и проверяю качество и лицензии…";gallery.innerHTML="";moreImages.disabled=(S.catalogPage||1)>=5;
+  catalog.search(S.catalogTheme||"nature",S.catalogPage||1).then(function(result){
+   gallery.innerHTML="";
+   result.items.forEach(function(item){
+    var card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");
+    card.type="button";card.style.cssText="min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid "+(S.image&&S.image.id===item.id?"#22d3ee":"#26345e")+";border-radius:10px;background:#0a1021;color:#eaf0ff;text-align:left;overflow:hidden";
+    thumb.src=item.thumbnailUrl;thumb.alt=item.title;thumb.loading="lazy";thumb.style.cssText="width:100%;height:76px;object-fit:cover;border-radius:6px;background:#16203c";
+    caption.textContent=item.title;caption.style.cssText="font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
+    credit.textContent=item.creator+" · "+item.license;credit.style.cssText="font-size:10px;color:#93a1c9;overflow-wrap:anywhere";
+    card.appendChild(thumb);card.appendChild(caption);card.appendChild(credit);
+    card.addEventListener("click",function(){S.image=item;uri=item.imageUrl;S.preview=false;paint();Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";libraryStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license;});
+    gallery.appendChild(card);
+   });
+   var loaded=catalog.getCount();libraryStatus.textContent="Найдено на этой странице: "+result.items.length+" · загружено в каталог: "+loaded+" из 1 000 · "+result.resultCount+" результатов в теме. Лицензия и автор сохранены для каждой работы.";
+   libraryPage.textContent="Тема: "+(S.catalogPage||1)+" / "+Math.min(5,result.pageCount)+" · по 20 результатов";
+   moreImages.disabled=(S.catalogPage||1)>=Math.min(5,result.pageCount)||result.items.length===0;
+  }).catch(function(error){libraryStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной.";});
+ }
+ loadCatalogPage();
  var info=E("div","chips");info.appendChild(E("span","chip gold","Фрагментов: "+(S.n*S.n)));moveLabel=E("span","chip","Перемещений: "+S.moves);info.appendChild(moveLabel);c.appendChild(info);
  var a=E("div","acts");
  a.appendChild(gameBtn("🔀 Перемешать",function(){for(var i=S.a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=S.a[i];S.a[i]=S.a[j];S.a[j]=t;}if(S.a.every(function(v,i){return v===i;})){var t=S.a[0];S.a[0]=S.a[1];S.a[1]=t;}S.sel=-1;S.moves=0;S.dragFrom=null;paint();if(moveLabel)moveLabel.textContent="Перемещений: 0";}));

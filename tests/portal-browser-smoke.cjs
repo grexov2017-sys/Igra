@@ -141,7 +141,7 @@ const {chromium}=require("playwright");
      }
      if(key==="wordsearch"){
       const pair=await page.evaluate(()=>{
-       const selector="#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div";
+       const selector="#stage #slovolov-app .slv-board .slv-tile";
        const tiles=Array.from(document.querySelectorAll(selector)),n=Math.round(Math.sqrt(tiles.length));
        if(!n||n*n!==tiles.length)return{error:"word-search tile grid is missing",count:tiles.length};
        let found=null;

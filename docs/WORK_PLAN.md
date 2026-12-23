@@ -1474,19 +1474,17 @@
 - Portal Static #51282021762 SUCCESS (48 steps); Mobile Browser Smoke #51282021837 SUCCESS: all 32 games in multi-file portal and offline standalone. Coloring Album Checks #51281904897 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51282021762 and https://github.com/grexov2017-sys/Igra/actions/runs/51282021837.
 
 
-### SlovoLov blitz clock background lifecycle — 2026-12-23 (CI pending)
+### SlovoLov blitz clock background lifecycle — verification complete (2026-12-23)
 
 - SlovoLov's module-owned 500 ms interval decrements `st.left` by 0.5 in blitz mode. Unlike the elapsed-time display (`Date.now()-t0`), this countdown was advancing while the app was backgrounded. Added a module-owned visibility handler: stop/reset the interval while hidden, resume exactly one interval and refresh the HUD on foreground; remove the listener synchronously in destroy. Existing blitz cadence remains 500 ms and non-blitz elapsed time remains wall-clock based.
 - `tests/slovolov-lifecycle.test.cjs` now asserts pause/resume and listener teardown. Portal browser smoke tracks 500 ms intervals and checks SlovoLov's interval independently across background, foreground and exit.
 - Source commit: 2559ae2c9914ace6aed59de47207a7a00acc0713; module regression: df221c3bf3a08022dded7a9009eb52837cab7923; browser regression: f4c20861bd2f8027925d6ffbad61e2cd4d2816b9.
-- Latest runs #51283138205 Static and #51283138234 Mobile Browser Smoke pending; Coloring Album Checks #51283138138 SUCCESS.
 
 
-### ChessPro Realtime re-entry lifecycle — 2026-12-23 (CI pending)
+### ChessPro Realtime re-entry lifecycle — verification complete (2026-12-23)
 
 - Обнаружен reconnect defect: cleanup закрывает Realtime socket при выходе из ChessPro, но rtOpen вызывался только при одноразовой установке adapter. При повторном входе оставался только 8 s polling fallback. startTimers теперь повторно вызывает presence() и rtOpen() на каждой новой chess session; rtOpen идемпотентен, поэтому активное соединение не дублируется.
 - Browser smoke оборачивает WebSocket constructor и проверяет новый connection attempt после exit → re-entry, отдельно от 200 ms clock timer. Source 15e7857b4bf486f126a9ba62564bcf3f69ee70ba; test b55e5799197a07cf17c39ee0f4368f7b0f7a4f32.
-- Portal Static и Mobile Browser Smoke после изменения pending.
 
 - Final Portal Static #51283493147 SUCCESS (48 steps) on `059b496068ad9c26767be5fdf685417dbd9d11e2`; Mobile Browser Smoke #51283391600 SUCCESS on `f782b9057c14525ad7db25c4dabc46e87a77ccfc`, including multi-file + offline standalone and all 32 games. The mobile smoke includes SlovoLov background/foreground/exit and ChessPro Realtime re-entry coverage. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.
 

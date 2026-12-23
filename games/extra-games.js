@@ -522,7 +522,7 @@ draw:function(S){
   }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;catalogStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной офлайн.";});
  }
  loadCatalog();
- mount(c);
+ mount(c);(window.requestAnimationFrame||function(fn){return setTimeout(fn,16);})(function(){if(Play.state===S&&(Play.stateType||Play.type)==="jigsaw")rebuild();});
 },
 help:"Пазлы: выбери одну из 10 тематик. В каждой категории открыта первая картинка; следующая открывается после сборки текущей. Перетаскивай детали на поле, соединяй соседние фрагменты в группы и перемещай их вместе. Настраивай сложность, поворот, подсказки и звук."
 };

@@ -199,6 +199,7 @@ const {chromium}=require("playwright");
     }
     if(key==="jigsaw"){
      const before=await page.evaluate(()=>({moves:Play.state?.moves,n:Play.state?.n,pieces:Play.state?.pieces?.map(x=>({id:x.id,x:x.x,y:x.y,group:x.group,placed:x.placed})),rules:!!window.UMJigsawRules}));
+     await page.waitForFunction(()=>{const p=document.querySelector('#stage [data-game-root="jigsaw"] [data-piece-id]');return!!p&&p.getBoundingClientRect().width>1;});
      const pieces=page.locator('#stage [data-game-root="jigsaw"] button[data-piece-id]');
      const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const href=images[0].getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
      if(!texture.ok||!before.rules||before.pieces?.length!==before.n*before.n)failures.push("jigsaw: shaped image fragments, drag rules or complete piece model missing: "+JSON.stringify({texture,before}));

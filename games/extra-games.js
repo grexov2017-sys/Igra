@@ -33,7 +33,7 @@ G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",
 
 /* === ДОБАВЛЕННЫЕ ИГРЫ ИЗ ПОЛЬЗОВАТЕЛЬСКОГО РЕФЕРЕНСА === */
 (function(){
-function gameCard(title,desc){var c=panel(desc,title),keys={"🎲 Нарды":"backgammon","🂡 Пасьянс «Косынка»":"solitaire","🧩 Собери картинку":"jigsaw","🖌️ Рисование":"drawing","🫧 Шарики":"bubbles"};c.setAttribute("data-game-root",keys[title]||"extra");c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
+function gameCard(title,desc){var c=panel(desc,title),keys={"🎲 Нарды":"backgammon","🂡 Пасьянс «Косынка»":"solitaire","🧩 Собери картинку":"jigsaw","🫧 Шарики":"bubbles"};c.setAttribute("data-game-root",keys[title]||"extra");c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
 function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type="button";b.onclick=fn;return b;}
 function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}
 function finishBackgammon(S,winnerTurn){
@@ -389,10 +389,6 @@ draw:function(S){
 },
 help:"Пазлы: собирай оригинальную иллюстрацию из перемешанных фрагментов."
 };
-G.drawing={
-gen:function(){return{color:"#ef476f",size:8,strokes:[]};},
-draw:function(S){var c=gameCard("🖌️ Рисование","Рисуй пальцем или мышью. Выбирай цвет и толщину кисти.");var tools=E("div","acts");["#ef476f","#ffb703","#06d6a0","#118ab2","#8338ec","#202938","#ffffff"].forEach(function(col){var b=gameBtn("●",function(){S.color=col;}, "btn btn-sm");b.style.cssText="min-width:34px;background:"+col+";color:"+col+";border:2px solid #fff";tools.appendChild(b);});var range=E("input");range.type="range";range.min="2";range.max="28";range.value=S.size;range.oninput=function(){S.size=+range.value;};tools.appendChild(range);c.appendChild(tools);var cv=E("canvas");cv.width=900;cv.height=600;cv.style.cssText="display:block;width:100%;height:auto;aspect-ratio:3/2;background:#fff;border:3px solid #8edaff;border-radius:16px;touch-action:none";var ctx=cv.getContext("2d");ctx.lineCap="round";ctx.lineJoin="round";function drawStroke(st){if(!st.p.length)return;ctx.strokeStyle=st.c;ctx.lineWidth=st.z;ctx.beginPath();ctx.moveTo(st.p[0][0],st.p[0][1]);st.p.forEach(function(p){ctx.lineTo(p[0],p[1]);});ctx.stroke();}S.strokes.forEach(drawStroke);var active=null;function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}cv.onpointerdown=function(e){cv.setPointerCapture(e.pointerId);active={c:S.color,z:S.size,p:[pos(e)]};S.strokes.push(active);drawStroke(active);};cv.onpointermove=function(e){if(!active)return;active.p.push(pos(e));ctx.clearRect(0,0,cv.width,cv.height);S.strokes.forEach(drawStroke);};cv.onpointerup=cv.onpointercancel=function(){active=null;};var a=E("div","acts");a.appendChild(gameBtn("↶ Отменить штрих",function(){S.strokes.pop();ctx.clearRect(0,0,cv.width,cv.height);S.strokes.forEach(drawStroke);}));a.appendChild(gameBtn("🧽 Очистить",function(){S.strokes=[];ctx.clearRect(0,0,cv.width,cv.height);}));a.appendChild(gameBtn("⬇ Сохранить рисунок",function(){try{var u=cv.toDataURL("image/png"),link=E("a");link.href=u;link.download="umny-mozg-risunok.png";link.style.display="none";document.body.appendChild(link);link.click();link.remove();}catch(e){toast("Не удалось сохранить рисунок");}}));c.appendChild(cv);c.appendChild(a);mount(c);},
-help:"Свободное рисование: используй цветные кисти, меняй толщину, отменяй штрихи и сохраняй рисунок."};
 /* Аркада «Шарики» */
 G.bubbles={
 gen:function(){

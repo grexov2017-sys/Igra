@@ -117,3 +117,15 @@ assert.equal(c.pageSize,20);
  assert.equal(concurrentWindow.UMJigsawCatalog.getThemeCount("nature"),100,"concurrent collection cannot overwrite the complete result with an empty partial result");
  console.log("Jigsaw catalog concurrency: simultaneous requests share one in-flight category collection.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+
+// Live request scheduler spaces API calls to stay below the anonymous burst limit.
+(async()=>{
+ const delays=[],local={getItem(){return null;},setItem(){},removeItem(){}};
+ const rateWindow={localStorage:local,setTimeout(fn,ms){delays.push(ms);fn();},fetch(){return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:1,result_count:0,results:[]})});}};
+ vm.runInNewContext(source,{window:rateWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ await rateWindow.UMJigsawCatalog.search("nature",1,0);
+ await rateWindow.UMJigsawCatalog.search("nature",1,1);
+ assert.ok(delays.some(ms=>ms>=3000),"Openverse requests are spaced below 20 requests per minute");
+ console.log("Jigsaw catalog: Openverse request queue respects the anonymous burst interval.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

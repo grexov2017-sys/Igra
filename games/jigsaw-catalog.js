@@ -1,7 +1,7 @@
 (function(root){
 "use strict";
 if(!root||root.UMJigsawCatalog)return;
-var API="https://api.openverse.org/v1/images/",TARGET=100,PAGE_SIZE=20,MAX_VARIANTS=3;
+var API="https://api.openverse.org/v1/images/",TARGET=100,PAGE_SIZE=20,MAX_VARIANTS=3,REQUEST_INTERVAL_MS=3100;
 var THEMES=[
 {id:"nature",name:"Природа",query:"landscape nature mountains forest lake waterfall",variants:["mountain landscape forest lake waterfall","national park scenic nature landscape","sunrise sunset countryside valley"],icon:"🌄"},
 {id:"animals",name:"Животные",query:"wildlife animals mammals birds",variants:["wildlife animals mammals birds photography","wild animals safari fox deer bear","birds mammals reptiles wildlife nature"],icon:"🦊"},
@@ -14,7 +14,7 @@ var THEMES=[
 {id:"transport",name:"Транспорт",query:"classic cars trains aircraft ships",variants:["classic vintage cars automobile","historic trains railway locomotive","aircraft airplane ship transport"],icon:"🚂"},
 {id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
 ];
-var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null);
+var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null),requestTail=Promise.resolve(),lastRequestAt=0;
 var STORAGE_KEY="um.jigsaw.catalog.v2",STORAGE_TTL=30*24*60*60*1000;
 function persistCollections(){
  try{if(!root.localStorage)return;var themes={};Object.keys(collected).forEach(function(id){var c=collected[id];themes[id]={name:c.name,items:c.items,queries:c.queries};});root.localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,savedAt:Date.now(),themes:themes}));}
@@ -43,11 +43,20 @@ function normalize(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:license.toUpperCase(),licenseVersion:String(x.license_version||""),licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
+function scheduledFetch(url){
+ var job=requestTail.then(function(){
+  var wait=Math.max(0,REQUEST_INTERVAL_MS-(Date.now()-lastRequestAt));
+  if(!wait)return null;
+  return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,wait);});
+ }).then(function(){lastRequestAt=Date.now();return root.fetch(url,{headers:{Accept:"application/json"}});});
+ requestTail=job.then(function(){},function(){});
+ return job;
+}
 function search(themeId,page,variant){
  var t=theme(themeId),v=Math.max(0,Math.min(MAX_VARIANTS-1,Number(variant)||0)),query=t.variants[v]||t.query,key=t.id+":"+v+":"+page;
  if(cache[key])return Promise.resolve(cache[key]);if(inflight[key])return inflight[key];
  var params=new URLSearchParams({q:query,page:String(page),page_size:String(PAGE_SIZE),license_type:"commercial",size:"large",mature:"false",filter_dead:"true"});
- inflight[key]=root.fetch(API+"?"+params.toString(),{headers:{Accept:"application/json"}}).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
+ inflight[key]=scheduledFetch(API+"?"+params.toString()).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
   var rows=(data.results||[]).map(function(x){return normalize(x,t);}).filter(Boolean),seen=Object.create(null);
   rows=rows.filter(function(x){if(seen[x.id])return false;seen[x.id]=1;return true;});
   var result={theme:t.id,query:query,variant:v,page:page,pageCount:Number(data.page_count)||1,resultCount:Number(data.result_count)||0,items:rows,requested:PAGE_SIZE,target:TARGET};

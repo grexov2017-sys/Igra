@@ -843,6 +843,7 @@ const {chromium}=require("playwright");
      return{before,background,foreground,resumed};
     });
     if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
+    if(visibility.before.timer!==null&&visibility.background.timer!==0)failures.push(key+": timed game kept its interval alive in background "+JSON.stringify(visibility));
     if(key==="sudoku"&&visibility.background.timer!==0)failures.push("sudoku: background transition did not release its elapsed-time interval "+JSON.stringify(visibility));
     if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
     if(visibility.before.timer!==null&&(!visibility.before.timer||!visibility.foreground.timer||visibility.foreground.timer===visibility.before.timer))failures.push(key+": game timer did not restart after returning from background "+JSON.stringify(visibility));
@@ -867,7 +868,7 @@ const {chromium}=require("playwright");
     const exit=await page.evaluate(()=>{
      const b=document.getElementById("btnHome"),s=Play.state,type=Play.stateType||Play.type;
      if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false,handles:[],cleared:[]};
-     const fields={chain:["timer","_h2","cdT"],sudoku:["tmr"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
+     const fields={chain:["timer","_h2","cdT"],sudoku:["tmr"],maze:["tmr"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
      const handles=(fields[type]||[]).map(k=>s&&s[k]).filter(Boolean),cleared=[],nativeClear=window.clearInterval;
      window.clearInterval=function(id){if(handles.indexOf(id)>=0)cleared.push(id);return nativeClear.call(window,id);};
      try{b.click();}finally{window.clearInterval=nativeClear;}

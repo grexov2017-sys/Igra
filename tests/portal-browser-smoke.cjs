@@ -133,6 +133,9 @@ const {chromium}=require("playwright");
      await points.nth(0).click();await points.nth(1).click();
      const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
      if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==1)failures.push("backgammon: legal one-point move did not update checkers and consume exactly one die: "+JSON.stringify({before,after}));
+      await page.waitForFunction(()=>Play.state?.moves>=2&&Play.state?.turn===1,{timeout:6000}).catch(()=>{});
+      const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,aiErrors:Play.state?.aiValidationErrors||0}));
+      if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its reply after the human move: "+JSON.stringify(aiReply));
     }
     if(key==="solitaire"){
      const before=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length}));
@@ -145,6 +148,16 @@ const {chromium}=require("playwright");
      await page.locator('#stage [data-game-root="solitaire"] button').filter({hasText:"Новая раздача"}).click();
      const reset=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length,cols:Play.state?.cols?.length,moves:Play.state?.moves}));
      if(reset.stock!==24||reset.waste!==0||reset.cols!==7||reset.moves!==0)failures.push("solitaire: new deal did not reset a complete seven-column Klondike layout: "+JSON.stringify(reset));
+      await page.evaluate(()=>{const s=Play.state;s.cols=[[{s:1,v:5,up:true}],[{s:0,v:6,up:true}],[],[],[],[],[]];s.stock=[];s.waste=[];s.found=[[],[],[],[]];s.sel=null;s.moves=0;s.score=0;G.solitaire.draw(s);});
+      await page.locator('[data-game-root="solitaire"] [data-sol-col="0"][data-sol-idx="0"]').click();
+      await page.locator('[data-game-root="solitaire"] [data-sol-col="1"][data-sol-idx="0"]').click();
+      const legalMove=await page.evaluate(()=>({first:Play.state?.cols?.[0]?.length,second:Play.state?.cols?.[1]?.map(x=>x.v+":"+x.s),moves:Play.state?.moves}));
+      if(legalMove.first!==0||JSON.stringify(legalMove.second)!==JSON.stringify(["6:0","5:1"])||legalMove.moves!==1)failures.push("solitaire: alternating-color descending tableau move was rejected: "+JSON.stringify(legalMove));
+      await page.evaluate(()=>{const s=Play.state;s.cols=[[],[],[],[],[],[],[]];s.waste=[{s:0,v:1,up:true}];s.stock=[];s.found=[[],[],[],[]];s.sel=null;s.moves=0;G.solitaire.draw(s);});
+      await page.locator('[data-game-root="solitaire"] button').filter({hasText:"Сброс"}).click();
+      await page.locator('[data-game-root="solitaire"] button').filter({hasText:"Дом ♠"}).click();
+      const foundation=await page.evaluate(()=>({waste:Play.state?.waste?.length,spades:Play.state?.found?.[0]?.map(x=>x.v),moves:Play.state?.moves}));
+      if(foundation.waste!==0||JSON.stringify(foundation.spades)!==JSON.stringify([1])||foundation.moves!==1)failures.push("solitaire: Ace did not move from waste to its suit foundation: "+JSON.stringify(foundation));
     }
     if(key==="jigsaw"){
      const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
@@ -159,6 +172,11 @@ const {chromium}=require("playwright");
      await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Новый пазл"}).click();
      const reset=await page.evaluate(()=>({n:Play.state?.n,a:Play.state?.a?.slice(),moves:Play.state?.moves}));
      if(!reset.a||reset.a.length!==reset.n*reset.n||reset.moves!==0)failures.push("jigsaw: new puzzle did not create a fresh complete tile permutation: "+JSON.stringify(reset));
+      await page.evaluate(()=>{const s=Play.state;s.a=Array.from({length:s.n*s.n},(_,i)=>i);s.a[0]=1;s.a[1]=0;s.moves=0;s.sel=-1;G.jigsaw.draw(s);});
+      const solvePieces=page.locator('[data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
+      await solvePieces.nth(0).click();await solvePieces.nth(1).click();
+      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,won:!!document.querySelector("#ovWin.on")}));
+      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||!solved.won)failures.push("jigsaw: completing the final two swapped pieces did not trigger a win: "+JSON.stringify(solved));
     }
     if(key==="drawing"){
      const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");
@@ -176,6 +194,11 @@ const {chromium}=require("playwright");
        await page.mouse.move(rect.x+30,rect.y+30);await page.mouse.down();await page.mouse.move(rect.x+95,rect.y+70,{steps:3});await page.mouse.up();
        await root.locator("div.acts").last().locator("button").filter({hasText:"Очистить"}).click();
        if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: clear did not remove all strokes");
+        await page.mouse.move(rect.x+35,rect.y+35);await page.mouse.down();await page.mouse.move(rect.x+100,rect.y+75,{steps:3});await page.mouse.up();
+        const downloadPromise=page.waitForEvent("download");
+        await root.locator("div.acts").last().locator("button").filter({hasText:"Сохранить рисунок"}).click();
+        const download=await downloadPromise;
+        if(download.suggestedFilename()!=="umny-mozg-risunok.png")failures.push("drawing: save action did not export a PNG with the expected filename: "+download.suggestedFilename());
       }
      }
     }

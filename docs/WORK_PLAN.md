@@ -1790,3 +1790,12 @@
 - Visual-review screenshot artifact `portal-game-visual-review-51375080883` uploaded successfully (artifact ID `17678669476`). The workflow's standalone publish step completed successfully and committed `dist/Igra-standalone.html` at `68d135d4c3137792a3a5942aefd46033441f9bac` (`build: publish verified standalone Igra distribution [skip ci]`).
 - Verified published file blob SHA: `26eb4a099b1bdc42863def770f9617f6a87f33ca`; 3,306,111 characters in GitHub file response. It contains `UMJigsawCommonsSeed` and the coloring module. Download: https://raw.githubusercontent.com/grexov2017-sys/Igra/68d135d4c3137792a3a5942aefd46033441f9bac/dist/Igra-standalone.html
 - This is successful mobile Chromium automation, not physical Android Chrome/WebView acceptance. Device touch/orientation/process-restore checks remain outstanding. Supabase/backend changes remain blocked by the documented device and security gates; no server or user data was changed.
+
+
+### Повторная проверка автономной сборки и визуального smoke — 2026-12-23
+
+- Test-only commit `c6965df704be3b4251bffe897c4d108032a4485e` добавил ожидание стабильного отсутствия splash/toast/fx overlay в течение 450 мс перед скриншотами; игровой код и пользовательские данные не менялись.
+- Portal Static #51376474407 и Portal Mobile Browser Smoke #51376474761 завершились `completed/success`. Mobile smoke подтвердил все 37 игр в multi-file Chromium и все 37 игр плюс Coloring Album в автономном standalone Chromium; шаги сборки, структуры и публикации standalone также успешны.
+- Визуальный артефакт `portal-game-visual-review-51376474761` загружен (artifact ID `17681742187`, 76 скриншотов). Контактный лист проверен: изображения всех 37 multi-file игр и 37 standalone игр плюс альбом; ранее замеченный переходный toast больше не перекрывает кадры.
+- `dist/Igra-standalone.html` на `redesign/portal-foundation` проверен повторно: 3,306,111 символов, blob SHA `26eb4a099b1bdc42863def770f9617f6a87f33ca`, содержит `UMJigsawCommonsSeed` и модуль Coloring Album. SHA совпадает с ранее опубликованной проверенной сборкой, поэтому новый dist-коммит не потребовался. Проверенный URL: https://raw.githubusercontent.com/grexov2017-sys/Igra/68d135d4c3137792a3a5942aefd46033441f9bac/dist/Igra-standalone.html
+- Это подтверждение автоматизированного Chromium smoke, не физической Android Chrome/WebView-приёмки. Устройство, touch/orientation/process-restore и backend security gates остаются открытыми; Supabase и пользовательские данные не менялись.

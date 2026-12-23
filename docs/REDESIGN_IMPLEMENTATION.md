@@ -1488,3 +1488,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Mobile Browser Smoke #51278759072 SUCCESS: all 32 core games in multi-file and offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
 - Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
 - Physical Android Chrome/WebView acceptance remains outstanding. Next: continue lifecycle audit of the remaining game/page adapters and add targeted regression coverage only for confirmed risks.
+
+
+### Sudoku background timer lifecycle — 2026-12-23 (CI pending)
+
+- Added Sudoku to the timed-game background suspend/resume path. Hidden state clears its 1s elapsed-time interval and resets the handle; foreground redraw reattaches a single interval while preserving the original elapsed-time baseline.
+- Browser smoke now captures Sudoku's timer handle and asserts that it is zero in background and replaced on foreground. Source b366f1ecbc621c0e16d2e9614768a63f008150dc; test ea60f31e1a03297460af77d49cdadd259d424cd9.
+- Portal Static and Mobile Browser Smoke are pending; Android physical acceptance remains open.

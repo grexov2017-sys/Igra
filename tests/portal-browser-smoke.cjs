@@ -380,6 +380,13 @@ const {chromium}=require("playwright");
       const flagged=await page.evaluate(p=>({flags:Play.state?.flags,marked:!!Play.state?.g[p.r]?.[p.c]?.f}),mine);
       if(flagged.flags!==1||!flagged.marked)failures.push("mines: flag mode did not mark the selected mine: "+JSON.stringify(flagged));
      }
+     const keyboard=await page.evaluate(()=>{const s=Play.state;if(!s)return null;const n=s.n,r=(s.cur/n)|0,c=s.cur%n;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<n&&nc>=0&&nc<n)return{from:s.cur,to:nr*n+nc,key};}return null;});
+     if(!keyboard)failures.push("mines: no adjacent cell available for keyboard cursor test");
+     else{
+      await page.keyboard.press(keyboard.key);
+      const selected=await page.evaluate(()=>Play.state?.cur);
+      if(selected!==keyboard.to)failures.push("mines: arrow key did not move the cursor: "+JSON.stringify({keyboard,selected}));
+     }
     }
     if(key==="memory"){
      await page.waitForFunction(()=>Play.type!=="memory"||Play.state?.peek===false,null,{timeout:5000});

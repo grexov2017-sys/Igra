@@ -1737,3 +1737,13 @@
 - UI copy in source commit `74a985fe3a46438ca94a5ab06907a2f525756d32` now says the jigsaw catalog is designed for up to 1,000 images (up to 100 per theme), with actual availability dependent on qualifying licensed photos. The bulk action now says “Загрузить до 1 000”; this avoids implying that all live slots are already populated.
 - Portal Static #51357222170 and Portal Mobile Browser Smoke #51357222264 are running on the truthful-copy source commit. Live Openverse verification #51356213401 is still running; no 1,000-image live claim is made.
 - The broad Wikimedia Commons probe remains insufficient (155 qualifying files total); targeted categories are still needed before Commons can be integrated.
+
+
+### Wikimedia Commons targeted audit — 2026-12-23
+
+- Audit workflow #51361440107 completed FAILURE. The first broad Quality/Featured category probe enumerated 2,917 globally unique files but only 2,556 passed its preliminary technical/license filter; counts were heavily skewed by broad or irrelevant categories (for example, transport queried generic objects), cities returned zero, animals 8, sea 69, space 51, architecture 86, travel 3, art 336, plants 47. This is diagnostic only, not a catalog and not 100 per theme. Do not import these results.
+- The first audit exposed category-selection flaws: root category membership is not sufficient proof of topical relevance, and some assumed category names do not exist. Replaced the probe with targeted subject-term category search (landscapes, birds/mammals, marine life, astronomy, cityscapes, buildings, landmarks, art, aircraft/trains/ships/cars, flowers/trees) and bounded subcategory traversal.
+- Corrected targeted audit source commit: 908d0a0051b07d80a6533e4cbe254892dfae4729. New Commons audit #51361974127 and Portal Static #51361974463 are running. No Commons image is integrated into the product yet; await category relevance, license and resolution results.
+- Portal Static #51361439871 completed SUCCESS on commit 2065c2f8bf4a657a503a8b973a1aee224fb473ad. Portal Static #51361432079 also completed SUCCESS on parent commit d0225145cd5cb8fed1fc9c4b6847f0a5115d9713.
+- Openverse live run #51360051644 remains stuck in progress with no updated timestamp since 2026-12-23T14:46:52Z. Treat as inconclusive; no live 1,000-image claim. Earlier rate-limited run returned only 101 items.
+- Standalone publication on the latest verified mobile run was recorded at commit 723c4f3f; offline Chromium verification of all 37 games plus coloring passed. Physical Android Chrome/WebView testing remains outstanding; backend/Supabase remains blocked.

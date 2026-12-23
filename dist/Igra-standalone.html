@@ -33113,10 +33113,23 @@ function collectTheme(themeId){
  for(var variant=0;variant<MAX_VARIANTS;variant++)(function(v){
   chain=chain.then(function(){
    if(items.length>=TARGET)return null;
-   return search(t.id,1,v).then(function(first){
-    stats.push({variant:v,page:1,available:first.resultCount});
-    add(first.items);var last=Math.min(first.pageCount,5),pages=Promise.resolve();
-    for(var p=2;p<=last&&items.length<TARGET;p++)(function(page){pages=pages.then(function(){return search(t.id,page,v).then(function(result){stats.push({variant:v,page:page,available:result.resultCount});add(result.items);});});})(p);
+   var firstStat=stats.find(function(x){return x.variant===v&&x.page===1&&Number(x.pageCount)>0;});
+   var firstPromise=firstStat?Promise.resolve({pageCount:Number(firstStat.pageCount),resultCount:Number(firstStat.available)||0}):search(t.id,1,v).then(function(first){
+    stats.push({variant:v,page:1,pageCount:first.pageCount,available:first.resultCount});
+    add(first.items);return first;
+   });
+   return firstPromise.then(function(first){
+    var last=Math.min(Number(first.pageCount)||1,5),pages=Promise.resolve();
+    for(var p=2;p<=last;p++)(function(page){
+     pages=pages.then(function(){
+      if(items.length>=TARGET)return null;
+      var saved=stats.find(function(x){return x.variant===v&&x.page===page&&Number(x.pageCount)>0;});
+      if(saved)return null;
+      return search(t.id,page,v).then(function(result){
+       stats.push({variant:v,page:page,pageCount:result.pageCount,available:result.resultCount});add(result.items);
+      });
+     });
+    })(p);
     return pages;
    });
   });

@@ -1433,3 +1433,13 @@
 - Обнаружено отличие Sudoku от остальных timed puzzle games: 1 s elapsed-time interval продолжал обновлять DOM в background. На visibility hidden теперь clearInterval + S.tmr=0; при foreground Sudoku добавлен в безопасный redraw/resume список, который создаёт новый timer без сброса S.t0.
 - Browser smoke расширен: Sudoku включён в timerFields; проверяются нулевой handle в background и новый handle после возврата. Source commit b366f1ecbc621c0e16d2e9614768a63f008150dc; test commit ea60f31e1a03297460af77d49cdadd259d424cd9.
 - Portal Static и Mobile Browser Smoke после изменения ещё не подтверждены. Не объявлять lifecycle исправление принятым до зелёных результатов.
+
+
+### Sudoku elapsed-time timer — background/foreground lifecycle verified (2026-12-23)
+
+- Добавлена «Судоку» в общий lifecycle visibility handler: при уходе документа в background её elapsed-time interval очищается и handle сбрасывается; при возврате foreground активная игра перерисовывается, создавая ровно один новый timer.
+- Существующая browser regression в `tests/portal-browser-smoke.cjs` проверяет timer=0 в background, новый handle после foreground и teardown при выходе из игры.
+- Source commit: `b366f1ecbc621c0e16d2e9614768a63f008150dc`.
+- Portal Static #51279523768 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51279523768.
+- Portal Mobile Browser Smoke #51279523601 SUCCESS: все 32 основные игры в multi-file и offline standalone, включая background/foreground и exit сценарии: https://github.com/grexov2017-sys/Igra/actions/runs/51279523601.
+- Физическая Android Chrome/WebView-приёмка остаётся открытой. Следующий шаг — продолжить аудит остальных таймеров и RAF по фактическому lifecycle ownership.

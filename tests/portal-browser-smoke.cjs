@@ -595,6 +595,23 @@ const {chromium}=require("playwright");
        const restored=await page.evaluate(()=>({grid:Play.state?.grid?.map(r=>r.slice()),hist:Play.state?.hist?.length}));
        if(restored.hist!==before.hist||JSON.stringify(restored.grid)!==JSON.stringify(before.grid))failures.push("nono: undo did not restore the grid: "+JSON.stringify({before,restored}));
       }
+      const keyboard=await page.evaluate(()=>{const s=Play.state;if(!s)return null;const n=s.n,r=(s.cur/n)|0,c=s.cur%n;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<n&&nc>=0&&nc<n)return{from:s.cur,to:nr*n+nc,key,grid:s.grid.map(row=>row.slice()),hist:s.hist.length};}return null;});
+      if(!keyboard)failures.push("nono: no adjacent cell available for keyboard cursor test");
+      else{
+       await page.keyboard.press(keyboard.key);
+       const selected=await page.evaluate(()=>Play.state?.cur);
+       if(selected!==keyboard.to)failures.push("nono: arrow key did not move the cursor: "+JSON.stringify({keyboard,selected}));
+       else{
+        await page.keyboard.press("Space");
+        const entered=await page.evaluate(()=>({grid:Play.state?.grid?.map(row=>row.slice()),hist:Play.state?.hist?.length}));
+        if(entered.hist!==keyboard.hist+1||JSON.stringify(entered.grid)===JSON.stringify(keyboard.grid))failures.push("nono: Space did not change the selected cell: "+JSON.stringify({keyboard,entered}));
+        else{
+         await page.keyboard.press("z");
+         const keyboardUndo=await page.evaluate(()=>({grid:Play.state?.grid?.map(row=>row.slice()),hist:Play.state?.hist?.length}));
+         if(keyboardUndo.hist!==keyboard.hist||JSON.stringify(keyboardUndo.grid)!==JSON.stringify(keyboard.grid))failures.push("nono: keyboard Undo did not restore the grid: "+JSON.stringify({keyboard,keyboardUndo}));
+        }
+       }
+      }
      }
     }
     if(key==="react"){

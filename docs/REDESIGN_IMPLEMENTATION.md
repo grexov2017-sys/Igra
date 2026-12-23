@@ -1533,3 +1533,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Added a dedicated ChessPro clock lifecycle: its 200 ms UI interval stops while the document is hidden, restarts on foreground with an immediate Date.now-based clock catch-up, and is cleared on game finish/cleanup. Social polling, presence and Realtime heartbeat remain available for online play and invites.
 - Browser smoke wraps 200 ms intervals and checks the ChessPro timer independently from the base chess timer across background, foreground and exit. Source dba0afd19a2991405b9d5a18356006106d1f9243; test b66b29eefa5bd5ae234eaba86807687ff3c4bed4.
 - Portal Static #51282021762 SUCCESS (48 steps); Mobile Browser Smoke #51282021837 SUCCESS, all 32 games in multi-file portal and offline standalone; Coloring Album Checks #51281904897 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51282021762 and https://github.com/grexov2017-sys/Igra/actions/runs/51282021837.
+
+
+### SlovoLov blitz clock background lifecycle — 2026-12-23 (CI pending)
+
+- The module-owned 500 ms interval decrements the blitz countdown and previously continued while the app was hidden. It now stops/reset on `visibilitychange` to hidden, resumes one interval and refreshes the HUD on foreground, and removes its listener on destroy. Non-blitz elapsed time intentionally remains based on `Date.now()`.
+- Added source-level assertions in `tests/slovolov-lifecycle.test.cjs` and browser smoke coverage for 500 ms interval pause/resume/exit.
+- Source `2559ae2c9914ace6aed59de47207a7a00acc0713`; tests `df221c3bf3a08022dded7a9009eb52837cab7923` and `f4c20861bd2f8027925d6ffbad61e2cd4d2816b9`. Static #51283138205 and Mobile Browser Smoke #51283138234 pending; Coloring Album Checks #51283138138 SUCCESS.

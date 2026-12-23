@@ -34536,7 +34536,7 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
       version: 1,
       debugBridgeReady: !!debug,
       adapterInstallerFinished: !!w.__UM_SMART_BRAIN_ADAPTERS_V2__,
-      adapterStatus: status,
+      adapterStatus: status ? { registered: ids.slice(), missing: expected.filter(function (id) { return ids.indexOf(id) < 0; }) } : null,
       registered: ids,
       expected: expected,
       missing: expected.filter(function (id) { return ids.indexOf(id) < 0; }),
@@ -34593,9 +34593,6 @@ if(!H||!A){
 }
 if(w.__UM_SMART_BRAIN_ADAPTERS_V2__)return;
 var R=A.CH,C=A.CK,registered=[];
-function sameBackgammon(a,b){
-return !!a&&!!b&&a.from===b.from&&a.to===b.to&&a.die===b.die&&!!a.off===!!b.off;
-}
 try{
 if(R&&typeof R.legalMoves==="function"&&typeof R.clone==="function"&&typeof R.make==="function"){
 H.register("chess",{
@@ -34642,16 +34639,8 @@ explain:function(){return "Координата выстрела провере�
 });
 registered.push("sea");
 }catch(e){w.__UM_SMART_BRAIN_SEA_ADAPTER_ERROR__=String(e&&e.message||e);}
-try{
-H.register("backgammon",{
-legalMoves:function(state){return state&&Array.isArray(state.moves)?state.moves:[];},
-applyMove:function(state,move){return{from:move.from,to:move.to,die:move.die,off:!!move.off};},
-sameMove:sameBackgammon,
-chooseMove:function(state){return state.candidate;},
-explain:function(state,move){return move.off?"Ход на вывод шашки проверен списком допустимых ходов.":"Перемещение проверено списком допустимых ходов нард.";}
-});
-registered.push("backgammon");
-}catch(e){w.__UM_SMART_BRAIN_BACKGAMMON_ADAPTER_ERROR__=String(e&&e.message||e);}
+/* Нарды регистрируют собственный адаптер лениво внутри G.backgammon.
+   Не занимать этот ID упрощённой обёрткой: она блокировала полноценный адаптер игры. */
 w.__UM_SMART_BRAIN_ADAPTERS_V2__=true;
 w.__UM_SMART_BRAIN_ADAPTER_STATUS__={registered:registered.slice(),missing:["chess","checkers","sea","backgammon"].filter(function(id){return registered.indexOf(id)<0;})};
 }
@@ -34830,5 +34819,15 @@ install();
      Проверка: 54 активных JS-блока синтаксически корректны; 8 type=text/plain
      блоков оставлены инертными по их исходному назначению; структура html/head/body
      сбалансирована. Реальный запуск на Android/в браузере необходимо подтвердить.
+
+<!-- SMART BRAIN AI ADAPTER COLLISION FIX · 2026-12-23:
+     Removed the tail-level placeholder backgammon adapter. It had registered the
+     same ID before the game's lazy ensureBackgammonAdapter() could install its
+     richer legal-move/position-aware adapter, silently disabling the intended
+     difficulty-aware alternative selection. Backgammon now owns its adapter from
+     inside G.backgammon; diagnostics derive the live registered/missing list so
+     the initial lazy state is not mistaken for a permanent installation failure.
+     Static source checks only; real browser/Android matches remain required.
+-->
 -->\n</body>
 </html>

@@ -1487,3 +1487,5 @@
 - Обнаружен reconnect defect: cleanup закрывает Realtime socket при выходе из ChessPro, но rtOpen вызывался только при одноразовой установке adapter. При повторном входе оставался только 8 s polling fallback. startTimers теперь повторно вызывает presence() и rtOpen() на каждой новой chess session; rtOpen идемпотентен, поэтому активное соединение не дублируется.
 - Browser smoke оборачивает WebSocket constructor и проверяет новый connection attempt после exit → re-entry, отдельно от 200 ms clock timer. Source 15e7857b4bf486f126a9ba62564bcf3f69ee70ba; test b55e5799197a07cf17c39ee0f4368f7b0f7a4f32.
 - Portal Static и Mobile Browser Smoke после изменения pending.
+
+- Final Portal Static #51283493147 SUCCESS (48 steps) on `059b496068ad9c26767be5fdf685417dbd9d11e2`; Mobile Browser Smoke #51283391600 SUCCESS on `f782b9057c14525ad7db25c4dabc46e87a77ccfc`, including multi-file + offline standalone and all 32 games. The mobile smoke includes SlovoLov background/foreground/exit and ChessPro Realtime re-entry coverage. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.

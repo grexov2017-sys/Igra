@@ -198,7 +198,7 @@ const {chromium}=require("playwright");
     if(key==="jigsaw"){
      const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
      const pieces=page.locator('#stage [data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
-     const texture=await pieces.first().evaluate(async el=>{const bg=getComputedStyle(el).backgroundImage,match=bg.match(/^url\\(["']?(.*?)["']?\\)$/);if(!match)return{ok:false,background:bg};const img=new Image();img.src=match[1];try{await img.decode();return{ok:img.naturalWidth===600&&img.naturalHeight===600,width:img.naturalWidth,height:img.naturalHeight};}catch(e){return{ok:false,error:String(e),background:bg.slice(0,120)};}});
+     const texture=await pieces.first().evaluate(async el=>{const bg=getComputedStyle(el).backgroundImage,uri=bg.startsWith('url("')&&bg.endsWith('")')?bg.slice(5,-2):bg.startsWith("url(")&&bg.endsWith(")")?bg.slice(4,-1):"";if(!uri)return{ok:false,background:bg};const img=new Image();img.src=uri;try{await img.decode();return{ok:img.naturalWidth===600&&img.naturalHeight===600,width:img.naturalWidth,height:img.naturalHeight};}catch(e){return{ok:false,error:String(e),background:bg.slice(0,120)};}});
      if(!texture.ok)failures.push("jigsaw: embedded SVG illustration texture did not decode at 600x600: "+JSON.stringify(texture));
      await pieces.nth(0).click();await pieces.nth(1).click();
      const after=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,sel:Play.state?.sel}));

@@ -654,6 +654,7 @@ const {chromium}=require("playwright");
   await recentButton.click();
   await page.waitForFunction(k=>Play.type===k&&!!Play.state,recentKey,{timeout:5000});
   await page.evaluate(()=>Screens.games());
+  await nav("Главная");
   const dailyTarget=await page.evaluate(()=>{
    const d=window.Achiev?.daily?.();if(!d)return{error:"daily achievement service is unavailable"};
    const i=d.tasks.findIndex(x=>!x.cl&&x.t&&META[x.t]);return i>=0?{i,key:d.tasks[i].t,name:d.tasks[i].name}:{error:"no actionable daily game task"};

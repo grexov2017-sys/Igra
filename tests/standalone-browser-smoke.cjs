@@ -4,14 +4,28 @@ const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const origin="http://127.0.0.1:8765";
+ await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  try{
-  await page.goto("http://127.0.0.1:8765/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
+  await page.goto(origin+"/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
+  const bundle=await page.evaluate(()=>({
+   order:ORDER.slice(),catalog:Object.keys(META),
+   missing:ORDER.filter(k=>!G[k]||typeof G[k].gen!=="function"||typeof G[k].draw!=="function"),
+   extraInline:Array.from(document.scripts).some(s=>s.getAttribute("data-um-bundle")==="games/extra-games.js"&&!s.src),
+   extraExternal:Array.from(document.scripts).filter(s=>/games\/extra-games\.js(?:$|\?)/.test(s.src)).length
+  }));
+  assert.equal(bundle.order.length,38,"standalone preserves all 38 core game keys");
+  assert.equal(new Set(bundle.order).size,38,"standalone core game keys are unique");
+  assert.equal(bundle.catalog.length,39,"standalone catalog includes 38 games plus coloring");
+  assert.deepEqual(bundle.missing,[],"all 38 game adapters are present in the standalone bundle");
+  assert.ok(bundle.extraInline,"the six restored game adapters are inlined in the standalone HTML");
+  assert.equal(bundle.extraExternal,0,"standalone does not depend on games/extra-games.js as a neighboring file");
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
   assert.equal(await page.locator("#stage .um-game").count(),39,"standalone exposes 38 core games plus coloring");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Poker|Дурак|Mafia/,"standalone does not expose removed card games");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(overflow<=1,"standalone has no horizontal overflow on a 390px mobile viewport");
-  console.log("Standalone browser smoke: 38 core games plus coloring; Poker/Durak absent; mobile viewport fits.");
+  console.log("Standalone browser smoke: all 38 core adapters inlined; 39 catalogue entries incl. coloring; no external extra-games file, Poker/Durak absent, mobile viewport fits.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

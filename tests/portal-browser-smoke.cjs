@@ -334,6 +334,17 @@ const {chromium}=require("playwright");
       const restored=await page.evaluate(()=>({moves:Play.state?.moves,grid:JSON.stringify(Play.state?.grid)}));
       if(restored.moves!==before.moves||restored.grid!==before.grid)failures.push("2048: undo did not restore the original board: "+JSON.stringify(restored));
      }
+     let keyboardMoved=false;
+     for(const keyName of ["ArrowLeft","ArrowUp","ArrowRight","ArrowDown"]){
+      await page.keyboard.press(keyName);
+      if(await page.evaluate(()=>Play.state?.moves)>before.moves){keyboardMoved=true;break;}
+     }
+     if(!keyboardMoved)failures.push("2048: no arrow key produced a legal tile move");
+     else{
+      await page.locator("#stage .acts button").filter({hasText:"Отменить ход"}).click();
+      const keyboardRestored=await page.evaluate(()=>({moves:Play.state?.moves,grid:JSON.stringify(Play.state?.grid)}));
+      if(keyboardRestored.moves!==before.moves||keyboardRestored.grid!==before.grid)failures.push("2048: keyboard move undo did not restore the original board: "+JSON.stringify(keyboardRestored));
+     }
     }
     if(key==="mines"){
      await page.locator('#stage button[aria-label="Клетка 1,1"]').click();

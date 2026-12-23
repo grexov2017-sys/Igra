@@ -89,7 +89,7 @@ draw:function(S){
  function point(i){var v=S.p[i],b=gameBtn((i+1)+"\n"+(v?(v>0?"⚪":"🔵")+" "+Math.abs(v):"·"),function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.dice.length){toast("Сначала брось кости");return;}if(S.bar[S.turn]>0){if(S.sel&&S.sel.from==="bar")return moveTo(i);toast("Сначала выбери шашку с бара");return;}if(!S.sel){if(v*S.turn>0){S.sel={from:"point",idx:i};G.backgammon.draw(S);}else toast("Выбери свою шашку");return;}if(S.sel.from==="point"&&S.sel.idx===i){S.sel=null;G.backgammon.draw(S);return;}if(v*S.turn>0){var src=S.sel.from==="bar"?null:S.sel.idx,dist=src===null?(S.turn===1?i+1:24-i):Math.abs(i-src),directionOk=src===null||i===src+S.turn*dist;if(directionOk&&S.dice.indexOf(dist)>=0&&S.p[i]*S.turn>=-1){moveTo(i);return;}S.sel={from:"point",idx:i};G.backgammon.draw(S);return;}moveTo(i);},"btn btn-sm");b.style.cssText="min-width:0;min-height:72px;padding:5px 2px;white-space:pre-line;font-size:clamp(12px,3.2vw,16px);background:"+(S.sel&&S.sel.from==="point"&&S.sel.idx===i?"#f4b52d":v>0?"#f2dfbd":v<0?"#537da9":"#25415d")+";color:"+(v?"#17243a":"#fff")+";border:2px solid #8bb9e7";board.appendChild(b);}
  function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}
  function netSave(){if(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())NetPlay.sendBackgammon(S);}
- function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";setTimeout(function(){backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}
+ function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&(Play.stateType||Play.type)==="backgammon")backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}
  function backgammonAiMoves(){
   var out=[],allHome=true;
   if(S.bar[-1]>0){
@@ -284,7 +284,7 @@ draw:function(S){
  }
  window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,selfTest:backgammonSelfTest};
  function backgammonAiTurn(){
-  if(S.mode!=="ai"||S.turn!==-1)return;
+  if(Play.state!==S||(Play.stateType||Play.type)!=="backgammon"||S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
   ensureBackgammonAdapter();
   var aiLevel=S.aiLevel||"normal";
@@ -333,12 +333,13 @@ draw:function(S){
  controls.appendChild(gameBtn("🎲 Бросить кости",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(S.dice.length){toast("Сначала используй доступные кости");return;}S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];S.log="Выпало "+S.dice.join(" и ")+". Выбери шашку и пункт назначения.";if(!hasMove()){S.log="Нет допустимых ходов — очередь переходит сопернику.";finishTurn();}else netSave();G.backgammon.draw(S);},"btn btn-sm btn-gold"));
  controls.appendChild(gameBtn("Вернуть с бара",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.bar[S.turn]){toast("На баре нет твоих шашек");return;}if(!S.dice.length){toast("Сначала брось кости");return;}S.sel={from:"bar"};G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("Снять шашку",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel||S.sel.from!=="point"){toast("Сначала выбери шашку в домашней зоне");return;}var from=S.sel.idx,home=S.turn===1?from>=18:from<=5,allHome=true;for(var z=0;z<24;z++)if(S.p[z]*S.turn>0&&(S.turn===1?z<18:z>5)){allHome=false;break;}if(!home||!allHome){toast("Снимать можно только когда все шашки находятся в домашней зоне");return;}if(S.bar[S.turn]){toast("Сначала верни шашки с бара");return;}var dist=S.turn===1?24-from:from+1,die=-1;for(var k=0;k<S.dice.length;k++)if(S.dice[k]===dist){die=dist;break;}if(die<0){var overshoot=S.dice.filter(function(d){return d>dist;}).sort(function(a,b){return a-b;})[0];var farther=false;for(var q=S.turn===1?18:from+1;q<(S.turn===1?from:6);q++)if(S.p[q]*S.turn>0){farther=true;break;}if(overshoot&&!farther)die=overshoot;}if(die<0){toast("Нет подходящей кости для выведения этой шашки");return;}S.p[from]-=S.turn;S.off[S.turn]++;S.sel=null;S.moves++;var k2=S.dice.indexOf(die);S.dice.splice(k2,1);S.log="Шашка выведена. Осталось снять "+(15-S.off[S.turn])+".";if(S.off[S.turn]===15){S.over=true;S.dice=[];finishBackgammon(S,S.turn);}else if(!S.dice.length||!hasMove())finishTurn();netSave();G.backgammon.draw(S);}));
- controls.appendChild(gameBtn(S.mode==="online"?"🌐 Онлайн · режим закреплён":S.mode==="ai"?"🤖 ИИ: включён":"👥 2 игрока",function(){if(S.mode==="online"){toast("🌐 В онлайн-партии режим нельзя менять");return;}S.mode=S.mode==="ai"?"local":"ai";S.log=S.mode==="ai"?"Режим против ИИ. Ты играешь белыми.":"Режим для двух игроков включён.";if(S.mode==="ai"&&S.turn===-1)setTimeout(function(){backgammonAiTurn();},180);G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn(S.mode==="online"?"🌐 Онлайн · режим закреплён":S.mode==="ai"?"🤖 ИИ: включён":"👥 2 игрока",function(){if(S.mode==="online"){toast("🌐 В онлайн-партии режим нельзя менять");return;}S.mode=S.mode==="ai"?"local":"ai";S.log=S.mode==="ai"?"Режим против ИИ. Ты играешь белыми.":"Режим для двух игроков включён.";if(S.mode==="ai"&&S.turn===-1)S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&(Play.stateType||Play.type)==="backgammon")backgammonAiTurn();},180);G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
  c.appendChild(controls);c.appendChild(E("div","note","Направление белых: от 1 к 24; синих: от 24 к 1. Одиночную шашку соперника можно побить — она отправится на бар. Сначала возвращаются шашки с бара, затем разрешено выведение из домашней зоны."));
  mount(c);
 },
+stop:function(S){if(S&&S._bgAiTimer){clearTimeout(S._bgAiTimer);S._bgAiTimer=0;}},
 help:"Нарды: бросай две кости, перемещай шашки, бей одиночные шашки соперника, возвращай их с бара и выведи все 15 шашек из дома."
 };
 G.solitaire={

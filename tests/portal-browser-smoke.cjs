@@ -144,9 +144,9 @@ const {chromium}=require("playwright");
          if(cancelled.ships!==shipCell.ships||JSON.stringify(cancelled.grid)!==JSON.stringify(shipCell.grid)||cancelled.down||cancelled.phase!=="setup")failures.push("sea: setup pointercancel changed or removed a placed ship: "+JSON.stringify(cancelled));
         }
         await page.locator("#stage .sea-ctrl button").first().click();
-        await page.waitForFunction(()=>Play.state?.my?.ships?.length===10,{timeout:3000});
+        await page.waitForFunction(()=>Play.state?.my?.ships?.length===10,null,{timeout:3000});
         await page.locator("#stage .sea-ctrl button").filter({hasText:"В бой"}).click();
-        await page.waitForFunction(()=>Play.state?.phase==="battle"&&Play.state?.turn==="me",{timeout:3000});
+        await page.waitForFunction(()=>Play.state?.phase==="battle"&&Play.state?.turn==="me",null,{timeout:3000});
         const enemyBox=await page.locator("#stage .sea-side .sea-cell").first().boundingBox();
         if(!enemyBox)failures.push("sea: enemy target cell is missing after battle start");
         else{
@@ -831,7 +831,7 @@ const {chromium}=require("playwright");
     if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
     if(visibility.before.timer!==null&&(!visibility.before.timer||!visibility.foreground.timer||visibility.foreground.timer===visibility.before.timer))failures.push(key+": game timer did not restart after returning from background "+JSON.stringify(visibility));
     if(key==="sea"&&visibility.before.seaWaterLive&&visibility.background.seaWaterLive)failures.push("sea: water renderer remained live after document was hidden "+JSON.stringify(visibility));
-    if(key==="sea"&&visibility.before.seaWaterLive)await page.waitForFunction(()=>document.body.classList.contains("sea-water-live"),{timeout:1500});
+    if(key==="sea"&&visibility.before.seaWaterLive)await page.waitForFunction(()=>document.body.classList.contains("sea-water-live"),null,{timeout:1500});
     if(key==="tetris"&&visibility.background.raf!==0)failures.push("tetris: animation frame was not suspended while document was hidden "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.background.paused!==true)failures.push("tetris: background transition did not pause the game "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.foreground.raf===0)failures.push("tetris: animation frame did not resume when document became visible "+JSON.stringify(visibility));

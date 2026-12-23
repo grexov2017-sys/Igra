@@ -64,7 +64,7 @@ const {chromium}=require("playwright");
   await nav("Игры");
   await page.setViewportSize({width:320,height:720});
   const keys=await page.evaluate(()=>ORDER.slice());
-  assert.equal(keys.length,38);
+  assert.equal(keys.length,39,"38 core games plus the coloring album are launched");
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});

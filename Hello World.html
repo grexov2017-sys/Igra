@@ -14730,7 +14730,7 @@ var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
-["chain","sudoku","maze","schulte","nono","cross","pattern","memory","gems"].forEach(function(t){
+["chain","sudoku","maze","schulte","nono","cross","pattern","memory","gems","chess","checkers"].forEach(function(t){
 if(activeType===t&&!S.over)G[t].draw(S);});
 if(activeType==="mines"&&!S.over)G.mines.draw(S);
 if(activeType==="chess"&&!S.over&&!S.thinking&&!S.promo&&S.pos.turn===CH.BLACK)G.chess.ai(S);

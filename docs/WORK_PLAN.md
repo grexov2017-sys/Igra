@@ -1566,3 +1566,12 @@
 - Ветка содержит `dist/Igra-standalone.html` (2,463,210 байт на момент проверки), единый HTML со всеми 38 играми, альбомом раскрасок и порталом. Исходный `Hello World.html` остаётся multi-file точкой разработки; сборка standalone воспроизводится из него.
 - CI ссылки: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
 - Это подтверждает автоматические сценарии CI, но не все возможные игровые партии и не физический Android Chrome/WebView. Следующий этап — продолжить индивидуальный аудит правил/сложных сценариев и затем ручную Android-приёмку. Backend/Supabase остаётся заблокирован.
+
+
+### Mobile touch regression: Drawing canvas — 2026-12-23
+
+- Found a gap in the previous Drawing browser scenario: it used Playwright mouse movement even though the game is explicitly designed for finger/touch input.
+- Replaced the three Drawing gestures with Chromium CDP touchStart/touchMove/touchEnd events and enabled touch emulation. The test scrolls the canvas into view and verifies brush/palette state, a multi-point stroke, undo, clear and PNG export in the 320px mobile viewport.
+- Test commit: `9427c73f000d91f4fd05c34c444a724c3f454487`.
+- Validation started: Portal Mobile Browser Smoke #51296095511 and Portal Static #51296095450. At checkpoint both were still in progress; do not mark touch regression passed until browser smoke completes successfully. The earlier baseline CI remains green.
+- Next: inspect both run conclusions and the exact Drawing step; if touch capture fails, fix the test or implementation based on logs. Then continue the per-game touch/layout audit; physical Android remains untested.

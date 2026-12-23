@@ -1268,7 +1268,7 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - The Android acceptance checklist was corrected to remove obsolete Mafia Poker/Durak and card/table cosmetics, which are excluded from the active product.
 - No physical Android/WebView test was performed. No main, backend, Supabase, OAuth, production settings or user-save data were changed.
 
-**Next:** diagnose and correct WordSearch hint hit-target behavior; continue lifecycle/long-session checks; physical Android acceptance remains a release gate before any server integration.
+**Next:** continue save/restore, accessibility, responsive and long-session checks; physical Android acceptance remains a release gate before any server integration.
 
 
 ### WordSearch interaction and repeated acceptance — 2026-12-23
@@ -1277,3 +1277,19 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - WordSearch now has a genuine pointer-path interaction: test reads the first generated word's placed cells, swipes over their rendered centers, verifies the word is marked found, taps reset and verifies found progress is cleared, then taps hint and verifies slv-cell.hint plus the status message. This validates the actual external games/slovolov.js UI, not only the campaign generator.
 - Static checks #1370 SUCCESS, all 48 steps, same commit. https://github.com/grexov2017-sys/Igra/actions/runs/51254190672.
 - No Android physical-device run; no server/backend/Supabase/OAuth or user-save changes.
+
+
+### Portal dashboard, shop and persistence regression coverage — 2026-12-23
+
+- Fixed the Home navigation registry: the Home tab now routes to the redesigned dashboard rather than falling back to the legacy home. The browser test proves recent-game and favorite sections render after launches and a reload, and that an actionable daily task launches its registered game.
+- Removed stale card-back/table cosmetics from the active profile summary; the shop test enumerates all six supported categories (themes, chess boards, chess pieces, avatars, frames and victory effects) and checks that every category has products while excluded card-game cosmetics remain absent.
+- Browser smoke #512 SUCCESS on `b2da5a03c6dd12f66256076b7c68b2164fad1ccd`, both multi-file portal and offline standalone; all 32 games and coloring album launch/render/exit at 320px. https://github.com/grexov2017-sys/Igra/actions/runs/51256290405.
+
+### UM2 integrity and repeated game lifecycle — 2026-12-23
+
+- UM2 tests now compare profile/save/stat/ledger across export/import, reassemble multipart exports in reverse arrival order, and reject a tampered checksum.
+- Browser smoke #513 SUCCESS on `f2b8f346d8ae98e2311904d91e65c953dd1df689`, both multi-file and standalone offline. https://github.com/grexov2017-sys/Igra/actions/runs/51256689331.
+- Browser smoke #515 SUCCESS on `2b049cbd4b567de4b644774b15b52a3da7e9a34d`: repeated TetraPad launch/exit cycles and window blur/focus transitions passed in multi-file portal and standalone offline. https://github.com/grexov2017-sys/Igra/actions/runs/51257005280.
+- Static checks #1381, #1382 and #1383 passed; #1383 is on the same commit as #515. https://github.com/grexov2017-sys/Igra/actions/runs/51257005225.
+- #514's first lifecycle selector used the legacy display name and failed before opening the game; selector was corrected to the active branded title and #515 passed. No gameplay defect was found from that failure.
+- Physical Android Chrome/WebView acceptance remains outstanding. No backend/Supabase/OAuth or user-save migration was performed.

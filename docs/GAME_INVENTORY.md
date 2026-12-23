@@ -146,7 +146,7 @@ Keep the current economy working until a replacement is implemented and tested. 
 
 The user explicitly requires all 38 original games in one catalogue. Six games previously absent from the redesign branch have been restored from the 38-key source registry: `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`. They are loaded from `games/extra-games.js`, registered in `ORDER`, `META`, and `GAME_LOCK`, and assigned portal categories. The coloring album remains an additional 39th catalogue entry. Poker and Durak remain excluded and are not among these 38.
 
-Restoration/registration is not acceptance. The expanded CI must verify every one of the 38 launches and renders, and focused rules/interaction tests must be added for the six restored games. Android remains a separate manual acceptance step.
+Initial automated acceptance is now green: Mobile Browser Smoke #51290966948 successfully launched, rendered and exited all 38 core games plus coloring in both multi-file and standalone builds; it also ran targeted first-action/rules scenarios for the six restored games. Portal Static #51291494908 passed the six-engine generator/rule and Backgammon timer-cleanup checks. Expanded scenarios (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw final win, Drawing PNG export) and a dedicated assertion that all 38 adapters are inlined in standalone are still pending. Android remains a separate manual acceptance step.
 
 
 ## Acceptance scope — all 38 games

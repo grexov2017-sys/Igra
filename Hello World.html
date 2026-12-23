@@ -33269,7 +33269,7 @@ draw:function(S){
  function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
  function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;return dropped;}
  function landingRow(col){
-  for(var r=0;r<8;r++)if(S.rows[r][col]!=null)return r>0&&S.rows[r-1][col]==null?r-1:-1;
+  for(var r=7;r>=0;r--)if(S.rows[r][col]!=null)return r+1<8?r+1:-1;
   return 0;
  }
  function countLeft(){var n=0,low=-1;for(var r=0;r<8;r++)for(var x=0;x<9;x++)if(S.rows[r][x]!=null){n++;low=Math.max(low,r);}return{n:n,low:low};}

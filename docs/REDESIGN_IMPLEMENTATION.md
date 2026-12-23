@@ -1631,3 +1631,15 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Дополнительная сверка опубликованного файла: 37 уникальных `ORDER` ключей точно совпадают с 37 ключами исходника; category map содержит ровно эти 37 ключей + coloring; все пять restored adapters встроены; внешних script src и orphan category keys нет.
 - Автоматический Chromium smoke не заменяет физическую Android Chrome/WebView-приёмку. Реальное устройство, OS process-kill/restore и длительные игровые сессии ещё не проверены. Backend/Supabase остаётся заблокирован.
 - Следующий этап: продолжить индивидуальный source/rules/touch/lifecycle аудит 37 игр, затем выполнить ручной Android checklist. Не объявлять весь проект завершённым только по CI.
+
+
+### Visual-surface gate для всех игр — 2026-12-23
+
+- Новое требование пользователя: не ограничиваться наличием карточки и запуском; каждая функция, текстура, игровая логика, физическая модель там, где она применима, графика и отображение должны проверяться по требованиям.
+- В `tests/portal-browser-smoke.cjs` добавлена проверка `visibleOwnUi`: для каждой игры собственный визуальный root должен быть видимым, иметь ненулевые CSS-размеры и не быть скрытым через display/visibility/opacity. Для видимых canvas собираются backing-store и CSS-размеры; нулевые размеры приводят к ошибке smoke.
+- Commit: `e932e80c3de36f8884f83a6f6cd68f0e66e440a1` — https://github.com/grexov2017-sys/Igra/commit/e932e80c3de36f8884f83a6f6cd68f0e66e440a1
+- Portal Static #51302371149 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51302371149
+- Portal Mobile Browser Smoke #51302371165 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51302371165. Все 37 core games + coloring прошли multi-file и offline standalone launch/render/exit; responsive и lifecycle smoke прошли; standalone publish step завершился успешно.
+- Повторная сверка standalone: `dist/Igra-standalone.html`, blob SHA `2d96cca2b10a38c7343b8dbe6be008ea1ab8c7ea`, 37 уникальных ключей ORDER, coloring присутствует, five restored adapters inline, 0 external script src, Poker/Durak не включены.
+- Граница проверки: это объективная проверка видимой поверхности и геометрии, а не экспертная оценка визуального дизайна, точности текстур или каждого графического состояния. Продолжить детальный аудит каждого игрового движка: правила/исходы, AI, жесты/клавиатура, коллизии и физика только где применимо, графические поверхности/масштабирование, ориентация, фон/возврат, teardown и сохранение.
+- Реальная Android Chrome/WebView-приёмка и OS process-kill/restore не выполнены. Не подключать backend/Supabase до завершения локальной и ручной мобильной приёмки.

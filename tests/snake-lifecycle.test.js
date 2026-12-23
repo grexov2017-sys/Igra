@@ -37,3 +37,23 @@ simN=0;paintN=0;const [rid,cb]=queue.entries().next().value;queue.delete(rid);cb
 doc.hidden=true;const [rid2,cb2]=queue.entries().next().value;queue.delete(rid2);cb2(60);assert.equal(S._raf,0);assert.equal(queue.size,0,"hidden document stops scheduling frames");
 assert.equal(clickN,2);
 console.log("Snake lifecycle: paused/hidden states stop RAF; pause cancels pending frame; resume starts exactly one loop.");
+
+
+/* The active 2D Snake adapter is installed by sn2JS and owns state.sn, not the legacy state shape. */
+const sn2Open='<script id="sn2JS">';
+const sn2Start=html.indexOf(sn2Open);
+const sn2End=html.indexOf("</script>",sn2Start);
+assert.ok(sn2Start>=0&&sn2End>sn2Start,"active Snake 2D adapter script exists");
+const sn2=html.slice(sn2Start+sn2Open.length,sn2End);
+assert.match(sn2,/function loop\(K,ts\)\{\s*if\(!\(A\.Play\.state&&A\.Play\.state\.sn===K\)\|\|K\.paused\|\|K\.over\|\|D\.hidden\)\{K\.raf=0;return;\}/,
+  "active Snake RAF must stop when paused, finished, hidden or no longer active");
+assert.match(sn2,/function pause\(K\)\{[\s\S]*?K\.paused=true;[\s\S]*?cancelAnimationFrame\(K\.raf\);K\.raf=0;/,
+  "active Snake pause must cancel its pending animation frame");
+assert.match(sn2,/function resume\(K\)\{[\s\S]*?K\.paused=false;K\.last=0;[\s\S]*?requestAnimationFrame\(function\(t\)\{loop\(K,t\);\}\);/,
+  "active Snake resume must restart exactly one animation loop");
+assert.match(sn2,/pause:function\(S\)\{var K=S&&S\.sn;if\(K\)pause\(K\);\}/,
+  "active Snake adapter must expose the pause hook used by the portal");
+assert.match(sn2,/resume:function\(S\)\{var K=S&&S\.sn;if\(K\)resume\(K\);\}/,
+  "active Snake adapter must expose its resume hook");
+assert.ok(html.includes('if(activeType==="snake"&&S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);'),
+  "global background lifecycle must target the active Snake state.sn contract");

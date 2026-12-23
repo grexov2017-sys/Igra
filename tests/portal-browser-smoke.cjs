@@ -483,7 +483,7 @@ const {chromium}=require("playwright");
       const a=hint.pair[0],b=hint.pair[1],px=hint.px;
       const n=hint.n,x1=rect.x+(a%n+.5)*px,y1=rect.y+(((a/n)|0)+.5)*px;
       const x2=rect.x+(b%n+.5)*px,y2=rect.y+(((b/n)|0)+.5)*px;
-      await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move(x2,y2,{steps:5});await page.mouse.up();
+      await page.mouse.click(x1,y1);await page.mouse.click(x2,y2);
       await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,before,{timeout:5000});
       const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
       if(after.moves!==before.moves-1||after.score<=before.score)failures.push("gems: hinted canvas swipe did not resolve and score: "+JSON.stringify({before,after,hint}));

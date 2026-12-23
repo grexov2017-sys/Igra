@@ -1353,3 +1353,14 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Campaign persistence acceptance #51262729870 SUCCESS: «НеоОгни» решается реальными UI taps, следующий уровень сохраняется после reload; оба режима (multi-file и offline standalone) прошли. https://github.com/grexov2017-sys/Igra/actions/runs/51262729870.
 - Static checks #51262183332 и #51262729877 SUCCESS, по 48 шагов.
 - Это автоматизированная Chromium-проверка геометрии и одной campaign win path, не ручная оценка touch targets/обрезаний на устройстве и не полное покрытие всех игровых исходов. Android Chrome/WebView остаётся обязательной ручной приёмкой.
+
+
+### Playwright: кнопка «Продолжить марафон» после перезагрузки — 2026-12-23
+
+- Browser smoke #51263517670 SUCCESS на commit `4f3b60eb64e32a08b99da811dff78b89cc610a13`: multi-file portal и offline standalone HTML прошли все 32 основные игры + альбом раскрасок. https://github.com/grexov2017-sys/Igra/actions/runs/51263517670.
+- После победы на уровне «НеоОгни» тест подтверждает увеличение и сохранение `Save.d.level`, перезагружает страницу, открывает главную и нажимает реальную кнопку «Продолжить марафон · уровень N». Проверяется, что запускается именно следующий уровень кампании с правильным типом игры. Затем корректно выполняется выход обратно в портал.
+- Static checks #51263517702 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51263517702.
+- Оба режима сборки прошли end-to-end progression: победа на доске через реальные нажатия, сохранение, reload и продолжение из UI.
+- Промежуточный #51262348897 падал на старом селекторе legacy menu; исправленный тестовый setup использует level runner, но сама победа и последующее продолжение проверяются через реальные UI-клики. Это не дефект игры.
+- Изменён только browser test; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Физическая Android Chrome/WebView-приёмка и реальное background/kill/restore остаются открытыми.

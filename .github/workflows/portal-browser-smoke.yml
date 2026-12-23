@@ -17,6 +17,7 @@ on:
       - tests/standalone-browser-smoke.cjs
       - scripts/**
       - docs/**
+      - AGENTS.md
       - projects/mafia-poker-club/**
       - projects/mafia-durak-society/**
       - tests/mafia-*-engine.test.js
@@ -38,6 +39,8 @@ on:
       - tests/standalone-browser-smoke.cjs
       - projects/**
       - scripts/**
+      - docs/**
+      - AGENTS.md
       - tests/mafia-dealer-preview-browser.test.cjs
       - tests/mafia-dealer-rig-loader.test.cjs
       - .github/workflows/portal-browser-smoke.yml

@@ -14,7 +14,7 @@ assert.ok(orderMatch,"standalone game order is present");
 const orderKeys=[...orderMatch[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]);
 assert.equal(orderKeys.length,37,"standalone includes exactly 37 core game keys");
 assert.equal(new Set(orderKeys).size,37,"standalone core game keys are unique");
-const groupsMatch=html.match(/var groups=\\{([\\s\\S]*?)\\n\\};/);
+const groupsMatch=html.match(/var groups=\{([\s\S]*?)\n\};/);
 assert.ok(groupsMatch,"standalone portal category map is present");
 const groupKeys=[...groupsMatch[1].matchAll(/([A-Za-z0-9_]+):"/g)].map(x=>x[1]);
 assert.deepEqual([...groupKeys].sort(),[...orderKeys,"coloring"].sort(),"portal category map exactly covers the 37 core games and coloring album");

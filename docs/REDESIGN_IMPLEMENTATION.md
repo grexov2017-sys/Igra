@@ -1246,3 +1246,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Standalone build был проверен в составе #446; публикация нового dist пропущена, так как ветка продвинулась во время теста из-за документационных коммитов. Исходный HTML не менялся, текущий dist соответствует ему.
 - Portal static checks #1302 на source commit `6073fe96...` ещё выполняются на момент записи; предыдущий статический run #1297 прошёл на commit `2686f89...`.
 - Физический Android/WebView не проверялся.
+
+
+## Playwright: per-game UI actions and standalone verification — 2026-12-23
+
+- Рабочая ветка: `redesign/portal-foundation`; проверенный commit: `2e0f5db33b39a1252e7238cd25909bb0e2e72917`.
+- Browser smoke #500 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51252786867. Проверены multi-file portal и offline standalone; все 32 основные игры и альбом раскрасок запускаются, отрисовываются, остаются в 320px viewport, выходят обратно в каталог. Для каждой основной игры есть минимум одно действие через UI; для раскрасок — закрашивание и Undo.
+- Static checks #1361 SUCCESS, 45 шагов: https://github.com/grexov2017-sys/Igra/actions/runs/51252786806. Включает проверку генераторов/правил кампаний, адаптеров и автономной сборки.
+- Standalone: `dist/Igra-standalone.html` пересобран/проверен; Poker/Durak и обязательные соседние файлы отсутствуют; offline запуск пройден.
+- Покрытие является базовым per-game action smoke, не полным end-to-end прохождением всех уровней и исходов. Реальный Android Chrome/WebView и сенсорная приёмка не выполнялись; этот пункт остаётся открытым.
+- Backend/Supabase/OAuth/production и пользовательские данные не затрагивались. Серверный этап остаётся заблокирован до ручной приёмки HTML-портала.

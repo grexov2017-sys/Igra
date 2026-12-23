@@ -89,7 +89,8 @@ const context={
 };
 vm.runInNewContext(s2,context,{timeout:1000});
 vm.runInNewContext(s3,context,{timeout:1000});
-vm.runInNewContext(bsc,context,{timeout:1000});\nvm.runInNewContext(bs2,context,{timeout:1000});
+vm.runInNewContext(bsc,context,{timeout:1000});
+vm.runInNewContext(bs2,context,{timeout:1000});
 for(const [id,t] of [...timeouts.entries()])if(t.ms===500){timeouts.delete(id);t.fn();}
 const fireVisibility=()=>{(listeners.visibilitychange||[]).forEach(fn=>fn());};
 assert.equal(intervals.size,0,"no Sea Battle polling intervals should run while another screen is active");

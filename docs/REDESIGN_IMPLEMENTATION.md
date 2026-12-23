@@ -1733,3 +1733,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Added a cyan impact ring and animated falling remnants for detached clusters; effect timers are owned by the game state and cleared by `G.bubbles.stop`.
 - Browser smoke now asserts the projectile position changes between frames, the impact/fall effects render, and stop releases RAF/projectile/effect-timer resources. Existing deterministic checks still cover cluster popping, detached islands, five-miss ceiling shift and win/loss.
 - This is Chromium automation; visual review and physical Android touch/orientation checks remain separate acceptance steps.
+
+### Bubble Shooter continuous physics — CI accepted (2026-12-23)
+
+- Source/test commit `a3fbf9e5487f2eb1a03d1a53921162a4fb7abc84`: Portal Static #51344641073 SUCCESS and Portal Mobile Browser Smoke #51344641167 SUCCESS.
+- Browser smoke passed for all 37 core games + coloring in multi-file and offline standalone modes. The new Bubble Shooter assertions confirmed the projectile moves between frames, lands through actual collision checks, displays impact/falling-cluster effects, and releases RAF/projectile/effect timers on stop.
+- The workflow uploaded screenshot artifact `portal-game-visual-review-51344641167`; the 320px multi-file and standalone Bubble Shooter captures both show the intended circular glossy bubbles and project styling.
+- Published standalone commit `9c0d084f26ecf722716261c3344976213e16cb4d`; `dist/Igra-standalone.html` blob `00cdd2286fa2ffa5af42a81984ed8cb5525a27e9`, 2,339,842 bytes, 37 unique core keys + coloring, zero external script sources.
+- Chromium acceptance is not physical Android acceptance. Real-device touch/orientation, process-kill/restore and extended sessions remain outstanding; backend/Supabase stays blocked.

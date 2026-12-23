@@ -1567,3 +1567,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Added visibility-aware RAF scheduling for Hanoi, Gems, Rebus, Anagram, Riddles and Matches. Hidden documents cancel pending frame handles and stop rescheduling; foreground restarts active loops without creating duplicate handles. Existing stop/destroy cleanup continues to release RAF, timers and listeners.
 - Regression coverage added to `tests/animation-lifecycle.test.cjs`; Portal Static workflow invokes it. Runtime commits: Hanoi `aa14cc05dc69d5a6188561740ce98417901f3ff3`, Gems `0ea0b4a37936cdda5b953ce7e651f220a930bc3d`, word puzzles `ff69dfe4e62068ca719cea99f0f91384833486f3`; test `5fc783f47f02a6709c600de3e62a61a41a85db2c`.
 - Portal Static #51285414614 and Mobile Browser Smoke #51285308119 pending.
+
+
+### Legacy canvas RAF lifecycle and Sokoban smoke hardening — verified (2026-12-23)
+
+- `grRoyalJS`, `hnProJS` and `sn2JS` now suspend continuous RAF loops in hidden documents and resume the still-active game with one frame handle. Snake resets timing accumulators on background transitions to avoid a large catch-up step.
+- Expanded animation lifecycle static coverage. Final Portal Static #51286654955 SUCCESS (`84fd0d3e2b35d22583367b2e4393b84efaa907ac`); runtime Portal Static #51286157044 SUCCESS (`225f75cb07aa0b2fbda86689142d3e5c8054f914`).
+- Mobile Browser Smoke #51286563625 SUCCESS on `b7f03e4903567f785634708ee5797e18b1e3f31c`, all 32 games in multi-file and offline standalone. Sokoban test now accepts legal pushes when no plain walking step is available; this corrected an invalid smoke assumption, not a game defect. Coloring Album Checks #51286157263 SUCCESS.
+- An earlier test commit failed on a whitespace-sensitive assertion; the final assertion now accepts line breaks and passed. Remaining manual acceptance: physical Android Chrome/WebView and OS process-kill/restore. Backend/Supabase stays blocked until local acceptance is complete.
+- CI: https://github.com/grexov2017-sys/Igra/actions/runs/51286654955 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286563625 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286157044.

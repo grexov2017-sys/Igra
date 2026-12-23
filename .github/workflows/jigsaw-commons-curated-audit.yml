@@ -25,7 +25,7 @@ jobs:
       - name: Upload validated 1,000-image catalog manifest
         uses: actions/upload-artifact@v4
         with:
-          name: jigsaw-commons-catalog-\${{ github.sha }}
+          name: jigsaw-commons-catalog-${{ github.run_id }}
           path: artifacts/jigsaw-commons-catalog.json
           if-no-files-found: error
           retention-days: 30

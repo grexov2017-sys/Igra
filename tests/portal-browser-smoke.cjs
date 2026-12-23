@@ -446,6 +446,16 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="wordle"){
+     const dictionarySelector='#stage .wl-card .acts button[title="Словарь игры"]';
+     const dictionaryCount=await page.locator(dictionarySelector).count();
+     if(dictionaryCount!==1)failures.push("wordle: dictionary adapters must mount exactly one shared button, found "+dictionaryCount);
+     else{
+      await page.locator(dictionarySelector).first().evaluate(button=>button.remove());
+      try{await page.waitForFunction(()=>document.querySelectorAll('#stage .wl-card .acts button[title="Словарь игры"]').length===1,null,{timeout:1500});}
+      catch(e){failures.push("wordle: MutationObserver did not restore exactly one dictionary button after DOM removal: "+String(e));}
+      const restored=await page.locator(dictionarySelector).count();
+      if(restored!==1)failures.push("wordle: dictionary button observer restored an incorrect number of controls: "+restored);
+     }
      const target=await page.evaluate(()=>Play.state?.target||"");
      if(!/^[А-Я]{5}$/.test(target))failures.push("wordle: generated target is not a five-letter Russian word: "+target);
      else{

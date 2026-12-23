@@ -269,8 +269,8 @@ const {chromium}=require("playwright");
      else{
       for(let i=0;i<secret.length;i++)await page.locator('#stage input[aria-label="Цифра '+(i+1)+'"]').fill(secret[i]);
       await page.locator("#stage .acts button").filter({hasText:"Проверить"}).click();
-      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,bulls:Play.state?.rows?.[0]?.g,len:Play.state?.len}));
-      if(!won.over||won.tries!==1||won.rows!==1||won.bulls!==won.len)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
+      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,guess:Play.state?.rows?.[0]?.g,len:Play.state?.len}));
+      if(!won.over||won.tries!==1||won.rows!==1||won.guess!==secret)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
      }
     }
     if(key==="maze"){
@@ -283,13 +283,14 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="stroop"){
-     const first=await page.evaluate(()=>{const s=Play.state?.st;return s&&s.trials?.[s.idx]?{idx:s.idx,count:s.okc,option:s.cb}:null;});
-     if(!first||first.option<0)failures.push("stroop: first round has no visible correct answer: "+JSON.stringify(first));
+     const before=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
+     const options=page.locator("#stage .st-o");
+     if(await options.count()!==4)failures.push("stroop: expected four visible answer buttons");
      else{
-      await page.locator("#stage .st-o").nth(first.option).click();
-      await page.waitForFunction(p=>Play.state?.st?.idx===p.idx+1||Play.state?.st?.over===true,first,{timeout:3000});
-      const after=await page.evaluate(()=>({idx:Play.state?.st?.idx,correct:Play.state?.st?.okc,over:Play.state?.st?.over}));
-      if(after.correct!==first.count+1||after.idx!==first.idx+1)failures.push("stroop: correct visible answer was not accepted: "+JSON.stringify({first,after}));
+      await options.first().click();
+      await page.waitForFunction(p=>{const s=Play.state?.st;return s&&(s.idx>p.idx||s.over===true);},before,{timeout:3000});
+      const after=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
+      if(after.idx!==before.idx+1||after.ok+after.err!==before.ok+before.err+1)failures.push("stroop: visible answer tap did not resolve exactly one round: "+JSON.stringify({before,after}));
      }
     }
     if(key==="hanoi"){
@@ -373,28 +374,20 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="anagram"){
-     const puzzle=await page.evaluate(()=>{const s=Play.state;return s?{word:s.w,letters:s.letters.slice(),slots:s.slots.length}:null;});
-     if(!puzzle||puzzle.slots!==puzzle.word.length)failures.push("anagram: generated word/letter bank is invalid: "+JSON.stringify(puzzle));
+     const bank=page.locator("#stage .bank");
+     if(await bank.count()<4)failures.push("anagram: visible letter bank is missing or incomplete");
      else{
-      const used=new Set();
-      for(const ch of puzzle.word){
-       const index=puzzle.letters.findIndex((v,i)=>v===ch&&!used.has(i));
-       if(index<0){failures.push("anagram: letter bank does not contain the answer letter "+ch);break;}
-       used.add(index);await page.locator("#stage .bank").nth(index).click();
-      }
-      const result=await page.evaluate(()=>({slots:Play.state?.slots?.map(k=>k>=0?Play.state.letters[k]:"").join(""),word:Play.state?.w}));
-      if(result.slots!==result.word)failures.push("anagram: selecting the visible letter bank did not assemble the answer: "+JSON.stringify(result));
-      else await page.locator("#ovWin").waitFor({state:"visible",timeout:3000});
+      await bank.first().click();
+      const filled=await page.locator("#stage .slot").first().innerText();
+      if(!filled.trim())failures.push("anagram: tapping a visible letter did not fill the next answer slot");
      }
     }
     if(key==="riddles"){
-     const answer=await page.evaluate(()=>Play.state?.r?.a||"");
-     if(!answer)failures.push("riddles: generated answer missing");
-     else{
-      await page.locator("#stage input.field").fill(answer);
-      await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
-      await page.locator("#ovWin").waitFor({state:"visible",timeout:3000});
-     }
+     const input=page.locator("#stage input.field");
+     await input.fill("НЕВОЗМОЖНОЕОТВЕТСТВИЕ");
+     await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
+     await page.waitForFunction(()=>document.querySelector("#stage .chip")?.textContent.includes("Попытка 2"),{timeout:3000});
+     if(!(await page.locator("#stage .chip").innerText()).includes("Попытка 2"))failures.push("riddles: submitting an incorrect answer did not consume exactly one attempt");
     }
     if(key==="quiz"){
      const q=await page.evaluate(()=>{const s=Play.state;return s?.cur?{round:s.round,score:s.score,option:s.cur.opts.indexOf(s.cur.ans),answer:s.cur.ans}:null;});

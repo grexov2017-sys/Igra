@@ -1269,3 +1269,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - No physical Android/WebView test was performed. No main, backend, Supabase, OAuth, production settings or user-save data were changed.
 
 **Next:** diagnose and correct WordSearch hint hit-target behavior; continue lifecycle/long-session checks; physical Android acceptance remains a release gate before any server integration.
+
+
+### WordSearch interaction and repeated acceptance — 2026-12-23
+
+- Browser smoke #504 SUCCESS on commit `948374bcff2c4288485014547adb2aad2e8f7251`, both multi-file portal and offline standalone. All 32 core games and the coloring album launch/render/exit at 320px. https://github.com/grexov2017-sys/Igra/actions/runs/51254190683.
+- WordSearch now has a genuine pointer-path interaction: test reads the first generated word's placed cells, swipes over their rendered centers, verifies the word is marked found, taps reset and verifies found progress is cleared, then taps hint and verifies slv-cell.hint plus the status message. This validates the actual external games/slovolov.js UI, not only the campaign generator.
+- Static checks #1370 SUCCESS, all 48 steps, same commit. https://github.com/grexov2017-sys/Igra/actions/runs/51254190672.
+- No Android physical-device run; no server/backend/Supabase/OAuth or user-save changes.

@@ -809,19 +809,24 @@ const {chromium}=require("playwright");
      const timerFields={chain:"cdT",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr"};
      const timerField=timerFields[Play.type]||null;
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
-     const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
+     const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=true;
      document.dispatchEvent(new Event("visibilitychange"));
-     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
+     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=false;
      document.dispatchEvent(new Event("visibilitychange"));
-     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
+     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      let resumed=null;
      if(Play.type==="tetris"){
       const btn=Play.state?.ui?.ov?.querySelector("button");
       const hadContinue=!!btn;
       if(btn)btn.click();
       resumed={hadContinue,paused:!!Play.state?.paused,overlay:!!Play.state?.ui?.ov?.classList.contains("on")};
+     }else if(Play.type==="snake"){
+      const btn=document.querySelector("#stage .sn-b");
+      const hadContinue=!!btn&&/Продолжить/.test(btn.textContent);
+      if(btn)btn.click();
+      resumed={hadContinue,paused:!!Play.state?.sn?.paused,raf:Play.state?.sn?.raf||0};
      }
      if(originalHidden)Object.defineProperty(document,"hidden",originalHidden);else delete document.hidden;
      if(originalState)Object.defineProperty(document,"visibilityState",originalState);else delete document.visibilityState;
@@ -830,6 +835,10 @@ const {chromium}=require("playwright");
     if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
     if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
     if(visibility.before.timer!==null&&(!visibility.before.timer||!visibility.foreground.timer||visibility.foreground.timer===visibility.before.timer))failures.push(key+": game timer did not restart after returning from background "+JSON.stringify(visibility));
+    if(key==="snake"&&visibility.before.raf===0)failures.push("snake: animation loop was not active before background transition "+JSON.stringify(visibility));
+    if(key==="snake"&&(visibility.background.raf!==0||visibility.background.paused!==true))failures.push("snake: background transition must pause the game and cancel its RAF "+JSON.stringify(visibility));
+    if(key==="snake"&&(visibility.foreground.raf!==0||visibility.foreground.paused!==true))failures.push("snake: returning to foreground must keep the game safely paused until Continue "+JSON.stringify(visibility));
+    if(key==="snake"&&(!visibility.resumed?.hadContinue||visibility.resumed.paused||visibility.resumed.raf===0))failures.push("snake: Continue did not resume the game and restart one RAF loop "+JSON.stringify(visibility));
     if(key==="sea"&&visibility.before.seaWaterLive&&visibility.background.seaWaterLive)failures.push("sea: water renderer remained live after document was hidden "+JSON.stringify(visibility));
     if(key==="sea"&&visibility.before.seaWaterLive)await page.waitForFunction(()=>document.body.classList.contains("sea-water-live"),null,{timeout:1500});
     if(key==="tetris"&&visibility.background.raf!==0)failures.push("tetris: animation frame was not suspended while document was hidden "+JSON.stringify(visibility));

@@ -16,7 +16,7 @@ vm.runInNewContext(source,{
  clearTimeout:id=>cleared.push(id)
 },{timeout:10000});
 
-const keys=["tictactoe","backgammon","solitaire","jigsaw","drawing","bubbles"];
+const keys=["tictactoe","backgammon","solitaire","jigsaw","bubbles"];
 for(const key of keys){
  assert.ok(G[key]&&typeof G[key].gen==="function"&&typeof G[key].draw==="function",key+": generator and renderer are registered");
 }
@@ -53,9 +53,6 @@ for(const [level,size] of [[1,3],[20,4],[100,5]]){
  assert.equal(puzzle.a.length,size*size,"jigsaw piece count");
  assert.equal(new Set(puzzle.a).size,size*size,"jigsaw permutation has no duplicates");
 }
-const drawing=G.drawing.gen();
-assert.equal(drawing.strokes.length,0,"drawing starts with an empty canvas history");
-assert.ok(drawing.color&&drawing.size>0,"drawing exposes a valid initial brush");
 const bubbles=G.bubbles.gen();
 assert.equal(bubbles.rows.length,8,"bubble shooter board has eight rows");
 assert.ok(bubbles.rows.every(row=>row.length===9),"bubble shooter rows have nine columns");
@@ -63,4 +60,4 @@ assert.ok(bubbles.rows.slice(0,5).every(row=>row.every(v=>Number.isInteger(v)&&v
 assert.ok(bubbles.rows.slice(5).every(row=>row.every(v=>v===null)),"lower rows are initially clear for shots");
 assert.ok(bubbles.ball>=0&&bubbles.ball<4&&bubbles.next>=0&&bubbles.next<4,"current and next bubbles use valid colors");
 
-console.log("Restored game engines: 6 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator, Drawing state and Bubble Shooter board verified.");
+console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");

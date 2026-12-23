@@ -481,6 +481,48 @@ const {chromium}=require("playwright");
       }
      }
     }
+    if(key==="block"){
+     const placement=await page.evaluate(()=>{
+      const s=Play.state;if(!s||!s.tray||!s.g)return{error:"block puzzle state missing"};
+      const ti=s.tray.findIndex(p=>p&&!p.used);if(ti<0)return{error:"no unused tray piece"};
+      const p=s.tray[ti],m=p.m,added=m.reduce((n,row)=>n+row.filter(Boolean).length,0);
+      for(let r=0;r<=10-m.length;r++)for(let c=0;c<=10-m[0].length;c++){
+       let ok=true;for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(m[y][x]&&s.g[(r+y)*10+c+x])ok=false;
+       if(ok)return{ti,r,c,cur:s.cur,filled:s.g.filter(Boolean).length,score:s.score,added};
+      }
+      return{error:"no legal placement found for the first unused piece"};
+     });
+     if(placement.error)failures.push("block: "+placement.error);
+     else{
+      await page.keyboard.press(String(placement.ti+1));
+      let row=(placement.cur/10)|0,col=placement.cur%10;
+      const targetRow=placement.r+1,targetCol=placement.c+1;
+      while(row>targetRow){await page.keyboard.press("ArrowUp");row--;}
+      while(row<targetRow){await page.keyboard.press("ArrowDown");row++;}
+      while(col>targetCol){await page.keyboard.press("ArrowLeft");col--;}
+      while(col<targetCol){await page.keyboard.press("ArrowRight");col++;}
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(p=>Play.state?.tray?.[p.ti]?.used===true,p,{timeout:3000},placement);
+      const after=await page.evaluate(()=>({filled:Play.state?.g?.filter(Boolean).length,used:Play.state?.tray?.map(x=>!!x.used),score:Play.state?.score}));
+      if(after.filled!==placement.filled+placement.added||!after.used[placement.ti]||after.score<=placement.score)failures.push("block: valid keyboard placement did not fill the board and score: "+JSON.stringify({placement,after}));
+     }
+    }
+    if(key==="gems"){
+     const swap=await page.evaluate(()=>{
+      const s=Play.state;if(!s||!s.b)return{error:"gems board state missing"};
+      const n=s.N||8,movable=i=>!!(s.b[i]&&s.b[i].t>=0&&!s.stone[i]&&!s.vine[i]&&!s.ice[i]);
+      const hasRun=()=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c,t=s.b[i]?.t;if(t==null)continue;if(c<n-2&&s.b[i+1]?.t===t&&s.b[i+2]?.t===t)return true;if(r<n-2&&s.b[i+n]?.t===t&&s.b[i+2*n]?.t===t)return true;}return false;};
+      for(let i=0;i<n*n;i++){if(!movable(i))continue;for(const j of [i%n<n-1?i+1:-1,i+n<n*n?i+n:-1]){if(j<0||!movable(j))continue;const a=s.b[i];s.b[i]=s.b[j];s.b[j]=a;const ok=hasRun()||s.b[i]?.sp==="p"||s.b[j]?.sp==="p";const b=s.b[i];s.b[i]=s.b[j];s.b[j]=b;if(ok&&s.ui?.map?.[i]&&s.ui?.map?.[j]){const x=s.ui.map[i].getBoundingClientRect(),y=s.ui.map[j].getBoundingClientRect();return{a:i,b:j,x1:x.left+x.width/2,y1:x.top+x.height/2,x2:y.left+y.width/2,y2:y.top+y.height/2,moves:s.moves,score:s.score};}}}
+      return{error:"no legal adjacent gem swap exists"};
+     });
+     if(swap.error)failures.push("gems: "+swap.error);
+     else{
+      await page.mouse.move(swap.x1,swap.y1);await page.mouse.down();await page.mouse.move(swap.x2,swap.y2,{steps:5});await page.mouse.up();
+      await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,p,{timeout:5000},swap);
+      const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
+      if(after.moves!==swap.moves-1||after.score<=swap.score)failures.push("gems: valid pointer swipe did not resolve a match and score: "+JSON.stringify({swap,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

@@ -1580,13 +1580,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 
 ### 37-game catalogue and five restored game interaction coverage — 2026-12-23 (CI pending)
 
-- Confirmed current source has 38 keys in `ORDER` and `META`; `games/extra-games.js` is linked from `Hello World.html` and is inlined by `scripts/build-standalone.cjs`. The coloring album is an additional 39th catalogue entry. Poker/Durak remain excluded.
+- Confirmed current source has 37 keys in `ORDER` and `META`; `games/extra-games.js` is linked from `Hello World.html` and is inlined by `scripts/build-standalone.cjs`. The coloring album is an additional 39th catalogue entry. Poker/Durak remain excluded.
 - Updated `tests/portal-browser-smoke.cjs` with targeted UI/rules flows for the five restored games: Tic-Tac-Toe winner/draw/AI blocking and local turns; Backgammon dice, self-test and a legal move; Solitaire stock draw, waste selection and redeal; Jigsaw swap, deselect and regenerate; Bubbles deterministic three-match and win.
 - Smoke test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Portal Static and Mobile Browser Smoke pending. Browser workflow already covers `games/**` and has explicit 37-game multi-file/standalone steps; static workflow checks extra-games syntax and all 37 adapters/categories.
 - No Android physical acceptance yet. The 37 games remain unaccepted until current browser runs pass and the separate device checklist is completed.
 
 
-### 38-game restoration — baseline automated acceptance (2026-12-23)
+### 37-core-game restoration — baseline automated acceptance (2026-12-23)
 
 - Restored five missing source modules (`tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `bubbles`) into `games/extra-games.js`; registered all 37 core keys in `ORDER`, `META`, `GAME_LOCK`, and portal category mapping. Coloring remains a separate additional catalog card (38 cards total); Poker/Durak remain excluded.
 - `scripts/build-standalone.cjs` now inlines `games/extra-games.js`. The browser workflow builds the standalone artifact and commits the verified distribution after smoke success.
@@ -1595,7 +1595,7 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Physical Android Chrome/WebView remains untested. Backend/Supabase remains blocked until local acceptance is complete.
 
 
-### 38-game acceptance continuation — 2026-12-23
+### 37-core-game acceptance continuation — 2026-12-23
 
 - Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, and standalone inlined-adapter checks are part of the current test set.
 - Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 37 core games plus the separate coloring album (catalogue has 38 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
@@ -1603,13 +1603,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Scope remains 37 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
 
 
-### Unified 38-game + coloring standalone acceptance — verified (2026-12-23)
+### Unified 37-core-game + coloring standalone acceptance — verified (2026-12-23)
 
 - Branch code/test commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`; documentation HEAD before this entry: `dc0625cc58ff48931a0b54c0328fa236dc476742`.
 - Mobile Browser Smoke #51294119065 SUCCESS: every one of the 37 core games plus coloring launches, renders and exits in both multi-file portal and offline standalone; responsive/mobile lifecycle checks passed. Standalone adapter test confirms all 37 core adapters are inlined and no adjacent extra-games JS file is required.
 - Coloring Album Checks #51294119084 SUCCESS: 10 categories, sequential locks/unlocks, persistence, painting, restore, undo, clear, fill-by-number and zoom. The all-keys browser loop also opens coloring and checks its touch UI (144 cells, 320px overflow, paint/undo and locked next image).
 - The historical static run above does not validate the current catalog. Use only new runs for acceptance.
-- Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 38 entries: 37 core games + the separate coloring album. Poker/Durak are excluded.
+- Single-file delivery is present at `dist/Igra-standalone.html`; the source entry remains `Hello World.html`. The catalog has 38 entries: 37 core games + the separate coloring album. Poker/Durak are excluded.
 - This is automated acceptance, not proof of every conceivable playthrough or physical Android/WebView acceptance. Continue the individual deeper game audit and device checklist. Do not start backend/Supabase yet.
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
 

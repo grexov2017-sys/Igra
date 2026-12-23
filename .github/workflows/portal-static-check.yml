@@ -212,7 +212,7 @@ jobs:
           key_start = html.find('on(doc,"keydown",function(e){')
           key_end = html.find('on(doc,"click",function(e){', key_start)
           escape_flow = html[key_start:key_end]
-          assert 'var escapeType=Play.stateType||Play.type;' in escape_flow and 'escapeType==="block"&&G.block&&G.block.key' in escape_flow and 'escapeHandled=G.block.key(Play.state,e);' in escape_flow and 'if(escapeHandled){e.preventDefault();return;}' in escape_flow and 'Screens.games();e.preventDefault();' in escape_flow, "Block Puzzle Escape must reach its adapter before the global return-to-catalog fallback"
+          assert 'var escapeType=Play.stateType||Play.type,escapeGame=G[escapeType],escapeHandled=false;' in escape_flow and 'if(escapeGame&&escapeGame.key)' in escape_flow and 'escapeHandled=escapeGame.key(Play.state,e);' in escape_flow and 'if(escapeHandled){e.preventDefault();return;}' in escape_flow and 'Screens.games();e.preventDefault();' in escape_flow, "Escape must reach the active game adapter before the global return-to-catalog fallback"
           assert 'state:null,stateType:null,lock:false' in html, "Play must track the adapter that owns the current state"
           assert '(Play.stateType||Play.type)==="tetris"||(Play.stateType||Play.type)==="snake"' in html, "Forced fullscreen must follow the active game adapter owner"
           keyboard = html[html.find('on(doc,"keydown",function(e){'):html.find('on(doc,"click",function(e){', html.find('on(doc,"keydown",function(e){'))]

@@ -12481,7 +12481,7 @@ var LINES=[
 var book=null,wk=null,broken=false,seq=0,jobs={},local=null,localT=0;
 function lvOf(v){
 if(typeof v==="string"&&KEYS.hasOwnProperty(v))return KEYS[v];
-return Math.max(0,Math.min(3,v|0));}
+return Math.max(0,Math.min(4,v|0));}
 function key(p){
 var s="",r,f,v;
 for(r=0;r<8;r++)for(f=0;f<8;f++){v=p.b[r*16+f];s+=v?String.fromCharCode(65+(v&7)+((v&24)===CH.WHITE?0:8)):".";}
@@ -12616,15 +12616,16 @@ var ChessBrain=(function(){
 var LEVELS=[
 {id:0,key:"novice",n:"Новичок",win:.50,d:"1–2 полухода · 38% ходов не лучших · ваш шанс ≈50%",ms:320,depth:2,noise:0,blunder:.38,random:0,q:false,aggr:0},
 {id:1,key:"club",n:"Клубный",win:.70,d:"2–3 полухода + поиск спокойствия + книга · ИИ ≈70%",ms:700,depth:3,noise:0,blunder:.18,random:0,q:true,aggr:0},
-{id:2,key:"expert",n:"Эксперт",win:.80,d:"3–4 полухода + полный поиск спокойствия + книга · ИИ ≈80%",ms:950,depth:4,noise:0,blunder:0,random:0,q:true,aggr:.5},
-{id:3,key:"master",n:"Мастер",win:1,d:"углубление до 6 полуходов за 900–1200 мс · без ошибок",ms:1150,depth:6,noise:0,blunder:0,random:0,q:true,aggr:1}];
+{id:2,key:"normal",n:"Средний",win:.76,d:"3–4 полухода · поиск спокойствия и тактическая проверка",ms:820,depth:4,noise:0,blunder:.06,random:0,q:true,aggr:.2},
+{id:3,key:"expert",n:"Эксперт",win:.86,d:"4–5 полуходов · усиленный поиск и оценка позиции",ms:1000,depth:5,noise:0,blunder:0,random:0,q:true,aggr:.5},
+{id:4,key:"master",n:"Мастер",win:1,d:"углубление до 6 полуходов за 900–1200 мс · без ошибок",ms:1150,depth:6,noise:0,blunder:0,random:0,q:true,aggr:1}];
 var wk=null,wurl=null,seq=0,jobs={},broken=false,bootTried=false;
 var local=null,localTimer=0,localJob=null;
 function clock(){try{if(win.performance&&performance.now)return performance.now();}catch(e){}return Date.now();}
 function hw(){try{return UMX.HW;}catch(e){return{weak:false,worker:false,mem:0};}}
 function ttBits(){var h=hw();if(h.mem&&h.mem<=2)return 17;return h.weak?18:20;}
 function budget(level,press){
-var L=LEVELS[Math.max(0,Math.min(3,level|0))],h=hw(),mul=1;
+var L=LEVELS[Math.max(0,Math.min(4,level|0))],h=hw(),mul=1;
 if(h.weak)mul=0.85;
 try{if(UMX.opt.lite&&L.id<2)mul*=0.85;}catch(e){}
 var p=(L.win>=1)?1:Math.max(-1,Math.min(1,+press||0));
@@ -12882,13 +12883,14 @@ checkersAI_PST_K[i]=Math.round(cf*8+cr*8+((f===0||f===7||r===0||r===7)?-9:0));}
 })();
 var checkersAI_CFG=[
 {key:"novice",ms:320,depth:2,mistake:.38,slack:420,posOnly:false,q:false,aggr:0,win:.50,eMin:.65},
-{key:"club",ms:700,depth:4,mistake:.18,slack:150,posOnly:true,q:true,aggr:0,win:.70,eMin:.55},
-{key:"expert",ms:950,depth:6,mistake:0,slack:0,posOnly:false,q:true,aggr:.5,win:.80,eMin:0},
+{key:"club",ms:520,depth:3,mistake:.22,slack:240,posOnly:true,q:true,aggr:0,win:.68,eMin:.55},
+{key:"normal",ms:720,depth:4,mistake:.10,slack:120,posOnly:true,q:true,aggr:.2,win:.76,eMin:.25},
+{key:"expert",ms:950,depth:6,mistake:0,slack:0,posOnly:false,q:true,aggr:.5,win:.86,eMin:0},
 {key:"master",ms:1150,depth:8,mistake:0,slack:0,posOnly:false,q:true,aggr:1,win:1,eMin:0}];
-var checkersAI_KEYS={novice:0,club:1,expert:2,master:3};
+var checkersAI_KEYS={novice:0,club:1,normal:2,expert:3,master:4};
 function checkersAI_lvOf(v){
 if(typeof v==="string"&&checkersAI_KEYS.hasOwnProperty(v))return checkersAI_KEYS[v];
-return Math.max(0,Math.min(3,v|0));}
+return Math.max(0,Math.min(4,v|0));}
 function checkersAI_budget(lv,press){
 var c=checkersAI_CFG[checkersAI_lvOf(lv)],mul=1;
 try{if(UMX.HW.weak)mul=.8;else if(UMX.opt.lite)mul=.9;}catch(e){}
@@ -13004,7 +13006,7 @@ for(i=1;i<ranked.length&&i<=3;i++)if(top-ranked[i].s<=cfg.slack&&ranked[i].s>-80
 if(pool.length)return pool[Math.floor(rnd()*pool.length)];}
 return ranked[0].m;}
 function thinkAsync(p,level,onDone,press,hintMode){
-var lv=Math.max(0,Math.min(3,level|0)),cfg=checkersAI_budget(lv,press);
+var lv=Math.max(0,Math.min(4,level|0)),cfg=checkersAI_budget(lv,press);
 var token={cancelled:false,cancel:function(){this.cancelled=true;}};
 var root=CORE.legal(p);
 var seed=(Math.random()*4294967295)>>>0;
@@ -13042,7 +13044,7 @@ nextMove();}
 setTimeout(iteration,20);
 return token;}
 function think(p,level,press){
-var lv=Math.max(0,Math.min(3,level|0)),cfg=checkersAI_budget(lv,press);
+var lv=Math.max(0,Math.min(4,level|0)),cfg=checkersAI_budget(lv,press);
 var root=CORE.legal(p);
 if(!root.length)return null;
 if(root.length===1)return root[0];
@@ -13248,7 +13250,7 @@ CH.make(S.pos,m);
 S.hist.push(san);S.last=[from,to];
 return{san:san,cap:cap,castle:castle,check:CH.inCheck(S.pos)};}
 function chessAI_updatePressure(S,aiCp){
-var L=ChessBrain.LEVELS[clamp(S.level,0,3)];
+var L=ChessBrain.LEVELS[clamp(S.level,0,4)];
 if(L.win>=1){S._chessAIpress=1;return;}
 var wp=1/(1+Math.exp(-clamp(aiCp||0,-1200,1200)/280));
 var err=(L.win||.5)-wp;
@@ -13258,7 +13260,7 @@ var api={
 gen:function(c){
 var pos=CH.parse(CH.START);
 return{pos:pos,ids:buildIds(pos),sel:-1,targets:[],last:null,hist:[],
-capW:[],capB:[],level:(function(){var v=parseInt(DB.get("um16.chessLevel",2),10);return v>=0&&v<=3?v:2;})(),over:false,thinking:false,
+capW:[],capB:[],level:(function(){var v=parseInt(DB.get("um16.chessLevel",2),10);return v>=0&&v<=4?v:2;})(),over:false,thinking:false,
 undo:[],t0:Date.now(),promo:null,tmr:0,result:"",evalPct:50};},
 draw:function(S){view(S,function(){
 var c=panel("Шахматы · вы играете белыми · 2D и 3D","Ваш ход");
@@ -13387,10 +13389,10 @@ var chessAI_job=(S._chessAIjob=(S._chessAIjob||0)+1);
 var chessAI_press=(S._chessAIpress==null?0:S._chessAIpress);
 wait(20,function(){
 if(Play.state!==S||!S.thinking||S._chessAIjob!==chessAI_job)return;
-var hubLevelMap=["beginner","easy","hard","expert"];
-var hubRequested=hubLevelMap[clamp(S.level,0,3)];
+var hubLevelMap=["beginner","easy","normal","hard","expert"];
+var hubRequested=hubLevelMap[clamp(S.level,0,4)];
 var hubResolved=window.SmartBrainAI?window.SmartBrainAI.resolveLevel("chess",hubRequested,true):hubRequested;
-var hubEngineMap={beginner:0,easy:1,normal:1,hard:2,expert:3};
+var hubEngineMap={beginner:0,easy:1,normal:2,hard:3,expert:4};
 var hubEngineLevel=hubEngineMap[hubResolved]==null?S.level:hubEngineMap[hubResolved];
 ChessBrain.think(CH.pack(S.pos),hubEngineLevel,function(info){
 if(Play.state!==S||!S.ui||S._chessAIjob!==chessAI_job)return;
@@ -13500,7 +13502,7 @@ S.pos=CheckersCore.make(S.pos,m);
 S.hist.push(nota);S.last=[m.from,m.to];
 return{cap:m.caps.length>0,n:m.caps.length};}
 function checkersAI_updatePressure(S){
-var L=ChessBrain.LEVELS[clamp(S.level,0,3)];
+var L=ChessBrain.LEVELS[clamp(S.level,0,4)];
 if(L.win>=1){S._checkersAIpress=1;return;}
 var cp=-CheckersAI.evalPos(S.pos);
 var wp=1/(1+Math.exp(-clamp(cp,-1200,1200)/280));
@@ -13511,7 +13513,7 @@ var api={
 gen:function(c){
 var p=CheckersCore.start();
 return{pos:p,ids:buildIds(p),sel:-1,targets:[],last:null,hist:[],
-level:(function(){var v=parseInt(DB.get("um16.checkersLevel",1),10);return v>=0&&v<=3?v:1;})(),over:false,thinking:false,undo:[],t0:Date.now(),tmr:0,result:"",mustCap:false};},
+level:(function(){var v=parseInt(DB.get("um16.checkersLevel",1),10);return v>=0&&v<=4?v:1;})(),over:false,thinking:false,undo:[],t0:Date.now(),tmr:0,result:"",mustCap:false};},
 draw:function(S){view(S,function(){
 var c=panel("Русские шашки · вы белые. Бой обязателен, дамки летают.","Ваш ход");
 var board=makeBoard2D(c,"checkers");
@@ -13602,10 +13604,10 @@ ai:function(S){
 S.thinking=true;api.draw(S);
 var checkersAI_job=(S._checkersAIjob=(S._checkersAIjob||0)+1);
 var checkersAI_press=(S._checkersAIpress==null?0:S._checkersAIpress);
-var checkersHubMap=["beginner","easy","hard","expert"];
-var checkersHubRequested=checkersHubMap[clamp(S.level,0,3)];
+var checkersHubMap=["beginner","easy","normal","hard","expert"];
+var checkersHubRequested=checkersHubMap[clamp(S.level,0,4)];
 var checkersHubResolved=window.SmartBrainAI?window.SmartBrainAI.resolveLevel("checkers",checkersHubRequested,true):checkersHubRequested;
-var checkersEngineMap={beginner:0,easy:1,normal:1,hard:2,expert:3};
+var checkersEngineMap={beginner:0,easy:1,normal:2,hard:3,expert:4};
 var checkersEngineLevel=checkersEngineMap[checkersHubResolved]==null?S.level:checkersEngineMap[checkersHubResolved];
 S._checkersAItoken=CheckersAI.thinkAsync(S.pos,checkersEngineLevel,function(m){
 if(Play.state!==S||S._checkersAIjob!==checkersAI_job){S.thinking=false;return;}
@@ -14094,7 +14096,7 @@ var S=playSafeGen(G[type],ctx,type,level,variant);
 if(S&&this.mode==="level"&&(type==="chess"||type==="checkers")){
 var bk=type==="chess"?"um16.chessLevel":"um16.checkersLevel";
 var raw=DB.get(bk,null),sv=parseInt(raw,10);
-S.level=(raw!=null&&sv>=0&&sv<=3)?sv:clamp(Save.d.diff,0,2);}
+S.level=(raw!=null&&sv>=0&&sv<=4)?sv:clamp(Save.d.diff,0,4);}
 return S;}
 finally{Ledger._flash=false;}},
 set:function(S){
@@ -35050,6 +35052,33 @@ K. ИСТОЧНИКОВЫЙ СНИМОК И ПРОЦЕДУРА ПРОДОЛЖЕ�
 6. Повторно прочитать сохранённый файл из GitHub и подтвердить commit.
 7. Обновлять аудит только по фактическим результатам.
 8. Не отправлять промежуточные отчёты о мелких правках; сообщать о завершении только после готовности этапа.
+
+
+======================================================================
+ЖУРНАЛ РЕАЛИЗАЦИИ — 2026-12-23
+======================================================================
+Базовый blob перед работой: f9fee7a54a16023adbccd963c40e97cbc50d9aba
+
+Выполнено в этом коммите:
+- Согласованы пять уровней общего SmartBrainAI с отдельными пятью ступенями движков шахмат и русских шашек.
+- В шахматный движок добавлена отдельная ступень «Средний»; экспертная и мастерская ступени сохранены и разведены по глубине поиска.
+- В движок шашек добавлена отдельная ступень «Средний» со своей глубиной, временем поиска и вероятностью ошибки.
+- Синхронизированы ключи сложности, индексы 0–4, адаптивное преобразование Hub→engine, чтение/сохранение уровня и обработка оценки позиции.
+- Интерфейс шахмат и шашек использует общий список ChessBrain.LEVELS; поэтому новая пятая кнопка сложности формируется из пяти записей движка.
+
+Проверки этого шага:
+- Все целевые участки найдены в актуальном файле; перед заменами проверено наличие каждого фрагмента.
+- Статически согласованы пять уровней и их ключи beginner/easy/normal/hard/expert, индексы 0–4 и таблицы передачи в оба движка.
+- Не выполнены: браузерные полные партии, Android/Honor 400 Pro, сравнение силы на контрольных позициях, два клиента и серверные тесты. Этап 39 НЕ ЗАКРЫТ.
+
+Осталось по этапу 39:
+1. Прогнать полные партии шахмат и шашек на каждом из пяти уровней, включая все правила окончания и крайние случаи.
+2. Сравнить фактические глубину/время/качество уровней на одинаковых контрольных позициях и скорректировать баланс.
+3. Проверить ИИ нард и Морского боя полными партиями, включая отсутствие зависаний и недопустимых действий.
+4. Провести Android-тесты и отдельные тесты двух клиентов/онлайн.
+5. Исправить обнаруженные дефекты и обновить журнал только подтверждёнными результатами.
+
+Следующий шаг по порядку: автоматизированные тесты шахматного и шашечного движков на контрольных позициях и регрессия пяти уровней. До браузерной приёмки этап 39 не считать завершённым.
 
 КОНЕЦ НОВОГО АУДИТА
 -->

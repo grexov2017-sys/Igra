@@ -14095,7 +14095,7 @@ if(Play.state&&(activeType==="tetris"||activeType==="snake")){
 var gf=G[activeType];
 if(gf&&gf.key){try{gf.key(Play.state,e);}catch(er){}e.preventDefault();return;}}
 setFS(false);e.preventDefault();return;}
-if(Play.state){var escapeType=Play.stateType||Play.type;if(escapeType==="block"&&G.block&&G.block.key){var escapeHandled=false;try{escapeHandled=G.block.key(Play.state,e);}catch(_escapeBlock){}if(escapeHandled){e.preventDefault();return;}}Screens.games();e.preventDefault();}
+if(Play.state){var escapeType=Play.stateType||Play.type,escapeGame=G[escapeType],escapeHandled=false;if(escapeGame&&escapeGame.key){try{escapeHandled=escapeGame.key(Play.state,e);}catch(_escapeGame){}}if(escapeHandled){e.preventDefault();return;}Screens.games();e.preventDefault();}
 return;}
 if(isTyping(e))return;
 var ov2=topOverlay();

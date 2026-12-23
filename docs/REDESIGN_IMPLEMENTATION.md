@@ -1678,3 +1678,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Refined the category grid to auto-fit 150px minimum cards: one column at 320px, two columns at 390px. Text now uses normal word wrapping rather than arbitrary mid-word breaks.
 - Browser smoke now asserts the expected column count and verifies all 10 category labels fit without horizontal clipping or anywhere-wrap at both widths.
 - This refinement is committed separately after the previous run passed and published; await all CI checks and standalone publication again.
+
+
+### Coloring grid column-count test regex correction — 2026-12-23
+
+- Portal Mobile Browser Smoke #51312923563 failed only in the new grid column-count assertion: the test source used an over-escaped whitespace regex, so a valid two-column computed style was counted as one. The reported card bounds were correct and all 10 labels were contained within their cards.
+- The 38-image review artifact visually confirms the intended responsive result: one column at 320px with complete “Подводный мир”, and the two-column layout remains the intended target at 390px. No product-code change was needed.
+- Corrected the test regex to split computed CSS grid tracks on actual whitespace. Re-run all CI workflows; do not weaken the expected one-column/ two-column assertions.

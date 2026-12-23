@@ -5,8 +5,10 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
-- Browser smoke #500 SUCCESS: 32/32 активные игры имеют минимум один UI action-сценарий; дополнительно проверен альбом раскрасок. Multi-file portal и standalone offline прошли. https://github.com/grexov2017-sys/Igra/actions/runs/51252786867.
-- Static checks #1361 SUCCESS: 45 проверок кампаний, игровых правил, lifecycle и standalone build. https://github.com/grexov2017-sys/Igra/actions/runs/51252786806.
+- Browser smoke #515 SUCCESS: все 32 активные игры + альбом раскрасок; multi-file portal и offline standalone прошли; повторные циклы запуска/выхода ТетраПада и blur/focus transitions прошли. https://github.com/grexov2017-sys/Igra/actions/runs/51257005280.
+- Browser smoke #513 SUCCESS: UM2 profile/save/stat/ledger round-trip, multipart reassembly в обратном порядке и checksum tamper rejection прошли в обоих вариантах. https://github.com/grexov2017-sys/Igra/actions/runs/51256689331.
+- Static checks #1383 SUCCESS на commit #515; все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51257005225.
+- Browser smoke #512 дополнительно проверил Home dashboard, recent games, favorites after reload, daily task launch, шесть категорий магазина и отсутствие исключённых card cosmetics. https://github.com/grexov2017-sys/Igra/actions/runs/51256290405.
 - Это не означает полного прохождения всех уровней/исходов или ручной мобильной приёмки. Физическая Android Chrome/WebView-проверка остаётся обязательной; полный save/restore и все edge cases продолжают проверяться отдельно.
 
 ## 0. Область и неизменные ограничения
@@ -188,3 +190,12 @@
 4. Выбрать следующую игру с подтверждённым дефектом lifecycle/правил и исправить её вместе с регрессионным тестом.
 5. Расширять per-game Playwright smoke и standalone integrity tests.
 6. Продолжить полный проход по всем играм, затем выполнить физическую Android-приёмку.
+
+
+## Дополнительные подтверждённые проверки — 2026-12-23
+
+- Home dashboard: навигация открывает redesigned home; recent games/favorites сохраняются после reload; daily task запускает зарегистрированную игру.
+- Shop/profile: шесть поддерживаемых категорий имеют товары; удалённые карточные косметические категории отсутствуют в активном профиле.
+- UM2: проверены profile/save/stat/ledger, multipart reassembly с обратным порядком частей и отказ при повреждённой checksum.
+- Lifecycle: три повторных цикла запуска/выхода ТетраПада и blur/focus проходят на multi-file и standalone.
+- Не закрыто: физическая Android Chrome/WebView-приёмка, полный тест всех вариантов исходов/уровней, длительная сессия и комплексная проверка восстановления после реального background/kill процесса. До закрытия этих gate не начинать backend/server integration.

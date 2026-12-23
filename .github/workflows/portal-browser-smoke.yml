@@ -68,6 +68,8 @@ jobs:
           done
           cat /tmp/portal-http.log
           exit 1
+      - name: Verify standalone offline bundle and all 38 inlined adapters
+        run: node tests/standalone-browser-smoke.cjs
       - name: Verify mobile multi-file portal and all 38 games
         run: PORTAL_FILE='Hello World.html' node tests/portal-browser-smoke.cjs
       - name: Verify standalone HTML offline with all 38 core games plus coloring

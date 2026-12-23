@@ -1466,3 +1466,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Active Snake 2D background lifecycle: #51275544477 SUCCESS in multi-file + offline standalone; verifies RAF active before hiding, paused/cancelled while hidden, safely paused on foreground, and resumed by Continue with one RAF. Static #51275544327 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51275544327.
 - Preserved the legacy Snake pause fallback in the global visibility handler (8cdc2b72d3061a10fe17108a4f46a89f0b6b67d7); Browser #51275688159 and Static #51275710893 both SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
 - These are automated lifecycle checks, not a real browser-process/Android OS kill test. Physical Android Chrome/WebView acceptance remains open.
+
+
+### Wordle dictionary DOM polling removal — 2026-12-23 (verification pending)
+
+- В `w5DictPro`, `w5SrvDictJS` и `w5DictFix` три постоянных 900–1200 ms mount intervals заменены на `MutationObserver` по `#stage`; начальный mount вызывается однократно. Для старых браузеров оставлен interval fallback, если MutationObserver отсутствует.
+- Сетевую загрузку словаря, Supabase calls, localStorage keys, cache format, game rules и пользовательские данные не менял.
+- Source commit `ea0aa137c61a3e871e498c085199c12ef35206e7`; test commit `bef52bcc4e1d8feb094c91ade1fbc81a1677229c`.
+- Добавлена динамическая регрессия в `tests/wordle-lifecycle.test.cjs` для observer setup, initial mount, no-interval modern path и legacy fallback.
+- На момент записи Portal Static #51276472325 для test commit выполняется; source Static #51276427948 и Mobile Browser Smoke #51276427830 тоже выполняются. Результаты не объявлять успешными до завершения.
+- Следующий шаг: получить результаты CI; при падении исправить тест/реализацию, при успехе выполнить финальный smoke/standalone parity и зафиксировать зелёный статус. Android физическая приёмка остаётся отдельной.

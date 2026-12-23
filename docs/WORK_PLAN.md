@@ -1528,3 +1528,12 @@
 - [ ] Проверить правила: победа/ничья и AI в крестиках; броски, обязательные ходы/бар/вывод шашек в нардах; расклад и перемещения/фундаменты в пасьянсе; обмен плиток и решаемость пазла; pointer/touch и сохранение рисунка; попадание/группы/проигрыш в «Шариках».
 - [ ] Пройти expanded mobile smoke для всех 38 ключей и coloring album в multi-file и standalone.
 - [ ] Отдельно пройти ручную Android Chrome/WebView приёмку.
+
+
+### Scope correction: 38 games + coloring album — 2026-12-23
+
+- Требование пользователя подтверждено и закреплено: все 38 основных игр должны быть в одном каталоге и в едином standalone HTML; альбом раскрасок — отдельная дополнительная карточка. Poker/Durak не входят в 38.
+- `ORDER`/`META` содержат 38 основных ключей; `games/extra-games.js` подключён к `Hello World.html`, а `scripts/build-standalone.cjs` встраивает его в `dist/Igra-standalone.html`. Каталог содержит 39 карточек с учётом альбома.
+- Browser smoke уже сверяет 38 ключей/39 карточек и выполняет launch/render/viewport/exit для каждого ключа в multi-file и standalone. Добавлены focused UI interaction regressions для шести восстановленных игр: Tic-Tac-Toe (win/draw/AI + local turns), Backgammon (dice, deterministic rule self-test, legal move), Solitaire (stock/waste/select/redeal), Jigsaw (swap/clear selection/new puzzle), Drawing (palette/brush/pointer/undo/clear), Bubbles (deterministic three-match and win).
+- Текущий smoke-test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. CI для этого изменения ещё должен завершиться; до зелёного multi-file + standalone smoke все 38 не считаются принятыми.
+- Следующий шаг: получить CI logs, исправить реальные ошибки теста/игр, затем пройти ручной Android Chrome/WebView checklist на все 38 игр. Backend/Supabase остаётся заблокирован.

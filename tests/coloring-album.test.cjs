@@ -23,7 +23,7 @@ const context={window:{__UM_DEBUG__:A},console,Math,Date,isFinite,JSON,String,Ar
 vm.runInNewContext(fs.readFileSync("games/coloring.js","utf8"),context);
 assert.ok(A.G.coloring,"coloring adapter registered");
 assert.equal(A.ORDER.at(-1),"coloring");
-assert.equal(A.META.coloring.n,"Раскраски по номерам");
+assert.equal(A.META.coloring.n,"Раскраски");
 const S=A.G.coloring.gen({level:1});
 A.G.coloring.draw(S);
 assert.ok(mounted,"album screen mounted");

@@ -656,13 +656,34 @@ const {chromium}=require("playwright");
      if(responsiveGame.stage<260||responsiveGame.stage>responsiveGame.viewport+1)failures.push(key+": stage width is invalid after viewport change "+JSON.stringify({viewport,responsiveGame}));
      if(!responsiveGame.navHidden)failures.push(key+": portal navigation became visible during active game after viewport change");
     }
+    const visibility=await page.evaluate(()=>{
+     const originalHidden=Object.getOwnPropertyDescriptor(document,"hidden");
+     const originalState=Object.getOwnPropertyDescriptor(document,"visibilityState");
+     let simulatedHidden=false;
+     Object.defineProperty(document,"hidden",{configurable:true,get:()=>simulatedHidden});
+     Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>simulatedHidden?"hidden":"visible"});
+     const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null};
+     simulatedHidden=true;
+     document.dispatchEvent(new Event("visibilitychange"));
+     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null};
+     simulatedHidden=false;
+     document.dispatchEvent(new Event("visibilitychange"));
+     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,navHidden:!!document.getElementById("umPortalNav")?.hidden};
+     if(originalHidden)Object.defineProperty(document,"hidden",originalHidden);else delete document.hidden;
+     if(originalState)Object.defineProperty(document,"visibilityState",originalState);else delete document.visibilityState;
+     return{before,background,foreground};
+    });
+    if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
+    if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
+    if(key==="tetris"&&visibility.background.raf!==0)failures.push("tetris: animation frame was not suspended while document was hidden "+JSON.stringify(visibility));
+    if(key==="tetris"&&visibility.foreground.raf===0)failures.push("tetris: animation frame did not resume when document became visible "+JSON.stringify(visibility));
     const lifecycle=await page.evaluate(()=>{
      const before={type:Play.type,hasState:!!Play.state};
      window.dispatchEvent(new Event("blur"));
      window.dispatchEvent(new Event("focus"));
      return{before,after:{type:Play.type,hasState:!!Play.state,navHidden:!!document.getElementById("umPortalNav")?.hidden}};
     });
-    if(lifecycle.after.type!==key||!lifecycle.after.hasState||!lifecycle.after.navHidden)failures.push(key+": background/foreground cycle lost or exposed the active game "+JSON.stringify(lifecycle));
+    if(lifecycle.after.type!==key||!lifecycle.after.hasState||!lifecycle.after.navHidden)failures.push(key+": window blur/focus cycle lost or exposed the active game "+JSON.stringify(lifecycle));
     const exit=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false};b.click();return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");

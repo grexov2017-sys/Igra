@@ -14740,7 +14740,7 @@ saveFull();Music.suspend();SeaWater.suspend();
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
-if(activeType==="snake"&&S._alive&&!S._paused)G.snake.pause(S);
+if(activeType==="snake"&&S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);
 if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;if(S.phase!=="idle"){S.phase="idle";G.react.draw(S);}}
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
 if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
@@ -21024,14 +21024,13 @@ function draw(K,tm){
   g.fillStyle="#fff";g.font="900 "+Math.round(cell*1.2)+"px system-ui,sans-serif";g.textAlign="center";
   g.fillText("ПАУЗА",side/2,side/2);}}
 function loop(K,ts){
- if(!(A.Play.state&&A.Play.state.sn===K))return;
+ if(!(A.Play.state&&A.Play.state.sn===K)||K.paused||K.over||D.hidden){K.raf=0;return;}
  if(!K.last)K.last=ts;
  var dt=ts-K.last;K.last=ts;
- if(!K.paused&&!K.over){
-  K.acc+=dt;var guard=0;
-  while(K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);}}
- draw(K,ts);
- K.raf=requestAnimationFrame(function(t2){loop(K,t2);});}
+ K.acc+=dt;var guard=0;
+ while(K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);if(K.over)break;}
+ if(A.Play.state&&A.Play.state.sn===K&&!K.paused&&!K.over&&!D.hidden)K.raf=requestAnimationFrame(function(t2){loop(K,t2);});
+ else K.raf=0;}
 function sync(K){
  var u=K.ui;if(!u)return;
  u.vr.textContent="Ур. "+K.lv+" · "+VN[K.variant];
@@ -21083,7 +21082,7 @@ function build(K,S){
  root.appendChild(ctrl);
  root.appendChild(E("div","sn-note","Свайп или стрелки -- направление · пробел -- пауза · берегись мин и патруля"));
  K.ui={root:root,stage:stage,cv:cv,ctx:cv.getContext("2d"),vr:vr,sc:sc.querySelector("b"),gl:gl,pb:bP};
- bP.onclick=function(){if(K.over)return;K.paused=!K.paused;snd("click");sync(K);};
+ bP.onclick=function(){if(K.over)return;togglePause(K);snd("click");};
  bR.onclick=function(){snd("click");start(K.lv);};
  bH.onclick=function(){hint(K);};
  bI.onclick=function(){snd("click");rules();};
@@ -21102,23 +21101,34 @@ function build(K,S){
  W.addEventListener("resize",K.rz);W.addEventListener("orientationchange",K.rz);
  loop(K,performance.now());}
 function start(lv){A.Play.set(genLevel(cl(Math.round(lv)||1,1,3000)));}
+function pause(K){
+ if(!K||K.over)return;
+ K.paused=true;K.last=0;
+ if(K.raf){W.cancelAnimationFrame(K.raf);K.raf=0;}
+ sync(K);if(K.ui)draw(K,W.performance.now());}
+function resume(K){
+ if(!K||K.over)return;
+ K.paused=false;K.last=0;sync(K);
+ if(!K.raf&&!D.hidden&&A.Play.state&&A.Play.state.sn===K)K.raf=W.requestAnimationFrame(function(t){loop(K,t);});}
+function togglePause(K){if(!K||K.over)return;if(K.paused)resume(K);else pause(K);}
 var api={
  gen:function(c){var lv=(A.Play.mode==="level"&&c&&c.level)?c.level:A.DB.get("um23.sn.lv",1);return genLevel(cl(Math.round(lv)||1,1,3000));},
  draw:function(S){var K=S&&S.sn;if(!K)return;if(!K.ui||!K.ui.root||!K.ui.root.parentNode)build(K,S);else{layout(K);sync(K);}},
- tap:function(S,i){var K=S&&S.sn;if(!K||K.over)return;K.paused=!K.paused;sync(K);},
+ tap:function(S,i){var K=S&&S.sn;if(!K||K.over)return;togglePause(K);},
  key:function(S,e){var K=S&&S.sn;if(!K)return false;
   var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1],W:[-1,0],S:[1,0],A:[0,-1],D:[0,1],"ц":[-1,0],"ы":[1,0],"ф":[0,-1],"в":[0,1]}[e.key];
   if(m){pushDir(K,m);return true;}
-  if(e.key===" "){if(!K.over){K.paused=!K.paused;sync(K);}return true;}
+  if(e.key===" "){togglePause(K);return true;}
   if(e.key==="h"||e.key==="р"){hint(K);return true;}
   return false;},
  hint:function(S){var K=S&&S.sn;if(K)hint(K);},
+ pause:function(S){var K=S&&S.sn;if(K)pause(K);},
  stop:function(S){var K=S&&S.sn;if(!K)return;
   K.timers.forEach(clearTimeout);K.timers=[];
-  if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;
+  if(K.raf){W.cancelAnimationFrame(K.raf);K.raf=0;}
   if(K.ro)K.ro.disconnect();
   if(K.rz){W.removeEventListener("resize",K.rz);W.removeEventListener("orientationchange",K.rz);}},
- resume:function(S){var K=S&&S.sn;if(K){K.over=false;K.paused=false;sync(K);}},
+ resume:function(S){var K=S&&S.sn;if(K)resume(K);},
  help:"ЗмейКа 2D: вечный генератор до 3000, шесть форм стен, мины, патруль, порталы, режим ключ+выход, рост скорости."};
 function install(){
  if(W.__SN2_INSTALLED__)return;W.__SN2_INSTALLED__=1;

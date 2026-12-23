@@ -1457,3 +1457,10 @@
 - Для Stroop, Maze, Chess и Checkers теперь после clearInterval сбрасываются timer handles в 0; уже существующая пауза Chain/Sudoku/Schulte/Mines/Nonogram/Crossword сохраняется.
 - Browser smoke расширен на все timed game keys: handle должен быть 0 в background, новым после foreground и очищаться при выходе; добавлен exit cleanup для Maze. Source commits 959b42443c97970bd32cb4e55ae627f62b1e12ea и e99ec520b8770c7dfd086328387e01e34d738110; test commits e23143712829798e3d240078199d6b2122535166 и dfccb82a131ec92762143a476ff7381e81f34c60.
 - Portal Static и Mobile Browser Smoke после этого расширения ещё не подтверждены.
+
+
+### Timed-game clock background/resume parity — verification complete (2026-12-23)
+
+- Portal Static #51280772535 SUCCESS, all 48 steps. Portal Mobile Browser Smoke #51280772637 SUCCESS: all 32 games in multi-file portal and offline standalone; all active timed-game handles were verified stopped in background and restarted on foreground, and exit cleanup was exercised. https://github.com/grexov2017-sys/Igra/actions/runs/51280772535 and https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
+- Earlier browser attempts exposed a test assumption that Stroop/Maze timers are always initialized before the first action; the final regression skips timer assertions when no handle exists and asserts pause/resume whenever a handle is active. The app code itself passed the final full browser smoke.
+- Final test commit: e58551a3f6ec85ffbecc69d232906e865a0242a2. Physical Android Chrome/WebView and actual OS process-kill acceptance remain open.

@@ -1464,3 +1464,11 @@
 - Portal Static #51281614606 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51281614606.
 - The latest full browser smoke for the unchanged source remains #51280772637 SUCCESS (multi-file + offline standalone, all 32 core games): https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
 - Android physical acceptance remains outstanding.
+
+
+### ChessPro 200 ms clock background lifecycle — 2026-12-23 (CI pending)
+
+- В изолированном ChessPro обнаружен отдельный 200 ms clock interval (timers.clock), не управляемый основным chess state timer. Он продолжал тикать в background. Добавлены startClock/stopClock: clock interval останавливается на visibility hidden, запускается и немедленно синхронизируется по Date.now на foreground, очищается при завершении партии и cleanup.
+- Социальный polling, presence и Realtime heartbeat оставлены активными: они обслуживают приглашения/онлайн-партию, а не только UI clock.
+- Browser smoke инструментирует setInterval/clearInterval с периодом 200 ms и проверяет pause/resume/exit для ChessPro отдельно от базового chess timer. Source dba0afd19a2991405b9d5a18356006106d1f9243; test b66b29eefa5bd5ae234eaba86807687ff3c4bed4.
+- Portal Static #51281904943 / #51282021762 и Mobile Browser Smoke #51281904857 / #51282021837 pending; Coloring Album Checks #51281904897 SUCCESS.

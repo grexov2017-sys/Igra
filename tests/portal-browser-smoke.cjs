@@ -152,6 +152,7 @@ const {chromium}=require("playwright");
        hint:!!document.querySelector("#stage [data-r='hint']"),
        bodyGame:document.body.getAttribute("data-game")
       }));
+      if(!diagnostic.root||!diagnostic.state?.uiRoot)failures.push("wordsearch: campaign engine did not mount its own app: "+JSON.stringify(diagnostic));
       const reset=page.locator("#stage").getByText("Заново",{exact:false}).first();
       if(!(await reset.count()))failures.push("wordsearch: visible reset control is missing: "+JSON.stringify(diagnostic));
       else{

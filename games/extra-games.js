@@ -464,7 +464,7 @@ draw:function(S){
  function metrics(){var rect=workspace.getBoundingClientRect();boardPx=rect.width*.6;cell=boardPx/S.n;}
  function applyPositions(){metrics();S.pieces.forEach(function(p){var el=pieceLayer.querySelector('[data-piece-id="'+p.id+'"]');if(el){el.style.left=(p.x*cell)+"px";el.style.top=(p.y*cell)+"px";el.style.width=(cell*(p.placed?1:.6))+"px";el.style.height=(cell*(p.placed?1:.6))+"px";el.style.transform="rotate("+p.rotation+"deg)";el.style.zIndex=String(S.sel===p.id?80:10+p.id);el.style.borderColor=p.placed?"#3ddc97":(S.sel===p.id?"#22d3ee":"#c7d7f4");var edge=Math.floor(p.id/S.n)===0||Math.floor(p.id/S.n)===S.n-1||p.id%S.n===0||p.id%S.n===S.n-1;el.style.opacity=S.edgesOnly&&!edge?".12":"1";el.style.pointerEvents=S.edgesOnly&&!edge?"none":"auto";}});groupLabel.textContent="Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size;}
  function solved(){return jigsawSolved(S);}
- function finishIfSolved(){if(solved()&&!S.completed){S.completed=true;var item=S.image,theme=S.catalogTheme||"nature";if(item){jigsawCompleteCatalogItem(theme,item.id);}if(S.sound)try{Snd.ok();}catch(e){}FX.confetti(150);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений! Следующая картинка в категории открыта.");}}
+ function finishIfSolved(){if(solved()&&!S.completed){S.completed=true;var item=S.image,theme=S.catalogTheme||"nature";if(item){jigsawCompleteCatalogItem(theme,item.id);loadCatalog();}if(S.sound)try{Snd.ok();}catch(e){}FX.confetti(150);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений! Следующая картинка в категории открыта.");}}
  function paintPieces(){
   pieceLayer.innerHTML="";
   S.pieces.forEach(function(p){var sx=p.id%S.n,sy=Math.floor(p.id/S.n),d=piecePath(sy,sx),clip="jig-"+S.n+"-"+S.index+"-"+p.id;
@@ -517,7 +517,8 @@ draw:function(S){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
    var missingSequenceIndex=-1,activeTheme=S.catalogTheme||"nature",progress=jigsawThemeProgress(activeTheme),items=jigsawStableCatalogItems(activeTheme,result.items||[]);
    if(S.image&&S.imageIndex<0)S.imageIndex=progress.order.indexOf(S.image.id);
-   if(!S.image){var next=-1,missing=-1;for(var ni=0;ni<Math.min(progress.unlocked,items.length);ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;ghost.src=uri;paintPieces();}else if(missing>=0){missingSequenceIndex=missing;}}
+   var next=-1,missing=-1;for(var ni=0;ni<Math.min(progress.unlocked,items.length);ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(missing>=0)missingSequenceIndex=missing;
+   if(!S.image&&next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;ghost.src=uri;paintPieces();}
    showCredits(S.image);
    items.forEach(function(item,slotIndex){if(!item)return;var index=progress.order.indexOf(item.id),unlocked=index>=0&&index<progress.unlocked,card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");
     card.type="button";card.disabled=!unlocked;card.setAttribute("data-jigsaw-image-index",String(index));card.style.cssText="min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid "+(S.image&&S.image.id===item.id?"#22d3ee":"#26345e")+";border-radius:10px;background:#0a1021;color:#eaf0ff;text-align:left;overflow:hidden;opacity:"+(unlocked?1:.58);

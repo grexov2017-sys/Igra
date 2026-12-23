@@ -56,21 +56,24 @@ function search(themeId,page,variant){
  return inflight[key];
 }
 function collectTheme(themeId){
- var t=theme(themeId);if(collected[t.id])return Promise.resolve(collected[t.id]);
- var unique=Object.create(null),items=[],stats=[],chain=Promise.resolve();
+ var t=theme(themeId),previous=collected[t.id];
+ if(previous&&previous.complete)return Promise.resolve(previous);
+ var unique=Object.create(null),items=[],stats=previous&&Array.isArray(previous.queries)?previous.queries.slice():[],chain=Promise.resolve();
+ if(previous&&Array.isArray(previous.items))previous.items.forEach(function(item){if(item&&item.theme===t.id&&typeof item.id==="string"&&!unique[item.id]){unique[item.id]=true;items.push(item);}});
+ function add(rows){rows.forEach(function(item){if(items.length<TARGET&&!unique[item.id]&&!globallyClaimed[item.id]){unique[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);}});}
+ function savePartial(){var result={theme:t.id,name:t.name,target:TARGET,items:items.slice(),uniqueCount:items.length,complete:items.length>=TARGET,queries:stats.slice(),shortfall:Math.max(0,TARGET-items.length)};collected[t.id]=result;persistCollections();return result;}
  for(var variant=0;variant<MAX_VARIANTS;variant++)(function(v){
   chain=chain.then(function(){
    if(items.length>=TARGET)return null;
    return search(t.id,1,v).then(function(first){
     stats.push({variant:v,page:1,available:first.resultCount});
-    function add(rows){rows.forEach(function(item){if(items.length<TARGET&&!unique[item.id]&&!globallyClaimed[item.id]){unique[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);}});}
     add(first.items);var last=Math.min(first.pageCount,5),pages=Promise.resolve();
     for(var p=2;p<=last&&items.length<TARGET;p++)(function(page){pages=pages.then(function(){return search(t.id,page,v).then(function(result){stats.push({variant:v,page:page,available:result.resultCount});add(result.items);});});})(p);
     return pages;
    });
   });
  })(variant);
- return chain.then(function(){var result={theme:t.id,name:t.name,target:TARGET,items:items,uniqueCount:items.length,complete:items.length>=TARGET,queries:stats,shortfall:Math.max(0,TARGET-items.length)};collected[t.id]=result;persistCollections();return result;});
+ return chain.then(savePartial).catch(function(error){if(items.length)savePartial();throw error;});
 }
 function collectAll(onProgress){
  var results=[],chain=Promise.resolve();

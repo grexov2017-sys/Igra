@@ -1704,3 +1704,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Визуальные замечания по фактическим кадрам: пазлы пока представлены как перемешанная сетка без свободного drag/snap-групп; нардовая доска на узком экране чрезмерно высокая и частично перекрыта нижней фиксированной панелью; Bubble Shooter нуждается в непрерывной анимации полёта и более точной физике; альбом раскрасок показывает категории без тематических миниатюр, а качество иллюстраций необходимо повысить.
 - Отдельный Coloring Album Checks run #51322565506 завершился failure только из-за устаревшего ожидания `META.coloring.n === "Раскраски по номерам"`; фактическое название категории — `Раскраски`. Тест обновлён под актуальную подпись без изменения пользовательского интерфейса или механики.
 - Эти визуальные замечания не закрыты зелёным CI. Следующие этапы: настоящий drag/snap/groups для Jigsaw; mobile board fit для Backgammon; continuous projectile/impact animation для Bubble Shooter; original vector art and category thumbnails для Coloring. Физическая Android-приёмка остаётся отдельной.
+
+
+### Jigsaw catalog recovery and sequential unlock refresh — 2026-12-23
+
+- Fixed the missing-image queue status in `games/extra-games.js`: the warning is composed into the final catalog status and remains visible even when the current puzzle image is still selected. Missing sequence slots are never skipped.
+- Completing a catalog puzzle now refreshes the gallery immediately after persisting completion, so the next image's unlocked state is visible without leaving/re-entering the game.
+- Hardened `games/jigsaw-catalog.js` recovery: incomplete category collections are no longer treated as final. Existing verified items seed the next attempt; a failed page saves the partial result and a later attempt resumes from the cached/persisted IDs without losing the category's stable sequence.
+- Extended deterministic tests to simulate an interrupted Openverse request followed by a successful resume, and all ten themes reaching 100 unique validated items each (1,000 unique IDs globally). This is a mock-API acceptance test, not proof that Openverse currently returns 1,000 live images; actual live collection counts remain visible in the game and must be checked after a real collection run.
+- Portal Static and Mobile Browser Smoke must both pass on the combined source/test commit. Standalone distribution is republished only by the successful mobile workflow. Physical Android Chrome/WebView acceptance remains outstanding; backend/Supabase stays blocked.

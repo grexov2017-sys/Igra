@@ -47,3 +47,49 @@ assert.equal(c.pageSize,20);
  assert.equal(query.searchParams.get("mature"),"false");
  console.log("Jigsaw catalog: 1,000-image target, ten themes, license/resolution filters, attribution, paging cache and collection persistence verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+
+// A partially collected theme must survive a failed request and resume after reload.
+(async()=>{
+ const partialStore={};
+ const partialStorage={getItem(k){return partialStore[k]||null;},setItem(k,v){partialStore[k]=v;},removeItem(k){delete partialStore[k];}};
+ let failPageTwo=true;
+ function partialFetch(url){
+  const u=new URL(url),page=Number(u.searchParams.get("page")),token=u.searchParams.get("q").split(" ")[0];
+  if(page===2&&failPageTwo){failPageTwo=false;return Promise.resolve({ok:false,status:503,json:()=>Promise.resolve({})});}
+  const results=Array.from({length:20},(_,i)=>({id:token+"-"+page+"-"+i,title:"Image "+i,url:"https://images.example.test/"+token+"-"+page+"-"+i+".jpg",thumbnail:"https://images.example.test/thumb-"+token+"-"+page+"-"+i+".jpg",foreign_landing_url:"https://source.example.test/"+token+"-"+page+"-"+i,license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",creator:"Creator",creator_url:"https://creator.example.test",width:2400,height:1600}));
+  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
+ }
+ const partialWindow={localStorage:partialStorage,fetch:partialFetch};
+ vm.runInNewContext(source,{window:partialWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ await assert.rejects(partialWindow.UMJigsawCatalog.collectTheme("nature"),/503/);
+ assert.equal(partialWindow.UMJigsawCatalog.getCollection("nature").uniqueCount,20,"partial image results are retained after a later page fails");
+ assert.equal(JSON.parse(partialStore["um.jigsaw.catalog.v2"]).themes.nature.items.length,20,"partial collection is persisted before retry");
+ const resumedWindow={localStorage:partialStorage,fetch:partialFetch};
+ vm.runInNewContext(source,{window:resumedWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ const resumed=await resumedWindow.UMJigsawCatalog.collectTheme("nature");
+ assert.equal(resumed.uniqueCount,100,"a partial category resumes and fills its remaining slots after reload");
+ assert.equal(resumed.complete,true,"resumed collection is marked complete only at 100 images");
+ console.log("Jigsaw catalog recovery: partial Openverse results persist and resume after reload.");
+})().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Deterministic full-catalog simulation: ten independent categories, 100 items each.
+(async()=>{
+ const store={};
+ const local={getItem(k){return store[k]||null;},setItem(k,v){store[k]=v;},removeItem(k){delete store[k];}};
+ const allWindow={localStorage:local,fetch(url){
+  const u=new URL(url),page=Number(u.searchParams.get("page")),token=u.searchParams.get("q").split(" ")[0];
+  const results=Array.from({length:20},(_,i)=>({id:token+"-"+page+"-"+i,title:token+" image "+i,url:"https://images.example.test/"+token+"-"+page+"-"+i+".jpg",thumbnail:"https://images.example.test/thumb-"+token+"-"+page+"-"+i+".jpg",foreign_landing_url:"https://source.example.test/"+token+"-"+page+"-"+i,license:"by",license_url:"https://creativecommons.org/licenses/by/4.0/",creator:"Creator",creator_url:"https://creator.example.test",width:3000,height:2000}));
+  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
+ }};
+ vm.runInNewContext(source,{window:allWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ const all=await allWindow.UMJigsawCatalog.collectAll();
+ assert.equal(all.themes.length,10,"full jigsaw catalog includes all ten themes");
+ assert.equal(all.uniqueCount,1000,"full jigsaw catalog reaches 1,000 globally unique image IDs");
+ assert.equal(all.target,1000,"full jigsaw catalog target is exactly 1,000");
+ assert.equal(all.complete,true,"full catalog is complete only when all ten themes reach 100");
+ assert.ok(all.themes.every(x=>x.uniqueCount===100&&x.complete),"every theme contains exactly 100 validated images");
+ assert.equal(new Set(all.themes.flatMap(x=>x.items.map(y=>y.id))).size,1000,"image IDs are unique across all categories");
+ assert.equal(allWindow.UMJigsawCatalog.getCount(),1000,"loaded count reflects the 1,000 unique image collection");
+ console.log("Jigsaw catalog: all ten themes reached 100 unique high-resolution, licensed images in deterministic API simulation.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

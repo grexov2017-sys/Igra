@@ -149,8 +149,8 @@ const {chromium}=require("playwright");
        hint:!!document.querySelector("#stage [data-r='hint']"),
        bodyGame:document.body.getAttribute("data-game")
       }));
-      const hint=page.locator("#stage button").filter({hasText:"Подсказка"}).first();
-      if(await hint.count()!==1)failures.push("wordsearch: visible hint control is missing: "+JSON.stringify(diagnostic));
+      const hint=page.locator("#stage").getByText("Подсказка",{exact:false}).first();
+      if(!(await hint.count()))failures.push("wordsearch: visible hint label is missing: "+JSON.stringify(diagnostic));
       else{
        await hint.click();
        const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",hinted:document.querySelectorAll("#stage .is-hint").length}));

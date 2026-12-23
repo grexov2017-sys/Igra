@@ -130,6 +130,35 @@ const {chromium}=require("playwright");
        await page.waitForFunction(n=>Play.state?.my?.ships?.length===n+1,before.ships,{timeout:3000});
        const after=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length||0,phase:Play.state?.phase}));
        if(after.ships!==before.ships+1||after.phase!=="setup")failures.push("sea: tapping an empty board cell did not place the selected ship: "+JSON.stringify({before,after}));
+       else{
+        const shipCell=await page.evaluate(()=>{const s=Play.state,cell=s.my.ships[0]?.cells?.[0];return cell?{index:cell[0]*10+cell[1],ships:s.my.ships.length,grid:s.my.grid.map(r=>r.slice())}:null;});
+        const ownCell=shipCell&&page.locator("#stage .sea-side .sea-cell").nth(shipCell.index);
+        const ownBox=ownCell&&await ownCell.boundingBox();
+        if(!ownBox)failures.push("sea: could not locate a placed ship for pointercancel regression");
+        else{
+         const x=ownBox.x+ownBox.width/2,y=ownBox.y+ownBox.height/2;
+         await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+4,y+4);
+         await page.locator("#stage .sea-side .sea-grid").dispatchEvent("pointercancel",{pointerId:1,pointerType:"mouse",clientX:x+4,clientY:y+4});
+         await page.mouse.up();await page.waitForTimeout(40);
+         const cancelled=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length,grid:Play.state?.my?.grid?.map(r=>r.slice()),down:Play.state?._pdown,phase:Play.state?.phase}));
+         if(cancelled.ships!==shipCell.ships||JSON.stringify(cancelled.grid)!==JSON.stringify(shipCell.grid)||cancelled.down||cancelled.phase!=="setup")failures.push("sea: setup pointercancel changed or removed a placed ship: "+JSON.stringify(cancelled));
+        }
+        await page.locator("#stage .sea-ctrl button").first().click();
+        await page.waitForFunction(()=>Play.state?.my?.ships?.length===10,{timeout:3000});
+        await page.locator("#stage .sea-ctrl button").filter({hasText:"В бой"}).click();
+        await page.waitForFunction(()=>Play.state?.phase==="battle"&&Play.state?.turn==="me",{timeout:3000});
+        const enemyBox=await page.locator("#stage .sea-side .sea-cell").first().boundingBox();
+        if(!enemyBox)failures.push("sea: enemy target cell is missing after battle start");
+        else{
+         const x=enemyBox.x+enemyBox.width/2,y=enemyBox.y+enemyBox.height/2;
+         const shots=await page.evaluate(()=>Play.state?.shots||0);
+         await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+4,y+4);
+         await page.locator("#stage .sea-side .sea-grid").first().dispatchEvent("pointercancel",{pointerId:1,pointerType:"mouse",clientX:x+4,clientY:y+4});
+         await page.mouse.up();await page.waitForTimeout(40);
+         const cancelled=await page.evaluate(()=>({shots:Play.state?.shots||0,aiming:Play.state?.aiming,phase:Play.state?.phase,turn:Play.state?.turn}));
+         if(cancelled.shots!==shots||cancelled.aiming||cancelled.phase!=="battle"||cancelled.turn!=="me")failures.push("sea: enemy pointercancel fired a shot or left the aiming state active: "+JSON.stringify({shots,cancelled}));
+        }
+       }
       }
      }
      if(key==="block"){

@@ -127,12 +127,12 @@ const {chromium}=require("playwright");
      if(rolled.length!==2&&rolled.length!==4)failures.push("backgammon: dice roll must produce two dice or four matching doubles: "+JSON.stringify(rolled));
      const rules=await page.evaluate(()=>UMBackgammonRules&&UMBackgammonRules.selfTest());
      if(!rules||!rules.passed)failures.push("backgammon: deterministic move-search checks failed: "+JSON.stringify(rules));
-     await page.evaluate(()=>{const s=Play.state;s.dice=[1,2];s.turn=1;G.backgammon.draw(s);});
+     await page.evaluate(()=>{const s=Play.state;s.dice=[1];s.turn=1;G.backgammon.draw(s);});
      const points=page.locator('#stage [data-game-root="backgammon"] div[style*="repeat(6"] button');
      const before=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
      await points.nth(0).click();await points.nth(1).click();
      const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
-     if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==1)failures.push("backgammon: legal one-point move did not update checkers and consume exactly one die: "+JSON.stringify({before,after}));
+     if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==0||after.turn!==-1)failures.push("backgammon: legal one-point move did not consume the die and pass to the AI: "+JSON.stringify({before,after}));
       await page.waitForFunction(()=>Play.state?.moves>=2&&Play.state?.turn===1,{timeout:6000}).catch(()=>{});
       const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,aiErrors:Play.state?.aiValidationErrors||0}));
       if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its reply after the human move: "+JSON.stringify(aiReply));
@@ -175,8 +175,8 @@ const {chromium}=require("playwright");
       await page.evaluate(()=>{const s=Play.state;s.a=Array.from({length:s.n*s.n},(_,i)=>i);s.a[0]=1;s.a[1]=0;s.moves=0;s.sel=-1;G.jigsaw.draw(s);});
       const solvePieces=page.locator('[data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
       await solvePieces.nth(0).click();await solvePieces.nth(1).click();
-      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,won:!!document.querySelector("#ovWin.on")}));
-      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||!solved.won)failures.push("jigsaw: completing the final two swapped pieces did not trigger a win: "+JSON.stringify(solved));
+      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,wins:Stat.d.per.jigsaw?.w||0}));
+      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins<1)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify(solved));
     }
     if(key==="drawing"){
      const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");

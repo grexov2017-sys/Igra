@@ -1535,18 +1535,16 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51282021762 SUCCESS (48 steps); Mobile Browser Smoke #51282021837 SUCCESS, all 32 games in multi-file portal and offline standalone; Coloring Album Checks #51281904897 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51282021762 and https://github.com/grexov2017-sys/Igra/actions/runs/51282021837.
 
 
-### SlovoLov blitz clock background lifecycle — 2026-12-23 (CI pending)
+### SlovoLov blitz clock background lifecycle — verification complete (2026-12-23)
 
 - The module-owned 500 ms interval decrements the blitz countdown and previously continued while the app was hidden. It now stops/reset on `visibilitychange` to hidden, resumes one interval and refreshes the HUD on foreground, and removes its listener on destroy. Non-blitz elapsed time intentionally remains based on `Date.now()`.
 - Added source-level assertions in `tests/slovolov-lifecycle.test.cjs` and browser smoke coverage for 500 ms interval pause/resume/exit.
-- Source `2559ae2c9914ace6aed59de47207a7a00acc0713`; tests `df221c3bf3a08022dded7a9009eb52837cab7923` and `f4c20861bd2f8027925d6ffbad61e2cd4d2816b9`. Static #51283138205 and Mobile Browser Smoke #51283138234 pending; Coloring Album Checks #51283138138 SUCCESS.
 
 
-### ChessPro Realtime re-entry lifecycle — 2026-12-23 (CI pending)
+### ChessPro Realtime re-entry lifecycle — verification complete (2026-12-23)
 
 - Realtime was closed by ChessPro cleanup on game exit but only opened once during adapter installation. Re-entering chess therefore relied on the slower polling fallback. startTimers now calls presence() and idempotent rtOpen() on every new game session.
 - Browser smoke instruments WebSocket construction and asserts that a new connection attempt occurs after exiting and re-entering chess, alongside the separate clock interval lifecycle test. Source 15e7857b4bf486f126a9ba62564bcf3f69ee70ba; test b55e5799197a07cf17c39ee0f4368f7b0f7a4f32.
-- Portal Static and Mobile Browser Smoke pending.
 
 - Final Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS, all 32 core games in multi-file portal and offline standalone, including SlovoLov timer lifecycle and ChessPro Realtime reconnect on re-entry. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.
 

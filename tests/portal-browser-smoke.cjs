@@ -652,7 +652,7 @@ const {chromium}=require("playwright");
   await page.evaluate(()=>Screens.games());
   for(let cycle=0;cycle<3;cycle++){
    const opened=await page.evaluate(()=>{
-    const b=Array.from(document.querySelectorAll("#stage .um-game")).find(x=>x.getAttribute("aria-label")==="Открыть игру Тетрис");
+    const b=Array.from(document.querySelectorAll("#stage .um-game")).find(x=>x.getAttribute("aria-label")==="Открыть игру TeТраПад");
     if(!b)return false;b.click();return true;
    });
    assert.ok(opened,"Tetris is available for lifecycle cycle "+cycle);

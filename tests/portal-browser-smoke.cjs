@@ -5,6 +5,13 @@ const {chromium}=require("playwright");
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const page=await context.newPage(),pageErrors=[],consoleWarnings=[];
+ const touch=await context.newCDPSession(page);
+ await touch.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+ async function touchDraw(rect,points){
+  await touch.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:rect.x+points[0][0],y:rect.y+points[0][1],id:1}]});
+  for(const point of points.slice(1))await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:rect.x+point[0],y:rect.y+point[1],id:1}]});
+  await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ }
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
  page.on("console",m=>{if(m.type()==="warning"||m.type()==="error")consoleWarnings.push(m.type()+": "+m.text());});
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html";
@@ -184,19 +191,19 @@ const {chromium}=require("playwright");
      const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");
      await root.locator("div.acts").first().locator("button").nth(1).click();
      await root.locator('input[type="range"]').evaluate(el=>{el.value="12";el.dispatchEvent(new Event("input",{bubbles:true}));});
-     const rect=await canvas.boundingBox();
+     await canvas.scrollIntoViewIfNeeded();const rect=await canvas.boundingBox();
      if(!rect)failures.push("drawing: drawing canvas has no visible mobile bounds");
      else{
-      await page.mouse.move(rect.x+20,rect.y+20);await page.mouse.down();await page.mouse.move(rect.x+80,rect.y+55,{steps:3});await page.mouse.up();
+      await touchDraw(rect,[[20,20],[35,30],[55,42],[80,55]]);
       const stroke=await page.evaluate(()=>({color:Play.state?.color,size:Play.state?.size,count:Play.state?.strokes?.length,points:Play.state?.strokes?.[0]?.p?.length}));
       if(stroke.color!=="#ffb703"||stroke.size!==12||stroke.count!==1||stroke.points<2)failures.push("drawing: palette, brush-size or pointer stroke did not update the drawing state: "+JSON.stringify(stroke));
       else{
        await root.locator("div.acts").last().locator("button").filter({hasText:"Отменить штрих"}).click();
        if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: undo did not remove the last stroke");
-       await page.mouse.move(rect.x+30,rect.y+30);await page.mouse.down();await page.mouse.move(rect.x+95,rect.y+70,{steps:3});await page.mouse.up();
+       await touchDraw(rect,[[30,30],[50,45],[75,58],[95,70]]);
        await root.locator("div.acts").last().locator("button").filter({hasText:"Очистить"}).click();
        if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: clear did not remove all strokes");
-        await page.mouse.move(rect.x+35,rect.y+35);await page.mouse.down();await page.mouse.move(rect.x+100,rect.y+75,{steps:3});await page.mouse.up();
+        await touchDraw(rect,[[35,35],[55,48],[80,62],[100,75]]);
         const downloadPromise=page.waitForEvent("download");
         await root.locator("div.acts").last().locator("button").filter({hasText:"Сохранить рисунок"}).click();
         const download=await downloadPromise;

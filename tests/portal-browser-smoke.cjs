@@ -159,6 +159,14 @@ const {chromium}=require("playwright");
        const toast=await page.locator("#toast").innerText().catch(()=>"");
        if(!toast.includes("Поле возвращено к началу"))failures.push("wordsearch: reset action did not restore the board: "+toast);
       }
+      const controls=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Подсказка|Заново|Сброс/.test(b.innerText||"")).map(b=>{const r=b.getBoundingClientRect();return{text:b.innerText.trim(),className:String(b.className),x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility,handler:!!b.onclick};}));
+      const hintButton=page.locator("#stage button").filter({hasText:"Подсказка"}).first();
+      if(await hintButton.count()!==1)failures.push("wordsearch: exact hint button is missing: "+JSON.stringify({controls,diagnostic}));
+      else{
+       await hintButton.click();
+       const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",highlighted:document.querySelectorAll("#stage .is-hint").length}));
+       if(!feedback.toast.includes("💡")&&feedback.highlighted<1)failures.push("wordsearch: hint button did not trigger hint feedback (possible overlapping hit target): "+JSON.stringify({feedback,controls}));
+      }
      }
      if(key==="sudoku"){
      const sudokuUi=await page.evaluate(()=>{const g=document.querySelector("#stage .sd"),p=g?.parentElement,c=g?.closest(".card"),cell=g?.querySelector(".sdc"),r=cell?.getBoundingClientRect();return{cells:document.querySelectorAll("#stage .sd .sdc").length,width:g?.getBoundingClientRect().width||0,computed:g?getComputedStyle(g).width:"",inline:g?.style.width||"",parent:p?.getBoundingClientRect().width||0,card:c?.getBoundingClientRect().width||0,cardInline:c?.getAttribute("style")||"",stage:document.querySelector("#stage")?.clientWidth||0,cellWidth:r?.width||0,cellHeight:r?.height||0,zoom:getComputedStyle(document.body).zoom,transform:g?getComputedStyle(g).transform:""};});

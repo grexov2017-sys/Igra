@@ -24314,6 +24314,8 @@ s.hard=s.hard?1:0;return s;}
 function hard(){return !!stat().hard;}
 function setHard(v){var s=stat();s.hard=v?1:0;A.DB.set("um11.wl",s);}
 function cur(){var s=A.Play.state;return (A.Play.type==="wordle"&&s&&s.rows&&s.ui&&s.ui.root)?s:null;}
+function watchStage(fn,ms){var root=D.getElementById("stage")||D.body;if(W.MutationObserver&&root){var observer=new W.MutationObserver(function(){fn();});observer.observe(root,{childList:true,subtree:true});fn();return observer;}return setInterval(fn,ms);}
+
 function rules(s){
 var pos={},cnt={},r,i,k;
 for(r=0;r<s.row;r++){
@@ -24396,12 +24398,11 @@ var r=od.apply(this,arguments);
 try{if(A.Play.type==="wordle"&&s&&s.ui&&s.ui.root){s.forcedHard=false;paint(s);}}catch(e){}
 return r;};
 guard();
-setInterval(function(){
+watchStage(function(){
 var s=cur();
-if(s)paint(s);
+if(s){s.forcedHard=false;paint(s);}
 else if(btn&&btn.parentNode){btn.parentNode.removeChild(btn);btn=null;}
-},600);
-var s=cur();if(s){s.forcedHard=false;paint(s);}}
+},600);}
 poll();
 })();
 </script>

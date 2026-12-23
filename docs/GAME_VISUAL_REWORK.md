@@ -103,3 +103,9 @@
 - The workflow uploaded screenshot artifact `portal-game-visual-review-51344641167`; the 320px multi-file and standalone Bubble Shooter captures both show the intended circular glossy bubbles and project styling.
 - Published standalone commit `9c0d084f26ecf722716261c3344976213e16cb4d`; `dist/Igra-standalone.html` blob `00cdd2286fa2ffa5af42a81984ed8cb5525a27e9`, 2,339,842 bytes, 37 unique core keys + coloring, zero external script sources.
 - Chromium acceptance is not physical Android acceptance. Real-device touch/orientation, process-kill/restore and extended sessions remain outstanding; backend/Supabase stays blocked.
+
+### Backgammon compact mobile board (2026-12-23)
+
+- Reduced the minimum height of the top and bottom point rows and board padding while keeping checker stacks legible; all 24 points, the central bar and both home halves remain intact.
+- Added a 320×720 Chromium regression checking the board's maximum height, all 24 point hit areas, no horizontal overflow and no overlap with the fixed bottom dock.
+- This checks the emulated narrow viewport; real-device Android touch and rotation acceptance remains separate.

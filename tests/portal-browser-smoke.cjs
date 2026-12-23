@@ -159,6 +159,15 @@ const {chromium}=require("playwright");
     if(key==="backgammon"){
      const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>{const ids=Array.from(el.querySelectorAll("button[data-point-index]")).map(b=>b.getAttribute("data-point-index"));return{points:new Set(ids).size,total:ids.length,bar:!!el.querySelector("[data-bg-center-bar]"),rows:el.children.length};});
      if(bgVisual.points!==24||bgVisual.total!==24||!bgVisual.bar||bgVisual.rows!==3)failures.push("backgammon: classic board must show 24 points, a center bar and two home halves: "+JSON.stringify(bgVisual));
+     const viewportBefore=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+     await page.setViewportSize({width:320,height:720});
+     const compactBoard=await page.evaluate(()=>{
+      const board=document.querySelector('#stage [data-game-root="backgammon"] [data-bg-board]'),r=board.getBoundingClientRect(),dock=document.getElementById("dock"),dockTop=dock?dock.getBoundingClientRect().top:innerHeight;
+      const points=Array.from(board.querySelectorAll("button[data-point-index]")).map(b=>{const p=b.getBoundingClientRect();return{left:p.left,top:p.top,right:p.right,bottom:p.bottom,width:p.width,height:p.height};});
+      return{width:r.width,height:r.height,bottom:r.bottom,dockTop,pointCount:points.length,pointsInside:points.every(p=>p.width>0&&p.height>0&&p.left>=r.left-1&&p.right<=r.right+1&&p.top>=r.top-1&&p.bottom<=r.bottom+1),pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
+     });
+     if(compactBoard.width>320||compactBoard.height>245||compactBoard.pointCount!==24||!compactBoard.pointsInside||compactBoard.pageWidth>compactBoard.viewportWidth+1||compactBoard.bottom>compactBoard.dockTop+1)failures.push("backgammon: compact 320px board must keep all 24 points inside the viewport above the fixed dock: "+JSON.stringify(compactBoard));
+     await page.setViewportSize(viewportBefore);
      const diceButton=page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Бросить кости"});
      await diceButton.click();
      const rolled=await page.evaluate(()=>Play.state?.dice?.slice()||[]);

@@ -86,9 +86,9 @@ draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
  var board=E("div");board.className="um-bg-board";
- board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:12px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
- var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(90px,16vw,110px);padding-bottom:5px;border-bottom:5px solid #241b28";
- var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(110px,25vw,160px);padding-top:5px";
+ board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:8px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-bottom:5px;border-bottom:5px solid #241b28";
+ var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-top:5px";
  function point(i,row){
   var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
   var b=gameBtn("",function(){
@@ -102,7 +102,7 @@ draw:function(S){
   },"btn btn-sm");
   b.setAttribute("data-point-index",String(i));
   b.setAttribute("aria-label","Пункт "+(i+1)+", "+(v?Math.abs(v)+" шашек":"пусто"));
-  b.style.cssText="position:relative;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:clamp(110px,25vw,160px);padding:4px 1px;border:1px solid "+(selected?"#ffe16a":"#c89b68")+";border-radius:3px;background:"+(selected?"linear-gradient(180deg,#ffc24766,#22d3ee44)":(i%2?"linear-gradient(180deg,#9b6250,#6d3e39)":"linear-gradient(180deg,#e1bc83,#9b704d)"))+";color:#f5eddf;box-shadow:"+(selected?"0 0 0 2px #22d3ee,0 0 12px #22d3ee88":"inset 0 0 7px #160d14aa")+";touch-action:manipulation;overflow:hidden";
+  b.style.cssText="position:relative;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:clamp(86px,22vw,132px);padding:4px 1px;border:1px solid "+(selected?"#ffe16a":"#c89b68")+";border-radius:3px;background:"+(selected?"linear-gradient(180deg,#ffc24766,#22d3ee44)":(i%2?"linear-gradient(180deg,#9b6250,#6d3e39)":"linear-gradient(180deg,#e1bc83,#9b704d)"))+";color:#f5eddf;box-shadow:"+(selected?"0 0 0 2px #22d3ee,0 0 12px #22d3ee88":"inset 0 0 7px #160d14aa")+";touch-action:manipulation;overflow:hidden";
   var tri=E("div");tri.style.cssText="position:absolute;"+(row==="top"?"top:0":"bottom:0")+";left:0;right:0;height:72%;background:"+(i%2?"#273b68":"#b58a55")+";clip-path:"+(row==="top"?"polygon(0 0,100% 0,50% 100%)":"polygon(50% 0,100% 100%,0 100%)")+";opacity:.94;pointer-events:none";
   b.appendChild(tri);
   var stack=E("div");stack.style.cssText="position:relative;z-index:1;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;gap:2px;width:100%;pointer-events:none";

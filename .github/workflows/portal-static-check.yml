@@ -106,6 +106,8 @@ jobs:
         run: node tests/rebus-clear.test.cjs
       - name: Verify animated game RAF and resource teardown
         run: node tests/animation-lifecycle.test.cjs
+      - name: Verify six restored game engines and rules
+        run: node tests/extra-games-rules.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

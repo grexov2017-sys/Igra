@@ -4,8 +4,9 @@ const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
- const page=await context.newPage(),pageErrors=[];
+ const page=await context.newPage(),pageErrors=[],consoleWarnings=[];
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
+ page.on("console",m=>{if(m.type()==="warning"||m.type()==="error")consoleWarnings.push(m.type()+": "+m.text());});
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html";
  const entryUrl=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
@@ -141,8 +142,10 @@ const {chromium}=require("playwright");
      }
      if(key==="wordsearch"){
       const diagnostic=await page.evaluate(()=>({
-       engine:typeof window.GameSlovolov,
-       state:Play.state?{level:Play.state.level,ui:!!Play.state.ui,uiRoot:!!Play.state.ui?.root}:null,
+       engine:typeof window.GameSlovolov,engineInit:typeof window.GameSlovolov?.init,engineKeys:Object.keys(window.GameSlovolov||{}),
+       debug:typeof window.__UM_DEBUG__,debugPlay:!!window.__UM_DEBUG__?.Play,adapter:typeof G.wordsearch?.draw,
+       adapterSource:String(G.wordsearch?.draw||"").slice(0,500),
+       state:Play.state?{level:Play.state.level,ui:!!Play.state.ui,uiRoot:!!Play.state.ui?.root,keys:Object.keys(Play.state)}:null,
        root:!!document.querySelector("#stage #slovolov-app"),
        stage:document.querySelector("#stage")?.innerText.slice(0,900)||"",
        template:!!document.getElementById("slvTpl"),

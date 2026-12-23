@@ -11,6 +11,16 @@ function script(id){
   return html.slice(start+open.length,end);
 }
 const s2=script("bspS2JS"),s3=script("bspS3JS"),bsc=script("bscJS");
+// Online Sea Battle's 1.5s room poll is active only while a room is owned.
+assert.match(html,/function listen\(\)\{stopListen\(\);pull\(\);N\.poll=setInterval\(pull,1500\);\}/,
+  "re-listening must clear the previous room poll before creating one replacement");
+assert.match(html,/function stopListen\(\)\{if\(N\.poll\)\{clearInterval\(N\.poll\);N\.poll=0;\}\}/,
+  "room poll teardown must clear and reset its handle");
+assert.match(html,/function leave\(silent,skipRestart\)\{if\(!active\(\)\)return;[\s\S]{0,180}?stopListen\(\);/,
+  "leaving an online room must stop the 1.5s room poll");
+assert.match(html,/if\(row\.status==="closed"\)\{[\s\S]{0,180}?stopListen\(\);/,
+  "an opponent closing the room must stop the 1.5s room poll");
+
 const bs2Open='<script id="bs2JS" type="text/plain">';
 const bs2Start=html.indexOf(bs2Open),bs2End=html.indexOf("</script>",bs2Start);
 assert.ok(bs2Start>=0&&bs2End>bs2Start,"Sea Battle bonus adapter must exist");

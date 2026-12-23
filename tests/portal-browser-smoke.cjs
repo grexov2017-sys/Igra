@@ -437,6 +437,11 @@ const {chromium}=require("playwright");
       await page.waitForFunction(p=>{const s=Play.state?.st;return s&&(s.idx>p.idx||s.over===true);},before,{timeout:3000});
       const after=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
       if(after.idx!==before.idx+1||after.ok+after.err!==before.ok+before.err+1)failures.push("stroop: visible answer tap did not resolve exactly one round: "+JSON.stringify({before,after}));
+      const keyboardBefore=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
+      await page.keyboard.press("1");
+      await page.waitForFunction(p=>{const s=Play.state?.st;return s&&(s.idx===p.idx+1||s.over===true);},keyboardBefore,{timeout:3000});
+      const keyboardAfter=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
+      if(keyboardAfter.idx!==keyboardBefore.idx+1||keyboardAfter.ok+keyboardAfter.err!==keyboardBefore.ok+keyboardBefore.err+1)failures.push("stroop: numeric keyboard answer did not resolve exactly one round: "+JSON.stringify({keyboardBefore,keyboardAfter}));
      }
     }
     if(key==="hanoi"){
@@ -524,8 +529,17 @@ const {chromium}=require("playwright");
      if(!q||q.option<0)failures.push("quiz: first round has no correct answer among the options: "+JSON.stringify(q));
      else{
       await page.locator("#stage .opts .opt").nth(q.option).click();
+      await page.waitForFunction(r=>Play.state&&Play.state.round===r+1&&Play.state.cur&&!Play.state.busy,q.round,{timeout:3000});
       const after=await page.evaluate(()=>({round:Play.state?.round,score:Play.state?.score}));
       if(after.round!==q.round+1||after.score!==q.score+1)failures.push("quiz: selecting the correct visible answer did not advance score: "+JSON.stringify({q,after}));
+      const q2=await page.evaluate(()=>{const s=Play.state;return s?.cur?{round:s.round,score:s.score,option:s.cur.opts.indexOf(s.cur.ans)}:null;});
+      if(!q2||q2.option<0)failures.push("quiz: second round has no correct answer for keyboard input: "+JSON.stringify(q2));
+      else{
+       await page.keyboard.press(String(q2.option+1));
+       await page.waitForFunction(p=>Play.state&&(Play.state.round===p.round+1||Play.state.over),q2,{timeout:3000});
+       const keyboardAfter=await page.evaluate(()=>({round:Play.state?.round,score:Play.state?.score}));
+       if(keyboardAfter.round!==q2.round+1||keyboardAfter.score!==q2.score+1)failures.push("quiz: numeric keyboard answer did not advance score: "+JSON.stringify({q2,keyboardAfter}));
+      }
      }
     }
     if(key==="pattern"){

@@ -20,5 +20,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Audit curated Featured Pictures categories and validate licenses
+      - name: Audit, balance and export 1,000 licensed images
         run: node tests/jigsaw-commons-curated-audit.cjs
+      - name: Upload validated 1,000-image catalog manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: jigsaw-commons-catalog-\${{ github.sha }}
+          path: artifacts/jigsaw-commons-catalog.json
+          if-no-files-found: error
+          retention-days: 30

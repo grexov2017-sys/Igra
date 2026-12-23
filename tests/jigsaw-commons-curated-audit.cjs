@@ -1,4 +1,5 @@
 "use strict";
+const fs=require("node:fs"),path=require("node:path");
 const endpoint="https://commons.wikimedia.org/w/api.php";
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const headers={"User-Agent":"IgraPuzzleCatalog/1.0 (https://github.com/grexov2017-sys/Igra; educational game)","Accept":"application/json"};
@@ -23,28 +24,27 @@ async function api(params,attempt=0){
  const code=data.error?.code||"HTTP "+response.status;
  if(attempt>=3||!(response.status===429||response.status>=500||code==="maxlag"))throw new Error(code+": "+(data.error?.info||response.statusText));
  const retry=Number(response.headers.get("retry-after"))*1000;
- await sleep(retry>0?Math.min(retry,30000):2000*2**attempt);
- return api(params,attempt+1);
+ await sleep(retry>0?Math.min(retry,30000):2000*2**attempt);return api(params,attempt+1);
 }
 function plain(value){return String(value?.value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();}
 function license(meta){
  const name=plain(meta.LicenseShortName),url=plain(meta.LicenseUrl),value=(name+" "+url).toLowerCase();
- if(/creativecommons\.org\/licenses\/by-sa\//.test(value)||/cc\s*by-sa/.test(value))return "CC-BY-SA";
- if(/creativecommons\.org\/licenses\/by\//.test(value)||/cc\s*by\b/.test(value))return "CC-BY";
- if(/creativecommons\.org\/(publicdomain\/zero|publicdomain\/mark)/.test(value)||/public domain|cc0|pdm/.test(value))return "CC0/PDM";
+ if(/creativecommons\.org\/licenses\/by-sa\//.test(value)||/cc\s*by-sa/.test(value))return "BY-SA";
+ if(/creativecommons\.org\/licenses\/by\//.test(value)||/cc\s*by\b/.test(value))return "BY";
+ if(/creativecommons\.org\/publicdomain\/zero/.test(value)||/\bcc0\b/.test(value))return "CC0";
+ if(/creativecommons\.org\/publicdomain\/mark/.test(value)||/public domain|\bpdm\b/.test(value))return "PDM";
  return "";
 }
-async function categoryFiles(title,limit=150){
+async function categoryFiles(title,limit=100){
  const found=new Map();let continuation=null,pages=0;
  do{
   const params={generator:"categorymembers",gcmtitle:"Category:"+title,gcmtype:"file",gcmlimit:"50",prop:"imageinfo",iiprop:"url|size|mime|extmetadata"};
   if(continuation)Object.assign(params,continuation);
   const data=await api(params);
   Object.values(data.query?.pages||{}).forEach(page=>{const info=page.imageinfo?.[0];if(info)found.set(String(page.pageid),{title:page.title,info});});
-  continuation=data.continue||null;pages++;
-  if(continuation)await sleep(300);
+  continuation=data.continue||null;pages++;if(continuation)await sleep(300);
  }while(continuation&&pages<Math.ceil(limit/50));
- return [...found.values()];
+ return [...found.values()].slice(0,limit);
 }
 async function subcategories(title){
  const data=await api({list:"categorymembers",cmtitle:"Category:"+title,cmtype:"subcat",cmlimit:"50"});
@@ -56,31 +56,50 @@ function validate(file){
  if(Number(x.width)<1600||Number(x.height)<1000)return null;
  const imageUrl=x.url||"",sourceUrl=x.descriptionshorturl||"",licenseUrl=plain(meta.LicenseUrl);
  if(!/^https:\/\//.test(imageUrl)||!/^https:\/\//.test(sourceUrl)||!/^https:\/\//.test(licenseUrl))return null;
- return {id:String(file.title),title:file.title.replace(/^File:/,""),imageUrl,sourceUrl,license:lic,licenseUrl,width:Number(x.width),height:Number(x.height),creator:plain(meta.Artist)||"Unknown",credit:plain(meta.Credit)||"",category:""};
+ const artistHtml=String(meta.Artist?.value||""),creatorUrl=(artistHtml.match(/href=["'](https:\/\/[^"']+)["']/i)||[])[1]||"";
+ const creator=plain(meta.Artist)||plain(meta.Credit);if(!creator)return null;
+ const title=file.title.replace(/^File:/,"");
+ return {id:String(file.title),theme:"",title,creator:creator.slice(0,180),creatorUrl,imageUrl,thumbnailUrl:imageUrl,sourceUrl,license:lic,licenseVersion:plain(meta.LicenseVersion),licenseUrl,width:Number(x.width),height:Number(x.height),provider:"Wikimedia Commons",attribution:plain(meta.Credit)||creator};
 }
 (async()=>{
- const global=new Set(),results=[];
+ const global=new Set(),results=[],catalog={version:1,provider:"Wikimedia Commons",generatedAt:new Date().toISOString(),target:1000,themes:{}};
  for(let index=0;index<themes.length;index++){
   const theme=themes[index],themeFiles=new Map(),categoryResults=[];
   for(const category of theme.categories){
+   if(themeFiles.size>=100)break;
    try{
-    const files=await categoryFiles(category,100);
-    let valid=0;
-    for(const file of files){if(themeFiles.size>=100)break;const item=validate(file);if(!item)continue;valid++;if(!themeFiles.has(item.id)&&!global.has(item.id)){item.category=category;themeFiles.set(item.id,item);}}
+    const files=await categoryFiles(category,100);let valid=0;
+    for(const file of files){
+     if(themeFiles.size>=100)break;
+     const item=validate(file);if(!item)continue;valid++;
+     if(!themeFiles.has(item.id)&&!global.has(item.id)){item.theme=theme.id;item.category=category;themeFiles.set(item.id,item);}
+    }
     categoryResults.push({category,files:files.length,valid,themeUnique:themeFiles.size});
-    const subs=await subcategories(category).catch(()=>[]);
-    for(const sub of subs.slice(0,4)){
-     const child=await categoryFiles(sub,50).catch(()=>[]);
-     for(const file of child){const item=validate(file);if(!item)continue;valid++;if(!themeFiles.has(item.id)&&!global.has(item.id)){item.category=sub;themeFiles.set(item.id,item);}}
+    if(themeFiles.size<100){
+     const subs=await subcategories(category).catch(()=>[]);
+     for(const sub of subs.slice(0,4)){
+      if(themeFiles.size>=100)break;
+      const child=await categoryFiles(sub,50).catch(()=>[]);
+      for(const file of child){
+       if(themeFiles.size>=100)break;
+       const item=validate(file);if(!item)continue;valid++;
+       if(!themeFiles.has(item.id)&&!global.has(item.id)){item.theme=theme.id;item.category=sub;themeFiles.set(item.id,item);}
+      }
+     }
     }
     await sleep(350);
    }catch(error){categoryResults.push({category,error:error.message});}
   }
-  for(const id of themeFiles.keys())global.add(id);
-  const row={theme:theme.id,unique:themeFiles.size,validUnique:themeFiles.size,target:100,categories:categoryResults};
+  for(const [id,item] of themeFiles){global.add(id);catalog.themes[theme.id]??=[];catalog.themes[theme.id].push(item);}
+  const row={theme:theme.id,unique:themeFiles.size,target:100,categories:categoryResults};
   results.push(row);process.stdout.write(JSON.stringify({step:index+1,total:10,...row})+"\n");
  }
  const report={provider:"Wikimedia Commons curated Featured Pictures categories",target:1000,globalUnique:global.size,perTheme:results};
  console.log(JSON.stringify(report,null,2));
- if(global.size<1000||results.some(row=>row.unique<100))process.exitCode=1;
+ if(global.size!==1000||results.some(row=>row.unique!==100)){
+  process.exitCode=1;throw new Error("Catalog must contain exactly 100 globally unique images in each of 10 themes; export withheld.");
+ }
+ const out=path.join(process.cwd(),"artifacts","jigsaw-commons-catalog.json");
+ fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify({...catalog,report},null,2)+"\n");
+ console.log("Validated catalog manifest written to "+out);
 })().catch(error=>{console.error("Curated Commons audit failed:",error.message);process.exitCode=1;});

@@ -1314,3 +1314,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Standalone build, структура, offline browser smoke и шаг проверки/публикации dist завершились успешно.
 - Это автоматизированная эмуляция visibility API в Chromium, не проверка физического Android background/restore или уничтожения процесса. Android Chrome/WebView и полная accessibility-приёмка остаются открытыми.
 - Изменён только тестовый файл; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+### Playwright: background pause и ручное возобновление ТетраПада — 2026-12-23
+
+- Browser smoke #51260628485 SUCCESS на commit `0761afa9a411c19360c34f12cc15a5b771df8c42`: multi-file portal и offline standalone HTML прошли все 32 основные игры + альбом раскрасок. https://github.com/grexov2017-sys/Igra/actions/runs/51260628485.
+- В visibility-тесте для каждой игры проверяется сохранность сессии после `document.hidden` → visible. Для ТетраПада дополнительно подтверждены: RAF останавливается в фоне; игра переходит в безопасную паузу; при возвращении RAF возобновляется, но игровая пауза сохраняется; видимая кнопка «Продолжить» реально снимает паузу и закрывает overlay.
+- Static checks #51260628421 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51260628421.
+- Промежуточный smoke #51260612824 выявил ошибку самой тестовой обвязки: снимок состояния не включал поле `background.paused`, из-за чего assertion получил `undefined`. В следующем commit добавлено поле снимка; актуальный multi-file + standalone run #51260628485 прошёл. Это не дефект игры.
+- Изменялись только browser tests и документация; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Ограничения: эмуляция visibility API не заменяет физический Android background/restore, убийство процесса и WebView/Chrome-приёмку; полное покрытие всех игровых режимов и accessibility остаётся открытым.

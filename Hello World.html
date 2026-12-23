@@ -33304,63 +33304,175 @@ help:"Свободное рисование: используй цветные �
 G.bubbles={
 gen:function(){
  var rows=[];for(var r=0;r<8;r++){rows[r]=[];for(var c=0;c<9;c++)rows[r][c]=r<5?Math.floor(Math.random()*4):null;}
- return{rows:rows,ball:Math.floor(Math.random()*4),next:Math.floor(Math.random()*4),score:0,shots:0,missStreak:0,over:false,won:false};
+ return{rows:rows,ball:Math.floor(Math.random()*4),next:Math.floor(Math.random()*4),score:0,shots:0,missStreak:0,over:false,won:false,aim:{x:0,y:-1},_shot:null,_particles:[],_raf:0,_cleanup:null,_ui:null};
 },
+start:function(S){this.draw(S);},
 draw:function(S){
- var c=gameCard("🫧 Шарики","Прицелься в колонку и запускай пузырёк вверх. Соединяй группы от трёх одинаковых цветов. После пяти промахов потолок опускается.");
+ if(S._cleanup)try{S._cleanup();}catch(e){}
+ var c=gameCard("🫧 Шарики","Наводи прицел мышью или пальцем и отпускай, чтобы запустить пузырёк. Лопай группы от трёх одинаковых цветов и не допускай опускания потолка.");
  var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["зелёный","красный","жёлтый","синий"],emoji=["🟢","🔴","🟡","🔵"];
- var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));c.appendChild(info);
- var board=E("div");board.style.cssText="width:min(100%,430px);margin:14px auto 8px;padding:12px 8px 10px;border:1px solid #5d8bb8;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
- var grid=E("div");grid.style.cssText="display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%";
+ var info=E("div","chips"),scoreEl=E("span","chip gold","Очки: "+S.score),shotsEl=E("span","chip","Выстрелы: "+S.shots),missEl=E("span","chip","До опускания: "+(5-S.missStreak));
+ info.appendChild(scoreEl);info.appendChild(shotsEl);info.appendChild(missEl);c.appendChild(info);
+ var cv=E("canvas","bubble-canvas");
+ cv.setAttribute("aria-label","Игровое поле Шарики. Наведи прицел и отпусти палец или кнопку мыши для выстрела.");
+ cv.style.cssText="display:block;width:min(100%,430px);height:clamp(380px,112vw,500px);max-height:68vh;min-height:360px;margin:12px auto 8px;border:1px solid #5d8bb8;border-radius:20px;background:#081a30;box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;touch-action:none;user-select:none;";
+ c.appendChild(cv);
+ var actions=E("div","acts");actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(actions);
+ c.appendChild(E("div","note","Удерживай и веди прицел, затем отпусти. Пузырёк отскакивает от боковых стен и прилипает к ближайшему свободному месту. Группы из трёх и более одинаковых пузырьков исчезают вместе с отделившимися пузырьками."));
+ mount(c);
+ var ctx=null,disposed=false,resizeObs=null,resizeFn=null,raf=0,lastTs=0,cssW=0,cssH=0,dpr=1,R=18,origin={x:0,y:0},aim={x:0,y:-1},particles=S._particles||[];
+ try{ctx=cv.getContext("2d",{alpha:false});}catch(e){}
+ if(!ctx){cv.style.display="none";c.appendChild(E("div","note","Графический режим недоступен в этом браузере. Попробуй обновить страницу или открыть игру в другом браузере."));return;}
+ S._particles=particles;
+ function center(r,col){return{x:(cssW-19*R)/2+R+col*2*R+(r%2)*R,y:20+R+r*Math.sqrt(3)*R};}
  function neighbors(r,col){var odd=r%2?1:0;return[[r,col-1],[r,col+1],[r-1,col-1+odd],[r-1,col+odd],[r+1,col-1+odd],[r+1,col+odd]];}
- function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
- function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;return dropped;}
- function landingRow(col){
-  for(var r=7;r>=0;r--)if(S.rows[r][col]!=null)return r+1<8?r+1:-1;
-  return 0;
+ function groupAt(r,col,color){
+  var stack=[[r,col]],seen={},out=[];
+  while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;
+   if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;
+   out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}
+  return out;
+ }
+ function dropFloating(){
+  var keep={},stack=[];
+  for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);
+  while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;
+   neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}
+  var dropped=0;
+  for(var y=0;y<8;y++)for(var x2=0;x2<9;x2++)if(S.rows[y][x2]!=null&&!keep[y+":"+x2]){
+   var pt=center(y,x2);particles.push({x:pt.x,y:pt.y,vx:(Math.random()-.5)*150,vy:-80-Math.random()*100,life:.7,max:.7,color:colors[S.rows[y][x2]]});
+   S.rows[y][x2]=null;dropped++;}
+  S.score+=dropped*5;return dropped;
  }
  function countLeft(){var n=0,low=-1;for(var r=0;r<8;r++)for(var x=0;x<9;x++)if(S.rows[r][x]!=null){n++;low=Math.max(low,r);}return{n:n,low:low};}
- function shoot(col){
-  if(S.over)return;
-  var row=landingRow(col);
-  if(row<0){toast("В этой колонке нет свободного места для выстрела");return;}
-  S.rows[row][col]=S.ball;S.shots++;
-  var group=groupAt(row,col,S.ball),popped=0;
-  if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});popped=group.length;S.score+=popped*10;S.missStreak=0;dropFloating();Snd.ok();FX.confetti(24);}
-  else{S.missStreak++;Snd.place();}
+ function hasOccupiedNeighbor(r,col){var ns=neighbors(r,col);for(var i=0;i<ns.length;i++){var n=ns[i];if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)return true;}return false;}
+ function snapCell(x,y){
+  var best=null,bestD=Infinity,any=null,anyD=Infinity;
+  for(var r=0;r<8;r++)for(var col=0;col<9;col++)if(S.rows[r][col]==null){
+   var p=center(r,col),dx=p.x-x,dy=p.y-y,d=dx*dx+dy*dy;
+   if(d<anyD){anyD=d;any={r:r,col:col};}
+   if((r===0||hasOccupiedNeighbor(r,col))&&d<bestD){bestD=d;best={r:r,col:col};}
+  }
+  return best||any;
+ }
+ function drawBubble(x,y,color,scale){
+  var rr=R*(scale||1),g=ctx.createRadialGradient(x-rr*.34,y-rr*.42,rr*.08,x,y,rr*1.1);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.12,colors[color]);g.addColorStop(.72,colors[color]);g.addColorStop(1,"#07182c");
+  ctx.save();ctx.shadowColor="#0009";ctx.shadowBlur=5;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(x,y,rr*.94,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.arc(x-rr*.3,y-rr*.36,rr*.17,0,Math.PI*2);ctx.fillStyle="#ffffffaa";ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,rr*.94,0,Math.PI*2);ctx.strokeStyle="#d8f3ff88";ctx.lineWidth=1;ctx.stroke();
+ }
+ function updateHud(){scoreEl.textContent="Очки: "+S.score;shotsEl.textContent="Выстрелы: "+S.shots;missEl.textContent="До опускания: "+(5-S.missStreak);}
+ function traceAim(){
+  var x=origin.x,y=origin.y,dx=aim.x,dy=aim.y,step=5,pts=[],hit=false;
+  for(var i=0;i<150&&y>R;i++){
+   x+=dx*step;y+=dy*step;
+   if(x<R){x=R+(R-x);dx=Math.abs(dx);}
+   if(x>cssW-R){x=cssW-R-(x-(cssW-R));dx=-Math.abs(dx);}
+   if(y<=R+2){hit=true;break;}
+   for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=center(r,col),ax=p.x-x,ay=p.y-y;if(ax*ax+ay*ay<(R*1.85)*(R*1.85)){hit=true;break;}}
+   if(i%2===0)pts.push([x,y]);
+   if(hit)break;
+  }
+  ctx.save();ctx.setLineDash([3,6]);ctx.strokeStyle="#eaf7ffb8";ctx.lineWidth=1.5;ctx.beginPath();
+  pts.forEach(function(p,j){if(j===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.stroke();ctx.restore();
+ }
+ function render(){
+  if(disposed||!ctx)return;
+  ctx.clearRect(0,0,cssW,cssH);
+  var bg=ctx.createLinearGradient(0,0,0,cssH);bg.addColorStop(0,"#173e62");bg.addColorStop(.55,"#0c2946");bg.addColorStop(1,"#07182b");ctx.fillStyle=bg;ctx.fillRect(0,0,cssW,cssH);
+  var glow=ctx.createRadialGradient(cssW/2,cssH*.12,5,cssW/2,cssH*.12,cssW*.7);glow.addColorStop(0,"#63c7ff25");glow.addColorStop(1,"#00152a00");ctx.fillStyle=glow;ctx.fillRect(0,0,cssW,cssH);
+  ctx.strokeStyle="#8fc8ed44";ctx.lineWidth=1;ctx.strokeRect(5,5,cssW-10,cssH-10);
+  for(var r=0;r<8;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=center(r,col);drawBubble(p.x,p.y,S.rows[r][col],1);}
+  var dangerY=cssH-2.5*R;ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle="#ff657088";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(12,dangerY);ctx.lineTo(cssW-12,dangerY);ctx.stroke();ctx.restore();
+  if(!S._shot&&!S.over)traceAim();
+  if(S._shot)drawBubble(S._shot.x,S._shot.y,S.ball,1);
+  particles.forEach(function(p){ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,R*.13),0,Math.PI*2);ctx.fill();ctx.restore();});
+  ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(Math.atan2(aim.y,aim.x)+Math.PI/2);
+  ctx.fillStyle="#d6e8f7";ctx.strokeStyle="#6ca5d1";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-R*.43,-R*2.15,R*.86,R*2.2,R*.28);ctx.fill();ctx.stroke();ctx.restore();
+  drawBubble(origin.x,origin.y,S.ball,1.08);
+  ctx.save();ctx.fillStyle="#eaf4ff";ctx.font="800 11px system-ui";ctx.textAlign="center";ctx.fillText("СЛЕДУЮЩИЙ",cssW/2+R*2.5,origin.y+R*.15);ctx.restore();
+  drawBubble(cssW/2+R*2.5,origin.y+R*1.15,S.next,.65);
+ }
+ function resize(){
+  if(disposed)return;
+  cssW=Math.max(280,Math.round(cv.clientWidth||Math.min(430,window.innerWidth-28)));
+  cssH=Math.max(360,Math.round(cv.clientHeight||Math.min(500,cssW*1.12)));
+  dpr=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
+  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  R=Math.min(19,(cssW-18)/19);
+  origin={x:cssW/2,y:cssH-R*2.25};
+  render();
+ }
+ function updateAim(e){
+  var rect=cv.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,dx=x-origin.x,dy=y-origin.y,len=Math.hypot(dx,dy);
+  if(len<5){aim={x:0,y:-1};return;}
+  if(dy>-len*.18)dy=-Math.max(12,len*.18);
+  len=Math.hypot(dx,dy)||1;aim={x:dx/len,y:dy/len};S.aim=aim;render();
+ }
+ function impact(){
+  if(!S._shot||S.over)return;
+  var shot=S._shot,cell=snapCell(shot.x,shot.y);
+  S._shot=null;
+  if(!cell){S.over=true;S.won=false;Play.lose("Поле заполнено","Нет свободного места для пузырька.");return;}
+  S.rows[cell.r][cell.col]=S.ball;S.shots++;
+  var group=groupAt(cell.r,cell.col,S.ball),popped=0;
+  if(group.length>=3){
+   group.forEach(function(p){var pt=center(p[0],p[1]);for(var k=0;k<4;k++)particles.push({x:pt.x,y:pt.y,vx:(Math.random()-.5)*190,vy:(Math.random()-.5)*190,life:.55,max:.55,color:colors[S.ball]});S.rows[p[0]][p[1]]=null;});
+   popped=group.length;S.score+=popped*10;S.missStreak=0;dropFloating();Snd.ok();FX.confetti(24);
+  }else{S.missStreak++;Snd.place();}
   S.ball=S.next;S.next=Math.floor(Math.random()*4);
   if(S.missStreak>=5){
-   var overflow=S.rows[7].some(function(v){return v!=null;});
-   S.rows.pop();var newRow=[];for(var z=0;z<9;z++)newRow.push(Math.floor(Math.random()*4));S.rows.unshift(newRow);S.missStreak=0;
-   if(overflow){S.over=true;S.won=false;Play.lose("Пузырьки добрались до нижней линии","Поле переполнено. Попробуй другую тактику.");}
+   if(S.rows[7].some(function(v){return v!=null;})){S.over=true;S.won=false;Play.lose("Пузырьки добрались до нижней линии","Поле переполнено. Попробуй другую тактику.");}
+   else{S.rows.pop();var newRow=[];for(var z=0;z<9;z++)newRow.push(Math.floor(Math.random()*4));S.rows.unshift(newRow);S.missStreak=0;}
   }
   var left=countLeft();
   if(!left.n&&!S.over){S.over=true;S.won=true;FX.confetti(150);finishNew("bubbles","Все пузырьки лопнули! Очки: "+S.score);}
   else if(left.low>=7&&!S.over){S.over=true;S.won=false;Play.lose("Поле переполнено","Пузырьки дошли до нижней линии.");}
-  G.bubbles.draw(S);
+  updateHud();render();
  }
- S.rows.forEach(function(row,r){
-  var line=E("div");line.style.cssText="display:flex;justify-content:center;gap:2px;width:100%;"+(r%2?"transform:translateX(5.5%);":"");
-  row.forEach(function(v,col){
-   var b=gameBtn(v==null?"":emoji[v],function(){shoot(col);},"btn btn-sm");
-   b.setAttribute("aria-label",v==null?"Выстрелить в колонку "+(col+1):labels[v]+" пузырёк");
-   b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:39px;min-width:0;height:clamp(27px,8.2vw,39px);padding:0;border-radius:50%;font-size:clamp(15px,4.4vw,23px);line-height:1;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008") + ";";
-   b.disabled=S.over;line.appendChild(b);
-  });
-  grid.appendChild(line);
- });
- board.appendChild(grid);c.appendChild(board);
- var cannon=E("div");cannon.style.cssText="display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto;padding:10px 14px;width:min(100%,300px);border:1px solid #6b94bd;border-radius:16px;background:linear-gradient(145deg,#193c60,#0b2038);box-shadow:0 5px 16px #0005";
- var current=E("div");current.style.cssText="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.ball]+" 35%,#102b49 100%);border:2px solid #d8f3ff;box-shadow:inset -4px -5px 8px #001c3d88,0 3px 8px #0008";current.textContent=emoji[S.ball];
- var next=E("div");next.style.cssText="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.next]+" 35%,#102b49 100%);border:2px solid #d8f3ff";next.textContent=emoji[S.next];
- var labelsBox=E("div");labelsBox.style.cssText="display:flex;flex-direction:column;gap:3px;color:#eaf4ff;font-size:12px;font-weight:800";labelsBox.appendChild(E("span","","ТЕКУЩИЙ ПУЗЫРЁК"));labelsBox.appendChild(E("span","","Следующий: "+labels[S.next]));
- cannon.appendChild(current);cannon.appendChild(labelsBox);cannon.appendChild(next);c.appendChild(cannon);
- var actions=E("div","acts");actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(actions);
- c.appendChild(E("div","note","Нажимай на любой столбец поля, чтобы направить туда пузырёк. Ряды расположены со смещением, группы считаются по шести соседним направлениям. Если пять выстрелов подряд не собрали группу, потолок опускается."));
- mount(c);
+ function animate(ts){
+  if(disposed)return;
+  var dt=lastTs?Math.min(.032,(ts-lastTs)/1000):.016;lastTs=ts;
+  if(S._shot){
+   var sh=S._shot,step=520*dt,n=Math.max(1,Math.ceil(step/4)),sx=sh.vx/n,sy=sh.vy/n;
+   for(var i=0;i<n;i++){
+    sh.x+=sx;sh.y+=sy;
+    if(sh.x<R){sh.x=R+(R-sh.x);sh.vx=Math.abs(sh.vx);}
+    if(sh.x>cssW-R){sh.x=cssW-R-(sh.x-(cssW-R));sh.vx=-Math.abs(sh.vx);}
+    var hit=sh.y<=R+2;
+    if(!hit)for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=center(r,col),dx=p.x-sh.x,dy=p.y-sh.y;if(dx*dx+dy*dy<(R*1.86)*(R*1.86)){hit=true;break;}}
+    if(hit){impact();break;}
+   }
+  }
+  for(var j=particles.length-1;j>=0;j--){var pt=particles[j];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=220*dt;pt.life-=dt;if(pt.life<=0)particles.splice(j,1);}
+  render();
+  if(S._shot||particles.length){raf=requestAnimationFrame(animate);S._raf=raf;}
+  else{raf=0;S._raf=0;lastTs=0;}
+ }
+ function fire(){if(S.over||S._shot)return;S._shot={x:origin.x,y:origin.y,vx:aim.x*520,vy:aim.y*520};Snd.click();lastTs=0;if(!raf){raf=requestAnimationFrame(animate);S._raf=raf;}}
+ function down(e){if(S.over||S._shot)return;S._pointer=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}updateAim(e);}
+ function move(e){if(S._pointer||e.pointerType==="mouse")updateAim(e);}
+ function up(e){if(!S._pointer)return;S._pointer=false;updateAim(e);fire();}
+ function cancel(){S._pointer=false;}
+ cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
+ resizeFn=resize;window.addEventListener("resize",resizeFn);
+ if(window.ResizeObserver){resizeObs=new ResizeObserver(resize);resizeObs.observe(cv);}
+ S._ui={canvas:cv,score:scoreEl,shots:shotsEl,miss:missEl};
+ S._cleanup=function(){
+  if(disposed)return;disposed=true;
+  if(raf)cancelAnimationFrame(raf);raf=0;S._raf=0;
+  cv.removeEventListener("pointerdown",down);cv.removeEventListener("pointermove",move);cv.removeEventListener("pointerup",up);cv.removeEventListener("pointercancel",cancel);
+  window.removeEventListener("resize",resizeFn);if(resizeObs)resizeObs.disconnect();
+  S._shot=null;S._particles=[];S._ui=null;S._cleanup=null;
+ };
+ resize();
 },
-help:"Шарики: целься в столбец, соединяй от трёх одинаковых пузырьков, освобождай поле и не допускай опускания потолка до нижней линии."
-}
+stop:function(S){if(S&&S._cleanup)try{S._cleanup();}catch(e){}},
+destroy:function(S){this.stop(S);},
+help:"Шарики: целься в любую точку поля, пузырёк летит по траектории, отражается от стен и прилипает к ближайшей свободной ячейке. Собирай группы от трёх одинаковых пузырьков и освобождай поле."
+};
 })();
 })();
 

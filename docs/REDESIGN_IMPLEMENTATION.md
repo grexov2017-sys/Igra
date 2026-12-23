@@ -1795,3 +1795,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51361439871 completed SUCCESS on commit 2065c2f8bf4a657a503a8b973a1aee224fb473ad. Portal Static #51361432079 also completed SUCCESS on parent commit d0225145cd5cb8fed1fc9c4b6847f0a5115d9713.
 - Openverse live run #51360051644 remains stuck in progress with no updated timestamp since 2026-12-23T14:46:52Z. Treat as inconclusive; no live 1,000-image claim. Earlier rate-limited run returned only 101 items.
 - Standalone publication on the latest verified mobile run was recorded at commit 723c4f3f; offline Chromium verification of all 37 games plus coloring passed. Physical Android Chrome/WebView testing remains outstanding; backend/Supabase remains blocked.
+
+
+### Curated image audit and backend security preflight — 2026-12-23
+
+Commit `51edf0b19749dc13dddd18f1d58014ad781fad5c` adds a direct Wikimedia Commons Featured Pictures audit with bounded subcategory traversal, license/HTTPS/dimension checks (minimum 1600×1000), and global deduplication. Static workflow #51363244514 completed SUCCESS, including all 37-game + coloring build candidate, syntax, game campaigns/rules, and jigsaw source-contract checks. Live image audit #51363245464 remained in progress at checkpoint; the static source contract must not be mistaken for 1,000 populated live images.
+
+A read-only Supabase preflight found existing tables and partial NetPlay wiring for Chess, Checkers, and Sea Battle only. It also found permissive `anon` ALL policies on `um_rooms`, `um_scores`, `chesspro_games`, and `chesspro_invites`; these policies currently use unconditional `true` predicates. Supabase reports multiple permissive policies and a duplicate `um_rooms` index. Separately, Edge Function `quick-endpoint` is deployed with JWT verification disabled and its GET diagnostic reads recent support tickets using a service-role key. Treat these as security blockers for wider online release: no new online modes or production migration until least-privilege RLS, server-side move validation, and function authorization/data minimization are designed and tested. This was a read-only audit; no schema, policy, function, settings, or data were changed.
+
+The mandatory physical Android Chrome/WebView acceptance in `docs/ANDROID_ACCEPTANCE.md` is still outstanding. Preserve local/offline saves and test server changes in an isolated development branch after the device gate; do not promote directly to production.

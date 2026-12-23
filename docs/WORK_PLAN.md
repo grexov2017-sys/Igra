@@ -1251,3 +1251,14 @@
 - Предыдущий smoke #51261233773 обнаружил только ошибочное допущение теста о таймерах Maze/Stroop (оба поля равны 0); игрового дефекта не выявлено. После сужения timer-specific списка повторный multi-file + standalone smoke прошёл.
 - Изменялись только browser tests и документация; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Ограничения: эмуляция visibility API в Chromium не заменяет физический Android background/restore, убийство процесса и WebView/Chrome-приёмку; полное покрытие всех игровых режимов и accessibility остаётся открытым.
+
+
+### Playwright: победа на кампанийном уровне и сохранение прогресса — 2026-12-23
+
+- Browser smoke #51262729870 SUCCESS на commit `20ece5bcd7df1e7c9fdc10f2b3ca8a936788dffd`: multi-file portal и offline standalone HTML прошли все 32 основные игры + альбом раскрасок. https://github.com/grexov2017-sys/Igra/actions/runs/51262729870.
+- Добавлен end-to-end сценарий кампании: тест находит детерминированный уровень «НеоОгни» в первом блоке, запускает его в level mode, читает минимальное решение и нажимает реальные клетки на игровом поле. После победы проверяет увеличение `Save.d.level`, запись нового уровня в localStorage, перезагрузку страницы и восстановление следующего открытого уровня.
+- Таким образом, проверяется не только UM2 export/import, но и фактическое сохранение кампанийного прогресса после реальной победы в обоих вариантах сборки.
+- Static checks #51262729877 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51262729877.
+- Промежуточный #51262348897 упал на селекторе тестовой обвязки: legacy `Screens.menu()` не вывел ожидаемый `.stack button` в portal stage. Исправление запускает детерминированный уровень через level runner, но победа по-прежнему выполняется настоящими UI-нажатиями на клетки; актуальный multi-file + standalone #51262729870 прошёл. Это не дефект игры.
+- Изменён только browser test; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Физическая Android Chrome/WebView-приёмка и реальное background/kill/restore остаются открытыми.

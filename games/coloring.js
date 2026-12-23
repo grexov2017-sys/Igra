@@ -74,7 +74,7 @@ function makeArt(cat,index){
 }
 function picture(cat,index){return makeArt(cat,index).grid;}
 function svgMarkup(art,paint){
- var shapes=art.regions.map(function(region,i){var filled=!!(paint&&art.cells[i].length&&art.cells[i].every(function(cell){return paint[cell.y][cell.x]===region.target;}));return'<path d="'+region.path+'" fill="'+(filled?PALETTE[region.target]:"#fffdf4")+'" stroke="#24334a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>';}).join("");
+ var shapes=art.regions.map(function(region,i){var filled=!!(paint&&art.cells[i].length&&art.cells[i].every(function(cell){return paint[cell.y][cell.x]===region.target;}));return'<path data-region-shape="'+i+'" d="'+region.path+'" fill="'+(filled?PALETTE[region.target]:"#fffdf4")+'" stroke="#24334a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>';}).join("");
  return'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" rx="24" fill="#fffdf4"/>'+shapes+'<path d="M35 565 H565" stroke="#d7d0c0" stroke-width="4" stroke-linecap="round"/></svg>';
 }
 function title(cat,index){return cat.base[(index-1)%cat.base.length]+" · "+String(index).padStart(4,"0");}
@@ -147,6 +147,6 @@ try{A.toast("🎨 "+title(cat,S.index)+" завершена — прогресс
 draw(S);
 }
 function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
-A.ORDER.push("coloring");A.META.coloring={n:"Раскраски по номерам",i:"🖍️",d:"Альбом из 10 тематических коллекций"};
-A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран номер "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и закрашивай клетки цветом с соответствующим номером. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
+A.ORDER.push("coloring");A.META.coloring={n:"Раскраски",i:"🖍️",d:"Оригинальный SVG-альбом из 10 тематических коллекций"};
+A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран цвет "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и выбирай цвет и закрашивай закрытые области в оригинальном контурном рисунке. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
 })();

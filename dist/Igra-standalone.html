@@ -7069,6 +7069,7 @@ var MEM_PACKS=[
 {n:"Еда",e:["🍕","🍔","🍟","🌭","🍿","🧁","🍩","🍪","🥐","🍰"]},
 {n:"Море",e:["🐠","🐙","🦀","🐬","🐳","🦈","🐚","⚓","🌊","🦞"]}];
 G.memory={
+schedule:function(S,ms,fn){var id=wait(ms,function(){var list=S.timers||[],at=list.indexOf(id);if(at>=0)list.splice(at,1);if(Play.state!==S)return;fn();});S.timers=S.timers||[];S.timers.push(id);return id;},
 gen:function(c){
 var pairs=clamp(4+Math.floor(c.t*4)+c.diff*2,4,12);
 var cols=pairs<=8?4:pairs<=10?5:6,rows=Math.ceil(pairs*2/cols);
@@ -7084,7 +7085,7 @@ cards=rngOf(seedOf(c.level,"memory",c.variant+"s")).shuffle(cards);
 Ledger.add("memory",pairs+"|"+cards.map(function(x){return x.e;}).join("")+c.variant);
 return{cards:cards,cols:cols,rows:rows,pairs:pairs,pack:pack.n,diff:c.diff||0,
 first:null,busy:false,moves:0,found:0,combo:0,bestCombo:0,cur:0,
-t0:Date.now(),peek:true,peekT:0};},
+t0:Date.now(),peek:true,peekT:0,timers:[]};},
 tap:function(S,i){
 if(!live(S)||S.busy||S.peek)return;
 var cd=S.cards[i];
@@ -7109,7 +7110,7 @@ DB.set("um13.mem",st);
 Play.win("Все "+S.pairs+" пар найдены за "+S.moves+" "+plural(S.moves,"ход","хода","ходов")+" · "+fmtTime(Date.now()-S.t0)+" · лучшая серия "+S.bestCombo+(old&&S.moves<old.moves?" · 🏅 рекорд набора!":""));}}
 else{
 S.combo=0;S.busy=true;G.memory.draw(S);Snd.bad();
-wait(820,function(){
+G.memory.schedule(S,820,function(){
 if(Play.state!==S)return;
 a.o=false;cd.o=false;S.first=null;S.busy=false;G.memory.draw(S);});}},
 draw:function(S){view(S,function(){
@@ -7146,7 +7147,7 @@ clearTimeout(S.peekT);
 S.peekT=wait(S.diff===2?900:S.diff===1?1400:1900,function(){
 if(Play.state!==S)return;
 S.peek=false;S.t0=Date.now();Snd.reveal();G.memory.draw(S);});}},
-stop:function(S){if(S)clearTimeout(S.peekT);},
+stop:function(S){if(S){clearTimeout(S.peekT);(S.timers||[]).forEach(function(id){clearTimeout(id);});S.timers=[];}},
 key:function(S,e){
 if(S.peek)return false;
 var n=S.cols,total=S.cards.length,r=(S.cur/n)|0,c=S.cur%n;
@@ -7172,7 +7173,7 @@ if(S.first!=null){S.cards[S.first].o=false;S.first=null;}
 S.busy=true;
 found.forEach(function(k){S.cards[k].o=true;});
 G.memory.draw(S);Snd.hint();
-wait(1200,function(){
+G.memory.schedule(S,1200,function(){
 if(Play.state!==S)return;
 found.forEach(function(k){if(!S.cards[k].d)S.cards[k].o=false;});
 S.busy=false;G.memory.draw(S);});

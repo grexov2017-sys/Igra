@@ -24246,6 +24246,7 @@ var card=D.querySelector(".wl-card");if(!card||card.querySelector(".w5n-rule"))r
 var s=D.createElement("span");s.className="w5n-rule";s.textContent="📖 сущ.";
 card.appendChild(s);
 }catch(e){}}
+function watchStage(fn,ms){var root=D.getElementById("stage")||D.body;if(W.MutationObserver&&root){var observer=new W.MutationObserver(function(){fn();});observer.observe(root,{childList:true,subtree:true});fn();return observer;}return setInterval(fn,ms);}
 function allow(){var S=A.Play.state;return A.Play.type==="wordle"&&S&&!S.over&&!S.busy&&!A.Play.lock;}
 function word(){var S=A.Play.state;if(!S||!S.rows||!S.rows[S.row])return null;
 var w=S.rows[S.row].join("");return w.length===5?w:null;}
@@ -24280,8 +24281,7 @@ var S=og.apply(this,arguments);
 try{if(S&&(!S.target||!W.W5Gate.isNoun(S.target))){S.target=pick(c||{});freshRows(S);}}catch(e){}
 return S;};
 g.help=(g.help||"")+"<br><br>📖 <b>Только существительные.</b> Загадывается и принимается реальное русское существительное из 5 букв. Притяжательные прилагательные (ТЁТИН, МАМИН, ПАПИН), другие прилагательные, глаголы, падежные формы и имена собственные отклоняются с подсказкой.";
-guard();badge();fixLive();
-setInterval(function(){badge();fixLive();},700);}
+guard();watchStage(function(){badge();fixLive();},700);}
 function poll(){
 A=W.__UM_DEBUG__;
 if(A&&A.G&&A.G.wordle&&A.Play&&A.Ledger){install();return;}

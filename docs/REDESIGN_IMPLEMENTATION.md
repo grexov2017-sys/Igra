@@ -1468,28 +1468,23 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - These are automated lifecycle checks, not a real browser-process/Android OS kill test. Physical Android Chrome/WebView acceptance remains open.
 
 
-### Wordle dictionary DOM polling removal — 2026-12-23 (verification pending)
+### Wordle page-adapter lifecycle — observer migration verified (2026-12-23)
 
-- В `w5DictPro`, `w5SrvDictJS` и `w5DictFix` три постоянных 900–1200 ms mount intervals заменены на `MutationObserver` по `#stage`; начальный mount вызывается однократно. Для старых браузеров оставлен interval fallback, если MutationObserver отсутствует.
-- Сетевую загрузку словаря, Supabase calls, localStorage keys, cache format, game rules и пользовательские данные не менял.
-- Source commit `ea0aa137c61a3e871e498c085199c12ef35206e7`; test commit `bef52bcc4e1d8feb094c91ade1fbc81a1677229c`.
-- Добавлена динамическая регрессия в `tests/wordle-lifecycle.test.cjs` для observer setup, initial mount, no-interval modern path и legacy fallback.
-- На момент записи Portal Static #51276472325 для test commit выполняется; source Static #51276427948 и Mobile Browser Smoke #51276427830 тоже выполняются. Результаты не объявлять успешными до завершения.
-- Следующий шаг: получить результаты CI; при падении исправить тест/реализацию, при успехе выполнить финальный smoke/standalone parity и зафиксировать зелёный статус. Android физическая приёмка остаётся отдельной.
+- Replaced five persistent page-wide Wordle polling loops: three dictionary adapters (900–1200 ms), noun-only gate (700 ms), and hard-mode painter (600 ms). Each adapter now watches `#stage` with `MutationObserver`, performs one initial synchronization, and retains interval fallback only for legacy browsers without MutationObserver.
+- Preserved game rules, duplicate-letter scoring, hard-mode constraints, dictionary sources/network requests, Supabase calls, local storage/database keys, cache format, and user data.
+- Source commits: dictionary adapters `ea0aa137c61a3e871e498c085199c12ef35206e7`; noun gate `533bc96883faf170e12bdc55d023bb0859ac6ed9`; hard-mode painter `4f60b168c78accd05180f3db6f49d6b57c1c144d`.
+- Regression test `tests/wordle-lifecycle.test.cjs` covers observer target/options, one-time initial sync, modern no-polling behavior, inactive-mode guards, and legacy interval fallback. Final test commit: `59729d4bc7cd33e2e81bf5fdd0d6cd042174f937`.
+- Portal Static #51279133606 SUCCESS (48 steps): https://github.com/grexov2017-sys/Igra/actions/runs/51279133606.
+- Portal Mobile Browser Smoke #51278759072 SUCCESS: multi-file portal and offline standalone; all 32 core games passed launch/render/exit and responsive checks: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
+- Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
+- Physical Android Chrome/WebView acceptance was not performed.
 
+### Sea Battle bonus adapter timer lifecycle — final syntax and VM regression fixes (2026-12-23)
 
-### Sea Battle bonus adapter timer lifecycle — 2026-12-23 (CI pending)
-
-- Убрана page-wide 400 ms polling loop из Sea Battle bonus adapter. Теперь таймер владеется активным экраном: stage MutationObserver запускает его при входе в игру, visibilitychange останавливает в фоне, G.sea.stop очищает синхронно; timer callback дополнительно сам останавливается при неактивном state.
-- 400 ms gameplay cadence и существующие radar/blitz/reward действия сохранены. DB keys, virtual currency rules, game rules, network calls и сохранения не менялись.
-- Source: 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; adapter install wrapper follow-up: 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
-- Regression: tests/sea-battle-lifecycle.test.cjs расширен dynamic VM сценариями; текущий Portal Static #51278398068 ещё выполняется. Mobile Browser Smoke #51277938123 завершил все шаги успешно для 32 игр и offline standalone. Новый smoke #51278398143 ещё выполняется. Coloring Album Checks #51278398124 SUCCESS.
-- CI URLs: https://github.com/grexov2017-sys/Igra/actions/runs/51278398068, https://github.com/grexov2017-sys/Igra/actions/runs/51278398143, https://github.com/grexov2017-sys/Igra/actions/runs/51278398124.
-- Physical Android Chrome/WebView acceptance remains open.
-
-
-### Lifecycle CI verification — Wordle and Sea Battle — 2026-12-23
-
-- Wordle: Portal Static #51277774504 SUCCESS and Mobile Browser Smoke #51277813723 SUCCESS; all 32 games and offline standalone passed. Coloring Album Checks #51277744716 SUCCESS. Dictionary and hard-mode stage observers are verified.
-- Sea Battle bonus timer: fixed the BS2 script closure after static VM evaluation caught a syntax error; corrected the test harness's cross-realm observer-options assertion. Portal Static #51279133606 SUCCESS (test commit f465c5636463bfbbab8a18624e12423440afcc7b). Mobile Browser Smoke #51278759072 SUCCESS (source commit c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe), all 32 games + offline standalone. Coloring Album Checks #51278759145 SUCCESS.
-- No backend/Supabase, main, production or user-save changes. Physical Android Chrome/WebView and actual OS process-kill tests remain open.
+- Scoped the 400 ms Sea Battle bonus timer to the active game lifecycle: stage observer starts it on entry, visibilitychange pauses it in background, `G.sea.stop` clears it synchronously, and re-entry starts exactly one timer. The 400 ms gameplay cadence is unchanged.
+- Fixed a malformed nested install wrapper/extra closing brace found by the VM regression, then fixed the test's cross-realm object comparison by asserting `childList` and `subtree` individually.
+- Final adapter install syntax commit: `c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe`; final VM assertion commit: `f465c5636463bfbbab8a18624e12423440afcc7b`.
+- Portal Static #51279133606 SUCCESS; Sea Battle lifecycle regression passed: https://github.com/grexov2017-sys/Igra/actions/runs/51279133606.
+- Portal Mobile Browser Smoke #51278759072 SUCCESS: all 32 core games in multi-file and offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
+- Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
+- Physical Android Chrome/WebView acceptance remains outstanding. Next: continue lifecycle audit of the remaining game/page adapters and add targeted regression coverage only for confirmed risks.

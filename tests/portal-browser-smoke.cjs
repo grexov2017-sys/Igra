@@ -457,6 +457,30 @@ const {chromium}=require("playwright");
       if(after.times!==before.times+1||after.phase!=="idle")failures.push("react: green-signal tap did not record a reaction: "+JSON.stringify({before,after}));
      }
     }
+    if(key==="chain"){
+     const before=await page.evaluate(()=>({lives:Play.state?.lives,tries:Play.state?.tries,ans:Play.state?.ans}));
+     if(before.lives==null||before.tries==null)failures.push("chain: initial chain state is missing");
+     else{
+      await page.locator('#stage input[aria-label="Итог цепочки"]').fill("987654321");
+      await page.locator("#stage .chn-in button").click();
+      const after=await page.evaluate(()=>({lives:Play.state?.lives,tries:Play.state?.tries,input:Play.state?.input}));
+      if(after.lives!==before.lives-1||after.tries!==before.tries+1||after.input!=="")failures.push("chain: wrong submitted total did not consume one life and clear the input: "+JSON.stringify({before,after}));
+     }
+    }
+    if(key==="sea"){
+     const before=await page.evaluate(()=>({phase:Play.state?.phase,ships:Play.state?.my?.ships?.length}));
+     if(before.phase!=="setup")failures.push("sea: expected fleet setup phase: "+JSON.stringify(before));
+     else{
+      await page.locator("#stage .sea-ctrl button").filter({hasText:"Авто-флот"}).click();
+      const placed=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length,cells:Play.state?.my?.ships?.reduce((n,s)=>n+(s.cells?.length||0),0)}));
+      if(placed.ships!==10||placed.cells!==20)failures.push("sea: automatic fleet placement did not place all 10 ships / 20 cells: "+JSON.stringify(placed));
+      else{
+       await page.locator("#stage .sea-ctrl button").filter({hasText:"В бой"}).click();
+       const battle=await page.evaluate(()=>({phase:Play.state?.phase,turn:Play.state?.turn}));
+       if(battle.phase!=="battle"||battle.turn!=="me")failures.push("sea: battle did not start after a complete fleet setup: "+JSON.stringify(battle));
+      }
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

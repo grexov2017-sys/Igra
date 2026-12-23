@@ -1489,3 +1489,10 @@
 - Portal Static и Mobile Browser Smoke после изменения pending.
 
 - Final Portal Static #51283493147 SUCCESS (48 steps) on `059b496068ad9c26767be5fdf685417dbd9d11e2`; Mobile Browser Smoke #51283391600 SUCCESS on `f782b9057c14525ad7db25c4dabc46e87a77ccfc`, including multi-file + offline standalone and all 32 games. The mobile smoke includes SlovoLov background/foreground/exit and ChessPro Realtime re-entry coverage. https://github.com/grexov2017-sys/Igra/actions/runs/51283493147 and https://github.com/grexov2017-sys/Igra/actions/runs/51283391600.
+
+
+### Lifecycle audit checkpoint — verified (2026-12-23)
+
+- SlovoLov blitz timer and ChessPro Realtime re-entry lifecycle are verified. Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS across multi-file and offline standalone, all 32 games. The mobile run includes SlovoLov hidden/visible/exit timer checks and ChessPro WebSocket reconnect after exit/re-entry.
+- The Sea Battle helper lifecycle static regression also passes in #51283493147 after updating its assertion to accept the current multiline `leave` formatting; no runtime behavior change was required for that test correction.
+- Physical Android Chrome/WebView and OS process-kill/restore remain open. Next audit: RAF/observer ownership in the remaining standalone game adapters; do not touch backend/Supabase.

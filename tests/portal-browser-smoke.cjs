@@ -91,9 +91,13 @@ const {chromium}=require("playwright");
     if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
-     const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!stage.querySelector('[data-game-root="'+k+'"]')||!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
+     const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root",coloring:".card.rise"};
+     const ownNodes=Array.from(stage.querySelectorAll("*")).filter(el=>el.getAttribute("data-game-root")===k||(special[k]&&el.matches(special[k]))||tokens.some(token=>String(el.className).indexOf(token)>=0));
+     const ownUi=k==="coloring"?!!stage.querySelector(special.coloring):ownNodes.length>0;
+     const visibleOwnUi=ownNodes.some(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)>0;});
+     const visibleCanvases=Array.from(stage.querySelectorAll("canvas")).filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)>0;}).map(el=>({width:el.width,height:el.height,cssWidth:Math.round(el.getBoundingClientRect().width),cssHeight:Math.round(el.getBoundingClientRect().height)}));
      return{
-      type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
+      type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,visibleOwnUi,visibleCanvases,
       fallback:stage.innerText.includes("Не удалось построить задание"),
       navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
       fullscreen:document.body.classList.contains("fs"),
@@ -104,6 +108,8 @@ const {chromium}=require("playwright");
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
     if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage; text="+rendered.stageText+"; classes="+rendered.stageClasses.join("|"));
+    if(!rendered.visibleOwnUi)failures.push(key+": game-specific visual root is hidden or has zero rendered size; visible canvases="+JSON.stringify(rendered.visibleCanvases));
+    if(rendered.visibleCanvases.some(c=>c.width<1||c.height<1||c.cssWidth<1||c.cssHeight<1))failures.push(key+": visible canvas has invalid backing-store or CSS dimensions: "+JSON.stringify(rendered.visibleCanvases));
     if(rendered.fallback)failures.push(key+": fallback error shown");
     if(!rendered.navHidden)failures.push(key+": portal navigation visible during play");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");

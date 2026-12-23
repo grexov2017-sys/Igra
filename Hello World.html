@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.18";
+var UM_VERSION="16.4.19";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.18",BUILD=win.UM_BUILD||"2026-12-23";
+var VERSION=win.UM_VERSION||"16.4.19",BUILD=win.UM_BUILD||"2026-12-23";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -4126,7 +4126,8 @@ function stickHTML(horiz){
 var wood=horiz?"linear-gradient(180deg,#f8e6c9,#e3c08d 55%,#b3854f)":"linear-gradient(90deg,#f8e6c9,#e3c08d 55%,#b3854f)";
 var pos=horiz?"left:-2.5px;top:-2.5px;border-radius:50% 38% 38% 50%":"top:-2.5px;left:-2.5px;border-radius:50% 50% 38% 38%";
 return '<div style="width:100%;height:100%;border-radius:2.5px;position:relative;background:'+wood+'">'+
-'<div style="position:absolute;width:10px;height:10px;'+pos+';background:radial-gradient(circle at 34% 32%,#ff8a7a,#c62828 62%,#7f1d1d);box-shadow:0 1px 2px #0007"></div></div>';}
+'<div style="position:absolute;width:10px;height:10px;'+pos+';background:radial-gradient(circle at 34% 32%,#ff8a7a,#c62828 62%,#7f1d1d);box-shadow:0 1px 2px #0007"></div>'+
+'<div class="mt-flame" aria-hidden="true" style="position:absolute;left:-9px;top:-18px;font-size:17px;line-height:18px;opacity:0;transform:scale(.5);filter:drop-shadow(0 0 5px #ff8a22);transition:opacity .12s,transform .12s">🔥</div></div>';}
 function buildMatchBoard(S,scale,host){
 var n=S.cells.length,rawW=n*46+(n-1)*6+28,rawH=136;
 var box=E("div","mstage");
@@ -32668,7 +32669,7 @@ if(on!==el._on){el._on=on;el.innerHTML=on?stickHTML(GEO[k]):"";}
 if(on){el.style.border="none";el.style.background="none";
 var lift=(st.sel&&st.sel[0]===i&&st.sel[1]===k);
 el.style.boxShadow=lift?"0 0 0 2px #ffc247,0 6px 16px #ffc24755":"none";
-if(el.firstChild)el.firstChild.style.transform=lift?"translateY(-8px)":"";}
+if(el.firstChild)el.firstChild.style.transform=lift?"translateY(-8px)":"";var flame=el.querySelector(".mt-flame");if(flame){flame.style.opacity=lift?"1":"0";flame.style.transform=lift?"scale(1.12) translateY(-2px)":"scale(.5)";}}
 else{el.style.boxShadow="none";
 el.style.border=tg?"2px dashed rgba(255,255,255,.38)":"2px dashed transparent";
 el.style.background=tg?"rgba(255,255,255,.06)":"transparent";
@@ -34632,6 +34633,11 @@ install();
 =====================================================================
 -->
 
+<!-- GAME QUALITY REPAIR 2026-12-23 · pass 1b:
+     Matchsticks: selected match now visibly ignites with a flame animation; source
+     and destination hint outlines remain red/green and are retained.
+     This supplements pass 1 fixes. It does not complete the 38-game QA programme.
+-->
 <!-- GAME QUALITY REPAIR 2026-12-23 · pass 1:
      Confirmed defects from game-level audit:
      - Tic-tac-toe called Play.win for both human and AI victories. AI victory now

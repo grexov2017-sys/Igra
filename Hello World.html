@@ -22127,16 +22127,15 @@ function install(){
   if(!watchActive){deadline=0;lastShots=-1;lastHits=-1;watchActive=true;}
   startWatch();}
  function watchVisibility(){syncWatch();}
- function install(){
-  if(W.__BS2_INSTALLED__)return;W.__BS2_INSTALLED__=1;
-  var g=A.G.sea,oldStop=g.stop;
-  g.stop=function(){stopWatch();return typeof oldStop==="function"?oldStop.apply(this,arguments):undefined;};
-  var root=D.getElementById("stage")||D.body;
-  if(W.MutationObserver&&root){
-   watchObserver=new W.MutationObserver(syncWatch);
-   watchObserver.observe(root,{childList:true,subtree:true});}
-  D.addEventListener("visibilitychange",watchVisibility);
-  syncWatch();}
+ var g=A.G.sea,oldStop=g.stop;
+ g.stop=function(){stopWatch();return typeof oldStop==="function"?oldStop.apply(this,arguments):undefined;};
+ var root=D.getElementById("stage")||D.body;
+ if(W.MutationObserver&&root){
+  watchObserver=new W.MutationObserver(syncWatch);
+  watchObserver.observe(root,{childList:true,subtree:true});}
+ D.addEventListener("visibilitychange",watchVisibility);
+ syncWatch();}
+}
 poll();
 })();
 </script>

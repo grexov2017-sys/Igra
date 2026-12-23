@@ -17380,13 +17380,29 @@ if(inf&&typeof inf.score==="number"){c.score=-inf.score;var ev=$(".b3-eval",S.ui
 if(Play.state!==S||c.job!==job){S.thinking=false;return;}
 S.thinking=false;
 if(!r||r.cancelled||!r.move){G.chess.draw(S);return;}
+var gatedMove=r.move;
+if(window.SmartBrainAI&&window.SmartBrainAI.hasAdapter("chess")){
+ var hubLevel=window.SmartBrainAI.resolveLevel("chess",S.level,true);
+ var gate=window.SmartBrainAI.recommend("chess",{pos:S.pos,candidate:r.move},{level:hubLevel,adaptive:false});
+ if(!gate.ok||!gate.move){
+  toast("ИИ шахмат вернул ход, не прошедший проверку правил. Ход отменён.",3200);
+  G.chess.draw(S);return;
+ }
+ gatedMove=gate.move;
+}
 c.undo.push(snapshot(S));
-var info=applyCore(S,r.move);
+var info=applyCore(S,gatedMove);
 clockAfterMove(S,info.mover);
 if(typeof r.score==="number")c.score=-r.score;else c.score=quickEval(S);
 var st=CH.status(S.pos);
 if(st.over){finish(S,st);return;}
 G.chess.draw(S);}).catch(function(){S.thinking=false;G.chess.draw(S);});}
+
+/* SMART BRAIN AI GATE · 2026-12-23
+   The classic ChessPro AI now validates its selected move against the same
+   legal-move adapter used by the modern chess game before mutating the board.
+   If validation fails, the move is cancelled safely and the position is kept.
+*/
 function hint(S){
 var c=S._cp;if(!c)return;
 if(isOnline(S)){toast("🌐 В онлайн-партии подсказки отключены для честной игры");return;}

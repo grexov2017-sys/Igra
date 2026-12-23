@@ -22,21 +22,21 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),5,"five portal destinations");
-  assert.equal(await page.evaluate(()=>Object.keys(META).length),39,"38 core games plus the coloring album are registered");
+  assert.equal(await page.evaluate(()=>Object.keys(META).length),38,"38 core games plus the coloring album are registered");
   async function nav(name){await page.locator("#umPortalNav button").filter({hasText:name}).click();}
   await nav("Игры");
   const search=page.locator('#stage input[aria-label="Поиск игр"]');
   await search.waitFor();
-  assert.equal(await page.locator("#stage .um-game").count(),39,"catalogue contains 38 core games plus the coloring album");
+  assert.equal(await page.locator("#stage .um-game").count(),38,"catalogue contains 37 core games plus the coloring album");
   const cardMetrics=await page.locator("#stage .um-game").first().evaluate(x=>({height:x.getBoundingClientRect().height,icon:getComputedStyle(x.querySelector(".gico")).fontSize}));
   assert.ok(cardMetrics.height>=138,"game cards use the larger mobile layout");
   assert.ok(parseFloat(cardMetrics.icon)>=30,"game card icons are enlarged");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Mafia Poker Club|Mafia Durak Society|Poker · клубы|Дурак · клубы/,"Poker and Durak are absent from active catalogue");
   await search.fill("Судоку");
   await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===1);
-  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 39/);
+  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 38/);
   await search.fill("");
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===39);
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===38);
   const favorite=page.locator("#stage .um-game-wrap").first().locator(".um-fav-toggle");
   await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");
   await page.waitForFunction(()=>{try{const a=JSON.parse(localStorage.getItem("umPortal.favoriteGames")||"[]");return Array.isArray(a)&&a.length>0;}catch(e){return false;}},null,{timeout:3000});
@@ -71,7 +71,7 @@ const {chromium}=require("playwright");
   await nav("Игры");
   await page.setViewportSize({width:320,height:720});
   const keys=await page.evaluate(()=>ORDER.slice());
-  assert.equal(keys.length,39,"38 core games plus the coloring album are launched");
+  assert.equal(keys.length,38,"37 core games plus the coloring album are launched");
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});
@@ -186,30 +186,6 @@ const {chromium}=require("playwright");
       await solvePieces.nth(0).click();await solvePieces.nth(1).click();
       const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,wins:Stat.d.per.jigsaw?.w||0,won:Play._won,locked:Play.lock}));
       if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins!==winsBefore+1||!solved.won||!solved.locked)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify({winsBefore,solved}));
-    }
-    if(key==="drawing"){
-     const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");
-     await root.locator("div.acts").first().locator("button").nth(1).click();
-     await root.locator('input[type="range"]').evaluate(el=>{el.value="12";el.dispatchEvent(new Event("input",{bubbles:true}));});
-     await canvas.scrollIntoViewIfNeeded();const rect=await canvas.boundingBox();
-     if(!rect)failures.push("drawing: drawing canvas has no visible mobile bounds");
-     else{
-      await touchDraw(rect,[[20,20],[35,30],[55,42],[80,55]]);
-      const stroke=await page.evaluate(()=>({color:Play.state?.color,size:Play.state?.size,count:Play.state?.strokes?.length,points:Play.state?.strokes?.[0]?.p?.length}));
-      if(stroke.color!=="#ffb703"||stroke.size!==12||stroke.count!==1||stroke.points<2)failures.push("drawing: palette, brush-size or pointer stroke did not update the drawing state: "+JSON.stringify(stroke));
-      else{
-       await root.locator("div.acts").last().locator("button").filter({hasText:"Отменить штрих"}).click();
-       if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: undo did not remove the last stroke");
-       await touchDraw(rect,[[30,30],[50,45],[75,58],[95,70]]);
-       await root.locator("div.acts").last().locator("button").filter({hasText:"Очистить"}).click();
-       if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: clear did not remove all strokes");
-        await touchDraw(rect,[[35,35],[55,48],[80,62],[100,75]]);
-        const downloadPromise=page.waitForEvent("download");
-        await root.locator("div.acts").last().locator("button").filter({hasText:"Сохранить рисунок"}).click();
-        const download=await downloadPromise;
-        if(download.suggestedFilename()!=="umny-mozg-risunok.png")failures.push("drawing: save action did not export a PNG with the expected filename: "+download.suggestedFilename());
-      }
-     }
     }
     if(key==="bubbles"){
      await page.evaluate(()=>{
@@ -1032,8 +1008,8 @@ const {chromium}=require("playwright");
     if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
-  assert.deepEqual(failures,[],"all 38 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
-  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 39 game launch/exit flows");
+  assert.deepEqual(failures,[],"all 37 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
+  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 38 game launch/exit flows");
   // Repeated entry/exit and focus changes catch stale handlers and game loops that survive navigation.
   await page.evaluate(()=>Screens.games());
   for(let cycle=0;cycle<3;cycle++){
@@ -1140,6 +1116,6 @@ const {chromium}=require("playwright");
    }
   }
   console.log("Responsive portal viewport sweep: "+JSON.stringify(responsive));
-  console.log("Portal browser smoke: 38 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
+  console.log("Portal browser smoke: 37 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

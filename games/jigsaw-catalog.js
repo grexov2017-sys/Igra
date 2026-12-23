@@ -14,7 +14,7 @@ var THEMES=[
 {id:"transport",name:"Транспорт",query:"classic cars trains aircraft ships",variants:["classic vintage cars automobile","historic trains railway locomotive","aircraft airplane ship transport"],icon:"🚂"},
 {id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
 ];
-var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null);
+var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null);
 function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0];}
 function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?u.href:null;}catch(e){return null;}}
 function normalize(x,t){
@@ -45,7 +45,7 @@ function collectTheme(themeId){
    if(items.length>=TARGET)return null;
    return search(t.id,1,v).then(function(first){
     stats.push({variant:v,page:1,available:first.resultCount});
-    function add(rows){rows.forEach(function(item){if(items.length<TARGET&&!unique[item.id]){unique[item.id]=true;items.push(item);}});}
+    function add(rows){rows.forEach(function(item){if(items.length<TARGET&&!unique[item.id]&&!globallyClaimed[item.id]){unique[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);}});}
     add(first.items);var last=Math.min(first.pageCount,5),pages=Promise.resolve();
     for(var p=2;p<=last&&items.length<TARGET;p++)(function(page){pages=pages.then(function(){return search(t.id,page,v).then(function(result){stats.push({variant:v,page:page,available:result.resultCount});add(result.items);});});})(p);
     return pages;
@@ -60,5 +60,5 @@ function collectAll(onProgress){
  return chain.then(function(){return{themes:results,uniqueCount:results.reduce(function(n,x){return n+x.uniqueCount;},0),target:TARGET*THEMES.length,complete:results.every(function(x){return x.complete;})};});
 }
 function loadedCount(){var ids=Object.create(null);Object.keys(cache).forEach(function(k){cache[k].items.forEach(function(x){ids[x.id]=1;});});return Object.keys(ids).length;}
-root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);}};
+root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);}};
 })(typeof window!=="undefined"?window:globalThis);

@@ -129,3 +129,22 @@ assert.equal(c.pageSize,20);
  assert.ok(delays.some(ms=>ms>=3000),"Openverse requests are spaced below 20 requests per minute");
  console.log("Jigsaw catalog: Openverse request queue respects the anonymous burst interval.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+
+// A 429 response honors Retry-After and retries within the serialized request queue.
+(async()=>{
+ const delays=[],calls=[];
+ const local={getItem(){return null;},setItem(){},removeItem(){}};
+ let attempts=0;
+ const retryWindow={localStorage:local,setTimeout(fn,ms){delays.push(ms);fn();},fetch(url){
+  calls.push(url);attempts++;
+  if(attempts===1)return Promise.resolve({ok:false,status:429,headers:{get(name){return name==="Retry-After"?"2":null;}},json:()=>Promise.resolve({})});
+  return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({page_count:1,result_count:1,results:[{id:"retry-ok",title:"Retry image",url:"https://images.example.test/retry.jpg",thumbnail:"https://images.example.test/retry-thumb.jpg",foreign_landing_url:"https://source.example.test/retry",license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",width:2400,height:1600}]})});
+ }};
+ vm.runInNewContext(source,{window:retryWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ const result=await retryWindow.UMJigsawCatalog.search("nature",1,0);
+ assert.equal(attempts,2,"429 is retried once before success");
+ assert.equal(result.items.length,1,"successful retry returns validated catalog items");
+ assert.ok(delays.includes(2000),"Retry-After seconds are respected exactly");
+ console.log("Jigsaw catalog retry: HTTP 429 honors Retry-After and recovers without discarding results.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

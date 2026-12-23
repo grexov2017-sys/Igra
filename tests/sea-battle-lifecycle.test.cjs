@@ -70,6 +70,7 @@ const classes={add(){},remove(){},toggle(){}};
 const document={
   hidden:false,
   body:{classList:classes,setAttribute(){},removeAttribute(){}},
+  getElementById(id){return id==="stage"?stage:null;},
   addEventListener(name,fn){(listeners[name]||(listeners[name]=[])).push(fn);}
 };
 const window={__UM_DEBUG__:A,BSPro:{},MutationObserver:FakeMutationObserver};

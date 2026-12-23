@@ -33624,9 +33624,11 @@ draw:function(S){
   if(slot){var target=cell(slot.r,slot.c);path.push({x:target.x,y:target.y});}
   return{slot:slot,path:path};
  }
- function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var xx=0;xx<9;xx++)if(S.rows[y][xx]!=null&&!keep[y+":"+xx]){S.rows[y][xx]=null;dropped++;}S.score+=dropped*5;return dropped;}
+ function dropFloating(){var keep={},stack=[],fallen=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var xx=0;xx<9;xx++)if(S.rows[y][xx]!=null&&!keep[y+":"+xx]){fallen.push({r:y,c:xx,color:S.rows[y][xx]});S.rows[y][xx]=null;dropped++;}S._bubbleDropped=fallen;S.score+=dropped*5;return dropped;}
  function countLeft(){var n=0,low=-1;for(var r=0;r<8;r++)for(var x=0;x<9;x++)if(S.rows[r][x]!=null){n++;low=Math.max(low,r);}return{n:n,low:low};}
- function applyShot(slot){
+ function applyShot(slot,impact){
+  if(S._bubbleEffectsTimer){clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;}
+  S._bubbleImpact=impact||cell(slot.r,slot.c);S._bubbleDropped=[];
   S.rows[slot.r][slot.c]=S.ball;S.shots++;
   var group=groupAt(slot.r,slot.c,S.ball),popped=0;
   if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});popped=group.length;S.score+=popped*10;S.missStreak=0;dropFloating();Snd.ok();FX.confetti(24);}
@@ -33641,23 +33643,35 @@ draw:function(S){
   if(!left.n&&!S.over){S.over=true;S.won=true;FX.confetti(150);finishNew("bubbles","Все пузырьки лопнули! Очки: "+S.score);}
   else if(left.low>=7&&!S.over){S.over=true;S.won=false;Play.lose("Поле переполнено","Пузырьки дошли до нижней линии.");}
   G.bubbles.draw(S);
+  S._bubbleEffectsTimer=setTimeout(function(){S._bubbleEffectsTimer=0;S._bubbleImpact=null;S._bubbleDropped=[];},520);
  }
  function shoot(angle,instant){
   if(S.over||S._bubbleRaf)return false;
   angle=Math.max(-150,Math.min(-30,+angle||-90));
-  var result=trace(angle),slot=result.slot;if(!slot){toast("Нет свободного места для пузырька");return false;}
-  if(instant||!window.requestAnimationFrame){applyShot(slot);return true;}
+  var preview=trace(angle),previewSlot=preview.slot;if(!previewSlot){toast("Нет свободного места для пузырька");return false;}
+  var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(instant||!window.requestAnimationFrame||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:8.6%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
-  var start=0,duration=270;
+  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*1.35,vy=Math.sin(rad)*1.35,start=0,last=0;
+  function removeProjectile(){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(now){
-   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;return;}
-   if(!start)start=now;
-   var progress=Math.min(1,(now-start)/duration),index=Math.min(result.path.length-1,Math.floor(progress*(result.path.length-1))),point=result.path[index];
-   projectile.style.left=(point.x/10)+"%";projectile.style.top=(point.y/10)+"%";
-   if(progress<1)S._bubbleRaf=window.requestAnimationFrame(tick);
-   else{S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;applyShot(slot);}
+   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return;}
+   if(!start){start=now;last=now;}
+   var dt=Math.max(0,Math.min(32,now-last));last=now;
+   var steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/12)),impact=null,slot=null;
+   for(var step=0;step<steps;step++){
+    x+=vx*dt/steps;y+=vy*dt/steps;
+    if(x<46){x=46;vx=Math.abs(vx);}else if(x>954){x=954;vx=-Math.abs(vx);}
+    if(y<=45){impact={x:x,y:45};slot=nearestSlot(x,45);break;}
+    var hit=false;
+    for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<88*88){impact={x:x,y:y};slot=nearestSlot(x,y);hit=true;break;}}
+    if(hit)break;
+   }
+   projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
+   if(impact||now-start>1600||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return;}
+   S._bubbleRaf=window.requestAnimationFrame(tick);
   }
   S._bubbleRaf=window.requestAnimationFrame(tick);return true;
  }
@@ -33670,6 +33684,9 @@ draw:function(S){
   field.appendChild(bubble);
  }
  board.appendChild(field);
+ var fxStyle=E("style");fxStyle.textContent="@keyframes umBubbleImpact{0%{opacity:.95;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.75)}}@keyframes umBubbleFall{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(110px) scale(.72)}}@media(prefers-reduced-motion:reduce){[data-bubble-impact],[data-bubble-fall]{animation:none!important;opacity:.45}}";board.appendChild(fxStyle);
+ if(S._bubbleImpact){var impactFx=E("div");impactFx.setAttribute("data-bubble-impact","true");impactFx.style.cssText="position:absolute;z-index:7;left:"+(S._bubbleImpact.x/10)+"%;top:"+(S._bubbleImpact.y/10)+"%;width:9.4%;height:8.6%;box-sizing:border-box;border:3px solid #baf7ff;border-radius:50%;box-shadow:0 0 16px #22d3ee;pointer-events:none;animation:umBubbleImpact 280ms ease-out forwards";board.appendChild(impactFx);}
+ (S._bubbleDropped||[]).forEach(function(item){var fall=E("div");fall.setAttribute("data-bubble-fall",item.r+":"+item.c);fall.style.cssText="position:absolute;z-index:6;left:"+(2.5+item.c*10+(item.r%2?5:0))+"%;top:"+(2+item.r*10.4)+"%;width:9.4%;height:8.6%;box-sizing:border-box;border:2px solid #d8f3ff;border-radius:50%;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[item.color]+" 32%, "+colors[item.color]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 5px #0008;pointer-events:none;animation:umBubbleFall 440ms ease-in forwards";board.appendChild(fall);});
  var trajectory=E("div");trajectory.setAttribute("data-bubble-trajectory","true");trajectory.style.cssText="position:absolute;z-index:3;left:50%;bottom:8%;width:42%;height:3px;transform-origin:0 50%;transform:rotate("+(S.aimAngle||-90)+"deg);background:repeating-linear-gradient(90deg,#c7f5ff 0 5px,transparent 5px 12px);filter:drop-shadow(0 0 4px #22d3ee);pointer-events:none";
  board.appendChild(trajectory);
  var barrel=E("div");barrel.setAttribute("data-bubble-cannon","true");barrel.style.cssText="position:absolute;z-index:3;left:50%;top:75%;width:7%;height:17%;transform-origin:50% 88%;transform:translateX(-50%) rotate("+(S.aimAngle+90)+"deg);border:2px solid #c8e7ff;border-radius:16px;background:linear-gradient(90deg,#203e61,#9bc7e8 45%,#29486b);box-shadow:inset 0 0 8px #fff8,0 3px 8px #0009;pointer-events:none";board.appendChild(barrel);var cannon=E("div");cannon.style.cssText="position:absolute;z-index:4;left:50%;bottom:2%;transform:translateX(-50%);width:12%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,7vw,34px);background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.ball]+" 35%,#102b49 100%);border:2px solid #d8f3ff;box-shadow:inset -4px -5px 8px #001c3d88,0 3px 8px #0008;pointer-events:none";cannon.textContent=emoji[S.ball];board.appendChild(cannon);
@@ -33686,7 +33703,7 @@ draw:function(S){
  c.appendChild(E("div","note","Перемещай указатель или палец, чтобы навести пунктирную траекторию. Отпусти, чтобы выстрелить. Столкновение определяет место прилипания, стены отражают траекторию, группы из трёх и более лопаются, отдельные группы падают."));
  mount(c);
 },
-stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleRaf&&window.cancelAnimationFrame)window.cancelAnimationFrame(S._bubbleRaf);S._bubbleRaf=0;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;},
+stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleRaf&&window.cancelAnimationFrame)window.cancelAnimationFrame(S._bubbleRaf);if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleRaf=0;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
 help:"Шарики: целься и стреляй по траектории, отражай пузырьки от стен, собирай группы от трёх и освобождай поле."
 }
 

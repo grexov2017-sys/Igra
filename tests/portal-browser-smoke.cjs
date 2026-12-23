@@ -247,6 +247,59 @@ const {chromium}=require("playwright");
       if(after.found!==pair.found+1||after.moves!==pair.moves+1)failures.push("memory: matching pair did not resolve through card taps: "+JSON.stringify({pair,after}));
      }
     }
+    if(key==="wordle"){
+     const target=await page.evaluate(()=>Play.state?.target||"");
+     if(!/^[А-Я]{5}$/.test(target))failures.push("wordle: generated target is not a five-letter Russian word: "+target);
+     else{
+      for(const ch of target){
+       await page.locator("#stage .wlk button.wlkey").filter({hasText:new RegExp("^"+ch+"$")}).click();
+      }
+      await page.locator("#stage .wlk button.wlkey").filter({hasText:"Ввод"}).click();
+      await page.waitForFunction(()=>Play.state?.won===true,{timeout:5000});
+      const won=await page.evaluate(()=>({won:Play.state?.won,row:Play.state?.row,guess:Play.state?.rows?.[0]?.join("")}));
+      if(!won.won||won.guess!==target||won.row!==1)failures.push("wordle: correct target submission did not win through on-screen keyboard: "+JSON.stringify(won));
+     }
+    }
+    if(key==="bulls"){
+     const secret=await page.evaluate(()=>Play.state?.secret||"");
+     if(!/^[0-9]{3,5}$/.test(secret))failures.push("bulls: generated secret code is invalid: "+secret);
+     else{
+      for(let i=0;i<secret.length;i++)await page.locator('#stage input[aria-label="Цифра '+(i+1)+'"]').fill(secret[i]);
+      await page.locator("#stage .acts button").filter({hasText:"Проверить"}).click();
+      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,win:document.querySelector("#stage")?.innerText.includes("Код")}));
+      if(!won.over||won.tries!==1||won.rows!==1||!won.win)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
+     }
+    }
+    if(key==="maze"){
+     const route=await page.evaluate(()=>{
+      const s=Play.state;if(!s)return{error:"maze state missing"};
+      const q=[[s.pr,s.pc,[]]],seen=new Set([s.pr+","+s.pc]);let found=null;
+      for(let h=0;h<q.length;h++){
+       const [r,c,path]=q[h];if(r===s.er&&c===s.ec){found=path;break;}
+       for(const [dr,dc,k] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){
+        const nr=r+dr,nc=c+dc,key=nr+","+nc;
+        if(nr>=0&&nr<s.n&&nc>=0&&nc<s.n&&s.g[nr][nc]===0&&!seen.has(key)){seen.add(key);q.push([nr,nc,path.concat(k)]);}
+       }
+      }
+      return found?{path:found,start:[s.pr,s.pc],end:[s.er,s.ec],moves:s.moves}:{error:"maze exit is unreachable"};
+     });
+     if(route.error)failures.push("maze: "+route.error);
+     else{
+      for(const key of route.path)await page.keyboard.press(key);
+      const solved=await page.evaluate(()=>({over:Play.state?.over,moves:Play.state?.moves,at:[Play.state?.pr,Play.state?.pc],exit:[Play.state?.er,Play.state?.ec]}));
+      if(!solved.over||solved.moves!==route.moves+route.path.length||solved.at[0]!==solved.exit[0]||solved.at[1]!==solved.exit[1])failures.push("maze: valid route did not complete the maze through arrow-key input: "+JSON.stringify({route,solved}));
+     }
+    }
+    if(key==="stroop"){
+     const first=await page.evaluate(()=>{const s=Play.state,t=s?.trials?.[s.idx];return t?{correct:t.correct.id,idx:s.idx,count:s.correct,option:t.answers.findIndex(a=>a.id===t.correct.id)}:null;});
+     if(!first||first.option<0)failures.push("stroop: first round has no visible correct answer");
+     else{
+      await page.locator("#stage .str-opt").nth(first.option).click();
+      await page.waitForFunction(p=>Play.state?.idx===p.idx+1||Play.state?.over===true,first,{timeout:3000});
+      const after=await page.evaluate(()=>({idx:Play.state?.idx,correct:Play.state?.correct,over:Play.state?.over}));
+      if(after.correct!==first.count+1||after.idx!==first.idx+1)failures.push("stroop: correct visible answer was not accepted: "+JSON.stringify({first,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

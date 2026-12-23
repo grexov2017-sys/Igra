@@ -142,7 +142,7 @@ const {chromium}=require("playwright");
      if(key==="wordsearch"){
       const pair=await page.evaluate(()=>{
        const selector="#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div";const tiles=Array.from(document.querySelectorAll(selector)),n=Math.round(Math.sqrt(tiles.length));
-       if(!n||n*n!==tiles.length)return{error:"word-search tile grid is missing"};
+       if(!n||n*n!==tiles.length)return{error:"word-search tile grid is missing",diagnostics:Array.from(document.querySelectorAll("#stage [class]")).filter(el=>String(el.className).toLowerCase().includes("slv")||String(el.id).toLowerCase().includes("slv")).slice(0,45).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className),children:el.children?.length||0})),stage:document.querySelector("#stage")?.innerHTML.slice(0,1800)||""};
        for(let r=0;r<n;r++)for(let c=0;c<n-1;c++){
         const a=r*n+c,b=a+1;
         if(!tiles[a].classList.contains("is-stone")&&!tiles[b].classList.contains("is-stone"))return{a,b};}

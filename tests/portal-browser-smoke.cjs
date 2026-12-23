@@ -99,8 +99,9 @@ const {chromium}=require("playwright");
     }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
+      Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));
       const s=Play.state;
-      if(!s||!s.mtFix||!Array.isArray(s.sol)||!s.sol.length)return{error:"fixed matchstick state or solution is missing"};
+      if(!s||!s.mtFix||!Array.isArray(s.sol)||!s.sol.length||s.limit<2)return{error:"multi-move matchstick state or solution is missing"};
       const m=s.sol[0];
       function slot(p){const row=document.querySelectorAll("#stage .mchar")[p[0]],cell=s.cells[p[0]],index=cell.slots.indexOf(p[1]);return row&&index>=0?row.children[index]:null;}
       const from=slot(m.f),to=slot(m.t);

@@ -816,7 +816,7 @@ const {chromium}=require("playwright");
      let simulatedHidden=false;
      Object.defineProperty(document,"hidden",{configurable:true,get:()=>simulatedHidden});
      Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>simulatedHidden?"hidden":"visible"});
-     const timerFields={chain:"cdT",sudoku:"tmr",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr"};
+     const timerFields={chain:"cdT",sudoku:"tmr",maze:"tmr",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr",stroop:"timer",chess:"tmr",checkers:"tmr"};
      const timerField=timerFields[Play.type]||null;
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
      const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};

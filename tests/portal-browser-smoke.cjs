@@ -461,6 +461,28 @@ const {chromium}=require("playwright");
       if(after!==before+1)failures.push(key+": tapping a letter did not fill exactly one answer slot");
      }
     }
+    if(key==="gems"){
+     const swap=await page.evaluate(()=>{
+      const s=Play.state,b=s?.b,n=8;if(!b)return{error:"crystal board state missing"};
+      const hasMatch=()=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c,t=b[i]?.t;if(t==null)continue;if(c<n-2&&b[i+1]?.t===t&&b[i+2]?.t===t)return true;if(r<n-2&&b[i+n]?.t===t&&b[i+2*n]?.t===t)return true;}return false;};
+      for(let i=0;i<n*n;i++)for(const [j,dir] of [[i%n<n-1?i+1:-1,"ArrowRight"],[i+n<n*n?i+n:-1,"ArrowDown"]]){
+       if(j<0||!b[i]||!b[j])continue;
+       const a=b[i];b[i]=b[j];b[j]=a;const valid=hasMatch();const z=b[i];b[i]=b[j];b[j]=z;
+       if(valid)return{dir,row:(i/n)|0,col:i%n,moves:s.moves,score:s.score};
+      }
+      return{error:"no match-producing adjacent crystal swap exists"};
+     });
+     if(swap.error)failures.push("gems: "+swap.error);
+     else{
+      await page.keyboard.press("ArrowLeft");
+      for(let r=0;r<swap.row;r++)await page.keyboard.press("ArrowDown");
+      for(let col=0;col<swap.col;col++)await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Shift+"+swap.dir);
+      await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,swap,{timeout:5000});
+      const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
+      if(after.moves!==swap.moves-1||after.score<=swap.score)failures.push("gems: match-producing keyboard swap did not resolve and score: "+JSON.stringify({swap,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

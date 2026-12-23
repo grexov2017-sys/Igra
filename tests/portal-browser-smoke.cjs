@@ -111,6 +111,20 @@ const {chromium}=require("playwright");
      const crossUi=await page.evaluate(()=>{const g=document.querySelector("#stage .cw"),black=document.querySelector("#stage .cwc.black"),open=document.querySelector("#stage .cwc:not(.black)");return{width:g?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0,black:!!black,open:!!open,blackColor:black?getComputedStyle(black).backgroundColor:"",openColor:open?getComputedStyle(open).backgroundColor:""};});
      if(crossUi.width<crossUi.stage*.72)failures.push("crossword: grid is too small for the available screen");
      if(!crossUi.black||!crossUi.open||crossUi.blackColor===crossUi.openColor)failures.push("crossword: blocked and writable cells are not visually distinct");
+
+     const cell=await page.evaluate(()=>{const s=Play.state;if(!s)return{error:"crossword state missing"};for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++)if(s.grid[r][c]!==null&&!s.user[r][c])return{r,c,answer:s.grid[r][c]};return{error:"no empty writable crossword cell"};});
+     if(cell.error)failures.push("crossword: "+cell.error);
+     else{
+      const input=page.locator('#stage .cw .cwc:not(.black) input[aria-label="Клетка '+(cell.r+1)+','+(cell.c+1)+'"]');
+      await input.fill(cell.answer);
+      const entered=await page.evaluate(p=>({value:Play.state?.user?.[p.r]?.[p.c],shown:document.querySelector('#stage .cw input[aria-label="Клетка '+(p.r+1)+','+(p.c+1)+'"]')?.value}),cell);
+      if(entered.value!==cell.answer||entered.shown!==cell.answer)failures.push("crossword: letter entry did not update game state and UI: "+JSON.stringify({cell,entered}));
+      else{
+       await page.locator('#stage .acts button').filter({hasText:"Проверить"}).click();
+       const toast=await page.locator("#toast").innerText().catch(()=>"");
+       if(!toast.includes("Ошибок нет"))failures.push("crossword: correct entered letter was not accepted by the check action: "+toast);
+      }
+     }
     }
     if(key==="tetris"){
      const tetrisUi=await page.evaluate(()=>({labels:Array.from(document.querySelectorAll("#stage .tz-ctl button")).map(b=>b.innerText),align:getComputedStyle(document.querySelector("#stage .tz-b")).alignItems,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));

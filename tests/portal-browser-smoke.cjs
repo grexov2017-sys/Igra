@@ -68,6 +68,7 @@ const {chromium}=require("playwright");
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});
+  await page.evaluate(()=>{const tracker={created:[],cleared:[]},nativeSet=window.setInterval.bind(window),nativeClear=window.clearInterval.bind(window);window.__portalIntervalTracker=tracker;window.setInterval=function(fn,ms){const id=nativeSet(fn,ms);if(Number(ms)===200)tracker.created.push(id);return id;};window.clearInterval=function(id){if(tracker.created.indexOf(id)>=0)tracker.cleared.push(id);return nativeClear(id);};});
   for(const key of keys){
    try{
     await page.evaluate(()=>Screens.games());
@@ -80,6 +81,7 @@ const {chromium}=require("playwright");
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
     await page.waitForTimeout(100);
+    if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
      const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
@@ -819,13 +821,16 @@ const {chromium}=require("playwright");
      const timerFields={chain:"cdT",sudoku:"tmr",maze:"tmr",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr",stroop:"timer",chess:"tmr",checkers:"tmr"};
      const timerField=timerFields[Play.type]||null;
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
+     const cpTracker=window.__portalIntervalTracker,cpClockBefore=Play.type==="chess"&&cpTracker?cpTracker.created[cpTracker.created.length-1]||null:null;
      const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=true;
      document.dispatchEvent(new Event("visibilitychange"));
      const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
+     const cpClockBackgroundStopped=cpClockBefore==null?null:cpTracker.cleared.indexOf(cpClockBefore)>=0;
      simulatedHidden=false;
      document.dispatchEvent(new Event("visibilitychange"));
      const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
+     const cpClockAfter=Play.type==="chess"&&cpTracker?cpTracker.created[cpTracker.created.length-1]||null:null;
      let resumed=null;
      if(Play.type==="tetris"){
       const btn=Play.state?.ui?.ov?.querySelector("button");
@@ -840,7 +845,7 @@ const {chromium}=require("playwright");
      }
      if(originalHidden)Object.defineProperty(document,"hidden",originalHidden);else delete document.hidden;
      if(originalState)Object.defineProperty(document,"visibilityState",originalState);else delete document.visibilityState;
-     return{before,background,foreground,resumed};
+     return{before,background,foreground,resumed,chessProClock:{before:cpClockBefore,backgroundStopped:cpClockBackgroundStopped,after:cpClockAfter}};
     });
     if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
     if(visibility.before.timer!==null&&visibility.before.timer!==0&&visibility.background.timer!==0)failures.push(key+": timed game kept its interval alive in background "+JSON.stringify(visibility));
@@ -869,15 +874,16 @@ const {chromium}=require("playwright");
      const b=document.getElementById("btnHome"),s=Play.state,type=Play.stateType||Play.type;
      if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false,handles:[],cleared:[]};
      const fields={chain:["timer","_h2","cdT"],sudoku:["tmr"],maze:["tmr"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
-     const handles=(fields[type]||[]).map(k=>s&&s[k]).filter(Boolean),cleared=[],nativeClear=window.clearInterval;
+     const handles=(fields[type]||[]).map(k=>s&&s[k]).filter(Boolean),cleared=[],nativeClear=window.clearInterval,cpTracker=window.__portalIntervalTracker,cpClockHandle=type==="chess"&&cpTracker?cpTracker.created[cpTracker.created.length-1]||null:null;
      window.clearInterval=function(id){if(handles.indexOf(id)>=0)cleared.push(id);return nativeClear.call(window,id);};
      try{b.click();}finally{window.clearInterval=nativeClear;}
-     return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden,handles,cleared};
+     return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden,handles,cleared,cpClockHandle,cpClockCleared:cpClockHandle==null?null:cpTracker.cleared.indexOf(cpClockHandle)>=0};
     });
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");
     if(!exit.nav)failures.push(key+": navigation not restored");
     if(exit.handles.some(h=>!exit.cleared.includes(h)))failures.push(key+": game exit did not clear all owned interval handles "+JSON.stringify(exit));
+    if(key==="chess"&&visibility.chessProClock.before!=null&&(!visibility.chessProClock.backgroundStopped||!visibility.chessProClock.after||visibility.chessProClock.after===visibility.chessProClock.before||!exit.cpClockCleared))failures.push("chess: ChessPro clock interval did not pause, resume and clean up "+JSON.stringify({visibility:visibility.chessProClock,exit}));
     if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }

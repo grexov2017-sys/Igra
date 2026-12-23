@@ -1312,3 +1312,11 @@
 - Static checks #51265858659 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51265858659.
 - Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban и Sudoku; остальные игры и полная accessibility проверка остаются в работе.
 - Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+### Lights keyboard controls — 2026-12-23
+
+- Browser smoke #51266606447 SUCCESS на commit 85a89a79f0b16004cdbeb0df6fa6c78949c89502: multi-file + offline standalone; все 32 игры + альбом. В «Огнях» проверяются Arrow-навигация по клеткам, Enter для переключения выбранной клетки и клавиша U для Undo с точным восстановлением поля и счётчика ходов. https://github.com/grexov2017-sys/Igra/actions/runs/51266606447.
+- Static checks #51266606259 SUCCESS, все 47 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51266606259.
+- Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku и Lights; остальные игры и полная accessibility проверка остаются в работе.
+- Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.

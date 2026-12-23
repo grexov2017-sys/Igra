@@ -165,7 +165,7 @@ const {chromium}=require("playwright");
      await page.evaluate(()=>{const s=Play.state;s.dice=[1];s.turn=1;G.backgammon.draw(s);});
      const points=page.locator('#stage [data-game-root="backgammon"] button[data-point-index]');
      const before=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
-     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="0"]').click();await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="1"]').click();
+     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="0"]').first().click();await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="1"]').first().click();
      const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice(),turn:Play.state?.turn}));
      if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==0||after.turn!==-1)failures.push("backgammon: legal one-point move did not consume the die and pass to the AI: "+JSON.stringify({before,after}));
       await page.evaluate(()=>{const s=Play.state;if(s&&s.turn===-1)s.dice=[1];});

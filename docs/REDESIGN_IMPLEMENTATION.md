@@ -1554,3 +1554,9 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - SlovoLov blitz timer pause/resume/teardown and ChessPro Realtime reconnect on game re-entry are covered by the final mobile smoke. Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS, multi-file + offline standalone, all 32 games.
 - Sea Battle helper lifecycle static test passes after its regex was aligned with the actual multiline leave handler; no runtime change was needed for that test correction.
 - Physical Android Chrome/WebView and process-kill/restore remain open. Continue with RAF/observer ownership in remaining standalone game adapters.
+
+
+### Animated adapter RAF/resource teardown audit — 2026-12-23 (CI pending)
+
+- Reviewed continuous RAF ownership in Gems, Rebus, Anagram and Riddles. Each adapter's stop/destroy path reaches cleanup that cancels owned RAF callbacks, timeouts/intervals and event listeners. No runtime defect identified; added `tests/animation-lifecycle.test.cjs` and a Portal Static workflow step to preserve the contracts.
+- Commits: `0284e2c21e84ac27750b105a92b60723f4db92ba`, `69282c26157a6f3b6c70c51857924589c720adbb`, `0f7e2ab9bdfc1e8946bb2e52e5395a978c432fa3`, final `b80054dbc53a0afe6e1b21010a906489ca63e7b9`. Final static run #51285070271 queued; related earlier static/mobile runs pending.

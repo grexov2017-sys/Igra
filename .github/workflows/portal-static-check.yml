@@ -103,6 +103,8 @@ jobs:
         run: node tests/coloring-album.test.cjs
       - name: Verify Rebus clear during pending animation
         run: node tests/rebus-clear.test.cjs
+      - name: Verify animated game RAF and resource teardown
+        run: node tests/animation-lifecycle.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

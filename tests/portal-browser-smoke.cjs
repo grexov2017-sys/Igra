@@ -140,8 +140,17 @@ const {chromium}=require("playwright");
       }
      }
      if(key==="wordsearch"){
+      const diagnostic=await page.evaluate(()=>({
+       engine:typeof window.GameSlovolov,
+       state:Play.state?{level:Play.state.level,ui:!!Play.state.ui,uiRoot:!!Play.state.ui?.root}:null,
+       root:!!document.querySelector("#stage #slovolov-app"),
+       stage:document.querySelector("#stage")?.innerText.slice(0,900)||"",
+       template:!!document.getElementById("slvTpl"),
+       hint:!!document.querySelector("#stage [data-r='hint']"),
+       bodyGame:document.body.getAttribute("data-game")
+      }));
       const hint=page.locator('#stage [data-r="hint"]');
-      if(await hint.count()!==1)failures.push("wordsearch: campaign hint control is missing");
+      if(await hint.count()!==1)failures.push("wordsearch: campaign engine did not mount its board and hint UI: "+JSON.stringify(diagnostic));
       else{
        await hint.click();
        const toast=await page.locator("#toast").innerText().catch(()=>"");

@@ -706,6 +706,27 @@ const {chromium}=require("playwright");
   assert.ok(backup.profileSame&&backup.saveSame&&backup.statSame&&backup.ledgerSame,"UM2 round-trip preserves profile, save, statistics and ledger: "+JSON.stringify(backup));
   assert.ok(backup.reassembled,"UM2 parts reassemble correctly even when received out of order: "+JSON.stringify(backup));
   assert.ok(backup.corruptRejected,"UM2 rejects a modified payload checksum");
+  // Responsive acceptance: revisit every primary portal section at narrow, common and landscape viewports.
+  const responsive=[];
+  for(const viewport of [{width:320,height:720},{width:360,height:800},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
+   await page.setViewportSize(viewport);
+   for(const section of ["Главная","Игры","Магазин","Профиль","Ещё"]){
+    await nav(section);
+    await page.waitForTimeout(40);
+    const metrics=await page.evaluate(()=>({
+     viewport:document.documentElement.clientWidth,
+     document:document.documentElement.scrollWidth,
+     stage:document.getElementById("stage")?.clientWidth||0,
+     stageScroll:document.getElementById("stage")?.scrollWidth||0,
+     nav:document.getElementById("umPortalNav")?.getBoundingClientRect().width||0
+    }));
+    responsive.push({viewport,section,...metrics});
+    assert.ok(metrics.document<=metrics.viewport+1,"horizontal page overflow at "+viewport.width+"x"+viewport.height+" on "+section+": "+JSON.stringify(metrics));
+    assert.ok(metrics.stage<=metrics.viewport+1,"portal stage exceeds viewport at "+viewport.width+"x"+viewport.height+" on "+section+": "+JSON.stringify(metrics));
+    assert.ok(metrics.nav===0||metrics.nav<=metrics.viewport+1,"portal navigation exceeds viewport at "+viewport.width+"x"+viewport.height+" on "+section+": "+JSON.stringify(metrics));
+   }
+  }
+  console.log("Responsive portal viewport sweep: "+JSON.stringify(responsive));
   console.log("Portal browser smoke: 32 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

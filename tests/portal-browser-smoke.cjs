@@ -461,7 +461,7 @@ const {chromium}=require("playwright");
      const before=await page.evaluate(()=>({lives:Play.state?.lives,tries:Play.state?.tries,ans:Play.state?.ans}));
      if(before.lives==null||before.tries==null)failures.push("chain: initial chain state is missing");
      else{
-      await page.locator('#stage input[aria-label="Итог цепочки"]').fill("987654321");
+      await page.locator('#stage input[aria-label="Итог цепочки"]').fill(String(Number(before.ans)+1));
       await page.locator("#stage .chn-in button").click();
       const after=await page.evaluate(()=>({lives:Play.state?.lives,tries:Play.state?.tries,input:Play.state?.input}));
       if(after.lives!==before.lives-1||after.tries!==before.tries+1||after.input!=="")failures.push("chain: wrong submitted total did not consume one life and clear the input: "+JSON.stringify({before,after}));

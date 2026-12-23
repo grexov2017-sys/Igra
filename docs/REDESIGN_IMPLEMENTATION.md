@@ -1747,3 +1747,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Reduced the minimum height of the top and bottom point rows and board padding while keeping checker stacks legible; all 24 points, the central bar and both home halves remain intact.
 - Added a 320×720 Chromium regression checking the board's maximum height, all 24 point hit areas, no horizontal overflow and no overlap with the fixed bottom dock.
 - This checks the emulated narrow viewport; real-device Android touch and rotation acceptance remains separate.
+
+### Mobile browser + offline standalone acceptance — 2026-12-23
+
+- Source/test commit `b128b19c9b91ac24bac8b7df354c8c7aeae61fec`: Portal Static #51349578954 completed SUCCESS; Portal Mobile Browser Smoke #51349579030 completed SUCCESS.
+- Mobile Chromium verified all 37 core games in the multi-file portal, then verified all 37 core games plus the coloring album in the generated standalone HTML with network access disabled. The workflow uploaded visual-review artifact `portal-game-visual-review-51349579030`.
+- The workflow published standalone distribution in commit `3dacbd195c23d2f3f7d63804b24df9e7020c4262`. `dist/Igra-standalone.html` blob SHA: `8b22546472623410720f05e149972183bd72a23e`. This is a verified CI publication, not a physical-device release acceptance.
+- Visual artifact review reconfirmed that the coloring album currently advertises 10,000 images but contains only ten base vector compositions with tiny index-based shifts. This is a real content-quality defect, not merely a screenshot preference. The next coloring task is to create genuinely distinct, category-appropriate original illustrations, make the displayed catalogue count truthful, and extend editor navigation/interaction while preserving `umColoring.album.v1`, `umColoring.paint.v1`, existing paintings and sequential unlock semantics.
+- Chromium automation does not replace physical Android Chrome/WebView testing. Device touch, orientation, process-kill/restore and extended-session acceptance remain outstanding; backend/Supabase remains blocked.

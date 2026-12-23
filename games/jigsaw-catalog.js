@@ -43,6 +43,34 @@ function normalize(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:license.toUpperCase(),licenseVersion:String(x.license_version||""),licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
+function normalizeCommons(x,t){
+ if(!x||!x.id||x.theme!==t.id)return null;
+ var imageUrl=safeHttps(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
+ if(!imageUrl||!sourceUrl||!licenseUrl)return null;
+ var license=String(x.license||"").toUpperCase();
+ if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;
+ var width=Number(x.width)||0,height=Number(x.height)||0;
+ if(width<1200||height<800)return null;
+ var creator=String(x.creator||"").trim();if(!creator)return null;
+ return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnailUrl)||imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:String(x.licenseVersion||""),licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
+}
+function seedCommonsCollections(){
+ var seed=root.UMJigsawCommonsSeed;
+ if(!seed||!seed.themes)return;
+ THEMES.forEach(function(t){
+  var previous=collected[t.id],items=previous&&Array.isArray(previous.items)?previous.items.slice():[],seen=Object.create(null);
+  items.forEach(function(item){if(item&&item.id){seen[item.id]=true;globallyClaimed[item.id]=t.id;}});
+  (Array.isArray(seed.themes[t.id])?seed.themes[t.id]:[]).forEach(function(raw){
+   if(items.length>=TARGET)return;
+   var item=normalizeCommons(raw,t);
+   if(!item||seen[item.id]||globallyClaimed[item.id])return;
+   seen[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);
+  });
+  if(items.length)collected[t.id]={theme:t.id,name:t.name,target:TARGET,items:items,uniqueCount:items.length,complete:items.length>=TARGET,queries:previous&&Array.isArray(previous.queries)?previous.queries:[],shortfall:Math.max(0,TARGET-items.length)};
+ });
+ persistCollections();
+}
+seedCommonsCollections();
 function waitMs(ms){return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,ms);});}
 function retryDelay(response,attempt){
  var header=response&&response.headers&&response.headers.get?response.headers.get("Retry-After"):null;
@@ -120,5 +148,5 @@ function collectAll(onProgress){
  return chain.then(function(){return{themes:results,uniqueCount:results.reduce(function(n,x){return n+x.uniqueCount;},0),target:TARGET*THEMES.length,complete:results.every(function(x){return x.complete;})};});
 }
 function loadedCount(){var ids=Object.create(null);Object.keys(cache).forEach(function(k){cache[k].items.forEach(function(x){ids[x.id]=1;});});Object.keys(collected).forEach(function(k){collected[k].items.forEach(function(x){ids[x.id]=1;});});return Object.keys(ids).length;}
-root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);collecting=Object.create(null);try{if(root.localStorage)root.localStorage.removeItem(STORAGE_KEY);}catch(e){}}};
+root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);collecting=Object.create(null);try{if(root.localStorage)root.localStorage.removeItem(STORAGE_KEY);}catch(e){}seedCommonsCollections();}};
 })(typeof window!=="undefined"?window:globalThis);

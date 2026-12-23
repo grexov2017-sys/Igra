@@ -8,11 +8,13 @@ function replaceOne(re,replacement,label){const hits=html.match(re)||[];if(hits.
 const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
 const coloring=read("games/coloring.js").replace(/<\/script/gi,"<\\/script");
+const jigsawCommonsCatalog=read("games/jigsaw-commons-catalog.js").replace(/<\/script/gi,"<\\/script");
 const jigsawCatalog=read("games/jigsaw-catalog.js").replace(/<\/script/gi,"<\\/script");
 const extraGames=read("games/extra-games.js").replace(/<\/script/gi,"<\\/script");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
 replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/slovolov.js">\n'+slovolov+'\n</script>',"Slovolov script");
+replaceOne(/<script\b[^>]*src=["']games\/jigsaw-commons-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-commons-catalog.js">\n'+jigsawCommonsCatalog+'\n</script>',"Jigsaw Commons catalog seed");
 replaceOne(/<script\b[^>]*src=["']games\/jigsaw-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-catalog.js">\n'+jigsawCatalog+'\n</script>',"Jigsaw catalog");
 replaceOne(/<script\b[^>]*src=["\']games\/extra-games\.js["\'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/extra-games.js">\n'+extraGames+'\n</script>',"Extra games script");
 replaceOne(/<script\b[^>]*src=["']games\/coloring\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/coloring.js">\n'+coloring+'\n</script>',"Coloring script");

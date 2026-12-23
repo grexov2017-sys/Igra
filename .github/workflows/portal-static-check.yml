@@ -110,7 +110,7 @@ jobs:
       - name: Verify five restored game engines and rules
         run: node tests/extra-games-rules.test.cjs
       - name: Verify 1,000-image licensed jigsaw catalog source and filters
-        run: node tests/jigsaw-catalog.test.cjs
+        run: node tests/jigsaw-catalog.test.cjs && node tests/jigsaw-commons-catalog.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

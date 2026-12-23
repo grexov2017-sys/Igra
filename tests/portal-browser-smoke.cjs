@@ -111,6 +111,23 @@ const {chromium}=require("playwright");
       if(restoredX!==initialX)failures.push("tetris: opposite touch control did not restore the piece column");
      }
     }
+    if(key==="g2048"){
+     const before=await page.evaluate(()=>({grid:JSON.stringify(Play.state?.grid),moves:Play.state?.moves}));
+     let moved=false;
+     for(const label of ["Ход ◀","Ход ▲","Ход ▶","Ход ▼"]){
+      await page.locator("#stage button[aria-label=\""+label+"\"]").click();
+      const moves=await page.evaluate(()=>Play.state?.moves);
+      if(moves>before.moves){moved=true;break;}
+     }
+     if(!moved)failures.push("2048: no direction button produced a legal tile move");
+     else{
+      const undo=page.locator("#stage .acts button").filter({hasText:"Отменить ход"});
+      if(!(await undo.isEnabled()))failures.push("2048: undo did not become available after a move");
+      else await undo.click();
+      const restored=await page.evaluate(()=>({moves:Play.state?.moves,grid:JSON.stringify(Play.state?.grid)}));
+      if(restored.moves!==before.moves||restored.grid!==before.grid)failures.push("2048: undo did not restore the original board: "+JSON.stringify(restored));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

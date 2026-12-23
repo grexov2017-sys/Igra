@@ -34511,10 +34511,30 @@ UMNY MOZG — ЕДИНЫЙ ПОЭТАПНЫЙ ПЛАН РАЗРАБОТКИ
     return checks;
   }
   function diagnostics() {
-    var ids = Object.keys(adapters);
-    return { version: 1, registered: ids, expected: ["chess", "checkers", "sea", "backgammon"],
-      missing: ["chess", "checkers", "sea", "backgammon"].filter(function (id) { return ids.indexOf(id) < 0; }),
-      hubSelfTest: selfTest() };
+    var ids = Object.keys(adapters), expected = ["chess", "checkers", "sea", "backgammon"];
+    var debug = w.__UM_DEBUG__ || null;
+    var status = w.__UM_SMART_BRAIN_ADAPTER_STATUS__ || null;
+    var errors = {
+      installer: w.__UM_SMART_BRAIN_ADAPTER_ERROR__ || null,
+      chess: w.__UM_SMART_BRAIN_CHESS_ADAPTER_ERROR__ || null,
+      checkers: w.__UM_SMART_BRAIN_CHECKERS_ADAPTER_ERROR__ || null,
+      sea: w.__UM_SMART_BRAIN_SEA_ADAPTER_ERROR__ || null,
+      backgammon: w.__UM_SMART_BRAIN_BACKGAMMON_ADAPTER_ERROR__ || null
+    };
+    return {
+      version: 1,
+      debugBridgeReady: !!debug,
+      adapterInstallerFinished: !!w.__UM_SMART_BRAIN_ADAPTERS_V2__,
+      adapterStatus: status,
+      registered: ids,
+      expected: expected,
+      missing: expected.filter(function (id) { return ids.indexOf(id) < 0; }),
+      adapterErrors: errors,
+      ready: !!debug && !!w.__UM_SMART_BRAIN_ADAPTERS_V2__ &&
+        expected.every(function (id) { return ids.indexOf(id) >= 0; }) &&
+        !Object.keys(errors).some(function (key) { return !!errors[key]; }),
+      hubSelfTest: selfTest()
+    };
   }
   function observe(id, outcome) {
     var p = profile(id), result = outcome === "win" ? "win" : (outcome === "loss" ? "loss" : "draw");
@@ -34707,6 +34727,12 @@ install();
 =====================================================================
 -->
 
+<!-- SMART BRAIN AI READINESS CHECK · 2026-12-23:
+     diagnostics() now distinguishes shared-hub self-test success from runtime readiness.
+     It reports the debug bridge, adapter installer completion, registered/missing
+     adapters, per-adapter installation errors, and a combined ready flag. This is
+     diagnostic reporting only; it does not change move selection or game rules.
+-->
 <!-- SMART BRAIN AI HUB DIAGNOSTICS · 2026-12-23:
      Added a non-invasive Hub self-test for valid candidate acceptance, illegal
      candidate rejection, and empty legal-move handling. The temporary synthetic

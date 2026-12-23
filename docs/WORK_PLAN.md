@@ -1614,3 +1614,11 @@
 - Coloring category cards now allow their text flex item to shrink and use responsive type/padding so long Russian names remain fully visible on narrow screens.
 - Browser smoke now checks circular bubble geometry, occupied-column rejection, five-miss ceiling shift, a three-bubble clear plus detached-island removal, and all 10 coloring labels at 320px and 390px. These assertions run in multi-file and standalone modes.
 - Awaiting CI on this commit; do not treat either visual fix as accepted until both workflows pass and the new standalone is published.
+
+
+### Coloring label assertion selector correction — 2026-12-23
+
+- Portal Mobile Browser Smoke #51311458810 confirmed the Bubble Shooter circle, blocked-column, ceiling-shift and floating-island assertions passed.
+- The same run failed only because the new coloring label test counted 24 image cards in addition to the 10 category cards. The reported category label bounds themselves fit within their cards at both 320px and 390px.
+- Added a stable `data-coloring-category` marker to the 10 category buttons and narrowed the assertion to those controls. This corrects the test scope; it does not weaken the clipping check.
+- Re-run all three CI workflows before accepting the changes.

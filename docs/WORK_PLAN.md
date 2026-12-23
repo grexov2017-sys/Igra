@@ -1637,3 +1637,13 @@
 - Portal Mobile Browser Smoke #51312923563 failed only in the new grid column-count assertion: the test source used an over-escaped whitespace regex, so a valid two-column computed style was counted as one. The reported card bounds were correct and all 10 labels were contained within their cards.
 - The 38-image review artifact visually confirms the intended responsive result: one column at 320px with complete “Подводный мир”, and the two-column layout remains the intended target at 390px. No product-code change was needed.
 - Corrected the test regex to split computed CSS grid tracks on actual whitespace. Re-run all CI workflows; do not weaken the expected one-column/ two-column assertions.
+
+
+## Визуальная переработка четырёх игр — 2026-12-23
+
+- По требованию пользователя признано, что текущие скриншоты «Шариков», «Раскрасок», «Нард» и «Пазлов» не соответствуют ожидаемому уровню законченной игры.
+- Создан контракт `docs/GAME_VISUAL_REWORK.md`: зафиксированы фирменные токены из `Hello World.html` (тёмный navy, cyan/violet/gold/mint, поверхности/радиусы/touch targets) и точные требования к графике, правилам, управлению, адаптивности, сохранениям и тестам.
+- Подтверждённые проблемы реализации: Bubble Shooter стреляет по выбранной колонке, Backgammon отображает точки кнопками, Jigsaw меняет квадратные тайлы местами, Coloring использует 12×12 числовую сетку вместо line-art.
+- Изучены внешние источники по правилам Bubble Shooter, официальным базовым правилам Backgammon, цифровому jigsaw drag/snap/trays и UX раскрасок (line art, fill, palettes, undo/redo, zoom/pan). Ссылки и требования записаны в контракте.
+- Issue #5 обновлён. Следующая работа — реализовать игры по одной с тестами и визуальной приёмкой, не ограничиваясь зелёным CI. Не копировать чужие игровые интерфейсы; все детали и рисунки должны быть оригинальными в стиле «Умного мозга».
+- Сервер/Supabase остаётся заблокирован до завершения локальной визуальной и функциональной приёмки всех игр.

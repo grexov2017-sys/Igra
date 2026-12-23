@@ -844,10 +844,19 @@ const {chromium}=require("playwright");
      return{before,after:{type:Play.type,hasState:!!Play.state,navHidden:!!document.getElementById("umPortalNav")?.hidden}};
     });
     if(lifecycle.after.type!==key||!lifecycle.after.hasState||!lifecycle.after.navHidden)failures.push(key+": window blur/focus cycle lost or exposed the active game "+JSON.stringify(lifecycle));
-    const exit=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false};b.click();return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
+    const exit=await page.evaluate(()=>{
+     const b=document.getElementById("btnHome"),s=Play.state,type=Play.stateType||Play.type;
+     if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false,handles:[],cleared:[]};
+     const fields={chain:["timer","_h2","cdT"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
+     const handles=(fields[type]||[]).map(k=>s&&s[k]).filter(Boolean),cleared=[],nativeClear=window.clearInterval;
+     window.clearInterval=function(id){if(handles.indexOf(id)>=0)cleared.push(id);return nativeClear.call(window,id);};
+     try{b.click();}finally{window.clearInterval=nativeClear;}
+     return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden,handles,cleared};
+    });
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");
     if(!exit.nav)failures.push(key+": navigation not restored");
+    if(exit.handles.some(h=>!exit.cleared.includes(h)))failures.push(key+": game exit did not clear all owned interval handles "+JSON.stringify(exit));
     if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }

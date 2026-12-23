@@ -10,13 +10,15 @@ const {chromium}=require("playwright");
   await page.goto(origin+"/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
   const bundle=await page.evaluate(()=>({
-   order:ORDER.slice(),catalog:Object.keys(META),
-   missing:ORDER.filter(k=>!G[k]||typeof G[k].gen!=="function"||typeof G[k].draw!=="function"),
+   order:ORDER.filter(k=>k!=="coloring"),allOrder:ORDER.slice(),catalog:Object.keys(META),
+   missing:ORDER.filter(k=>k!=="coloring"&&(!G[k]||typeof G[k].gen!=="function"||typeof G[k].draw!=="function")),
    extraInline:Array.from(document.scripts).some(s=>s.getAttribute("data-um-bundle")==="games/extra-games.js"&&!s.src),
    extraExternal:Array.from(document.scripts).filter(s=>/games\/extra-games\.js(?:$|\?)/.test(s.src)).length
   }));
   assert.equal(bundle.order.length,38,"standalone preserves all 38 core game keys");
   assert.equal(new Set(bundle.order).size,38,"standalone core game keys are unique");
+  assert.equal(bundle.allOrder.length,39,"standalone launch order includes 38 games plus coloring");
+  assert.ok(bundle.allOrder.includes("coloring"),"coloring album remains an additional catalogue entry");
   assert.equal(bundle.catalog.length,39,"standalone catalog includes 38 games plus coloring");
   assert.deepEqual(bundle.missing,[],"all 38 game adapters are present in the standalone bundle");
   assert.ok(bundle.extraInline,"the six restored game adapters are inlined in the standalone HTML");

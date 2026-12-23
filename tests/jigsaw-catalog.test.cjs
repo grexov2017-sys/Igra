@@ -54,8 +54,10 @@ assert.equal(c.pageSize,20);
  const partialStore={};
  const partialStorage={getItem(k){return partialStore[k]||null;},setItem(k,v){partialStore[k]=v;},removeItem(k){delete partialStore[k];}};
  let failPageTwo=true;
+ const requestedPages=[];
  function partialFetch(url){
   const u=new URL(url),page=Number(u.searchParams.get("page")),token=u.searchParams.get("q").split(" ")[0];
+  requestedPages.push({token,page});
   if(page===2&&failPageTwo){failPageTwo=false;return Promise.resolve({ok:false,status:503,json:()=>Promise.resolve({})});}
   const results=Array.from({length:20},(_,i)=>({id:token+"-"+page+"-"+i,title:"Image "+i,url:"https://images.example.test/"+token+"-"+page+"-"+i+".jpg",thumbnail:"https://images.example.test/thumb-"+token+"-"+page+"-"+i+".jpg",foreign_landing_url:"https://source.example.test/"+token+"-"+page+"-"+i,license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",creator:"Creator",creator_url:"https://creator.example.test",width:2400,height:1600}));
   return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
@@ -70,7 +72,11 @@ assert.equal(c.pageSize,20);
  const resumed=await resumedWindow.UMJigsawCatalog.collectTheme("nature");
  assert.equal(resumed.uniqueCount,100,"a partial category resumes and fills its remaining slots after reload");
  assert.equal(resumed.complete,true,"resumed collection is marked complete only at 100 images");
- console.log("Jigsaw catalog recovery: partial Openverse results persist and resume after reload.");
+ assert.equal(requestedPages.filter(x=>x.token==="mountain"&&x.page===1).length,1,"resume must not refetch the already completed first page");
+ assert.equal(requestedPages.filter(x=>x.token==="mountain"&&x.page===2).length,2,"only the failed page is retried");
+ const persisted=JSON.parse(partialStore["um.jigsaw.catalog.v2"]).themes.nature.queries;
+ assert.ok(persisted.some(x=>x.variant===0&&x.page===1&&x.pageCount===5),"successful page metadata includes pageCount for safe resume");
+ console.log("Jigsaw catalog recovery: successful pages are checkpointed and only unfinished pages are fetched after reload.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
 // Deterministic full-catalog simulation: ten independent categories, 100 items each.

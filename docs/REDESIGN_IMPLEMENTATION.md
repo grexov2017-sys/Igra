@@ -2,7 +2,7 @@
 
 ## Status
 
-Текущее решение пользователя от 2026-12-21: Poker и Durak исключены из активного продукта и standalone. Текущий объём — 32 основные игры; приоритет — их индивидуальная логика, порядок уровней и мобильная компоновка.
+Текущее решение пользователя от 2026-12-23: Poker и Durak исключены из активного продукта и standalone. Текущий объём — 38 основных игр в одном каталоге плюс отдельный альбом раскрасок; приоритет — индивидуальная логика, правила и мобильная компоновка всех 38.
 
 This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 
@@ -1584,3 +1584,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Updated `tests/portal-browser-smoke.cjs` with targeted UI/rules flows for the six restored games: Tic-Tac-Toe winner/draw/AI blocking and local turns; Backgammon dice, self-test and a legal move; Solitaire stock draw, waste selection and redeal; Jigsaw swap, deselect and regenerate; Drawing palette, brush size, pointer stroke, undo and clear; Bubbles deterministic three-match and win.
 - Smoke test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Portal Static and Mobile Browser Smoke pending. Browser workflow already covers `games/**` and has explicit 38-game multi-file/standalone steps; static workflow checks extra-games syntax and all 38 adapters/categories.
 - No Android physical acceptance yet. The 38 games remain unaccepted until both browser runs pass and the separate device checklist is completed.
+
+
+### 38-game restoration — baseline automated acceptance (2026-12-23)
+
+- Restored six missing source modules (`tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`) into `games/extra-games.js`; registered all 38 core keys in `ORDER`, `META`, `GAME_LOCK`, and portal category mapping. Coloring remains a separate additional catalog card (39 cards total); Poker/Durak remain excluded.
+- `scripts/build-standalone.cjs` now inlines `games/extra-games.js`. The browser workflow builds the standalone artifact and commits the verified distribution after smoke success.
+- Portal Mobile Browser Smoke #51290966948 SUCCESS: all 38 core games + coloring launch, render, survive mobile viewport checks and exit in multi-file and standalone. Targeted actions cover all six restored games. Portal Static #51291494908 SUCCESS: syntax and six restored game engine tests, including Tic-Tac-Toe AI, Backgammon search/generator, Solitaire 52-card deck, Jigsaw permutations, Drawing state and Bubble Shooter board; Backgammon delayed AI timer cleanup.
+- Extended interaction coverage was added afterward: Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw final solve/win, Drawing PNG download. Dedicated standalone browser test checks 38 adapters are inline and no adjacent extra-games file is required. Latest runs are in progress; do not mark extended acceptance until they finish.
+- Physical Android Chrome/WebView remains untested. Backend/Supabase remains blocked until local acceptance is complete.

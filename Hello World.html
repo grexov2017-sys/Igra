@@ -23173,11 +23173,18 @@ btn.style.flex="0 0 auto";btn.style.minWidth="64px";
 btn.title="Словарь игры";
 btn.onclick=function(){openOv();};
 acts.appendChild(btn);paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5DictPro)return;
 W.__w5DictPro={topUp:topUp,stats:function(){return{n:Object.keys(nouns).length,g:Object.keys(guess).length,busy:busy};}};
 seed();topUp(false);
-setInterval(ensureBtn,1200);
+watchStage(ensureBtn,1200);
 W.addEventListener("online",function(){topUp(false);});
 D.addEventListener("visibilitychange",function(){if(!D.hidden)topUp(false);});}
 function poll(){A=W.__UM_DEBUG__;if(A&&A.DB&&A.Play){install();return;}if(tries++<300)setTimeout(poll,120);}
@@ -23383,12 +23390,19 @@ btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
 btn.style.flex="0 0 auto";btn.style.minWidth="64px";btn.title="Словарь игры";
 btn.onclick=function(){openOv();};
 acts.appendChild(btn);paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5SrvDict)return;W.__w5SrvDict=1;
 W.__w5DictPro={topUp:topUp,stats:function(){var c=counts();return{n:c.n,g:c.g,busy:busy,src:lastSrc};},publish:function(){serverPublish(true);}};
 seed();
 setTimeout(function(){topUp(false);},1500);
-setInterval(ensureBtn,1200);
+watchStage(ensureBtn,1200);
 W.addEventListener("online",function(){topUp(false);});
 D.addEventListener("visibilitychange",function(){if(!D.hidden)topUp(false);});}
 poll();
@@ -23543,11 +23557,18 @@ btn.onclick=function(){openOv();};acts.appendChild(btn);}
 var ovs=D.querySelectorAll(".ov.on");
 for(var q=0;q<ovs.length;q++){if(ovs[q]!==ov&&/Словарь «/.test(ovs[q].textContent||""))ovs[q].classList.remove("on");}
 paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5DictFix)return;W.__w5DictFix=1;
 W.__w5DictPro={topUp:topUp,stats:function(){var c=counts();return{n:c.n,g:c.g,full:full,busy:busy};}};
 seed();
-setInterval(mount,900);
+watchStage(mount,900);
 setTimeout(function(){topUp(false);},1600);
 W.addEventListener("online",function(){topUp(false);});}
 poll();

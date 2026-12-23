@@ -1528,8 +1528,8 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Physical Android Chrome/WebView acceptance remains open.
 
 
-### ChessPro 200 ms clock background lifecycle — 2026-12-23 (CI pending)
+### ChessPro 200 ms clock background lifecycle — verification complete (2026-12-23)
 
 - Added a dedicated ChessPro clock lifecycle: its 200 ms UI interval stops while the document is hidden, restarts on foreground with an immediate Date.now-based clock catch-up, and is cleared on game finish/cleanup. Social polling, presence and Realtime heartbeat remain available for online play and invites.
 - Browser smoke wraps 200 ms intervals and checks the ChessPro timer independently from the base chess timer across background, foreground and exit. Source dba0afd19a2991405b9d5a18356006106d1f9243; test b66b29eefa5bd5ae234eaba86807687ff3c4bed4.
-- Portal Static and Mobile Browser Smoke pending; Coloring Album Checks #51281904897 SUCCESS.
+- Portal Static #51282021762 SUCCESS (48 steps); Mobile Browser Smoke #51282021837 SUCCESS, all 32 games in multi-file portal and offline standalone; Coloring Album Checks #51281904897 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51282021762 and https://github.com/grexov2017-sys/Igra/actions/runs/51282021837.

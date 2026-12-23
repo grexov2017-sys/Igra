@@ -488,7 +488,7 @@ const {chromium}=require("playwright");
       const p=s.tray[ti],m=p.m,added=m.reduce((n,row)=>n+row.filter(Boolean).length,0);
       for(let r=0;r<=10-m.length;r++)for(let c=0;c<=10-m[0].length;c++){
        let ok=true;for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(m[y][x]&&s.g[(r+y)*10+c+x])ok=false;
-       if(ok)return{ti,r,c,cur:s.cur,filled:s.g.filter(Boolean).length,score:s.score,added};
+       if(ok)return{ti,r,c,cur:s.cur,centerRow:r+((m.length/2)|0),centerCol:c+((m[0].length/2)|0),filled:s.g.filter(Boolean).length,score:s.score,added};
       }
       return{error:"no legal placement found for the first unused piece"};
      });
@@ -496,7 +496,7 @@ const {chromium}=require("playwright");
      else{
       await page.keyboard.press(String(placement.ti+1));
       let row=(placement.cur/10)|0,col=placement.cur%10;
-      const targetRow=placement.r+1,targetCol=placement.c+1;
+      const targetRow=placement.centerRow,targetCol=placement.centerCol;
       while(row>targetRow){await page.keyboard.press("ArrowUp");row--;}
       while(row<targetRow){await page.keyboard.press("ArrowDown");row++;}
       while(col>targetCol){await page.keyboard.press("ArrowLeft");col--;}

@@ -475,14 +475,14 @@ const {chromium}=require("playwright");
     if(key==="gems"){
      const before=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
      await page.locator("#game-crystals-root .cr-boost .cr-b").first().click();
-     const hint=await page.evaluate(()=>({pair:Play.state?.hint,px:Play.state?.ui?.px}));
+     const hint=await page.evaluate(()=>({pair:Play.state?.hint?.pair||Play.state?.hint,px:Play.state?.ui?.px,n:Play.state?.N||8}));
      const canvas=page.locator("#game-crystals-root .cr-cv");
      const rect=await canvas.boundingBox();
      if(!hint.pair||hint.pair.length!==2||!rect||!hint.px)failures.push("gems: hint did not expose a valid canvas swap: "+JSON.stringify(hint));
      else{
       const a=hint.pair[0],b=hint.pair[1],px=hint.px;
-      const x1=rect.x+(a%8+.5)*px,y1=rect.y+(((a/8)|0)+.5)*px;
-      const x2=rect.x+(b%8+.5)*px,y2=rect.y+(((b/8)|0)+.5)*px;
+      const n=hint.n,x1=rect.x+(a%n+.5)*px,y1=rect.y+(((a/n)|0)+.5)*px;
+      const x2=rect.x+(b%n+.5)*px,y2=rect.y+(((b/n)|0)+.5)*px;
       await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move(x2,y2,{steps:5});await page.mouse.up();
       await page.waitForFunction(p=>Play.state&&Play.state.moves<p.moves&&!Play.state.busy,before,{timeout:5000});
       const after=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));

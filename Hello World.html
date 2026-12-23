@@ -23168,6 +23168,8 @@ function ensureBtn(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
 if(btn&&btn.parentNode===acts)return;
+var existing=acts.querySelector('button[title="Словарь игры"]');
+if(existing){btn=existing;btn.onclick=function(){openOv();};paint();return;}
 btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
 btn.style.flex="0 0 auto";btn.style.minWidth="64px";
 btn.title="Словарь игры";
@@ -23386,6 +23388,8 @@ function ensureBtn(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
 if(btn&&btn.parentNode===acts)return;
+var existing=acts.querySelector('button[title="Словарь игры"]');
+if(existing){btn=existing;btn.onclick=function(){openOv();};paint();return;}
 btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
 btn.style.flex="0 0 auto";btn.style.minWidth="64px";btn.title="Словарь игры";
 btn.onclick=function(){openOv();};
@@ -23547,13 +23551,13 @@ paint();}
 function mount(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
-var bs=acts.querySelectorAll("button"),old=null;
-for(var i=0;i<bs.length;i++){if(/^📚/.test(bs[i].textContent||"")){old=bs[i];break;}}
-if(old){btn=old;btn.onclick=function(e){e.preventDefault();openOv();};}
-else if(!btn||!btn.parentNode){
-btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
-btn.style.flex="0 0 auto";btn.style.minWidth="64px";
-btn.onclick=function(){openOv();};acts.appendChild(btn);}
+var bs=acts.querySelectorAll("button"),old=acts.querySelector('button[title="Словарь игры"]');
+if(!old){for(var i=0;i<bs.length;i++){if(/^📚/.test(bs[i].textContent||"")){old=bs[i];break;}}}
+if(old)btn=old;
+else if(!btn||!btn.parentNode){btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";btn.style.flex="0 0 auto";btn.style.minWidth="64px";acts.appendChild(btn);}
+if(btn){btn.title="Словарь игры";btn.onclick=function(e){e.preventDefault();openOv();};}
+var duplicates=acts.querySelectorAll('button[title="Словарь игры"]');
+for(var z=1;z<duplicates.length;z++)duplicates[z].remove();
 var ovs=D.querySelectorAll(".ov.on");
 for(var q=0;q<ovs.length;q++){if(ovs[q]!==ov&&/Словарь «/.test(ovs[q].textContent||""))ovs[q].classList.remove("on");}
 paint();}

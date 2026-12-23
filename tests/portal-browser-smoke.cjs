@@ -127,9 +127,12 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="chess"){
-     const levelButtons=page.locator("#stage .seg.mt10 button");
-     if(await levelButtons.count()<4)failures.push("chess: expected four visible AI difficulty levels");
-     else await levelButtons.first().evaluate(b=>b.click());
+     const more=page.locator('#stage .chesspro-ico[data-a="more"]');
+     if(await more.count()!==1)failures.push("chess: ChessPro settings control is missing");
+     else{
+      await more.click();
+      await page.locator('.chesspro-ov .chesspro-chip[data-lv="0"]').click();
+     }
      const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),hist:Play.state.hist.length,level:Play.state.level}));
      if(before.level!==0)failures.push("chess: selecting the beginner AI level did not update game state: "+JSON.stringify(before));
      else{
@@ -142,12 +145,11 @@ const {chromium}=require("playwright");
        if(playerMove.hist!==1||!playerMove.thinking)failures.push("chess: e2-e4 did not start the AI reply: "+JSON.stringify(playerMove));
        else{
         await page.waitForFunction(()=>Play.state&&Play.state.hist.length>=2&&!Play.state.thinking,{timeout:30000});
-        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,thinking:Play.state?.thinking}));
-        if(afterAI.hist<2||afterAI.thinking||afterAI.undo!==1)failures.push("chess: AI did not complete its reply or preserve the pair-undo snapshot: "+JSON.stringify(afterAI));
+        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?._cp?.undo?.length,thinking:Play.state?.thinking}));
+        if(afterAI.hist<2||afterAI.thinking||afterAI.undo!==2)failures.push("chess: AI did not complete its reply or preserve both pair-undo snapshots: "+JSON.stringify(afterAI));
         else{
-         await page.waitForFunction(()=>{const b=Array.from(document.querySelectorAll("#stage .acts button")).find(x=>x.textContent.includes("↩️ Ход"));return !!b&&!b.disabled;},{timeout:5000});
-         await page.locator("#stage .acts button").filter({hasText:"↩️ Ход"}).click();
-         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg')}));
+         await page.locator('#stage .chesspro-tile[data-a="undo"]').click();
+         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?._cp?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg')}));
          if(restored.hist!==0||restored.undo!==0||JSON.stringify(restored.board)!==JSON.stringify(before.board)||!restored.e2||restored.e4)failures.push("chess: undo did not restore the initial board after the AI reply: "+JSON.stringify(restored));
         }
        }
@@ -281,7 +283,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="stroop"){
-     const first=await page.evaluate(()=>{const s=Play.state?.st,t=s?.trials?.[s.idx];return t?{idx:s.idx,count:s.okc,option:t.cb}:null;});
+     const first=await page.evaluate(()=>{const s=Play.state?.st;return s&&s.trials?.[s.idx]?{idx:s.idx,count:s.okc,option:s.cb}:null;});
      if(!first||first.option<0)failures.push("stroop: first round has no visible correct answer: "+JSON.stringify(first));
      else{
       await page.locator("#stage .st-o").nth(first.option).click();

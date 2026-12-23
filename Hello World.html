@@ -20328,7 +20328,7 @@ function doMove(K,a,b){
 function undo(K){
  if(!K.hist.length||K.over)return;
  var m=K.hist.pop(),t=K.rods[m[1]].pop();K.rods[m[0]].push(t);
- K.moves++;K.sel=-1;snd("tick");sync(K);}
+ K.moves=Math.max(0,K.moves-1);K.sel=-1;snd("tick");sync(K);}
 function win(K){
  if(K.over)return;K.over=true;
  var stars=K.moves<=K.par?3:(K.moves<=K.par+Math.max(2,Math.round(K.par*.25))?2:1);

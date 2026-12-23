@@ -1601,3 +1601,14 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
 - CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
 - Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
+
+
+### Unified 38-game + coloring standalone acceptance — verified (2026-12-23)
+
+- Branch code/test commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`; documentation HEAD before this entry: `dc0625cc58ff48931a0b54c0328fa236dc476742`.
+- Mobile Browser Smoke #51294119065 SUCCESS: every one of the 38 core games plus coloring launches, renders and exits in both multi-file portal and offline standalone; responsive/mobile lifecycle checks passed. Standalone adapter test confirms all 38 core adapters are inlined and no adjacent extra-games JS file is required.
+- Coloring Album Checks #51294119084 SUCCESS: 10 categories, sequential locks/unlocks, persistence, painting, restore, undo, clear, fill-by-number and zoom. The all-keys browser loop also opens coloring and checks its touch UI (144 cells, 320px overflow, paint/undo and locked next image).
+- Portal Static #51294159860 SUCCESS on docs HEAD. Its checks include all six restored game engines and focused rule/campaign/lifecycle suites.
+- Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 39 entries: 38 core games + the separate coloring album. Poker/Durak are excluded.
+- This is automated acceptance, not proof of every conceivable playthrough or physical Android/WebView acceptance. Continue the individual deeper game audit and device checklist. Do not start backend/Supabase yet.
+- CI: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.

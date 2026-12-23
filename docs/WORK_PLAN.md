@@ -1336,3 +1336,13 @@
 - Static checks #51268039571 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51268039571.
 - Keyboard runtime smoke покрывает Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram и Mines; это всё ещё не полная keyboard/accessibility приёмка всех игр.
 - Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+
+### Block Puzzle keyboard controls and Escape routing — 2026-12-23
+
+- Browser smoke #51270154572 SUCCESS на проверенном commit 1c710289d844d496412f5af7bba98c08d8a6448c: multi-file + offline standalone; все 32 игры + альбом. В «Блок-Пазле» проверены стрелки, выбор доступной фигуры цифрой и Escape для снятия выбора; после Escape состояние игры должно оставаться активным при resize/background/blur checks. https://github.com/grexov2017-sys/Igra/actions/runs/51270154572.
+- Static checks #51270154632 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51270154632.
+- Исправлен подтверждённый дефект в Hello World.html: глобальный Escape раньше сразу закрывал игру и не давал адаптеру «Блок-Пазла» выполнить собственную команду Escape (снять выбранную фигуру). Теперь событие сначала передаётся G.block.key; если адаптер обработал его, каталог не открывается. Статическая проверка закрепляет этот контракт.
+- Browser workflow автоматически пересобрал dist/Igra-standalone.html и создал commit 8438c2b3c4223d273af5d352bee96051598ce9b0 (build: publish verified standalone Igra distribution [skip ci]).
+- Клавиатурные runtime проверки покрывают Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram, Mines и Block Puzzle. Остальные игры и полная accessibility приёмка остаются в работе.

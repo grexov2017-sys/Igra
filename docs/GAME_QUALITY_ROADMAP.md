@@ -5,8 +5,8 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
-- Browser smoke #51268039584 SUCCESS: multi-file + offline standalone; все 32 игры + альбом; keyboard runtime для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram и Mines; campaign win → next-level → reload → dashboard continue. https://github.com/grexov2017-sys/Igra/actions/runs/51268039584.
-- Static checks #51268039571 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51268039571.
+- Browser smoke #51270154572 SUCCESS: multi-file + offline standalone; все 32 игры + альбом; keyboard runtime для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram, Mines и Block Puzzle; Escape routing regression fix; campaign win → next-level → reload → dashboard continue. https://github.com/grexov2017-sys/Igra/actions/runs/51270154572.
+- Static checks #51270154632 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51270154632.
 - Физическая Android Chrome/WebView-приёмка, ручная проверка touch targets, клавиатуры и process kill/restore остаются открытыми.
 
 - Browser smoke #51265126755 SUCCESS: multi-file + offline standalone; все 32 игры + альбом; Tetris + 2048 keyboard arrows; campaign win → in-game Next → reload → dashboard continue. https://github.com/grexov2017-sys/Igra/actions/runs/51265126755.

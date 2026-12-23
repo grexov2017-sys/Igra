@@ -1409,3 +1409,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Browser smoke #51268039584 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. После UI-постановки флага «Сапёр» получает Arrow-key и проверяет обновление индекса курсора на соседнюю клетку. https://github.com/grexov2017-sys/Igra/actions/runs/51268039584.
 - Static checks #51268039571 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51268039571.
 - Keyboard smoke покрывает Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram и Mines; полная keyboard/accessibility приёмка остальных игр и физический Android Chrome/WebView остаются открытыми.
+
+
+
+### Block Puzzle: Escape routing regression fix — 2026-12-23
+
+- Browser smoke #51270154572 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. Для «Блок-Пазла» проверены Arrow-навигация, выбор фигуры цифровой клавишей и Escape: выбор снимается, но игра остаётся открытой; последующие resize, visibility и blur/focus checks сохраняют состояние. https://github.com/grexov2017-sys/Igra/actions/runs/51270154572.
+- Static checks #51270154632 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51270154632.
+- Найден и исправлен реальный конфликт: глобальный Escape handler вызывал Screens.games() до обработки клавиши адаптером Block Puzzle. В глобальном handler добавлена адресная передача Escape в G.block.key; проверка workflow теперь требует этот порядок.
+- Verified standalone был автоматически обновлён workflow build-коммитом 8438c2b3c4223d273af5d352bee96051598ce9b0.
+- Физическая Android Chrome/WebView-приёмка и полная клавиатурная доступность остальных игр остаются открытыми.

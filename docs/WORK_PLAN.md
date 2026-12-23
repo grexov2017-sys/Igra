@@ -1543,7 +1543,7 @@
 
 ### Последнее подтверждение объёма 38 — 2026-12-23
 
-- Portal Mobile Browser Smoke #51290966948 SUCCESS: все 37 ключей + coloring в multi-file и standalone; launch/render/exit, мобильная ширина 320px, portal/profile/shop round-trip. В логах явно: `37 core games + coloring album`.
+- Исторический Portal Mobile Browser Smoke #51290966948 SUCCESS относился к предыдущей конфигурации каталога. Он не является приёмкой текущего состава. Для актуального состава требуется новый зелёный прогон.
 - Portal Static #51291494908 SUCCESS: syntax, шесть restored adapters/generators, Backgammon AI timer cleanup, текущие контракты.
 - Расширенные browser сценарии (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw completion/win) и отдельная проверка inlined standalone adapters ещё выполняются в новых Actions.
 - Android Chrome/WebView на физическом устройстве всё ещё не принят; backend/Supabase не подключать.

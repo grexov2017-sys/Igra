@@ -169,7 +169,7 @@ assert.match(hard,/watchStage\(function\(\)\{/);
 assert.doesNotMatch(hard,/setInterval\(function\(\)\{\s*var s=cur\(\);\s*if\(s\)paint\(s\);/,
   "hard-mode painter must not keep a page-wide polling timer");
 {
-  const body=snippet(hard,"function watchStage(fn,ms){","function stat()");
+  const body=snippet(hard,"function watchStage(fn,ms){","function rules(s)");
   const target={},observed=[],calls=[];
   class Observer{constructor(fn){this.fn=fn;}observe(root,options){observed.push({root,options});}}
   let intervals=0;

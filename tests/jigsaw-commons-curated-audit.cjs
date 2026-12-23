@@ -17,7 +17,7 @@ const themes=[
 async function api(params,attempt=0){
  const url=new URL(endpoint);Object.entries({...params,action:"query",format:"json",formatversion:"2",maxlag:"5"}).forEach(([key,value])=>url.searchParams.set(key,value));
  let response,data;
- try{response=await fetch(url,{headers});data=await response.json();}
+ try{response=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});data=await response.json();}
  catch(error){if(attempt>=3)throw error;await sleep(2000*2**attempt);return api(params,attempt+1);}
  if(response.ok&&!data.error)return data;
  const code=data.error?.code||"HTTP "+response.status;

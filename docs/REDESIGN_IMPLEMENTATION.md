@@ -1486,3 +1486,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Regression: tests/sea-battle-lifecycle.test.cjs расширен dynamic VM сценариями; текущий Portal Static #51278398068 ещё выполняется. Mobile Browser Smoke #51277938123 завершил все шаги успешно для 32 игр и offline standalone. Новый smoke #51278398143 ещё выполняется. Coloring Album Checks #51278398124 SUCCESS.
 - CI URLs: https://github.com/grexov2017-sys/Igra/actions/runs/51278398068, https://github.com/grexov2017-sys/Igra/actions/runs/51278398143, https://github.com/grexov2017-sys/Igra/actions/runs/51278398124.
 - Physical Android Chrome/WebView acceptance remains open.
+
+
+### Lifecycle CI verification — Wordle and Sea Battle — 2026-12-23
+
+- Wordle: Portal Static #51277774504 SUCCESS and Mobile Browser Smoke #51277813723 SUCCESS; all 32 games and offline standalone passed. Coloring Album Checks #51277744716 SUCCESS. Dictionary and hard-mode stage observers are verified.
+- Sea Battle bonus timer: fixed the BS2 script closure after static VM evaluation caught a syntax error; corrected the test harness's cross-realm observer-options assertion. Portal Static #51279133606 SUCCESS (test commit f465c5636463bfbbab8a18624e12423440afcc7b). Mobile Browser Smoke #51278759072 SUCCESS (source commit c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe), all 32 games + offline standalone. Coloring Album Checks #51278759145 SUCCESS.
+- No backend/Supabase, main, production or user-save changes. Physical Android Chrome/WebView and actual OS process-kill tests remain open.

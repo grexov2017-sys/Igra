@@ -16520,7 +16520,22 @@ rvPublish();
 win.__UM_DEBUG__={CH:CH,Brain:ChessBrain,CK:CheckersCore,CKAI:CheckersAI,UMX:UMX,
 G:G,META:META,ORDER:Object.keys(META),Play:Play,DB:DB,Save:Save,Stat:Stat,Ledger:Ledger,UM13:UM13,Screens:Screens,
 Snd:Snd,Music:Music,FX:FX,THM:THM,Achiev:Achiev,toast:toast,mount:mount,E:E,esc:esc,clamp:clamp,
-saveAll:saveAll,saveFull:saveFull,recover:recover,engineTest:function(){return _engineTest;}};
+saveAll:saveAll,saveFull:saveFull,recover:recover,engineTest:function(){return _engineTest;},
+runAIRegression:function(){
+ var report={startedAt:Date.now(),chess:null,hub:null,backgammon:null,adapters:null,complete:false};
+ var tasks=[];
+ try{tasks.push(ChessBrain.test().then(function(r){report.chess=r;},function(e){report.chess={ok:false,error:String(e&&e.message||e)};}));}
+ catch(e){report.chess={ok:false,error:String(e&&e.message||e)};}
+ try{if(w.SmartBrainAI){report.hub=w.SmartBrainAI.selfTest();report.adapters=w.SmartBrainAI.diagnostics();}else report.hub={ok:false,error:"smart-brain-ai-unavailable"};}
+ catch(e){report.hub={ok:false,error:String(e&&e.message||e)};}
+ try{if(w.UMBackgammonRules&&typeof w.UMBackgammonRules.selfTest==="function")report.backgammon=w.UMBackgammonRules.selfTest();}
+ catch(e){report.backgammon={passed:false,error:String(e&&e.message||e)};}
+ return Promise.all(tasks).then(function(){
+  report.finishedAt=Date.now();
+  report.complete=!!(report.chess&&report.chess.ok&&report.hub&&report.hub.passed&&report.backgammon&&report.backgammon.passed&&report.adapters&&report.adapters.ready);
+  return report;
+ });
+}};
 var _booted=false,_splashGone=false;
 function killSplash(){
 if(_splashGone)return;

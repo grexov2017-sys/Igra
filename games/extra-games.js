@@ -14,7 +14,7 @@ function solve(b,turn,ai,depth,alpha,beta){
 }
 function bestMove(b,ai){var ms=moves(b),best=-Infinity,choice=ms[0];for(var i=0;i<ms.length;i++){var p=ms[i];b[p]=ai;var v=solve(b,ai==="X"?"O":"X",ai,0,-Infinity,Infinity);b[p]=null;if(v>best){best=v;choice=p;}}return choice;}
 function mountGame(S){
- var root=E("div","card rise"),bar=E("div","chips"),status=E("div","task"),grid=E("div","um-ttt-grid"),actions=E("div","row mt10");
+ var root=E("div","card rise"),bar=E("div","chips"),status=E("div","task"),grid=E("div","um-ttt-grid"),actions=E("div","row mt10");root.setAttribute("data-game-root","tictactoe");
  bar.appendChild(E("span","chip acc","⭕ Крестики-нолики"));bar.appendChild(E("span","chip",S.mode==="local"?"Два игрока":"Против ИИ"));
  root.appendChild(bar);root.appendChild(status);grid.setAttribute("role","group");grid.setAttribute("aria-label","Поле крестики-нолики");
  function finish(){var w=winner(S.board);if(!w)return false;S.done=true;status.textContent=w==="draw"?"🤝 Ничья!":(w==="X"?"❌ Крестики":"⭕ Нолики")+" победили!";if(w==="draw"){Play.win("Поле заполнено без победной линии — ничья.");}else if(S.mode==="ai"&&w==="O"){Play.lose("Победил компьютер","ИИ собрал линию раньше тебя. Попробуй ещё раз!");}else{Play.win("Победная линия собрана.");}return true;}
@@ -33,7 +33,7 @@ G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",
 
 /* === ДОБАВЛЕННЫЕ ИГРЫ ИЗ ПОЛЬЗОВАТЕЛЬСКОГО РЕФЕРЕНСА === */
 (function(){
-function gameCard(title,desc){var c=panel(desc,title);c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
+function gameCard(title,desc){var c=panel(desc,title),keys={"🎲 Нарды":"backgammon","🂡 Пасьянс «Косынка»":"solitaire","🧩 Собери картинку":"jigsaw","🖌️ Рисование":"drawing","🫧 Шарики":"bubbles"};c.setAttribute("data-game-root",keys[title]||"extra");c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
 function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type="button";b.onclick=fn;return b;}
 function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}
 function finishBackgammon(S,winnerTurn){

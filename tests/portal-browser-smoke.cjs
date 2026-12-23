@@ -304,10 +304,7 @@ const {chromium}=require("playwright");
        }
        if(points.length!==target.cells.length)failures.push("wordsearch: a generated answer path has no visible touch cells");
        else{
-        await page.mouse.move(points[0].x,points[0].y);
-        await page.mouse.down();
-        for(let i=1;i<points.length;i++)await page.mouse.move(points[i].x,points[i].y,{steps:1});
-        await page.mouse.up();
+        await touchDraw({x:0,y:0},points.map(point=>[point.x,point.y]));
         await page.waitForFunction(w=>!!Play.state?._slvFound?.[w],target.word,{timeout:3000});
         const found=await page.evaluate(w=>({saved:!!Play.state?._slvFound?.[w],done:document.querySelectorAll("#stage .slv-word.done").length,status:document.querySelector("#stage .slv-status")?.textContent||""}),target.word);
         if(!found.saved||found.done!==1)failures.push("wordsearch: pointer swipe did not find the generated word: "+JSON.stringify({target,found}));

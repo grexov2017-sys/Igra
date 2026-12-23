@@ -383,7 +383,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="riddles"){
-     const input=page.locator("#stage input[type="text"]");
+     const input=page.locator("#stage input");
      await input.fill("НЕВОЗМОЖНОЕОТВЕТСТВИЕ");
      await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
      await page.waitForFunction(()=>document.querySelector("#stage .chip")?.textContent.includes("Попытка 2"),{timeout:3000});

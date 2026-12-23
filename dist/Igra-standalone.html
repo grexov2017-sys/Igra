@@ -14839,7 +14839,7 @@ var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
-["chain","maze","schulte","nono","cross","pattern","memory","gems"].forEach(function(t){
+["chain","sudoku","maze","schulte","nono","cross","pattern","memory","gems","chess","checkers"].forEach(function(t){
 if(activeType===t&&!S.over)G[t].draw(S);});
 if(activeType==="mines"&&!S.over)G.mines.draw(S);
 if(activeType==="chess"&&!S.over&&!S.thinking&&!S.promo&&S.pos.turn===CH.BLACK)G.chess.ai(S);
@@ -14849,15 +14849,15 @@ saveFull();Music.suspend();SeaWater.suspend();
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
-if(activeType==="snake"&&S._alive&&!S._paused)G.snake.pause(S);
+if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);else if(S._alive&&!S._over&&!S._paused&&G.snake.pause)G.snake.pause(S);}
 if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;if(S.phase!=="idle"){S.phase="idle";G.react.draw(S);}}
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
-if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
-if(activeType==="maze"&&!S.over){clearInterval(S.tmr);clearTimeout(S.hintT);}
-if(["schulte","mines","nono","cross"].indexOf(activeType)>=0)clearInterval(S.tmr);
+if(activeType==="stroop"&&!S.over){clearInterval(S.timer);S.timer=0;}
+if(activeType==="maze"&&!S.over){clearInterval(S.tmr);S.tmr=0;clearTimeout(S.hintT);S.hintT=0;}
+if(["sudoku","schulte","mines","nono","cross"].indexOf(activeType)>=0){clearInterval(S.tmr);S.tmr=0;}
 if(activeType==="sea"){clearTimeout(S._t);clearTimeout(S._fitT);}
-if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);}
-if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);}
+if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);S.tmr=0;}
+if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);S.tmr=0;}
 if(activeType==="pattern"){clearTimeout(S.t);clearTimeout(S.wt);clearTimeout(S.ft);S.playingSeq=false;}
 if(activeType==="memory")clearTimeout(S.peekT);
 if(activeType==="gems")clearTimeout(S._hintT);}catch(e){}});
@@ -21133,14 +21133,13 @@ function draw(K,tm){
   g.fillStyle="#fff";g.font="900 "+Math.round(cell*1.2)+"px system-ui,sans-serif";g.textAlign="center";
   g.fillText("ПАУЗА",side/2,side/2);}}
 function loop(K,ts){
- if(!(A.Play.state&&A.Play.state.sn===K))return;
+ if(!(A.Play.state&&A.Play.state.sn===K)||K.paused||K.over||D.hidden){K.raf=0;return;}
  if(!K.last)K.last=ts;
  var dt=ts-K.last;K.last=ts;
- if(!K.paused&&!K.over){
-  K.acc+=dt;var guard=0;
-  while(K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);}}
- draw(K,ts);
- K.raf=requestAnimationFrame(function(t2){loop(K,t2);});}
+ K.acc+=dt;var guard=0;
+ while(K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);if(K.over)break;}
+ if(A.Play.state&&A.Play.state.sn===K&&!K.paused&&!K.over&&!D.hidden)K.raf=requestAnimationFrame(function(t2){loop(K,t2);});
+ else K.raf=0;}
 function sync(K){
  var u=K.ui;if(!u)return;
  u.vr.textContent="Ур. "+K.lv+" · "+VN[K.variant];
@@ -21192,7 +21191,7 @@ function build(K,S){
  root.appendChild(ctrl);
  root.appendChild(E("div","sn-note","Свайп или стрелки -- направление · пробел -- пауза · берегись мин и патруля"));
  K.ui={root:root,stage:stage,cv:cv,ctx:cv.getContext("2d"),vr:vr,sc:sc.querySelector("b"),gl:gl,pb:bP};
- bP.onclick=function(){if(K.over)return;K.paused=!K.paused;snd("click");sync(K);};
+ bP.onclick=function(){if(K.over)return;togglePause(K);snd("click");};
  bR.onclick=function(){snd("click");start(K.lv);};
  bH.onclick=function(){hint(K);};
  bI.onclick=function(){snd("click");rules();};
@@ -21211,23 +21210,34 @@ function build(K,S){
  W.addEventListener("resize",K.rz);W.addEventListener("orientationchange",K.rz);
  loop(K,performance.now());}
 function start(lv){A.Play.set(genLevel(cl(Math.round(lv)||1,1,3000)));}
+function pause(K){
+ if(!K||K.over)return;
+ K.paused=true;K.last=0;
+ if(K.raf){W.cancelAnimationFrame(K.raf);K.raf=0;}
+ sync(K);if(K.ui)draw(K,W.performance.now());}
+function resume(K){
+ if(!K||K.over)return;
+ K.paused=false;K.last=0;sync(K);
+ if(!K.raf&&!D.hidden&&A.Play.state&&A.Play.state.sn===K)K.raf=W.requestAnimationFrame(function(t){loop(K,t);});}
+function togglePause(K){if(!K||K.over)return;if(K.paused)resume(K);else pause(K);}
 var api={
  gen:function(c){var lv=(A.Play.mode==="level"&&c&&c.level)?c.level:A.DB.get("um23.sn.lv",1);return genLevel(cl(Math.round(lv)||1,1,3000));},
  draw:function(S){var K=S&&S.sn;if(!K)return;if(!K.ui||!K.ui.root||!K.ui.root.parentNode)build(K,S);else{layout(K);sync(K);}},
- tap:function(S,i){var K=S&&S.sn;if(!K||K.over)return;K.paused=!K.paused;sync(K);},
+ tap:function(S,i){var K=S&&S.sn;if(!K||K.over)return;togglePause(K);},
  key:function(S,e){var K=S&&S.sn;if(!K)return false;
   var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1],W:[-1,0],S:[1,0],A:[0,-1],D:[0,1],"ц":[-1,0],"ы":[1,0],"ф":[0,-1],"в":[0,1]}[e.key];
   if(m){pushDir(K,m);return true;}
-  if(e.key===" "){if(!K.over){K.paused=!K.paused;sync(K);}return true;}
+  if(e.key===" "){togglePause(K);return true;}
   if(e.key==="h"||e.key==="р"){hint(K);return true;}
   return false;},
  hint:function(S){var K=S&&S.sn;if(K)hint(K);},
+ pause:function(S){var K=S&&S.sn;if(K)pause(K);},
  stop:function(S){var K=S&&S.sn;if(!K)return;
   K.timers.forEach(clearTimeout);K.timers=[];
-  if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;
+  if(K.raf){W.cancelAnimationFrame(K.raf);K.raf=0;}
   if(K.ro)K.ro.disconnect();
   if(K.rz){W.removeEventListener("resize",K.rz);W.removeEventListener("orientationchange",K.rz);}},
- resume:function(S){var K=S&&S.sn;if(K){K.over=false;K.paused=false;sync(K);}},
+ resume:function(S){var K=S&&S.sn;if(K)resume(K);},
  help:"ЗмейКа 2D: вечный генератор до 3000, шесть форм стен, мины, патруль, порталы, режим ключ+выход, рост скорости."};
 function install(){
  if(W.__SN2_INSTALLED__)return;W.__SN2_INSTALLED__=1;
@@ -22194,9 +22204,12 @@ function hookBoard(S){
  },true);}
 function install(){
  if(W.__BS2_INSTALLED__)return;W.__BS2_INSTALLED__=1;
- var lastShots=-1,lastHits=-1,deadline=0,tick=0;
- setInterval(function(){
-  if(!isSea())return;
+ var lastShots=-1,lastHits=-1,deadline=0,watchTimer=0,watchObserver=null,watchActive=false;
+ function stopWatch(){
+  if(watchTimer){clearInterval(watchTimer);watchTimer=0;}
+  watchActive=false;deadline=0;lastShots=-1;lastHits=-1;}
+ function watchTick(){
+  if(D.hidden||!isSea()){stopWatch();return;}
   var S=st(),c=cfg();
   panel(S);hookBoard(S);refresh(S);
   if(S.phase!=="battle"||S.over){deadline=0;return;}
@@ -22214,7 +22227,23 @@ function install(){
     try{A.G.sea.tap(S,"en",pick[0],pick[1]);}catch(e){}
     A.toast("⏰ Время вышло -- автоматический залп",1400);}
   }
- },400);}
+ }
+ function startWatch(){
+  if(D.hidden||watchTimer||!isSea())return;
+  watchActive=true;watchTimer=setInterval(watchTick,400);}
+ function syncWatch(){
+  if(D.hidden||!isSea()){stopWatch();return;}
+  if(!watchActive){deadline=0;lastShots=-1;lastHits=-1;watchActive=true;}
+  startWatch();}
+ function watchVisibility(){syncWatch();}
+ var g=A.G.sea,oldStop=g.stop;
+ g.stop=function(){stopWatch();return typeof oldStop==="function"?oldStop.apply(this,arguments):undefined;};
+ var root=D.getElementById("stage")||D.body;
+ if(W.MutationObserver&&root){
+  watchObserver=new W.MutationObserver(syncWatch);
+  watchObserver.observe(root,{childList:true,subtree:true});}
+ D.addEventListener("visibilitychange",watchVisibility);
+ syncWatch();}
 poll();
 })();
 </script>
@@ -23267,16 +23296,25 @@ function ensureBtn(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
 if(btn&&btn.parentNode===acts)return;
+var existing=acts.querySelector('button[title="Словарь игры"]');
+if(existing){btn=existing;btn.onclick=function(){openOv();};paint();return;}
 btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
 btn.style.flex="0 0 auto";btn.style.minWidth="64px";
 btn.title="Словарь игры";
 btn.onclick=function(){openOv();};
 acts.appendChild(btn);paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5DictPro)return;
 W.__w5DictPro={topUp:topUp,stats:function(){return{n:Object.keys(nouns).length,g:Object.keys(guess).length,busy:busy};}};
 seed();topUp(false);
-setInterval(ensureBtn,1200);
+watchStage(ensureBtn,1200);
 W.addEventListener("online",function(){topUp(false);});
 D.addEventListener("visibilitychange",function(){if(!D.hidden)topUp(false);});}
 function poll(){A=W.__UM_DEBUG__;if(A&&A.DB&&A.Play){install();return;}if(tries++<300)setTimeout(poll,120);}
@@ -23478,16 +23516,25 @@ function ensureBtn(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
 if(btn&&btn.parentNode===acts)return;
+var existing=acts.querySelector('button[title="Словарь игры"]');
+if(existing){btn=existing;btn.onclick=function(){openOv();};paint();return;}
 btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
 btn.style.flex="0 0 auto";btn.style.minWidth="64px";btn.title="Словарь игры";
 btn.onclick=function(){openOv();};
 acts.appendChild(btn);paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5SrvDict)return;W.__w5SrvDict=1;
 W.__w5DictPro={topUp:topUp,stats:function(){var c=counts();return{n:c.n,g:c.g,busy:busy,src:lastSrc};},publish:function(){serverPublish(true);}};
 seed();
 setTimeout(function(){topUp(false);},1500);
-setInterval(ensureBtn,1200);
+watchStage(ensureBtn,1200);
 W.addEventListener("online",function(){topUp(false);});
 D.addEventListener("visibilitychange",function(){if(!D.hidden)topUp(false);});}
 poll();
@@ -23632,21 +23679,28 @@ paint();}
 function mount(){
 if(!A||A.Play.type!=="wordle")return;
 var acts=D.querySelector(".wl-card .acts");if(!acts)return;
-var bs=acts.querySelectorAll("button"),old=null;
-for(var i=0;i<bs.length;i++){if(/^📚/.test(bs[i].textContent||"")){old=bs[i];break;}}
-if(old){btn=old;btn.onclick=function(e){e.preventDefault();openOv();};}
-else if(!btn||!btn.parentNode){
-btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";
-btn.style.flex="0 0 auto";btn.style.minWidth="64px";
-btn.onclick=function(){openOv();};acts.appendChild(btn);}
+var bs=acts.querySelectorAll("button"),old=acts.querySelector('button[title="Словарь игры"]');
+if(!old){for(var i=0;i<bs.length;i++){if(/^📚/.test(bs[i].textContent||"")){old=bs[i];break;}}}
+if(old)btn=old;
+else if(!btn||!btn.parentNode){btn=D.createElement("button");btn.type="button";btn.className="btn btn-sm";btn.style.flex="0 0 auto";btn.style.minWidth="64px";acts.appendChild(btn);}
+if(btn){btn.title="Словарь игры";btn.onclick=function(e){e.preventDefault();openOv();};}
+var duplicates=acts.querySelectorAll('button[title="Словарь игры"]');
+for(var z=1;z<duplicates.length;z++)duplicates[z].remove();
 var ovs=D.querySelectorAll(".ov.on");
 for(var q=0;q<ovs.length;q++){if(ovs[q]!==ov&&/Словарь «/.test(ovs[q].textContent||""))ovs[q].classList.remove("on");}
 paint();}
+function watchStage(fn,ms){
+var root=D.getElementById("stage")||D.body;
+if(W.MutationObserver&&root){
+var observer=new W.MutationObserver(function(){fn();});
+observer.observe(root,{childList:true,subtree:true});
+fn();return observer;}
+return setInterval(fn,ms);}
 function install(){
 if(W.__w5DictFix)return;W.__w5DictFix=1;
 W.__w5DictPro={topUp:topUp,stats:function(){var c=counts();return{n:c.n,g:c.g,full:full,busy:busy};}};
 seed();
-setInterval(mount,900);
+watchStage(mount,900);
 setTimeout(function(){topUp(false);},1600);
 W.addEventListener("online",function(){topUp(false);});}
 poll();
@@ -24324,6 +24378,7 @@ var card=D.querySelector(".wl-card");if(!card||card.querySelector(".w5n-rule"))r
 var s=D.createElement("span");s.className="w5n-rule";s.textContent="📖 сущ.";
 card.appendChild(s);
 }catch(e){}}
+function watchStage(fn,ms){var root=D.getElementById("stage")||D.body;if(W.MutationObserver&&root){var observer=new W.MutationObserver(function(){fn();});observer.observe(root,{childList:true,subtree:true});fn();return observer;}return setInterval(fn,ms);}
 function allow(){var S=A.Play.state;return A.Play.type==="wordle"&&S&&!S.over&&!S.busy&&!A.Play.lock;}
 function word(){var S=A.Play.state;if(!S||!S.rows||!S.rows[S.row])return null;
 var w=S.rows[S.row].join("");return w.length===5?w:null;}
@@ -24358,8 +24413,7 @@ var S=og.apply(this,arguments);
 try{if(S&&(!S.target||!W.W5Gate.isNoun(S.target))){S.target=pick(c||{});freshRows(S);}}catch(e){}
 return S;};
 g.help=(g.help||"")+"<br><br>📖 <b>Только существительные.</b> Загадывается и принимается реальное русское существительное из 5 букв. Притяжательные прилагательные (ТЁТИН, МАМИН, ПАПИН), другие прилагательные, глаголы, падежные формы и имена собственные отклоняются с подсказкой.";
-guard();badge();fixLive();
-setInterval(function(){badge();fixLive();},700);}
+guard();watchStage(function(){badge();fixLive();},700);}
 function poll(){
 A=W.__UM_DEBUG__;
 if(A&&A.G&&A.G.wordle&&A.Play&&A.Ledger){install();return;}
@@ -24392,6 +24446,8 @@ s.hard=s.hard?1:0;return s;}
 function hard(){return !!stat().hard;}
 function setHard(v){var s=stat();s.hard=v?1:0;A.DB.set("um11.wl",s);}
 function cur(){var s=A.Play.state;return (A.Play.type==="wordle"&&s&&s.rows&&s.ui&&s.ui.root)?s:null;}
+function watchStage(fn,ms){var root=D.getElementById("stage")||D.body;if(W.MutationObserver&&root){var observer=new W.MutationObserver(function(){fn();});observer.observe(root,{childList:true,subtree:true});fn();return observer;}return setInterval(fn,ms);}
+
 function rules(s){
 var pos={},cnt={},r,i,k;
 for(r=0;r<s.row;r++){
@@ -24474,12 +24530,11 @@ var r=od.apply(this,arguments);
 try{if(A.Play.type==="wordle"&&s&&s.ui&&s.ui.root){s.forcedHard=false;paint(s);}}catch(e){}
 return r;};
 guard();
-setInterval(function(){
+watchStage(function(){
 var s=cur();
-if(s)paint(s);
+if(s){s.forcedHard=false;paint(s);}
 else if(btn&&btn.parentNode){btn.parentNode.removeChild(btn);btn=null;}
-},600);
-var s=cur();if(s){s.forcedHard=false;paint(s);}}
+},600);}
 poll();
 })();
 </script>

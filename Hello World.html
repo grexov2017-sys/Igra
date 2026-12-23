@@ -14743,12 +14743,12 @@ if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
 if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);else if(S._alive&&!S._over&&!S._paused&&G.snake.pause)G.snake.pause(S);}
 if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;if(S.phase!=="idle"){S.phase="idle";G.react.draw(S);}}
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
-if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
-if(activeType==="maze"&&!S.over){clearInterval(S.tmr);clearTimeout(S.hintT);}
+if(activeType==="stroop"&&!S.over){clearInterval(S.timer);S.timer=0;}
+if(activeType==="maze"&&!S.over){clearInterval(S.tmr);S.tmr=0;clearTimeout(S.hintT);S.hintT=0;}
 if(["sudoku","schulte","mines","nono","cross"].indexOf(activeType)>=0){clearInterval(S.tmr);S.tmr=0;}
 if(activeType==="sea"){clearTimeout(S._t);clearTimeout(S._fitT);}
-if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);}
-if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);}
+if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);S.tmr=0;}
+if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);S.tmr=0;}
 if(activeType==="pattern"){clearTimeout(S.t);clearTimeout(S.wt);clearTimeout(S.ft);S.playingSeq=false;}
 if(activeType==="memory")clearTimeout(S.peekT);
 if(activeType==="gems")clearTimeout(S._hintT);}catch(e){}});

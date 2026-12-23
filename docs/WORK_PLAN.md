@@ -1426,3 +1426,10 @@
 - Portal Mobile Browser Smoke #51278759072 SUCCESS: все 32 основные игры в multi-file и offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51278759072.
 - Coloring Album Checks #51278759145 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51278759145.
 - Android Chrome/WebView физическая приёмка остаётся открытой. Следующий шаг: продолжить lifecycle-аудит остальных game/page adapters по одному подтверждённому риску за раз.
+
+
+### Sudoku background timer lifecycle — 2026-12-23 (CI pending)
+
+- Обнаружено отличие Sudoku от остальных timed puzzle games: 1 s elapsed-time interval продолжал обновлять DOM в background. На visibility hidden теперь clearInterval + S.tmr=0; при foreground Sudoku добавлен в безопасный redraw/resume список, который создаёт новый timer без сброса S.t0.
+- Browser smoke расширен: Sudoku включён в timerFields; проверяются нулевой handle в background и новый handle после возврата. Source commit b366f1ecbc621c0e16d2e9614768a63f008150dc; test commit ea60f31e1a03297460af77d49cdadd259d424cd9.
+- Portal Static и Mobile Browser Smoke после изменения ещё не подтверждены. Не объявлять lifecycle исправление принятым до зелёных результатов.

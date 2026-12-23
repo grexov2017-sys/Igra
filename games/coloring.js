@@ -126,7 +126,7 @@ function regionsFor(cat,index){
   break;
  }
  var shift=(v-4.5)*7;
- add(e(8,82+v*3,105,22,22));add(e(9,518-v*3,495,22,22));
+ add(e(8,82+v*3,105,22,22));add(e(9,518-v*3,495,22,22));add(e(7,300,545,24,24));
  r.forEach(function(region){region.points=region.points.map(function(pt){return[pt[0]+shift,pt[1]];});region.path="M "+region.points.map(function(pt){return pt[0]+" "+pt[1];}).join(" L ")+" Z";});
  return r;
 }

@@ -24,6 +24,21 @@ vm.runInNewContext(fs.readFileSync("games/coloring.js","utf8"),context);
 assert.ok(A.G.coloring,"coloring adapter registered");
 assert.equal(A.ORDER.at(-1),"coloring");
 assert.equal(A.META.coloring.n,"Раскраски");
+const signatures=new Set();
+for(const category of ["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"]){
+  const categorySignatures=new Set();
+  for(let i=1;i<=10;i++){
+    const art=A.G.coloring.__testMakeArt(category,i);
+    assert.ok(art.regions.length>=6,category+" image "+i+" has multiple closed regions");
+    assert.ok(art.regions.every(r=>r.path.endsWith("Z")),category+" image "+i+" paths are closed");
+    assert.ok(art.cells.some(c=>c.length>0),category+" image "+i+" has paintable regions");
+    const signature=art.regions.map(r=>r.path).join("|");
+    assert.ok(!categorySignatures.has(signature),category+" image "+i+" must have a distinct composition");
+    categorySignatures.add(signature);signatures.add(category+":"+signature);
+  }
+  assert.equal(categorySignatures.size,10,category+" contains ten distinct vector compositions");
+}
+
 const S=A.G.coloring.gen({level:1});
 A.G.coloring.draw(S);
 assert.ok(mounted,"album screen mounted");

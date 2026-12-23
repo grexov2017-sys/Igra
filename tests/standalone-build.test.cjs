@@ -23,7 +23,7 @@ assert.ok(html.includes(groupBlock),"standalone embeds the exact portal category
 const groupKeys=[...groupBlock.matchAll(/([A-Za-z0-9_]+):"/g)].map(x=>x[1]);
 assert.deepEqual([...groupKeys].sort(),[...orderKeys,"coloring"].sort(),"portal category map exactly covers the 37 core games and coloring album");
 for(const key of ["tictactoe","backgammon","solitaire","jigsaw","bubbles"])assert.ok(html.includes("G."+key+"="),"standalone registers "+key);
-assert.ok(html.includes('10 тем · 10 000 картин в генераторе'),"coloring album is included in standalone");
+assert.ok(html.includes('10 тем · 100 оригинальных рисунков'),"coloring album is included in standalone");
 assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is present");
 assert.doesNotMatch(html,/<div id="umMafiaLayer"|<template id="umMafiaTemplate-(?:poker|durak)"/,"Poker and Durak iframe/template markup is excluded from standalone");
 assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=151'),"standalone includes current Snake speed policy");

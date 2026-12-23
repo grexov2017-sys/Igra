@@ -1593,3 +1593,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Mobile Browser Smoke #51290966948 SUCCESS: all 38 core games + coloring launch, render, survive mobile viewport checks and exit in multi-file and standalone. Targeted actions cover all six restored games. Portal Static #51291494908 SUCCESS: syntax and six restored game engine tests, including Tic-Tac-Toe AI, Backgammon search/generator, Solitaire 52-card deck, Jigsaw permutations, Drawing state and Bubble Shooter board; Backgammon delayed AI timer cleanup.
 - Extended interaction coverage was added afterward: Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw final solve/win, Drawing PNG download. Dedicated standalone browser test checks 38 adapters are inline and no adjacent extra-games file is required. Latest runs are in progress; do not mark extended acceptance until they finish.
 - Physical Android Chrome/WebView remains untested. Backend/Supabase remains blocked until local acceptance is complete.
+
+
+### 38-game acceptance continuation — 2026-12-23
+
+- Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, Drawing PNG export, and standalone inlined-adapter checks are part of the current test set.
+- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
+- CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
+- Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.

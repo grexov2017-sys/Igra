@@ -1328,3 +1328,11 @@
 - Static checks #51267376904 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51267376904.
 - Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights и Nonogram; это ещё не полная проверка клавиатуры/accessibility для всех игр.
 - Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+### Mines keyboard navigation — 2026-12-23
+
+- Browser smoke #51268039584 SUCCESS на commit 39a0904cc34316a26a5f1affddf471fded62488e: multi-file + offline standalone; все 32 игры + альбом. В «Сапёре» тест после постановки флага проверяет перемещение курсора стрелкой к соседней клетке через реальный keyboard event. https://github.com/grexov2017-sys/Igra/actions/runs/51268039584.
+- Static checks #51268039571 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51268039571.
+- Keyboard runtime smoke покрывает Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram и Mines; это всё ещё не полная keyboard/accessibility приёмка всех игр.
+- Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.

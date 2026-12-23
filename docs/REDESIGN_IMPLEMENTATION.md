@@ -1402,3 +1402,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Browser smoke #51267376977 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. В «Нонограмме» стрелка перемещает курсор на соседнюю клетку, Space меняет её состояние, Z отменяет ввод и возвращает точную исходную сетку/историю. https://github.com/grexov2017-sys/Igra/actions/runs/51267376977.
 - Static checks #51267376904 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51267376904.
 - Keyboard smoke покрывает Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights и Nonogram; полная keyboard/accessibility проверка остальных игр и физический Android Chrome/WebView остаются открытыми.
+
+
+### Playwright: keyboard navigation в Mines — 2026-12-23
+
+- Browser smoke #51268039584 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. После UI-постановки флага «Сапёр» получает Arrow-key и проверяет обновление индекса курсора на соседнюю клетку. https://github.com/grexov2017-sys/Igra/actions/runs/51268039584.
+- Static checks #51268039571 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51268039571.
+- Keyboard smoke покрывает Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram и Mines; полная keyboard/accessibility приёмка остальных игр и физический Android Chrome/WebView остаются открытыми.

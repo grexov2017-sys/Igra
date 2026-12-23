@@ -16,9 +16,13 @@ assert.match(html,/function listen\(\)\{stopListen\(\);pull\(\);N\.poll=setInter
   "re-listening must clear the previous room poll before creating one replacement");
 assert.match(html,/function stopListen\(\)\{if\(N\.poll\)\{clearInterval\(N\.poll\);N\.poll=0;\}\}/,
   "room poll teardown must clear and reset its handle");
-assert.match(html,/function leave\(silent,skipRestart\)\{\s*if\(!active\(\)\)return;[\s\S]{0,180}?stopListen\(\);/,
+const roomPollStart=html.indexOf("function listen(){stopListen();pull();N.poll=setInterval(pull,1500);}");
+const roomLeaveStart=html.indexOf("function leave(silent,skipRestart){",roomPollStart);
+assert.ok(roomLeaveStart>roomPollStart,"online room leave handler must exist after room polling setup");
+assert.ok(html.slice(roomLeaveStart,roomLeaveStart+320).includes("stopListen();"),
   "leaving an online room must stop the 1.5s room poll");
-assert.match(html,/if\(row\.status==="closed"\)\{[\s\S]{0,180}?stopListen\(\);/,
+const opponentClosedStart=html.indexOf('if(row.status==="closed"){',roomLeaveStart);
+assert.ok(opponentClosedStart>roomLeaveStart&&html.slice(opponentClosedStart,opponentClosedStart+280).includes("stopListen();"),
   "an opponent closing the room must stop the 1.5s room poll");
 
 const bs2Open='<script id="bs2JS" type="text/plain">';

@@ -497,6 +497,16 @@ const {chromium}=require("playwright");
        await page.locator("#stage .sn-b").first().click();
        const resumed=await page.evaluate(()=>({paused:Play.state?.sn?.paused,over:Play.state?.sn?.over}));
        if(resumed.paused||resumed.over)failures.push("snake: second pause-button tap did not resume play: "+JSON.stringify(resumed));
+        await page.locator("#stage .sn-b").first().click();
+        const keyboard=await page.evaluate(()=>{const s=Play.state?.sn;if(!s)return null;const last=s.turns.length?s.turns[s.turns.length-1]:s.dir;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]])if(!(dr===-last[0]&&dc===-last[1])&&!(dr===last[0]&&dc===last[1]))return{dr,dc,key,turns:s.turns.length,paused:s.paused};return null;});
+        if(!keyboard||!keyboard.paused)failures.push("snake: could not prepare a paused keyboard direction test: "+JSON.stringify(keyboard));
+        else{
+         await page.keyboard.press(keyboard.key);
+         const queued=await page.evaluate(()=>({turns:Play.state?.sn?.turns?.map(d=>d.slice()),paused:Play.state?.sn?.paused}));
+         if(!queued.paused||queued.turns?.length!==keyboard.turns+1||queued.turns?.[queued.turns.length-1]?.[0]!==keyboard.dr||queued.turns?.[queued.turns.length-1]?.[1]!==keyboard.dc)failures.push("snake: arrow key did not queue the requested turn while paused: "+JSON.stringify({keyboard,queued}));
+        }
+        await page.locator("#stage .sn-b").nth(1).click();
+        await page.waitForFunction(()=>Play.state?.sn&&!Play.state.sn.paused&&!Play.state.sn.over&&Play.state.sn.turns.length===0,{timeout:3000});
       }
      }
     }

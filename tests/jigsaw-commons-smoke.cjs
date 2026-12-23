@@ -11,7 +11,7 @@ const categories=[
  {id:"transport",q:"classic cars trains aircraft ships filetype:bitmap"},
  {id:"plants",q:"botanical flowers plants gardens filetype:bitmap"}
 ];
-const endpoint="https://commons.wikimedia.org/w/api.php";
+const endpoint="https://commons.wikimedia.org/w/api.php"; // Official Wikimedia Commons MediaWiki Action API.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function plain(v){return String(v&&v.value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();}
 function license(meta){

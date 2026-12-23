@@ -1256,3 +1256,16 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Standalone: `dist/Igra-standalone.html` пересобран/проверен; Poker/Durak и обязательные соседние файлы отсутствуют; offline запуск пройден.
 - Покрытие является базовым per-game action smoke, не полным end-to-end прохождением всех уровней и исходов. Реальный Android Chrome/WebView и сенсорная приёмка не выполнялись; этот пункт остаётся открытым.
 - Backend/Supabase/OAuth/production и пользовательские данные не затрагивались. Серверный этап остаётся заблокирован до ручной приёмки HTML-портала.
+
+
+### Full game UI smoke and static acceptance — 2026-12-23
+
+- Added UI-driven action coverage across the 32 core games plus the coloring album in `tests/portal-browser-smoke.cjs`; actions use the visible controls/board/input rather than invoking game handlers directly, with per-game assertions for the resulting state.
+- Browser smoke #500 SUCCESS on commit `2e0f5db33b39a1252e7238cd25909bb0e2e72917`: all 33 game screens launched, rendered at 320px, performed their covered UI action, exited cleanly and passed in both the multi-file portal and offline standalone build. https://github.com/grexov2017-sys/Igra/actions/runs/51252786867.
+- Static checks #1361 SUCCESS on the same commit, all 48 steps. This includes campaign generation/rules, delayed-callback lifecycle, Rebus/Matches/Slovolov, Sudoku/Nonogram/Mines, Wordle, 2048, Tetris, Sea Battle, Snake, Fifteen Puzzle, Memory, Hanoi, Sokoban, Block Puzzle, Gems, Bulls & Cows, Maze, Crossword, Chain, Reaction, Anagram, Chess/Checkers and coloring. https://github.com/grexov2017-sys/Igra/actions/runs/51252786806.
+- Standalone build, structure and offline browser pass completed in #500; no separate dist commit was required by the workflow.
+- WordSearch Reset action is covered and passed. A prior visible-text hint click returned the reset toast instead of hint feedback; hint hit-target/layout is still unresolved and must not be marked accepted until a dedicated test confirms it.
+- The Android acceptance checklist was corrected to remove obsolete Mafia Poker/Durak and card/table cosmetics, which are excluded from the active product.
+- No physical Android/WebView test was performed. No main, backend, Supabase, OAuth, production settings or user-save data were changed.
+
+**Next:** diagnose and correct WordSearch hint hit-target behavior; continue lifecycle/long-session checks; physical Android acceptance remains a release gate before any server integration.

@@ -18,13 +18,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build and verify standalone 32-core-games plus coloring HTML candidate
+      - name: Build and verify standalone 38-game plus coloring HTML candidate
         run: node scripts/build-standalone.cjs && node tests/standalone-build.test.cjs
       - name: Check portal and game JavaScript syntax
         run: |
           node --check portal/portal-shell.js
           node --check games/slovolov.js
           node --check games/coloring.js
+          node --check games/extra-games.js
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels
@@ -111,7 +112,9 @@ jobs:
           from pathlib import Path
           import re
           html = Path("Hello World.html").read_text(encoding="utf-8")
+          extra = Path("games/extra-games.js").read_text(encoding="utf-8")
           assert 'href="portal/portal-shell.css"' in html, "Portal CSS is not linked"
+          assert '<script src="games/extra-games.js"></script>' in html, "Restored game modules are not linked"
           script = '<script src="portal/portal-shell.js"></script>'
           assert script in html, "Portal JS is not linked"
           assert html.rfind(script) < html.rfind("</body>"), "Portal JS must load before </body>"
@@ -162,9 +165,10 @@ jobs:
           meta_start = html.find("var META={")
           meta_end = html.find("var G={", meta_start)
           game_meta = html[meta_start:meta_end]
-          assert len(game_order) == 32 and len(set(game_order)) == 32, "The portal must retain the 32 unique core game keys"
+          assert len(game_order) == 38 and len(set(game_order)) == 38, "The portal must expose all 38 unique core game keys"
           assert all(f"{key}:{{" in game_meta for key in game_order), "Every ordered game must have catalogue metadata"
-          assert all(f"G.{key}=" in html for key in game_order), "Every core catalogue game must have a registered game adapter"
+          game_source = html + extra
+          assert all(f"G.{key}=" in game_source for key in game_order), "Every core catalogue game must have a registered game adapter"
           coloring = Path("games/coloring.js").read_text(encoding="utf-8")
           assert '<script src="games/coloring.js"></script>' in html and 'A.ORDER.push("coloring")' in coloring, "The additional coloring album must register in the catalogue"
           assert "umColoring.album.v1" in coloring and "umColoring.paint.v1" in coloring, "Coloring album and painting progress must persist"
@@ -197,8 +201,8 @@ jobs:
           assert order_match and groups_match, "Game catalogue metadata could not be inspected"
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
           group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
-          assert len(order_keys) == 32, f"Expected 32 legacy games, found {len(order_keys)}"
-          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 32 core games plus coloring"
+          assert len(order_keys) == 38, f"Expected 38 core games, found {len(order_keys)}"
+          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 38 core games plus coloring"
 
           # Check source-level return/cleanup contracts; these are not browser tests.
           assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"

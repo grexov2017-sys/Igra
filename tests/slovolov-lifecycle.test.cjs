@@ -20,4 +20,19 @@ assert.ok(destroyStart>=0&&initStart>destroyStart,"destroy/init lifecycle handle
 const destroy=src.slice(destroyStart,initStart);
 assert.match(destroy,/life\+\+;/,"destroy must invalidate outstanding callbacks");
 assert.match(destroy,/clearTimeout\(winT\);winT=0;/,"destroy must cancel delayed victory UI");
+// The 500ms gameplay clock is owned by the module and must never survive a round or screen teardown.
+const buildStart=src.indexOf("function build(){");
+const destroyStart2=src.indexOf("function destroy(){");
+const initStart2=src.indexOf("function init(S){",destroyStart2);
+assert.ok(buildStart>=0&&destroyStart2>buildStart&&initStart2>destroyStart2);
+const build=src.slice(buildStart,destroyStart2);
+const destroy2=src.slice(destroyStart2,initStart2);
+const init=src.slice(initStart2);
+assert.match(build,/tmr=setInterval\(tick,500\)/,"Slovolov clock should run at its existing 500ms cadence");
+assert.match(destroy2,/if\(tmr\)\{clearInterval\(tmr\);tmr=0;\}/,"destroy must synchronously clear and reset the clock handle");
+assert.match(init,/function init\(S\)\{[\s\S]*?destroy\(\);/,"re-initializing Slovolov must teardown the previous round first");
+assert.match(win,/clearInterval\(tmr\);tmr=0;/,"victory must stop the gameplay clock");
+const hintStart=src.indexOf("function hint(",loseStart);
+const lose=src.slice(loseStart,hintStart);
+assert.match(lose,/clearInterval\(tmr\);tmr=0;/,"timeout loss must stop the gameplay clock");
 console.log("Slovolov lifecycle: delayed victory UI is tracked, state-guarded and cancelled on destroy.");

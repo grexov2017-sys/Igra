@@ -85,8 +85,38 @@ completeOnline:function(S,result){return finishBackgammon(S,result==="host"?1:-1
 draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
- var board=E("div");board.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:640px;margin:12px auto";
- function point(i){var v=S.p[i],b=gameBtn((i+1)+"\n"+(v?(v>0?"⚪":"🔵")+" "+Math.abs(v):"·"),function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.dice.length){toast("Сначала брось кости");return;}if(S.bar[S.turn]>0){if(S.sel&&S.sel.from==="bar")return moveTo(i);toast("Сначала выбери шашку с бара");return;}if(!S.sel){if(v*S.turn>0){S.sel={from:"point",idx:i};G.backgammon.draw(S);}else toast("Выбери свою шашку");return;}if(S.sel.from==="point"&&S.sel.idx===i){S.sel=null;G.backgammon.draw(S);return;}if(v*S.turn>0){var src=S.sel.from==="bar"?null:S.sel.idx,dist=src===null?(S.turn===1?i+1:24-i):Math.abs(i-src),directionOk=src===null||i===src+S.turn*dist;if(directionOk&&S.dice.indexOf(dist)>=0&&S.p[i]*S.turn>=-1){moveTo(i);return;}S.sel={from:"point",idx:i};G.backgammon.draw(S);return;}moveTo(i);},"btn btn-sm");b.style.cssText="min-width:0;min-height:72px;padding:5px 2px;white-space:pre-line;font-size:clamp(12px,3.2vw,16px);background:"+(S.sel&&S.sel.from==="point"&&S.sel.idx===i?"#f4b52d":v>0?"#f2dfbd":v<0?"#537da9":"#25415d")+";color:"+(v?"#17243a":"#fff")+";border:2px solid #8bb9e7";board.appendChild(b);}
+ var board=E("div");board.className="um-bg-board";
+ board.style.cssText="display:grid;grid-template-rows:1fr 1fr;gap:0;max-width:680px;margin:14px auto;padding:12px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(150px,34vw,220px);padding-bottom:7px;border-bottom:5px solid #241b28";
+ var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(150px,34vw,220px);padding-top:7px";
+ function point(i,row){
+  var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
+  var b=gameBtn("",function(){
+   if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}
+   if(!S.dice.length){toast("Сначала брось кости");return;}
+   if(S.bar[S.turn]>0){if(S.sel&&S.sel.from==="bar")return moveTo(i);toast("Сначала выбери шашку с бара");return;}
+   if(!S.sel){if(v*S.turn>0){S.sel={from:"point",idx:i};G.backgammon.draw(S);}else toast("Выбери свою шашку");return;}
+   if(S.sel.from==="point"&&S.sel.idx===i){S.sel=null;G.backgammon.draw(S);return;}
+   if(v*S.turn>0){var src=S.sel.from==="bar"?null:S.sel.idx,dist=src===null?(S.turn===1?i+1:24-i):Math.abs(i-src),directionOk=src===null||i===src+S.turn*dist;if(directionOk&&S.dice.indexOf(dist)>=0&&S.p[i]*S.turn>=-1){moveTo(i);return;}S.sel={from:"point",idx:i};G.backgammon.draw(S);return;}
+   moveTo(i);
+  },"btn btn-sm");
+  b.setAttribute("aria-label","Пункт "+(i+1)+", "+(v?Math.abs(v)+" шашек":"пусто"));
+  b.style.cssText="position:relative;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:clamp(145px,32vw,210px);padding:4px 1px;border:1px solid "+(selected?"#ffe16a":"#c89b68")+";border-radius:3px;background:"+(selected?"linear-gradient(180deg,#ffc24766,#22d3ee44)":(i%2?"linear-gradient(180deg,#9b6250,#6d3e39)":"linear-gradient(180deg,#e1bc83,#9b704d)"))+";color:#f5eddf;box-shadow:"+(selected?"0 0 0 2px #22d3ee,0 0 12px #22d3ee88":"inset 0 0 7px #160d14aa")+";touch-action:manipulation;overflow:hidden";
+  var tri=E("div");tri.style.cssText="position:absolute;"+(row==="top"?"top:0":"bottom:0")+";left:0;right:0;height:72%;background:"+(i%2?"#273b68":"#b58a55")+";clip-path:"+(row==="top"?"polygon(0 0,100% 0,50% 100%)":"polygon(50% 0,100% 100%,0 100%)")+";opacity:.94;pointer-events:none";
+  b.appendChild(tri);
+  var stack=E("div");stack.style.cssText="position:relative;z-index:1;display:flex;flex-direction:"+(row==="top"?"column":"column-reverse")+";align-items:center;gap:2px;width:100%;pointer-events:none";
+  var count=Math.min(Math.abs(v),5);
+  for(var q=0;q<count;q++){var checker=E("span");checker.style.cssText="display:block;width:clamp(13px,3.3vw,23px);height:clamp(13px,3.3vw,23px);border-radius:50%;border:2px solid "+(v>0?"#fff1c8":"#8fc5f4")+";background:"+(v>0?"radial-gradient(circle at 32% 26%,#fff,#f4e5c4 48%,#9f8052)":"radial-gradient(circle at 32% 26%,#e8f5ff,#719bc5 52%,#203d66)")+";box-shadow:0 2px 3px #0009,inset 0 -2px 3px #0004";stack.appendChild(checker);}
+  if(Math.abs(v)>5){var extra=E("span");extra.textContent="+"+(Math.abs(v)-5);extra.style.cssText="position:relative;z-index:2;font-size:10px;font-weight:900;color:#fff;background:#10182e;border-radius:8px;padding:0 4px";stack.appendChild(extra);}
+  b.appendChild(stack);
+  var num=E("span");num.textContent=String(i+1);num.style.cssText="position:absolute;z-index:2;"+(row==="top"?"bottom:2px":"top:2px")+";left:0;right:0;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;text-align:center;pointer-events:none";b.appendChild(num);
+  (row==="top"?top:bottom).appendChild(b);
+ }
+ for(var ti=23;ti>=12;ti--)point(ti,"top");
+ for(var bi=0;bi<12;bi++)point(bi,"bottom");
+ board.appendChild(top);board.appendChild(bottom);c.appendChild(board);
+ var boardNote=E("div","task","Светлые и синие шашки · верхняя и нижняя половины доски · центральный разделитель");
+ boardNote.style.cssText="text-align:center;font-size:11px;opacity:.75;margin:-5px 0 8px";c.appendChild(boardNote);
  function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}
  function netSave(){if(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())NetPlay.sendBackgammon(S);}
  function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&Play.type==="backgammon")backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}

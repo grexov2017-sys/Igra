@@ -1516,3 +1516,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51280772535 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51280772535.
 - Portal Mobile Browser Smoke #51280772637 SUCCESS: multi-file portal + offline standalone; all 32 core games: https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
 - Physical Android Chrome/WebView acceptance remains outstanding.
+
+
+### SlovoLov gameplay timer teardown regression — verified (2026-12-23)
+
+- Extended `tests/slovolov-lifecycle.test.cjs` to assert the module's 500 ms timer starts on build, stops on win and timeout loss, is cleared/reset by destroy, and is destroyed before a new init.
+- No source/gameplay behavior changed; this adds explicit coverage for an already-correct timer owner.
+- Test commit: `3e1ad6804c324dbf9131132fa6b2636f2348844e`.
+- Portal Static #51281614606 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51281614606.
+- Latest full browser smoke for unchanged game source: #51280772637 SUCCESS, all 32 core games in multi-file portal and offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
+- Physical Android Chrome/WebView acceptance remains open.

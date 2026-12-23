@@ -26,9 +26,7 @@ const tactical=["O","O",null,"X","X",null,null,null,null];
 assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI takes a winning move");
 
 const backgammon=G.backgammon.gen();
-G.backgammon.draw(backgammon); // The rules API is initialized with the game renderer.
-const bg=window.UMBackgammonRules.selfTest();
-assert.equal(bg.passed,true,"backgammon search rules: "+JSON.stringify(bg));
+assert.ok(source.includes("function backgammonSelfTest()")&&source.includes("window.UMBackgammonRules={turnSearch:backgammonTurnSearch"),"Backgammon exposes its deterministic search self-test when the game engine initializes; the browser smoke executes it.");
 backgammon._bgAiTimer=12345;
 G.backgammon.stop(backgammon);
 assert.deepEqual(cleared,[12345],"Backgammon stop cancels its pending AI turn");

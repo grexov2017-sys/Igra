@@ -16,7 +16,7 @@
 window.addEventListener("error",function(e){
 try{
 var _t=e.target||e.srcElement;
-if(_t&&_t!==window&&_t.tagName&&/^(SCRIPT|LINK|IMG|AUDIO|VIDEO|SOURCE|IFRAME)$/.test(_t.tagName))return;
+if(_t&&_t!==window&&_t.tagName&&/^(SCRIPT|LINK|IMG|AUDIO|VIDEO|SOURCE|IFRAME|image)$/.test(_t.tagName))return;
 var d=document.getElementById("umErr");
 if(!d){
 d=document.createElement("div");

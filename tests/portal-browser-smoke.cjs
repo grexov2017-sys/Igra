@@ -208,6 +208,9 @@ const {chromium}=require("playwright");
       if(foundation.waste!==0||JSON.stringify(foundation.spades)!==JSON.stringify([1])||foundation.moves!==1)failures.push("solitaire: Ace did not move from waste to its suit foundation: "+JSON.stringify(foundation));
     }
     if(key==="jigsaw"){
+     await page.waitForFunction(()=>{const img=document.querySelector('#stage [data-game-root="jigsaw"] [data-jigsaw-board] > img');return!!img&&img.getAttribute("src")?.startsWith("data:image/svg+xml");},null,{timeout:5000});
+     const offlineFallback=await page.evaluate(()=>({fallback:document.querySelector('#stage [data-game-root="jigsaw"] [data-jigsaw-board] > img')?.getAttribute("src")?.startsWith("data:image/svg+xml"),image:Play.state?.image,pieces:Play.state?.pieces?.length,n:Play.state?.n}));
+     if(!offlineFallback.fallback||offlineFallback.image!==null||offlineFallback.pieces!==offlineFallback.n*offlineFallback.n)failures.push("jigsaw: offline fallback image did not preserve a playable puzzle: "+JSON.stringify(offlineFallback));
      const before=await page.evaluate(()=>({moves:Play.state?.moves,n:Play.state?.n,pieces:Play.state?.pieces?.map(x=>({id:x.id,x:x.x,y:x.y,group:x.group,placed:x.placed})),rules:!!window.UMJigsawRules}));
      await page.waitForFunction(()=>{const p=document.querySelector('#stage [data-game-root="jigsaw"] [data-piece-id]');return!!p&&p.getBoundingClientRect().width>1;});
      const pieces=page.locator('#stage [data-game-root="jigsaw"] button[data-piece-id]');

@@ -1415,3 +1415,15 @@
 - Portal Static #51276472325 для test commit ещё выполняется: https://github.com/grexov2017-sys/Igra/actions/runs/51276472325.
 - Portal Static #51276427948 и Mobile Browser Smoke #51276427830 для source commit ещё выполняются: https://github.com/grexov2017-sys/Igra/actions/runs/51276427948 и https://github.com/grexov2017-sys/Igra/actions/runs/51276427830.
 - Не отмечать эту работу принятой до зелёного CI и browser smoke. Android Chrome/WebView не проверялся.
+
+
+### Sea Battle bonus adapter timer lifecycle — 2026-12-23 (CI pending)
+
+- В bs2JS найден неограниченный 400 ms interval: он создавался при установке page-level adapter и продолжал тикать вне «Морского боя» и в фоне.
+- Переведено на lifecycle ownership: interval создаётся только при активном состоянии Sea Battle, отслеживается через #stage MutationObserver, останавливается при visibilitychange в background и синхронно очищается через G.sea.stop. При возвращении в игру создаётся ровно один interval; cadence игрового таймера остаётся 400 ms.
+- Source commit: 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; последующее восстановление wrapper установки adapter: 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
+- Добавлена динамическая регрессия в tests/sea-battle-lifecycle.test.cjs: отсутствие фонового poll, stage observer target/options, запуск только при активной игре, единичный interval, остановка при background/exit и повторный запуск.
+- Mobile browser smoke #51277938123 SUCCESS: multi-file portal + offline standalone; все 32 основные игры запустились и прошли responsive/exit smoke. https://github.com/grexov2017-sys/Igra/actions/runs/51277938123.
+- Coloring Album Checks #51278398124 SUCCESS на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
+- Portal Static #51278398068 и Mobile Browser Smoke #51278398143 на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94 ещё выполняются; не отмечать тест lifecycle завершённым до получения результата. https://github.com/grexov2017-sys/Igra/actions/runs/51278398068 и https://github.com/grexov2017-sys/Igra/actions/runs/51278398143.
+- Android Chrome/WebView на физическом устройстве не проверялся.

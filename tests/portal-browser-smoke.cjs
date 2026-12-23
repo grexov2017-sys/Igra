@@ -752,6 +752,23 @@ const {chromium}=require("playwright");
   await page.waitForFunction(k=>Play.type===k&&!!Play.state,dailyTarget.key,{timeout:5000});
   await page.locator("#btnHome").click();
   await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden,{timeout:3000});
+  // Complete a real level through visible board taps and prove the unlocked level survives a reload.
+  const progressSetup=await page.evaluate(()=>{
+   const level=Array.from({length:ORDER.length},(_,i)=>i+1).find(n=>levelPlan(n).t==="lights");
+   if(!level)return{error:"no Lights level found in the first campaign block"};
+   Save.d.level=level;Save.put();Screens.menu();return{level};
+  });
+  assert.ok(!progressSetup.error,"a deterministic Lights campaign level is available: "+progressSetup.error);
+  await page.locator("#stage .stack button").first().click();
+  await page.waitForFunction(()=>Play.type==="lights"&&!!Play.state,{timeout:5000});
+  const lightSolution=await page.evaluate(()=>Play.state?.sol?.map((v,i)=>v?i:-1).filter(i=>i>=0)||[]);
+  assert.ok(lightSolution.length>0,"Lights campaign exposes a non-empty minimum solution");
+  for(const cell of lightSolution)await page.locator("#stage .grid .cell").nth(cell).click();
+  await page.waitForFunction(level=>Save.d.level===level+1&&document.getElementById("ovWin")?.classList.contains("on"),progressSetup.level,{timeout:5000});
+  await page.waitForFunction(level=>{try{return JSON.parse(localStorage.getItem("um11.save")||"{}").level===level+1;}catch(e){return false;}},progressSetup.level,{timeout:3000});
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForFunction(level=>window.Save&&Save.d.level===level+1,progressSetup.level,{timeout:5000});
+  assert.equal(await page.evaluate(()=>Save.d.level),progressSetup.level+1,"winning a campaign level persists the next unlocked level after reload");
   await page.goto(entryUrl,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.UM13&&typeof window.UM13.pack==="function");
   const backup=await page.evaluate(()=>{

@@ -1725,3 +1725,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Static tests passed: partial collection survives a failed request and resumes after reload; ten themes reach 100 unique high-resolution licensed images each in a deterministic mock API simulation; concurrent same-theme requests share one promise; completed saved collections restore without network access; both portrait and landscape images are accepted.
 - The 1,000-image test is deterministic mock-API coverage, not a live Openverse inventory. No claim is made that 1,000 real images have already been fetched. Actual live counts remain a separate verification step.
 - Physical Android Chrome/WebView orientation, real-device touch, process-kill/restore and extended sessions remain outstanding. Backend/Supabase remains blocked.
+
+### Bubble Shooter — continuous projectile physics and impact feedback (2026-12-23)
+
+- Replaced the precomputed-path playback with per-frame projectile integration: sub-stepped movement, wall reflection, collision checks against occupied hex-grid cells and ceiling, then nearest valid-slot attachment from the actual impact coordinates.
+- The dotted path remains an aiming preview; it no longer dictates the projectile's final landing. Reduced-motion preference uses an immediate shot path, and the active RAF is cancelled on game exit.
+- Added a cyan impact ring and animated falling remnants for detached clusters; effect timers are owned by the game state and cleared by `G.bubbles.stop`.
+- Browser smoke now asserts the projectile position changes between frames, the impact/fall effects render, and stop releases RAF/projectile/effect-timer resources. Existing deterministic checks still cover cluster popping, detached islands, five-miss ceiling shift and win/loss.
+- This is Chromium automation; visual review and physical Android touch/orientation checks remain separate acceptance steps.

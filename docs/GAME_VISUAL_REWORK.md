@@ -56,7 +56,7 @@
 
 ### Каталог изображений пазлов — 1 000 работ
 - 10 тематических разделов по целевым 100 изображений: природа, животные, море, космос, города, архитектура, путешествия, искусство, транспорт, растения.
-- Поиск через Openverse API с фильтрами large, wide, mature=false и commercial-friendly лицензиями (CC0, PDM, CC BY, CC BY-SA); минимальный размер 1200×800.
+- Поиск через Openverse API с фильтрами large, mature=false (без ограничения соотношения сторон) и commercial-friendly лицензиями (CC0, PDM, CC BY, CC BY-SA); минимальный размер 1200×800.
 - Для каждой работы сохранять оригинальный URL, thumbnail, заголовок, автора/ссылку, первоисточник, точную лицензию и ссылку на её условия. Не включать результаты без подтверждённых полей лицензии/источника или с низким разрешением.
 - Загружать каталог постранично, не делать массовые запросы при запуске; дедупликация по ID, кеширование страниц, обработка 429/ошибок. Целевой объём 1000 уникальных работ (10×100) проверяется по фактическому набору, не по счётчику-заглушке.
 - Для offline standalone сохранять встроенную оригинальную иллюстрацию-запасной вариант; внешние изображения доступны при подключении к сети. Offline-кеш изображений и проверка прав/атрибуции — отдельная приёмка.
@@ -86,3 +86,12 @@
 - Coloring UX, line art, palettes, fill, undo and zoom: https://just-color.app/ ; https://www.coloring-app.com/ ; https://www.sketchjoy.com/online-coloring-guide/
 
 Сторонние игры используются как источники общепринятых правил и UX-паттернов, не как визуальные шаблоны для копирования. Все иллюстрации и фирменные детали должны быть оригинальными для «Умного мозга».
+
+
+### Bubble Shooter — continuous projectile physics and impact feedback (2026-12-23)
+
+- Replaced the precomputed-path playback with per-frame projectile integration: sub-stepped movement, wall reflection, collision checks against occupied hex-grid cells and ceiling, then nearest valid-slot attachment from the actual impact coordinates.
+- The dotted path remains an aiming preview; it no longer dictates the projectile's final landing. Reduced-motion preference uses an immediate shot path, and the active RAF is cancelled on game exit.
+- Added a cyan impact ring and animated falling remnants for detached clusters; effect timers are owned by the game state and cleared by `G.bubbles.stop`.
+- Browser smoke now asserts the projectile position changes between frames, the impact/fall effects render, and stop releases RAF/projectile/effect-timer resources. Existing deterministic checks still cover cluster popping, detached islands, five-miss ceiling shift and win/loss.
+- This is Chromium automation; visual review and physical Android touch/orientation checks remain separate acceptance steps.

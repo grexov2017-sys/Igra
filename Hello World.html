@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.19";
+var UM_VERSION="16.4.20";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.19",BUILD=win.UM_BUILD||"2026-12-23";
+var VERSION=win.UM_VERSION||"16.4.20",BUILD=win.UM_BUILD||"2026-12-23";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -33225,8 +33225,9 @@ draw:function(S){
  function tryMove(dest){if(!S.sel)return false;var moving=take(S.sel),first=moving[0],target=S.cols[dest],last=target[target.length-1];if(S.sel.from==="col"&&S.sel.col===dest){S.sel=null;return true;}if(!first||!first.up)return false;if(!target.length&&first.v!==13)return false;if(last&&(!last.up||last.v!==first.v+1||red(last)===red(first)))return false;removeSelected();Array.prototype.push.apply(target,moving);S.sel=null;S.moves++;S.score+=5;return true;}
  S.cols.forEach(function(col,ci){var stack=E("div");stack.style.cssText="min-width:0;min-height:230px;border:1px dashed #7da7d2;border-radius:8px;padding:3px;background:#102d4b22;display:flex;flex-direction:column;gap:4px";
  if(!col.length){var empty=gameBtn("K",function(){if(tryMove(ci))G.solitaire.draw(S);else toast("В пустой столбец можно положить только короля");},"btn btn-sm");empty.style.cssText="min-height:44px;padding:2px;font-size:12px";stack.appendChild(empty);}
- col.forEach(function(card,idx){var b=gameBtn(card.up?face(card)+suits[card.s]:"▣",function(){if(S.sel){if(tryMove(ci)){G.solitaire.draw(S);return;}}if(!card.up){if(idx===col.length-1){card.up=true;S.score+=5;S.moves++;G.solitaire.draw(S);}else toast("Открой верхнюю карту столбца");return;}S.sel={from:"col",col:ci,idx:idx};G.solitaire.draw(S);},"btn btn-sm");var selected=S.sel&&S.sel.from==="col"&&S.sel.col===ci&&idx>=S.sel.idx;b.style.cssText="box-sizing:border-box;width:100%;min-width:0;min-height:clamp(48px,12vw,66px);padding:4px 1px;font-size:clamp(12px,3.2vw,17px);line-height:1.05;font-weight:1000;border-radius:8px;background:"+(card.up?"linear-gradient(145deg,#fff,#eaf1fa)":"linear-gradient(145deg,#4d82b5,#24486e)")+";color:"+(card.up?(red(card)?"#d32f45":"#17243a"):"#fff")+";border:2px solid "+(selected?"#ffd54f":"#9abce0")+";box-shadow:"+(selected?"0 0 0 2px #ffd54f88,0 4px 10px #0005":"0 2px 5px #0004")+";touch-action:manipulation;white-space:nowrap;";stack.appendChild(b);});
+ col.forEach(function(card,idx){var b=gameBtn(card.up?face(card)+suits[card.s]:"▣",function(){if(S.sel){if(tryMove(ci)){G.solitaire.draw(S);return;}}if(!card.up){if(idx===col.length-1){card.up=true;S.score+=5;S.moves++;G.solitaire.draw(S);}else toast("Открой верхнюю карту столбца");return;}S.sel={from:"col",col:ci,idx:idx};G.solitaire.draw(S);},"btn btn-sm");var selected=S.sel&&S.sel.from==="col"&&S.sel.col===ci&&idx>=S.sel.idx;b.dataset.solCol=String(ci);b.dataset.solIdx=String(idx);if(card.up){var suit=suits[card.s],ink=red(card)?"#d32f45":"#17243a";b.innerHTML='<span style="position:absolute;left:5px;top:3px;display:flex;flex-direction:column;align-items:center;font-size:clamp(10px,2.7vw,15px);line-height:1;font-weight:1000;color:'+ink+'">'+face(card)+'<span>'+suit+'</span></span><span aria-hidden="true" style="font-size:clamp(21px,6vw,32px);font-weight:900;color:'+ink+'">'+suit+'</span><span aria-hidden="true" style="position:absolute;right:5px;bottom:3px;display:flex;flex-direction:column;align-items:center;transform:rotate(180deg);font-size:clamp(10px,2.7vw,15px);line-height:1;font-weight:1000;color:'+ink+'">'+face(card)+'<span>'+suit+'</span></span>';b.style.position="relative";}else{b.innerHTML='<span aria-hidden="true" style="position:absolute;inset:4px;border:1px solid #d5e8ff;border-radius:4px;background:repeating-linear-gradient(45deg,#244e7a 0 4px,#396b9b 4px 7px);box-shadow:inset 0 0 0 2px #173a62;display:grid;place-items:center;color:#fff;font-size:20px">✦</span>';b.style.position="relative";}b.style.cssText="box-sizing:border-box;width:100%;min-width:0;min-height:clamp(48px,12vw,66px);padding:4px 1px;font-size:clamp(12px,3.2vw,17px);line-height:1.05;font-weight:1000;border-radius:8px;background:"+(card.up?"linear-gradient(145deg,#fff,#eaf1fa)":"linear-gradient(145deg,#4d82b5,#24486e)")+";color:"+(card.up?(red(card)?"#d32f45":"#17243a"):"#fff")+";border:2px solid "+(selected?"#ffd54f":"#9abce0")+";box-shadow:"+(selected?"0 0 0 2px #ffd54f88,0 4px 10px #0005":"0 2px 5px #0004")+";touch-action:manipulation;white-space:nowrap;";stack.appendChild(b);});
  board.appendChild(stack);});
+ board.style.touchAction="pan-y";board.onpointerdown=function(e){var src=e.target.closest&&e.target.closest("[data-sol-col]");if(!src)return;var col=+src.dataset.solCol,idx=+src.dataset.solIdx,card=S.cols[col]&&S.cols[col][idx];if(!card||!card.up)return;S.__dragStart={col:col,idx:idx,x:e.clientX,y:e.clientY,time:Date.now()};};board.onpointerup=function(e){var start=S.__dragStart;if(!start)return;S.__dragStart=null;var dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)<18)return;var under=document.elementFromPoint(e.clientX,e.clientY),dest=under&&under.closest&&under.closest("[data-sol-col]");if(!dest)return;var targetCol=+dest.dataset.solCol;if(targetCol===start.col)return;S.sel={from:"col",col:start.col,idx:start.idx};if(tryMove(targetCol)){e.preventDefault();e.stopPropagation();G.solitaire.draw(S);}else{S.sel=null;toast("Эту последовательность нельзя сюда положить");}};
  c.appendChild(board);
  var actions=E("div","acts");actions.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.solitaire.draw(S);}));actions.appendChild(gameBtn("🔄 Новая раздача",function(){Play.restart();}));c.appendChild(actions);
  c.appendChild(E("div","note","Нажми на любую открытую карту, чтобы выбрать её вместе с нижней последовательностью. Перенос разрешён на карту другого цвета на единицу старше; в пустой столбец — только король. Колода раздаёт по одной карте."));
@@ -34633,6 +34634,14 @@ install();
 =====================================================================
 -->
 
+<!-- GAME VISUAL/TOUCH PASS 2026-12-23 · 16.4.20:
+     Solitaire tableau cards now render as playing cards with corner rank/suit,
+     centered suit mark, distinct red/black ink, and patterned backs. Added touch/
+     pointer drag from a face-up tableau card to another tableau column; destination
+     still passes through the existing legal sequence validator (tryMove), so drag
+     cannot bypass the alternating-colour/descending-rank/king-only rules.
+     This is a focused improvement, not full QA of the solitaire engine.
+-->
 <!-- GAME QUALITY REPAIR 2026-12-23 · pass 1b:
      Matchsticks: selected match now visibly ignites with a flame animation; source
      and destination hint outlines remain red/green and are retained.

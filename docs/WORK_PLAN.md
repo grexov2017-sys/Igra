@@ -1427,3 +1427,11 @@
 - Coloring Album Checks #51278398124 SUCCESS на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
 - Portal Static #51278398068 и Mobile Browser Smoke #51278398143 на commit 3a397cb11da0b6fc8f44b332cb1b8a1659851f94 ещё выполняются; не отмечать тест lifecycle завершённым до получения результата. https://github.com/grexov2017-sys/Igra/actions/runs/51278398068 и https://github.com/grexov2017-sys/Igra/actions/runs/51278398143.
 - Android Chrome/WebView на физическом устройстве не проверялся.
+
+
+### Lifecycle verification results — Wordle and Sea Battle — 2026-12-23
+
+- Wordle dictionary adapters, strict-noun gate and hard-mode controls: Portal Static #51277774504 SUCCESS; Mobile Browser Smoke #51277813723 SUCCESS (multi-file portal + offline standalone, all 32 games). Coloring Album Checks #51277744716 SUCCESS. The Wordle observer changes and singleton dictionary-control follow-up are accepted by automated CI. Physical Android remains untested.
+- Sea Battle bonus timer: the first VM harness run exposed a cross-realm strict-object comparison in the test (not a game failure). Replaced it with explicit boolean assertions. Portal Static #51279133606 SUCCESS on test commit f465c5636463bfbbab8a18624e12423440afcc7b. Mobile Browser Smoke #51278759072 SUCCESS on source commit c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe; all 32 games passed in multi-file and offline standalone. Coloring Album Checks #51278759145 SUCCESS. The lifecycle regression is now verified.
+- Sea Battle timer lifecycle commits: source 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; syntax repair c2ed7f2e47447d3b4960ded90e2cb98279c1c9fe; regression harness f465c5636463bfbbab8a18624e12423440afcc7b.
+- Physical Android Chrome/WebView acceptance, real OS process termination and manual touch/orientation checks remain open.

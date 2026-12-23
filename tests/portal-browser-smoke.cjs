@@ -60,16 +60,17 @@ const {chromium}=require("playwright");
   for(const key of keys){
    try{
     await page.evaluate(()=>Screens.games());
-    const gameName=await page.evaluate(k=>META[k]?.n||k,key);
-    const launched=await page.evaluate(k=>{const name=META[k]?.n||k,buttons=Array.from(document.querySelectorAll("#stage .um-game"));const b=buttons.find(x=>x.getAttribute("aria-label")==="Открыть игру "+name);if(!b)return false;b.click();return true;},key);
+    await page.evaluate("window.__smokeGameKey = "+JSON.stringify(key));
+    const gameName=await page.evaluate(()=>META[window.__smokeGameKey]?.n||window.__smokeGameKey);
+    const launched=await page.evaluate(()=>{const key=window.__smokeGameKey,name=META[key]?.n||key,buttons=Array.from(document.querySelectorAll("#stage .um-game"));const b=buttons.find(x=>x.getAttribute("aria-label")==="Открыть игру "+name);if(!b)return false;b.click();return true;});
     if(!launched)failures.push(key+": catalogue launch button is missing");
-    await page.waitForFunction(k=>Play.type===k&&!!Play.state,k,{timeout:6000});
+    await page.waitForFunction(()=>Play.type===window.__smokeGameKey&&!!Play.state,{timeout:6000});
     const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
     await page.waitForTimeout(100);
-    const rendered=await page.evaluate(k=>{
-     const stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
+    const rendered=await page.evaluate(()=>{
+     const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
      const special={rebus:"#game-rebus-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
@@ -79,7 +80,7 @@ const {chromium}=require("playwright");
       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
       stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
      };
-    },key);
+    });
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
     if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage; text="+rendered.stageText+"; classes="+rendered.stageClasses.join("|"));

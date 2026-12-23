@@ -1,0 +1,51 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const source=fs.readFileSync("games/extra-games.js","utf8");
+const window={};
+const G={};
+vm.runInNewContext(source,{window,G},{timeout:10000});
+
+const keys=["tictactoe","backgammon","solitaire","jigsaw","drawing","bubbles"];
+for(const key of keys){
+ assert.ok(G[key]&&typeof G[key].gen==="function"&&typeof G[key].draw==="function",key+": generator and renderer are registered");
+}
+assert.equal(window.UMTicTacToeRules.winner(["X","X","X",null,"O",null,"O",null,null]),"X","tic-tac-toe horizontal win");
+assert.equal(window.UMTicTacToeRules.winner(["X","O","X","X","O","O","O","X","X"]),"draw","tic-tac-toe draw");
+const tactical=["O","O",null,"X","X",null,null,null,null];
+assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI takes a winning move");
+
+const bg=window.UMBackgammonRules.selfTest();
+assert.equal(bg.passed,true,"backgammon search rules: "+JSON.stringify(bg));
+const backgammon=G.backgammon.gen();
+assert.equal(backgammon.p.length,24,"backgammon has 24 points");
+assert.equal(backgammon.p.reduce((n,v)=>n+Math.abs(v),0),30,"backgammon starts with 15 checkers per side");
+assert.equal(backgammon.bar[1]+backgammon.bar[-1]+backgammon.off[1]+backgammon.off[-1],0,"backgammon starts with empty bar and off trays");
+
+const solitaire=G.solitaire.gen();
+assert.equal(solitaire.cols.length,7,"solitaire has seven tableau columns");
+assert.equal(solitaire.cols.reduce((n,col)=>n+col.length,0),28,"solitaire deals 28 tableau cards");
+assert.equal(solitaire.stock.length,24,"solitaire retains 24 stock cards");
+assert.equal(solitaire.found.length,4,"solitaire has four suit foundations");
+const allCards=solitaire.cols.flat().concat(solitaire.stock);
+assert.equal(allCards.length,52,"solitaire deals a complete 52-card deck");
+assert.equal(new Set(allCards.map(x=>x.s+":"+x.v)).size,52,"solitaire deck contains no duplicate cards");
+
+for(const [level,size] of [[1,3],[20,4],[100,5]]){
+ const puzzle=G.jigsaw.gen({level});
+ assert.equal(puzzle.n,size,"jigsaw difficulty size at level "+level);
+ assert.equal(puzzle.a.length,size*size,"jigsaw piece count");
+ assert.equal(new Set(puzzle.a).size,size*size,"jigsaw permutation has no duplicates");
+}
+const drawing=G.drawing.gen();
+assert.equal(drawing.strokes.length,0,"drawing starts with an empty canvas history");
+assert.ok(drawing.color&&drawing.size>0,"drawing exposes a valid initial brush");
+const bubbles=G.bubbles.gen();
+assert.equal(bubbles.rows.length,8,"bubble shooter board has eight rows");
+assert.ok(bubbles.rows.every(row=>row.length===9),"bubble shooter rows have nine columns");
+assert.ok(bubbles.rows.slice(0,5).every(row=>row.every(v=>Number.isInteger(v)&&v>=0&&v<4)),"initial bubble colors are valid");
+assert.ok(bubbles.rows.slice(5).every(row=>row.every(v=>v===null)),"lower rows are initially clear for shots");
+assert.ok(bubbles.ball>=0&&bubbles.ball<4&&bubbles.next>=0&&bubbles.next<4,"current and next bubbles use valid colors");
+
+console.log("Restored game engines: 6 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator, Drawing state and Bubble Shooter board verified.");

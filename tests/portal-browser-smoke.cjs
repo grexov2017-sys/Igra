@@ -441,6 +441,27 @@ const {chromium}=require("playwright");
       }
      }
     }
+    if(key==="cryptogram"){
+     const letter=await page.evaluate(()=>{const s=Play.state;const ch=s?.uniq?.find(x=>!s.done[x]);return ch?{ch,plain:s.inv[ch],used:s.used,done:Object.keys(s.done).length}:null;});
+     if(!letter)failures.push("cryptogram: no unresolved encoded letter was generated");
+     else{
+      const input=page.locator('#stage input.cgi[data-ch="'+letter.ch+'"]').first();
+      await input.fill(letter.plain);
+      const after=await page.evaluate(ch=>({done:!!Play.state?.done?.[ch],used:Play.state?.used,plain:Play.state?.inv?.[ch]}),letter.ch);
+      if(!after.done||after.used!==letter.used+1||after.plain!==letter.plain)failures.push("cryptogram: correct letter input was not accepted: "+JSON.stringify({letter,after}));
+     }
+    }
+    if(key==="react"){
+     const before=await page.evaluate(()=>({phase:Play.state?.phase,times:Play.state?.times?.length,idx:Play.state?.idx}));
+     if(before.phase!=="idle")failures.push("react: expected the initial idle reaction state: "+JSON.stringify(before));
+     else{
+      await page.locator("#stage .rcpad").click();
+      await page.waitForFunction(()=>Play.state?.phase==="go",{timeout:12000});
+      await page.locator("#stage .rcpad").click();
+      const after=await page.evaluate(()=>({phase:Play.state?.phase,times:Play.state?.times?.length,idx:Play.state?.idx}));
+      if(after.times!==before.times+1||after.phase!=="idle")failures.push("react: green-signal tap did not record a reaction: "+JSON.stringify({before,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

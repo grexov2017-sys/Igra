@@ -475,7 +475,7 @@ const {chromium}=require("playwright");
     if(key==="gems"){
      const before=await page.evaluate(()=>({moves:Play.state?.moves,score:Play.state?.score}));
      await page.locator("#game-crystals-root .cr-boost .cr-b").first().click();
-     const hint=await page.evaluate(()=>({pair:Play.state?.hint?.pair||Play.state?.hint,px:Play.state?.ui?.px,n:Play.state?.N||8}));
+     const hint=await page.evaluate(()=>({pair:Play.state?.hint?.pair||Play.state?.hint,px:Play.state?.ui?.px,n:Play.state?.cfg?.n||Math.round(Math.sqrt(Play.state?.b?.length||64))}));
      const canvas=page.locator("#game-crystals-root .cr-cv");
      const rect=await canvas.boundingBox();
      if(!hint.pair||hint.pair.length!==2||!rect||!hint.px)failures.push("gems: hint did not expose a valid canvas swap: "+JSON.stringify(hint));

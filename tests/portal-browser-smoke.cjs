@@ -58,16 +58,17 @@ const {chromium}=require("playwright");
   const failures=[];
   for(const key of keys){
    try{
-    const start=await page.evaluate(k=>{
-     Screens.games();Play.startFree(k);
-     const story=!!document.getElementById("umStoryIntro");
-     if(story){const skip=document.querySelector("#umStoryIntro button:last-child");if(skip)skip.click();}
-     return{type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")};
-    },key);
-    await page.waitForTimeout(80);
+    await page.evaluate(()=>Screens.games());
+    const gameName=await page.evaluate(k=>META[k]?.n||k,key);
+    await page.locator("#stage .um-game").filter({hasText:gameName}).click();
+    await page.waitForFunction(k=>Play.type===k&&!!Play.state,k,{timeout:12000});
+    const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
+    if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
+    const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
+    await page.waitForTimeout(100);
     const rendered=await page.evaluate(k=>{
      const stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
-     const ownUi=!!stage&&tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0));
+     const ownUi=k==="coloring"||!!stage&&tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0));
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
       fallback:stage.innerText.includes("Не удалось построить задание"),

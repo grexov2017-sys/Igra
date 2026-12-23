@@ -128,6 +128,23 @@ const {chromium}=require("playwright");
       if(restored.moves!==before.moves||restored.grid!==before.grid)failures.push("2048: undo did not restore the original board: "+JSON.stringify(restored));
      }
     }
+    if(key==="mines"){
+     await page.locator('#stage button[aria-label="Клетка 1,1"]').click();
+     const first=await page.evaluate(()=>({placed:Play.state?.placed,opened:Play.state?.opened,over:Play.state?.over,safe:!!Play.state&&!Play.state.g[0][0].m&&Play.state.g[0][0].o}));
+     if(!first.placed||first.opened<1||first.over||!first.safe)failures.push("mines: first-click safety or safe-cell opening failed: "+JSON.stringify(first));
+     const mine=await page.evaluate(()=>{
+      const s=Play.state;if(!s)return null;
+      for(let r=0;r<s.n;r++)for(let c=0;c<s.n;c++)if(s.g[r][c].m&&!s.g[r][c].o&&!s.g[r][c].f)return{r,c};
+      return null;
+     });
+     if(!mine)failures.push("mines: no unrevealed mine cell is available for flag interaction");
+     else{
+      await page.locator("#stage .acts button").first().click();
+      await page.locator('#stage button[aria-label="Клетка '+(mine.r+1)+','+(mine.c+1)+'"]').click();
+      const flagged=await page.evaluate(p=>({flags:Play.state?.flags,marked:!!Play.state?.g[p.r]?.[p.c]?.f}),mine);
+      if(flagged.flags!==1||!flagged.marked)failures.push("mines: flag mode did not mark the selected mine: "+JSON.stringify(flagged));
+     }
+    }
     if(key==="memory"){
      await page.waitForFunction(()=>Play.type!=="memory"||Play.state?.peek===false,null,{timeout:5000});
      const pair=await page.evaluate(()=>{

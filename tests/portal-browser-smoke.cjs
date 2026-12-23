@@ -867,7 +867,7 @@ const {chromium}=require("playwright");
     const exit=await page.evaluate(()=>{
      const b=document.getElementById("btnHome"),s=Play.state,type=Play.stateType||Play.type;
      if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false,handles:[],cleared:[]};
-     const fields={chain:["timer","_h2","cdT"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
+     const fields={chain:["timer","_h2","cdT"],sudoku:["tmr"],schulte:["tmr"],mines:["tmr"],nono:["tmr"],cross:["tmr"],stroop:["timer"],chess:["tmr"],checkers:["tmr"]};
      const handles=(fields[type]||[]).map(k=>s&&s[k]).filter(Boolean),cleared=[],nativeClear=window.clearInterval;
      window.clearInterval=function(id){if(handles.indexOf(id)>=0)cleared.push(id);return nativeClear.call(window,id);};
      try{b.click();}finally{window.clearInterval=nativeClear;}

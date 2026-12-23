@@ -252,3 +252,8 @@
 - Active Snake 2D: browser #51275544477 SUCCESS в multi-file и standalone; проверены RAF до hidden, остановка/пауза в background, безопасное состояние после foreground и Continue с возобновлением RAF. Static #51275544327 SUCCESS, 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275544327.
 - Legacy Snake fallback сохранён в visibility handler; Browser #51275688159 SUCCESS и Static #51275710893 SUCCESS после source fix. Это автоматические проверки, не реальный OS process kill.
 - Остаются открытыми физическая Android Chrome/WebView-приёмка, ручные проверки на устройстве и длительная сессия.
+
+
+## Scope correction and six restored games — 2026-12-23
+
+The current required scope is 38 core games plus the separate coloring album, not the previously tested 32. The six restored adapters are in `games/extra-games.js`. Browser smoke now iterates all 38 core keys in both multi-file and standalone builds; focused interaction checks were added for Tic-Tac-Toe, Backgammon, Solitaire, Jigsaw, Drawing and Bubbles. Pending: CI confirmation of the expanded smoke and manual Android Chrome/WebView acceptance of all 38 games.

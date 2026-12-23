@@ -1526,3 +1526,10 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51281614606 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51281614606.
 - Latest full browser smoke for unchanged game source: #51280772637 SUCCESS, all 32 core games in multi-file portal and offline standalone: https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
 - Physical Android Chrome/WebView acceptance remains open.
+
+
+### ChessPro 200 ms clock background lifecycle — 2026-12-23 (CI pending)
+
+- Added a dedicated ChessPro clock lifecycle: its 200 ms UI interval stops while the document is hidden, restarts on foreground with an immediate Date.now-based clock catch-up, and is cleared on game finish/cleanup. Social polling, presence and Realtime heartbeat remain available for online play and invites.
+- Browser smoke wraps 200 ms intervals and checks the ChessPro timer independently from the base chess timer across background, foreground and exit. Source dba0afd19a2991405b9d5a18356006106d1f9243; test b66b29eefa5bd5ae234eaba86807687ff3c4bed4.
+- Portal Static and Mobile Browser Smoke pending; Coloring Album Checks #51281904897 SUCCESS.

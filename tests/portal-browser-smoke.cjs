@@ -14,6 +14,20 @@ const {chromium}=require("playwright");
   for(const point of points.slice(1))await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:rect.x+point[0],y:rect.y+point[1],id:1}]});
   await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  }
+ async function waitForVisualIdle(timeout=7000){
+  await page.waitForFunction(()=>{
+   const splash=document.getElementById("splash");
+   if(splash&&getComputedStyle(splash).visibility!=="hidden")return false;
+   const toast=document.getElementById("toast");
+   if(toast&&toast.classList.contains("on"))return false;
+   const fx=document.getElementById("fx");
+   if(fx&&fx.width&&fx.height){
+    const ctx=fx.getContext("2d");
+    if(ctx){try{const pixels=ctx.getImageData(0,0,fx.width,fx.height).data,stepX=Math.max(1,Math.floor(fx.width/48)),stepY=Math.max(1,Math.floor(fx.height/48));for(let y=0;y<fx.height;y+=stepY)for(let x=0;x<fx.width;x+=stepX)if(pixels[(y*fx.width+x)*4+3]>16)return false;}catch(e){}}
+   }
+   return true;
+  },null,{timeout});
+ }
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
  page.on("console",m=>{if(m.type()==="warning"||m.type()==="error")consoleWarnings.push(m.type()+": "+m.text());});
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html";
@@ -21,10 +35,11 @@ const {chromium}=require("playwright");
  const screenshotDir=process.env.PORTAL_SCREENSHOT_DIR||"/tmp/portal-game-visual-review";
  fs.mkdirSync(screenshotDir,{recursive:true});
  const entryUrl=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
- await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith("data:")||url.startsWith("blob:")||new URL(url).origin===origin)return route.continue();return route.abort();});
  try{
   await page.goto(entryUrl,{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
+  await waitForVisualIdle(20000);
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),5,"five portal destinations");
   assert.equal(await page.evaluate(()=>Object.keys(META).length),38,"37 core games plus the coloring album are registered");
@@ -110,6 +125,7 @@ const {chromium}=require("playwright");
       stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
      };
     });
+    try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
     await page.screenshot({path:path.join(screenshotDir,screenshotSet+"-"+key+".png")});
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
@@ -182,6 +198,8 @@ const {chromium}=require("playwright");
     if(key==="jigsaw"){
      const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
      const pieces=page.locator('#stage [data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
+     const texture=await pieces.first().evaluate(async el=>{const bg=getComputedStyle(el).backgroundImage,match=bg.match(/^url\\(["']?(.*?)["']?\\)$/);if(!match)return{ok:false,background:bg};const img=new Image();img.src=match[1];try{await img.decode();return{ok:img.naturalWidth===600&&img.naturalHeight===600,width:img.naturalWidth,height:img.naturalHeight};}catch(e){return{ok:false,error:String(e),background:bg.slice(0,120)};}});
+     if(!texture.ok)failures.push("jigsaw: embedded SVG illustration texture did not decode at 600x600: "+JSON.stringify(texture));
      await pieces.nth(0).click();await pieces.nth(1).click();
      const after=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,sel:Play.state?.sel}));
      const expected=before.a?.slice();if(expected){const t=expected[0];expected[0]=expected[1];expected[1]=t;}

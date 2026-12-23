@@ -5,7 +5,7 @@ const {chromium}=require("playwright");
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const origin="http://127.0.0.1:8765";
- await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith("data:")||url.startsWith("blob:")||new URL(url).origin===origin)return route.continue();return route.abort();});
  try{
   await page.goto(origin+"/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));

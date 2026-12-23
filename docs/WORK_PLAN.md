@@ -1782,3 +1782,11 @@
 ### Openverse rate-limit clarification — 2026-12-23
 
 - Supplementary Openverse live run #51368774742 completed FAILURE after HTTP 429 at 423 images (nature 100, animals 1, sea 100, space 100, cities 22, architecture 100). Do not repeatedly retry the live Openverse endpoint; its rate limit does not reduce or invalidate the curated Commons catalog already integrated at exactly 1,000 entries. Wikimedia Commons remains the verified seed/source of truth for the ten 100-image puzzle themes.
+
+
+### Автономная сборка опубликована после полного mobile smoke — 2026-12-23
+
+- Source/test commit `89790580b62f9789047db523352a7cf52efbf832`: Portal Static #51375080873 completed SUCCESS (52 successful steps). Portal Mobile Browser Smoke #51375080883 completed SUCCESS; all 37 core games passed the multi-file mobile Chromium run and all 37 core games plus the coloring album passed the offline standalone Chromium run.
+- Visual-review screenshot artifact `portal-game-visual-review-51375080883` uploaded successfully (artifact ID `17678669476`). The workflow's standalone publish step completed successfully and committed `dist/Igra-standalone.html` at `68d135d4c3137792a3a5942aefd46033441f9bac` (`build: publish verified standalone Igra distribution [skip ci]`).
+- Verified published file blob SHA: `26eb4a099b1bdc42863def770f9617f6a87f33ca`; 3,306,111 characters in GitHub file response. It contains `UMJigsawCommonsSeed` and the coloring module. Download: https://raw.githubusercontent.com/grexov2017-sys/Igra/68d135d4c3137792a3a5942aefd46033441f9bac/dist/Igra-standalone.html
+- This is successful mobile Chromium automation, not physical Android Chrome/WebView acceptance. Device touch/orientation/process-restore checks remain outstanding. Supabase/backend changes remain blocked by the documented device and security gates; no server or user data was changed.

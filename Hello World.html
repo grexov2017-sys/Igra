@@ -24944,7 +24944,9 @@ boss:function(){seq([[392,0.14,"triangle",0.20,0,0],[523,0.14,"triangle",0.20,0,
 var BAG={to:[],iv:[],raf:[],ls:[]};
 function later(fn,ms){var id=setTimeout(function(){var i=BAG.to.indexOf(id);if(i>=0)BAG.to.splice(i,1);fn();},ms);BAG.to.push(id);return id;}
 function every(fn,ms){var id=setInterval(fn,ms);BAG.iv.push(id);return id;}
-function loop(fn){var h={id:0,dead:false};function step(t){if(h.dead)return;h.id=W.requestAnimationFrame(step);fn(t);}h.id=W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function loop(fn){var h={id:0,dead:false,step:null};function step(t){if(h.dead)return;if(D.hidden){h.id=0;return;}h.id=W.requestAnimationFrame(step);fn(t);}h.step=step;h.id=D.hidden?0:W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function rafVisibility(){for(var i=0;i<BAG.raf.length;i++){var h=BAG.raf[i];if(D.hidden){if(h.id)W.cancelAnimationFrame(h.id);h.id=0;}else if(!h.dead&&!h.id&&h.step)h.id=W.requestAnimationFrame(h.step);}}
+D.addEventListener("visibilitychange",rafVisibility);
 function stopLoop(h){if(!h)return;h.dead=true;try{W.cancelAnimationFrame(h.id);}catch(e){}var i=BAG.raf.indexOf(h);if(i>=0)BAG.raf.splice(i,1);}
 function on(node,ev,fn,opt){if(!node)return;node.addEventListener(ev,fn,opt||false);BAG.ls.push([node,ev,fn,opt||false]);}
 function cleanup(){var i;
@@ -29606,7 +29608,9 @@ function sfxVol(){try{var a=shell(),v=a&&a.Save?+a.Save.d.sfx:.7;return isFinite
 var BAG={to:[],iv:[],raf:[],ls:[]};
 function later(f,ms){var id=setTimeout(function(){var i=BAG.to.indexOf(id);if(i>=0)BAG.to.splice(i,1);f();},ms);BAG.to.push(id);return id;}
 function every(f,ms){var id=setInterval(f,ms);BAG.iv.push(id);return id;}
-function loop(f){var h={id:0,dead:false};function step(t){if(h.dead)return;h.id=W.requestAnimationFrame(step);f(t);}h.id=W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function loop(f){var h={id:0,dead:false,step:null};function step(t){if(h.dead)return;if(D.hidden){h.id=0;return;}h.id=W.requestAnimationFrame(step);f(t);}h.step=step;h.id=D.hidden?0:W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function rafVisibility(){for(var i=0;i<BAG.raf.length;i++){var h=BAG.raf[i];if(D.hidden){if(h.id)W.cancelAnimationFrame(h.id);h.id=0;}else if(!h.dead&&!h.id&&h.step)h.id=W.requestAnimationFrame(h.step);}}
+D.addEventListener("visibilitychange",rafVisibility);
 function on(n,e,f,o){if(!n)return;n.addEventListener(e,f,o||false);BAG.ls.push([n,e,f,o||false]);}
 function cleanup(){var i;for(i=0;i<BAG.to.length;i++)clearTimeout(BAG.to[i]);BAG.to=[];
 for(i=0;i<BAG.iv.length;i++)clearInterval(BAG.iv[i]);BAG.iv=[];
@@ -30123,7 +30127,9 @@ function sfxVol(){try{var a=shell(),v=a&&a.Save?+a.Save.d.sfx:.7;return isFinite
 var BAG={to:[],iv:[],raf:[],ls:[]};
 function later(f,ms){var id=setTimeout(function(){var i=BAG.to.indexOf(id);if(i>=0)BAG.to.splice(i,1);f();},ms);BAG.to.push(id);return id;}
 function every(f,ms){var id=setInterval(f,ms);BAG.iv.push(id);return id;}
-function loop(f){var h={id:0,dead:false};function step(t){if(h.dead)return;h.id=W.requestAnimationFrame(step);f(t);}h.id=W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function loop(f){var h={id:0,dead:false,step:null};function step(t){if(h.dead)return;if(D.hidden){h.id=0;return;}h.id=W.requestAnimationFrame(step);f(t);}h.step=step;h.id=D.hidden?0:W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function rafVisibility(){for(var i=0;i<BAG.raf.length;i++){var h=BAG.raf[i];if(D.hidden){if(h.id)W.cancelAnimationFrame(h.id);h.id=0;}else if(!h.dead&&!h.id&&h.step)h.id=W.requestAnimationFrame(h.step);}}
+D.addEventListener("visibilitychange",rafVisibility);
 function on(n,e,f,o){if(!n)return;n.addEventListener(e,f,o||false);BAG.ls.push([n,e,f,o||false]);}
 function cleanup(){var i;for(i=0;i<BAG.to.length;i++)clearTimeout(BAG.to[i]);BAG.to=[];
 for(i=0;i<BAG.iv.length;i++)clearInterval(BAG.iv[i]);BAG.iv=[];
@@ -30637,7 +30643,9 @@ var BAG={to:[],iv:[],raf:[],ls:[]};
 function later(f,ms){if(typeof f!=="function"){var sw=f;f=ms;ms=sw;}
 var id=setTimeout(function(){var i=BAG.to.indexOf(id);if(i>=0)BAG.to.splice(i,1);if(typeof f==="function")f();},+ms||0);BAG.to.push(id);return id;}
 function every(f,ms){var id=setInterval(f,ms);BAG.iv.push(id);return id;}
-function loop(f){var h={id:0,dead:false};function step(t){if(h.dead)return;h.id=W.requestAnimationFrame(step);f(t);}h.id=W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function loop(f){var h={id:0,dead:false,step:null};function step(t){if(h.dead)return;if(D.hidden){h.id=0;return;}h.id=W.requestAnimationFrame(step);f(t);}h.step=step;h.id=D.hidden?0:W.requestAnimationFrame(step);BAG.raf.push(h);return h;}
+function rafVisibility(){for(var i=0;i<BAG.raf.length;i++){var h=BAG.raf[i];if(D.hidden){if(h.id)W.cancelAnimationFrame(h.id);h.id=0;}else if(!h.dead&&!h.id&&h.step)h.id=W.requestAnimationFrame(h.step);}}
+D.addEventListener("visibilitychange",rafVisibility);
 function stopLoop(h){if(!h)return;h.dead=true;try{W.cancelAnimationFrame(h.id);}catch(e){}var i=BAG.raf.indexOf(h);if(i>=0)BAG.raf.splice(i,1);}
 function on(n,e,f,o){if(!n)return;n.addEventListener(e,f,o||false);BAG.ls.push([n,e,f,o||false]);}
 function cleanup(){var i;for(i=0;i<BAG.to.length;i++)clearTimeout(BAG.to[i]);BAG.to=[];

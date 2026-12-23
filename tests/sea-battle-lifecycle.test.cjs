@@ -11,9 +11,10 @@ function script(id){
   return html.slice(start+open.length,end);
 }
 const s2=script("bspS2JS"),s3=script("bspS3JS"),bsc=script("bscJS");
-const bs2Match=html.match(/<script id="bs2JS" type="text\\/plain">([\\s\\S]*?)<\\/script>/);
-assert.ok(bs2Match,"Sea Battle bonus adapter must exist");
-const bs2=bs2Match[1];
+const bs2Open='<script id="bs2JS" type="text/plain">';
+const bs2Start=html.indexOf(bs2Open),bs2End=html.indexOf("</script>",bs2Start);
+assert.ok(bs2Start>=0&&bs2End>bs2Start,"Sea Battle bonus adapter must exist");
+const bs2=html.slice(bs2Start+bs2Open.length,bs2End);
 assert.match(s2,/function startWatch\(\)\{if\(D\.hidden\|\|watchTimer\)return;watchTimer=setInterval\(watchTick,250\);\}/);
 assert.match(s2,/function stopWatch\(\)\{if\(watchTimer\)\{clearInterval\(watchTimer\);watchTimer=0;\}\}/);
 assert.match(s2,/if\(!S\)\{stopWatch\(\);return;\}/);
@@ -98,7 +99,7 @@ assert.equal(intervals.size,3,"entering Sea Battle should start one timer for ea
 observers[0].fn();
 assert.equal(intervals.size,4,"entering Sea Battle should start its bonus timer only after the stage becomes active");
 assert.ok([...intervals.values()].some(x=>x.ms===400),"Sea Battle bonus timer should retain its 400ms gameplay cadence");
-assert.deepEqual([...intervals.values()].map(x=>x.ms).sort((a,b)=>a-b),[250,300,300]);
+assert.deepEqual([...intervals.values()].map(x=>x.ms).sort((a,b)=>a-b),[250,300,300,400]);
 sea.draw(state);
 assert.equal(intervals.size,4,"redraw must not duplicate helper or bonus intervals");
 [...intervals.values()].forEach(x=>x.fn());

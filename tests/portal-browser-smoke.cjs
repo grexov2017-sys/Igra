@@ -768,6 +768,13 @@ const {chromium}=require("playwright");
   await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(level=>window.Save&&Save.d.level===level+1,progressSetup.level,{timeout:5000});
   assert.equal(await page.evaluate(()=>Save.d.level),progressSetup.level+1,"winning a campaign level persists the next unlocked level after reload");
+  await nav("Главная");
+  const continueButton=page.locator("#stage button").filter({hasText:"Продолжить марафон · уровень "+(progressSetup.level+1)});
+  assert.equal(await continueButton.count(),1,"home dashboard offers the persisted next campaign level");
+  await continueButton.click();
+  await page.waitForFunction(level=>Play.mode==="level"&&Play.level===level&&Play.type===levelPlan(level).t&&!!Play.state,progressSetup.level+1,{timeout:5000});
+  await page.locator("#btnHome").click();
+  await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden,{timeout:3000});
   await page.goto(entryUrl,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.UM13&&typeof window.UM13.pack==="function");
   const backup=await page.evaluate(()=>{

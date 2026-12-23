@@ -33389,7 +33389,7 @@ draw:function(S){
   if(S._shot)drawBubble(S._shot.x,S._shot.y,S.ball,1);
   particles.forEach(function(p){ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,R*.13),0,Math.PI*2);ctx.fill();ctx.restore();});
   ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(Math.atan2(aim.y,aim.x)+Math.PI/2);
-  ctx.fillStyle="#d6e8f7";ctx.strokeStyle="#6ca5d1";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-R*.43,-R*2.15,R*.86,R*2.2,R*.28);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.fillStyle="#d6e8f7";ctx.strokeStyle="#6ca5d1";ctx.lineWidth=2;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(-R*.43,-R*2.15,R*.86,R*2.2,R*.28);else ctx.rect(-R*.43,-R*2.15,R*.86,R*2.2);ctx.fill();ctx.stroke();ctx.restore();
   drawBubble(origin.x,origin.y,S.ball,1.08);
   ctx.save();ctx.fillStyle="#eaf4ff";ctx.font="800 11px system-ui";ctx.textAlign="center";ctx.fillText("СЛЕДУЮЩИЙ",cssW/2+R*2.5,origin.y+R*.15);ctx.restore();
   drawBubble(cssW/2+R*2.5,origin.y+R*1.15,S.next,.65);
@@ -33436,7 +33436,7 @@ draw:function(S){
   if(disposed)return;
   var dt=lastTs?Math.min(.032,(ts-lastTs)/1000):.016;lastTs=ts;
   if(S._shot){
-   var sh=S._shot,step=520*dt,n=Math.max(1,Math.ceil(step/4)),sx=sh.vx/n,sy=sh.vy/n;
+   var sh=S._shot,step=520*dt,n=Math.max(1,Math.ceil(step/4)),sx=sh.vx*dt/n,sy=sh.vy*dt/n;
    for(var i=0;i<n;i++){
     sh.x+=sx;sh.y+=sy;
     if(sh.x<R){sh.x=R+(R-sh.x);sh.vx=Math.abs(sh.vx);}

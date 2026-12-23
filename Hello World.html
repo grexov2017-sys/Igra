@@ -16880,7 +16880,7 @@ function nick(){return Save.d.name||"Игрок";}
 function myColor(S){var c=S._cp;return c.mode==="online"?(ON.side==="w"?CH.WHITE:CH.BLACK):(c.color==="b"?CH.BLACK:CH.WHITE);}
 function isOnline(S){return S._cp&&S._cp.mode==="online"&&!!ON.id;}
 function cleanup(S){
-if(timers.clock){clearInterval(timers.clock);timers.clock=0;}
+stopClock();
 if(timers.poll){clearInterval(timers.poll);timers.poll=0;}
 if(timers.pres){clearInterval(timers.pres);timers.pres=0;}
 rtClose();try{Brain.cancel();}catch(e){}
@@ -17061,9 +17061,11 @@ for(var s=0;s<128;s++){if(s&0x88)continue;var pc=pos.b[s];if(!pc)continue;
 list.push({id:"rv"+(n++),r:s>>4,f:s&15,t:pc&7,color:(pc&24)===CH.WHITE?"w":"b"});}
 b.clearMarks();b.render(list);
 if(S.ui.chip)S.ui.chip.textContent="👁 Просмотр · полуход "+c.review+" / "+S.hist.length;}
+function stopClock(){if(timers.clock){clearInterval(timers.clock);timers.clock=0;}}
+function startClock(S){if(!S||S.over||document.hidden||timers.clock)return;timers.clock=setInterval(function(){clockTick(S);},200);clockTick(S);}
+document.addEventListener("visibilitychange",function(){if(document.hidden){stopClock();return;}if(Play&&curS&&Play.state===curS&&!curS.over)startClock(curS);});
 function startTimers(S){
-if(timers.clock)clearInterval(timers.clock);
-timers.clock=setInterval(function(){clockTick(S);},200);
+startClock(S);
 if(timers.poll)clearInterval(timers.poll);
 timers.poll=setInterval(function(){socialPoll(S);},8000);
 if(timers.pres)clearInterval(timers.pres);
@@ -17227,7 +17229,7 @@ else restoreSnap(S,sn);
 c.arrow=null;clearArrow(S);c.review=null;autosave(S);Snd.click();G.chess.draw(S);}
 function finish(S,st){
 if(S.over)return;
-S.over=true;S.result=st.result||"";
+S.over=true;stopClock();S.result=st.result||"";
 var d=DB.get("um16.board",{chess:{w:0,l:0,d:0},checkers:{w:0,l:0,d:0}});
 if(!d.chess)d.chess={w:0,l:0,d:0};
 var why={mate:"мат",stalemate:"пат",fifty:"правило 50 ходов",repetition:"троекратное повторение",material:"недостаточно материала",time:"время вышло",resign:"сдача",draw:"соглашение"}[st.reason]||st.reason||"";

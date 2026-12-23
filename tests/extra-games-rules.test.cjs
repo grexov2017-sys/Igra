@@ -61,11 +61,11 @@ assert.deepEqual(ordered1.map(x=>x.id),["a","b","c"],"first catalog load establi
 jigsawRules.completeCatalogItem("nature","a");
 const reordered=[{id:"c"},{id:"a"},{id:"d"}];
 const ordered2=jigsawRules.stableCatalogItems("nature",reordered);
-assert.deepEqual(ordered2.map(x=>x&&x.id),["a","c","d"],"new results append without reordering known IDs");
+assert.deepEqual(ordered2.map(x=>x&&x.id),["a",null,"c","d"],"new results append without reordering known IDs");
 const missing=jigsawRules.stableCatalogItems("nature",[{id:"d"},{id:"c"}]);
-assert.deepEqual(missing.map(x=>x&&x.id),[null,"c","d"],"temporarily missing IDs retain their sequence slots");
+assert.deepEqual(missing.map(x=>x&&x.id),[null,null,"c","d"],"temporarily missing IDs retain their sequence slots");
 const natureProgress=jigsawRules.themeProgress("nature");
-assert.deepEqual(natureProgress.order,["a","c","d"],"missing IDs remain persisted in the stable sequence");
+assert.deepEqual(natureProgress.order,["a","b","c","d"],"missing IDs remain persisted in the stable sequence");
 assert.equal(natureProgress.unlocked,2,"completing the first image unlocks only the next sequence slot");
 const animals=jigsawRules.stableCatalogItems("animals",[{id:"z"}]);
 assert.deepEqual(animals.map(x=>x&&x.id),["z"],"each category owns an independent image sequence");

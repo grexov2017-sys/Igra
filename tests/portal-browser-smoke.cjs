@@ -86,6 +86,27 @@ const {chromium}=require("playwright");
      if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width (metrics="+JSON.stringify(sudokuUi)+")");
      if(Math.abs(sudokuUi.cellWidth-sudokuUi.cellHeight)>2)failures.push("sudoku: cells are not square (metrics="+JSON.stringify(sudokuUi)+")");
     }
+    if(key==="sudoku"){
+     const puzzle=await page.evaluate(()=>{
+      const s=Play.state;if(!s)return{error:"sudoku state missing"};
+      for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(!s.fixed[r][c])return{r,c,answer:s.solution[r][c],before:s.grid[r][c],moves:s.hist.length};
+      return{error:"no editable sudoku cell"};
+     });
+     if(puzzle.error)failures.push("sudoku: "+puzzle.error);
+     else{
+      await page.locator('#stage .sd .sdc').nth(puzzle.r*9+puzzle.c).click();
+      await page.locator('#stage .pad button').filter({hasText:String(puzzle.answer)}).click();
+      const entered=await page.evaluate(p=>({value:Play.state?.grid?.[p.r]?.[p.c],history:Play.state?.hist?.length}),puzzle);
+      if(entered.value!==puzzle.answer||entered.history!==puzzle.moves+1)failures.push("sudoku: keypad entry did not write the selected cell: "+JSON.stringify({puzzle,entered}));
+      else{
+       const undo=page.locator('#stage .acts button').filter({hasText:"Отменить"});
+       if(!(await undo.isEnabled()))failures.push("sudoku: undo did not become available after digit entry");
+       else await undo.click();
+       const restored=await page.evaluate(p=>({value:Play.state?.grid?.[p.r]?.[p.c],history:Play.state?.hist?.length}),puzzle);
+       if(restored.value!==puzzle.before||restored.history!==puzzle.moves)failures.push("sudoku: undo did not restore the blank cell: "+JSON.stringify({puzzle,restored}));
+      }
+     }
+    }
     if(key==="cross"){
      const crossUi=await page.evaluate(()=>{const g=document.querySelector("#stage .cw"),black=document.querySelector("#stage .cwc.black"),open=document.querySelector("#stage .cwc:not(.black)");return{width:g?.getBoundingClientRect().width||0,stage:document.querySelector("#stage")?.clientWidth||0,black:!!black,open:!!open,blackColor:black?getComputedStyle(black).backgroundColor:"",openColor:open?getComputedStyle(open).backgroundColor:""};});
      if(crossUi.width<crossUi.stage*.72)failures.push("crossword: grid is too small for the available screen");

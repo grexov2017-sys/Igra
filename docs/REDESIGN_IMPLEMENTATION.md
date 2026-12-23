@@ -1429,3 +1429,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Extended the Block Puzzle regression fix to a general rule: the global Escape handler first asks the active adapter's key handler; handled Escape is consumed and does not navigate away. The existing catalog fallback remains for games that return false. This also makes adapter-level Escape handlers in other games reachable.
 - The standalone build was regenerated automatically in commit 99813b742e89ba8cf91804877401c43bee780d27.
 - Physical Android Chrome/WebView acceptance and full manual keyboard/accessibility testing remain open.
+
+
+### Sea Battle: pointercancel regression coverage — 2026-12-23
+
+- Browser smoke #51272752317 SUCCESS: multi-file + offline standalone; all 32 games and coloring album. Sea Battle now exercises pointer cancellation on both boards: cancelling a ship drag leaves fleet placement unchanged; cancelling an enemy-board aim does not fire a shot and clears the aiming state. https://github.com/grexov2017-sys/Igra/actions/runs/51272752317.
+- Static checks #51272752319 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51272752319.
+- The responsive viewport sweep and all game launch/render/exit checks passed in both builds. The standalone file was already current.
+- Only `tests/portal-browser-smoke.cjs` changed. No game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production or user-save data changed. Physical Android Chrome/WebView acceptance remains open.

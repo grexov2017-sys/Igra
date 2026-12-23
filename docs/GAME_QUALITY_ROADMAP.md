@@ -5,6 +5,10 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
+- Browser smoke #51272752317 SUCCESS: multi-file + offline standalone; все 32 игры + альбом. Sea Battle pointercancel: отмена drag размещённого корабля не меняет флот; отмена aim на поле противника не производит выстрел и очищает aiming. Responsive viewport sweep прошёл. https://github.com/grexov2017-sys/Igra/actions/runs/51272752317.
+- Static checks #51272752319 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51272752319.
+- Физическая Android Chrome/WebView-приёмка, ручная проверка touch targets, клавиатуры и process kill/restore остаются открытыми.
+
 - Browser smoke #51270960868 SUCCESS: multi-file + offline standalone; all 32 games + coloring album; keyboard runtime for Tetris, 2048, Maze, Hanoi, Sokoban, Sudoku, Lights, Nonogram, Mines and Block Puzzle; generic Escape dispatch to active adapter; campaign win → next-level → reload → dashboard continue. https://github.com/grexov2017-sys/Igra/actions/runs/51270960868.
 - Static checks #51270960874 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51270960874.
 - Физическая Android Chrome/WebView-приёмка, ручная проверка touch targets, клавиатуры и process kill/restore остаются открытыми.

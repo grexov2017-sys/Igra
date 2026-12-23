@@ -1356,3 +1356,11 @@
 - Expanded the earlier Block Puzzle fix: Escape is now dispatched to the active game's own key handler before the portal exits to the catalog. If the adapter handles Escape, its own behavior wins (e.g. Block Puzzle deselects its tray piece; other adapters can clear their selection or pause). If no adapter handles it, the existing catalog exit remains.
 - Static workflow verifies the active adapter dispatch contract. Standalone distribution rebuilt automatically in commit 99813b742e89ba8cf91804877401c43bee780d27.
 - Android Chrome/WebView and full manual keyboard/accessibility checks remain outstanding.
+
+
+### Sea Battle pointer-cancel smoke — 2026-12-23
+
+- Browser smoke #51272752317 SUCCESS на commit `1044950ac0e076f280a0df491490d0c76ca0bbfa`: multi-file portal + offline standalone; все 32 игры и альбом раскрасок. Добавлены реальные pointercancel-сценарии для «Морского боя»: отмена перетаскивания размещённого корабля не меняет флот/поле; отмена наведения на поле противника не засчитывает выстрел и сбрасывает aiming. https://github.com/grexov2017-sys/Igra/actions/runs/51272752317.
+- Static checks #51272752319 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51272752319.
+- Responsive viewport sweep и все 32 игры прошли в multi-file и standalone; standalone уже был актуален, повторная сборка не потребовалась.
+- Изменён только browser smoke test. Игровой source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись. Физическая Android Chrome/WebView-приёмка и ручной тест pointercancel на устройстве остаются открытыми.

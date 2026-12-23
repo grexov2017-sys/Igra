@@ -34,9 +34,13 @@ function license(meta){
  return "";
 }
 async function categories(term){
- const q='intitle:"Quality images" '+term+' OR intitle:"Featured pictures" '+term;
- const d=await api({list:"search",srsearch:q,srnamespace:"14",srlimit:"20"});
- return (d.query?.search||[]).map(x=>x.title).filter(x=>/quality images|featured pictures/i.test(x.title||x));
+ const d=await api({list:"search",srsearch:term,srnamespace:"14",srlimit:"30"});
+ const rows=d.query?.search||[];
+ const normalized=term.toLowerCase().replace(/s$/,"");
+ return rows.map(x=>x.title).filter(title=>{
+  const t=title.toLowerCase();
+  return t.includes(normalized)||t.includes("quality images")||t.includes("featured pictures");
+ }).slice(0,12);
 }
 async function inspectCategory(title,files,stats,depth=0){
  if(stats.categories.has(title)||depth>1)return;

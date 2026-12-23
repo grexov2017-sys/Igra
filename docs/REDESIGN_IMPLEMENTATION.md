@@ -1505,3 +1505,9 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51279523768 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51279523768.
 - Portal Mobile Browser Smoke #51279523601 SUCCESS: all 32 core games in multi-file and offline standalone, including background/foreground and exit coverage: https://github.com/grexov2017-sys/Igra/actions/runs/51279523601.
 - Physical Android Chrome/WebView acceptance remains outstanding.
+
+
+### Sudoku final regression confirmation — 2026-12-23
+
+- Portal Static #51279682432 SUCCESS, all 48 steps; Portal Mobile Browser Smoke #51279682374 SUCCESS, all 32 games in multi-file portal and offline standalone. The final browser run includes Sudoku timer pause in background, restart on foreground, and interval teardown on exit.
+- Test commit: f2cf7e9b7b7877eb3b67a77c4a7f90e6973b6fdd. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432 and https://github.com/grexov2017-sys/Igra/actions/runs/51279682374.

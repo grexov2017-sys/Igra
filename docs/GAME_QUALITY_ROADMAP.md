@@ -5,6 +5,10 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
+- Browser smoke #51259705967 SUCCESS на commit `692560472e62d617f68b17a7ac7d34aceb86f3c6`: multi-file portal и offline standalone; document.hidden/visible transitions для всех 32 основных игр + альбома раскрасок; Tetris RAF suspend/resume. https://github.com/grexov2017-sys/Igra/actions/runs/51259705967.
+- Static checks #51259705920 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51259705920.
+- Это не заменяет физическую Android Chrome/WebView-приёмку, реальный background/kill/restore и комплексную accessibility-проверку.
+
 - Browser smoke #515 SUCCESS: все 32 активные игры + альбом раскрасок; multi-file portal и offline standalone прошли; повторные циклы запуска/выхода ТетраПада и blur/focus transitions прошли. https://github.com/grexov2017-sys/Igra/actions/runs/51257005280.
 - Browser smoke #513 SUCCESS: UM2 profile/save/stat/ledger round-trip, multipart reassembly в обратном порядке и checksum tamper rejection прошли в обоих вариантах. https://github.com/grexov2017-sys/Igra/actions/runs/51256689331.
 - Static checks #1383 SUCCESS на commit #515; все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51257005225.

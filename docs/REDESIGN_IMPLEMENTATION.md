@@ -1304,3 +1304,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Workflow успешно завершил offline standalone smoke и шаг проверки/публикации сборки; актуальный `dist/Igra-standalone.html` присутствует в ветке.
 - Это сильное автоматизированное browser acceptance, но не полный тест каждого уровня/режима/исхода и не физическая Android-приёмка. Android Chrome/WebView, длительные сессии, реальные background/kill/restore и расширенная accessibility-проверка остаются открытыми.
 - Backend/Supabase/OAuth/production, `main` и пользовательские данные не затрагивались. Серверную интеграцию не начинать до ручной HTML/Android-приёмки.
+
+
+### Playwright: document visibility/background lifecycle — 2026-12-23
+
+- Browser smoke #51259705967 SUCCESS на commit `692560472e62d617f68b17a7ac7d34aceb86f3c6`: multi-file portal и offline standalone HTML прошли все 33 игровых экрана (32 основные игры + альбом раскрасок), включая новые переходы document.hidden → visible для каждой игры. https://github.com/grexov2017-sys/Igra/actions/runs/51259705967.
+- Тест эмулирует `document.hidden` и `visibilityState`, отправляет реальные события `visibilitychange` и проверяет, что активная игра и состояние не теряются, а навигация портала не появляется поверх игры. Для «ТетраПада» дополнительно подтверждены остановка RAF в фоне и его возобновление при возвращении.
+- Static checks #51259705920 SUCCESS: все 48 шагов workflow (45 substantive game/source checks). https://github.com/grexov2017-sys/Igra/actions/runs/51259705920.
+- Standalone build, структура, offline browser smoke и шаг проверки/публикации dist завершились успешно.
+- Это автоматизированная эмуляция visibility API в Chromium, не проверка физического Android background/restore или уничтожения процесса. Android Chrome/WebView и полная accessibility-приёмка остаются открытыми.
+- Изменён только тестовый файл; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.

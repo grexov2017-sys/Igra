@@ -62,7 +62,7 @@ This is an inventory of the 37 core entries registered in `ORDER`/`META`. The co
 ## Shared architecture confirmed
 
 - `ORDER` contains the same 37 core keys as `META`; this is the intended catalog order.
-- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 38 games independently contains 3,000 authored levels**.
+- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 37 core games independently contains 3,000 authored levels**.
 - The common game registry is `G`; game implementations/adapters are registered against these keys. A separate `Play` controller generates and starts games through `G[type]`.
 - Main profile settings are loaded from `um11.save`; aggregate statistics use `um11.stat`. The shared `DB` wrapper reads/writes localStorage and also initializes IndexedDB. This means a redesign must preserve existing storage keys and migration compatibility.
 - The source has a shared `UMX` module described in its own header as economy, shop, skins and appearance settings. Its actual purchase, ownership, equip and reward flows need a separate audit before redesign.
@@ -138,7 +138,7 @@ Keep the current economy working until a replacement is implemented and tested. 
 ## Removal of card-game projects
 
 - Mafia Poker Club and Mafia Durak Society have been removed from the repository branch, including dealer models, animation clips, renderer assets, tests, scripts, shop items and embedded launchers.
-- The 38 core portal games and their shared portal infrastructure are retained; the coloring album is an additional module.
+- The 37 core portal games and their shared portal infrastructure are retained; the coloring album is an additional module.
 
 
 ## Active scope — 37 games plus coloring album

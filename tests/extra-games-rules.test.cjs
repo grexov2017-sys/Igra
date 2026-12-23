@@ -25,6 +25,18 @@ assert.equal(window.UMTicTacToeRules.winner(["X","O","X","X","O","O","O","X","X"
 const tactical=["O","O",null,"X","X",null,null,null,null];
 assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI takes a winning move");
 
+const bgRules=window.UMBackgammonRules;
+assert.ok(bgRules&&typeof bgRules.selfTest==="function","Backgammon exports deterministic rule tests");
+const bgSelf=bgRules.selfTest();
+assert.equal(bgSelf.passed,true,"Backgammon search and mirrored oversize bear-off rules: "+JSON.stringify(bgSelf));
+const plusBear={p:Array(24).fill(0)},minusBear={p:Array(24).fill(0)};
+plusBear.p[20]=1;minusBear.p[3]=-1;
+assert.equal(bgRules.hasFartherChecker(plusBear,1,20),false,"white may overshoot when no checker is closer to its exit");
+assert.equal(bgRules.hasFartherChecker(minusBear,-1,3),false,"blue may overshoot when no checker is closer to its exit");
+plusBear.p[22]=1;minusBear.p[1]=-1;
+assert.equal(bgRules.hasFartherChecker(plusBear,1,20),true,"white overshoot is blocked by a checker closer to its exit");
+assert.equal(bgRules.hasFartherChecker(minusBear,-1,3),true,"blue overshoot is blocked by a checker closer to its exit");
+
 const backgammon=G.backgammon.gen();
 assert.ok(source.includes("function backgammonSelfTest()")&&source.includes("window.UMBackgammonRules={turnSearch:backgammonTurnSearch"),"Backgammon exposes its deterministic search self-test when the game engine initializes; the browser smoke executes it.");
 backgammon._bgAiTimer=12345;

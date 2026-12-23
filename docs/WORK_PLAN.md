@@ -1449,3 +1449,11 @@
 
 - Final browser smoke with the exit-handle assertion: #51279682374 SUCCESS on test commit f2cf7e9b7b7877eb3b67a77c4a7f90e6973b6fdd. Multi-file portal and offline standalone each passed all 32 core games; Sudoku timer was confirmed stopped in background, restarted on foreground, and cleared on exit. https://github.com/grexov2017-sys/Igra/actions/runs/51279682374.
 - Final static suite: #51279682432 SUCCESS on the same test commit, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432.
+
+
+### Timed-game clock background/resume parity — 2026-12-23 (CI pending)
+
+- Audit выявил, что chess/checkers clocks очищались при hidden, но foreground handler не перерисовывал доски, поэтому их интервалы не возобновлялись. Chess и Checkers добавлены в foreground redraw/resume список; после redraw AI продолжает ход, если он принадлежит компьютеру.
+- Для Stroop, Maze, Chess и Checkers теперь после clearInterval сбрасываются timer handles в 0; уже существующая пауза Chain/Sudoku/Schulte/Mines/Nonogram/Crossword сохраняется.
+- Browser smoke расширен на все timed game keys: handle должен быть 0 в background, новым после foreground и очищаться при выходе; добавлен exit cleanup для Maze. Source commits 959b42443c97970bd32cb4e55ae627f62b1e12ea и e99ec520b8770c7dfd086328387e01e34d738110; test commits e23143712829798e3d240078199d6b2122535166 и dfccb82a131ec92762143a476ff7381e81f34c60.
+- Portal Static и Mobile Browser Smoke после этого расширения ещё не подтверждены.

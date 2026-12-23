@@ -219,6 +219,14 @@ const {chromium}=require("playwright");
      if(Math.abs((groupAfter.b.x-groupAfter.a.x)-(groupBefore.b.x-groupBefore.a.x))>.02||Math.abs((groupAfter.b.y-groupAfter.a.y)-(groupBefore.b.y-groupBefore.a.y))>.02||groupAfter.a.placed||groupAfter.b.placed)failures.push("jigsaw: dragging one connected fragment did not move the whole group with preserved offsets: "+JSON.stringify({groupBefore,groupAfter}));
      const controls=await page.locator('#stage [data-game-root="jigsaw"] select, #stage [data-game-root="jigsaw"] button').allTextContents();
      if(!controls.some(x=>x.includes("деталей"))||!controls.some(x=>x.includes("Повернуть"))||!controls.some(x=>x.includes("Перемешать")))failures.push("jigsaw: difficulty, rotation and shuffle controls are missing: "+JSON.stringify(controls));
+     const hintBefore=await page.evaluate(()=>({history:Play.state.history.length,pieces:Play.state.pieces.map(p=>({id:p.id,x:p.x,y:p.y,placed:p.placed,rotation:p.rotation}))}));
+     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"💡 Поставить подсказкой"}).click();
+     const hintAfter=await page.evaluate(()=>({history:Play.state.history.length,pieces:Play.state.pieces.map(p=>({id:p.id,x:p.x,y:p.y,placed:p.placed,rotation:p.rotation}))}));
+     if(hintAfter.history!==hintBefore.history+1)failures.push("jigsaw: one hint must create exactly one undo snapshot: "+JSON.stringify({before:hintBefore.history,after:hintAfter.history}));
+     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Отменить"}).click();
+     const undoHint=await page.evaluate(()=>({history:Play.state.history.length,pieces:Play.state.pieces.map(p=>({id:p.id,x:p.x,y:p.y,placed:p.placed,rotation:p.rotation}))}));
+     if(JSON.stringify(undoHint.pieces)!==JSON.stringify(hintBefore.pieces))failures.push("jigsaw: undo after hint did not restore the exact previous piece positions: "+JSON.stringify({before:hintBefore.pieces,after:undoHint.pieces}));
+
     }
     if(key==="bubbles"){
      const bubbleRoot='#stage [data-game-root="bubbles"]';

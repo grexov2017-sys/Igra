@@ -49,7 +49,7 @@ This is an inventory of the 32 entries registered in the existing `META` catalog
 
 - The main menu and game center are generated from `META`; the game center iterates over `Object.keys(META)`.
 - The source includes profile, achievements, statistics, settings/themes, and local progress mechanisms. Their data migration and compatibility must be tested before redesigning screens.
-- The `matches` / «СпичКи» adapter explicitly labels itself as a staged implementation: its help text says “Этап 1: каркас и изоляция установлены”, and its hint says later functionality is connected at a later stage. Treat it as **incomplete pending deeper audit**, not as a finished game.
+- The legacy `matches` adapter still contains staged wording, but it is disabled/replaced by the active `mtFixJS` adapter (`MATCHES_V1_DISABLED` / `G.matches` override). The active module generates 3,000 unique solvable campaign levels; `tests/matches-module.test.cjs` validates generation/solutions/undo-safe hints, `tests/matches-lifecycle.test.cjs` validates delayed callback cleanup, and the browser smoke now executes a legal move, undo and reset. This evidence supersedes the older staged-status note; full device/manual acceptance remains separate.
 - The code contains direct Supabase REST and Realtime integration. Do not remove or alter it during the HTML-first phase; map each dependency before any later migration.
 - The source has a campaign/level framework and game-specific generators. The advertised total number of levels must be verified from actual constants and generators, not inferred from the catalog count.
 

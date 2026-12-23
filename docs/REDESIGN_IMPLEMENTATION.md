@@ -1513,16 +1513,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Test commit: f2cf7e9b7b7877eb3b67a77c4a7f90e6973b6fdd. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432 and https://github.com/grexov2017-sys/Igra/actions/runs/51279682374.
 
 
-### Timed-game clock background/resume parity — 2026-12-23 (CI pending)
+### Timed-game clock background/resume parity — verified (2026-12-23)
 
-- Chess and Checkers now redraw on foreground so their elapsed-time clocks restart after the background handler cancels the previous intervals; AI turn resumes after the redraw when appropriate.
-- Stroop, Maze, Chess and Checkers clear paths now also reset interval handles to 0. Existing timed puzzle handlers for Chain, Sudoku, Schulte, Mines, Nonogram and Crossword retain their pause/resume paths.
-- Browser smoke now asserts every timed game's timer handle is zero while hidden, replaced after foreground, and released on exit; Maze added to exit cleanup coverage. Source: 959b42443c97970bd32cb4e55ae627f62b1e12ea, e99ec520b8770c7dfd086328387e01e34d738110. Tests: e23143712829798e3d240078199d6b2122535166, dfccb82a131ec92762143a476ff7381e81f34c60.
-- CI verification pending. Physical Android acceptance remains open.
-
-
-### Timed-game clock background/resume parity — verification complete (2026-12-23)
-
-- Portal Static #51280772535 SUCCESS (48 steps); Portal Mobile Browser Smoke #51280772637 SUCCESS, all 32 games in both multi-file and offline standalone builds. Active timed-game handles stop in background and restart in foreground; exit cleanup also passes.
-- Final test commit e58551a3f6ec85ffbecc69d232906e865a0242a2. Earlier browser failure was a test assumption for games whose interval had not yet been initialized; the final test now asserts pause/resume only when an active handle exists. No corresponding runtime defect remained in the final smoke.
-- CI: https://github.com/grexov2017-sys/Igra/actions/runs/51280772535 and https://github.com/grexov2017-sys/Igra/actions/runs/51280772637. Physical Android/WebView acceptance remains open.
+- Chess and Checkers now redraw on foreground so their elapsed-time clocks restart after background cancellation; AI resumes after redraw when it owns the turn.
+- Stroop, Maze, Chess and Checkers clear paths reset timer handles to `0`. Chain, Sudoku, Schulte, Mines, Nonogram and Crossword retain their existing background pause/foreground resume behavior.
+- Browser smoke covers active timer handles across visibility changes and exit. It requires background release and a fresh foreground handle only when a live timer existed before the transition, avoiding false failures for completed or between-round states.
+- Source: `959b42443c97970bd32cb4e55ae627f62b1e12ea` (Chess/Checkers foreground redraw), `e99ec520b8770c7dfd086328387e01e34d738110` (timer handle reset).
+- Tests: `e23143712829798e3d240078199d6b2122535166`, `dfccb82a131ec92762143a476ff7381e81f34c60`, `c4e9915a2033bdd61d64780c004352b24365a8c2`, `e58551a3f6ec85ffbecc69d232906e865a0242a2`.
+- Portal Static #51280772535 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51280772535.
+- Portal Mobile Browser Smoke #51280772637 SUCCESS: multi-file portal + offline standalone; all 32 core games: https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
+- Physical Android Chrome/WebView acceptance remains outstanding.

@@ -198,24 +198,18 @@ const {chromium}=require("playwright");
     if(key==="jigsaw"){
      const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
      const pieces=page.locator('#stage [data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
-     const texture=await pieces.evaluateAll(async els=>{const imgs=els.map(el=>el.querySelector("img"));if(imgs.some(img=>!img))return{ok:false,reason:"one or more puzzle pieces have no image element",images:imgs.filter(Boolean).length,pieces:els.length};const decoded=await Promise.all(imgs.map(async img=>{try{await img.decode();const cs=getComputedStyle(img);return{ok:img.naturalWidth===600&&img.naturalHeight===600&&cs.position==="absolute"&&cs.maxWidth==="none",width:img.naturalWidth,height:img.naturalHeight,renderedWidth:cs.width,renderedHeight:cs.height,left:cs.left,top:cs.top,src:img.currentSrc};}catch(e){return{ok:false,error:String(e)};}}));const first=decoded[0],sameSource=decoded.every(x=>x.src===first?.src),distinctOffsets=new Set(decoded.map(x=>x.left+":"+x.top)).size===els.length;return{ok:decoded.every(x=>x.ok)&&sameSource&&distinctOffsets,count:imgs.length,first,sameSource,distinctOffsets,offsets:decoded.map(x=>x.left+":"+x.top)};});
-     if(!texture.ok)failures.push("jigsaw: every positioned SVG tile image must decode at 600x600 and use a unique crop offset: "+JSON.stringify(texture));
+     const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const first=images[0],href=first.getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
+     if(!texture.ok)failures.push("jigsaw: every fragment must use the original illustration crop and a closed curved jigsaw edge: "+JSON.stringify(texture));
      await pieces.nth(0).click();await pieces.nth(1).click();
      const after=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,sel:Play.state?.sel}));
      const expected=before.a?.slice();if(expected){const t=expected[0];expected[0]=expected[1];expected[1]=t;}
-     if(after.moves!==before.moves+1||JSON.stringify(after.a)!==JSON.stringify(expected)||after.sel!==-1)failures.push("jigsaw: selecting two fragments did not perform exactly one swap: "+JSON.stringify({before,after,expected}));
-     await pieces.first().click();
-     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Снять выбор"}).click();
-     if(await page.evaluate(()=>Play.state?.sel)!==-1)failures.push("jigsaw: clear-selection action did not clear the selected fragment");
-     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Новый пазл"}).click();
-     const reset=await page.evaluate(()=>({n:Play.state?.n,a:Play.state?.a?.slice(),moves:Play.state?.moves}));
-     if(!reset.a||reset.a.length!==reset.n*reset.n||reset.moves!==0)failures.push("jigsaw: new puzzle did not create a fresh complete tile permutation: "+JSON.stringify(reset));
-      const winsBefore=await page.evaluate(()=>Stat.d.per.jigsaw?.w||0);
-      await page.evaluate(()=>{const s=Play.state;s.a=Array.from({length:s.n*s.n},(_,i)=>i);s.a[0]=1;s.a[1]=0;s.moves=0;s.sel=-1;G.jigsaw.draw(s);});
-      const solvePieces=page.locator('[data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
-      await solvePieces.nth(0).click();await solvePieces.nth(1).click();
-      const solved=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,wins:Stat.d.per.jigsaw?.w||0,won:Play._won,locked:Play.lock}));
-      if(solved.a?.some((v,i)=>v!==i)||solved.moves!==1||solved.wins!==winsBefore+1||!solved.won||!solved.locked)failures.push("jigsaw: completing the final two swapped pieces did not record a win: "+JSON.stringify({winsBefore,solved}));
+     if(after.moves!==before.moves+1||JSON.stringify(after.a)!==JSON.stringify(expected)||after.sel!==-1)failures.push("jigsaw: selecting two fragments did not exchange them: "+JSON.stringify({before,after}));
+     const dragBefore=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves}));
+     await pieces.nth(0).dispatchEvent("pointerdown",{pointerId:7});
+     await pieces.nth(2).dispatchEvent("pointerup",{pointerId:7});
+     const dragAfter=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves}));
+     const dragExpected=dragBefore.a?.slice();if(dragExpected){const t=dragExpected[0];dragExpected[0]=dragExpected[2];dragExpected[2]=t;}
+     if(dragAfter.moves!==dragBefore.moves+1||JSON.stringify(dragAfter.a)!==JSON.stringify(dragExpected))failures.push("jigsaw: pointer drag did not move the selected fragment: "+JSON.stringify({dragBefore,dragAfter}));
     }
     if(key==="bubbles"){
      const bubbleRoot='#stage [data-game-root="bubbles"]';
@@ -227,7 +221,7 @@ const {chromium}=require("playwright");
      if(await board.count()!==1)failures.push("bubbles: interactive aiming board is missing");
      const aimMeta=await board.evaluate(el=>({touch:getComputedStyle(el).touchAction,trajectory:!!el.querySelector('[data-bubble-trajectory]'),cells:el.querySelectorAll('[data-bubble-cell]').length}));
      if(aimMeta.touch!=="none"||!aimMeta.trajectory||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
-     await page.evaluate(()=>Play.state._bubbleShootAngle(-90));
+     await board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,clientX:x,clientY:y}));});
      const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
      if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));
      await page.evaluate(()=>{

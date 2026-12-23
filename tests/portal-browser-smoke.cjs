@@ -71,7 +71,7 @@ const {chromium}=require("playwright");
     await page.waitForTimeout(100);
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
-     const special={rebus:"#game-rebus-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
+     const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
       fallback:stage.innerText.includes("Не удалось построить задание"),
@@ -450,15 +450,26 @@ const {chromium}=require("playwright");
       if(after.lives!==before.lives-1||after.tries!==before.tries+1||after.input!=="")failures.push("chain: wrong submitted total did not consume one life and clear the input: "+JSON.stringify({before,after}));
      }
     }
-    if(key==="rebus"||key==="riddles"){
+    if(key==="rebus"){
      const before=await page.locator("#game-rebus-root .rb2-slot.is-fill").count();
      const keyButton=page.locator("#game-rebus-root .rb2-key:not(.is-used)").first();
-     if(await keyButton.count()!==1)failures.push(key+": visible Rebus letter bank is missing");
+     if(await keyButton.count()!==1)failures.push("rebus: visible Rebus letter bank is missing");
      else{
       await keyButton.click();
       await page.waitForFunction(n=>document.querySelectorAll("#game-rebus-root .rb2-slot.is-fill").length===n+1,before,{timeout:3000});
       const after=await page.locator("#game-rebus-root .rb2-slot.is-fill").count();
-      if(after!==before+1)failures.push(key+": tapping a letter did not fill exactly one answer slot");
+      if(after!==before+1)failures.push("rebus: tapping a letter did not fill exactly one answer slot");
+     }
+    }
+    if(key==="riddles"){
+     const before=await page.locator("#game-riddles-root .rg-slot").evaluateAll(es=>es.filter(e=>e.textContent.trim()).length);
+     const keyButton=page.locator("#game-riddles-root .rg-key:not(.is-used)").first();
+     if(await keyButton.count()!==1)failures.push("riddles: visible answer-letter bank is missing");
+     else{
+      await keyButton.click();
+      await page.waitForFunction(n=>Array.from(document.querySelectorAll("#game-riddles-root .rg-slot")).filter(e=>e.textContent.trim()).length===n+1,before,{timeout:3000});
+      const after=await page.locator("#game-riddles-root .rg-slot").evaluateAll(es=>es.filter(e=>e.textContent.trim()).length);
+      if(after!==before+1)failures.push("riddles: tapping a letter did not fill exactly one answer slot");
      }
     }
     if(key==="gems"){

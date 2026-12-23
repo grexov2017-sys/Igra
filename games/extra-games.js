@@ -426,8 +426,18 @@ help:"Пасьянс Косынка: перемещай последовател
 G.jigsaw={
 gen:function(ctx){var n=ctx.level<20?3:ctx.level<100?4:5,a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return{n:n,a:a,moves:0,sel:-1,dragFrom:null,draggedAt:0,preview:false,image:null,catalogTheme:"nature",catalogPage:1};},
 draw:function(S){
- var c=gameCard("🧩 Собери картинку","Собери оригинальную иллюстрацию из настоящих фигурных фрагментов. Перетаскивай детали или выбери две по очереди.");
+ var sceneNames=["Дом у леса","Горная долина","Маяк у моря","Космическое небо","Сказочный замок"];var c=gameCard("🧩 "+sceneNames[S.scene||0],"Собери оригинальную иллюстрацию из настоящих фигурных фрагментов. Сцепленные соседи перемещаются группой.");
+ var sceneNames=["Дом у леса","Горная долина","Маяк у моря","Космическое небо","Сказочный замок"];
+ var sceneExtras=[
+ "",
+ '<path d="M0 365 L120 150 L260 365Z M330 365 L470 125 L620 365Z" fill="#6c92b1" stroke="#456b88" stroke-width="10"/><path d="M0 500 Q120 450 250 500 T600 500" fill="none" stroke="#e6f4ff" stroke-width="12"/>',
+ '<path d="M455 420 V210 L505 135 L555 420Z" fill="#f3e5bf" stroke="#8a6544" stroke-width="12"/><path d="M445 215 H565 M470 300 H540" stroke="#d95d53" stroke-width="18"/><path d="M0 540 Q130 490 260 540 T600 540" fill="none" stroke="#d8f5ff" stroke-width="18"/>',
+ '<circle cx="470" cy="135" r="88" fill="#7c70bd" stroke="#c7c0ff" stroke-width="12"/><path d="M65 380 L120 165 L175 380Z" fill="#eaf4ff" stroke="#56c9e8" stroke-width="10"/><circle cx="120" cy="280" r="25" fill="#49a9d8"/><path d="M95 380 L120 455 L145 380" fill="#ffc65b"/>',
+ '<path d="M35 470 V320 H190 V470Z M75 320 V240 L112 180 L150 240 V320 M420 470 V300 H565 V470Z M455 300 V225 L492 165 L530 225 V300" fill="#c85e58" stroke="#7d3739" stroke-width="10"/><path d="M90 390 H135 V470 H90 M465 365 H520 V410 H465" fill="#b9e8f4" stroke="#45677a" stroke-width="8"/>'
+ ];
+ var backgrounds=["#9cdef7","#cfe7f7","#bfe6f3","#17264f","#c4e9ff"];
  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#9cdef7"/><circle cx="470" cy="105" r="58" fill="#ffd45c" stroke="#fff4b8" stroke-width="8"/><path d="M0 360 Q110 250 235 355 T480 340 T700 355 V600 H0Z" fill="#72c77a" stroke="#287c50" stroke-width="8"/><path d="M0 430 Q140 340 275 435 T600 420 V600 H0Z" fill="#3e9b63"/><path d="M205 345 L330 235 L455 345 V505 H205Z" fill="#f3a75c" stroke="#75452f" stroke-width="12"/><path d="M180 350 L330 210 L480 350" fill="none" stroke="#b94f45" stroke-width="28" stroke-linejoin="round"/><rect x="250" y="390" width="65" height="115" fill="#8a573c" stroke="#563622" stroke-width="8"/><rect x="350" y="370" width="65" height="65" fill="#c8f2ff" stroke="#5b8493" stroke-width="8"/><path d="M65 440 V280 M65 300 Q5 250 20 205 Q75 210 85 275 M65 330 Q125 265 145 300 Q125 365 65 365" fill="#2f8951" stroke="#21623c" stroke-width="10"/><path d="M0 520 Q130 480 240 530 T600 520" fill="none" stroke="#d7f0a2" stroke-width="12"/></svg>';
+ svg=svg.replace('fill="#9cdef7"','fill="'+backgrounds[S.scene||0]+'"').replace('</svg>',sceneExtras[S.scene||0]+'</svg>');
  var fallbackUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),uri=(S.image&&S.image.imageUrl)||fallbackUri;
  var grid=E("div"),moveLabel=null;grid.style.cssText="position:relative;isolation:isolate;display:grid;grid-template-columns:repeat("+S.n+",minmax(0,1fr));gap:0;max-width:460px;width:100%;margin:16px auto 12px;aspect-ratio:1;overflow:visible";
  function edgeH(r,col){if(r===0||r===S.n)return 0;return((r*37+col*19+S.n)%2)?1:-1;}
@@ -449,24 +459,58 @@ draw:function(S){
  }
  function solved(){return S.a.every(function(v,i){return v===i;});}
  function finishIfSolved(){if(solved()){FX.confetti(120);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений!");}}
- function exchange(from,to){if(from===to||from<0||to<0)return;var t=S.a[from];S.a[from]=S.a[to];S.a[to]=t;S.sel=-1;S.dragFrom=null;S.moves++;paint();if(moveLabel)moveLabel.textContent="Перемещений: "+S.moves;finishIfSolved();}
+ function groupFor(start){
+  var queue=[start],seen={};
+  while(queue.length){
+   var slot=queue.shift();if(seen[slot])continue;seen[slot]=1;
+   var piece=S.a[slot],pr=Math.floor(piece/S.n),pc=piece%S.n,sr=Math.floor(slot/S.n),sc=slot%S.n;
+   [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+    var nr=sr+d[0],nc=sc+d[1],ni=nr*S.n+nc;
+    if(nr<0||nr>=S.n||nc<0||nc>=S.n||seen[ni])return;
+    var other=S.a[ni],or=Math.floor(other/S.n),oc=other%S.n;
+    if(or===pr+d[0]&&oc===pc+d[1])queue.push(ni);
+   });
+  }
+  return Object.keys(seen).map(Number).sort(function(a,b){return a-b;});
+ }
+ function movePiece(from,to){
+  if(from===to||from<0||to<0)return false;
+  var group=groupFor(from);if(group.indexOf(to)>=0)return false;
+  var fr=Math.floor(from/S.n),fc=from%S.n,tr=Math.floor(to/S.n),tc=to%S.n,set={};
+  group.forEach(function(v){set[v]=1;});
+  var destinations=group.map(function(slot){
+   var rr=Math.floor(slot/S.n)-fr,cc=slot%S.n-fc,nr=tr+rr,nc=tc+cc;
+   return nr<0||nr>=S.n||nc<0||nc>=S.n?-1:nr*S.n+nc;
+  });
+  if(destinations.some(function(v){return v<0;})){toast("Эта группа не помещается в выбранную область");return false;}
+  var next=S.a.slice(),displaced=[];
+  group.forEach(function(slot,i){var dest=destinations[i];if(!set[dest])displaced.push({old:slot,piece:S.a[dest]});next[slot]=null;});
+  displaced.forEach(function(v){next[v.old]=v.piece;});
+  group.forEach(function(slot,i){next[destinations[i]]=S.a[slot];});
+  if(next.some(function(v){return v==null;}))return false;
+  S.a=next;S.sel=-1;S.dragFrom=null;S.moves++;paint();
+  if(moveLabel)moveLabel.textContent="Перемещений: "+S.moves;
+  if(group.length>1)toast("Сцепленная группа: "+group.length+" детали");
+  finishIfSolved();return true;
+ }
+ S._jigsawGroupFor=groupFor;S._jigsawMove=movePiece;
  function paint(){
   grid.innerHTML="";
   S.a.forEach(function(v,i){
-   var sx=v%S.n,sy=Math.floor(v/S.n),r=sy,col=sx,d=piecePath(r,col),id="jig-"+S.n+"-"+S.index+"-"+i;
+   var sx=v%S.n,sy=Math.floor(v/S.n),r=sy,col=sx,d=piecePath(r,col),id="jig-"+S.n+"-"+i,groupSize=groupFor(i).length;
    var b=gameBtn("",function(){
     if(Date.now()-(S.draggedAt||0)<450)return;
     if(S.sel<0){S.sel=i;paint();return;}
     if(S.sel===i){S.sel=-1;paint();return;}
-    exchange(S.sel,i);
+    movePiece(S.sel,i);
    },"btn btn-sm");
-   b.setAttribute("data-piece-index",String(i));
-   b.setAttribute("aria-label","Фрагмент "+(i+1)+", часть "+(sy+1)+" на "+(sx+1));
-   b.style.cssText="position:relative;z-index:"+(S.sel===i?40:10+i)+";overflow:visible;display:block;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:"+(S.sel===i?"0 0 0 3px #22d3ee,0 0 18px #22d3ee":"none"); 
+   b.setAttribute("data-piece-index",String(i));b.setAttribute("data-jigsaw-group-size",String(groupSize));
+   b.setAttribute("aria-label","Фрагмент "+(i+1)+", часть "+(sy+1)+" на "+(sx+1)+(groupSize>1?", группа "+groupSize+" деталей":""));
+   b.style.cssText="position:relative;z-index:"+(S.sel===i?40:10+i)+";overflow:visible;display:block;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:"+(S.sel===i?"0 0 0 3px #22d3ee,0 0 18px #22d3ee":(groupSize>1?"0 0 0 2px #ffc247":"none")); 
    var piece='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 140 140" style="position:absolute;left:-20%;top:-20%;width:140%;height:140%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px #06142688)"><defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><image href="'+uri+'" x="'+(20-sx*100)+'" y="'+(20-sy*100)+'" width="'+(S.n*100)+'" height="'+(S.n*100)+'" preserveAspectRatio="none" clip-path="url(#'+id+')"/><path d="'+d+'" fill="none" stroke="'+(S.sel===i?"#22d3ee":"#eaf0ff")+'" stroke-width="2.5" stroke-linejoin="round"/></svg>';
    b.innerHTML=piece;
    b.addEventListener("pointerdown",function(){S.dragFrom=i;});
-   b.addEventListener("pointerup",function(){if(S.dragFrom!=null&&S.dragFrom!==i){var from=S.dragFrom;S.draggedAt=Date.now();exchange(from,i);}S.dragFrom=null;});
+   b.addEventListener("pointerup",function(){if(S.dragFrom!=null&&S.dragFrom!==i){var from=S.dragFrom;S.draggedAt=Date.now();movePiece(from,i);}S.dragFrom=null;});
    grid.appendChild(b);
   });
   if(S.preview){var shade=E("div");shade.style.cssText="position:absolute;z-index:80;inset:0;display:grid;place-items:center;padding:12px;background:#03050ce8;border:1px solid #22d3ee;border-radius:14px";var img=E("img");img.src=uri;img.alt="Образец собранной иллюстрации";img.style.cssText="display:block;width:100%;height:100%;object-fit:contain";shade.appendChild(img);shade.addEventListener("click",function(){S.preview=false;paint();});grid.appendChild(shade);}
@@ -514,7 +558,7 @@ draw:function(S){
  a.appendChild(gameBtn(S.preview?"🙈 Скрыть образец":"👁️ Образец",function(){S.preview=!S.preview;paint();}));
  a.appendChild(gameBtn("🔄 Новый пазл",function(){Play.restart();}));
  a.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";Array.from(a.children).forEach(function(btn){btn.style.minWidth="0";btn.style.whiteSpace="normal";});
- c.appendChild(a);c.appendChild(E("div","note","Каждый фрагмент имеет собственные выступы и выемки. Совмещай соседние края; можно перетаскивать детали или выбирать их касанием. Образец помогает сверить итоговую картинку."));mount(c);
+ c.appendChild(a);c.appendChild(E("div","note","У каждой детали свой выступ и выемка. Правильно соприкасающиеся соседи сцепляются и перемещаются группой; перетаскивай фрагменты или выбирай их касанием. Образец помогает сверить картинку."));mount(c);
 },
 help:"Пазлы: собирай оригинальную иллюстрацию из фигурных деталей с выступами и выемками."
 };

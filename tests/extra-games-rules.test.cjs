@@ -57,6 +57,7 @@ for(const [level,size] of [[1,3],[20,4],[100,5]]){
  assert.equal(puzzle.a.length,size*size,"jigsaw piece count");
  assert.equal(new Set(puzzle.a).size,size*size,"jigsaw permutation has no duplicates");
 }
+assert.deepEqual([G.jigsaw.gen({level:1}).scene,G.jigsaw.gen({level:2}).scene,G.jigsaw.gen({level:6}).scene],[0,1,0],"jigsaw levels cycle through original illustration scenes");
 const bubbles=G.bubbles.gen();
 assert.equal(bubbles.rows.length,8,"bubble shooter board has eight rows");
 assert.ok(bubbles.rows.every(row=>row.length===9),"bubble shooter rows have nine columns");

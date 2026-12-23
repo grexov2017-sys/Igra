@@ -212,6 +212,13 @@ const {chromium}=require("playwright");
      const dragAfter=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves}));
      const dragExpected=dragBefore.a?.slice();if(dragExpected){const t=dragExpected[0];dragExpected[0]=dragExpected[2];dragExpected[2]=t;}
      if(dragAfter.moves!==dragBefore.moves+1||JSON.stringify(dragAfter.a)!==JSON.stringify(dragExpected))failures.push("jigsaw: pointer drag did not move the selected fragment: "+JSON.stringify({dragBefore,dragAfter}));
+     const groupMove=await page.evaluate(()=>{
+      const s=Play.state,n=s.n,total=n*n,rest=Array.from({length:total-2},(_,i)=>total-1-i);
+      s.a=[0,1].concat(rest);s.moves=0;s.sel=-1;G.jigsaw.draw(s);
+      const group=s._jigsawGroupFor(0),before=s.a.slice(),ok=s._jigsawMove(0,n);
+      return{group:group,ok:ok,before:before,after:s.a.slice(),moves:s.moves};
+     });
+     if(groupMove.group.length!==2||!groupMove.ok||groupMove.after[5]!==0||groupMove.after[6]!==1||groupMove.after[0]!==groupMove.before[5]||groupMove.after[1]!==groupMove.before[6]||groupMove.moves!==1)failures.push("jigsaw: connected pieces did not move and snap as a group: "+JSON.stringify(groupMove));
     }
     if(key==="bubbles"){
      const bubbleRoot='#stage [data-game-root="bubbles"]';

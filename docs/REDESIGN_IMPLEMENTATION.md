@@ -1445,3 +1445,15 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Static checks #51273955459 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51273955459.
 - Responsive viewport sweep passed in both builds; standalone was rebuilt from current source and passed offline verification.
 - Only `tests/portal-browser-smoke.cjs` changed. No game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production or user-save data changed. Physical Android Chrome/WebView acceptance remains open.
+
+
+### Snake background lifecycle fallback — 2026-12-23
+
+- На ветке `redesign/portal-foundation` сохранён legacy pause fallback для Snake, если runtime state не содержит `state.sn`; активный 2D adapter по-прежнему управляется через `state.sn`.
+- Добавлена регрессия для active adapter и legacy background fallback.
+- Portal Static #51275710893 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51275710893.
+- Portal Mobile Browser Smoke #51275688159 SUCCESS: multi-file portal и offline standalone; все 32 основные игры запускаются, отображаются и корректно выходят: https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
+- Coloring Album Checks #51275687997 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51275687997.
+- Android Chrome/WebView и ручная проверка физического устройства не выполнялись.
+- Изменения только в `redesign/portal-foundation`; `main`, backend/Supabase, production и пользовательские данные не затрагивались.
+- Следующий шаг: lifecycle-аудит следующего page-level/game adapter по `docs/WORK_PLAN.md`; проверить timer/RAF/observer ownership, hidden/background и exit, добавить regression только для подтверждённого риска.

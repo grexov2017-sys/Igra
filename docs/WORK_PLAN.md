@@ -1494,3 +1494,10 @@
 - SlovoLov blitz timer and ChessPro Realtime re-entry lifecycle are verified. Portal Static #51283493147 SUCCESS (48 steps); Mobile Browser Smoke #51283391600 SUCCESS across multi-file and offline standalone, all 32 games. The mobile run includes SlovoLov hidden/visible/exit timer checks and ChessPro WebSocket reconnect after exit/re-entry.
 - The Sea Battle helper lifecycle static regression also passes in #51283493147 after updating its assertion to accept the current multiline `leave` formatting; no runtime behavior change was required for that test correction.
 - Physical Android Chrome/WebView and OS process-kill/restore remain open. Next audit: RAF/observer ownership in the remaining standalone game adapters; do not touch backend/Supabase.
+
+
+### Animated adapter RAF/resource teardown audit — 2026-12-23 (CI pending)
+
+- Audited standalone animated adapters with continuous RAF loops: Gems (`crystalsJS`), Rebus (`rebusV2JS`), Anagram (`anagramLockedJS`) and Riddles (`riddlesLockedJS`). Their exit hooks reach cleanup/destroy, which cancels owned RAF handles, timeouts/intervals and registered event listeners. No runtime defect was found in these four paths; added a focused regression so future changes cannot silently drop those contracts.
+- Added `tests/animation-lifecycle.test.cjs` and wired it into Portal Static. Commits: test `0284e2c21e84ac27750b105a92b60723f4db92ba`, workflow `69282c26157a6f3b6c70c51857924589c720adbb`, extraction fix `0f7e2ab9bdfc1e8946bb2e52e5395a978c432fa3`, final boundary fix `b80054dbc53a0afe6e1b21010a906489ca63e7b9`.
+- Portal Static #51285070271 queued on final test commit; earlier runs #51284944070/#51284972618 and mobile smoke #51284972651 are still running. Do not mark accepted until the final-commit run finishes.

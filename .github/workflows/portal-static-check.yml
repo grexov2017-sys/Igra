@@ -109,6 +109,8 @@ jobs:
         run: node tests/animation-lifecycle.test.cjs
       - name: Verify five restored game engines and rules
         run: node tests/extra-games-rules.test.cjs
+      - name: Verify Memory card-flip and hint timers are released on exit
+        run: node tests/memory-lifecycle.test.cjs
       - name: Verify 1,000-image licensed jigsaw catalog source and filters
         run: node tests/jigsaw-catalog.test.cjs && node tests/jigsaw-commons-catalog.test.cjs
       - name: Verify portal assets are linked from the HTML entry point

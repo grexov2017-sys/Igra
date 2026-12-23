@@ -142,9 +142,10 @@ const {chromium}=require("playwright");
        if(playerMove.hist!==1||!playerMove.thinking)failures.push("chess: e2-e4 did not start the AI reply: "+JSON.stringify(playerMove));
        else{
         await page.waitForFunction(()=>Play.state&&Play.state.hist.length>=2&&!Play.state.thinking,{timeout:30000});
-        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
-        if(afterAI.hist<2||afterAI.thinking)failures.push("chess: AI did not complete its reply: "+JSON.stringify(afterAI));
+        const afterAI=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,thinking:Play.state?.thinking}));
+        if(afterAI.hist<2||afterAI.thinking||afterAI.undo!==1)failures.push("chess: AI did not complete its reply or preserve the pair-undo snapshot: "+JSON.stringify(afterAI));
         else{
+         await page.waitForFunction(()=>{const b=Array.from(document.querySelectorAll("#stage .acts button")).find(x=>x.textContent.includes("↩️ Ход"));return !!b&&!b.disabled;},{timeout:5000});
          await page.locator("#stage .acts button").filter({hasText:"↩️ Ход"}).click();
          const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg')}));
          if(restored.hist!==0||restored.undo!==0||JSON.stringify(restored.board)!==JSON.stringify(before.board)||!restored.e2||restored.e4)failures.push("chess: undo did not restore the initial board after the AI reply: "+JSON.stringify(restored));

@@ -5,8 +5,8 @@ const headers={"User-Agent":"IgraPuzzleCatalog/1.0 (https://github.com/grexov201
 const themes=[
  {id:"nature",categories:["Featured pictures of nature","Featured pictures of landscapes","Featured pictures of forests","Featured pictures of mountains"]},
  {id:"animals",categories:["Featured pictures of animals","Featured pictures of birds","Featured pictures of mammals","Featured pictures of fish"]},
- {id:"sea",categories:["Featured pictures of seas","Featured pictures of coasts","Featured pictures of coral reefs","Featured pictures of marine life"]},
- {id:"space",categories:["Featured pictures of astronomy","Featured pictures of galaxies","Featured pictures of nebulae","Featured pictures of space exploration","Featured pictures of planets"]},
+ {id:"sea",categories:["Featured pictures taken underwater","Featured pictures of coral","Featured pictures of seas","Featured pictures of coasts","Featured pictures of marine life","Featured pictures of fish"]},
+ {id:"space",categories:["Featured pictures of astronomy","Featured pictures of aurora","Featured pictures of galaxies","Featured pictures of nebulae","Featured pictures of space posters","Featured pictures of Earth from space","Featured pictures of planets","Featured pictures of spacecraft","Featured pictures of space exploration"]},
  {id:"cities",categories:["Featured pictures of cityscapes","Featured pictures by city","Featured pictures of villages","Featured pictures of towns"]},
  {id:"architecture",categories:["Featured pictures of architecture","Featured pictures of buildings","Featured pictures of castles","Featured pictures of bridges"]},
  {id:"travel",categories:["Featured pictures of islands","Featured pictures of landscapes","Featured pictures of coasts","Featured pictures of national parks","Featured pictures of villages"]},
@@ -64,10 +64,10 @@ function validate(file){
   const theme=themes[index],themeFiles=new Map(),categoryResults=[];
   for(const category of theme.categories){
    try{
-    const files=await categoryFiles(category,150);
+    const files=await categoryFiles(category,100);
     let valid=0;
-    for(const file of files){const item=validate(file);if(!item)continue;valid++;if(!themeFiles.has(item.id)&&!global.has(item.id)){item.category=category;themeFiles.set(item.id,item);}}
-    categoryResults.push({category,files:files.length,valid});
+    for(const file of files){if(themeFiles.size>=100)break;const item=validate(file);if(!item)continue;valid++;if(!themeFiles.has(item.id)&&!global.has(item.id)){item.category=category;themeFiles.set(item.id,item);}}
+    categoryResults.push({category,files:files.length,valid,themeUnique:themeFiles.size});
     const subs=await subcategories(category).catch(()=>[]);
     for(const sub of subs.slice(0,4)){
      const child=await categoryFiles(sub,50).catch(()=>[]);

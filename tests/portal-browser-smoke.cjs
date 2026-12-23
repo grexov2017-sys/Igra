@@ -97,6 +97,28 @@ const {chromium}=require("playwright");
      if(tetrisUi.align!=="center")failures.push("tetris: board is not vertically centered");
      if(tetrisUi.overflow>1)failures.push("tetris: control layout overflows mobile viewport");
     }
+    if(key==="matches"){
+     const move=await page.evaluate(()=>{
+      const s=Play.state;
+      if(!s||!s.mtFix||!Array.isArray(s.sol)||!s.sol.length)return{error:"fixed matchstick state or solution is missing"};
+      const m=s.sol[0];
+      function slot(p){const row=document.querySelectorAll("#stage .mchar")[p[0]],cell=s.cells[p[0]],index=cell.slots.indexOf(p[1]);return row&&index>=0?row.children[index]:null;}
+      const from=slot(m.f),to=slot(m.t);
+      if(!from||!to)return{error:"solution source/destination slot is not rendered"};
+      from.click();
+      const selected=!!s.sel&&s.sel[0]===m.f[0]&&s.sel[1]===m.f[1];
+      to.click();
+      return{error:"",selected,used:s.used,solved:s.solved,current:s.cells.map(c=>c.slots.map(k=>c.on[k]?k:"").join("")).join("|"),start:s.start};
+     });
+     if(move.error||!move.selected||move.used!==1)failures.push("matches: legal solution move did not execute: "+JSON.stringify(move));
+     const undo=page.locator("#stage .acts button").filter({hasText:"Отменить ход"});
+     if(!(await undo.isEnabled()))failures.push("matches: undo must become available after a legal move");
+     else await undo.click();
+     const restored=await page.evaluate(()=>({used:Play.state?.used,start:Play.state?.start,current:Play.state?.cells?Play.state.cells.map(c=>c.slots.map(k=>c.on[k]?k:"").join("")).join("|"):""}));
+     if(restored.used!==0||restored.current!==restored.start)failures.push("matches: undo did not restore the initial board: "+JSON.stringify(restored));
+     await page.locator("#stage .acts button").filter({hasText:"Сброс"}).click();
+     if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
+    }
     if(key==="coloring"){
      await page.locator("#stage button").filter({hasText:"Природа"}).click();
      const lockState=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button")).filter(b=>/Открыта|Сначала заверши/.test(b.innerText)).slice(0,2).map(b=>({text:b.innerText,disabled:b.disabled})));

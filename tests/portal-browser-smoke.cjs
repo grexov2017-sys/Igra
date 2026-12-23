@@ -128,6 +128,21 @@ const {chromium}=require("playwright");
       if(restored.moves!==before.moves||restored.grid!==before.grid)failures.push("2048: undo did not restore the original board: "+JSON.stringify(restored));
      }
     }
+    if(key==="memory"){
+     await page.waitForFunction(()=>Play.type!=="memory"||Play.state?.peek===false,null,{timeout:5000});
+     const pair=await page.evaluate(()=>{
+      const s=Play.state;if(!s||s.peek)return{error:"memory preview has not ended"};
+      for(let i=0;i<s.cards.length;i++)for(let j=i+1;j<s.cards.length;j++)if(s.cards[i].e===s.cards[j].e&&!s.cards[i].d&&!s.cards[j].d)return{first:i,second:j,found:s.found,moves:s.moves};
+      return{error:"no unmatched pair exists"};
+     });
+     if(pair.error)failures.push("memory: "+pair.error);
+     else{
+      await page.locator('#stage button[aria-label="Карточка '+(pair.first+1)+'"]').click();
+      await page.locator('#stage button[aria-label="Карточка '+(pair.second+1)+'"]').click();
+      const after=await page.evaluate(()=>({found:Play.state?.found,moves:Play.state?.moves,first:Play.state?.cards?.find(c=>c.d===true)?.d}));
+      if(after.found!==pair.found+1||after.moves!==pair.moves+1)failures.push("memory: matching pair did not resolve through card taps: "+JSON.stringify({pair,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

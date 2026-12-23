@@ -1,229 +1,101 @@
+# УМНЫЙ МОЗГ — рабочая карта существенных задач
 
+Документ заменяет прежний хронологический журнал этапов и повторяющиеся записи о CI. Здесь нет нумерованных этапов и искусственной точки «продолжить с этапа N». Это единый список реальных незакрытых задач и критериев готовности. При каждом новом чате сначала сверяться с этим файлом и актуальным кодом, затем выбирать следующую незакрытую задачу с учётом зависимостей. Не начинать работу заново и не возвращаться к уже закрытым пунктам без обнаруженной регрессии.
 
-## Chess mobile vertical visibility — CI run #244 (2026-12-22)
-- Run #244 for commit `6d30072f24b82eaee1cc751a37e1806e65b4cb2c` completed successfully. HTML invariants, coloring syntax/progression/persistence, the full game rules/campaign/lifecycle suite, and the 33-game + 4-screen Playwright mobile smoke all passed.
-- The mobile smoke now scrolls the chess stage to the lower navigation and verifies the entire navigation row is visible inside the stage and ends above the fixed bottom dock. This check passed.
-- Inspected the actual #244 mobile screenshot: chessboard and pieces render, board fits the narrow viewport, lower navigation controls remain inside the chess card, and the fixed bottom dock starts below the card rather than covering those controls.
-- Main and release HTML were synchronized at the tested commit. This is Chromium automation at 320px, not a physical Honor/Android test.
-- Remaining work is unchanged: manually inspect the knight at desktop/3D scale; continue auditing other games and portal screens; implement anonymous Supabase Auth and server-authoritative game adapters before enabling presence or universal duels. Migration is not deployed; all multiplayer registry entries remain disabled.
+## Канонические правила проекта
 
+- Репозиторий: `grexov2017-sys/Igra`, ветка `main`.
+- Единственный рабочий исходник: `Hello World.html`. Не редактировать и не использовать другие HTML-файлы как второй источник проекта.
+- Целевой состав — 38 полноценных игр. Количество реально зарегистрированных и запускаемых игр нужно сверять с реестром в каноническом HTML; не выдавать старую цифру 33 за актуальную цель.
+- Один самостоятельный оригинальный продукт «УМНЫЙ МОЗГ»: единый яркий объёмный визуальный язык, оригинальные иллюстрации и интерфейсы, без копирования чужих игр/брендов.
+- Не использовать Google-вход. Для онлайн-игр предусмотреть проверенную Supabase Auth-схему, включая Anonymous Auth, если она доступна в проекте.
+- Онлайн-партия должна быть подтверждена сервером: клиент не определяет легальность ходов, победителя, рейтинг или награду.
+- Не сообщать о готовности по факту наличия экрана или успешного запуска. Нужны проверенные правила, полноценная партия, обработка ошибок, сохранение, адаптация под телефон и регрессионные тесты.
+- Не отправлять промежуточные отчёты о мелких правках. Сообщать о завершении только после фактического закрытия существенной задачи.
 
-## Mobile audit splash-layer fix — CI run #248 (2026-12-22)
-- Run #248 for commit `1c9e9149f0f1a1cb948eb3c5b55dde428f9901f5` completed successfully. HTML invariants, coloring module syntax, album progression/persistence, all game rules/campaign/lifecycle tests, and the 33-game Playwright mobile smoke passed.
-- The mobile screenshot audit no longer assumes the optional `#splash` element exists; it hides the seasonal welcome layer only when present, avoiding the false failure from CI run #247.
-- Inspected Mines and Nonogram screenshots: both boards render on a 320px-wide mobile viewport; Mines has an 8×8 playable grid and visible mode/hint/restart controls; Nonogram grid and row/column clues fit within the game card. The navy background and floating particles are the games' intentional visual theme, not a blocking overlay; the boards themselves are legible. Chessboard also fits the viewport and the knight is recognizable, though its small-scale 3D finish still merits a separate visual refinement.
-- This confirms automated Chromium coverage, not physical-device testing on Honor/Android. Continue with visual polish and multiplayer architecture; Supabase migration remains undeployed and universal invites are not active.
+## Приоритетные незакрытые задачи
 
+### Полноценность игрового процесса — общий аудит каталога
 
-## Mobile audit — CI run #253 (2026-12-22)
-- Run #253 for commit `249413af6a13088bcbd1253b0b9e8dc5208eb9cc` completed successfully. HTML invariants, coloring module syntax and album progression/persistence, all game rules/campaign/lifecycle tests, and Playwright/Chromium launch of all 33 games passed.
-- Mobile smoke now reports actionable button targets separately from Mines/Nonogram puzzle cells; puzzle-cell minimum size is checked independently (24px threshold), so grid tiles are not misclassified as compact controls.
-- Inspected the #253 screenshots at a 320px CSS viewport: Mines 8×8 board and controls fit; Nonogram grid and clues fit; chessboard fits and the lower controls remain visible. The chess screenshot shows the 2D chess-symbol presentation in this automated browser capture, so it does not certify the sculpted Three.js knight's appearance. A dedicated visual review of the 3D knight remains outstanding.
-- This is automated Chromium coverage, not physical-device testing on Honor/Android. Supabase migration remains undeployed; presence and universal duel invitations are not active, and server-authoritative chess moves remain future integration work.
+- Провести инвентаризацию всех 38 целевых игр по фактическому реестру канонического HTML: название, модуль, генератор состояния, отрисовка, действия игрока, правила, ИИ/локальный режим, онлайн-поддержка, сохранение, победа/поражение, перезапуск.
+- Для каждой игры проверить не только открытие, но и полный игровой цикл: новая партия → несколько допустимых ходов → особые ситуации → победа/поражение/ничья → награда/прогресс → повторный запуск.
+- Исправлять реальные недостающие механики и ошибки, а не ограничиваться косметическими изменениями. Если на поле отсутствуют игровые объекты (карты, шары, фигуры и т. п.), это блокирующая функциональная ошибка.
+- Проверить корректность кнопок подсказки, паузы, отмены, очистки, перезапуска, выхода в главное меню, выбора сложности и смены режима.
+- Проверить, что состояние не зависает, нет бесконечных ходов/ожидания ИИ, невозможных ходов, потери управления и чёрного экрана.
+- Добавить/расширить автоматические тесты правил для каждой игры и тесты реально смонтированного интерфейса. Запуск всех игр в браузере — только smoke-тест, не доказательство полноценной играбельности.
 
+### Известные конкретные игровые долги
 
-## Full mobile and 3D chess audit — CI run #260 (2026-12-22)
-- Run #260 for commit `e2b0fe6f37b1978e0716ea887e005775c48d87c3` completed successfully. HTML invariants, release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle suites, and the Playwright mobile audit all passed.
-- The mobile browser launched all 33 registered games at a 320px CSS viewport and checked stage width, centered cards, visible/touch-sized controls, no clipping or horizontal overflow, no automatic fullscreen, and no generator/render fallback. Four portal screens and settings interactions were also exercised.
-- The chess smoke now activates the 3D Staunton mode and loads Three.js locally in CI. The resulting screenshot `artifacts/chess-knight-mobile.png` confirms that the actual Three.js board and sculpted pieces render on the mobile viewport; the knight is recognizable as a chess knight at this scale. This is visual evidence for the 3D path, not a full desktop-scale quality review.
-- Main and release HTML are byte-identical in the artifact (SHA-256 `4d3165da18a8aa4b4ea6a761a2c0a1fefae80c64370b0ada375e8bb7a749e9e9`). Artifact: `standalone-project-test-build`, generated by run #260.
-- The Mines screenshot is visibly dim during capture despite the game and UI geometry checks passing; treat that as a screenshot-transition/audit issue to investigate, not proof that the live game is dim. Physical Honor/Android testing is still outstanding.
-- Multiplayer remains intentionally unenabled: Supabase migration is not deployed, presence/universal invitations are not active, and chess moves are not yet server-authoritative. These require the separate backend implementation and validation before activation.
+- **Раскраска по номерам:** главный незакрытый визуальный блокер. Сейчас множество вариантов строится на повторяющихся базовых силуэтах; 1 000 слотов в категории не означают 1 000 разных авторских сюжетов. Нужен действительно разнообразный каталог самостоятельных, детализированных чёрно-белых иллюстраций по всем категориям, от простых к сложным. Убрать повторяющиеся силуэты и примитивные декоративные вариации. Проверять реальные изображения в размере телефона. Fallback без canvas не должен незаметно превращаться в безликую сетку — он должен давать эквивалентный опыт или понятное сообщение о несовместимости. Сохранить рабочими палитру, номера цветов, заливку областей, отмену, очистку, масштабирование, последовательное открытие и сохранение прогресса.
+- **Шахматы:** проверить полный набор правил и особых ситуаций, корректность рокировки, взятия на проходе, превращения пешки, шаха/мата/пата, ничьих и часов, если они доступны. Отдельно оценить качество объёмного коня и всех фигур на крупном и телефонном экране. 3D-рендер не должен ломать управление или возвращать пустую доску.
+- **Шашки:** проверить обязательное взятие, цепочки взятий, превращение в дамку, допустимые направления и завершение партии; объёмные шашки и короны должны сохранять читаемость и точность выбора.
+- **Нарды:** провести полный тест правил: начальная расстановка, бросок и дубли, обязательный вход с бара, закрытые пункты, побитие одиночной шашки, максимальное использование костей, правило старшей кости, домашняя зона и снятие всех 15 шашек. Проверить, что ИИ выбирает только допустимую последовательность и партия завершается корректно. Проверить локальный режим, игру против ИИ и онлайн только после серверной реализации.
+- **Морской бой:** проверить генерацию корректного флота без касаний, ручную/автоматическую расстановку (если предусмотрена), запрет повторного выстрела, попадание/ранение/потопление, завершение и честную синхронизацию второго игрока.
+- **Пасьянс:** обеспечить реальную колоду и перемещение карт между столбцами, ячейками/домами и колодой по правилам выбранного варианта; проверить переворот карт, доступные ходы, победу, отмену и новую раздачу. Пустое поле без карт недопустимо.
+- **Шарики:** поле должно содержать видимые игровые шарики; проверить перемещение по достижимому пути, совпадения/линии, начисление очков, появление новых шаров, блокировку хода и конец партии.
+- **Крестики-нолики:** сохранить исправленный локальный режим для двух игроков; проверить ИИ, ничью, победу, смену режима и отсутствие зависаний/вечного ожидания.
+- **Змейка:** стартовая скорость — нормальная/средняя; увеличение скорости должно быть постепенным и зависеть от сложности/прогресса. Проверить столкновения, паузу, перезапуск и рекорд.
+- **Ребусы:** исправить и проверить кнопку «Очистить», ввод ответа, подсказки, переходы и сохранение прогресса.
+- **Неоогни:** последовательная кампания с большим количеством реально различных уровней (целевой генератор — до 3 000), проверка решаемости, возрастающая сложность, отсутствие повторяющихся/тупиковых шаблонов и сохранение прогресса.
+- **Судоку:** удобное крупное поле, корректная генерация задач с единственным решением, проверка конфликтов, заметки/подсказки (если предусмотрены), проверка завершения, уровни сложности и сохранение.
+- Для остальных игр не придумывать статус по названию: сначала прочитать конкретный модуль и проверить его механику. Составить фактическую карточку функций для каждой игры из реестра, затем закрывать обнаруженные пробелы.
 
+### ИИ и игровые соперники
 
-## Mobile screenshot recheck — CI run #262 (2026-12-22)
-- Run #262 for commit `04d4aaae5af325ecf99011dc041a9e7dcf9d196f` completed successfully; all steps in the game rules/campaign regression and Playwright mobile browser smoke job passed.
-- Increased the post-launch screenshot settling delay for Mines and Nonogram from 180ms to 650ms. Inspected the resulting actual artifacts: both game cards and puzzle grids are clearly visible at 320px, with readable clues/status and visible controls; the previous dark/faded capture from #260 is no longer reproduced. This confirms the screenshot timing issue was resolved for this automated capture.
-- Inspected the 3D chess artifact: the Three.js board and pieces render in the 3D mode on the narrow viewport; the knight silhouette is recognizable. This remains a small-screen visual check, not a full-scale artistry review.
-- Main and release HTML are byte-identical in the artifact (SHA-256 `4d3165da18a8aa4b4ea6a761a2c0a1fefae80c64370b0ada375e8bb7a749e9e9`).
-- Automated Chromium evidence only; no physical Honor/Android device test has been performed. Multiplayer is still not enabled: the Supabase migration is undeployed, presence/universal invites are inactive, and chess moves are not server-authoritative.
+- Общий слой `SmartBrainAI` и его адаптеры не считать полноценным ИИ, пока каждый адаптер связан с реальным игровым движком и проходит игровые сценарии.
+- Проверить корректность legalMoves/applyMove/sameMove и то, что ИИ никогда не выдаёт нелегальный ход.
+- Уровни сложности должны отличаться поведением и качеством решений, а не только названием/случайной ошибкой. Проверить начальный, лёгкий, средний, сложный и экспертный уровни на сериях партий.
+- ИИ должен учитывать правила, тактику, состояние партии и не зависать; подсказка должна быть легальным и осмысленным ходом.
+- Проверить статистику побед/поражений, адаптацию сложности и сохранение профиля. Не засчитывать результат или награду дважды.
 
+### Сервер и онлайн-игра
 
-## Mobile touch-target and full regression audit — CI run #284 (2026-12-22)
-- Run #284 for commit `33b297cc0fbaaf78143ad69f1c3154c98b0b9a2c` completed successfully. HTML invariants, standalone release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle regression suites, and the Playwright mobile browser audit passed.
-- The mobile audit launched all 33 registered games at a 320px CSS viewport and completed the checks for stage/card geometry, visible control sizing, clipping, horizontal overflow, and automatic fullscreen behavior.
-- The latest mobile touch-target fixes include the Wordle utility buttons, Sea Battle online-room button, and Gems key/status indicator. The release copy was synchronized with the main HTML before the successful run.
-- This is automated Chromium evidence. Physical testing on the user's Honor/Android device remains outstanding. Multiplayer is still not enabled: the Supabase migration is undeployed, presence/universal invitations are inactive, and chess moves are not yet server-authoritative.
+- В репозитории уже описана целевая схема в `docs/SERVER_AUTHORITATIVE_MULTIPLAYER.md`, а присутствие и приглашения — в `docs/DUEL_NOTIFICATIONS_AND_PRESENCE.md`. Это технические спецификации, не доказательство работающего сервера.
+- Ветка содержит миграцию присутствия/приглашений, но она не применена к Supabase. Проверить актуальный SQL и состояние реального Supabase-проекта перед любым включением онлайн-функций.
+- Настроить проверенную аутентификацию без Google; не считать локальный PID доказательством личности.
+- Реализовать серверную функцию отправки хода: проверка JWT, членства в комнате, очереди, версии состояния, легальности хода конкретной игры, идемпотентности и атомарного сохранения.
+- Сервер должен вычислять итог партии, победителя, рейтинг и виртуальные награды. Клиент не может напрямую подменить доверенное состояние или награду.
+- После серверного подтверждения распространять состояние через Realtime; обработать пропуск версий, повторные события, переподключение, устаревшие ходы и одновременные запросы.
+- Переводить игры на онлайн по одной только после готовности серверного валидатора соответствующих правил. Пока этого нет, онлайн-кнопки не должны обещать доступную серверную партию.
+- Реализовать универсальные приглашения в дуэль: получение из любого экрана, Accept/Decline, срок действия, отмена, защита от дублей, переход в ту же комнату у обоих игроков, корректное присутствие при открытии/закрытии игры.
+- Проверить награды и монеты на серверной стороне; исключить повторную выплату при повторах запроса и переподключениях.
 
+### Визуальное качество и мобильная работа
 
-## Mobile audit and screenshot review — CI run #285 (2026-12-22)
-- Run #285 for commit `0da65abe1b763bded75820af29bf5d038458cd59` completed successfully. The Playwright/Chromium mobile launch audit exercised all 33 registered games at a 320px CSS viewport; all game-rule/campaign regression suites and release-sync checks passed.
-- Reviewed the generated Mines and Nonogram screenshots: their boards, clues/status, and controls are visible and fit within the mobile game panel. Reviewed the chess screenshot: the 3D board and pieces render in the narrow viewport.
-- Per-screen diagnostics reported no horizontal overflow, clipped controls, or off-center game cards. Visible button touch targets met the configured 36px minimum; puzzle cells met the compact-grid threshold. The audit also checked that games do not auto-enter fullscreen.
-- Artifact `standalone-project-test-build` (ID `17512586925`) was generated successfully. Evidence is automated Chromium only; physical Honor/Android testing remains outstanding. Multiplayer remains disabled pending server-authoritative backend deployment and validation.
+- Применять единый оригинальный премиальный cartoon-3D стиль проекта ко всем экранам, но не ухудшать читаемость игрового поля и правил.
+- Для каждой игры просмотреть реальные скриншоты на узком телефоне и большом экране: фигуры/карты/шары, текст, кнопки, подсказки, состояния победы и поражения.
+- Проверить отсутствие обрезки, горизонтальной прокрутки, перекрытия нижней панелью, слишком мелких целей касания и автоматического полноэкранного режима.
+- Проверить Honor/Android вручную. Успешный Playwright/Chromium на 320px не является физическим тестом устройства.
+- Проверить производительность: тяжёлые SVG/Canvas/Three.js сцены, утечки обработчиков, повторные таймеры, анимации и память при последовательном открытии игр.
 
+### Сборка и качество проверок
 
-## Full regression and mobile navigation-label audit — CI run #290 (2026-12-22)
-- Run #290 for commit `51b0312b39500d93d869427a19a94c2783c6f7a6` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle tests, Playwright/Chromium setup, and the 33-game mobile launch audit all passed.
-- The mobile smoke additionally measured every non-empty chess navigation button label for horizontal clipping. The new assertion passed; chess navigation remained visible within the stage and above the fixed dock.
-- Reviewed the actual #290 mobile screenshots at 320px: the 3D chessboard and pieces render, Mines' 8×8 grid and mode/hint/restart controls fit, and the Nonogram grid with row/column clues and mode/undo controls fits the game card.
-- Artifact `standalone-project-test-build` (ID `17513180949`) contains both standalone HTML files and the three reviewed screenshots. Main and release HTML are byte-identical in the artifact.
-- This remains automated Chromium coverage, not physical Honor/Android testing. The compact chess mode label is ellipsized in the screenshot but does not overflow its button; consider whether its wording/layout should be improved in a later visual-polish pass. Multiplayer remains disabled pending server-authoritative backend deployment and validation; Supabase migration is not deployed and universal invites are inactive.
+- Исторические записи CI содержат успешные Chromium-прогоны, но также есть падения из-за строгого сравнения `Hello World.html` с отдельной копией `ru.umnymozg.igra.html`. Пользователь установил один канонический файл; не создавать второй источник истины и не копировать код в релизную копию.
+- Не менять другие файлы репозитория без отдельного разрешения. Если текущая CI-конфигурация проверяет ненужную вторую копию, зафиксировать этот факт и запросить разрешение на изменение конфигурации только когда это станет необходимым.
+- Перед коммитом проверять синтаксис всех встроенных скриптов, структуру HTML и целостность игровых модулей. После существенного изменения запускать относящиеся к нему тесты и общую регрессию.
+- В отчёте различать: статический анализ, unit/regression, браузерный smoke, визуальный просмотр скриншотов и физическое тестирование телефона. Не подменять одно другим.
 
+## Технические спецификации, которые уже существуют
 
-## Product originality requirements — reaffirmed 2026-12-22
-- The portal «УМНЫЙ МОЗГ» must remain one coherent, independently designed original product, not a set of clones or lookalikes.
-- Every remaining game and portal screen must use original visual design, layout, wording, artwork, animations, and independently implemented game presentation. Do not copy third-party branding, signature screens, proprietary art, text, or distinctive interface arrangements; do not make superficial reskins of another product.
-- Generic genre conventions and well-known rules (for example, chess, Sudoku, or Snake) may be used, but the presentation, assets, code, progression, and product identity must be independently created. Check each substantial new feature against this requirement during review.
-- Keep the 33-game scope; «Дурак» and «Покер» remain removed.
+- `VISUAL_IMPLEMENTATION_SPEC.md` — визуальные критерии, оригинальность, полный список состояний игры и мобильная приёмка.
+- `docs/SERVER_AUTHORITATIVE_MULTIPLAYER.md` — серверная авторитетность ходов, безопасность, версии, идемпотентность и критерии приёмки.
+- `docs/DUEL_NOTIFICATIONS_AND_PRESENCE.md` — присутствие игроков, универсальные приглашения и сценарии приёмки.
+- `docs/THIRD_PARTY_ASSETS.md` — учёт сторонних материалов и лицензий.
+- `docs/brand-and-new-games.md` — бренд и добавление игр.
 
+## Как продолжать работу между чатами
 
-## Full regression and 33-game mobile audit — CI run #295 (2026-12-22)
-- Run #295 for commit `51516f957d48270978bb73eb26a236918a2f19de` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle regression tests, Playwright/Chromium setup, and the 33-game mobile launch audit all passed.
-- The mobile browser test launched all 33 registered games at a 320px CSS viewport and completed checks for game-stage/card geometry, visible and touch-sized controls, clipping, horizontal overflow, and automatic fullscreen behavior.
-- Reviewed the actual #295 screenshots: the 3D chessboard and sculpted pieces render in the narrow viewport; Mines' 8×8 grid, mode controls, hint and restart fit; Nonogram grid and clues fit its game panel. Main and standalone release HTML are included in the artifact.
-- Artifact `standalone-project-test-build` (ID `17514110337`) contains both HTML files and three mobile screenshots. This is automated Chromium evidence only, not a physical Honor/Android device test.
-- No claim is made that every game has received a full manual playthrough or that originality has been legally certified. Continue game-by-game functional/visual review and keep the original-product requirement above. Multiplayer remains disabled pending server-authoritative backend deployment and validation.
+1. Сначала прочитать этот файл и сверить состояние `Hello World.html` с текущим `main`.
+2. Проверить конкретную незакрытую задачу по коду и тестам, не полагаться на старые сообщения чата.
+3. Выбрать самую существенную задачу, которая не заблокирована зависимостями; не начинать заново аудит/этап, если его результат уже зафиксирован.
+4. Реализовать функциональность в каноническом HTML, добавить проверки и фактически запустить доступные тесты.
+5. Обновить только соответствующий пункт этой рабочей карты: что изменено, чем проверено, что осталось. Не добавлять хронологические дневники каждого запуска и не вводить номера этапов.
+6. Если внешняя зависимость недоступна (например, нет доступа к Supabase staging или физическому телефону), явно записать блокировку и продолжить независимую работу над следующей задачей.
 
+## Текущие подтверждённые ограничения
 
-## Repeat full regression and mobile screenshot audit — CI run #296 (2026-12-22)
-- Run #296 for commit `f3c780c77ebe4e55bb71eb3c9ed44f1224b4d87c` completed successfully. HTML/game invariants, coloring module syntax, main/release synchronization, category-based coloring progression and persistence, all game rules/campaign/lifecycle suites, and the 33-game Playwright mobile launch audit passed.
-- The mobile browser launched all 33 registered games at a 320px CSS viewport. The audit completed its stage/card geometry, visible/touch-sized controls, clipping, horizontal overflow, and no-automatic-fullscreen checks.
-- Reviewed the #296 screenshots: the Three.js chessboard and pieces render in the narrow viewport; Mines' 8×8 grid, mode controls, hint and restart are visible; Nonogram grid and row/column clues fit within the game card. Main and standalone release HTML are both present in the artifact.
-- Artifact `standalone-project-test-build` (ID `17513352791`) contains both standalone HTML files and three mobile screenshots. This is automated Chromium evidence only, not a physical Honor/Android test or a complete manual playthrough of every game.
-- Continue game-by-game functional/visual review. Multiplayer remains disabled pending server-authoritative backend deployment and validation; no claim of deployed Supabase migration, presence, or universal invites.
-
-## Desktop and full mobile visual audit — CI run #299 (2026-12-22)
-- Run #299 for commit `d2377930b5560d4b10bafb5d6e0e3190483da51e` completed successfully. HTML invariants, release synchronization, coloring album progression/persistence, all game rules/campaign/lifecycle suites, and the 33-game Playwright mobile browser audit passed.
-- The browser audit now also opens the actual Three.js 3D Staunton chess mode at a 1280×900 desktop viewport and captures a desktop screenshot. The measured canvas is 445×445 CSS pixels, with no horizontal page overflow. The desktop screenshot was inspected: board, pieces, coordinate frame, controls and status are rendered; the knight silhouette is recognizable. The mobile 3D chess screenshot was also inspected at 320px CSS width; the board and pieces fit in the game card and controls remain visible.
-- Artifact `standalone-project-test-build` (ID `17514291328`) contains both HTML files and four screenshots (desktop chess, mobile chess, Mines, Nonogram). Main and standalone release HTML are byte-identical (SHA-256 `9ccbeb4d7f6adb092c4f04a8e9bdb4c903cd408885fc8cf4dd122b2c7a7e5612`).
-- This is automated Chromium evidence, not physical Honor/Android testing or a complete manual playthrough of every game. Multiplayer remains disabled pending server-authoritative backend deployment and validation; Supabase migration, presence and universal invitations are not active.
-
-
-## Coloring line-art integration — 2026-12-22
-- Added twenty original monochrome SVG line-art pages across all ten categories and embedded them in both `Hello World.html` and `ru.umnymozg.igra.html`.
-- The available illustrated levels in the album categories render full line-art coloring pages; current image counts vary by category and are tracked in the source map. Taps fill enclosed regions rather than numbered grid cells; palette selection, undo, clear, per-page color persistence, and category-specific sequential unlocking are retained.
-- Added `games/coloring-regions.js` and regression coverage for enclosed-region detection and the ten embedded category assets.
-- Remaining work: continue expanding the line-art catalog to cover every campaign entry; later levels beyond the currently mapped illustrated pages still fall back to the legacy grid generator.
-
-
-## Coloring album illustration and palette pass — 2026-12-22
-- Corrected palette swatches to force their real fill colors above global button styles, removed inherited background images, and set high-contrast large numbered labels with accessible color names.
-- Expanded the original line-art generator with category-specific subject details and deterministic scene accents; all ten categories now generate 1,000 distinct SVG variants each (10,000 deterministic outputs), rather than repeating the same base file after a short rotation.
-- Updated both `Hello World.html` and `ru.umnymozg.igra.html` from the same coloring module source. The automated test checks palette color/number contrast, album locks, per-category progression, persistence, painting, undo, fill and zoom, as well as distinct illustration output.
-- Increased each Node regression test timeout to 180 seconds so the exhaustive 3,000-level word-search campaign and 10,000-illustration checks can finish without premature cancellation.
-- Full Playwright mobile regression still needs to complete after these source changes. Automated Chromium testing is not a physical Android device test.
-
-## Coloring illustration audit — distinct-subject requirement (2026-12-22)
-- Source review found that the current SVG generator selects one of ten base motifs per category using `(index - 1) % 10`; later cycles mainly alter small decorative marks and line width. Therefore, the current claim of 1,000 genuinely different subject illustrations per category is not supported by the implementation, even though the generated SVG strings are technically distinct.
-- This does not meet the product requirement that pictures be recognizably different subjects/scenes, not the same base drawing with small pose or decoration changes. Keep this as an explicit unresolved release blocker; do not describe the 10,000 outputs as 10,000 distinct illustrations.
-- Existing palette contrast, color-number labels, per-category sequential unlocking, save/restore, undo, clear and fill behavior remain covered by regression tests. Next implementation pass must replace the repeated motif-cycle approach with a real, curated catalog of independently composed line-art scenes and expand its visual regression checks to detect repeated subject silhouettes across categories and within each category.
-- Do not claim completion based only on SVG-string uniqueness. Review actual rendered page images at phone size and verify that each subject is immediately distinguishable.
-
-
-## Coloring implementation follow-up — render-path verification (2026-12-22)
-- Re-read the current `games/coloring.js` after the illustration audit. The primary browser path renders generated SVG through `makeOriginalLineArt`; the no-canvas fallback still uses a 12×12 numbered grid generated by `picture()`. These are materially different experiences and the fallback is not a line-art coloring page.
-- The current SVG source still contains finite category-specific motif arrays plus indexed accents/decorations. The album exposes 1,000 unlockable entries per category, but the existence of 1,000 indices does not establish a catalog of 1,000 independently designed illustrations.
-- Keep both limitations visible in release tracking: (1) expand/curate distinct actual line-art scenes instead of cycling motifs; (2) make the fallback experience consistent with the illustrated album or clearly handle unsupported canvas environments. Verify both standalone HTML files stay byte-identical after source changes.
-- Latest visible Actions run for commit `03859e7af0583ec5a59893211efad5856c38e0e9` passed. This validates the current test suite only; it does not replace rendered-image inspection or device testing.
-
-
-## Coloring album visual navigation update (2026-12-22)
-- The category album now renders a real SVG illustration thumbnail in each numbered page tile instead of a generic 🎨/🔒 placeholder. Locked pages remain disabled and retain the same sequential-unlock rule; thumbnails are previews only and do not unlock pages.
-- The thumbnail SVG is generated from the same deterministic page illustrator used by the coloring canvas, so the album preview and opened page use the same scene definition.
-- Palette swatches retain explicit visible fills and readable number foreground colors in both renderers.
-- Added regression checks for actual SVG preview data URIs and ten distinct thumbnails on the first album page. Source module and both standalone HTML builds have been synchronized.
-- The known major art limitation remains: 1,000 unlock slots per category are not yet 1,000 independently curated scenes; cycle variants still reuse a finite set of base silhouettes. Do not mark the coloring art catalog complete until distinct scenes are genuinely authored and visually reviewed. The mobile browser run is still pending.
-
-## Coloring scene composition and mobile QA checkpoint (2026-12-22)
-- Removed detached generated decoration dots and the unrelated horizontal baseline from coloring-page SVGs; these marks were visible beneath the main drawing in the phone screenshot.
-- Added ten distinct scene backdrops and ten contextual objects. Each category now composes its ten base subject drawings with 100 backdrop/object combinations, producing 1,000 deterministic scene compositions per category (10,000 total outputs). This is more than pose/scale-only variation, but it is not 1,000 independently authored primary subjects per category: the same ten subject silhouettes still recur in different contexts. Keep that distinction explicit; the art catalog is improved, not fully complete against the requirement for independently different main pictures.
-- Updated regression checks to verify 1,000 unique scene compositions per category, changed backdrops and contextual objects, and absence of the detached baseline.
-- Fixed the mobile browser test so it waits for the actual coloring canvas to finish loading beside its palette before checking pixels and testing a fill tap. The previous test sampled a default 300×150 canvas before the SVG image's onload handler resized/drew the real 480×600 illustration.
-- GitHub Actions run 51003835683 passed: HTML/game invariants, module syntax, exact standalone/release synchronization, album progression/persistence, all Node game-rule/campaign tests, and Playwright mobile browser smoke. The mobile smoke covers all 33 registered games, four portal screens, phone layout at 320px, coloring fill/undo and palette, mines/nonogram grids, chess 3D mobile/desktop rendering, and uncaught browser errors. It is automated Chromium coverage, not a physical Honor Android device test.
-- The standalone HTML files remain byte-identical; the embedded coloring module matches games/coloring.js exactly.
-
-
-## Original visual identity direction approved by user (2026-12-22)
-- User supplied a reference image and explicitly approved its bright, playful, premium cartoon-3D visual direction as the unified target for the entire "УМНЫЙ МОЗГ" project.
-- Adopt the visual language, not a traced replica: vivid deep-blue cosmic/adventure atmosphere, warm gold/orange accents, glossy rounded game tiles, dimensional highlights/shadows, friendly original mascot/illustration language, colorful readable labels, large touch-friendly controls, and a consistent playful visual hierarchy.
-- Apply the same coherent art direction to the portal, game catalog, game screens, settings, profile, shop, dialogs, notifications, and game-specific visual assets; preserve each game's distinct gameplay board and readability.
-- Legal/originality guardrails: do not copy the reference image's exact layout/composition, artwork, mascot, rocket/planet illustrations, icon drawings, lettering, logos, or any third-party game's recognizable assets. Create independently composed original assets and a distinct composition under the project's own name. Use only assets created for this project or assets with documented licenses and permitted commercial use; retain license/attribution records where required. Do not treat "same style" as permission to reproduce specific expression.
-- Initial implementation pass may use CSS-only visual skinning of shared UI primitives; game rules and locked gameplay modules must not be rewritten as part of a visual-only pass. Verify standalone HTML files remain byte-identical and run the complete CI/mobile-browser smoke suite after each coherent batch.
-- User's reference is a visual direction, not an asset to embed as the project's home screen or background.
-
-
-## User requirement — exact realization of all approved game concepts (2026-12-22)
-- User explicitly requires every game shown in concept pictures to be realized in the project as closely as possible, including the complete visual presentation and working interactions; concept pictures are implementation specifications, not decorative mockups.
-- Added `VISUAL_IMPLEMENTATION_SPEC.md` as the acceptance contract for image-to-game implementation, original art/legal boundaries, per-game state coverage, phone/desktop visual review, and known release safeguards.
-- Continue using the approved original premium cartoon-3D blue/gold visual direction across the entire portal and all game screens. Do not claim completion until actual rendered screenshots and interactions have been reviewed.
-
-
-## Shared visual shell pass — larger game panels and phone controls (2026-12-22)
-- Increased the shared stage card width to a capped 900px and gave it responsive internal padding, so ordinary game panels use more of the available screen rather than looking cramped.
-- Applied the shared stage width rule to custom `#game-*` roots as well, while preserving each game's own board/artwork layout.
-- Kept ordinary controls in standard game cards at a 48px minimum height and enhanced the catalog tile icon's glossy highlight.
-- Added `tests/visual-shell.test.cjs` to guard the shared width, touch-height, glossy treatment, mobile rule and byte-identical standalone builds.
-- This is a shared layout/accessibility pass, not a claim that every game's full concept-image match is complete. Continue per-game rendered visual QA; automated CI/mobile Chromium does not replace physical Android review.
-
-
-## Per-game mobile visual evidence capture (2026-12-22)
-- Extended the Playwright mobile-browser smoke test to save a real rendered phone-viewport screenshot for every registered game under `artifacts/games-mobile/<game-key>.png`.
-- Updated the GitHub Actions artifact upload to include the full per-game screenshot set, in addition to the existing special-case chess/coloring/board captures.
-- This makes concept-to-implementation visual review possible across the complete catalogue instead of relying on launch assertions or a few representative screenshots.
-- Screenshots are evidence for review, not automatic proof of a concept match; each game's composition, original assets, board readability and controls still need human visual acceptance.
-
-
-## Structured mobile UI audit report (2026-12-22)
-- The all-game mobile Playwright pass now writes `artifacts/mobile-ui-audit.json` alongside the individual per-game screenshots.
-- The report records the 320×740 phone viewport, device scale factor, registered game keys/count, four portal screens, and measured visible-card centering, button sizes, clipping, grid-cell sizing and page overflow.
-- GitHub Actions uploads this JSON report with the screenshots so visual QA can review actual measurements instead of relying only on a pass/fail summary.
-- The report is generated only if the browser smoke reaches its end; an absent report means the run did not complete successfully. Do not treat queued or cancelled Actions runs as a successful validation.
-
-
-## Mobile screenshot review findings and audit hardening (2026-12-22)
-- Reviewed the available real phone-viewport captures from the previous successful Playwright run. Minesweeper and Nonogram fit the 320px layout with legible boards and usable controls; the 3D chess board is rendered in its actual Three.js scene.
-- The coloring-page capture shows a clean, simple cartoon kitten, but its main subject is still too sparse and generic to satisfy the user's requested detailed, picture-book-quality coloring illustrations. This is a confirmed visual release blocker, not a pass. Continue replacing simplistic/recycled motifs with richer, independently recognizable original scenes and review the rendered pages at phone size.
-- The earlier coloring screenshot also contained a transient difficulty toast over the bottom action row. The screenshot harness now hides transient toast overlays as well as the intro splash so per-game captures show the actual game UI rather than temporary notifications.
-- Corrected the mobile audit JSON writer to emit a valid newline-terminated JSON document and added in-test parsing/assertions for game count, complete game-key list and four portal screens.
-- Clarified the catalogue count: 33 core games already include tic-tac-toe; the separately registered coloring album makes 34 entries in the debug registry. Durak and Poker remain excluded.
-
-
-## Coloring album mobile text-fit correction (2026-12-22)
-- Reviewed all 34 per-game phone screenshots from the completed Playwright run. The coloring album's two-column category cards clipped long Russian names and the summary chip was forced into one horizontal line on a 320px viewport, even though the page itself had no horizontal document overflow.
-- Updated the album summary chips to wrap, and constrained category and page tiles with `min-width:0`, responsive font sizing, explicit flex sizing and safe word wrapping. Long labels such as «Подводный мир» and «Города и здания» now wrap inside their own cards rather than being cut off.
-- Added browser-level geometry assertions for all ten category cards, their text/progress labels and the summary chips. The main and standalone HTML builds were re-embedded from the exact same `games/coloring.js` module and remain byte-identical.
-- This is a mobile layout correction only; the separately recorded coloring illustration quality blocker remains open.
-
-
-## Tic-tac-toe local multiplayer fix (2026-12-22)
-- Fixed a turn guard that accidentally rejected every O move in local two-player mode. Both players can now alternate turns on the same board; the AI-only X-turn restriction is applied only in AI mode.
-- The mode switch now updates its action label and `aria-pressed`/`aria-label` state after each toggle, so the control communicates the next action and current mode accurately.
-- Added a mounted-game regression test that switches to local mode, plays X and O moves, then switches back to AI mode. The game rules and unbeatable AI remain unchanged.
-
-
-## Russian checkers — dimensional interchangeable pieces (2026-12-22)
-- Updated the shared 2D board renderer's Russian-checkers piece artwork in both standalone HTML builds. Ordinary pieces now render as dimensional cylindrical checkers with a visible thick side wall, beveled rim, inset glossy top, reflected highlights and a soft ground shadow instead of the previous shallow flat ellipse.
-- Kings receive a raised gold crown element on top of the same piece body. The board remains interactive and all pieces continue to be driven by the existing game state and legal-move engine; no rule or move logic was changed.
-- The two standalone HTML files were updated from the same exact source content. Await automated CI regression and screenshot review before calling the visual pass validated. Physical Honor/Android testing remains outstanding.
-
-
-## Текущая контрольная точка — CI после интеграции личного кабинета (2026-12-22)
-- Проверен последний commit main: `5a760f60a4e4a7ff17c3bf7a7d6af64f39bb536a` («Добавить интеграционный модуль личного кабинета»).
-- GitHub Actions run #581 завершился ошибкой на первом шаге `scripts/check-html.mjs`: канонический `Hello World.html` и standalone release HTML различаются. Остальные проверки этого запуска были пропущены, поэтому нельзя считать личный кабинет или сборку прошедшими полную регрессию.
-- Следующий обязательный блокер перед завершением текущего этапа: устранить рассинхронизацию канонической сборки и release-файла, затем повторно выполнить полный CI и мобильный smoke всех 33 игр. Не отмечать этап готовым до успешного результата.
-- Не менять правила игр и не возвращать «Дурака»/«Покер». Не заявлять физическую проверку на Honor/Android: её ещё не было.
-- По ограничению рабочего исходника продолжать функциональную разработку только в `Hello World.html`; не менять остальные исходники без отдельного разрешения. Запись контрольной точки добавлена в заметки, чтобы ошибка CI не потерялась между чатами.
-
-
-## Уточнение причины CI-блокера (2026-12-22)
-- Повторно изучен полный лог GitHub Actions run #582 (commit `e801ae2f3658fc8097829c8856289e430b152bf1`). Падение подтверждено на `scripts/check-html.mjs:7`: сравнение строгое, содержимое `Hello World.html` не совпадает с `ru.umnymozg.igra.html` (в логе показано расхождение примерно на 2,28 млн символов).
-- Это не ошибка браузерного запуска отдельной игры: проверка останавливается до синтаксических, игровых и Playwright-тестов. Нельзя считать, что после коммита заметок проект прошёл регрессию.
-- Следующее действие: синхронизировать release HTML с каноническим файлом, затем повторить полный workflow. В рамках текущего ограничения редактирования не открывать и не изменять другие файлы репозитория; для исправления второго HTML сначала требуется явное разрешение на изменение release-файла. До этого функциональный этап остаётся заблокированным.
-- Проверка актуального запуска: https://github.com/grexov2017-sys/Igra/actions/runs/51049602498
-
-
-## Повторная проверка CI — run #583 (2026-12-22)
-- Проверен запуск после предыдущей записи: commit `375febf349e1e5b97dce957f038316e715084dbb`, run `51049767038`.
-- Результат: `failure` на шаге `Check HTML and game invariants`. По логу строгая проверка сравнения снова обнаруживает расхождение между `Hello World.html` и `ru.umnymozg.igra.html`; дальнейшие проверки синтаксиса, правил, альбома раскрасок и мобильного запуска пропущены.
-- Следовательно, исправления исходного HTML и прохождение игровых тестов пока не подтверждены. Артефакт workflow создан, но не является свидетельством успешной проверки.
-- Блокирующее действие остаётся тем же: синхронизировать release HTML с каноническим файлом. По действующему ограничению пользователя рабочий исходник — только `Hello World.html`, поэтому второй файл не изменён. Для выполнения синхронизации необходимо разрешение пользователя на изменение `ru.umnymozg.igra.html` (либо отдельное указание, что CI-проверку совпадения нужно изменить).
-- Ссылка на запуск: https://github.com/grexov2017-sys/Igra/actions/runs/51049767038
-
-
-## Уточнение архитектуры: один канонический HTML-проект (2026-12-22)
-- Пользователь подтвердил, что проект будет один; синхронизация с отдельной релизной HTML-копией не требуется.
-- Единственный рабочий исходник для дальнейшей разработки — `Hello World.html`. Отдельную релизную копию не изменять и не использовать как второй источник истины.
-- Проверен GitHub Actions run #584 (commit `e59310c490618885eb4158f593a6796295e4c39a`). Проверка падает не на логике игры, а на жёстком сравнении канонического файла с отдельной релизной копией в `scripts/check-html.mjs` (строка 7). Из-за раннего падения пропущены синтаксические, игровые и мобильные проверки.
-- Это ограничение текущей конфигурации CI, а не доказательство ошибки в `Hello World.html`. Не копировать содержимое между HTML-файлами ради зелёного CI. Для полноценной автоматической проверки потребуется отдельное разрешение на изменение конфигурации проверки; до этого выполнять независимые проверки канонического файла и честно отмечать, какие CI-тесты недоступны.
-- В этом проходе исходный HTML не менялся; никаких игровых исправлений не объявляется завершёнными.
+- Последние записи в старом журнале подтверждали, что автоматизированные мобильные проверки запускали 33 игры, но не подтверждали полное ручное прохождение каждой игры.
+- Раскраска остаётся незакрытой по разнообразию и качеству основных сюжетов.
+- Серверная авторитетность ходов и фактическое включение миграций/присутствия/универсальных дуэлей не подтверждены.
+- Физическая проверка на Honor/Android не подтверждена.
+- Целевой объём проекта — 38 полноценных игр; фактический состав необходимо подтвердить инвентаризацией текущего реестра, а не старой записью о 33 играх.

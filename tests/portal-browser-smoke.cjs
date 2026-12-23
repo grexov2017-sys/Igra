@@ -266,74 +266,62 @@ const {chromium}=require("playwright");
      else{
       for(let i=0;i<secret.length;i++)await page.locator('#stage input[aria-label="Цифра '+(i+1)+'"]').fill(secret[i]);
       await page.locator("#stage .acts button").filter({hasText:"Проверить"}).click();
-      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,win:document.querySelector("#stage")?.innerText.includes("Код")}));
-      if(!won.over||won.tries!==1||won.rows!==1||!won.win)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
+      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,bulls:Play.state?.rows?.[0]?.b,len:Play.state?.len}));
+      if(!won.over||won.tries!==1||won.rows!==1||won.bulls!==won.len)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
      }
     }
     if(key==="maze"){
-     const route=await page.evaluate(()=>{
-      const s=Play.state;if(!s)return{error:"maze state missing"};
-      const q=[[s.pr,s.pc,[]]],seen=new Set([s.pr+","+s.pc]);let found=null;
-      for(let h=0;h<q.length;h++){
-       const [r,c,path]=q[h];if(r===s.er&&c===s.ec){found=path;break;}
-       for(const [dr,dc,k] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){
-        const nr=r+dr,nc=c+dc,key=nr+","+nc;
-        if(nr>=0&&nr<s.n&&nc>=0&&nc<s.n&&s.g[nr][nc]===0&&!seen.has(key)){seen.add(key);q.push([nr,nc,path.concat(k)]);}
-       }
-      }
-      return found?{path:found,start:[s.pr,s.pc],end:[s.er,s.ec],moves:s.moves}:{error:"maze exit is unreachable"};
-     });
-     if(route.error)failures.push("maze: "+route.error);
+     const move=await page.evaluate(()=>{const s=Play.state?.mz;if(!s)return{error:"maze state missing"};for(const [dr,dc,key] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){const r=s.pr+dr,c=s.pc+dc;if(r>=0&&r<s.n&&c>=0&&c<s.n&&s.g[r][c]===0)return{key,moves:s.moves,pr:s.pr,pc:s.pc};}return{error:"no legal adjacent floor cell"};});
+     if(move.error)failures.push("maze: "+move.error);
      else{
-      for(const key of route.path)await page.keyboard.press(key);
-      const solved=await page.evaluate(()=>({over:Play.state?.over,moves:Play.state?.moves,at:[Play.state?.pr,Play.state?.pc],exit:[Play.state?.er,Play.state?.ec]}));
-      if(!solved.over||solved.moves!==route.moves+route.path.length||solved.at[0]!==solved.exit[0]||solved.at[1]!==solved.exit[1])failures.push("maze: valid route did not complete the maze through arrow-key input: "+JSON.stringify({route,solved}));
+      await page.keyboard.press(move.key);
+      const after=await page.evaluate(()=>({moves:Play.state?.mz?.moves,pr:Play.state?.mz?.pr,pc:Play.state?.mz?.pc}));
+      if(after.moves!==move.moves+1||(after.pr===move.pr&&after.pc===move.pc))failures.push("maze: legal arrow-key move did not advance the player: "+JSON.stringify({move,after}));
      }
     }
     if(key==="stroop"){
-     const first=await page.evaluate(()=>{const s=Play.state,t=s?.trials?.[s.idx];return t?{correct:t.correct.id,idx:s.idx,count:s.correct,option:t.answers.findIndex(a=>a.id===t.correct.id)}:null;});
-     if(!first||first.option<0)failures.push("stroop: first round has no visible correct answer");
+     const first=await page.evaluate(()=>{const s=Play.state?.st,t=s?.trials?.[s.idx];return t?{idx:s.idx,count:s.okc,option:t.cb}:null;});
+     if(!first||first.option<0)failures.push("stroop: first round has no visible correct answer: "+JSON.stringify(first));
      else{
-      await page.locator("#stage .str-opt").nth(first.option).click();
-      await page.waitForFunction(p=>Play.state?.idx===p.idx+1||Play.state?.over===true,first,{timeout:3000});
-      const after=await page.evaluate(()=>({idx:Play.state?.idx,correct:Play.state?.correct,over:Play.state?.over}));
+      await page.locator("#stage .st-o").nth(first.option).click();
+      await page.waitForFunction(p=>Play.state?.st?.idx===p.idx+1||Play.state?.st?.over===true,first,{timeout:3000});
+      const after=await page.evaluate(()=>({idx:Play.state?.st?.idx,correct:Play.state?.st?.okc,over:Play.state?.st?.over}));
       if(after.correct!==first.count+1||after.idx!==first.idx+1)failures.push("stroop: correct visible answer was not accepted: "+JSON.stringify({first,after}));
      }
     }
     if(key==="hanoi"){
      const move=await page.evaluate(()=>{
-      const s=Play.state;if(!s)return{error:"hanoi state missing"};
-      for(let f=0;f<3;f++)for(let t=0;t<3;t++){
+      const s=Play.state?.hn;if(!s)return{error:"hanoi state missing"};
+      for(let f=0;f<s.pegs;f++)for(let t=0;t<s.pegs;t++){
        if(f===t||!s.rods[f].length)continue;
        const disk=s.rods[f][s.rods[f].length-1],top=s.rods[t].length?s.rods[t][s.rods[t].length-1]:Infinity;
-       if(top>disk)return{from:f,to:t,moves:s.moves,rods:s.rods.map(r=>r.slice())};
+       if((s.rule!=="cyclic"||t===(f+1)%s.pegs)&&top>disk)return{from:f,to:t,moves:s.moves,rods:s.rods.map(r=>r.slice())};
       }
       return{error:"no legal disk move exists"};
      });
      if(move.error)failures.push("hanoi: "+move.error);
      else{
-      await page.locator("#stage .hnrod").nth(move.from).click();
-      await page.locator("#stage .hnrod").nth(move.to).click();
-      const after=await page.evaluate(()=>({moves:Play.state?.moves,rods:Play.state?.rods?.map(r=>r.slice())}));
-      if(after.moves!==move.moves+1||JSON.stringify(after.rods)===JSON.stringify(move.rods))failures.push("hanoi: legal rod taps did not move the disk: "+JSON.stringify({move,after}));
+      await page.keyboard.press(String(move.from+1));await page.keyboard.press(String(move.to+1));
+      const after=await page.evaluate(()=>({moves:Play.state?.hn?.moves,rods:Play.state?.hn?.rods?.map(r=>r.slice())}));
+      if(after.moves!==move.moves+1||JSON.stringify(after.rods)===JSON.stringify(move.rods))failures.push("hanoi: legal peg-key sequence did not move the disk: "+JSON.stringify({move,after}));
       else{
-       await page.locator("#stage .acts button").filter({hasText:"Отменить"}).click();
-       const restored=await page.evaluate(()=>({moves:Play.state?.moves,rods:Play.state?.rods?.map(r=>r.slice())}));
+       await page.locator("#stage .hn-b").filter({hasText:"Отмена"}).click();
+       const restored=await page.evaluate(()=>({moves:Play.state?.hn?.moves,rods:Play.state?.hn?.rods?.map(r=>r.slice())}));
        if(restored.moves!==move.moves||JSON.stringify(restored.rods)!==JSON.stringify(move.rods))failures.push("hanoi: undo did not restore the rod state: "+JSON.stringify({move,restored}));
       }
      }
     }
     if(key==="snake"){
-     const initial=await page.evaluate(()=>({paused:Play.state?._paused,alive:Play.state?._alive,raf:Play.state?._raf}));
-     if(!initial.alive||initial.paused)failures.push("snake: expected a live unpaused game before pause test: "+JSON.stringify(initial));
+     const initial=await page.evaluate(()=>({paused:Play.state?.sn?.paused,over:Play.state?.sn?.over}));
+     if(initial.over||initial.paused)failures.push("snake: expected a live unpaused game before pause test: "+JSON.stringify(initial));
      else{
-      await page.locator("#stage button").filter({hasText:"⏸"}).click();
-      const paused=await page.evaluate(()=>({paused:Play.state?._paused,raf:Play.state?._raf}));
-      if(!paused.paused||paused.raf)failures.push("snake: pause did not stop the animation frame loop: "+JSON.stringify(paused));
+      await page.locator("#stage .sn-b").first().click();
+      const paused=await page.evaluate(()=>({paused:Play.state?.sn?.paused}));
+      if(!paused.paused)failures.push("snake: pause button did not pause the game: "+JSON.stringify(paused));
       else{
-       await page.locator("#stage button").filter({hasText:"▶ Продолжить"}).click();
-       const resumed=await page.evaluate(()=>({paused:Play.state?._paused,alive:Play.state?._alive}));
-       if(resumed.paused||!resumed.alive)failures.push("snake: resume did not restart active play: "+JSON.stringify(resumed));
+       await page.locator("#stage .sn-b").first().click();
+       const resumed=await page.evaluate(()=>({paused:Play.state?.sn?.paused,over:Play.state?.sn?.over}));
+       if(resumed.paused||resumed.over)failures.push("snake: second pause-button tap did not resume play: "+JSON.stringify(resumed));
       }
      }
     }

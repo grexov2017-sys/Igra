@@ -250,7 +250,7 @@ const {chromium}=require("playwright");
      await board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,clientX:x,clientY:y}));});
      const projectile=board.locator("[data-bubble-projectile]");
      const flightStart=await projectile.evaluate(el=>parseFloat(el.style.top));
-     await page.waitForFunction(()=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');return !!el&&parseFloat(el.style.top)<flightStart-0.05;},{timeout:1000});
+     await page.waitForFunction((initialTop)=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');return !!el&&parseFloat(el.style.top)<initialTop-0.05;},flightStart,{timeout:1000});
      const projectileCount=await projectile.count(),flightTop=projectileCount?await projectile.evaluate(el=>parseFloat(el.style.top)):flightStart;
      if(projectileCount!==1)failures.push("bubbles: animated projectile was not rendered during the shot");
      if(!(flightTop<flightStart))failures.push("bubbles: projectile position did not advance continuously between animation frames: "+JSON.stringify({flightStart,flightTop}));

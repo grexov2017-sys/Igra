@@ -38,12 +38,12 @@ assert.equal(c.pageSize,20);
  const restored=restoredWindow.UMJigsawCatalog;
  assert.equal(restored.getCollection("nature").uniqueCount,1);
  assert.equal(restored.getCount(),1);
- assert.equal((await restored.collectTheme("nature")).items[0].id,"ok");
+ assert.equal(restored.getCollection("nature").items[0].id,"ok","an incomplete restored collection is available before its retry");
  const query=new URL(urls[0]);
  assert.equal(query.origin,"https://api.openverse.org");
  assert.equal(query.searchParams.get("license_type"),"commercial");
  assert.equal(query.searchParams.get("size"),"large");
- assert.equal(query.searchParams.get("aspect_ratio"),"wide");
+ assert.equal(query.searchParams.has("aspect_ratio"),false,"catalog accepts both landscape and portrait photographs while enforcing minimum dimensions");
  assert.equal(query.searchParams.get("mature"),"false");
  console.log("Jigsaw catalog: 1,000-image target, ten themes, license/resolution filters, attribution, paging cache and collection persistence verified.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
@@ -91,5 +91,29 @@ assert.equal(c.pageSize,20);
  assert.ok(all.themes.every(x=>x.uniqueCount===100&&x.complete),"every theme contains exactly 100 validated images");
  assert.equal(new Set(all.themes.flatMap(x=>x.items.map(y=>y.id))).size,1000,"image IDs are unique across all categories");
  assert.equal(allWindow.UMJigsawCatalog.getCount(),1000,"loaded count reflects the 1,000 unique image collection");
+ const fullRestoreWindow={localStorage:local,fetch(){throw new Error("A complete restored collection must not refetch.");}};
+ vm.runInNewContext(source,{window:fullRestoreWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ const restoredComplete=await fullRestoreWindow.UMJigsawCatalog.collectTheme("nature");
+ assert.equal(restoredComplete.uniqueCount,100,"a complete persisted category restores without network access");
  console.log("Jigsaw catalog: all ten themes reached 100 unique high-resolution, licensed images in deterministic API simulation.");
+})().catch(error=>{console.error(error);process.exitCode=1;});
+
+
+// Concurrent requests for the same theme share one collection promise and cannot overwrite each other's IDs.
+(async()=>{
+ const localStore={};
+ const local={getItem(k){return localStore[k]||null;},setItem(k,v){localStore[k]=v;},removeItem(k){delete localStore[k];}};
+ const concurrentWindow={localStorage:local,fetch(url){
+  const u=new URL(url),page=Number(u.searchParams.get("page")),token=u.searchParams.get("q").split(" ")[0];
+  const results=Array.from({length:20},(_,i)=>({id:token+"-"+page+"-"+i,title:"Image "+i,url:"https://images.example.test/"+token+"-"+page+"-"+i+".jpg",thumbnail:"https://images.example.test/thumb-"+token+"-"+page+"-"+i+".jpg",foreign_landing_url:"https://source.example.test/"+token+"-"+page+"-"+i,license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",creator:"Creator",creator_url:"https://creator.example.test",width:2400,height:1600}));
+  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
+ }};
+ vm.runInNewContext(source,{window:concurrentWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date});
+ const first=concurrentWindow.UMJigsawCatalog.collectTheme("nature");
+ const second=concurrentWindow.UMJigsawCatalog.collectTheme("nature");
+ assert.strictEqual(first,second,"simultaneous collection requests for one theme share the same in-flight promise");
+ const results=await Promise.all([first,second]);
+ assert.equal(results[0].uniqueCount,100,"concurrent theme collection retains all 100 verified items");
+ assert.equal(concurrentWindow.UMJigsawCatalog.getThemeCount("nature"),100,"concurrent collection cannot overwrite the complete result with an empty partial result");
+ console.log("Jigsaw catalog concurrency: simultaneous requests share one in-flight category collection.");
 })().catch(error=>{console.error(error);process.exitCode=1;});

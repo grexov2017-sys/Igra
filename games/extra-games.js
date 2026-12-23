@@ -517,7 +517,7 @@ draw:function(S){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
    var missingSequenceIndex=-1,activeTheme=S.catalogTheme||"nature",progress=jigsawThemeProgress(activeTheme),items=jigsawStableCatalogItems(activeTheme,result.items||[]);
    if(S.image&&S.imageIndex<0)S.imageIndex=progress.order.indexOf(S.image.id);
-   var next=-1,missing=-1;for(var ni=0;ni<Math.min(progress.unlocked,items.length);ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(missing>=0)missingSequenceIndex=missing;
+   var next=-1,missing=-1;for(var ni=0;ni<progress.unlocked;ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(missing>=0)missingSequenceIndex=missing;
    if(!S.image&&next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;ghost.src=uri;paintPieces();}
    showCredits(S.image);
    items.forEach(function(item,slotIndex){if(!item)return;var index=progress.order.indexOf(item.id),unlocked=index>=0&&index<progress.unlocked,card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");

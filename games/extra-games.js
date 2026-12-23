@@ -605,7 +605,7 @@ draw:function(S){
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:8.6%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
-  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*1.35,vy=Math.sin(rad)*1.35,start=0,last=0;
+  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
   function removeProjectile(){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(now){
    if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return;}
@@ -621,7 +621,7 @@ draw:function(S){
     if(hit)break;
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
-   if(impact||now-start>1600||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return;}
+   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return;}
    S._bubbleRaf=window.requestAnimationFrame(tick);
   }
   S._bubbleRaf=window.requestAnimationFrame(tick);return true;

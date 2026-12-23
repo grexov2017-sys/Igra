@@ -139,7 +139,7 @@ Keep the current economy working until a replacement is implemented and tested. 
 ## Removal of card-game projects
 
 - Mafia Poker Club and Mafia Durak Society have been removed from the repository branch, including dealer models, animation clips, renderer assets, tests, scripts, shop items and embedded launchers.
-- The remaining 32 core portal games and their shared portal infrastructure are retained.
+- The 38 core portal games and their shared portal infrastructure are retained; the coloring album is an additional module.
 
 
 ## Scope correction — all 38 games are required (2026-12-23)
@@ -147,3 +147,8 @@ Keep the current economy working until a replacement is implemented and tested. 
 The user explicitly requires all 38 original games in one catalogue. Six games previously absent from the redesign branch have been restored from the 38-key source registry: `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`. They are loaded from `games/extra-games.js`, registered in `ORDER`, `META`, and `GAME_LOCK`, and assigned portal categories. The coloring album remains an additional 39th catalogue entry. Poker and Durak remain excluded and are not among these 38.
 
 Restoration/registration is not acceptance. The expanded CI must verify every one of the 38 launches and renders, and focused rules/interaction tests must be added for the six restored games. Android remains a separate manual acceptance step.
+
+
+## Acceptance scope — all 38 games
+
+The active catalogue is exactly the 38 core keys listed above, plus the separate coloring album. `games/extra-games.js` supplies `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, and `bubbles`. The standalone builder must inline this module; the multi-file and standalone browser smoke must iterate all 38 keys. A catalogue entry, adapter registration, or successful generic render is not sufficient proof of rules correctness: each restored game also needs a focused interaction/rules regression and physical Android acceptance remains open.

@@ -32,10 +32,10 @@ for(const [source,guard] of [
   assert.ok(source.includes(guard),"Wordle adapter must have a one-time installation guard: "+guard);
 }
 for(const [source,mount] of [[dict,"ensureBtn"],[server,"ensureBtn"],[dictFix,"mount"]]){
-  assert.match(source,/function watchStage\\(fn,ms\\)\\{[\\s\\S]*?new W\\.MutationObserver\\(function\\(\\)\\{fn\\(\\);\\}\\)[\\s\\S]*?observer\\.observe\\(root,\\{childList:true,subtree:true\\}\\)[\\s\\S]*?return setInterval\\(fn,ms\\);\\}/,
+  assert.match(source,/function watchStage\(fn,ms\)\{[\s\S]*?new W\.MutationObserver\(function\(\)\{fn\(\);\}\)[\s\S]*?observer\.observe\(root,\{childList:true,subtree:true\}\)[\s\S]*?return setInterval\(fn,ms\);\}/,
     "Wordle dictionary mounting should be mutation-driven, with interval fallback only for legacy browsers");
   assert.ok(source.includes("watchStage("+mount+","),"dictionary mount must be attached to the stage observer");
-  assert.doesNotMatch(source,/setInterval\\((?:ensureBtn|mount),/,
+  assert.doesNotMatch(source,/setInterval\((?:ensureBtn|mount),/,
     "Wordle dictionary adapters must not run permanent page-wide mount polling");
   const body=snippet(source,"function watchStage(fn,ms){","function install()");
   const target={},observed=[],calls=[];

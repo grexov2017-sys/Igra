@@ -102,6 +102,92 @@ const {chromium}=require("playwright");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
+    if(key==="tictactoe"){
+     const rules=await page.evaluate(()=>({
+      row:UMTicTacToeRules.winner(["X","X","X",null,"O",null,null,null,null]),
+      draw:UMTicTacToeRules.winner(["X","O","X","X","O","O","O","X","X"]),
+      block:UMTicTacToeRules.bestMove(["X","X",null,"O",null,null,null,null,null],"O")
+     }));
+     if(rules.row!=="X"||rules.draw!=="draw"||rules.block!==2)failures.push("tictactoe: win/draw detection or AI threat blocking failed: "+JSON.stringify(rules));
+     await page.locator("#stage .um-ttt-cell").nth(0).click();
+     const aiMove=await page.evaluate(()=>({board:Play.state?.board?.slice(),mode:Play.state?.mode}));
+     if(aiMove.mode!=="ai"||aiMove.board?.[0]!=="X"||aiMove.board.filter(x=>x==="O").length!==1)failures.push("tictactoe: human move did not trigger exactly one AI reply: "+JSON.stringify(aiMove));
+     else{
+      await page.locator('#stage [data-game-root="tictactoe"] button').filter({hasText:"Играть вдвоём"}).click();
+      await page.locator("#stage .um-ttt-cell").nth(0).click();
+      await page.locator("#stage .um-ttt-cell").nth(1).click();
+      const local=await page.evaluate(()=>({board:Play.state?.board?.slice(),mode:Play.state?.mode}));
+      if(local.mode!=="local"||local.board?.[0]!=="X"||local.board?.[1]!=="O"||local.board.filter(Boolean).length!==2)failures.push("tictactoe: local two-player turns did not alternate correctly: "+JSON.stringify(local));
+     }
+    }
+    if(key==="backgammon"){
+     const diceButton=page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Бросить кости"});
+     await diceButton.click();
+     const rolled=await page.evaluate(()=>Play.state?.dice?.slice()||[]);
+     if(rolled.length!==2&&rolled.length!==4)failures.push("backgammon: dice roll must produce two dice or four matching doubles: "+JSON.stringify(rolled));
+     const rules=await page.evaluate(()=>UMBackgammonRules&&UMBackgammonRules.selfTest());
+     if(!rules||!rules.passed)failures.push("backgammon: deterministic move-search checks failed: "+JSON.stringify(rules));
+     await page.evaluate(()=>{const s=Play.state;s.dice=[1,2];s.turn=1;G.backgammon.draw(s);});
+     const points=page.locator('#stage [data-game-root="backgammon"] div[style*="repeat(6"] button');
+     const before=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
+     await points.nth(0).click();await points.nth(1).click();
+     const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
+     if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==1)failures.push("backgammon: legal one-point move did not update checkers and consume exactly one die: "+JSON.stringify({before,after}));
+    }
+    if(key==="solitaire"){
+     const before=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length}));
+     await page.locator('#stage [data-game-root="solitaire"] button').filter({hasText:"Колода"}).click();
+     const dealt=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length,faceUp:!!Play.state?.waste?.[Play.state.waste.length-1]?.up}));
+     if(dealt.stock!==before.stock-1||dealt.waste!==before.waste+1||!dealt.faceUp)failures.push("solitaire: stock draw did not move one face-up card to waste: "+JSON.stringify({before,dealt}));
+     await page.locator('#stage [data-game-root="solitaire"] button').filter({hasText:"Сброс"}).click();
+     const selected=await page.evaluate(()=>({from:Play.state?.sel?.from,idx:Play.state?.sel?.idx,waste:Play.state?.waste?.length}));
+     if(selected.from!=="waste"||selected.idx!==selected.waste-1)failures.push("solitaire: waste top card could not be selected: "+JSON.stringify(selected));
+     await page.locator('#stage [data-game-root="solitaire"] button').filter({hasText:"Новая раздача"}).click();
+     const reset=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length,cols:Play.state?.cols?.length,moves:Play.state?.moves}));
+     if(reset.stock!==24||reset.waste!==0||reset.cols!==7||reset.moves!==0)failures.push("solitaire: new deal did not reset a complete seven-column Klondike layout: "+JSON.stringify(reset));
+    }
+    if(key==="jigsaw"){
+     const before=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,n:Play.state?.n}));
+     const pieces=page.locator('#stage [data-game-root="jigsaw"] button[aria-label^="Фрагмент"]');
+     await pieces.nth(0).click();await pieces.nth(1).click();
+     const after=await page.evaluate(()=>({a:Play.state?.a?.slice(),moves:Play.state?.moves,sel:Play.state?.sel}));
+     const expected=before.a?.slice();if(expected){const t=expected[0];expected[0]=expected[1];expected[1]=t;}
+     if(after.moves!==before.moves+1||JSON.stringify(after.a)!==JSON.stringify(expected)||after.sel!==-1)failures.push("jigsaw: selecting two fragments did not perform exactly one swap: "+JSON.stringify({before,after,expected}));
+     await pieces.first().click();
+     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Снять выбор"}).click();
+     if(await page.evaluate(()=>Play.state?.sel)!==-1)failures.push("jigsaw: clear-selection action did not clear the selected fragment");
+     await page.locator('#stage [data-game-root="jigsaw"] button').filter({hasText:"Новый пазл"}).click();
+     const reset=await page.evaluate(()=>({n:Play.state?.n,a:Play.state?.a?.slice(),moves:Play.state?.moves}));
+     if(!reset.a||reset.a.length!==reset.n*reset.n||reset.moves!==0)failures.push("jigsaw: new puzzle did not create a fresh complete tile permutation: "+JSON.stringify(reset));
+    }
+    if(key==="drawing"){
+     const root=page.locator('#stage [data-game-root="drawing"]'),canvas=root.locator("canvas");
+     await root.locator("div.acts").first().locator("button").nth(1).click();
+     await root.locator('input[type="range"]').evaluate(el=>{el.value="12";el.dispatchEvent(new Event("input",{bubbles:true}));});
+     const rect=await canvas.boundingBox();
+     if(!rect)failures.push("drawing: drawing canvas has no visible mobile bounds");
+     else{
+      await page.mouse.move(rect.x+20,rect.y+20);await page.mouse.down();await page.mouse.move(rect.x+80,rect.y+55,{steps:3});await page.mouse.up();
+      const stroke=await page.evaluate(()=>({color:Play.state?.color,size:Play.state?.size,count:Play.state?.strokes?.length,points:Play.state?.strokes?.[0]?.p?.length}));
+      if(stroke.color!=="#ffb703"||stroke.size!==12||stroke.count!==1||stroke.points<2)failures.push("drawing: palette, brush-size or pointer stroke did not update the drawing state: "+JSON.stringify(stroke));
+      else{
+       await root.locator("div.acts").last().locator("button").filter({hasText:"Отменить штрих"}).click();
+       if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: undo did not remove the last stroke");
+       await page.mouse.move(rect.x+30,rect.y+30);await page.mouse.down();await page.mouse.move(rect.x+95,rect.y+70,{steps:3});await page.mouse.up();
+       await root.locator("div.acts").last().locator("button").filter({hasText:"Очистить"}).click();
+       if(await page.evaluate(()=>Play.state?.strokes?.length)!==0)failures.push("drawing: clear did not remove all strokes");
+      }
+     }
+    }
+    if(key==="bubbles"){
+     await page.evaluate(()=>{
+      const s=Play.state;s.rows=Array.from({length:8},()=>Array(9).fill(null));s.rows[0][4]=0;s.rows[0][5]=0;
+      s.ball=0;s.next=1;s.score=0;s.shots=0;s.missStreak=0;s.over=false;s.won=false;G.bubbles.draw(s);
+     });
+     await page.locator('#stage [data-game-root="bubbles"] button[aria-label="Выстрелить в колонку 4"]').click();
+     const popped=await page.evaluate(()=>({shots:Play.state?.shots,score:Play.state?.score,over:Play.state?.over,won:Play.state?.won,left:Play.state?.rows?.flat().filter(v=>v!=null).length}));
+     if(popped.shots!==1||popped.score!==30||!popped.over||!popped.won||popped.left!==0)failures.push("bubbles: a deterministic three-color match did not clear the group and finish the board: "+JSON.stringify(popped));
+    }
     if(key==="anagram"){
       const before=await page.evaluate(()=>({filled:Play.state?.rows?.[Play.state.act]?.slots?.filter(Boolean).length||0}));
       const letter=page.locator("#game-anagram-root .an-key:not(.is-used)").first();

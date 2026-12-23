@@ -640,6 +640,29 @@ const {chromium}=require("playwright");
      });
      if(interaction.error||!interaction.undo||!interaction.painted||!interaction.restored)failures.push("coloring: touch paint/undo interaction failed: "+JSON.stringify(interaction));
     }
+    // Every game must survive viewport rotation/resizing and a background/foreground cycle.
+    for(const viewport of [{width:844,height:390},{width:390,height:844},{width:320,height:720}]){
+     await page.setViewportSize(viewport);
+     const responsiveGame=await page.evaluate(()=>({
+      type:Play.type,hasState:!!Play.state,
+      viewport:document.documentElement.clientWidth,
+      document:document.documentElement.scrollWidth,
+      stage:document.getElementById("stage")?.clientWidth||0,
+      stageScroll:document.getElementById("stage")?.scrollWidth||0,
+      navHidden:!!document.getElementById("umPortalNav")?.hidden
+     }));
+     if(responsiveGame.type!==key||!responsiveGame.hasState)failures.push(key+": game state was lost during viewport change "+JSON.stringify({viewport,responsiveGame}));
+     if(responsiveGame.document>responsiveGame.viewport+1)failures.push(key+": horizontal overflow after viewport change "+JSON.stringify({viewport,responsiveGame}));
+     if(responsiveGame.stage<260||responsiveGame.stage>responsiveGame.viewport+1)failures.push(key+": stage width is invalid after viewport change "+JSON.stringify({viewport,responsiveGame}));
+     if(!responsiveGame.navHidden)failures.push(key+": portal navigation became visible during active game after viewport change");
+    }
+    const lifecycle=await page.evaluate(()=>{
+     const before={type:Play.type,hasState:!!Play.state};
+     window.dispatchEvent(new Event("blur"));
+     window.dispatchEvent(new Event("focus"));
+     return{before,after:{type:Play.type,hasState:!!Play.state,navHidden:!!document.getElementById("umPortalNav")?.hidden}};
+    });
+    if(lifecycle.after.type!==key||!lifecycle.after.hasState||!lifecycle.after.navHidden)failures.push(key+": background/foreground cycle lost or exposed the active game "+JSON.stringify(lifecycle));
     const exit=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return{missing:true,state:Play.state,stateType:Play.stateType,nav:false};b.click();return{missing:false,state:Play.state,stateType:Play.stateType,nav:!!document.getElementById("umPortalNav")&&!document.getElementById("umPortalNav").hidden};});
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");

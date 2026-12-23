@@ -1575,3 +1575,13 @@
 - Workflow опубликовал `dist/Igra-standalone.html` отдельным commit `f71ddf025c657c2c5deb0e4c361b6830150d51e8`. При сверке обнаружена лишняя устаревшая запись категории в `portal/portal-shell.js`; она удаляется, добавляется регрессия в standalone build test.
 - Не путать успешный автоматический Chromium smoke с физической Android Chrome/WebView-приёмкой. Android-приёмка и проверка поведения после завершения процесса/восстановления остаются незавершёнными. Сервер/Supabase не подключать.
 - Следующий шаг: завершить регрессию orphan-key, дождаться новых статического и мобильного CI, затем продолжить индивидуальный аудит сенсорных сценариев и lifecycle 37 игр.
+
+
+### Финальная проверка после touch-регрессии и публикация standalone — 2026-12-23
+
+- Source/test commit: `d4c856a8cfd97cf0fc5b7320262a4fb1738db32c`. В browser smoke Word Search swipe теперь выполняется реальными touch events через Playwright CDP, а не mouse drag.
+- Portal Static #51301029127: SUCCESS. Portal Mobile Browser Smoke #51301029376: SUCCESS. В multi-file и offline standalone пройдены все 37 основных игр и отдельный альбом раскрасок; standalone bundle structure/offline checks и публикация прошли.
+- Workflow опубликовал актуальный `dist/Igra-standalone.html` commit `ca7018cdeed7f18d41c69745d7204e3abad9f081`; blob SHA `2d96cca2b10a38c7343b8dbe6be008ea1ab8c7ea`.
+- Дополнительная сверка опубликованного файла: 37 уникальных `ORDER` ключей точно совпадают с 37 ключами исходника; category map содержит ровно эти 37 ключей + coloring; все пять restored adapters встроены; внешних script src и orphan category keys нет.
+- Автоматический Chromium smoke не заменяет физическую Android Chrome/WebView-приёмку. Реальное устройство, OS process-kill/restore и длительные игровые сессии ещё не проверены. Backend/Supabase остаётся заблокирован.
+- Следующий этап: продолжить индивидуальный source/rules/touch/lifecycle аудит 37 игр, затем выполнить ручной Android checklist. Не объявлять весь проект завершённым только по CI.

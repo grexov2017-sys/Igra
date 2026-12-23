@@ -148,6 +148,19 @@ const {chromium}=require("playwright");
        await page.waitForFunction(p=>Play.state&&Play.state.score>p.score&&Play.state.g.filter(Boolean).length>p.filled,placement,{timeout:3000});
        const after=await page.evaluate(()=>({score:Play.state?.score,filled:Play.state?.g?.filter(Boolean).length}));
        if(after.score<=placement.score||after.filled<=placement.filled)failures.push("block: selected tray piece did not occupy board cells: "+JSON.stringify({placement,after}));
+       const keyboard=await page.evaluate(()=>{const s=Play.state;if(!s)return null;const n=s.cur??0,r=(n/10)|0,c=n%10;let move=null;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<10&&nc>=0&&nc<10){move={from:n,to:nr*10+nc,key};break;}}const tray=s.tray.findIndex(p=>p&&!p.used);return move?{...move,tray}:null;});
+       if(!keyboard)failures.push("block: no adjacent cursor cell or unused tray piece for keyboard test");
+       else{
+        await page.keyboard.press(keyboard.key);
+        const moved=await page.evaluate(()=>Play.state?.cur);
+        if(moved!==keyboard.to)failures.push("block: arrow key did not move the board cursor: "+JSON.stringify({keyboard,moved}));
+        await page.keyboard.press(String(keyboard.tray+1));
+        const selected=await page.evaluate(()=>Play.state?.sel);
+        if(selected!==keyboard.tray)failures.push("block: number key did not select the available tray piece: "+JSON.stringify({keyboard,selected}));
+        await page.keyboard.press("Escape");
+        const cleared=await page.evaluate(()=>Play.state?.sel);
+        if(cleared!==-1)failures.push("block: Escape did not clear the selected tray piece: "+JSON.stringify({keyboard,cleared}));
+       }
       }
      }
      if(key==="wordsearch"){

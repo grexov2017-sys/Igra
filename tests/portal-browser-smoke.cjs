@@ -61,8 +61,9 @@ const {chromium}=require("playwright");
    try{
     await page.evaluate(()=>Screens.games());
     const gameName=await page.evaluate(k=>META[k]?.n||k,key);
-    await page.locator("#stage .um-game").filter({hasText:gameName}).click();
-    await page.waitForFunction(k=>Play.type===k&&!!Play.state,k,{timeout:12000});
+    const launched=await page.evaluate(k=>{const name=META[k]?.n||k,buttons=Array.from(document.querySelectorAll("#stage .um-game"));const b=buttons.find(x=>x.getAttribute("aria-label")==="Открыть игру "+name);if(!b)return false;b.click();return true;},key);
+    if(!launched)failures.push(key+": catalogue launch button is missing");
+    await page.waitForFunction(k=>Play.type===k&&!!Play.state,k,{timeout:6000});
     const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));

@@ -1568,9 +1568,10 @@ function seedOf(l,t,x){return hash("um16|"+l+"|"+t+"|"+(x||0));}
 function tierOf(l){return clamp((l-1)/MAXLV,0,1);}
 function diffFor(l){return l<400?0:l<1400?1:2;}
 var DIFF=["Лёгкий","Средний","Сложный"];
-var ORDER=["lights","rebus","anagram","riddles","quiz","pattern","matches","wordsearch","wordle","sudoku","cryptogram","g2048","tetris","sea","mines","p15","memory","hanoi","bulls","nono","snake","sokoban","schulte","stroop","maze","cross","chain","react","chess","checkers","block","gems"];
+var ORDER=["tictactoe","lights","rebus","anagram","riddles","quiz","pattern","matches","wordsearch","wordle","sudoku","cryptogram","g2048","tetris","sea","mines","p15","memory","hanoi","bulls","nono","snake","sokoban","schulte","stroop","maze","cross","chain","react","chess","checkers","block","gems","backgammon","solitaire","jigsaw","drawing","bubbles"];
 var UM_LONG={tetris:1,sea:1,chess:1,checkers:1,block:1,g2048:1,snake:1,gems:1};
 var META={
+tictactoe:{n:"Крестики-нолики",i:"❌",d:"Играй против ИИ или вдвоём"},
 lights:{n:"НеоОгни",i:"💡",d:"Погаси все лампы"},rebus:{n:"РеБуС",i:"🧩",d:"Числа прячут слова"},
 anagram:{n:"АнаГраМ",i:"🔤",d:"Собери слово из букв"},riddles:{n:"ЗагаДки",i:"❓",d:"Народные и авторские"},
 quiz:{n:"УмСчёт",i:"🧠",d:"Счёт в уме"},pattern:{n:"УзоРы",i:"🎨",d:"Запомни и повтори"},
@@ -1588,7 +1589,10 @@ chain:{n:"ЦепочКи",i:"⛓️",d:"Считай цепочку в уме"},
 chess:{n:"ШахМаты",i:"♟️",d:"Полные правила и сильный ИИ"},
 checkers:{n:"ШашКи",i:"⚪",d:"Русские · летающие дамки"},
 block:{n:"БлокПазл+",i:"🧊",d:"10×10 · сжигай линии"},
-gems:{n:"КрисТаллы",i:"💎",d:"Три в ряд · бонусы и каскады"}};
+gems:{n:"КрисТаллы",i:"💎",d:"Три в ряд · бонусы и каскады"},
+backgammon:{n:"Нарды",i:"🎲",d:"Кости, шашки и движение по кругу"},solitaire:{n:"Пасьянс",i:"🂡",d:"Классический пасьянс Косынка"},
+jigsaw:{n:"Пазлы",i:"🧩",d:"Собирай картинку из фрагментов"},drawing:{n:"Рисование",i:"🖌️",d:"Свободное творчество на холсте"},
+bubbles:{n:"Шарики",i:"🫧",d:"Прицеливайся и собирай группы цветов"}};
 var G={};
 // === [GAME_LOCK_INDEX] ГРАНИЦЫ ВСЕХ 32 ИГР · ЗАМОК: НЕ МЕНЯТЬ ЧУЖИЕ БЛОКИ ===
 // Каждая игра начинается со своей строки и заканчивается ПЕРЕД строкой следующей.
@@ -19716,7 +19720,7 @@ body.fs[data-game="sea"] #stage,body.fs[data-game="tetris"] #stage,body.fs[data-
 /* === [LOCKED_VIEWPORT_END] === */
 </style>
 <script id="gameLockCore">
-/* === [GAME_LOCK_CORE v2] ЗАМКИ ВСЕХ 32 ИГР ===
+/* === [GAME_LOCK_CORE v2] ЗАМКИ ВСЕХ 38 ИГР ===
 Каждая игра владеет: ключом G, своими <script>/<style>, префиксами классов и ключей хранилища.
 Менять чужой блок запрещено. Разблокировка только явной командой по имени игры:
   GAME_LOCK.unlock('wordle','РАЗБЛОКИРОВАТЬ wordle')   или   ?unlock=wordle
@@ -19766,7 +19770,13 @@ chess:{n:"ШахМаты",cls:["b2-","b3-","chess","cs"],scr:["chessProScript"],
 checkers:{n:"ШашКи",cls:["b2-"],scr:[],sty:[],ls:["um16.checkers"]},
 block:{n:"БлокПазл+",cls:["bp-"],scr:[],sty:["bpCSS"],ls:["um16.block"]},
 gems:{n:"КрисТаллы",cls:["cr-","cr-cv","cr-b"],scr:["gkJS","grRoyalJS"],sty:["gxProCSS","grRoyalCSS"],
- opt:["gmCampCSS"],ls:["um16.gems","um18.gx","um20.gk"]}
+ opt:["gmCampCSS"],ls:["um16.gems","um18.gx","um20.gk"]},
+tictactoe:{n:"Крестики-нолики",cls:["um-ttt-"],scr:[],sty:[],ls:[]},
+backgammon:{n:"Нарды",cls:[],scr:[],sty:[],ls:["um.backgammon.rewarded.v1"]},
+solitaire:{n:"Пасьянс",cls:[],scr:[],sty:[],ls:[]},
+jigsaw:{n:"Пазлы",cls:[],scr:[],sty:[],ls:[]},
+drawing:{n:"Рисование",cls:[],scr:[],sty:[],ls:[]},
+bubbles:{n:"Шарики",cls:[],scr:[],sty:[],ls:[]}
 };
 var ANCH={
 lights:["G.lights={","/* === 🎮 Игра: Ребус === */"],
@@ -19800,7 +19810,13 @@ react:["G.react={","♞ ШАХМАТЫ 3D"],
 chess:["var Chess3D=(function(){","var CheckersCore=(function(){"],
 checkers:["var CheckersCore=(function(){","/* === ОБОЛОЧКА"],
 block:["🧊 БЛОК-ПАЗЛ 10×10","/* === КОНЕЦ модуля Блок-пазл === */"],
-gems:["G.gems=(function(){","/* === [/LOCKED_GAME: КрисТаллы] === */"]
+gems:["G.gems=(function(){","/* === [/LOCKED_GAME: КрисТаллы] === */"],
+tictactoe:["games/extra-games.js: G.tictactoe={","games/extra-games.js: G.backgammon={}"],
+backgammon:["games/extra-games.js: G.backgammon={","games/extra-games.js: G.solitaire={}"],
+solitaire:["games/extra-games.js: G.solitaire={","games/extra-games.js: G.jigsaw={}"],
+jigsaw:["games/extra-games.js: G.jigsaw={","games/extra-games.js: G.drawing={}"],
+drawing:["games/extra-games.js: G.drawing={","games/extra-games.js: G.bubbles={}"],
+bubbles:["games/extra-games.js: G.bubbles={","games/extra-games.js: end of extra-games.js"]
 };
 var SHARED=["umFitCSS","umFitJS","lockedViewport","gameLockCore","gameLockGuard","gameLockStyles",
 "umBigCSS","umBigJS","umThemesScript","umBootWatch","umErr"];
@@ -19822,7 +19838,7 @@ isUnlocked:isUnlocked,anyUnlocked:anyUnlocked,
 unlock:function(k,token){
 if(!OWN[k])return "Нет игры «"+k+"». Ключи: "+KEYS.join(", ");
 if(token!=="РАЗБЛОКИРОВАТЬ "+k)return "Нужна явная команда: GAME_LOCK.unlock('"+k+"','РАЗБЛОКИРОВАТЬ "+k+"')";
-unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 31 игра под замком.";},
+unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 37 игр под замком.";},
 relock:function(k){if(k)delete unlocked[k];else unlocked={};session=null;return "🔒 Замки восстановлены.";},
 where:function(k){if(!ANCH[k])return "Нет игры «"+k+"»";
 return OWN[k].n+"\n  НАЧАЛО: "+ANCH[k][0]+"\n  КОНЕЦ (не включая): "+ANCH[k][1]+
@@ -32498,6 +32514,7 @@ W.addEventListener("resize",function(){if(S&&UI)scale(S);});
 </script>
 <script src="games/slovolov.js"></script>
 <script src="games/coloring.js"></script>
+<script src="games/extra-games.js"></script>
 <script src="portal/portal-shell.js"></script>
 </body>
 </html>

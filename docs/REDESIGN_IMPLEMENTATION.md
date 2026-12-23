@@ -1766,3 +1766,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Portal Static #51352557892 — completed SUCCESS. Portal Mobile Browser Smoke #51352557882 — completed SUCCESS: all 37 games passed in the multi-file mobile Chromium portal and all 37 core games plus coloring passed in offline standalone mode. Screenshots were uploaded; standalone publication completed in commit `98843abc4769980ccf6348e06deb92b36593875c`.
 - Published `dist/Igra-standalone.html`: blob SHA `1204aea4bc8d1f38ca7db20c15019e4cba54d578`, 2,351,020 bytes. This remains a browser/CI acceptance, not physical Android Chrome/WebView acceptance. Device touch, orientation, process-kill/restore and extended-session checks remain outstanding; Supabase remains blocked until local acceptance is complete.
 - Next content-quality task: verify the real Openverse-backed jigsaw catalogue reaches 1,000 globally unique, validly licensed images; do not claim the target complete from mocked tests alone. Preserve the saved image order and do not skip unavailable sequence slots.
+
+
+### Jigsaw live-source audit and rate-limit recovery — 2026-12-23
+
+- Source commit `e7d65f62fd748d7facf776d1febc3ccea9b98ea4` adds serialized Openverse request retries for HTTP 429. The client honors `Retry-After` (seconds or HTTP date), falls back to bounded exponential backoff, and keeps the request queue serialized while retrying. Partial catalog results remain persisted by the existing collection recovery path.
+- Test commit `44a6519b6756ecc6e8bfda16593b5d4962476ba4` adds a deterministic HTTP 429 / `Retry-After` test. Portal Static #51356273001 completed SUCCESS with all 51 steps successful.
+- Portal Static #51356213441 for the preceding source commit also completed SUCCESS. Portal Mobile Browser Smoke #51356213507 is still running its offline standalone verification; do not mark the latest commit's mobile acceptance complete until the workflow reports success.
+- Openverse live inventory #51356213401 is still running; no live 1,000-image claim is made. The independent Wikimedia Commons root-category probe #51356048088 completed FAILURE: 155 valid images across ten broad root categories, with no qualifying nature images and only one each in transport and plants. These broad root categories are not a viable finished catalog; use targeted subcategories and revalidate metadata before integrating any Commons items.
+- The earlier mobile smoke #51353835486 completed SUCCESS for all 37 games in multi-file and offline standalone modes, but it predates the new 429 retry changes. Latest mobile verification remains pending.
+- Physical Android Chrome/WebView testing and backend/Supabase remain outstanding/blocked respectively.

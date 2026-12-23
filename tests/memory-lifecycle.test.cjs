@@ -23,6 +23,7 @@ vm.runInNewContext(html.slice(start,end),context);
 const memory=context.G.memory;
 assert.equal(typeof memory.schedule,"function","Memory owns a tracked timeout scheduler");
 memory.draw=function(){};
+memory.gen=function(){return {cards:[{e:"A",o:false,d:false},{e:"A",o:false,d:false},{e:"B",o:false,d:false},{e:"B",o:false,d:false}],pairs:2,timers:[],peek:false,peekT:0,busy:false,first:null};};
 function state(){
  const s=memory.gen({t:0,diff:0,level:1,variant:"lifecycle"});
  s.peek=false;s.peekT=0;s.busy=false;s.first=null;

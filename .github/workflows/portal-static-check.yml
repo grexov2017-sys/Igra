@@ -25,6 +25,7 @@ jobs:
           node --check portal/portal-shell.js
           node --check games/slovolov.js
           node --check games/coloring.js
+          node --check games/jigsaw-catalog.js
           node --check games/extra-games.js
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
@@ -108,6 +109,8 @@ jobs:
         run: node tests/animation-lifecycle.test.cjs
       - name: Verify five restored game engines and rules
         run: node tests/extra-games-rules.test.cjs
+      - name: Verify 1,000-image licensed jigsaw catalog source and filters
+        run: node tests/jigsaw-catalog.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

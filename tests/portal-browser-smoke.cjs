@@ -450,6 +450,17 @@ const {chromium}=require("playwright");
       if(after.lives!==before.lives-1||after.tries!==before.tries+1||after.input!=="")failures.push("chain: wrong submitted total did not consume one life and clear the input: "+JSON.stringify({before,after}));
      }
     }
+    if(key==="rebus"||key==="riddles"){
+     const before=await page.locator("#game-rebus-root .rb2-slot.is-fill").count();
+     const keyButton=page.locator("#game-rebus-root .rb2-key:not(.is-used)").first();
+     if(await keyButton.count()!==1)failures.push(key+": visible Rebus letter bank is missing");
+     else{
+      await keyButton.click();
+      await page.waitForFunction(n=>document.querySelectorAll("#game-rebus-root .rb2-slot.is-fill").length===n+1,before,{timeout:3000});
+      const after=await page.locator("#game-rebus-root .rb2-slot.is-fill").count();
+      if(after!==before+1)failures.push(key+": tapping a letter did not fill exactly one answer slot");
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

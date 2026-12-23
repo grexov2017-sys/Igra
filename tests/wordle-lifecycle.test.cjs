@@ -140,4 +140,27 @@ window.__UM_DEBUG__.toast("📚 Словарь загружен");
 window.__UM_DEBUG__.toast("Обычное игровое сообщение");
 assert.deepEqual(toastCalls,["Обычное игровое сообщение"],"quiet filter should suppress only dictionary notices");
 assert.equal(intervalCount,0);
+// The noun-only gate is stage-driven too; it must not scan the page every 700ms.
+assert.match(noun,/watchStage\\(function\\(\\)\\{badge\\(\\);fixLive\\(\\);\\},700\\)/);
+assert.doesNotMatch(noun,/setInterval\\(function\\(\\)\\{badge\\(\\);fixLive\\(\\);\\},700\\)/,
+  "noun gate must not keep a permanent 700ms polling timer");
+{
+  const body=snippet(noun,"function watchStage(fn,ms){","function allow()");
+  const target={},observed=[],calls=[];
+  class Observer{constructor(fn){this.fn=fn;}observe(root,options){observed.push({root,options});}}
+  let intervals=0;
+  const watch=new Function("W","D","setInterval",body+";return watchStage;")(
+    {MutationObserver:Observer},{getElementById(){return target;},body:{}},()=>{intervals++;return 91;});
+  watch(()=>calls.push("sync"),700);
+  assert.deepEqual(calls,["sync"],"noun gate should run one initial synchronization");
+  assert.equal(observed.length,1);
+  assert.equal(observed[0].root,target);
+  assert.deepEqual(observed[0].options,{childList:true,subtree:true});
+  assert.equal(intervals,0,"modern noun gate must not start a polling timer");
+  let fallbackMs=0;
+  const fallback=new Function("W","D","setInterval",body+";return watchStage;")(
+    {},{getElementById(){return target;},body:{}},(fn,ms)=>{fallbackMs=ms;return 92;});
+  assert.equal(fallback(()=>{},700),92,"legacy noun gate must preserve interval fallback");
+  assert.equal(fallbackMs,700);
+}
 console.log("Wordle lifecycle: singleton adapters are mode-gated; quiet-mode button hiding is observer-driven with no permanent 350ms poll.");

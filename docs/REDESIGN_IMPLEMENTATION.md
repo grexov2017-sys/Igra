@@ -1612,3 +1612,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 39 entries: 38 core games + the separate coloring album. Poker/Durak are excluded.
 - This is automated acceptance, not proof of every conceivable playthrough or physical Android/WebView acceptance. Continue the individual deeper game audit and device checklist. Do not start backend/Supabase yet.
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
+
+
+### Drawing mobile touch-input regression added — 2026-12-23 (CI pending)
+
+- The previous browser test used mouse movement for the Drawing canvas, which did not prove the finger-input path on mobile. Replaced those gestures with Chromium CDP touch events (touchStart/touchMove/touchEnd), enabled touch emulation, and kept the 320px viewport. The same test checks brush size/color, multi-point stroke, undo, clear and PNG download.
+- Commit: `9427c73f000d91f4fd05c34c444a724c3f454487`.
+- Portal Mobile Browser Smoke #51296095511 and Portal Static #51296095450 were still running at this checkpoint. The touch change is not accepted until the browser run passes on this exact test commit. Earlier baseline runs remain green.
+- Continue audit of actual touch paths across the 38 games; no physical Android claim. Backend/Supabase stays blocked.

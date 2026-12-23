@@ -300,6 +300,73 @@ const {chromium}=require("playwright");
       if(after.correct!==first.count+1||after.idx!==first.idx+1)failures.push("stroop: correct visible answer was not accepted: "+JSON.stringify({first,after}));
      }
     }
+    if(key==="hanoi"){
+     const move=await page.evaluate(()=>{
+      const s=Play.state;if(!s)return{error:"hanoi state missing"};
+      for(let f=0;f<3;f++)for(let t=0;t<3;t++){
+       if(f===t||!s.rods[f].length)continue;
+       const disk=s.rods[f][s.rods[f].length-1],top=s.rods[t].length?s.rods[t][s.rods[t].length-1]:Infinity;
+       if(top>disk)return{from:f,to:t,moves:s.moves,rods:s.rods.map(r=>r.slice())};
+      }
+      return{error:"no legal disk move exists"};
+     });
+     if(move.error)failures.push("hanoi: "+move.error);
+     else{
+      await page.locator("#stage .hnrod").nth(move.from).click();
+      await page.locator("#stage .hnrod").nth(move.to).click();
+      const after=await page.evaluate(()=>({moves:Play.state?.moves,rods:Play.state?.rods?.map(r=>r.slice())}));
+      if(after.moves!==move.moves+1||JSON.stringify(after.rods)===JSON.stringify(move.rods))failures.push("hanoi: legal rod taps did not move the disk: "+JSON.stringify({move,after}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Отменить"}).click();
+       const restored=await page.evaluate(()=>({moves:Play.state?.moves,rods:Play.state?.rods?.map(r=>r.slice())}));
+       if(restored.moves!==move.moves||JSON.stringify(restored.rods)!==JSON.stringify(move.rods))failures.push("hanoi: undo did not restore the rod state: "+JSON.stringify({move,restored}));
+      }
+     }
+    }
+    if(key==="snake"){
+     const initial=await page.evaluate(()=>({paused:Play.state?._paused,alive:Play.state?._alive,raf:Play.state?._raf}));
+     if(!initial.alive||initial.paused)failures.push("snake: expected a live unpaused game before pause test: "+JSON.stringify(initial));
+     else{
+      await page.locator("#stage button").filter({hasText:"⏸"}).click();
+      const paused=await page.evaluate(()=>({paused:Play.state?._paused,raf:Play.state?._raf}));
+      if(!paused.paused||paused.raf)failures.push("snake: pause did not stop the animation frame loop: "+JSON.stringify(paused));
+      else{
+       await page.locator("#stage button").filter({hasText:"▶ Продолжить"}).click();
+       const resumed=await page.evaluate(()=>({paused:Play.state?._paused,alive:Play.state?._alive}));
+       if(resumed.paused||!resumed.alive)failures.push("snake: resume did not restart active play: "+JSON.stringify(resumed));
+      }
+     }
+    }
+    if(key==="sokoban"){
+     const move=await page.evaluate(()=>{
+      const s=Play.state;if(!s)return{error:"sokoban state missing"};
+      for(const [dr,dc,key] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){
+       const r=s.pr+dr,c=s.pc+dc;
+       if(r>=0&&r<s.rows&&c>=0&&c<s.cols&&s.base[r][c]!=="#"&&!s.boxes.some(b=>b[0]===r&&b[1]===c))return{key,moves:s.moves,pr:s.pr,pc:s.pc,boxes:s.boxes.map(b=>b.slice())};
+      }
+      return{error:"no legal walking move exists"};
+     });
+     if(move.error)failures.push("sokoban: "+move.error);
+     else{
+      await page.keyboard.press(move.key);
+      const after=await page.evaluate(()=>({moves:Play.state?.moves,pr:Play.state?.pr,pc:Play.state?.pc}));
+      if(after.moves!==move.moves+1||after.pr===move.pr&&after.pc===move.pc)failures.push("sokoban: legal walking key did not move the player: "+JSON.stringify({move,after}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Отменить ход"}).click();
+       const restored=await page.evaluate(()=>({moves:Play.state?.moves,pr:Play.state?.pr,pc:Play.state?.pc,boxes:Play.state?.boxes?.map(b=>b.slice())}));
+       if(restored.moves!==move.moves||restored.pr!==move.pr||restored.pc!==move.pc||JSON.stringify(restored.boxes)!==JSON.stringify(move.boxes))failures.push("sokoban: undo did not restore the player and box state: "+JSON.stringify({move,restored}));
+      }
+     }
+    }
+    if(key==="schulte"){
+     const target=await page.evaluate(()=>{const s=Play.state;return s?{want:s.seq[s.idx],idx:s.idx,err:s.err,index:s.nums.indexOf(s.seq[s.idx])}:{error:"schulte state missing"};});
+     if(target.error||target.index<0)failures.push("schulte: next target is not present in the rendered table");
+     else{
+      await page.locator("#stage .schc").nth(target.index).click();
+      const after=await page.evaluate(()=>({idx:Play.state?.idx,err:Play.state?.err,done:Object.keys(Play.state?.done||{}).length}));
+      if(after.idx!==target.idx+1||after.err!==target.err||after.done!==1)failures.push("schulte: correct number tap did not advance exactly one step: "+JSON.stringify({target,after}));
+     }
+    }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));

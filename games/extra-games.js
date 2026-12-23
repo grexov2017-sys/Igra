@@ -87,7 +87,7 @@ draw:function(S){
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
  var board=E("div");board.className="um-bg-board";
  board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:12px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
- var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(110px,25vw,160px);padding-bottom:5px;border-bottom:5px solid #241b28";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(100px,18vw,130px);padding-bottom:5px;border-bottom:5px solid #241b28";
  var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(110px,25vw,160px);padding-top:5px";
  function point(i,row){
   var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
@@ -119,6 +119,11 @@ draw:function(S){
  var centerBar=E("div");centerBar.setAttribute("data-bg-center-bar","true");centerBar.style.cssText="display:flex;align-items:center;justify-content:center;gap:18px;min-height:18px;padding:0 8px;background:linear-gradient(90deg,#241b28,#10182e 50%,#241b28);border-top:2px solid #d5ad78;border-bottom:2px solid #d5ad78;color:#f5eddf;font-size:10px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 3px #000";
  centerBar.appendChild(E("span","","БАР · "+S.bar[1]+" ♙"));centerBar.appendChild(E("span","","♟ "+S.bar[-1]));
  board.appendChild(centerBar);board.appendChild(bottom);c.appendChild(board);
+ var offTrays=E("div","chips");offTrays.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:680px;margin:8px auto";
+ var whiteTray=E("div","chip","♙ Лоток белых · "+S.off[1]+"/15"),blueTray=E("div","chip","♟ Лоток синих · "+S.off[-1]+"/15");
+ whiteTray.style.cssText="justify-content:center;min-width:0;padding:9px 6px;border:1px solid #d5ad78;background:linear-gradient(145deg,#293b55,#111c31);color:#f5eddf";
+ blueTray.style.cssText="justify-content:center;min-width:0;padding:9px 6px;border:1px solid #8fc5f4;background:linear-gradient(145deg,#203b63,#10182e);color:#d8ecff";
+ offTrays.appendChild(whiteTray);offTrays.appendChild(blueTray);c.appendChild(offTrays);
  var boardNote=E("div","task","Светлые и синие шашки · верхняя и нижняя половины доски · центральный разделитель");
  boardNote.style.cssText="text-align:center;font-size:11px;opacity:.75;margin:-5px 0 8px";c.appendChild(boardNote);
  function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}

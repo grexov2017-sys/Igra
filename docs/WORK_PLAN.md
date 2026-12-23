@@ -1480,3 +1480,10 @@
 - `tests/slovolov-lifecycle.test.cjs` now asserts pause/resume and listener teardown. Portal browser smoke tracks 500 ms intervals and checks SlovoLov's interval independently across background, foreground and exit.
 - Source commit: 2559ae2c9914ace6aed59de47207a7a00acc0713; module regression: df221c3bf3a08022dded7a9009eb52837cab7923; browser regression: f4c20861bd2f8027925d6ffbad61e2cd4d2816b9.
 - Latest runs #51283138205 Static and #51283138234 Mobile Browser Smoke pending; Coloring Album Checks #51283138138 SUCCESS.
+
+
+### ChessPro Realtime re-entry lifecycle — 2026-12-23 (CI pending)
+
+- Обнаружен reconnect defect: cleanup закрывает Realtime socket при выходе из ChessPro, но rtOpen вызывался только при одноразовой установке adapter. При повторном входе оставался только 8 s polling fallback. startTimers теперь повторно вызывает presence() и rtOpen() на каждой новой chess session; rtOpen идемпотентен, поэтому активное соединение не дублируется.
+- Browser smoke оборачивает WebSocket constructor и проверяет новый connection attempt после exit → re-entry, отдельно от 200 ms clock timer. Source 15e7857b4bf486f126a9ba62564bcf3f69ee70ba; test b55e5799197a07cf17c39ee0f4368f7b0f7a4f32.
+- Portal Static и Mobile Browser Smoke после изменения pending.

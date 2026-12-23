@@ -1555,3 +1555,14 @@
 - Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
 - CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
 - Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
+
+
+### 38 игр + раскраска: автоматическая приёмка подтверждена — 2026-12-23
+
+- Актуальный HEAD на момент проверки: `dc0625cc58ff48931a0b54c0328fa236dc476742`. Portal Static #51294159860 — SUCCESS (все шаги завершены).
+- Portal Mobile Browser Smoke #51294119065 — SUCCESS на кодовом commit `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`: multi-file и автономный standalone прошли запуск/отрисовку/выход для 38 основных игр + coloring; standalone проверен offline, 38 игровых адаптеров встроены внутрь HTML, соседний `games/extra-games.js` не требуется.
+- Coloring Album Checks #51294119084 — SUCCESS: модуль, 10 категорий, блокировка/последовательная разблокировка, сохранение клеток и прогресса, восстановление, undo, clear, fill-by-number, zoom.
+- В browser smoke coloring дополнительно проходит реальный мобильный UI-путь: доступность первой картинки, заблокированная следующая, 144 touch-клетки, отсутствие горизонтального переполнения на 320px, покраска и отмена. Общий цикл запуска/выхода выполняется для всех 39 ключей.
+- Ветка содержит `dist/Igra-standalone.html` (2,463,210 байт на момент проверки), единый HTML со всеми 38 играми, альбомом раскрасок и порталом. Исходный `Hello World.html` остаётся multi-file точкой разработки; сборка standalone воспроизводится из него.
+- CI ссылки: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
+- Это подтверждает автоматические сценарии CI, но не все возможные игровые партии и не физический Android Chrome/WebView. Следующий этап — продолжить индивидуальный аудит правил/сложных сценариев и затем ручную Android-приёмку. Backend/Supabase остаётся заблокирован.

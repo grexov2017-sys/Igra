@@ -1595,3 +1595,14 @@
 - Текущий standalone blob SHA `2d96cca2b10a38c7343b8dbe6be008ea1ab8c7ea`; в файле 37 уникальных core keys, coloring присутствует, пять restored adapters встроены, внешних script src нет, Poker/Durak отсутствуют.
 - Ограничение: visual-surface gate проверяет существование и геометрию поверхности, но не оценивает художественное качество, точность текстур/цветов или каждый пиксель. Нужен следующий per-game аудит графики, правил, input paths, геометрии/коллизий, resize/orientation и lifecycle. Для игр без физической симуляции проверять их реальные механики, не вводить физику искусственно.
 - Физический Android Chrome/WebView, ручной визуальный осмотр на устройстве, реальное завершение процесса и восстановление после OS kill остаются незавершёнными. Backend/Supabase не подключать.
+
+
+### Jigsaw texture and full standalone acceptance — 2026-12-23
+
+- Source/test commit: `da983a7abd71d06561bd98fce56a4f65a6e8d313` (`test: verify positioned jigsaw image crops in Chromium`).
+- Portal Static #51309209175: SUCCESS. Portal Mobile Browser Smoke #51309209385: SUCCESS. Both runs tested the same source commit.
+- Mobile run passed the multi-file browser smoke for all 37 core games, offline standalone smoke for all 37 core games plus the coloring album, and upload of the per-game visual-review artifact `portal-game-visual-review-51309209385`.
+- The jigsaw regression is now covered by actual Chromium image decoding for every tile: 600×600 source, positioned `<img>` crop geometry, shared image source and distinct offsets. The earlier CSS-background texture check was replaced because Chromium did not render that data URI reliably.
+- The workflow published `dist/Igra-standalone.html` in commit `663408aebff11443c9cd012607b3e16c2fed07f8` (`build: publish verified standalone Igra distribution [skip ci]`); file blob SHA `318129cae7a3f3d228d740589a92a48b2f92d20f`, 2,292,662 bytes. Verified 37 unique ORDER keys, coloring album present, all five restored adapters inline, zero external script sources, and no Drawing, Poker or Durak.
+- Correction: the temporary backgammon oversize bear-off suspicion was retracted after checking the directional coordinate system. The existing white and blue scans in human move handling, `hasMove`, AI move generation and turn search are consistent with their movement directions; no change is warranted from that false alarm.
+- Remaining acceptance: detailed per-game visual/rules/input/lifecycle audit and physical Android Chrome/WebView testing, including orientation, touch behavior and OS process-kill/restore. Chromium automation is not physical-device acceptance. Backend/Supabase remains blocked until local and manual mobile acceptance are complete.

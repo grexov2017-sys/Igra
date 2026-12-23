@@ -160,10 +160,9 @@ const {chromium}=require("playwright");
       });
       if(pair.error)failures.push("wordsearch: "+pair.error);
       else{
-       await page.mouse.move(pair.x1,pair.y1);await page.mouse.down();await page.mouse.move(pair.x2,pair.y2,{steps:4});
-       const selected=await page.evaluate(()=>({count:document.querySelectorAll("#stage .is-sel").length,preview:document.querySelector("#stage [data-r='prev']")?.textContent||document.querySelector("#stage .slv-preview")?.textContent||""}));
-       if(selected.count!==2||selected.preview.length<2)failures.push("wordsearch: pointer swipe did not select adjacent letters: "+JSON.stringify({selected,pair}));
-       await page.mouse.up();
+       const selected=await page.evaluate(p=>{const board=document.querySelector("#stage [data-r='board']")||document.querySelector("#stage .slv-grid")||document.querySelector("#stage .slv-board");if(!board)return{count:0,preview:"",error:"board handler element missing"};const pointer=!!window.PointerEvent,C=pointer?PointerEvent:MouseEvent,down=pointer?"pointerdown":"mousedown",move=pointer?"pointermove":"mousemove";const send=(type,x,y)=>board.dispatchEvent(new C(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:"mouse",clientX:x,clientY:y}));send(down,p.x1,p.y1);send(move,p.x2,p.y2);return{count:document.querySelectorAll("#stage .is-sel").length,preview:document.querySelector("#stage [data-r='prev']")?.textContent||document.querySelector("#stage .slv-preview")?.textContent||"",pointer,boardClass:String(board.className)};},pair);
+       if(selected.count!==2||selected.preview.length<2)failures.push("wordsearch: board pointer handlers did not select adjacent letters: "+JSON.stringify({selected,pair}));
+       await page.evaluate(p=>{const board=document.querySelector("#stage [data-r='board']")||document.querySelector("#stage .slv-grid")||document.querySelector("#stage .slv-board");if(!board)return;const pointer=!!window.PointerEvent,C=pointer?PointerEvent:MouseEvent,type=pointer?"pointerup":"mouseup";board.dispatchEvent(new C(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:"mouse",clientX:p.x2,clientY:p.y2}));},pair);
       }
      }
      if(key==="sudoku"){

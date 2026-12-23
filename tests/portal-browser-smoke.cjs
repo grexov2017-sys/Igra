@@ -89,7 +89,57 @@ const {chromium}=require("playwright");
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");
-    if(key==="sudoku"){
+    if(key==="anagram"){
+      const before=await page.evaluate(()=>({filled:Play.state?.rows?.[Play.state.act]?.slots?.filter(Boolean).length||0}));
+      const letter=page.locator("#game-anagram-root .an-key:not(.is-used)").first();
+      if(await letter.count()!==1)failures.push("anagram: letter bank is missing");
+      else{
+       await letter.click();
+       await page.waitForFunction(n=>Play.state&&Play.state.rows[Play.state.act].slots.filter(Boolean).length===n+1,before.filled,{timeout:4000});
+       const after=await page.evaluate(()=>({filled:Play.state?.rows?.[Play.state.act]?.slots?.filter(Boolean).length||0}));
+       if(after.filled!==before.filled+1)failures.push("anagram: tapping a bank letter did not fill one answer cell: "+JSON.stringify({before,after}));
+      }
+     }
+     if(key==="cryptogram"){
+      const letter=await page.evaluate(()=>{const s=Play.state,ch=s?.uniq?.find(x=>!s.done[x]);return ch?{ch,answer:s.inv[ch]}:{error:"no unresolved cipher letter"};});
+      if(letter.error)failures.push("cryptogram: "+letter.error);
+      else{
+       const input=page.locator('#stage .cgi[aria-label="Буква для шифра '+letter.ch+'"]');
+       await input.fill(letter.answer);
+       await page.waitForFunction(ch=>!!Play.state?.done?.[ch],letter.ch,{timeout:3000});
+       const entered=await page.evaluate(ch=>({done:!!Play.state?.done?.[ch],value:document.querySelector('#stage .cgi[aria-label="Буква для шифра '+ch+'"]')?.value}),letter.ch);
+       if(!entered.done||entered.value!==letter.answer)failures.push("cryptogram: correct cipher letter was not accepted through the input: "+JSON.stringify({letter,entered}));
+      }
+     }
+     if(key==="sea"){
+      const before=await page.evaluate(()=>({phase:Play.state?.phase,ships:Play.state?.my?.ships?.length||0,cells:document.querySelectorAll("#stage .sea-grid .sea-cell").length}));
+      if(before.phase!=="setup"||before.cells!==100)failures.push("sea: initial fleet placement board is missing: "+JSON.stringify(before));
+      else{
+       await page.locator("#stage .sea-grid .sea-cell").nth(44).click();
+       await page.waitForFunction(n=>Play.state?.my?.ships?.length===n+1,before.ships,{timeout:3000});
+       const after=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length||0,phase:Play.state?.phase}));
+       if(after.ships!==before.ships+1||after.phase!=="setup")failures.push("sea: tapping an empty board cell did not place the selected ship: "+JSON.stringify({before,after}));
+      }
+     }
+     if(key==="block"){
+      const placement=await page.evaluate(()=>{
+       const s=Play.state;if(!s)return{error:"block state missing"};
+       const fits=(m,r,c)=>{for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]&&(r+y<0||r+y>=10||c+x<0||c+x>=10||s.g[(r+y)*10+c+x]))return false;return true;};
+       for(let ti=0;ti<s.tray.length;ti++){const p=s.tray[ti];if(!p||p.used)continue;
+        for(let r=0;r<=10-p.m.length;r++)for(let c=0;c<=10-p.m[0].length;c++)if(fits(p.m,r,c))
+         return{ti,r,c,h:p.m.length,w:p.m[0].length,score:s.score,filled:s.g.filter(Boolean).length};}
+       return{error:"no legal initial tray placement"};});
+      if(placement.error)failures.push("block: "+placement.error);
+      else{
+       await page.locator("#stage .bp-tray .bp-slot").nth(placement.ti).click();
+       const center=(placement.r+Math.floor(placement.h/2))*10+placement.c+Math.floor(placement.w/2);
+       await page.locator("#stage .bp .bp-cell").nth(center).click();
+       await page.waitForFunction(p=>Play.state&&Play.state.score>p.score&&Play.state.g.filter(Boolean).length>p.filled,placement,{timeout:3000});
+       const after=await page.evaluate(()=>({score:Play.state?.score,filled:Play.state?.g?.filter(Boolean).length}));
+       if(after.score<=placement.score||after.filled<=placement.filled)failures.push("block: selected tray piece did not occupy board cells: "+JSON.stringify({placement,after}));
+      }
+     }
+     if(key==="sudoku"){
      const sudokuUi=await page.evaluate(()=>{const g=document.querySelector("#stage .sd"),p=g?.parentElement,c=g?.closest(".card"),cell=g?.querySelector(".sdc"),r=cell?.getBoundingClientRect();return{cells:document.querySelectorAll("#stage .sd .sdc").length,width:g?.getBoundingClientRect().width||0,computed:g?getComputedStyle(g).width:"",inline:g?.style.width||"",parent:p?.getBoundingClientRect().width||0,card:c?.getBoundingClientRect().width||0,cardInline:c?.getAttribute("style")||"",stage:document.querySelector("#stage")?.clientWidth||0,cellWidth:r?.width||0,cellHeight:r?.height||0,zoom:getComputedStyle(document.body).zoom,transform:g?getComputedStyle(g).transform:""};});
      if(sudokuUi.cells!==81)failures.push("sudoku: expected an 81-cell board");
      if(sudokuUi.width<sudokuUi.stage*.78)failures.push("sudoku: board does not use enough of the available screen width (metrics="+JSON.stringify(sudokuUi)+")");

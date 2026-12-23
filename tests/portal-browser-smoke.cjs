@@ -668,15 +668,25 @@ const {chromium}=require("playwright");
      const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null};
      simulatedHidden=false;
      document.dispatchEvent(new Event("visibilitychange"));
-     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,navHidden:!!document.getElementById("umPortalNav")?.hidden};
+     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden};
+     let resumed=null;
+     if(Play.type==="tetris"){
+      const btn=Play.state?.ui?.ov?.querySelector("button");
+      const hadContinue=!!btn;
+      if(btn)btn.click();
+      resumed={hadContinue,paused:!!Play.state?.paused,overlay:!!Play.state?.ui?.ov?.classList.contains("on")};
+     }
      if(originalHidden)Object.defineProperty(document,"hidden",originalHidden);else delete document.hidden;
      if(originalState)Object.defineProperty(document,"visibilityState",originalState);else delete document.visibilityState;
-     return{before,background,foreground};
+     return{before,background,foreground,resumed};
     });
     if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
     if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.background.raf!==0)failures.push("tetris: animation frame was not suspended while document was hidden "+JSON.stringify(visibility));
+    if(key==="tetris"&&visibility.background.paused!==true)failures.push("tetris: background transition did not pause the game "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.foreground.raf===0)failures.push("tetris: animation frame did not resume when document became visible "+JSON.stringify(visibility));
+    if(key==="tetris"&&visibility.foreground.paused!==true)failures.push("tetris: game should remain safely paused until the player resumes "+JSON.stringify(visibility));
+    if(key==="tetris"&&(!visibility.resumed?.hadContinue||visibility.resumed.paused||visibility.resumed.overlay))failures.push("tetris: visible Continue control did not resume play after returning from background "+JSON.stringify(visibility));
     const lifecycle=await page.evaluate(()=>{
      const before={type:Play.type,hasState:!!Play.state};
      window.dispatchEvent(new Event("blur"));

@@ -36,7 +36,7 @@ d.textContent+="PROMISE: "+(r&&r.message?r.message:String(r))+"\n";
 });
 </script>
 <script>
-var UM_VERSION="16.4.17";
+var UM_VERSION="16.4.18";
 var UM_BUILD="2026-12-22";
 var UM_NAME="Умный мозг";
 var UM_MAX_HOT=6*1024*1024;
@@ -1700,7 +1700,7 @@ caustics:["https://opengameart.org/sites/default/files/caustics.png",
 normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
 MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
 PVP_WS:""};
-var VERSION=win.UM_VERSION||"16.4.17",BUILD=win.UM_BUILD||"2026-12-22";
+var VERSION=win.UM_VERSION||"16.4.18",BUILD=win.UM_BUILD||"2026-12-23";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
 HAS_IDB=!!win.indexedDB,HAS_SUBTLE=!!(win.crypto&&win.crypto.subtle&&win.crypto.subtle.digest),
 HAS_RAF=!!win.requestAnimationFrame;
@@ -21381,7 +21381,7 @@ function mkTrial(){
 function genLevel(lv){
  lv=cl(Math.round(lv)||1,1,3000);
  var K={lv:lv,n:cl(12+Math.floor(lv/60),12,24),idx:0,lives:3,score:0,okc:0,err:0,streak:0,
-  per:cl(6000-Math.floor(lv*2),2600,6000),over:false,busy:false,trials:[],timer:0,t0:0,
+  per:cl(15000-Math.floor(lv*2),8000,15000),over:false,busy:false,trials:[],timer:0,t0:0,
   hintLeft:3,ui:null,timers:[]};
  for(var i=0;i<K.n;i++)K.trials.push(mkTrial());
  return{st:K,over:false,level:lv};}
@@ -32911,7 +32911,7 @@ function mountGame(S){
  var root=E("div","card rise"),bar=E("div","chips"),status=E("div","task"),grid=E("div","um-ttt-grid"),actions=E("div","row mt10");
  bar.appendChild(E("span","chip acc","⭕ Крестики-нолики"));bar.appendChild(E("span","chip",S.mode==="local"?"Два игрока":"Против ИИ"));
  root.appendChild(bar);root.appendChild(status);grid.setAttribute("role","group");grid.setAttribute("aria-label","Поле крестики-нолики");
- function finish(){var w=winner(S.board);if(!w)return false;S.done=true;status.textContent=w==="draw"?"🤝 Ничья!":(w==="X"?"❌ Крестики":"⭕ Нолики")+" победили!";if(w!=="draw")Play.win("Победная линия собрана.");else Play.win("Поле заполнено без победной линии.");return true;}
+ function finish(){var w=winner(S.board);if(!w)return false;S.done=true;status.textContent=w==="draw"?"🤝 Ничья!":(w==="X"?"❌ Крестики":"⭕ Нолики")+" победили!";if(w==="draw"){Play.win("Поле заполнено без победной линии — ничья.");}else if(S.mode==="ai"&&w==="O"){Play.lose("Победил компьютер","ИИ собрал линию раньше тебя. Попробуй ещё раз!");}else{Play.win("Победная линия собрана.");}return true;}
  function paint(){grid.innerHTML="";for(var i=0;i<9;i++){(function(p){var b=E("button","um-ttt-cell",S.board[p]||" ");b.type="button";b.disabled=!!S.board[p]||S.done||S.turn!=="X"&&S.mode==="ai";b.setAttribute("aria-label","Клетка "+(p+1)+(S.board[p]?", "+S.board[p]:" пустая"));b.onclick=function(){if(S.done||S.board[p]||(S.mode==="ai"&&S.turn!=="X"))return;S.board[p]=S.turn;S.turn=S.turn==="X"?"O":"X";if(!finish()&&S.mode==="ai"){var m=bestMove(S.board,"O");if(m!=null)S.board[m]="O";S.turn="X";finish();}paint();};grid.appendChild(b);})(i);}
  status.textContent=S.done?status.textContent:(S.mode==="ai"?(S.turn==="X"?"Твой ход · ❌":"Ход компьютера · ⭕"):"Ход игрока "+(S.turn==="X"?"1 · ❌":"2 · ⭕"));
  mode.textContent=S.mode==="ai"?"👥 Играть вдвоём":"🤖 Играть против ИИ";mode.setAttribute("aria-pressed",S.mode==="local"?"true":"false");mode.setAttribute("aria-label",S.mode==="ai"?"Переключить на игру вдвоём":"Переключить на игру против ИИ");
@@ -33224,7 +33224,7 @@ draw:function(S){
  function tryMove(dest){if(!S.sel)return false;var moving=take(S.sel),first=moving[0],target=S.cols[dest],last=target[target.length-1];if(S.sel.from==="col"&&S.sel.col===dest){S.sel=null;return true;}if(!first||!first.up)return false;if(!target.length&&first.v!==13)return false;if(last&&(!last.up||last.v!==first.v+1||red(last)===red(first)))return false;removeSelected();Array.prototype.push.apply(target,moving);S.sel=null;S.moves++;S.score+=5;return true;}
  S.cols.forEach(function(col,ci){var stack=E("div");stack.style.cssText="min-width:0;min-height:230px;border:1px dashed #7da7d2;border-radius:8px;padding:3px;background:#102d4b22;display:flex;flex-direction:column;gap:4px";
  if(!col.length){var empty=gameBtn("K",function(){if(tryMove(ci))G.solitaire.draw(S);else toast("В пустой столбец можно положить только короля");},"btn btn-sm");empty.style.cssText="min-height:44px;padding:2px;font-size:12px";stack.appendChild(empty);}
- col.forEach(function(card,idx){var b=gameBtn(card.up?face(card)+suits[card.s]:"▣",function(){if(S.sel){if(tryMove(ci)){G.solitaire.draw(S);return;}}if(!card.up){if(idx===col.length-1){card.up=true;S.score+=5;S.moves++;G.solitaire.draw(S);}else toast("Открой верхнюю карту столбца");return;}S.sel={from:"col",col:ci,idx:idx};G.solitaire.draw(S);},"btn btn-sm");var selected=S.sel&&S.sel.from==="col"&&S.sel.col===ci&&idx>=S.sel.idx;b.style.cssText="min-width:0;min-height:38px;padding:3px 0;font-size:clamp(11px,3vw,15px);font-weight:900;background:"+(card.up?"#fff":"#315b88")+";color:"+(card.up?(red(card)?"#d32f45":"#17243a"):"#fff")+";border:2px solid "+(selected?"#ffd54f":"#9abce0");stack.appendChild(b);});
+ col.forEach(function(card,idx){var b=gameBtn(card.up?face(card)+suits[card.s]:"▣",function(){if(S.sel){if(tryMove(ci)){G.solitaire.draw(S);return;}}if(!card.up){if(idx===col.length-1){card.up=true;S.score+=5;S.moves++;G.solitaire.draw(S);}else toast("Открой верхнюю карту столбца");return;}S.sel={from:"col",col:ci,idx:idx};G.solitaire.draw(S);},"btn btn-sm");var selected=S.sel&&S.sel.from==="col"&&S.sel.col===ci&&idx>=S.sel.idx;b.style.cssText="box-sizing:border-box;width:100%;min-width:0;min-height:clamp(48px,12vw,66px);padding:4px 1px;font-size:clamp(12px,3.2vw,17px);line-height:1.05;font-weight:1000;border-radius:8px;background:"+(card.up?"linear-gradient(145deg,#fff,#eaf1fa)":"linear-gradient(145deg,#4d82b5,#24486e)")+";color:"+(card.up?(red(card)?"#d32f45":"#17243a"):"#fff")+";border:2px solid "+(selected?"#ffd54f":"#9abce0")+";box-shadow:"+(selected?"0 0 0 2px #ffd54f88,0 4px 10px #0005":"0 2px 5px #0004")+";touch-action:manipulation;white-space:nowrap;";stack.appendChild(b);});
  board.appendChild(stack);});
  c.appendChild(board);
  var actions=E("div","acts");actions.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.solitaire.draw(S);}));actions.appendChild(gameBtn("🔄 Новая раздача",function(){Play.restart();}));c.appendChild(actions);
@@ -33262,7 +33262,7 @@ draw:function(S){
  function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
  function dropFloating(){var keep={},stack=[];for(var x=0;x<9;x++)if(S.rows[0][x]!=null)stack.push([0,x]);while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(keep[key])continue;keep[key]=1;neighbors(p[0],p[1]).forEach(function(n){if(n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null)stack.push(n);});}var dropped=0;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null&&!keep[y+":"+x]){S.rows[y][x]=null;dropped++;}S.score+=dropped*5;}
  function shoot(col){if(S.over)return;var row=-1;for(var y=0;y<8;y++)if(S.rows[y][col]==null){row=y;break;}if(row<0){toast("Эта колонка заполнена");return;}S.rows[row][col]=S.ball;S.shots++;var group=groupAt(row,col,S.ball);if(group.length>=3){group.forEach(function(p){S.rows[p[0]][p[1]]=null;});S.score+=group.length*10;dropFloating();}S.ball=S.next;S.next=Math.floor(Math.random()*4);var left=0,lowest=-1;for(var y=0;y<8;y++)for(var x=0;x<9;x++)if(S.rows[y][x]!=null){left++;lowest=Math.max(lowest,y);}if(!left){S.over=true;FX.confetti(150);finishNew("bubbles","Все шарики лопнули! Очки: "+S.score);}else if(lowest>=7){S.over=true;toast("Шарики дошли до нижней линии. Попробуй ещё раз.");}G.bubbles.draw(S);}
- S.rows.forEach(function(row,r){row.forEach(function(v,col){var b=gameBtn(v==null?"＋":"●",function(){if(v==null)shoot(col);else toast("Выбери пустую ячейку ниже или в соседней колонке");},"btn btn-sm");b.style.cssText="min-width:0;min-height:0;padding:0;aspect-ratio:1;border-radius:50%;font-size:clamp(14px,4vw,25px);color:"+ (v==null?"#9ac5e8":colors[v])+";background:"+(v==null?"#102d4b44":"radial-gradient(circle at 30% 25%,#fff,"+colors[v]+" 35%,#14345a 100%)")+";border:1px solid "+(v==null?"#5f87ac":"#b9eaff");b.disabled=S.over;grid.appendChild(b);});});
+ S.rows.forEach(function(row,r){row.forEach(function(v,col){var b=gameBtn(v==null?"＋":"●",function(){if(v==null)shoot(col);else toast("Выбери пустую ячейку ниже или в соседней колонке");},"btn btn-sm");b.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(27px,8.2vw,42px);min-width:0;min-height:27px;padding:0;aspect-ratio:1;border-radius:50%;font-size:0;line-height:0;color:transparent;background:"+(v==null?"radial-gradient(circle,#244b70 0%,#102d4b 72%)":"radial-gradient(circle at 30% 24%,#ffffff 0%,#ffffff 7%, "+colors[v]+" 32%, "+colors[v]+" 64%,#12365d 100%)")+";border:"+(v==null?"1px dashed #5f87ac":"2px solid #d8f3ff")+";box-shadow:"+(v==null?"inset 0 1px 5px #0007":"inset -3px -4px 6px #001c3d88,0 2px 5px #0008")+";";b.disabled=S.over;grid.appendChild(b);});});
  c.appendChild(grid);
  var cannon=E("div","chips");cannon.style.cssText="justify-content:center;align-items:center;margin-top:8px";cannon.appendChild(E("span","chip gold","Пуск: "+labels[S.ball]));cannon.appendChild(E("span","chip","Выбери пустую клетку"));c.appendChild(cannon);
  var a=E("div","acts");a.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();}));c.appendChild(a);c.appendChild(E("div","note","Игровое поле имеет шестьугольную соседскую связь: после совпадения удаляются группы от трёх шаров, а все не связанные с верхним рядом шарики падают."));mount(c);
@@ -34632,6 +34632,20 @@ install();
 =====================================================================
 -->
 
+<!-- GAME QUALITY REPAIR 2026-12-23 · pass 1:
+     Confirmed defects from game-level audit:
+     - Tic-tac-toe called Play.win for both human and AI victories. AI victory now
+       calls Play.lose; local two-player and draw outcomes remain separate.
+     - Stroop+ used a 6s base timer that dropped to 2.6s at high levels; extended
+       to 15s base / 8s floor to prevent correct but slow mobile responses timing out.
+     - Solitaire cards had tiny 38px hitboxes; enlarged and styled as high-contrast
+       physical cards while preserving selection and sequence moves.
+     - Bubbles board cells had 0 min-height and text-glyph balls; changed to explicit
+       responsive spherical controls with visible radial shading and hit areas.
+     Static source verification follows. This is pass 1 only, not publication approval.
+     Remaining: full solitaire drag/swipe, backgammon legal move/turn tests, Stroop
+     end-to-end trials, matchstick visual hint/fire animation, and all other games.
+-->
 <!-- CORE ORDER FIX 2026-12-22:
      Полный анализ порядка регистрации: NetPlay расположен около 929 КБ, а
      G.backgammon объявляется отдельным поздним script около 2.2 МБ после NetPlay.

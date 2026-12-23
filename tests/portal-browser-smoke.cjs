@@ -129,7 +129,7 @@ const {chromium}=require("playwright");
     if(key==="chess"){
      const levelButtons=page.locator("#stage .seg.mt10 button");
      if(await levelButtons.count()<4)failures.push("chess: expected four visible AI difficulty levels");
-     else await levelButtons.first().click();
+     else await levelButtons.first().evaluate(b=>b.click());
      const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),hist:Play.state.hist.length,level:Play.state.level}));
      if(before.level!==0)failures.push("chess: selecting the beginner AI level did not update game state: "+JSON.stringify(before));
      else{

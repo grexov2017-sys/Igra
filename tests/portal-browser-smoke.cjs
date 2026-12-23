@@ -15,21 +15,21 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),5,"five portal destinations");
-  assert.equal(await page.evaluate(()=>Object.keys(META).length),33,"32 core games plus the coloring album are registered");
+  assert.equal(await page.evaluate(()=>Object.keys(META).length),39,"38 core games plus the coloring album are registered");
   async function nav(name){await page.locator("#umPortalNav button").filter({hasText:name}).click();}
   await nav("Игры");
   const search=page.locator('#stage input[aria-label="Поиск игр"]');
   await search.waitFor();
-  assert.equal(await page.locator("#stage .um-game").count(),33,"catalogue contains 32 core games plus the coloring album");
+  assert.equal(await page.locator("#stage .um-game").count(),39,"catalogue contains 38 core games plus the coloring album");
   const cardMetrics=await page.locator("#stage .um-game").first().evaluate(x=>({height:x.getBoundingClientRect().height,icon:getComputedStyle(x.querySelector(".gico")).fontSize}));
   assert.ok(cardMetrics.height>=138,"game cards use the larger mobile layout");
   assert.ok(parseFloat(cardMetrics.icon)>=30,"game card icons are enlarged");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Mafia Poker Club|Mafia Durak Society|Poker · клубы|Дурак · клубы/,"Poker and Durak are absent from active catalogue");
   await search.fill("Судоку");
   await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===1);
-  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 33/);
+  assert.match(await page.locator("#stage [role=status]").first().innerText(),/1 из 39/);
   await search.fill("");
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===33);
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===39);
   const favorite=page.locator("#stage .um-game-wrap").first().locator(".um-fav-toggle");
   await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");
   await page.waitForFunction(()=>{try{const a=JSON.parse(localStorage.getItem("umPortal.favoriteGames")||"[]");return Array.isArray(a)&&a.length>0;}catch(e){return false;}},null,{timeout:3000});
@@ -64,7 +64,7 @@ const {chromium}=require("playwright");
   await nav("Игры");
   await page.setViewportSize({width:320,height:720});
   const keys=await page.evaluate(()=>ORDER.slice());
-  assert.equal(keys.length,33);
+  assert.equal(keys.length,38);
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});
@@ -84,7 +84,7 @@ const {chromium}=require("playwright");
     if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
-     const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
+     const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root"};const ownUi=k==="coloring"||!!stage&&(!!stage.querySelector('[data-game-root="'+k+'"]')||!!(special[k]&&stage.querySelector(special[k]))||tokens.some(token=>Array.from(stage.querySelectorAll("[class]")).some(el=>String(el.className).indexOf(token)>=0)));
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,
       fallback:stage.innerText.includes("Не удалось построить задание"),
@@ -914,8 +914,8 @@ const {chromium}=require("playwright");
     if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
-  assert.deepEqual(failures,[],"all 32 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
-  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 33 game launch/exit flows");
+  assert.deepEqual(failures,[],"all 38 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");
+  assert.deepEqual(pageErrors,[],"no uncaught runtime errors across the 39 game launch/exit flows");
   // Repeated entry/exit and focus changes catch stale handlers and game loops that survive navigation.
   await page.evaluate(()=>Screens.games());
   for(let cycle=0;cycle<3;cycle++){
@@ -1022,6 +1022,6 @@ const {chromium}=require("playwright");
    }
   }
   console.log("Responsive portal viewport sweep: "+JSON.stringify(responsive));
-  console.log("Portal browser smoke: 32 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
+  console.log("Portal browser smoke: 38 core games + coloring album; 320px layout; launch/render/exit; favorites, shop, daily tasks, profile, UM2 full round-trip, multipart and checksum validation.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -1547,3 +1547,11 @@
 - Portal Static #51291494908 SUCCESS: syntax, шесть restored adapters/generators, Backgammon AI timer cleanup, текущие контракты.
 - Расширенные browser сценарии (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw completion/win, Drawing PNG download) и отдельная проверка inlined standalone adapters ещё выполняются в новых Actions.
 - Android Chrome/WebView на физическом устройстве всё ещё не принят; backend/Supabase не подключать.
+
+
+### 38-game acceptance continuation — 2026-12-23
+
+- Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, Drawing PNG export, and standalone inlined-adapter checks are part of the current test set.
+- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
+- CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
+- Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.

@@ -1437,3 +1437,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Static checks #51272752319 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51272752319.
 - The responsive viewport sweep and all game launch/render/exit checks passed in both builds. The standalone file was already current.
 - Only `tests/portal-browser-smoke.cjs` changed. No game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production or user-save data changed. Physical Android Chrome/WebView acceptance remains open.
+
+
+### Sea Battle water renderer lifecycle and pointer cancellation — 2026-12-23
+
+- Browser smoke #51273955416 SUCCESS: multi-file + offline standalone; all 32 games and coloring album. Sea Battle checks cover cancellation of ship dragging and enemy-board aiming, plus water renderer background suspend, foreground resume, and teardown on game exit when animation is active. https://github.com/grexov2017-sys/Igra/actions/runs/51273955416.
+- Static checks #51273955459 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51273955459.
+- Responsive viewport sweep passed in both builds; standalone was rebuilt from current source and passed offline verification.
+- Only `tests/portal-browser-smoke.cjs` changed. No game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production or user-save data changed. Physical Android Chrome/WebView acceptance remains open.

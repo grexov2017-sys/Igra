@@ -1364,3 +1364,11 @@
 - Static checks #51272752319 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51272752319.
 - Responsive viewport sweep и все 32 игры прошли в multi-file и standalone; standalone уже был актуален, повторная сборка не потребовалась.
 - Изменён только browser smoke test. Игровой source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись. Физическая Android Chrome/WebView-приёмка и ручной тест pointercancel на устройстве остаются открытыми.
+
+
+### Sea Battle renderer lifecycle smoke — 2026-12-23
+
+- Browser smoke #51273955416 SUCCESS на commit `400c758543bffe7f1dff1ce1ba85a8c8094809c3`: multi-file + offline standalone; все 32 игры + альбом. Проверены Sea Battle pointercancel на расстановке корабля и наведении на поле противника, а также lifecycle водного canvas renderer: остановка анимации при скрытии документа, возобновление после возврата и выключение после выхода из игры (если renderer активен в среде теста). https://github.com/grexov2017-sys/Igra/actions/runs/51273955416.
+- Static checks #51273955459 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51273955459.
+- Responsive viewport sweep прошёл в обоих вариантах; standalone собран из текущего source и успешно проверен offline. Изменён только browser smoke test; игровой source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+- Android Chrome/WebView и ручное тестирование сенсорного pointercancel на физическом устройстве остаются открытыми.

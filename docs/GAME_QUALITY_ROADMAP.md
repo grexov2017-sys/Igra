@@ -244,3 +244,11 @@
 - UM2: проверены profile/save/stat/ledger, multipart reassembly с обратным порядком частей и отказ при повреждённой checksum.
 - Lifecycle: три повторных цикла запуска/выхода ТетраПада и blur/focus проходят на multi-file и standalone.
 - Не закрыто: физическая Android Chrome/WebView-приёмка, полный тест всех вариантов исходов/уровней, длительная сессия и комплексная проверка восстановления после реального background/kill процесса. До закрытия этих gate не начинать backend/server integration.
+
+
+### Проверки освобождения таймеров и Snake background lifecycle — 2026-12-23
+
+- Browser smoke #51275027572 SUCCESS: multi-file + offline standalone, все 32 игры + альбом. На выходе из игры перехватывается clearInterval и проверяется освобождение активных таймеров Chain, Schulte, Mines, Nonogram, Crossword, Stroop, Chess и Checkers. Static #51275027597 SUCCESS, 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275027597.
+- Active Snake 2D: browser #51275544477 SUCCESS в multi-file и standalone; проверены RAF до hidden, остановка/пауза в background, безопасное состояние после foreground и Continue с возобновлением RAF. Static #51275544327 SUCCESS, 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275544327.
+- Legacy Snake fallback сохранён в visibility handler; Browser #51275688159 SUCCESS и Static #51275710893 SUCCESS после source fix. Это автоматические проверки, не реальный OS process kill.
+- Остаются открытыми физическая Android Chrome/WebView-приёмка, ручные проверки на устройстве и длительная сессия.

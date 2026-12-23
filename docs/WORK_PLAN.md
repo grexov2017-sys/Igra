@@ -1395,3 +1395,12 @@
 - Ручная приёмка на настоящем Android Chrome/WebView (сенсор, ориентация, фон/возврат, перезапуск, сохранения) — не выполнена этой средой.
 - Полный ручной визуальный осмотр touch targets и всех исходов игр — остаётся открытым.
 - Backend/Supabase и `main` не трогать до завершения HTML-приёмки и отдельного разрешения.
+
+
+### Game timer teardown and Snake background lifecycle — 2026-12-23
+
+- Browser smoke #51275027572 SUCCESS на commit e9b01b71751f7a5e8dcde0fdf1848cd0624807fb: multi-file + offline standalone; все 32 игры + альбом. При выходе проверяется фактический вызов clearInterval для активных таймеров Chain, Schulte, Mines, Nonogram, Crossword, Stroop, Chess и Checkers. https://github.com/grexov2017-sys/Igra/actions/runs/51275027572.
+- Static checks #51275027597 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275027597.
+- Active Snake 2D: browser smoke #51275544477 SUCCESS (multi-file + offline standalone, все 32 игры); проверяется RAF до background, pause/cancel RAF при hidden, безопасная пауза после foreground и Continue с возобновлением одного RAF. Static checks #51275544327 SUCCESS, 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275544477.
+- Для legacy Snake background state сохранён fallback: source fix в 8cdc2b72d3061a10fe17108a4f46a89f0b6b67d7; Browser smoke #51275688159 SUCCESS, Static checks #51275710893 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
+- Эти проверки покрывают автоматический lifecycle smoke, но не реальное завершение браузерного процесса/Android OS kill. Физическая Android Chrome/WebView-приёмка остаётся открытой.

@@ -1457,3 +1457,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Android Chrome/WebView и ручная проверка физического устройства не выполнялись.
 - Изменения только в `redesign/portal-foundation`; `main`, backend/Supabase, production и пользовательские данные не затрагивались.
 - Следующий шаг: lifecycle-аудит следующего page-level/game adapter по `docs/WORK_PLAN.md`; проверить timer/RAF/observer ownership, hidden/background и exit, добавить regression только для подтверждённого риска.
+
+
+### Timed-game teardown and active Snake lifecycle — 2026-12-23
+
+- Browser smoke #51275027572 SUCCESS: multi-file + offline standalone, all 32 games and coloring album. On game exit, the browser test intercepts clearInterval and verifies that active interval handles are released for Chain, Schulte, Mines, Nonogram, Crossword, Stroop, Chess and Checkers. https://github.com/grexov2017-sys/Igra/actions/runs/51275027572.
+- Static checks #51275027597 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51275027597.
+- Active Snake 2D background lifecycle: #51275544477 SUCCESS in multi-file + offline standalone; verifies RAF active before hiding, paused/cancelled while hidden, safely paused on foreground, and resumed by Continue with one RAF. Static #51275544327 SUCCESS, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51275544327.
+- Preserved the legacy Snake pause fallback in the global visibility handler (8cdc2b72d3061a10fe17108a4f46a89f0b6b67d7); Browser #51275688159 and Static #51275710893 both SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
+- These are automated lifecycle checks, not a real browser-process/Android OS kill test. Physical Android Chrome/WebView acceptance remains open.

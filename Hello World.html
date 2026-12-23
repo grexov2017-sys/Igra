@@ -13065,7 +13065,17 @@ if(sc>alpha)alpha=sc;}
 if(ok&&cur.length===root.length){cur.sort(function(a,b){return b.s-a.s;});ranked=cur;best=lb||best;}
 if(checkersAI_aborted||checkersAI_now()>checkersAI_deadline)break;}
 return checkersAI_pick(best,ranked,root,cfg,rnd,!!(root.length&&root[0].caps&&root[0].caps.length>0));}
-return{think:think,thinkAsync:thinkAsync,
+function selfTest(){
+var log=[],ok=true;
+function check(name,fn){try{var v=fn();if(v!==true)throw new Error("assertion-failed");log.push({name:name,ok:true});}catch(e){ok=false;log.push({name:name,ok:false,error:String(e&&e.message||e)});}}
+check("initial-position-has-legal-moves",function(){var p=CORE.start(),m=CORE.legal(p);return m.length>0&&m.every(function(x){return !x.caps.length;});});
+check("mandatory-capture-suppresses-quiet-moves",function(){var p={b:Array(64).fill(0),turn:CORE.W,half:0};p.b[40]=1;p.b[33]=-1;p.b[42]=1;var m=CORE.legal(p);return m.length===1&&m[0].from===40&&m[0].to===26&&m[0].caps.length===1;});
+check("flying-king-multiple-capture",function(){var p={b:Array(64).fill(0),turn:CORE.W,half:0};p.b[40]=2;p.b[33]=-1;p.b[19]=-1;var m=CORE.legal(p);return m.some(function(x){return x.from===40&&x.caps.length===2&&x.caps.indexOf(33)>=0&&x.caps.indexOf(19)>=0;});});
+check("promotion-to-king",function(){var p={b:Array(64).fill(0),turn:CORE.W,half:0};p.b[10]=1;var m=CORE.legal(p),x=m.filter(function(q){return q.to===1;})[0];return !!x&&x.promo&&CORE.make(p,x).b[1]===2;});
+check("make-isolates-source-position",function(){var p=CORE.start(),before=p.b.join(","),m=CORE.legal(p)[0];CORE.make(p,m);return p.b.join(",")===before&&p.turn===CORE.W;});
+return{passed:ok,log:log};
+}
+return{think:think,thinkAsync:thinkAsync,selfTest:selfTest,
 evalPos:function(p){var a=checkersAI_AGGR;checkersAI_AGGR=0;var v=checkersAI_eval(p);checkersAI_AGGR=a;return v;}};
 })();
 /* === Фигуры SVG и доска 2D с координатами === */
@@ -16522,17 +16532,17 @@ G:G,META:META,ORDER:Object.keys(META),Play:Play,DB:DB,Save:Save,Stat:Stat,Ledger
 Snd:Snd,Music:Music,FX:FX,THM:THM,Achiev:Achiev,toast:toast,mount:mount,E:E,esc:esc,clamp:clamp,
 saveAll:saveAll,saveFull:saveFull,recover:recover,engineTest:function(){return _engineTest;},
 runAIRegression:function(){
- var report={startedAt:Date.now(),chess:null,hub:null,backgammon:null,adapters:null,complete:false};
+ var report={startedAt:Date.now(),chess:null,checkers:null,hub:null,backgammon:null,adapters:null,complete:false};
  var tasks=[];
  try{tasks.push(ChessBrain.test().then(function(r){report.chess=r;},function(e){report.chess={ok:false,error:String(e&&e.message||e)};}));}
  catch(e){report.chess={ok:false,error:String(e&&e.message||e)};}
- try{if(win.SmartBrainAI){report.hub=win.SmartBrainAI.selfTest();report.adapters=win.SmartBrainAI.diagnostics();}else report.hub={ok:false,error:"smart-brain-ai-unavailable"};}
+ try{if(win.CheckersAI&&typeof win.CheckersAI.selfTest==="function")report.checkers=win.CheckersAI.selfTest();else report.checkers={passed:false,error:"checkers-self-test-unavailable"};}catch(e){report.checkers={passed:false,error:String(e&&e.message||e)};}\n try{if(win.SmartBrainAI){report.hub=win.SmartBrainAI.selfTest();report.adapters=win.SmartBrainAI.diagnostics();}else report.hub={ok:false,error:"smart-brain-ai-unavailable"};}
  catch(e){report.hub={ok:false,error:String(e&&e.message||e)};}
  try{if(win.UMBackgammonRules&&typeof win.UMBackgammonRules.selfTest==="function")report.backgammon=win.UMBackgammonRules.selfTest();}
  catch(e){report.backgammon={passed:false,error:String(e&&e.message||e)};}
  return Promise.all(tasks).then(function(){
   report.finishedAt=Date.now();
-  report.complete=!!(report.chess&&report.chess.ok&&report.hub&&report.hub.passed&&report.backgammon&&report.backgammon.passed&&report.adapters&&report.adapters.ready);
+  report.complete=!!(report.chess&&report.chess.ok&&report.checkers&&report.checkers.passed&&report.hub&&report.hub.passed&&report.backgammon&&report.backgammon.passed&&report.adapters&&report.adapters.ready);
   return report;
  });
 }};

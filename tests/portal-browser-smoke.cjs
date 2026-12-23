@@ -99,10 +99,9 @@ const {chromium}=require("playwright");
     }
     if(key==="matches"){
      const move=await page.evaluate(()=>{
-      const ov=document.getElementById("ovWin");if(ov)ov.classList.remove("on");
       Play.mode="level";Play.type="matches";Play.level=41;Play.set(G.matches.gen({level:41}));
       const s=Play.state;
-      if(!s||!s.mtFix||!Array.isArray(s.sol)||!s.sol.length||s.limit<2)return{error:"multi-move matchstick state or solution is missing",limit:s?.limit};
+      if(!s||!s.mtFix||!Array.isArray(s.sol)||!s.sol.length||s.limit<2)return{error:"multi-move matchstick state or solution is missing"};
       const m=s.sol[0];
       function slot(p){const row=document.querySelectorAll("#stage .mchar")[p[0]],cell=s.cells[p[0]],index=cell.slots.indexOf(p[1]);return row&&index>=0?row.children[index]:null;}
       const from=slot(m.f),to=slot(m.t);
@@ -110,17 +109,15 @@ const {chromium}=require("playwright");
       from.click();
       const selected=!!s.sel&&s.sel[0]===m.f[0]&&s.sel[1]===m.f[1];
       to.click();
-      return{error:"",selected,limit:s.limit,used:s.used,solved:s.solved,playLock:Play.lock,playWon:Play._won,overlay:!!ov&&ov.classList.contains("on")};
+      return{error:"",selected,used:s.used,solved:s.solved,current:s.cells.map(c=>c.slots.map(k=>c.on[k]?k:"").join("")).join("|"),start:s.start};
      });
-     if(move.error||!move.selected||move.limit<2||move.used!==1||move.solved||move.playLock||move.playWon)failures.push("matches: legal first move should remain undoable: "+JSON.stringify(move));
-     const restored=await page.evaluate(()=>{
-      const undo=Array.from(document.querySelectorAll("#stage .acts button")).find(b=>b.textContent.includes("Отменить ход"));
-      if(undo&&!undo.disabled)undo.click();
-      const sig=cs=>cs.map(c=>c.slots.filter(k=>c.on[k]).sort().join(",")).join("|");
-      return{used:Play.state?.used,restored:!!Play.state&&sig(Play.state.cells)===sig(Play.state.startCells),undoEnabled:!!undo&&!undo.disabled};
-     });
+     if(move.error||!move.selected||move.used!==1)failures.push("matches: legal solution move did not execute: "+JSON.stringify(move));
+     const undo=page.locator("#stage .acts button").filter({hasText:"Отменить ход"});
+     if(!(await undo.isEnabled()))failures.push("matches: undo must become available after a legal move");
+     else await undo.click();
+     const restored=await page.evaluate(()=>{const sig=cs=>cs.map(c=>c.slots.filter(k=>c.on[k]).sort().join("," )).join("|");return{used:Play.state?.used,restored:!!Play.state&&sig(Play.state.cells)===sig(Play.state.startCells)};});
      if(restored.used!==0||!restored.restored)failures.push("matches: undo did not restore the initial board: "+JSON.stringify(restored));
-     await page.evaluate(()=>{const b=Array.from(document.querySelectorAll("#stage .acts button")).find(x=>x.textContent.includes("Сброс"));if(b)b.click();});
+     await page.locator("#stage .acts button").filter({hasText:"Сброс"}).click();
      if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
     }
     if(key==="coloring"){

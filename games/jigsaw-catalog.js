@@ -43,12 +43,26 @@ function normalize(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:license.toUpperCase(),licenseVersion:String(x.license_version||""),licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
+function waitMs(ms){return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,ms);});}
+function retryDelay(response,attempt){
+ var header=response&&response.headers&&response.headers.get?response.headers.get("Retry-After"):null;
+ var seconds=Number(header);
+ if(Number.isFinite(seconds)&&seconds>0)return Math.min(300000,seconds*1000);
+ var date=Date.parse(header||"");
+ if(Number.isFinite(date))return Math.min(300000,Math.max(1000,date-Date.now()));
+ return Math.min(120000,15000*Math.pow(2,attempt));
+}
+function fetchWithRetry(url,attempt){
+ return root.fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
+  if(response.status!==429||attempt>=2)return response;
+  return waitMs(retryDelay(response,attempt)).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,attempt+1);});
+ });
+}
 function scheduledFetch(url){
  var job=requestTail.then(function(){
   var wait=Math.max(0,REQUEST_INTERVAL_MS-(Date.now()-lastRequestAt));
-  if(!wait)return null;
-  return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,wait);});
- }).then(function(){lastRequestAt=Date.now();return root.fetch(url,{headers:{Accept:"application/json"}});});
+  return wait?waitMs(wait):null;
+ }).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,0);});
  requestTail=job.then(function(){},function(){});
  return job;
 }

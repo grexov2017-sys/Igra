@@ -141,7 +141,7 @@ const {chromium}=require("playwright");
      }
      if(key==="wordsearch"){
       const pair=await page.evaluate(()=>{
-       const tiles=Array.from(document.querySelectorAll("#slovolov-app .slv-board > div")),n=Math.round(Math.sqrt(tiles.length));
+       const selector="#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div";const tiles=Array.from(document.querySelectorAll(selector)),n=Math.round(Math.sqrt(tiles.length));
        if(!n||n*n!==tiles.length)return{error:"word-search tile grid is missing"};
        for(let r=0;r<n;r++)for(let c=0;c<n-1;c++){
         const a=r*n+c,b=a+1;
@@ -150,13 +150,13 @@ const {chromium}=require("playwright");
       });
       if(pair.error)failures.push("wordsearch: "+pair.error);
       else{
-       const a=await page.locator("#slovolov-app .slv-board > div").nth(pair.a).boundingBox();
-       const b=await page.locator("#slovolov-app .slv-board > div").nth(pair.b).boundingBox();
+       const a=await page.locator("#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div").nth(pair.a).boundingBox();
+       const b=await page.locator("#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div").nth(pair.b).boundingBox();
        if(!a||!b)failures.push("wordsearch: selected board cells have no visible bounds");
        else{
         const x1=a.x+a.width/2,y1=a.y+a.height/2,x2=b.x+b.width/2,y2=b.y+b.height/2;
         await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move(x2,y2,{steps:4});
-        const selected=await page.evaluate(()=>({count:document.querySelectorAll("#slovolov-app .slv-board > div.is-sel").length,preview:document.querySelector("#slovolov-app .slv-preview")?.textContent||""}));
+        const selected=await page.evaluate(()=>({count:Array.from(document.querySelectorAll("#stage .slv-grid .slv-cell, #stage #slovolov-app .slv-tile, #stage #slovolov-app .slv-board > div")).filter(el=>el.classList.contains("is-sel")).length,preview:document.querySelector("#slovolov-app .slv-preview")?.textContent||""}));
         if(selected.count!==2||selected.preview.length<2)failures.push("wordsearch: pointer swipe did not select adjacent letters: "+JSON.stringify(selected));
         await page.mouse.up();
        }

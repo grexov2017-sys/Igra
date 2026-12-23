@@ -21,7 +21,7 @@ function write(x){try{A.DB.set(KEY,x);if(A.DB.flushLocal)A.DB.flushLocal();}catc
 function paints(){try{var x=A.DB.get(PAINT_KEY,{});return x&&typeof x==="object"?x:{};}catch(e){return{};}}
 function savePaint(S){try{var all=paints();all[S.cat+":"+S.index]=S.paint.map(function(row){return row.slice();});A.DB.set(PAINT_KEY,all);if(A.DB.flushLocal)A.DB.flushLocal();}catch(e){}}
 function loadPaint(cat,index,grid){var saved=paints()[cat+":"+index];if(Array.isArray(saved)&&saved.length===N&&saved.every(function(row){return Array.isArray(row)&&row.length===N;}))return saved.map(function(row){return row.map(function(v){return Math.max(0,Math.min(9,Math.floor(+v||0)));});});return grid.map(function(row){return row.map(function(){return 0;});});}
-function progress(){var p=read();CATS.forEach(function(c){var n=+p[c.id];p[c.id]=Math.max(1,Math.min(1000,isFinite(n)?Math.floor(n):1));});return p;}
+function progress(){var p=read();CATS.forEach(function(c){var n=+p[c.id];p[c.id]=Math.max(1,Math.min(10,isFinite(n)?Math.floor(n):1));});return p;}
 function rng(seed){var x=seed>>>0;return function(){x=(x+0x6d2b79f5)|0;var t=Math.imul(x^x>>>15,1|x);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
 function seed(cat,index){var s=2166136261;var z=cat+"|"+index;for(var i=0;i<z.length;i++){s^=z.charCodeAt(i);s=Math.imul(s,16777619);}return s>>>0;}
 function regionPoly(target,points){
@@ -34,33 +34,98 @@ function regionEllipse(target,cx,cy,rx,ry,phase){
 }
 function regionRect(target,x1,y1,x2,y2){return regionPoly(target,[[x1,y1],[x2,y1],[x2,y2],[x1,y2]]);}
 function regionsFor(cat,index){
- var k=CATS.indexOf(cat),r=[],add=function(x){r.push(x);},e=regionEllipse,p=regionPoly,q=regionRect;
+ var k=CATS.indexOf(cat),v=(index-1)%10,r=[],add=function(x){r.push(x);},e=regionEllipse,p=regionPoly,q=regionRect;
+ function star(t,cx,cy,ro,ri,n,phase){var pts=[];for(var i=0;i<n*2;i++){var an=i*Math.PI/n+(phase||0),rad=i%2?ri:ro;pts.push([cx+Math.cos(an)*rad,cy+Math.sin(an)*rad]);}add(p(t,pts));}
+ function petals(cx,cy,count,rx,ry,target){for(var i=0;i<count;i++){var an=i*2*Math.PI/count;add(e(target,cx+Math.cos(an)*rx,cy+Math.sin(an)*ry,30,52,an));}}
+ function tree(cx,top,wide,target){add(q(target,cx-17,top+wide,cx+17,555));add(p(target,[[cx,top],[cx-wide,top+wide*1.1],[cx+wide,top+wide*1.1]]));add(p(target,[[cx,top+wide*.35],[cx-wide*.8,top+wide*1.55],[cx+wide*.8,top+wide*1.55]]));}
  switch(k){
  case 0:
-  add(e(2,300,390,118,150));add(e(1,300,225,128,108));add(p(3,[[190,180],[220,62],[278,176]]));add(p(4,[[322,176],[380,62],[410,180]]));add(p(5,[[392,420],[500,365],[535,420],[455,500]]));add(e(6,300,420,70,88));add(e(7,300,282,62,38));add(e(8,250,232,18,22));add(e(9,350,232,18,22));break;
+  if(v===0||v===9){add(e(1,300,355,105,135));add(e(2,300,215,112,100));add(p(3,[[205,190],[220,75],[280,175]]));add(p(3,[[320,175],[380,75],[395,190]]));add(e(4,255,225,17,22));add(e(4,345,225,17,22));add(e(5,300,275,42,26));add(e(6,300,430,60,45));if(v===9){for(var st=0;st<5;st++)add(p(7,[[220+st*35,325],[240+st*35,300],[260+st*35,325],[240+st*35,350]]));}}
+  else if(v===1){add(e(1,300,350,112,135));add(e(2,300,220,105,95));add(p(3,[[210,190],[160,80],[280,170]]));add(p(3,[[320,170],[440,80],[390,190]]));add(e(4,255,225,15,20));add(e(4,345,225,15,20));add(p(5,[[260,280],[300,315],[340,280],[300,350]]));add(e(6,300,440,65,35));}
+  else if(v===2){add(e(1,300,340,125,150));add(e(2,300,210,115,105));add(e(3,215,145,42,48));add(e(3,385,145,42,48));add(e(4,260,220,25,30));add(e(4,340,220,25,30));add(p(5,[[300,270],[260,315],[300,345],[340,315]]));add(p(6,[[185,330],[90,430],[205,450]]));add(p(6,[[415,330],[510,430],[395,450]]));}
+  else if(v===3){add(e(1,300,350,115,140));add(e(2,300,220,110,100));add(e(3,205,155,40,45));add(e(3,395,155,40,45));add(e(4,255,225,28,30));add(e(4,345,225,28,30));add(e(5,300,285,45,28));add(e(6,240,430,48,55));add(e(6,360,430,48,55));}
+  else if(v===4){add(e(1,300,370,90,145));add(e(2,300,220,105,90));add(p(3,[[220,190],[195,80],[270,175]]));add(p(3,[[380,190],[405,80],[330,175]]));add(p(4,[[260,160],[220,95],[280,130],[300,55],[320,130],[380,95],[340,160]]));add(e(5,260,220,14,18));add(e(5,340,220,14,18));add(p(6,[[260,320],[220,400],[280,375]]));add(p(6,[[340,320],[380,400],[320,375]]));}
+  else if(v===5){add(e(1,300,355,105,135));add(e(2,300,220,110,100));add(p(3,[[210,190],[190,85],[275,175]]));add(p(3,[[325,175],[410,85],[390,190]]));add(p(4,[[200,260],[260,230],[300,270],[340,230],[400,260],[340,305],[260,305]]));add(e(5,260,220,14,18));add(e(5,340,220,14,18));add(e(6,300,430,62,38));}
+  else if(v===6){add(e(1,300,360,85,155));add(e(2,300,205,105,90));add(p(3,[[210,195],[230,70],[285,175]]));add(p(3,[[315,175],[370,70],[390,195]]));add(e(4,260,215,14,18));add(e(4,340,215,14,18));add(p(5,[[205,290],[130,350],[210,380]]));add(p(5,[[395,290],[470,350],[390,380]]));add(p(6,[[230,460],[300,500],[370,460]]));}
+  else if(v===7){add(e(1,300,300,35,55));for(var wing=0;wing<4;wing++){var side=wing%2?1:-1,top=wing<2?-1:1;add(e(2+wing,300+side*100,300+top*85,85,58,side*.5));}add(q(6,290,330,310,465));add(p(7,[[290,465],[250,535],[295,500]]));add(p(7,[[310,465],[350,535],[305,500]]));}
+  else{add(e(1,300,360,105,150));add(e(2,300,210,100,95));add(p(3,[[210,190],[220,75],[280,180]]));add(p(3,[[320,180],[380,75],[390,190]]));add(e(4,260,220,20,28));add(e(4,340,220,20,28));add(p(5,[[250,300],[300,330],[350,300],[300,360]]));add(p(6,[[195,330],[100,405],[205,450]]));add(p(6,[[405,330],[500,405],[395,450]]));}
+  break;
  case 1:
-  add(q(3,286,285,314,535));add(e(2,205,405,105,48,-.35));add(e(2,395,365,105,48,.35));
-  for(var f=0;f<6;f++){var a=f*Math.PI/3;add(e(4,300+Math.cos(a)*90,230+Math.sin(a)*90,48,74,a));}
-  add(e(5,300,230,48,48));add(e(6,300,555,100,24));break;
+  if(v===0||v===1||v===7){var count=v===7?8:v===1?5:6;petals(300,245,count,92,92,3);add(e(4,300,245,40,40));add(q(2,286,285,314,530));add(e(5,230,420,65,25,-.4));add(e(5,370,455,65,25,.4));}
+  else if(v===2||v===6||v===9){tree(300,v===9?90:120,v===6?160:135,3);for(var leaf=0;leaf<6;leaf++)add(e(4,210+(leaf%3)*85,210+Math.floor(leaf/3)*85,28,30));}
+  else if(v===3){add(p(2,[[35,520],[180,270],[260,380],[390,140],[565,520]]));add(p(3,[[170,520],[315,300],[450,520]]));add(e(4,465,125,45,45));add(p(5,[[265,520],[300,420],[335,520]]));}
+  else if(v===4){add(q(2,270,120,330,540));for(var fall=0;fall<5;fall++)add(p(3,[[275+fall*10,180],[285+fall*10,180],[300+fall*10,500],[290+fall*10,500]]));add(e(4,300,550,150,22));}
+  else if(v===5){add(q(2,275,300,325,555));add(e(3,300,220,55,110));for(var arm=0;arm<5;arm++)add(p(4,[[300,390],[250+arm*25,235],[275+arm*25,220],[310,390]]));add(e(5,300,180,30,25));}
+  else if(v===8){add(q(2,285,300,315,555));for(var fr=0;fr<7;fr++){var fx=300+(fr%2?1:-1)*(45+fr*15),fy=210+fr*45;add(p(3,[[300,fy],[fx,fy-55],[fx+((fr%2)?-35:35),fy+25]]));}}
+  break;
  case 2:
-  add(p(1,[[245,470],[245,230],[300,145],[355,230],[355,470]]));add(p(2,[[245,235],[300,95],[355,235]]));add(p(3,[[245,370],[165,465],[245,445]]));add(p(3,[[355,370],[435,465],[355,445]]));add(e(4,300,285,42,42));add(p(5,[[260,470],[300,570],[340,470]]));add(e(6,465,170,75,75));add(p(7,[[390,155],[530,125],[425,185]]));add(e(8,105,125,18,18));add(e(9,500,350,15,15));break;
+  if(v===0||v===4||v===6||v===7){add(p(2,[[245,470],[245,230],[300,145],[355,230],[355,470]]));add(p(3,[[245,235],[300,95],[355,235]]));add(p(4,[[245,370],[165,465],[245,445]]));add(p(4,[[355,370],[435,465],[355,445]]));add(e(5,300,285,42,42));add(p(6,[[260,470],[300,570],[340,470]]));add(q(7,270,465,330,505));}
+  else if(v===1||v===8){add(e(2,300,300,125,125));add(e(3,300,300,85,85));add(p(4,[[175,300],[65,220],[65,380]]));add(p(4,[[425,300],[535,220],[535,380]]));add(e(5,300,300,20,20));add(e(6,420,170,28,28));}
+  else if(v===2){add(q(2,260,230,340,370));add(p(3,[[260,230],[170,165],[90,240],[170,315]]));add(p(3,[[340,230],[430,165],[510,240],[430,315]]));add(e(4,300,300,35,35));add(p(5,[[300,370],[245,475],[355,475]]));add(e(6,300,500,55,18));}
+  else if(v===3){add(e(2,420,180,45,45));add(p(3,[[390,200],[280,300],[150,410],[60,500],[240,450],[370,330]]));add(p(4,[[390,200],[430,130],[450,215],[520,260],[440,275]]));star(5,110,120,22,9,5);star(5,180,170,16,7,5);}
+  else{for(var g=0;g<5;g++)add(e(2,300+Math.cos(g*1.25)*75,300+Math.sin(g*1.25)*75,85-g*11,60-g*7,g*.7));add(e(3,300,300,24,24));for(var sp=0;sp<6;sp++)star(4,75+sp*88,100+(sp%2)*390,14,6,5);}
+  break;
  case 3:
-  add(q(2,190,265,410,515));add(q(3,92,345,210,515));add(q(3,390,345,508,515));add(p(4,[[175,270],[150,185],[235,270]]));add(p(4,[[365,270],[450,185],[425,270]]));add(p(4,[[75,350],[150,265],[225,350]]));add(p(4,[[375,350],[450,265],[525,350]]));add(p(5,[[255,515],[255,390],[345,390],[345,515]]));add(q(6,220,315,265,375));add(q(6,335,315,380,375));add(q(7,290,130,310,195));break;
+  if(v===0||v===5){add(e(2,300,340,100,90));add(e(3,405,245,65,55));add(p(4,[[370,230],[390,130],[425,225]]));add(p(5,[[230,310],[90,190],[150,390],[270,420]]));add(p(5,[[340,310],[510,170],[450,390],[330,420]]));add(e(6,410,230,12,12));add(p(7,[[390,390],[510,470],[430,445]]));}
+  else if(v===1){add(e(2,300,300,110,120));add(e(3,300,170,85,70));add(p(4,[[220,170],[235,70],[285,145]]));add(p(4,[[315,145],[365,70],[380,170]]));add(e(5,270,180,12,12));add(e(5,330,180,12,12));add(e(6,300,345,48,48));}
+  else if(v===2||v===8){for(var tower=0;tower<3;tower++){var tx=155+tower*145;add(q(2,tx-42,270,tx+42,535));add(p(3,[[tx-55,270],[tx,145],[tx+55,270]]));add(q(4,tx-15,350,tx+15,410));}add(q(5,245,435,355,555));add(p(6,[[120,260],[300,75],[480,260]]));}
+  else if(v===3||v===7){add(p(2,[[300,55],[350,235],[500,300],[350,365],[300,545],[250,365],[100,300],[250,235]]));add(p(3,[[300,80],[325,280],[300,500],[275,280]]));add(e(4,300,300,35,35));add(p(5,[[120,300],[300,275],[480,300],[300,325]]));}
+  else if(v===4){add(e(2,170,300,70,70));add(q(3,235,285,465,315));add(q(4,260,315,285,380));add(q(4,315,315,340,405));add(e(5,170,300,35,35));add(p(6,[[465,285],[520,250],[520,350],[465,315]]));}
+  else if(v===6){add(p(2,[[70,430],[160,330],[250,380],[350,300],[540,430],[470,520],[130,520]]));add(q(3,250,280,350,420));add(p(4,[[250,280],[220,175],[300,225],[380,175],[350,280]]));add(e(5,170,300,35,45));add(e(5,430,340,30,40));}
+  else{add(p(2,[[300,70],[410,250],[360,500],[240,500],[190,250]]));add(e(3,300,300,65,65));add(p(4,[[190,250],[95,170],[180,340]]));add(p(4,[[410,250],[505,170],[420,340]]));add(e(5,300,500,70,20));}
+  break;
  case 4:
-  add(e(1,300,300,160,95));add(p(2,[[435,300],[545,210],[545,390]]));add(p(3,[[275,240],[330,130],[360,255]]));add(e(4,380,275,18,18));add(e(5,105,125,24,24));add(e(5,175,185,16,16));add(e(5,480,135,20,20));add(p(6,[[90,500],[130,390],[155,500],[185,390],[205,500]]));break;
+  if(v===0||v===2||v===3||v===5||v===9){add(e(2,285,300,145,90));add(p(3,[[420,300],[545,215],[545,385]]));add(p(4,[[255,245],[300,155],[345,245]]));add(e(5,320,280,18,18));for(var sc=0;sc<3;sc++)add(e(6,245+sc*45,330,10,18));}
+  else if(v===1){for(var arm=0;arm<5;arm++){var an=arm*Math.PI*2/5-Math.PI/2;add(p(2,[[300,300],[300+Math.cos(an)*190,300+Math.sin(an)*190],[300+Math.cos(an+.45)*65,300+Math.sin(an+.45)*65]]));}add(e(3,300,300,55,55));}
+  else if(v===4||v===6){add(e(2,300,250,115,85));for(var tent=0;tent<8;tent++){var tx=160+tent*40;add(p(3,[[tx,310],[tx-25,410],[tx+15,490],[tx+30,410]]));}add(e(4,250,230,14,14));add(e(4,350,230,14,14));}
+  else if(v===7){for(var co=0;co<6;co++){var bx=90+co*80;add(p(2,[[bx,520],[bx+15,390],[bx+35,330],[bx+50,390],[bx+65,520]]));add(e(3,bx+35,330,30,30));}add(e(4,300,555,220,15));}
+  else{add(p(2,[[300,120],[470,300],[300,500],[130,300]]));add(e(3,300,300,80,80));add(e(4,300,300,30,30));add(p(5,[[300,500],[245,570],[355,570]]));}
+  break;
  case 5:
-  add(p(1,[[95,380],[145,285],[420,285],[505,380],[485,455],[110,455]]));add(p(2,[[175,305],[235,235],[335,235],[390,305]]));add(e(3,175,455,55,55));add(e(3,410,455,55,55));add(e(4,120,380,22,18));add(e(4,470,380,22,18));add(q(5,45,515,555,545));break;
+  if(v===0||v===2||v===7){add(p(2,[[95,380],[145,285],[420,285],[505,380],[485,455],[110,455]]));add(p(3,[[175,305],[235,235],[335,235],[390,305]]));add(e(4,175,455,55,55));add(e(4,410,455,55,55));add(q(5,45,515,555,545));}
+  else if(v===1){add(p(2,[[90,430],[300,170],[510,430]]));add(q(3,275,430,325,540));add(p(4,[[90,430],[200,460],[300,430],[400,460],[510,430]]));add(q(5,180,300,420,340));}
+  else if(v===3||v===8){add(e(2,300,305,48,205,Math.PI/2));add(p(3,[[270,305],[70,245],[115,340],[270,355]]));add(p(3,[[330,305],[530,245],[485,340],[330,355]]));add(p(4,[[260,170],[300,80],[340,170]]));add(p(5,[[270,480],[220,545],[300,515],[380,545],[330,480]]));}
+  else if(v===4){add(e(2,170,300,92,92));add(e(2,430,300,92,92));add(p(3,[[170,300],[260,300],[300,390],[340,300],[430,300]]));add(p(4,[[260,300],[300,210],[340,300]]));add(q(5,285,390,315,480));}
+  else if(v===5){add(e(2,300,260,130,155));add(p(3,[[205,330],[395,330],[360,390],[240,390]]));add(q(4,270,390,330,490));add(e(5,300,500,50,12));add(e(6,250,235,18,18));add(e(6,350,235,18,18));}
+  else if(v===6){add(q(2,65,270,535,430));for(var car=0;car<3;car++){var cx=145+car*155;add(q(3,cx,205,cx+120,270));add(q(4,cx+15,225,cx+55,255));add(q(4,cx+65,225,cx+105,255));add(e(5,cx+30,440,30,30));add(e(5,cx+95,440,30,30));}}
+  else{add(p(2,[[90,385],[145,285],[420,285],[510,385],[490,455],[110,455]]));add(q(3,190,310,390,370));add(e(4,175,455,52,52));add(e(4,425,455,52,52));add(q(5,40,520,560,550));}
+  break;
  case 6:
-  add(e(1,300,345,145,175));add(p(2,[[190,215],[230,125],[285,190],[340,115],[390,215],[300,250]]));add(e(3,235,310,12,18));add(e(3,300,285,12,18));add(e(3,360,330,12,18));add(e(3,260,395,12,18));add(e(3,345,410,12,18));add(e(4,300,500,185,35));break;
+  if(v===0||v===1||v===7){add(e(2,300,360,110,135));add(p(3,[[195,280],[210,145],[300,205],[390,145],[405,280]]));add(e(4,250,325,14,18));add(e(4,350,325,14,18));add(e(5,300,390,42,24));add(e(6,300,500,120,24));}
+  else if(v===2){add(p(2,[[300,180],[470,510],[130,510]]));add(p(3,[[130,510],[470,510],[300,330]]));for(var seed=0;seed<7;seed++)add(e(4,165+seed*45,285+(seed%2)*55,8,12));}
+  else if(v===3||v===9){add(q(2,170,300,430,500));add(q(3,170,250,430,330));add(p(4,[[170,250],[300,140],[430,250]]));add(q(5,205,355,395,390));for(var spr=0;spr<5;spr++)add(e(6,230+spr*35,225,8,8));}
+  else if(v===4){add(p(2,[[300,280],[170,510],[430,510]]));petals(300,220,3,80,55,3);add(e(4,300,120,62,62));}
+  else if(v===5){add(p(2,[[300,190],[420,300],[370,500],[230,500],[180,300]]));for(var lf=0;lf<6;lf++)add(p(3,[[300,190],[220+lf*30,65],[320,160]]));}
+  else if(v===6){tree(300,100,170,3);for(var autumn=0;autumn<8;autumn++)add(e(4,170+(autumn%4)*85,170+Math.floor(autumn/4)*75,22,25));}
+  else if(v===8){add(q(2,285,300,315,555));for(var pine=0;pine<4;pine++)add(p(3,[[300,85+pine*90],[190-pine*15,250+pine*75],[410+pine*15,250+pine*75]]));}
+  break;
  case 7:
-  add(p(1,[[220,520],[250,235],[350,235],[380,520]]));add(p(2,[[220,235],[300,105],[380,235]]));add(q(3,270,285,330,355));add(q(3,270,385,330,455));add(p(4,[[220,235],[90,300],[220,300]]));add(p(4,[[380,235],[510,300],[380,300]]));add(p(5,[[60,555],[150,520],[240,555],[330,520],[420,555],[540,520],[600,560]]));break;
+  if(v===0||v===2||v===7){add(q(2,270,300,330,555));petals(300,250,6,85,85,3);add(e(4,300,250,40,40));add(e(5,230,425,65,25,-.4));add(e(5,370,455,65,25,.4));}
+  else if(v===1){add(p(2,[[300,120],[480,300],[300,500],[120,300]]));add(p(3,[[300,160],[420,300],[300,460],[180,300]]));add(e(4,300,300,48,48));}
+  else if(v===3){add(p(2,[[35,520],[185,260],[265,380],[390,150],[565,520]]));add(p(3,[[180,520],[315,300],[445,520]]));add(e(4,470,120,45,45));}
+  else if(v===4||v===5){add(q(2,170,300,430,500));add(p(3,[[170,300],[300,150],[430,300]]));add(q(4,205,350,395,400));add(p(5,[[250,500],[300,440],[350,500]]));}
+  else if(v===6){add(q(2,275,130,325,555));for(var fr=0;fr<6;fr++)add(p(3,[[300,180+fr*55],[170,230+fr*55],[300,255+fr*55]]));}
+  else if(v===8){add(q(2,280,260,320,555));for(var pag=0;pag<4;pag++)add(p(3,[[300,100+pag*90],[170-pag*10,260+pag*90],[430+pag*10,260+pag*90]]));}
+  else{add(q(2,275,180,325,555));add(p(3,[[300,70],[180,260],[420,260]]));add(p(4,[[300,170],[210,330],[390,330]]));}
+  break;
  case 8:
-  add(e(1,300,300,58,58));for(var m=0;m<8;m++){var aa=m*Math.PI/4;add(e(2,300+Math.cos(aa)*115,300+Math.sin(aa)*115,42,78,aa));}
-  add(e(3,300,300,205,205));add(e(4,300,300,250,250));add(p(5,[[300,65],[335,100],[300,135],[265,100]]));add(p(5,[[300,465],[335,500],[300,535],[265,500]]));break;
+  if(v===0||v===4||v===7){for(var arm=0;arm<8;arm++){var aa=arm*Math.PI/4;add(p(2+arm%4,[[300,300],[300+Math.cos(aa)*230,300+Math.sin(aa)*230],[300+Math.cos(aa+.25)*85,300+Math.sin(aa+.25)*85]]));}star(6,300,300,85,35,8);}
+  else if(v===1||v===9){for(var yy=0;yy<5;yy++)for(var xx=0;xx<5;xx++){var cx=90+xx*105,cy=100+yy*100;add(p(2+(xx+yy)%4,[[cx,cy-30],[cx+30,cy],[cx,cy+30],[cx-30,cy]]));}}
+  else if(v===2){for(var ring=0;ring<7;ring++)add(e(2+ring%4,300,300,35+ring*25,35+ring*25));}
+  else if(v===3){for(var spiral=0;spiral<10;spiral++)add(e(2+spiral%4,300+Math.sin(spiral)*spiral*13,300+Math.cos(spiral)*spiral*13,25+spiral*8,18+spiral*7,spiral*.3));}
+  else if(v===5){add(p(2,[[300,70],[530,300],[300,530],[70,300]]));add(p(3,[[300,120],[480,300],[300,480],[120,300]]));add(p(4,[[300,180],[420,300],[300,420],[180,300]]));add(e(5,300,300,45,45));}
+  else if(v===6){for(var tile=0;tile<4;tile++)for(var t2=0;t2<4;t2++)add(q(2+(tile+t2)%4,100+tile*100,100+t2*100,180+tile*100,180+t2*100));}
+  else{for(var snow=0;snow<6;snow++){var sa=snow*Math.PI/3;add(p(2,[[300,300],[300+Math.cos(sa)*220,300+Math.sin(sa)*220],[300+Math.cos(sa+.2)*65,300+Math.sin(sa+.2)*65]]));}star(6,300,300,55,20,6);}
+  break;
  case 9:
-  add(p(1,[[205,330],[245,285],[355,285],[395,330],[380,510],[220,510]]));add(e(2,300,195,118,118));add(e(3,300,205,78,68));add(e(4,155,365,48,48));add(e(4,445,365,48,48));add(p(5,[[225,505],[285,505],[275,575],[205,575]]));add(p(5,[[315,505],[375,505],[395,575],[325,575]]));add(q(6,260,350,340,425));break;
+  add(e(2,300,185,78+(v%3)*9,85));add(q(3,245,280,355,520));add(p(4,[[245,315],[145-v*3,390],[185,430],[270,365]]));add(p(4,[[355,315],[455+v*3,390],[415,430],[330,365]]));add(q(5,275,520,325,575));add(e(6,300,185,24,24));
+  if(v===1||v===4||v===9){add(p(7,[[230,300],[300,230],[370,300],[300,340]]));add(q(8,270,110,330,140));}
+  else if(v===2||v===6){add(e(7,300,385,45,45));add(p(8,[[255,125],[300,55],[345,125]]));}
+  else if(v===3||v===7){add(p(7,[[300,100],[260,165],[340,165]]));add(q(8,265,350,335,390));}
+  else{add(q(7,250,115,350,145));add(e(8,300,390,35,35));}
+  break;
  }
- var shift=(((index-1)%5)-2)*3;
+ var shift=(v-4.5)*7;
  r.forEach(function(region){region.points=region.points.map(function(pt){return[pt[0]+shift,pt[1]];});region.path="M "+region.points.map(function(pt){return pt[0]+" "+pt[1];}).join(" L ")+" Z";});
  return r;
 }
@@ -84,19 +149,19 @@ var root=A.E("div","card rise");root.style.cssText="width:100%;max-width:760px;m
 var h=A.E("div","task","Альбом раскрасок");root.appendChild(h);
 var sub=A.E("div","note","В каждой теме первая картина открыта. Следующая появляется только после правильного завершения предыдущей.");root.appendChild(sub);
 var total=CATS.reduce(function(a,c){return a+S.progress[c.id];},0);
-var info=A.E("div","chips");info.innerHTML='<span class="chip acc">🖼️ 10 тем · 10 000 картин в генераторе</span><span class="chip">Открыто: '+total+'</span>';root.appendChild(info);
+var info=A.E("div","chips");info.innerHTML='<span class="chip acc">🖼️ 10 тем · 100 оригинальных рисунков</span><span class="chip">Открыто: '+total+'</span>';root.appendChild(info);
 var cats=A.E("div");cats.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0";
-CATS.forEach(function(c){var b=A.E("button","btn");b.type="button";b.setAttribute("data-coloring-category",c.id);b.style.cssText="min-height:68px;min-width:0;padding:6px;text-align:left;white-space:normal;display:flex;align-items:center;gap:6px;justify-content:flex-start";var thumb=makeArt(c,1),thumbSrc="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgMarkup(thumb,null));b.innerHTML='<span style="width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#fffdf4;overflow:hidden;border:1px solid #d5d0c4"><img alt="" src="'+thumbSrc+'" style="width:100%;height:100%;object-fit:contain"></span><span style="min-width:0;flex:1 1 0;overflow-wrap:normal;word-break:normal;font-size:clamp(13px,4vw,16px)"><b>'+c.name+'</b><br><small>'+S.progress[c.id]+'/1000 открыто</small></span>';b.onclick=function(){S.cat=c.id;S.index=1;S.page=0;S.grid=null;draw(S);};cats.appendChild(b);});
+CATS.forEach(function(c){var b=A.E("button","btn");b.type="button";b.setAttribute("data-coloring-category",c.id);b.style.cssText="min-height:68px;min-width:0;padding:6px;text-align:left;white-space:normal;display:flex;align-items:center;gap:6px;justify-content:flex-start";var thumb=makeArt(c,1),thumbSrc="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgMarkup(thumb,null));b.innerHTML='<span style="width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#fffdf4;overflow:hidden;border:1px solid #d5d0c4"><img alt="" src="'+thumbSrc+'" style="width:100%;height:100%;object-fit:contain"></span><span style="min-width:0;flex:1 1 0;overflow-wrap:normal;word-break:normal;font-size:clamp(13px,4vw,16px)"><b>'+c.name+'</b><br><small>'+S.progress[c.id]+'/10 открыто</small></span>';b.onclick=function(){S.cat=c.id;S.index=1;S.page=0;S.grid=null;draw(S);};cats.appendChild(b);});
 root.appendChild(cats);
 var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],bar=A.E("div","task",cat.icon+" "+cat.name);root.appendChild(bar);
 var grid=A.E("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
-var first=S.page*24+1,last=Math.min(1000,first+23);for(var i=first;i<=last;i++){(function(n){
+var first=S.page*24+1,last=Math.min(10,first+23);for(var i=first;i<=last;i++){(function(n){
 var unlocked=n<=S.progress[cat.id],b=A.E("button","btn");b.type="button";b.disabled=!unlocked;b.style.cssText="min-height:76px;white-space:normal;text-align:left;display:flex;gap:8px;align-items:center;opacity:"+(unlocked?"1":".48");
 var art=makeArt(cat,n),preview="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgMarkup(art,null));
 b.innerHTML='<span style="width:64px;height:64px;flex:0 0 64px;border-radius:10px;background:#fffdf4;overflow:hidden"><img alt="" src="'+preview+'" style="width:100%;height:100%;object-fit:contain"></span><span style="min-width:0"><b>'+title(cat,n)+'</b><br><small>'+(unlocked?"Открыта":"Сначала заверши предыдущую")+'</small></span>';
 b.onclick=function(){if(!unlocked)return;S.index=n;S.art=makeArt(cat,n);S.grid=S.art.grid;S.paint=loadPaint(cat.id,n,S.grid);S.undo=[];S.redo=[];S.done=false;draw(S);};grid.appendChild(b);
 })(i);}
-root.appendChild(grid);var pager=A.E("div","acts");var prev=A.E("button","btn btn-s");prev.type="button";prev.textContent="← Назад";prev.disabled=S.page===0;prev.onclick=function(){S.page=Math.max(0,S.page-1);draw(S);};var next=A.E("button","btn btn-s");next.type="button";next.textContent="Далее →";next.disabled=last>=1000;next.onclick=function(){S.page=Math.min(41,S.page+1);draw(S);};pager.appendChild(prev);pager.appendChild(next);root.appendChild(pager);S.ui={root:root};
+root.appendChild(grid);var pager=A.E("div","acts");var prev=A.E("button","btn btn-s");prev.type="button";prev.textContent="← Назад";prev.disabled=S.page===0;prev.onclick=function(){S.page=Math.max(0,S.page-1);draw(S);};var next=A.E("button","btn btn-s");next.type="button";next.textContent="Далее →";next.disabled=last>=10;next.onclick=function(){S.page=Math.min(0,S.page+1);draw(S);};pager.appendChild(prev);pager.appendChild(next);root.appendChild(pager);S.ui={root:root};
 }
 function drawCanvas(S,root){
 var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],art=S.art||makeArt(cat,S.index);S.art=art;
@@ -105,7 +170,7 @@ var status=A.E("div","note","Выбери цвет и нажми на закры
 var pal=A.E("div");pal.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0";
 PALETTE.slice(1).forEach(function(color,i){var b=A.E("button","btn");b.type="button";b.setAttribute("data-coloring-color",String(i+1));b.style.cssText="min-height:42px;padding:4px;border:2px solid "+(S.selected===i+1?"#fff":"#ffffff33")+";background:"+color+";color:#111";b.textContent=String(i+1);b.title=names[i+1];b.onclick=function(){S.selected=i+1;draw(S);};pal.appendChild(b);});
 var eraser=A.E("button","btn");eraser.type="button";eraser.setAttribute("data-coloring-color","0");eraser.textContent="⌫ Ластик";eraser.style.cssText="min-height:42px;padding:4px;background:#e9e3d2;color:#26334a;border:2px solid "+(S.selected===0?"#22d3ee":"#ffffff33");eraser.onclick=function(){S.selected=0;draw(S);};pal.appendChild(eraser);root.appendChild(pal);
-var scroller=A.E("div");scroller.style.cssText="width:100%;overflow:auto;display:flex;justify-content:center;touch-action:pan-x pan-y";
+var scroller=A.E("div");scroller.style.cssText="width:100%;overflow:auto;display:flex;justify-content:center;touch-action:pan-x pan-y pinch-zoom";
 var board=A.E("div");board.setAttribute("data-coloring-board","true");board.style.cssText="position:relative;flex:0 0 auto;width:"+Math.round(Math.min(520,Math.max(260,(W.innerWidth||360)-48))*S.zoom)+"px;max-width:none;aspect-ratio:1;margin:8px auto;background:#fffdf4;border:1px solid #d5d0c4;border-radius:16px;box-shadow:0 8px 24px #0005;overflow:hidden";
 board.innerHTML=svgMarkup(art,S.paint);
 function paintRegion(index){
@@ -121,7 +186,7 @@ art.regions.forEach(function(region,i){
  b.style.cssText="position:absolute;left:"+(minX/6)+"%;top:"+(minY/6)+"%;width:"+((maxX-minX)/6)+"%;height:"+((maxY-minY)/6)+"%;padding:0;border:0;border-radius:0;background:transparent;clip-path:polygon("+clip+");touch-action:manipulation;cursor:pointer";
  b.onclick=function(){paintRegion(i);};board.appendChild(b);
 });
-scroller.appendChild(board);root.appendChild(scroller);
+scroller.setAttribute("data-coloring-pan","true");scroller.setAttribute("aria-label","Поле рисунка — перемещай увеличенный холст касанием");scroller.appendChild(board);root.appendChild(scroller);
 var actions=A.E("div","acts");actions.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
 function action(label,key,fn,disabled){var b=A.E("button","btn btn-s");b.type="button";b.textContent=label;b.setAttribute("data-coloring-action",key);b.disabled=!!disabled;b.style.cssText="min-width:0;white-space:normal";b.onclick=fn;actions.appendChild(b);return b;}
 action("← К альбому","back",function(){S.grid=null;S.art=null;draw(S);});
@@ -129,24 +194,24 @@ var undo=action("↶ Отменить","undo",function(){var tx=S.undo.pop();if(
 var redo=action("↷ Повторить","redo",function(){var tx=S.redo.pop();if(!tx)return;tx.forEach(function(v){S.paint[v.y][v.x]=v.value;});S.undo.push(tx);savePaint(S);draw(S);},!S.redo.length||S.done);
 action("Залить номер","fill",function(){if(S.done)return;var tx=[];for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]===S.selected&&S.paint[y][x]!==S.selected){tx.push({y:y,x:x,old:S.paint[y][x],value:S.selected});S.paint[y][x]=S.selected;}if(tx.length){S.undo.push(tx);S.redo=[];savePaint(S);draw(S);check(S,S.ui.status);}else A.toast("Клеток с этим номером больше нет");},S.done);
 action("− Масштаб","zoom-out",function(){S.zoom=Math.max(.75,Math.round((S.zoom-.1)*10)/10);draw(S);});
-action("+ Масштаб","zoom-in",function(){S.zoom=Math.min(1.35,Math.round((S.zoom+.1)*10)/10);draw(S);});
+action("+ Масштаб","zoom-in",function(){S.zoom=Math.min(2,Math.round((S.zoom+.1)*10)/10);draw(S);});
 action("Очистить","reset",function(){if(S.done)return;S.paint=S.grid.map(function(row){return row.map(function(){return 0;});});S.undo=[];S.redo=[];savePaint(S);draw(S);},S.done);
 action("Экспорт SVG","export",function(){try{var blob=new Blob([svgMarkup(art,S.paint)],{type:"image/svg+xml"}),url=W.URL.createObjectURL(blob),a=W.document.createElement("a");a.href=url;a.download="umnyi-mozg-"+S.cat+"-"+S.index+".svg";a.click();W.setTimeout(function(){W.URL.revokeObjectURL(url);},1000);}catch(e){A.toast("Не удалось экспортировать рисунок");}});
 root.appendChild(actions);
-var legend=A.E("div","note","Оригинальный векторный line-art · заливка закрытых областей · контуры остаются поверх цвета · масштабирование и локальное сохранение.");root.appendChild(legend);S.ui={root:root,status:status,undo:undo,redo:redo};
+var legend=A.E("div","note","Оригинальный векторный line-art · заливка закрытых областей · контуры остаются поверх цвета · масштабирование, перемещение увеличенного холста касанием и локальное сохранение.");root.appendChild(legend);S.ui={root:root,status:status,undo:undo,redo:redo};
 }
 function check(S,status){
 var ok=true,filled=0,total=0;
 for(var y=0;y<N;y++)for(var x=0;x<N;x++){var t=S.grid[y][x];if(!t)continue;total++;if(S.paint[y][x])filled++;if(S.paint[y][x]!==t)ok=false;}
 status.textContent="Закрашено "+filled+" из "+total+" клеток · "+(ok?"":"Проверь цвета и номера.");
 if(!ok||!total)return;
-var p=progress(),cat=CATS.filter(function(c){return c.id===S.cat;})[0],before=p[S.cat];if(S.index>=before&&before<1000)p[S.cat]=Math.min(1000,before+1);write(p);S.progress=p;S.done=true;
+var p=progress(),cat=CATS.filter(function(c){return c.id===S.cat;})[0],before=p[S.cat];if(S.index>=before&&before<10)p[S.cat]=Math.min(10,before+1);write(p);S.progress=p;S.done=true;
 status.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";
 try{A.Stat.win("coloring");}catch(e){}
 try{A.toast("🎨 "+title(cat,S.index)+" завершена — прогресс сохранён!",2600);}catch(e){}
 draw(S);
 }
 function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
-A.ORDER.push("coloring");A.META.coloring={n:"Раскраски",i:"🖍️",d:"Оригинальный SVG-альбом из 10 тематических коллекций"};
-A.G.coloring={gen:gen,draw:draw,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран цвет "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и выбирай цвет и закрашивай закрытые области в оригинальном контурном рисунке. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
+A.ORDER.push("coloring");A.META.coloring={n:"Раскраски",i:"🖍️",d:"100 оригинальных SVG-иллюстраций в 10 тематических коллекциях"};
+A.G.coloring={gen:gen,draw:draw,__testMakeArt:function(id,index){return makeArt(CATS.filter(function(c){return c.id===id;})[0]||CATS[0],index);},hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран цвет "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и выбирай цвет и закрашивай закрытые области в оригинальном контурном рисунке. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
 })();

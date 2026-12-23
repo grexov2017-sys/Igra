@@ -156,7 +156,7 @@ const {chromium}=require("playwright");
        else{
         const x1=a.x+a.width/2,y1=a.y+a.height/2,x2=b.x+b.width/2,y2=b.y+b.height/2;
         await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move(x2,y2,{steps:4});
-        const selected=await page.evaluate(()=>({count:document.querySelectorAll("#slovolov-app .slv-tile.is-sel").length,preview:document.querySelector("#slovolov-app .slv-prev")?.textContent||""}));
+        const selected=await page.evaluate(()=>({count:document.querySelectorAll("#slovolov-app .slv-tile.is-sel").length,preview:document.querySelector("#slovolov-app .slv-preview")?.textContent||""}));
         if(selected.count!==2||selected.preview.length<2)failures.push("wordsearch: pointer swipe did not select adjacent letters: "+JSON.stringify(selected));
         await page.mouse.up();
        }

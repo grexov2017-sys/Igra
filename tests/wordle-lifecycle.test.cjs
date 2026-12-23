@@ -30,7 +30,30 @@ for(const [source,guard] of [
   [hard,"if(W.__W5HARD)return;"]
 ]){
   assert.ok(source.includes(guard),"Wordle adapter must have a one-time installation guard: "+guard);
-  assert.equal((source.match(/setInterval\(/g)||[]).length,1,"each Wordle adapter should own exactly one page-level interval");
+}
+for(const [source,mount] of [[dict,"ensureBtn"],[server,"ensureBtn"],[dictFix,"mount"]]){
+  assert.match(source,/function watchStage\\(fn,ms\\)\\{[\\s\\S]*?new W\\.MutationObserver\\(function\\(\\)\\{fn\\(\\);\\}\\)[\\s\\S]*?observer\\.observe\\(root,\\{childList:true,subtree:true\\}\\)[\\s\\S]*?return setInterval\\(fn,ms\\);\\}/,
+    "Wordle dictionary mounting should be mutation-driven, with interval fallback only for legacy browsers");
+  assert.ok(source.includes("watchStage("+mount+","),"dictionary mount must be attached to the stage observer");
+  assert.doesNotMatch(source,/setInterval\\((?:ensureBtn|mount),/,
+    "Wordle dictionary adapters must not run permanent page-wide mount polling");
+  const body=snippet(source,"function watchStage(fn,ms){","function install()");
+  const target={},observed=[],calls=[];
+  class Observer{constructor(fn){this.fn=fn;}observe(root,options){observed.push({root,options});}}
+  let intervals=0;
+  const watch=new Function("W","D","setInterval",body+";return watchStage;")(
+    {MutationObserver:Observer},{getElementById(){return target;},body:{}},()=>{intervals++;return 77;});
+  watch(()=>calls.push("mount"),1200);
+  assert.equal(calls.length,1,"observer setup should perform one initial mount");
+  assert.equal(observed.length,1);
+  assert.equal(observed[0].root,target);
+  assert.deepEqual(observed[0].options,{childList:true,subtree:true});
+  assert.equal(intervals,0,"modern browsers must not start a polling interval");
+  let fallbackMs=0;
+  const fallback=new Function("W","D","setInterval",body+";return watchStage;")(
+    {},{getElementById(){return target;},body:{}},(fn,ms)=>{fallbackMs=ms;return 77;});
+  assert.equal(fallback(()=>{},900),77,"legacy fallback should retain its interval handle");
+  assert.equal(fallbackMs,900);
 }
 for(const source of [dict,server]){
   assert.match(source,/function ensureBtn\(\)\{\s*if\(!A\|\|A\.Play\.type!=="wordle"\)return;/,

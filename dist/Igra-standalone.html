@@ -33025,7 +33025,7 @@ A.G.coloring={gen:gen,draw:draw,__testMakeArt:function(id,index){return makeArt(
 (function(root){
 "use strict";
 if(!root||root.UMJigsawCatalog)return;
-var API="https://api.openverse.org/v1/images/",TARGET=100,PAGE_SIZE=20,MAX_VARIANTS=3;
+var API="https://api.openverse.org/v1/images/",TARGET=100,PAGE_SIZE=20,MAX_VARIANTS=3,REQUEST_INTERVAL_MS=3100;
 var THEMES=[
 {id:"nature",name:"Природа",query:"landscape nature mountains forest lake waterfall",variants:["mountain landscape forest lake waterfall","national park scenic nature landscape","sunrise sunset countryside valley"],icon:"🌄"},
 {id:"animals",name:"Животные",query:"wildlife animals mammals birds",variants:["wildlife animals mammals birds photography","wild animals safari fox deer bear","birds mammals reptiles wildlife nature"],icon:"🦊"},
@@ -33038,7 +33038,7 @@ var THEMES=[
 {id:"transport",name:"Транспорт",query:"classic cars trains aircraft ships",variants:["classic vintage cars automobile","historic trains railway locomotive","aircraft airplane ship transport"],icon:"🚂"},
 {id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
 ];
-var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null);
+var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null),requestTail=Promise.resolve(),lastRequestAt=0;
 var STORAGE_KEY="um.jigsaw.catalog.v2",STORAGE_TTL=30*24*60*60*1000;
 function persistCollections(){
  try{if(!root.localStorage)return;var themes={};Object.keys(collected).forEach(function(id){var c=collected[id];themes[id]={name:c.name,items:c.items,queries:c.queries};});root.localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,savedAt:Date.now(),themes:themes}));}
@@ -33067,11 +33067,34 @@ function normalize(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:license.toUpperCase(),licenseVersion:String(x.license_version||""),licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
+function waitMs(ms){return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,ms);});}
+function retryDelay(response,attempt){
+ var header=response&&response.headers&&response.headers.get?response.headers.get("Retry-After"):null;
+ var seconds=Number(header);
+ if(Number.isFinite(seconds)&&seconds>0)return Math.min(300000,seconds*1000);
+ var date=Date.parse(header||"");
+ if(Number.isFinite(date))return Math.min(300000,Math.max(1000,date-Date.now()));
+ return Math.min(120000,15000*Math.pow(2,attempt));
+}
+function fetchWithRetry(url,attempt){
+ return root.fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
+  if(response.status!==429||attempt>=2)return response;
+  return waitMs(retryDelay(response,attempt)).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,attempt+1);});
+ });
+}
+function scheduledFetch(url){
+ var job=requestTail.then(function(){
+  var wait=Math.max(0,REQUEST_INTERVAL_MS-(Date.now()-lastRequestAt));
+  return wait?waitMs(wait):null;
+ }).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,0);});
+ requestTail=job.then(function(){},function(){});
+ return job;
+}
 function search(themeId,page,variant){
  var t=theme(themeId),v=Math.max(0,Math.min(MAX_VARIANTS-1,Number(variant)||0)),query=t.variants[v]||t.query,key=t.id+":"+v+":"+page;
  if(cache[key])return Promise.resolve(cache[key]);if(inflight[key])return inflight[key];
  var params=new URLSearchParams({q:query,page:String(page),page_size:String(PAGE_SIZE),license_type:"commercial",size:"large",mature:"false",filter_dead:"true"});
- inflight[key]=root.fetch(API+"?"+params.toString(),{headers:{Accept:"application/json"}}).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
+ inflight[key]=scheduledFetch(API+"?"+params.toString()).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
   var rows=(data.results||[]).map(function(x){return normalize(x,t);}).filter(Boolean),seen=Object.create(null);
   rows=rows.filter(function(x){if(seen[x.id])return false;seen[x.id]=1;return true;});
   var result={theme:t.id,query:query,variant:v,page:page,pageCount:Number(data.page_count)||1,resultCount:Number(data.result_count)||0,items:rows,requested:PAGE_SIZE,target:TARGET};
@@ -33538,6 +33561,7 @@ draw:function(S){
 },
 help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
 };
+// Keep catalog progress/settings backward-compatible across standalone rebuilds.
 function jigsawRead(key,fallback){try{return DB.get(key,fallback);}catch(e){return fallback;}}
 function jigsawWrite(key,value){try{DB.set(key,value);return true;}catch(e){return false;}}
 function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):null,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false,edgesOnly:!!x.edgesOnly};}
@@ -33615,12 +33639,12 @@ draw:function(S){
  actions.appendChild(gameBtn("↩ Сбросить уровень",function(){S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;S.history=[];S.redo=[];moveLabel.textContent="Перемещений: 0";paintPieces();}));
  actions.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
  Array.from(actions.children).forEach(function(x){x.style.minWidth="0";x.style.whiteSpace="normal";});c.appendChild(actions);
- var catalogBox=E("div"),catalogHead=E("div"),themeSelect=E("select"),catalogStatus=E("div","note","Каталог: 10 категорий × 100 изображений. В каждой категории доступна первая картинка; следующие открываются по мере прохождения.");var gallery=E("div");
+ var catalogBox=E("div"),catalogHead=E("div"),themeSelect=E("select"),catalogStatus=E("div","note","Каталог рассчитан на 1 000 изображений: до 100 в каждой из 10 тем. Реальное число зависит от доступных лицензированных фотографий.");var gallery=E("div");
  catalogBox.style.cssText="margin:14px 0;padding:12px;border:1px solid #26345e;border-radius:16px;background:linear-gradient(145deg,#10182e,#0a1021)";catalogHead.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap";
  themeSelect.style.cssText="flex:1 1 160px;min-width:0;min-height:44px;padding:8px;border:1px solid #34466e;border-radius:10px;background:#10182e;color:#eaf0ff;font:inherit";
  if(catalog&&catalog.themes)catalog.themes.forEach(function(t){var o=E("option"),pr=jigsawThemeProgress(t.id);o.value=t.id;o.textContent=t.icon+" "+t.name+" · "+pr.unlocked+"/100";themeSelect.appendChild(o);});
  themeSelect.value=S.catalogTheme||"nature";themeSelect.onchange=function(){S.catalogTheme=themeSelect.value;S.image=null;S.imageIndex=-1;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints,edgesOnly:S.edgesOnly});loadCatalog();};
- var allImagesBtn=gameBtn("🌐 Загрузить все 1 000",function(){if(!catalog||typeof catalog.collectAll!=="function")return;allImagesBtn.disabled=true;catalogStatus.textContent="Загружаю 10 категорий последовательно…";catalog.collectAll(function(progress){catalogStatus.textContent="Категория "+progress.index+"/10 · "+progress.theme+" · "+progress.count+"/100 · всего "+progress.loaded+"/1 000";}).then(function(result){allImagesBtn.disabled=false;catalogStatus.textContent="Проверено "+result.uniqueCount+" из 1 000 уникальных изображений. "+(result.complete?"Все категории заполнены.":"Некоторые категории требуют дополнительных результатов Openverse.");loadCatalog();}).catch(function(error){allImagesBtn.disabled=false;catalogStatus.textContent=error.message+" Можно продолжить загрузку выбранной категории отдельно.";});});
+ var allImagesBtn=gameBtn("🌐 Загрузить до 1 000",function(){if(!catalog||typeof catalog.collectAll!=="function")return;allImagesBtn.disabled=true;catalogStatus.textContent="Загружаю 10 категорий последовательно…";catalog.collectAll(function(progress){catalogStatus.textContent="Категория "+progress.index+"/10 · "+progress.theme+" · "+progress.count+"/100 · всего "+progress.loaded+"/1 000";}).then(function(result){allImagesBtn.disabled=false;catalogStatus.textContent="Проверено "+result.uniqueCount+" из 1 000 уникальных изображений. "+(result.complete?"Все категории заполнены.":"Некоторые категории требуют дополнительных результатов Openverse.");loadCatalog();}).catch(function(error){allImagesBtn.disabled=false;catalogStatus.textContent=error.message+" Можно продолжить загрузку выбранной категории отдельно.";});});
  catalogHead.appendChild(themeSelect);catalogHead.appendChild(allImagesBtn);catalogBox.appendChild(catalogHead);catalogStatus.setAttribute("role","status");catalogStatus.setAttribute("aria-live","polite");catalogStatus.style.margin="8px 0";catalogBox.appendChild(catalogStatus);
  var credits=E("div");credits.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px;font-size:11px";catalogBox.appendChild(credits);
  function showCredits(item){credits.innerHTML="";if(!item)return;[{label:"Источник",url:item.sourceUrl},{label:"Лицензия "+item.license,url:item.licenseUrl},{label:"Автор",url:item.creatorUrl}].forEach(function(link){if(!link.url)return;var a=E("a");a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=link.label;a.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(a);});}

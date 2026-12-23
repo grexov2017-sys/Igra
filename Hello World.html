@@ -1745,6 +1745,7 @@ var G={};
 // Каждая игра начинается со своей строки и заканчивается ПЕРЕД строкой следующей.
 // Правь только блок той игры, которую дорабатываешь. Границы: GAME_LOCK.where('имя').
 // Разблокировка одной игры: GAME_LOCK.unlock('имя','РАЗБЛОКИРОВАТЬ имя') или ?unlock=имя
+// tictactoe   G.tictactoe={            → до G.backgammon={}
 // lights      G.lights={               → до «Игра: Ребус»
 // rebus       G.rebus={                → до «Игра: Анаграмма»
 // anagram     G.anagram={              → до «Игра: Загадки»
@@ -1777,6 +1778,11 @@ var G={};
 // checkers    var CheckersCore=        → до «ОБОЛОЧКА»
 // block       «БЛОК-ПАЗЛ 10×10»        → до «КОНЕЦ модуля Блок-пазл»
 // gems        G.gems=(function(){      → до «[/LOCKED_GAME: КрисТаллы]»
+// backgammon  G.backgammon={            → до G.solitaire={}
+// solitaire   G.solitaire={             → до G.jigsaw={}
+// jigsaw      G.jigsaw={                → до G.drawing={}
+// drawing     G.drawing={               → до «Аркада Шарики»
+// bubbles     G.bubbles={               → до конца игрового модуля umColoringModule
 // Хвостовые надстройки принадлежат играм по id:
 // slv… slw… → wordsearch · w5… → wordle · hn… → hanoi · sn2… → snake
 // st… → stroop · mz2… → maze · bsp… bsc… bs2… sea… → sea

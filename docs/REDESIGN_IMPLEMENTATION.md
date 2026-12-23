@@ -1576,3 +1576,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Mobile Browser Smoke #51286563625 SUCCESS on `b7f03e4903567f785634708ee5797e18b1e3f31c`, all 32 games in multi-file and offline standalone. Sokoban test now accepts legal pushes when no plain walking step is available; this corrected an invalid smoke assumption, not a game defect. Coloring Album Checks #51286157263 SUCCESS.
 - An earlier test commit failed on a whitespace-sensitive assertion; the final assertion now accepts line breaks and passed. Remaining manual acceptance: physical Android Chrome/WebView and OS process-kill/restore. Backend/Supabase stays blocked until local acceptance is complete.
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51286654955 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286563625 ; https://github.com/grexov2017-sys/Igra/actions/runs/51286157044.
+
+
+### 38-game catalogue and six restored game interaction coverage — 2026-12-23 (CI pending)
+
+- Confirmed current source has 38 keys in `ORDER` and `META`; `games/extra-games.js` is linked from `Hello World.html` and is inlined by `scripts/build-standalone.cjs`. The coloring album is an additional 39th catalogue entry. Poker/Durak remain excluded.
+- Updated `tests/portal-browser-smoke.cjs` with targeted UI/rules flows for the six restored games: Tic-Tac-Toe winner/draw/AI blocking and local turns; Backgammon dice, self-test and a legal move; Solitaire stock draw, waste selection and redeal; Jigsaw swap, deselect and regenerate; Drawing palette, brush size, pointer stroke, undo and clear; Bubbles deterministic three-match and win.
+- Smoke test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Portal Static and Mobile Browser Smoke pending. Browser workflow already covers `games/**` and has explicit 38-game multi-file/standalone steps; static workflow checks extra-games syntax and all 38 adapters/categories.
+- No Android physical acceptance yet. The 38 games remain unaccepted until both browser runs pass and the separate device checklist is completed.

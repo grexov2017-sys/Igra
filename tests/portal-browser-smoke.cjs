@@ -809,13 +809,13 @@ const {chromium}=require("playwright");
      const timerFields={chain:"cdT",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr"};
      const timerField=timerFields[Play.type]||null;
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
-     const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,timer:timerValue()};
+     const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=true;
      document.dispatchEvent(new Event("visibilitychange"));
-     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,timer:timerValue()};
+     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=false;
      document.dispatchEvent(new Event("visibilitychange"));
-     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden,timer:timerValue()};
+     const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      let resumed=null;
      if(Play.type==="tetris"){
       const btn=Play.state?.ui?.ov?.querySelector("button");
@@ -830,6 +830,8 @@ const {chromium}=require("playwright");
     if(visibility.background.type!==key||!visibility.background.hasState)failures.push(key+": document hidden transition lost active game state "+JSON.stringify(visibility));
     if(visibility.foreground.type!==key||!visibility.foreground.hasState||!visibility.foreground.navHidden)failures.push(key+": document visible transition lost or exposed active game "+JSON.stringify(visibility));
     if(visibility.before.timer!==null&&(!visibility.before.timer||!visibility.foreground.timer||visibility.foreground.timer===visibility.before.timer))failures.push(key+": game timer did not restart after returning from background "+JSON.stringify(visibility));
+    if(key==="sea"&&visibility.before.seaWaterLive&&visibility.background.seaWaterLive)failures.push("sea: water renderer remained live after document was hidden "+JSON.stringify(visibility));
+    if(key==="sea"&&visibility.before.seaWaterLive)await page.waitForFunction(()=>document.body.classList.contains("sea-water-live"),{timeout:1500});
     if(key==="tetris"&&visibility.background.raf!==0)failures.push("tetris: animation frame was not suspended while document was hidden "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.background.paused!==true)failures.push("tetris: background transition did not pause the game "+JSON.stringify(visibility));
     if(key==="tetris"&&visibility.foreground.raf===0)failures.push("tetris: animation frame did not resume when document became visible "+JSON.stringify(visibility));
@@ -846,6 +848,7 @@ const {chromium}=require("playwright");
     if(exit.missing)failures.push(key+": in-game catalogue button is missing");
     if(exit.state!==null||exit.stateType!==null)failures.push(key+": main-menu button did not clean game state");
     if(!exit.nav)failures.push(key+": navigation not restored");
+    if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}
   }
   assert.deepEqual(failures,[],"all 32 core games plus coloring start, render, fit 320px viewport, stay out of fullscreen and clean up");

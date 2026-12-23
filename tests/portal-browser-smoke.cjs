@@ -130,7 +130,7 @@ const {chromium}=require("playwright");
      const levelButtons=page.locator("#stage .seg.mt10 button");
      if(await levelButtons.count()<4)failures.push("chess: expected four visible AI difficulty levels");
      else await levelButtons.first().click();
-     const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),fen:CH.fen(Play.state.pos),hist:Play.state.hist.length,level:Play.state.level}));
+     const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),hist:Play.state.hist.length,level:Play.state.level}));
      if(before.level!==0)failures.push("chess: selecting the beginner AI level did not update game state: "+JSON.stringify(before));
      else{
       await page.locator('#stage .b2-sq[data-sq="52"]').click();
@@ -146,7 +146,7 @@ const {chromium}=require("playwright");
         if(afterAI.hist<2||afterAI.thinking)failures.push("chess: AI did not complete its reply: "+JSON.stringify(afterAI));
         else{
          await page.locator("#stage .acts button").filter({hasText:"↩️ Ход"}).click();
-         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg'}));
+         const restored=await page.evaluate(()=>({hist:Play.state?.hist?.length,undo:Play.state?.undo?.length,board:Array.from(Play.state.pos.b),e2:!!document.querySelector('#stage .b2-sq[data-sq="52"] .b2-pc svg'),e4:!!document.querySelector('#stage .b2-sq[data-sq="36"] .b2-pc svg')}));
          if(restored.hist!==0||restored.undo!==0||JSON.stringify(restored.board)!==JSON.stringify(before.board)||!restored.e2||restored.e4)failures.push("chess: undo did not restore the initial board after the AI reply: "+JSON.stringify(restored));
         }
        }

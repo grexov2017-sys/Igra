@@ -71,6 +71,7 @@ for(const [level,size] of [[1,3],[20,4],[100,5]]){
  assert.equal(new Set(puzzle.a).size,size*size,"jigsaw permutation has no duplicates");
 }
 assert.ok(window.UMJigsawRules&&typeof window.UMJigsawRules.createPieces==="function","jigsaw generator exposes its piece rules");
+assert.equal(typeof G.jigsaw.stop,"function","jigsaw removes resize listeners when the game exits");
 const bubbles=G.bubbles.gen();
 assert.equal(bubbles.rows.length,8,"bubble shooter board has eight rows");
 assert.ok(bubbles.rows.every(row=>row.length===9),"bubble shooter rows have nine columns");

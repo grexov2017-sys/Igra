@@ -231,6 +231,9 @@ const {chromium}=require("playwright");
      const aimMeta=await board.evaluate(el=>({touch:getComputedStyle(el).touchAction,trajectory:!!el.querySelector('[data-bubble-trajectory]'),cannon:!!el.querySelector('[data-bubble-cannon]'),cells:el.querySelectorAll('[data-bubble-cell]').length}));
      if(aimMeta.touch!=="none"||!aimMeta.trajectory||!aimMeta.cannon||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
      await board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,clientX:x,clientY:y}));});
+     await page.waitForTimeout(35);
+     const projectileCount=await board.locator("[data-bubble-projectile]").count();if(projectileCount!==1)failures.push("bubbles: animated projectile was not rendered during the shot");
+     await page.waitForFunction(()=>Play.state?.shots===1);
      const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
      if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));
      await page.evaluate(()=>{

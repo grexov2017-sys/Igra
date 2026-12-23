@@ -1476,3 +1476,13 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Добавлена динамическая регрессия в `tests/wordle-lifecycle.test.cjs` для observer setup, initial mount, no-interval modern path и legacy fallback.
 - На момент записи Portal Static #51276472325 для test commit выполняется; source Static #51276427948 и Mobile Browser Smoke #51276427830 тоже выполняются. Результаты не объявлять успешными до завершения.
 - Следующий шаг: получить результаты CI; при падении исправить тест/реализацию, при успехе выполнить финальный smoke/standalone parity и зафиксировать зелёный статус. Android физическая приёмка остаётся отдельной.
+
+
+### Sea Battle bonus adapter timer lifecycle — 2026-12-23 (CI pending)
+
+- Убрана page-wide 400 ms polling loop из Sea Battle bonus adapter. Теперь таймер владеется активным экраном: stage MutationObserver запускает его при входе в игру, visibilitychange останавливает в фоне, G.sea.stop очищает синхронно; timer callback дополнительно сам останавливается при неактивном state.
+- 400 ms gameplay cadence и существующие radar/blitz/reward действия сохранены. DB keys, virtual currency rules, game rules, network calls и сохранения не менялись.
+- Source: 4f7b1cf7a6358966cb3cf2ea5c420ba5e940d78a; adapter install wrapper follow-up: 3a397cb11da0b6fc8f44b332cb1b8a1659851f94.
+- Regression: tests/sea-battle-lifecycle.test.cjs расширен dynamic VM сценариями; текущий Portal Static #51278398068 ещё выполняется. Mobile Browser Smoke #51277938123 завершил все шаги успешно для 32 игр и offline standalone. Новый smoke #51278398143 ещё выполняется. Coloring Album Checks #51278398124 SUCCESS.
+- CI URLs: https://github.com/grexov2017-sys/Igra/actions/runs/51278398068, https://github.com/grexov2017-sys/Igra/actions/runs/51278398143, https://github.com/grexov2017-sys/Igra/actions/runs/51278398124.
+- Physical Android Chrome/WebView acceptance remains open.

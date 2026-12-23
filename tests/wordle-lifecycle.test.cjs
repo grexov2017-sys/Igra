@@ -31,6 +31,16 @@ for(const [source,guard] of [
 ]){
   assert.ok(source.includes(guard),"Wordle adapter must have a one-time installation guard: "+guard);
 }
+for(const source of [dict,server]){
+  assert.ok(source.includes('var existing=acts.querySelector(\'button[title="Словарь игры"]\');'),
+    "Wordle dictionary adapters must adopt an existing shared control");
+  assert.ok(source.includes("if(existing){btn=existing;btn.onclick=function(){openOv();};paint();return;}"),
+    "Wordle dictionary adapters must reuse rather than append a duplicate control");
+}
+assert.ok(dictFix.includes('var bs=acts.querySelectorAll("button"),old=acts.querySelector(\'button[title="Словарь игры"]\');'),
+  "Wordle fix adapter must adopt the shared dictionary control");
+assert.ok(dictFix.includes('var duplicates=acts.querySelectorAll(\'button[title="Словарь игры"]\');'),
+  "Wordle fix adapter must remove stale duplicate dictionary controls");
 for(const [source,mount] of [[dict,"ensureBtn"],[server,"ensureBtn"],[dictFix,"mount"]]){
   assert.match(source,/function watchStage\(fn,ms\)\{[\s\S]*?new W\.MutationObserver\(function\(\)\{fn\(\);\}\)[\s\S]*?observer\.observe\(root,\{childList:true,subtree:true\}\)[\s\S]*?return setInterval\(fn,ms\);\}/,
     "Wordle dictionary mounting should be mutation-driven, with interval fallback only for legacy browsers");

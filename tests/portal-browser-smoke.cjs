@@ -1,5 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
 const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -15,6 +17,9 @@ const {chromium}=require("playwright");
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
  page.on("console",m=>{if(m.type()==="warning"||m.type()==="error")consoleWarnings.push(m.type()+": "+m.text());});
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html";
+ const screenshotSet=entry.includes("standalone")?"standalone":"multi";
+ const screenshotDir=process.env.PORTAL_SCREENSHOT_DIR||"/tmp/portal-game-visual-review";
+ fs.mkdirSync(screenshotDir,{recursive:true});
  const entryUrl=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  try{
@@ -105,6 +110,7 @@ const {chromium}=require("playwright");
       stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
      };
     });
+    await page.screenshot({path:path.join(screenshotDir,screenshotSet+"-"+key+".png")});
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));
     if(!rendered.hasState||rendered.type!==key||rendered.stateType!==key)failures.push(key+": game state lost after render");
     if(!rendered.ownUi)failures.push(key+": game-specific UI marker is missing from #stage; text="+rendered.stageText+"; classes="+rendered.stageClasses.join("|"));

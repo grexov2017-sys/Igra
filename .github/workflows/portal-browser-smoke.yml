@@ -82,6 +82,14 @@ jobs:
         run: PORTAL_FILE='Hello World.html' node tests/portal-browser-smoke.cjs
       - name: Verify standalone HTML offline with all 37 core games plus coloring
         run: PORTAL_FILE='dist/Igra-standalone.html' node tests/portal-browser-smoke.cjs
+      - name: Upload per-game visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-game-visual-review-${{ github.run_id }}
+          path: /tmp/portal-game-visual-review/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Commit verified standalone distribution
         if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation'
         run: |

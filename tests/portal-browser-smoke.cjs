@@ -96,6 +96,20 @@ const {chromium}=require("playwright");
      for(const label of ["Влево","Поворот","Вправо","Уронить"])if(!tetrisUi.labels.some(x=>x.includes(label)))failures.push("tetris: missing touch label "+label);
      if(tetrisUi.align!=="center")failures.push("tetris: board is not vertically centered");
      if(tetrisUi.overflow>1)failures.push("tetris: control layout overflows mobile viewport");
+     const initialX=await page.evaluate(()=>Play.state?.cur?.x);
+     if(typeof initialX!=="number")failures.push("tetris: active piece is missing before touch movement");
+     else{
+      await page.locator('#stage .tz-ctl button[aria-label="Влево"]').click();
+      let movedX=await page.evaluate(()=>Play.state?.cur?.x);
+      if(movedX===initialX){
+       await page.locator('#stage .tz-ctl button[aria-label="Вправо"]').click();
+       movedX=await page.evaluate(()=>Play.state?.cur?.x);
+       if(movedX===initialX)failures.push("tetris: neither horizontal touch control moved the active piece");
+       else await page.locator('#stage .tz-ctl button[aria-label="Влево"]').click();
+      }else await page.locator('#stage .tz-ctl button[aria-label="Вправо"]').click();
+      const restoredX=await page.evaluate(()=>Play.state?.cur?.x);
+      if(restoredX!==initialX)failures.push("tetris: opposite touch control did not restore the piece column");
+     }
     }
     if(key==="matches"){
      const move=await page.evaluate(()=>{

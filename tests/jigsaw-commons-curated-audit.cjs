@@ -100,6 +100,9 @@ function validate(file){
   process.exitCode=1;throw new Error("Catalog must contain exactly 100 globally unique images in each of 10 themes; export withheld.");
  }
  const out=path.join(process.cwd(),"artifacts","jigsaw-commons-catalog.json");
- fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify({...catalog,report},null,2)+"\n");
- console.log("Validated catalog manifest written to "+out);
+ fs.mkdirSync(path.dirname(out),{recursive:true});const payload={...catalog,report};
+ fs.writeFileSync(out,JSON.stringify(payload)+"\n");
+ const jsOut=path.join(process.cwd(),"games","jigsaw-commons-catalog.js");
+ fs.writeFileSync(jsOut,"(function(root){\"use strict\";root.UMJigsawCommonsSeed="+JSON.stringify(payload)+";})(typeof window!==\"undefined\"?window:globalThis);\n");
+ console.log("Validated catalog manifest written to "+out+" and "+jsOut);
 })().catch(error=>{console.error("Curated Commons audit failed:",error.message);process.exitCode=1;});

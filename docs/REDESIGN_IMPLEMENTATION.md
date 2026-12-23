@@ -2,7 +2,7 @@
 
 ## Status
 
-Текущее решение пользователя от 2026-12-23: Poker и Durak исключены из активного продукта и standalone. Текущий объём — 38 основных игр в одном каталоге плюс отдельный альбом раскрасок; приоритет — индивидуальная логика, правила и мобильная компоновка всех 38.
+Текущее решение пользователя от 2026-12-23: активный каталог — 37 основных игр плюс отдельный альбом раскрасок (38 карточек всего); Poker и Durak не входят в активный каталог. Приоритет — индивидуальная логика, правила и мобильная компоновка всех 37 основных игр.
 
 This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 
@@ -1612,3 +1612,12 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Single-file delivery is present at `dist/Igra-standalone.html` (2,463,210 bytes at inspection); the source entry remains `Hello World.html`. The catalog has 38 entries: 37 core games + the separate coloring album. Poker/Durak are excluded.
 - This is automated acceptance, not proof of every conceivable playthrough or physical Android/WebView acceptance. Continue the individual deeper game audit and device checklist. Do not start backend/Supabase yet.
 - CI: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
+
+
+### Standalone 37-game + coloring acceptance and catalog metadata cleanup — 2026-12-23
+
+- Portal Static #51298210324 SUCCESS and Portal Mobile Browser Smoke #51298210351 SUCCESS on source commit `262f3efc961156951d38417df99d5856edcdc399`.
+- The mobile workflow built and verified the offline standalone HTML, exercised all 37 core games in the multi-file portal and standalone, exercised the separate coloring album, and completed the standalone publication step.
+- Published distribution commit: `f71ddf025c657c2c5deb0e4c361b6830150d51e8`; `dist/Igra-standalone.html` blob SHA: `5cbc76562eda41f51fafd166d6e8e86414258656`, 2,292,544 bytes at inspection. The artifact has 37 unique `ORDER` keys, all five restored adapters inline, and no external script/resource references.
+- Follow-up source inspection found one orphan category-map entry in `portal/portal-shell.js` not present in `Hello World.html`'s 37-key `ORDER`/`META`. It is being removed and guarded by `tests/standalone-build.test.cjs`; rerun CI after this cleanup before treating the catalog metadata cleanup as accepted.
+- Physical Android Chrome/WebView, touch review on real hardware, and OS process-kill/restore remain untested. Backend/Supabase remains blocked.

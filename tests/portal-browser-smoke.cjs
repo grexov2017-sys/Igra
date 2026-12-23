@@ -267,12 +267,12 @@ const {chromium}=require("playwright");
      else{
       for(let i=0;i<secret.length;i++)await page.locator('#stage input[aria-label="Цифра '+(i+1)+'"]').fill(secret[i]);
       await page.locator("#stage .acts button").filter({hasText:"Проверить"}).click();
-      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,bulls:Play.state?.rows?.[0]?.b,len:Play.state?.len}));
+      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,bulls:Play.state?.rows?.[0]?.g,len:Play.state?.len}));
       if(!won.over||won.tries!==1||won.rows!==1||won.bulls!==won.len)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
      }
     }
     if(key==="maze"){
-     const move=await page.evaluate(()=>{const s=Play.state?.mz;if(!s)return{error:"maze state missing"};for(const [dr,dc,key] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){const r=s.pr+dr,c=s.pc+dc;if(r>=0&&r<s.n&&c>=0&&c<s.n&&s.g[r][c]===0)return{key,moves:s.moves,pr:s.pr,pc:s.pc};}return{error:"no legal adjacent floor cell"};});
+     const move=await page.evaluate(()=>{const s=Play.state?.mz;if(!s)return{error:"maze state missing"};for(const [dr,dc,key] of [[-1,0,"ArrowUp"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[0,1,"ArrowRight"]]){const nr=s.pr+dr,nc=s.pc+dc;if(nr>=0&&nr<s.n&&nc>=0&&nc<s.n&&s.g[nr][nc]===0)return{key,moves:s.moves,pr:s.pr,pc:s.pc};}return{error:"no legal adjacent floor cell"};});
      if(move.error)failures.push("maze: "+move.error);
      else{
       await page.keyboard.press(move.key);
@@ -354,6 +354,91 @@ const {chromium}=require("playwright");
       await page.locator("#stage .schc").nth(target.index).click();
       const after=await page.evaluate(()=>({idx:Play.state?.idx,err:Play.state?.err,done:Object.keys(Play.state?.done||{}).length}));
       if(after.idx!==target.idx+1||after.err!==target.err||after.done!==1)failures.push("schulte: correct number tap did not advance exactly one step: "+JSON.stringify({target,after}));
+     }
+    }
+    if(key==="lights"){
+     const before=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
+     if(!before.g)failures.push("lights: initial board state missing");
+     else{
+      await page.locator("#stage .grid .cell").first().click();
+      const after=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
+      if(after.moves!==before.moves+1||JSON.stringify(after.g)===JSON.stringify(before.g))failures.push("lights: UI cell press did not toggle the board: "+JSON.stringify({before,after}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Отменить"}).click();
+       const restored=await page.evaluate(()=>({g:Play.state?.g?.slice(),moves:Play.state?.moves}));
+       if(restored.moves!==before.moves||JSON.stringify(restored.g)!==JSON.stringify(before.g))failures.push("lights: undo did not restore the board: "+JSON.stringify({before,restored}));
+      }
+     }
+    }
+    if(key==="anagram"){
+     const puzzle=await page.evaluate(()=>{const s=Play.state;return s?{word:s.w,letters:s.letters.slice(),slots:s.slots.length}:null;});
+     if(!puzzle||puzzle.slots!==puzzle.word.length)failures.push("anagram: generated word/letter bank is invalid: "+JSON.stringify(puzzle));
+     else{
+      const used=new Set();
+      for(const ch of puzzle.word){
+       const index=puzzle.letters.findIndex((v,i)=>v===ch&&!used.has(i));
+       if(index<0){failures.push("anagram: letter bank does not contain the answer letter "+ch);break;}
+       used.add(index);await page.locator("#stage .bank").nth(index).click();
+      }
+      const result=await page.evaluate(()=>({slots:Play.state?.slots?.map(k=>k>=0?Play.state.letters[k]:"").join(""),word:Play.state?.w}));
+      if(result.slots!==result.word)failures.push("anagram: selecting the visible letter bank did not assemble the answer: "+JSON.stringify(result));
+      else await page.locator("#ovWin").waitFor({state:"visible",timeout:3000});
+     }
+    }
+    if(key==="riddles"){
+     const answer=await page.evaluate(()=>Play.state?.r?.a||"");
+     if(!answer)failures.push("riddles: generated answer missing");
+     else{
+      await page.locator("#stage input.field").fill(answer);
+      await page.locator("#stage .acts button").filter({hasText:"Ответить"}).click();
+      await page.locator("#ovWin").waitFor({state:"visible",timeout:3000});
+     }
+    }
+    if(key==="quiz"){
+     const q=await page.evaluate(()=>{const s=Play.state;return s?.cur?{round:s.round,score:s.score,option:s.cur.opts.indexOf(s.cur.ans),answer:s.cur.ans}:null;});
+     if(!q||q.option<0)failures.push("quiz: first round has no correct answer among the options: "+JSON.stringify(q));
+     else{
+      await page.locator("#stage .opts .opt").nth(q.option).click();
+      const after=await page.evaluate(()=>({round:Play.state?.round,score:Play.state?.score}));
+      if(after.round!==q.round+1||after.score!==q.score+1)failures.push("quiz: selecting the correct visible answer did not advance score: "+JSON.stringify({q,after}));
+     }
+    }
+    if(key==="pattern"){
+     await page.waitForFunction(()=>Play.state&&Play.state.showing===false,{timeout:5000});
+     const p=await page.evaluate(()=>({target:Play.state?.target?.slice(),seq:Play.state?.seq,user:Play.state?.user?.length||0}));
+     if(!p.target?.length)failures.push("pattern: memory pattern did not generate target cells");
+     else{
+      const order=p.seq?p.target:p.target.slice();
+      for(const idx of order)await page.locator("#stage .pat").nth(idx).click();
+      await page.locator("#ovWin").waitFor({state:"visible",timeout:3000});
+     }
+    }
+    if(key==="p15"){
+     const move=await page.evaluate(()=>{const s=Play.state;if(!s)return{error:"puzzle state missing"};const b=s.t.indexOf(0),r=(b/s.n)|0,c=b%s.n;for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<s.n&&nc>=0&&nc<s.n)return{idx:nr*s.n+nc,t:s.t.slice(),moves:s.moves};}return{error:"no adjacent tile"};});
+     if(move.error)failures.push("p15: "+move.error);
+     else{
+      await page.locator("#stage .p15t").nth(move.idx).click();
+      const after=await page.evaluate(()=>({t:Play.state?.t?.slice(),moves:Play.state?.moves}));
+      if(after.moves!==move.moves+1||JSON.stringify(after.t)===JSON.stringify(move.t))failures.push("p15: legal adjacent tile tap did not move the tile: "+JSON.stringify({move,after}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Отменить"}).click();
+       const restored=await page.evaluate(()=>({t:Play.state?.t?.slice(),moves:Play.state?.moves}));
+       if(restored.moves!==move.moves||JSON.stringify(restored.t)!==JSON.stringify(move.t))failures.push("p15: undo did not restore the initial board: "+JSON.stringify({move,restored}));
+      }
+     }
+    }
+    if(key==="nono"){
+     const before=await page.evaluate(()=>({n:Play.state?.n,grid:Play.state?.grid?.map(r=>r.slice()),hist:Play.state?.hist?.length}));
+     if(!before.n||!before.grid)failures.push("nono: initial puzzle grid missing");
+     else{
+      await page.locator("#stage .nnc").first().click();
+      const after=await page.evaluate(()=>({grid:Play.state?.grid?.map(r=>r.slice()),hist:Play.state?.hist?.length}));
+      if(after.hist!==before.hist+1||after.grid[0][0]===before.grid[0][0])failures.push("nono: cell tap did not change the puzzle state: "+JSON.stringify({before,after}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Отменить"}).click();
+       const restored=await page.evaluate(()=>({grid:Play.state?.grid?.map(r=>r.slice()),hist:Play.state?.hist?.length}));
+       if(restored.hist!==before.hist||JSON.stringify(restored.grid)!==JSON.stringify(before.grid))failures.push("nono: undo did not restore the grid: "+JSON.stringify({before,restored}));
+      }
      }
     }
     if(key==="matches"){

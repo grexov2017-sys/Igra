@@ -1451,16 +1451,13 @@
 - Final static suite: #51279682432 SUCCESS on the same test commit, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432.
 
 
-### Timed-game clock background/resume parity — 2026-12-23 (CI pending)
+### Timed-game clock background/resume parity — verified (2026-12-23)
 
-- Audit выявил, что chess/checkers clocks очищались при hidden, но foreground handler не перерисовывал доски, поэтому их интервалы не возобновлялись. Chess и Checkers добавлены в foreground redraw/resume список; после redraw AI продолжает ход, если он принадлежит компьютеру.
-- Для Stroop, Maze, Chess и Checkers теперь после clearInterval сбрасываются timer handles в 0; уже существующая пауза Chain/Sudoku/Schulte/Mines/Nonogram/Crossword сохраняется.
-- Browser smoke расширен на все timed game keys: handle должен быть 0 в background, новым после foreground и очищаться при выходе; добавлен exit cleanup для Maze. Source commits 959b42443c97970bd32cb4e55ae627f62b1e12ea и e99ec520b8770c7dfd086328387e01e34d738110; test commits e23143712829798e3d240078199d6b2122535166 и dfccb82a131ec92762143a476ff7381e81f34c60.
-- Portal Static и Mobile Browser Smoke после этого расширения ещё не подтверждены.
-
-
-### Timed-game clock background/resume parity — verification complete (2026-12-23)
-
-- Portal Static #51280772535 SUCCESS, all 48 steps. Portal Mobile Browser Smoke #51280772637 SUCCESS: all 32 games in multi-file portal and offline standalone; all active timed-game handles were verified stopped in background and restarted on foreground, and exit cleanup was exercised. https://github.com/grexov2017-sys/Igra/actions/runs/51280772535 and https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
-- Earlier browser attempts exposed a test assumption that Stroop/Maze timers are always initialized before the first action; the final regression skips timer assertions when no handle exists and asserts pause/resume whenever a handle is active. The app code itself passed the final full browser smoke.
-- Final test commit: e58551a3f6ec85ffbecc69d232906e865a0242a2. Physical Android Chrome/WebView and actual OS process-kill acceptance remain open.
+- Chess and Checkers are now redrawn when the document returns to foreground, restarting their elapsed-time clocks; the AI turn is resumed after redraw when it belongs to the computer.
+- Stroop, Maze, Chess and Checkers clear paths reset timer handles to `0`; existing pause/resume paths for Chain, Sudoku, Schulte, Mines, Nonogram and Crossword are preserved.
+- Browser smoke now covers timed-game handles across background/foreground and exit: it asserts a live timer is cleared in background and replaced on foreground, while correctly skipping the restart assertion when a game has no active timer at the sample point (e.g. a completed/between-round state).
+- Source commits: chess/checkers foreground redraw `959b42443c97970bd32cb4e55ae627f62b1e12ea`; timed-handle reset `e99ec520b8770c7dfd086328387e01e34d738110`.
+- Test commits: timer field coverage `e23143712829798e3d240078199d6b2122535166`; background timer assertions `dfccb82a131ec92762143a476ff7381e81f34c60`; active-timer guard `c4e9915a2033bdd61d64780c004352b24365a8c2`; pause/resume assertion `e58551a3f6ec85ffbecc69d232906e865a0242a2`.
+- Portal Static #51280772535 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51280772535.
+- Portal Mobile Browser Smoke #51280772637 SUCCESS: multi-file portal + offline standalone, all 32 core games: https://github.com/grexov2017-sys/Igra/actions/runs/51280772637.
+- Physical Android Chrome/WebView acceptance remains open. Next: continue auditing the remaining game/page timers, RAF and observers without changing server/backend.

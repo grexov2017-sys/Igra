@@ -423,6 +423,7 @@ draw:function(S){
 },
 help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
 };
+// Keep catalog progress/settings backward-compatible across standalone rebuilds.
 function jigsawRead(key,fallback){try{return DB.get(key,fallback);}catch(e){return fallback;}}
 function jigsawWrite(key,value){try{DB.set(key,value);return true;}catch(e){return false;}}
 function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):null,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false,edgesOnly:!!x.edgesOnly};}

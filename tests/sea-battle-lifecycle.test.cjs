@@ -15,6 +15,12 @@ const bs2Open='<script id="bs2JS" type="text/plain">';
 const bs2Start=html.indexOf(bs2Open),bs2End=html.indexOf("</script>",bs2Start);
 assert.ok(bs2Start>=0&&bs2End>bs2Start,"Sea Battle bonus adapter must exist");
 const bs2=html.slice(bs2Start+bs2Open.length,bs2End);
+assert.match(bs2,/function startWatch\(\)\{\s*if\(D\.hidden\|\|watchTimer\|\|!isSea\(\)\)return;\s*watchActive=true;watchTimer=setInterval\(watchTick,400\);\}/);
+assert.match(bs2,/watchObserver=new W\.MutationObserver\(syncWatch\)/);
+assert.match(bs2,/D\.addEventListener\("visibilitychange",watchVisibility\)/);
+assert.match(bs2,/g\.stop=function\(\)\{stopWatch\(\);/);
+assert.doesNotMatch(bs2,/setInterval\(function\(\)\{\s*if\(!isSea\(\)\)return;/,
+  "Sea Battle bonus adapter must not keep a page-wide 400ms timer");
 assert.match(s2,/function startWatch\(\)\{if\(D\.hidden\|\|watchTimer\)return;watchTimer=setInterval\(watchTick,250\);\}/);
 assert.match(s2,/function stopWatch\(\)\{if\(watchTimer\)\{clearInterval\(watchTimer\);watchTimer=0;\}\}/);
 assert.match(s2,/if\(!S\)\{stopWatch\(\);return;\}/);

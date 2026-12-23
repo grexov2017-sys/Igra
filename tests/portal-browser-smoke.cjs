@@ -286,8 +286,10 @@ const {chromium}=require("playwright");
      const cell=await page.evaluate(()=>{const s=Play.state;if(!s)return{error:"crossword state missing"};for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++)if(s.grid[r][c]!==null&&!s.user[r][c])return{r,c,answer:s.grid[r][c]};return{error:"no empty writable crossword cell"};});
      if(cell.error)failures.push("crossword: "+cell.error);
      else{
-      const input=page.locator('#stage .cw .cwc:not(.black) input[aria-label="Клетка '+(cell.r+1)+','+(cell.c+1)+'"]');
-      await input.fill(cell.answer);
+      const selector='#stage .cw .cwc:not(.black) input[aria-label="Клетка '+(cell.r+1)+','+(cell.c+1)+'"]';
+      await page.locator(selector).click();
+      await page.locator(selector).fill(cell.answer);
+      await page.waitForFunction(p=>Play.state?.user?.[p.r]?.[p.c]===p.answer,cell,{timeout:2000});
       const entered=await page.evaluate(p=>({value:Play.state?.user?.[p.r]?.[p.c],shown:document.querySelector('#stage .cw input[aria-label="Клетка '+(p.r+1)+','+(p.c+1)+'"]')?.value}),cell);
       if(entered.value!==cell.answer||entered.shown!==cell.answer)failures.push("crossword: letter entry did not update game state and UI: "+JSON.stringify({cell,entered}));
       else{

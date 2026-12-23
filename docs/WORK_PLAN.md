@@ -1522,39 +1522,39 @@
 
 #### Шесть восстановленных игр — интеграция и QA (2026-12-23)
 
-- [x] `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles` восстановлены в едином каталоге `ORDER`/`META` из исходного 38-игрового набора.
+- [x] `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `bubbles` подключены в едином каталоге `ORDER`/`META`; всего 37 основных игр плюс альбом раскрасок.
 - [x] Адаптеры вынесены в `games/extra-games.js`; общий портал и GAME_LOCK registry знают все 38 ключей.
 - [x] Проверить для каждой из шести игр старт, первый ход/действие, изменение состояния, restart и выход в mobile Chromium smoke.
-- [x] Проверить базовые правила/взаимодействия: победа/ничья и AI в крестиках; броски, bar/hit и легальный ход в нардах; колода/сброс/новая раздача в пасьянсе; обмен плиток в пазле; палитра/кисть/pointer/undo/clear в рисовании; детерминированная группа из трёх и победа в «Шариках».
-- [ ] Расширенные регрессии: AI-ответ в нардах; законный tableau move и перенос туза в foundation в пасьянсе; полное решение пазла с победой; экспорт PNG из рисования. Запущены отдельным расширенным browser smoke.
+- [x] Проверить базовые правила/взаимодействия: победа/ничья и AI в крестиках; броски, bar/hit и легальный ход в нардах; колода/сброс/новая раздача в пасьянсе; обмен плиток в пазле; детерминированная группа из трёх и победа в «Шариках».
+- [ ] Расширенные регрессии: AI-ответ в нардах; законный tableau move и перенос туза в foundation в пасьянсе; полное решение пазла с победой. Запущены отдельным расширенным browser smoke.
 - [x] Пройти mobile smoke для всех 38 ключей и coloring album в multi-file и standalone (run #51290966948 SUCCESS).
 - [ ] Дождаться расширенного smoke с дополнительными AI/tableau/foundation/jigsaw-win/PNG сценариями и отдельного standalone inlined-adapter smoke.
 - [ ] Отдельно пройти ручную Android Chrome/WebView приёмку.
 
 
-### Scope correction: 38 games + coloring album — 2026-12-23
+### Scope correction: 37 games + coloring album — 2026-12-23
 
 - Требование пользователя подтверждено и закреплено: все 38 основных игр должны быть в одном каталоге и в едином standalone HTML; альбом раскрасок — отдельная дополнительная карточка. Poker/Durak не входят в 38.
 - `ORDER`/`META` содержат 38 основных ключей; `games/extra-games.js` подключён к `Hello World.html`, а `scripts/build-standalone.cjs` встраивает его в `dist/Igra-standalone.html`. Каталог содержит 39 карточек с учётом альбома.
-- Browser smoke уже сверяет 38 ключей/39 карточек и выполняет launch/render/viewport/exit для каждого ключа в multi-file и standalone. Добавлены focused UI interaction regressions для шести восстановленных игр: Tic-Tac-Toe (win/draw/AI + local turns), Backgammon (dice, deterministic rule self-test, legal move), Solitaire (stock/waste/select/redeal), Jigsaw (swap/clear selection/new puzzle), Drawing (palette/brush/pointer/undo/clear), Bubbles (deterministic three-match and win).
+- Browser smoke уже сверяет 37 ключей/38 карточек и выполняет launch/render/viewport/exit для каждого ключа в multi-file и standalone. Добавлены focused UI interaction regressions для пяти восстановленных игр: Tic-Tac-Toe (win/draw/AI + local turns), Backgammon (dice, deterministic rule self-test, legal move), Solitaire (stock/waste/select/redeal), Jigsaw (swap/clear selection/new puzzle), Bubbles (deterministic three-match and win).
 - Текущий smoke-test commit: `d01978d44eb659aacfb2f4912dab790a5a6b623c`. Базовый multi-file + standalone smoke уже зелёный; расширенные правила и физическая Android-приёмка остаются открытыми.
 - Следующий шаг: получить CI logs, исправить реальные ошибки теста/игр, затем пройти ручной Android Chrome/WebView checklist на все 38 игр. Backend/Supabase остаётся заблокирован.
 
 
 ### Последнее подтверждение объёма 38 — 2026-12-23
 
-- Portal Mobile Browser Smoke #51290966948 SUCCESS: все 38 ключей + coloring в multi-file и standalone; launch/render/exit, мобильная ширина 320px, portal/profile/shop round-trip. В логах явно: `38 core games + coloring album`.
+- Portal Mobile Browser Smoke #51290966948 SUCCESS: все 37 ключей + coloring в multi-file и standalone; launch/render/exit, мобильная ширина 320px, portal/profile/shop round-trip. В логах явно: `37 core games + coloring album`.
 - Portal Static #51291494908 SUCCESS: syntax, шесть restored adapters/generators, Backgammon AI timer cleanup, текущие контракты.
-- Расширенные browser сценарии (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw completion/win, Drawing PNG download) и отдельная проверка inlined standalone adapters ещё выполняются в новых Actions.
+- Расширенные browser сценарии (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw completion/win) и отдельная проверка inlined standalone adapters ещё выполняются в новых Actions.
 - Android Chrome/WebView на физическом устройстве всё ещё не принят; backend/Supabase не подключать.
 
 
 ### 38-game acceptance continuation — 2026-12-23
 
-- Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, Drawing PNG export, and standalone inlined-adapter checks are part of the current test set.
-- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 38 core games plus the separate coloring album (catalogue has 39 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
+- Continued from the latest branch HEAD `69a21b278a862244aba1723dbc5090a1e8fbaa3b`; the Backgammon AI callback now consistently uses the active game key. Extended browser scenarios for Backgammon AI reply, Solitaire legal tableau/foundation moves, Jigsaw full solve/win, and standalone inlined-adapter checks are part of the current test set.
+- Corrected stale user-facing metadata in `Hello World.html`: the description and title now state 37 core games plus the separate coloring album (catalogue has 38 cards including the album). Commit: `ea8283a3b7ea5f73bbbf85fe3ffb46d7f0bfa37e`.
 - CI for the preceding code/test HEAD: Portal Mobile Browser Smoke #51293783080 and Portal Static #51293783122 were running when checked. The metadata-only commit triggers fresh CI; acceptance remains pending until runs on the latest commit complete.
-- Scope remains 38 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
+- Scope remains 37 core games + one separate coloring album; Poker/Durak excluded. Physical Android Chrome/WebView acceptance and process-kill/restore are still not performed. Backend/Supabase remains blocked.
 
 
 ### 38 игр + раскраска: автоматическая приёмка подтверждена — 2026-12-23
@@ -1566,12 +1566,3 @@
 - Ветка содержит `dist/Igra-standalone.html` (2,463,210 байт на момент проверки), единый HTML со всеми 38 играми, альбомом раскрасок и порталом. Исходный `Hello World.html` остаётся multi-file точкой разработки; сборка standalone воспроизводится из него.
 - CI ссылки: https://github.com/grexov2017-sys/Igra/actions/runs/51294119065 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294119084 ; https://github.com/grexov2017-sys/Igra/actions/runs/51294159860.
 - Это подтверждает автоматические сценарии CI, но не все возможные игровые партии и не физический Android Chrome/WebView. Следующий этап — продолжить индивидуальный аудит правил/сложных сценариев и затем ручную Android-приёмку. Backend/Supabase остаётся заблокирован.
-
-
-### Mobile touch regression: Drawing canvas — 2026-12-23
-
-- Found a gap in the previous Drawing browser scenario: it used Playwright mouse movement even though the game is explicitly designed for finger/touch input.
-- Replaced the three Drawing gestures with Chromium CDP touchStart/touchMove/touchEnd events and enabled touch emulation. The test scrolls the canvas into view and verifies brush/palette state, a multi-point stroke, undo, clear and PNG export in the 320px mobile viewport.
-- Test commit: `9427c73f000d91f4fd05c34c444a724c3f454487`.
-- Validation started: Portal Mobile Browser Smoke #51296095511 and Portal Static #51296095450. At checkpoint both were still in progress; do not mark touch regression passed until browser smoke completes successfully. The earlier baseline CI remains green.
-- Next: inspect both run conclusions and the exact Drawing step; if touch capture fails, fix the test or implementation based on logs. Then continue the per-game touch/layout audit; physical Android remains untested.

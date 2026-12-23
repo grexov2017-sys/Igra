@@ -6,9 +6,9 @@ Source blob SHA: `86dbfd386766231c0fdff8083cc7085a81059347`
 
 ## Scope
 
-This is an inventory of the 38 core entries registered in `ORDER`/`META`. The coloring album is a separate additional module. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
+This is an inventory of the 37 core entries registered in `ORDER`/`META`. The coloring album is a separate additional module. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
 
-## Existing catalog — 38 core games
+## Existing catalog — 37 core games
 
 | # | Key | Display name | Description in source |
 |---:|---|---|---|
@@ -48,8 +48,7 @@ This is an inventory of the 38 core entries registered in `ORDER`/`META`. The co
 | 34 | `backgammon` | Нарды | Кости, шашки и движение по кругу |
 | 35 | `solitaire` | Пасьянс | Классический пасьянс Косынка |
 | 36 | `jigsaw` | Пазлы | Собирай картинку из фрагментов |
-| 37 | `drawing` | Рисование | Свободное творчество на холсте |
-| 38 | `bubbles` | Шарики | Прицеливайся и собирай группы цветов |
+| 37 | `bubbles` | Шарики | Прицеливайся и собирай группы цветов |
 
 ## Findings confirmed so far
 
@@ -142,13 +141,6 @@ Keep the current economy working until a replacement is implemented and tested. 
 - The 38 core portal games and their shared portal infrastructure are retained; the coloring album is an additional module.
 
 
-## Scope correction — all 38 games are required (2026-12-23)
+## Active scope — 37 games plus coloring album
 
-The user explicitly requires all 38 original games in one catalogue. Six games previously absent from the redesign branch have been restored from the 38-key source registry: `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`. They are loaded from `games/extra-games.js`, registered in `ORDER`, `META`, and `GAME_LOCK`, and assigned portal categories. The coloring album remains an additional 39th catalogue entry. Poker and Durak remain excluded and are not among these 38.
-
-Initial automated acceptance is now green: Mobile Browser Smoke #51290966948 successfully launched, rendered and exited all 38 core games plus coloring in both multi-file and standalone builds; it also ran targeted first-action/rules scenarios for the six restored games. Portal Static #51291494908 passed the six-engine generator/rule and Backgammon timer-cleanup checks. Expanded scenarios (Backgammon AI reply, Solitaire tableau/foundation, Jigsaw final win, Drawing PNG export) and a dedicated assertion that all 38 adapters are inlined in standalone are still pending. Android remains a separate manual acceptance step.
-
-
-## Acceptance scope — all 38 games
-
-The active catalogue is exactly the 38 core keys listed above, plus the separate coloring album. `games/extra-games.js` supplies `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, and `bubbles`. The standalone builder must inline this module; the multi-file and standalone browser smoke must iterate all 38 keys. A catalogue entry, adapter registration, or successful generic render is not sufficient proof of rules correctness: each restored game also needs a focused interaction/rules regression and physical Android acceptance remains open.
+The active catalogue contains 37 core games listed above and one separate coloring album (38 catalogue entries total). The five restored adapters in `games/extra-games.js` are `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, and `bubbles`. The standalone builder inlines this module; multi-file and standalone browser smoke iterate every active key. A catalogue entry, adapter registration, or generic render is not sufficient proof of rules correctness: each restored game needs focused interaction/rules regression, and physical Android acceptance remains a separate pending step. Poker and Durak remain excluded.

@@ -1293,3 +1293,14 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Static checks #1381, #1382 and #1383 passed; #1383 is on the same commit as #515. https://github.com/grexov2017-sys/Igra/actions/runs/51257005225.
 - #514's first lifecycle selector used the legacy display name and failed before opening the game; selector was corrected to the active branded title and #515 passed. No gameplay defect was found from that failure.
 - Physical Android Chrome/WebView acceptance remains outstanding. No backend/Supabase/OAuth or user-save migration was performed.
+
+
+### Повторная приёмка всех игровых UI-действий и адаптивности — 2026-12-23
+
+- Source commit: `e536c220ebf95071855c9413e4511c8de4125013`.
+- Browser smoke #51258694965 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51258694965. Оба этапа job завершились: multi-file portal и offline standalone HTML. Проверены все 32 основные игры и альбом раскрасок, включая запуск из каталога, game-specific UI, действия через видимые controls/board/input, изменение состояния и выход обратно в каталог.
+- В игровом цикле проверены три viewport (844×390, 390×844, 320×720), отсутствие горизонтального overflow, сохранение активной игры и blur/focus. Отдельно каждый из пяти разделов портала прошёл sweep на 320×720, 360×800, 390×844, 430×932 и 844×390.
+- Static checks #51258694818 SUCCESS: 48 workflow steps (45 substantive checks), включая campaign generators, игровые правила и lifecycle, Chess/Checkers, coloring, standalone build и source/assets contracts. https://github.com/grexov2017-sys/Igra/actions/runs/51258694818.
+- Workflow успешно завершил offline standalone smoke и шаг проверки/публикации сборки; актуальный `dist/Igra-standalone.html` присутствует в ветке.
+- Это сильное автоматизированное browser acceptance, но не полный тест каждого уровня/режима/исхода и не физическая Android-приёмка. Android Chrome/WebView, длительные сессии, реальные background/kill/restore и расширенная accessibility-проверка остаются открытыми.
+- Backend/Supabase/OAuth/production, `main` и пользовательские данные не затрагивались. Серверную интеграцию не начинать до ручной HTML/Android-приёмки.

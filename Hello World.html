@@ -33007,8 +33007,10 @@ draw:function(S){
   return out;
  }
  function evaluateBackgammonPosition(pos){
+  /* Положительная оценка выгодна синему ИИ (-1), отрицательная — белому. */
   var score=0,bluePips=pos.bar[-1]*25,whitePips=pos.bar[1]*25;
-  var blueBlots=0,whiteBlots=0,blueHomePoints=0,prime=0,bestPrime=0;
+  var blueBlots=0,whiteBlots=0,blueHomePoints=0,whiteHomePoints=0;
+  var blueAnchors=0,bluePrime=0,whitePrime=0,bestBluePrime=0,bestWhitePrime=0;
   for(var i=0;i<24;i++){
    var v=pos.p[i];
    if(v<0){
@@ -33016,27 +33018,36 @@ draw:function(S){
     if(v===-1)blueBlots++;
     if(v<=-2){
      if(i<=5)blueHomePoints++;
-     prime++;bestPrime=Math.max(bestPrime,prime);
-    }else prime=0;
+     if(i>=18)blueAnchors++;
+     bluePrime++;bestBluePrime=Math.max(bestBluePrime,bluePrime);
+    }else bluePrime=0;
+    whitePrime=0;
    }else if(v>0){
     whitePips+=v*(24-i);
     if(v===1)whiteBlots++;
-   }else prime=0;
+    if(v>=2){
+     if(i>=18)whiteHomePoints++;
+     whitePrime++;bestWhitePrime=Math.max(bestWhitePrime,whitePrime);
+    }else whitePrime=0;
+    bluePrime=0;
+   }else{bluePrime=0;whitePrime=0;}
   }
   score-=bluePips*0.14;
   score+=whitePips*0.10;
   score+=pos.off[-1]*11+pos.bar[1]*5.5;
   score-=blueBlots*2.35;
   score+=whiteBlots*1.65;
-  score+=blueHomePoints*1.15;
-  score+=Math.max(0,bestPrime-1)*1.1;
-  for(var p=0;p<24;p++)if(pos.p[p]===-1){
-   var threatened=false;
-   for(var d=1;d<=6;d++){
-    var from=p-d;
-    if(from>=0&&pos.p[from]>0){threatened=true;break;}
+  score+=blueHomePoints*1.45+blueAnchors*0.8;
+  score-=whiteHomePoints*1.2;
+  score+=Math.max(0,bestBluePrime-1)*1.35;
+  score-=Math.max(0,bestWhitePrime-1)*1.0;
+  /* Учитываем реальную дальность удара обоих цветов по одиночной шашке. */
+  for(var p=0;p<24;p++){
+   if(pos.p[p]===-1){
+    for(var d=1;d<=6;d++){var blueFrom=p+d;if(blueFrom<24&&pos.p[blueFrom]<-0){score-=2.2;break;}}
+   }else if(pos.p[p]===1){
+    for(var d2=1;d2<=6;d2++){var whiteFrom=p-d2;if(whiteFrom>=0&&pos.p[whiteFrom]>0){score+=2.0;break;}}
    }
-   if(threatened)score-=2.2;
   }
   return score;
  }

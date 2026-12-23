@@ -627,13 +627,23 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="bulls"){
+     await page.waitForFunction(()=>Play.stateType==="bulls"&&!Play.lock&&!Play._won&&Play.state?.cur?.length===Play.state?.len,null,{timeout:5000});
      const secret=await page.evaluate(()=>Play.state?.secret||"");
      if(!/^[0-9]{3,5}$/.test(secret))failures.push("bulls: generated secret code is invalid: "+secret);
      else{
-      for(let i=0;i<secret.length;i++)await page.locator('#stage input[aria-label="Цифра '+(i+1)+'"]').fill(secret[i]);
-      await page.locator("#stage .acts button").filter({hasText:"Проверить"}).click();
-      const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,guess:Play.state?.rows?.[0]?.g,len:Play.state?.len}));
-      if(!won.over||won.tries!==1||won.rows!==1||won.guess!==secret)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
+      for(let i=0;i<secret.length;i++){
+       const input=page.locator('#stage .blg input[aria-label="Цифра '+(i+1)+'"]');
+       await input.click();
+       await input.pressSequentially(secret[i]);
+      }
+      const entered=await page.evaluate(()=>({cur:Play.state?.cur?.join(""),lock:Play.lock,active:Play.stateType}));
+      if(entered.cur!==secret)failures.push("bulls: on-screen digit inputs did not update the active game state: "+JSON.stringify({secret,entered}));
+      else{
+       await page.locator("#stage .acts button").filter({hasText:"Проверить"}).last().click();
+       await page.waitForFunction(()=>Play.state?.tries===1||Play.state?.over===true,null,{timeout:3000});
+       const won=await page.evaluate(()=>({over:Play.state?.over,tries:Play.state?.tries,rows:Play.state?.rows?.length,guess:Play.state?.rows?.[0]?.g,len:Play.state?.len,lock:Play.lock}));
+       if(!won.over||won.tries!==1||won.rows!==1||won.guess!==secret)failures.push("bulls: correct code did not complete the round after one UI submission: "+JSON.stringify(won));
+      }
      }
     }
     if(key==="maze"){

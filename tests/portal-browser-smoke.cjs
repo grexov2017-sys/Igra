@@ -109,6 +109,7 @@ const {chromium}=require("playwright");
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
     await page.waitForTimeout(100);
     if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
+    try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
      const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root",coloring:".card.rise"};
@@ -125,7 +126,6 @@ const {chromium}=require("playwright");
       stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
      };
     });
-    try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
     if(key==="jigsaw")await page.waitForFunction(()=>{const p=document.querySelector('#stage [data-game-root="jigsaw"] [data-piece-id]');return!!p&&p.getBoundingClientRect().width>1;});
     await page.screenshot({path:path.join(screenshotDir,screenshotSet+"-"+key+".png")});
     if(!start.hasState||start.type!==key||start.stateType!==key)failures.push(key+": game state failed to start "+JSON.stringify(start));

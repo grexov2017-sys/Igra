@@ -89,7 +89,7 @@ draw:function(S){
  function point(i){var v=S.p[i],b=gameBtn((i+1)+"\n"+(v?(v>0?"⚪":"🔵")+" "+Math.abs(v):"·"),function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.dice.length){toast("Сначала брось кости");return;}if(S.bar[S.turn]>0){if(S.sel&&S.sel.from==="bar")return moveTo(i);toast("Сначала выбери шашку с бара");return;}if(!S.sel){if(v*S.turn>0){S.sel={from:"point",idx:i};G.backgammon.draw(S);}else toast("Выбери свою шашку");return;}if(S.sel.from==="point"&&S.sel.idx===i){S.sel=null;G.backgammon.draw(S);return;}if(v*S.turn>0){var src=S.sel.from==="bar"?null:S.sel.idx,dist=src===null?(S.turn===1?i+1:24-i):Math.abs(i-src),directionOk=src===null||i===src+S.turn*dist;if(directionOk&&S.dice.indexOf(dist)>=0&&S.p[i]*S.turn>=-1){moveTo(i);return;}S.sel={from:"point",idx:i};G.backgammon.draw(S);return;}moveTo(i);},"btn btn-sm");b.style.cssText="min-width:0;min-height:72px;padding:5px 2px;white-space:pre-line;font-size:clamp(12px,3.2vw,16px);background:"+(S.sel&&S.sel.from==="point"&&S.sel.idx===i?"#f4b52d":v>0?"#f2dfbd":v<0?"#537da9":"#25415d")+";color:"+(v?"#17243a":"#fff")+";border:2px solid #8bb9e7";board.appendChild(b);}
  function netTurn(){if(S.mode!=="online"||!window.NetPlay||!NetPlay.inMatch())return true;var n=NetPlay.state();return S.turn===(n.side==="host"?1:-1);}
  function netSave(){if(S.mode==="online"&&window.NetPlay&&NetPlay.inMatch())NetPlay.sendBackgammon(S);}
- function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&(Play.stateType||Play.type)==="backgammon")backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}
+ function finishTurn(){S.turn*=-1;S.dice=[];S.sel=null;if(S.mode==="ai"&&S.turn===-1){S.log="🤖 Компьютер обдумывает ход…";S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&Play.type==="backgammon")backgammonAiTurn();},180);}else S.log="Ход завершён. Теперь "+(S.turn===1?"белые":"синие")+". Брось кости.";netSave();}
  function backgammonAiMoves(){
   var out=[],allHome=true;
   if(S.bar[-1]>0){
@@ -284,7 +284,7 @@ draw:function(S){
  }
  window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,selfTest:backgammonSelfTest};
  function backgammonAiTurn(){
-  if(Play.state!==S||(Play.stateType||Play.type)!=="backgammon"||S.mode!=="ai"||S.turn!==-1)return;
+  if(Play.state!==S||Play.type!=="backgammon"||S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
   ensureBackgammonAdapter();
   var aiLevel=S.aiLevel||"normal";

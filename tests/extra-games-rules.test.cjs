@@ -55,6 +55,11 @@ assert.equal(new Set(allCards.map(x=>x.s+":"+x.v)).size,52,"solitaire deck conta
 
 const jigsawRules=window.UMJigsawRules;
 assert.equal(typeof jigsawRules.stableCatalogItems,"function","jigsaw exports stable catalog sequencing");
+assert.equal(typeof jigsawRules.catalogStatus,"function","jigsaw exposes stable catalog status composition");
+const missingStatus=jigsawRules.catalogStatus({unlocked:2,completed:{a:true}},{uniqueCount:8,complete:false},8,1);
+assert.match(missingStatus,/Следующая картинка в очереди временно недоступна/,"jigsaw keeps the missing-sequence warning in the final catalog status");
+assert.match(missingStatus,/Её место сохранено, уровни не пропускаются/,"jigsaw status explains that the missing slot is preserved");
+assert.doesNotMatch(jigsawRules.catalogStatus({unlocked:1,completed:{}},{uniqueCount:8,complete:false},8,-1),/временно недоступна/,"jigsaw does not show a missing-image warning when the sequence is complete");
 const firstBatch=[{id:"a"},{id:"b"},{id:"c"}];
 const ordered1=jigsawRules.stableCatalogItems("nature",firstBatch);
 assert.deepEqual(Array.from(ordered1,x=>x.id),["a","b","c"],"first catalog load establishes stable order");

@@ -756,10 +756,9 @@ const {chromium}=require("playwright");
   const progressSetup=await page.evaluate(()=>{
    const level=Array.from({length:ORDER.length},(_,i)=>i+1).find(n=>levelPlan(n).t==="lights");
    if(!level)return{error:"no Lights level found in the first campaign block"};
-   Save.d.level=level;Save.put();Screens.menu();return{level};
+   Save.d.level=level;Save.put();Play.startLevel(level);return{level};
   });
   assert.ok(!progressSetup.error,"a deterministic Lights campaign level is available: "+progressSetup.error);
-  await page.locator("#stage .stack button").first().click();
   await page.waitForFunction(()=>Play.type==="lights"&&!!Play.state,{timeout:5000});
   const lightSolution=await page.evaluate(()=>Play.state?.sol?.map((v,i)=>v?i:-1).filter(i=>i>=0)||[]);
   assert.ok(lightSolution.length>0,"Lights campaign exposes a non-empty minimum solution");

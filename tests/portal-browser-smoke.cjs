@@ -662,7 +662,7 @@ const {chromium}=require("playwright");
      let simulatedHidden=false;
      Object.defineProperty(document,"hidden",{configurable:true,get:()=>simulatedHidden});
      Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>simulatedHidden?"hidden":"visible"});
-     const timerFields={chain:"cdT",maze:"tmr",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr",stroop:"timer"};
+     const timerFields={chain:"cdT",schulte:"tmr",mines:"tmr",nono:"tmr",cross:"tmr"};
      const timerField=timerFields[Play.type]||null;
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
      const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,timer:timerValue()};

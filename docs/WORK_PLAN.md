@@ -1372,3 +1372,26 @@
 - Static checks #51273955459 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51273955459.
 - Responsive viewport sweep прошёл в обоих вариантах; standalone собран из текущего source и успешно проверен offline. Изменён только browser smoke test; игровой source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Android Chrome/WebView и ручное тестирование сенсорного pointercancel на физическом устройстве остаются открытыми.
+
+
+## Текущая точка продолжения — 2026-12-23 (восстановление по полному плану)
+
+- Источник истины: эта папка `docs/` в ветке `redesign/portal-foundation`; основной план — `docs/WORK_PLAN.md`, инструкции — `AGENTS.md`. Не использовать нумерацию «этап 39» из постороннего контекстного файла.
+- Рабочая ветка HEAD на момент записи: `574593be695f800b56b5271d3b93d03201fe05a2` (`test: cover Snake background fallback contract`).
+- Ветка и HEAD проверены; `main` не менялся.
+- Исправление Snake на commit `8cdc2b72d3061a10fe17108a4f46a89f0b6b67d7` сохраняет legacy fallback pause для старого state shape, при этом активный 2D adapter продолжает использовать `state.sn`.
+- Regression assertion commit `574593be695f800b56b5271d3b93d03201fe05a2` проверяет оба контракта.
+- Portal Static #51275710893 — SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51275710893.
+- Portal Mobile Browser Smoke #51275688159 — SUCCESS: multi-file portal и offline standalone, все 32 основные игры; https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
+- Coloring Album Checks #51275687997 — SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51275687997.
+- Эти проверки не являются ручной Android/WebView-приёмкой.
+
+### Следующий пункт по рабочему плану
+
+Продолжить lifecycle-аудит page-level/game adapters: найти следующий конкретный долгоживущий таймер, RAF или observer, подтвердить его владельца и жизненный цикл (active screen, hidden/background, exit, stale callbacks), затем добавить воспроизводимую регрессию. Не удалять интервалы без подтверждения, что они не нужны в других режимах. После изменения — Portal Static, Coloring Album Checks при затрагивании альбома, Mobile Browser Smoke, standalone parity и запись результатов.
+
+### Открытые gate
+
+- Ручная приёмка на настоящем Android Chrome/WebView (сенсор, ориентация, фон/возврат, перезапуск, сохранения) — не выполнена этой средой.
+- Полный ручной визуальный осмотр touch targets и всех исходов игр — остаётся открытым.
+- Backend/Supabase и `main` не трогать до завершения HTML-приёмки и отдельного разрешения.

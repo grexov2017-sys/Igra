@@ -641,7 +641,7 @@ const {chromium}=require("playwright");
      if(interaction.error||!interaction.undo||!interaction.painted||!interaction.restored)failures.push("coloring: touch paint/undo interaction failed: "+JSON.stringify(interaction));
     }
     // Every game must survive viewport rotation/resizing and a background/foreground cycle.
-    for(const viewport of [{width:844,height:390},{width:390,height:844},{width:320,height:720}]){
+    for(const viewport of [{width:320,height:568},{width:360,height:800},{width:390,height:844},{width:430,height:932},{width:844,height:320},{width:320,height:720}]){
      await page.setViewportSize(viewport);
      const responsiveGame=await page.evaluate(()=>({
       type:Play.type,hasState:!!Play.state,

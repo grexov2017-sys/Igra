@@ -5,6 +5,11 @@
 
 ## Текущий статус автоматической проверки — 2026-12-23
 
+- Browser smoke #51262729870 SUCCESS: multi-file + offline standalone; все 32 игры + альбом; campaign win в «НеоОгни» и сохранение следующего уровня после reload. https://github.com/grexov2017-sys/Igra/actions/runs/51262729870.
+- Static checks #51262729877 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51262729877.
+- Browser smoke #51262183340 SUCCESS: все игры и альбом проверены на шести мобильных/landscape viewport. https://github.com/grexov2017-sys/Igra/actions/runs/51262183340.
+- Физическая Android Chrome/WebView-приёмка, ручная проверка touch targets и process kill/restore остаются открытыми.
+
 - Browser smoke #51262729870 SUCCESS на commit `20ece5bcd7df1e7c9fdc10f2b3ca8a936788dffd`: multi-file portal + offline standalone, все 32 игры + альбом, реальные UI-ходы, visibility/timer lifecycle и победа на кампанийном уровне с сохранением следующего уровня после reload. https://github.com/grexov2017-sys/Igra/actions/runs/51262729870.
 - Static checks #51262729877 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51262729877.
 - Физическая Android Chrome/WebView-приёмка, реальный background/kill/restore и комплексная accessibility-проверка остаются открытыми.

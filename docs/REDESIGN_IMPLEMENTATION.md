@@ -1345,3 +1345,11 @@ Both embedded card projects now consume the portal's equipped premium theme toke
 - Промежуточный #51262348897 упал на селекторе тестовой обвязки: legacy `Screens.menu()` не вывел ожидаемый `.stack button` в portal stage. Исправление запускает детерминированный уровень через level runner, но победа по-прежнему выполняется настоящими UI-нажатиями на клетки; актуальный multi-file + standalone #51262729870 прошёл. Это не дефект игры.
 - Изменён только browser test; locked game source, `Hello World.html`, `main`, backend/Supabase/OAuth/production и пользовательские данные не менялись.
 - Физическая Android Chrome/WebView-приёмка и реальное background/kill/restore остаются открытыми.
+
+
+### Playwright: индивидуальная компоновка всех игр на мобильных viewport — 2026-12-23
+
+- Browser smoke #51262183340 SUCCESS: для каждой из 32 игр и альбома выполнен resize sweep 320×568, 360×800, 390×844, 430×932, 844×320 и 320×720; проверяются overflow документа, ширина stage, сохранность сессии и скрытость portal nav. https://github.com/grexov2017-sys/Igra/actions/runs/51262183340.
+- Campaign persistence acceptance #51262729870 SUCCESS: «НеоОгни» решается реальными UI taps, следующий уровень сохраняется после reload; оба режима (multi-file и offline standalone) прошли. https://github.com/grexov2017-sys/Igra/actions/runs/51262729870.
+- Static checks #51262183332 и #51262729877 SUCCESS, по 48 шагов.
+- Это автоматизированная Chromium-проверка геометрии и одной campaign win path, не ручная оценка touch targets/обрезаний на устройстве и не полное покрытие всех игровых исходов. Android Chrome/WebView остаётся обязательной ручной приёмкой.

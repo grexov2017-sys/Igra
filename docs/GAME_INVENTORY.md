@@ -1,49 +1,55 @@
 # Game inventory — initial source audit
 
 Branch: `redesign/portal-foundation`
-Source: `Hello World.html` (32,160 lines; 2,138,134 characters at audit time)
+Source: `Hello World.html` (source now includes external `games/extra-games.js`; lengths are tracked by current Git blobs)
 Source blob SHA: `86dbfd386766231c0fdff8083cc7085a81059347`
 
 ## Scope
 
-This is an inventory of the 32 entries registered in the existing `META` catalog. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
+This is an inventory of the 38 core entries registered in `ORDER`/`META`. The coloring album is a separate additional module. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
 
-## Existing catalog
+## Existing catalog — 38 core games
 
 | # | Key | Display name | Description in source |
 |---:|---|---|---|
-| 1 | `lights` | НеоОгни | Погаси все лампы |
-| 2 | `rebus` | РеБуС | Числа прячут слова |
-| 3 | `anagram` | АнаГраМ | Собери слово из букв |
-| 4 | `riddles` | ЗагаДки | Народные и авторские |
-| 5 | `quiz` | УмСчёт | Счёт в уме |
-| 6 | `pattern` | УзоРы | Запомни и повтори |
-| 7 | `matches` | СпичКи | Переложи одну спичку |
-| 8 | `wordsearch` | СловоЛов | Найди слова свайпом |
-| 9 | `wordle` | 5БуКв | 6 попыток на слово |
-| 10 | `sudoku` | СуДоКу | 9×9, одно решение |
-| 11 | `cryptogram` | КрипТо | Расшифруй цитату |
-| 12 | `g2048` | Слияние+ | Свайп и слияние |
-| 13 | `tetris` | TeТраПад | Стакан, линии, рекорд |
-| 14 | `sea` | МорБой | Флот, залпы, умный ИИ |
-| 15 | `mines` | СаПёр | Мины, флажки, первый клик безопасен |
-| 16 | `p15` | ПятНашки | Собери порядок за минимум ходов |
-| 17 | `memory` | Пара+ | Открой все пары карточек |
-| 18 | `hanoi` | Ханой+ | Перенеси пирамиду по правилам |
-| 19 | `bulls` | Быки&Коровы | Взломай секретный код |
-| 20 | `nono` | НоноГраМ | Японский кроссворд по числам |
-| 21 | `snake` | ЗмейКа | Расти и не врежься |
-| 22 | `sokoban` | ЯщеДром | Толкай ящики на цели |
-| 23 | `schulte` | Шульте+ | Найди числа по порядку |
-| 24 | `stroop` | Струп+ | Цвет слова, а не смысл |
-| 25 | `maze` | ЛабиРинт | Проведи к выходу свайпом |
-| 26 | `cross` | КроссВорд | Сетка слов по подсказкам |
-| 27 | `chain` | ЦепочКи | Считай цепочку в уме |
-| 28 | `react` | РеакЦия | Жми точно в момент сигнала |
-| 29 | `chess` | ШахМаты | Полные правила и сильный ИИ |
-| 30 | `checkers` | ШашКи | Русские · летающие дамки |
-| 31 | `block` | БлокПазл+ | 10×10 · сжигай линии |
-| 32 | `gems` | КрисТаллы | Три в ряд · бонусы и каскады |
+| 1 | `tictactoe` | Крестики-нолики | Играй против ИИ или вдвоём |
+| 2 | `lights` | НеоОгни | Погаси все лампы |
+| 3 | `rebus` | РеБуС | Числа прячут слова |
+| 4 | `anagram` | АнаГраМ | Собери слово из букв |
+| 5 | `riddles` | ЗагаДки | Народные и авторские |
+| 6 | `quiz` | УмСчёт | Счёт в уме |
+| 7 | `pattern` | УзоРы | Запомни и повтори |
+| 8 | `matches` | СпичКи | Переложи одну спичку |
+| 9 | `wordsearch` | СловоЛов | Найди слова свайпом |
+| 10 | `wordle` | 5БуКв | 6 попыток на слово |
+| 11 | `sudoku` | СуДоКу | 9×9, одно решение |
+| 12 | `cryptogram` | КрипТо | Расшифруй цитату |
+| 13 | `g2048` | Слияние+ | Свайп и слияние |
+| 14 | `tetris` | TeТраПад | Стакан, линии, рекорд |
+| 15 | `sea` | МорБой | Флот, залпы, умный ИИ |
+| 16 | `mines` | СаПёр | Мины, флажки, первый клик безопасен |
+| 17 | `p15` | ПятНашки | Собери порядок за минимум ходов |
+| 18 | `memory` | Пара+ | Открой все пары карточек |
+| 19 | `hanoi` | Ханой+ | Перенеси пирамиду по правилам |
+| 20 | `bulls` | Быки&Коровы | Взломай секретный код |
+| 21 | `nono` | НоноГраМ | Японский кроссворд по числам |
+| 22 | `snake` | ЗмейКа | Расти и не врежься |
+| 23 | `sokoban` | ЯщеДром | Толкай ящики на цели |
+| 24 | `schulte` | Шульте+ | Найди числа по порядку |
+| 25 | `stroop` | Струп+ | Цвет слова, а не смысл |
+| 26 | `maze` | ЛабиРинт | Проведи к выходу свайпом |
+| 27 | `cross` | КроссВорд | Сетка слов по подсказкам |
+| 28 | `chain` | ЦепочКи | Считай цепочку в уме |
+| 29 | `react` | РеакЦия | Жми точно в момент сигнала |
+| 30 | `chess` | ШахМаты | Полные правила и сильный ИИ |
+| 31 | `checkers` | ШашКи | Русские · летающие дамки |
+| 32 | `block` | БлокПазл+ | 10×10 · сжигай линии |
+| 33 | `gems` | КрисТаллы | Три в ряд · бонусы и каскады |
+| 34 | `backgammon` | Нарды | Кости, шашки и движение по кругу |
+| 35 | `solitaire` | Пасьянс | Классический пасьянс Косынка |
+| 36 | `jigsaw` | Пазлы | Собирай картинку из фрагментов |
+| 37 | `drawing` | Рисование | Свободное творчество на холсте |
+| 38 | `bubbles` | Шарики | Прицеливайся и собирай группы цветов |
 
 ## Findings confirmed so far
 
@@ -56,8 +62,8 @@ This is an inventory of the 32 entries registered in the existing `META` catalog
 
 ## Shared architecture confirmed
 
-- `ORDER` contains the same 32 keys as `META`; this is the intended catalog order.
-- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 32 games independently contains 3,000 authored levels**.
+- ``ORDER` contains the same 38 core keys as `META`; this is the intended catalog order.
+- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 38 games independently contains 3,000 authored levels**.
 - The common game registry is `G`; game implementations/adapters are registered against these keys. A separate `Play` controller generates and starts games through `G[type]`.
 - Main profile settings are loaded from `um11.save`; aggregate statistics use `um11.stat`. The shared `DB` wrapper reads/writes localStorage and also initializes IndexedDB. This means a redesign must preserve existing storage keys and migration compatibility.
 - The source has a shared `UMX` module described in its own header as economy, shop, skins and appearance settings. Its actual purchase, ownership, equip and reward flows need a separate audit before redesign.
@@ -134,3 +140,10 @@ Keep the current economy working until a replacement is implemented and tested. 
 
 - Mafia Poker Club and Mafia Durak Society have been removed from the repository branch, including dealer models, animation clips, renderer assets, tests, scripts, shop items and embedded launchers.
 - The remaining 32 core portal games and their shared portal infrastructure are retained.
+
+
+## Scope correction — all 38 games are required (2026-12-23)
+
+The user explicitly requires all 38 original games in one catalogue. Six games previously absent from the redesign branch have been restored from the 38-key source registry: `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, `drawing`, `bubbles`. They are loaded from `games/extra-games.js`, registered in `ORDER`, `META`, and `GAME_LOCK`, and assigned portal categories. The coloring album remains an additional 39th catalogue entry. Poker and Durak remain excluded and are not among these 38.
+
+Restoration/registration is not acceptance. The expanded CI must verify every one of the 38 launches and renders, and focused rules/interaction tests must be added for the six restored games. Android remains a separate manual acceptance step.

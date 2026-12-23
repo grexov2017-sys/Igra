@@ -14730,7 +14730,7 @@ var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
-["chain","maze","schulte","nono","cross","pattern","memory","gems"].forEach(function(t){
+["chain","sudoku","maze","schulte","nono","cross","pattern","memory","gems"].forEach(function(t){
 if(activeType===t&&!S.over)G[t].draw(S);});
 if(activeType==="mines"&&!S.over)G.mines.draw(S);
 if(activeType==="chess"&&!S.over&&!S.thinking&&!S.promo&&S.pos.turn===CH.BLACK)G.chess.ai(S);
@@ -14745,7 +14745,7 @@ if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
 if(activeType==="stroop"&&!S.over)clearInterval(S.timer);
 if(activeType==="maze"&&!S.over){clearInterval(S.tmr);clearTimeout(S.hintT);}
-if(["schulte","mines","nono","cross"].indexOf(activeType)>=0)clearInterval(S.tmr);
+if(["sudoku","schulte","mines","nono","cross"].indexOf(activeType)>=0){clearInterval(S.tmr);S.tmr=0;}
 if(activeType==="sea"){clearTimeout(S._t);clearTimeout(S._fitT);}
 if(activeType==="chess"&&!S.over){S._chessAIjob=(S._chessAIjob||0)+1;S._chessAIhintBusy=false;if(S.thinking){ChessBrain.cancel();S.thinking=false;}clearInterval(S.tmr);}
 if(activeType==="checkers"&&!S.over){S._checkersAIjob=(S._checkersAIjob||0)+1;S._checkersAIhintBusy=false;if(S._checkersAItoken){try{S._checkersAItoken.cancel();}catch(e){}S._checkersAItoken=null;}S.thinking=false;clearInterval(S.tmr);}

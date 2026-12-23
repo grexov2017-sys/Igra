@@ -665,7 +665,7 @@ const {chromium}=require("playwright");
      const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null};
      simulatedHidden=true;
      document.dispatchEvent(new Event("visibilitychange"));
-     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null};
+     const background={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null};
      simulatedHidden=false;
      document.dispatchEvent(new Event("visibilitychange"));
      const foreground={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):null,paused:Play.type==="tetris"?!!Play.state?.paused:null,navHidden:!!document.getElementById("umPortalNav")?.hidden};

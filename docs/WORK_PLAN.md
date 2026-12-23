@@ -1585,3 +1585,13 @@
 - Дополнительная сверка опубликованного файла: 37 уникальных `ORDER` ключей точно совпадают с 37 ключами исходника; category map содержит ровно эти 37 ключей + coloring; все пять restored adapters встроены; внешних script src и orphan category keys нет.
 - Автоматический Chromium smoke не заменяет физическую Android Chrome/WebView-приёмку. Реальное устройство, OS process-kill/restore и длительные игровые сессии ещё не проверены. Backend/Supabase остаётся заблокирован.
 - Следующий этап: продолжить индивидуальный source/rules/touch/lifecycle аудит 37 игр, затем выполнить ручной Android checklist. Не объявлять весь проект завершённым только по CI.
+
+
+### Visual-surface acceptance gate for every game — 2026-12-23
+
+- Пользователь уточнил обязательный критерий качества: каждая функция, текстура, логика, физика, графика и отображение должны соответствовать требованиям; наличие карточки и сам факт запуска не являются достаточной приёмкой.
+- В `tests/portal-browser-smoke.cjs` добавлен общий per-game visual-surface gate: game-specific root должен быть видимым и иметь ненулевые размеры; у видимых canvas проверяются backing-store и CSS-размеры. Commit: `e932e80c3de36f8884f83a6f6cd68f0e66e440a1`.
+- Portal Static #51302371149 SUCCESS; Portal Mobile Browser Smoke #51302371165 SUCCESS на этом commit. В multi-file и standalone прошли запуск/отрисовка/выход 37 основных игр + coloring, responsive sweep и offline-проверка; шаг публикации standalone завершён успешно.
+- Текущий standalone blob SHA `2d96cca2b10a38c7343b8dbe6be008ea1ab8c7ea`; в файле 37 уникальных core keys, coloring присутствует, пять restored adapters встроены, внешних script src нет, Poker/Durak отсутствуют.
+- Ограничение: visual-surface gate проверяет существование и геометрию поверхности, но не оценивает художественное качество, точность текстур/цветов или каждый пиксель. Нужен следующий per-game аудит графики, правил, input paths, геометрии/коллизий, resize/orientation и lifecycle. Для игр без физической симуляции проверять их реальные механики, не вводить физику искусственно.
+- Физический Android Chrome/WebView, ручной визуальный осмотр на устройстве, реальное завершение процесса и восстановление после OS kill остаются незавершёнными. Backend/Supabase не подключать.

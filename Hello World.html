@@ -33044,9 +33044,9 @@ draw:function(S){
   /* Учитываем реальную дальность удара обоих цветов по одиночной шашке. */
   for(var p=0;p<24;p++){
    if(pos.p[p]===-1){
-    for(var d=1;d<=6;d++){var blueFrom=p+d;if(blueFrom<24&&pos.p[blueFrom]<-0){score-=2.2;break;}}
+    for(var d=1;d<=6;d++){var whiteFrom=p-d;if(whiteFrom>=0&&pos.p[whiteFrom]>0){score-=2.2;break;}}
    }else if(pos.p[p]===1){
-    for(var d2=1;d2<=6;d2++){var whiteFrom=p-d2;if(whiteFrom>=0&&pos.p[whiteFrom]>0){score+=2.0;break;}}
+    for(var d2=1;d2<=6;d2++){var blueFrom=p+d2;if(blueFrom<24&&pos.p[blueFrom]<0){score+=2.0;break;}}
    }
   }
   return score;

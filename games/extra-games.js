@@ -425,7 +425,7 @@ help:"Пасьянс Косынка: перемещай последовател
 };
 function jigsawRead(key,fallback){try{return DB.get(key,fallback);}catch(e){return fallback;}}
 function jigsawWrite(key,value){try{DB.set(key,value);return true;}catch(e){return false;}}
-function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):4,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false};}
+function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):null,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false};}
 function jigsawProgress(){var p=jigsawRead("um.jigsaw.progress.v1",{});return p&&typeof p==="object"&&!Array.isArray(p)?p:{};}
 function jigsawThemeProgress(theme){var p=jigsawProgress(),x=p[theme];if(!x||typeof x!=="object")x={unlocked:1,completed:{}};if(!x.completed||typeof x.completed!=="object")x.completed={};x.unlocked=Math.max(1,Math.min(100,Number(x.unlocked)||1));return x;}
 function jigsawShuffle(n){var a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return a;}
@@ -497,7 +497,8 @@ draw:function(S){
  themeSelect.style.cssText="flex:1 1 160px;min-width:0;min-height:44px;padding:8px;border:1px solid #34466e;border-radius:10px;background:#10182e;color:#eaf0ff;font:inherit";
  if(catalog&&catalog.themes)catalog.themes.forEach(function(t){var o=E("option");o.value=t.id;o.textContent=t.icon+" "+t.name;themeSelect.appendChild(o);});
  themeSelect.value=S.catalogTheme||"nature";themeSelect.onchange=function(){S.catalogTheme=themeSelect.value;S.image=null;S.imageIndex=-1;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});loadCatalog();};
- catalogHead.appendChild(themeSelect);catalogBox.appendChild(catalogHead);catalogStatus.setAttribute("role","status");catalogStatus.setAttribute("aria-live","polite");catalogStatus.style.margin="8px 0";catalogBox.appendChild(catalogStatus);
+ var allImagesBtn=gameBtn("🌐 Загрузить все 1 000",function(){if(!catalog||typeof catalog.collectAll!=="function")return;allImagesBtn.disabled=true;catalogStatus.textContent="Загружаю 10 категорий последовательно…";catalog.collectAll(function(progress){catalogStatus.textContent="Категория "+progress.index+"/10 · "+progress.theme+" · "+progress.count+"/100 · всего "+progress.loaded+"/1 000";}).then(function(result){allImagesBtn.disabled=false;catalogStatus.textContent="Проверено "+result.uniqueCount+" из 1 000 уникальных изображений. "+(result.complete?"Все категории заполнены.":"Некоторые категории требуют дополнительных результатов Openverse.");loadCatalog();}).catch(function(error){allImagesBtn.disabled=false;catalogStatus.textContent=error.message+" Можно продолжить загрузку выбранной категории отдельно.";});});
+ catalogHead.appendChild(themeSelect);catalogHead.appendChild(allImagesBtn);catalogBox.appendChild(catalogHead);catalogStatus.setAttribute("role","status");catalogStatus.setAttribute("aria-live","polite");catalogStatus.style.margin="8px 0";catalogBox.appendChild(catalogStatus);
  gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";catalogBox.appendChild(gallery);c.appendChild(catalogBox);
  function loadCatalog(){
   if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Открытая коллекция недоступна офлайн. Можно собрать встроенную иллюстрацию; каталог загрузится при подключении к интернету.";return;}

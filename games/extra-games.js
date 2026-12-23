@@ -423,144 +423,107 @@ draw:function(S){
 },
 help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
 };
+function jigsawRead(key,fallback){try{return DB.get(key,fallback);}catch(e){return fallback;}}
+function jigsawWrite(key,value){try{DB.set(key,value);return true;}catch(e){return false;}}
+function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):4,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false};}
+function jigsawProgress(){var p=jigsawRead("um.jigsaw.progress.v1",{});return p&&typeof p==="object"&&!Array.isArray(p)?p:{};}
+function jigsawThemeProgress(theme){var p=jigsawProgress(),x=p[theme];if(!x||typeof x!=="object")x={unlocked:1,completed:{}};if(!x.completed||typeof x.completed!=="object")x.completed={};x.unlocked=Math.max(1,Math.min(100,Number(x.unlocked)||1));return x;}
+function jigsawShuffle(n){var a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return a;}
+function jigsawCreatePieces(n,order,rotation){var a=Array.isArray(order)&&order.length===n*n?order.slice():jigsawShuffle(n);return a.map(function(id,k){return{id:id,x:k%n,y:n+1+Math.floor(k/n),group:id,placed:false,rotation:rotation?Math.floor(Math.random()*4)*90:0};});}
+function jigsawGroupIds(S,id){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return[];return S.pieces.filter(function(x){return x.group===p.group;}).map(function(x){return x.id;});}
+function jigsawMoveGroup(S,id,dx,dy){var ids=jigsawGroupIds(S,id);ids.forEach(function(k){var p=S.pieces.find(function(x){return x.id===k;});p.x+=dx;p.y+=dy;p.placed=false;});return ids;}
+function jigsawMergePlaced(S){var changed=true;while(changed){changed=false;for(var i=0;i<S.pieces.length;i++){var a=S.pieces[i];if(!a.placed)continue;for(var j=i+1;j<S.pieces.length;j++){var b=S.pieces[j];if(!b.placed||a.group===b.group)continue;var ax=a.id%S.n,ay=Math.floor(a.id/S.n),bx=b.id%S.n,by=Math.floor(b.id/S.n);if(Math.abs(ax-bx)+Math.abs(ay-by)===1){var old=b.group;S.pieces.forEach(function(p){if(p.group===old)p.group=a.group;});changed=true;}}}}}
+function jigsawSnap(S,id,tolerance){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return false;var tx=id%S.n,ty=Math.floor(id/S.n),dx=tx-p.x,dy=ty-p.y;if(Math.hypot(dx,dy)>(tolerance||.62))return false;var ids=jigsawGroupIds(S,id),members=S.pieces.filter(function(x){return ids.indexOf(x.id)>=0;});for(var i=0;i<members.length;i++){var m=members[i],mx=m.id%S.n,my=Math.floor(m.id/S.n);if(Math.hypot(m.x+dx-mx,m.y+dy-my)>(tolerance||.62)||m.rotation%360!==0)return false;}members.forEach(function(m){m.x=m.id%S.n;m.y=Math.floor(m.id/S.n);m.placed=true;});jigsawMergePlaced(S);return true;}
+function jigsawHint(S,id){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return false;var ids=jigsawGroupIds(S,id);S.pieces.filter(function(x){return ids.indexOf(x.id)>=0;}).forEach(function(m){m.x=m.id%S.n;m.y=Math.floor(m.id/S.n);m.rotation=0;m.placed=true;});jigsawMergePlaced(S);return true;}
+function jigsawSolved(S){return!!(S.pieces&&S.pieces.length===S.n*S.n&&S.pieces.every(function(p){return p.placed&&p.rotation%360===0&&Math.abs(p.x-p.id%S.n)<.001&&Math.abs(p.y-Math.floor(p.id/S.n))<.001;}));}
+window.UMJigsawRules={createPieces:jigsawCreatePieces,groupIds:jigsawGroupIds,moveGroup:jigsawMoveGroup,snap:jigsawSnap,hint:jigsawHint,mergePlaced:jigsawMergePlaced,isSolved:jigsawSolved};
 G.jigsaw={
-gen:function(ctx){var n=ctx.level<20?3:ctx.level<100?4:5,a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return{n:n,a:a,moves:0,sel:-1,dragFrom:null,draggedAt:0,preview:false,image:null,catalogTheme:"nature",catalogPage:1};},
+gen:function(ctx){var set=jigsawSettings(),n=set.size||((ctx.level||1)<20?3:4),a=jigsawShuffle(n);return{n:n,a:a,pieces:null,moves:0,sel:-1,drag:null,preview:false,image:null,imageIndex:-1,catalogTheme:set.theme,catalogPage:1,rotation:set.rotation,sound:set.sound,hints:set.hints,hintsUsed:0,completed:false};},
 draw:function(S){
- var sceneNames=["Дом у леса","Горная долина","Маяк у моря","Космическое небо","Сказочный замок"];var c=gameCard("🧩 "+sceneNames[S.scene||0],"Собери оригинальную иллюстрацию из настоящих фигурных фрагментов. Сцепленные соседи перемещаются группой.");
- var sceneNames=["Дом у леса","Горная долина","Маяк у моря","Космическое небо","Сказочный замок"];
- var sceneExtras=[
- "",
- '<path d="M0 365 L120 150 L260 365Z M330 365 L470 125 L620 365Z" fill="#6c92b1" stroke="#456b88" stroke-width="10"/><path d="M0 500 Q120 450 250 500 T600 500" fill="none" stroke="#e6f4ff" stroke-width="12"/>',
- '<path d="M455 420 V210 L505 135 L555 420Z" fill="#f3e5bf" stroke="#8a6544" stroke-width="12"/><path d="M445 215 H565 M470 300 H540" stroke="#d95d53" stroke-width="18"/><path d="M0 540 Q130 490 260 540 T600 540" fill="none" stroke="#d8f5ff" stroke-width="18"/>',
- '<circle cx="470" cy="135" r="88" fill="#7c70bd" stroke="#c7c0ff" stroke-width="12"/><path d="M65 380 L120 165 L175 380Z" fill="#eaf4ff" stroke="#56c9e8" stroke-width="10"/><circle cx="120" cy="280" r="25" fill="#49a9d8"/><path d="M95 380 L120 455 L145 380" fill="#ffc65b"/>',
- '<path d="M35 470 V320 H190 V470Z M75 320 V240 L112 180 L150 240 V320 M420 470 V300 H565 V470Z M455 300 V225 L492 165 L530 225 V300" fill="#c85e58" stroke="#7d3739" stroke-width="10"/><path d="M90 390 H135 V470 H90 M465 365 H520 V410 H465" fill="#b9e8f4" stroke="#45677a" stroke-width="8"/>'
- ];
- var backgrounds=["#9cdef7","#cfe7f7","#bfe6f3","#17264f","#c4e9ff"];
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#9cdef7"/><circle cx="470" cy="105" r="58" fill="#ffd45c" stroke="#fff4b8" stroke-width="8"/><path d="M0 360 Q110 250 235 355 T480 340 T700 355 V600 H0Z" fill="#72c77a" stroke="#287c50" stroke-width="8"/><path d="M0 430 Q140 340 275 435 T600 420 V600 H0Z" fill="#3e9b63"/><path d="M205 345 L330 235 L455 345 V505 H205Z" fill="#f3a75c" stroke="#75452f" stroke-width="12"/><path d="M180 350 L330 210 L480 350" fill="none" stroke="#b94f45" stroke-width="28" stroke-linejoin="round"/><rect x="250" y="390" width="65" height="115" fill="#8a573c" stroke="#563622" stroke-width="8"/><rect x="350" y="370" width="65" height="65" fill="#c8f2ff" stroke="#5b8493" stroke-width="8"/><path d="M65 440 V280 M65 300 Q5 250 20 205 Q75 210 85 275 M65 330 Q125 265 145 300 Q125 365 65 365" fill="#2f8951" stroke="#21623c" stroke-width="10"/><path d="M0 520 Q130 480 240 530 T600 520" fill="none" stroke="#d7f0a2" stroke-width="12"/></svg>';
- svg=svg.replace('fill="#9cdef7"','fill="'+backgrounds[S.scene||0]+'"').replace('</svg>',sceneExtras[S.scene||0]+'</svg>');
- var fallbackUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),uri=(S.image&&S.image.imageUrl)||fallbackUri;
- var grid=E("div"),moveLabel=null;grid.style.cssText="position:relative;isolation:isolate;display:grid;grid-template-columns:repeat("+S.n+",minmax(0,1fr));gap:0;max-width:460px;width:100%;margin:16px auto 12px;aspect-ratio:1;overflow:visible";
+ var catalog=window.UMJigsawCatalog,settings=jigsawSettings(),c=gameCard("🧩 Собери картинку","Перетаскивай детали на поле. Правильно соединённые соседние фрагменты объединяются и двигаются вместе.");
+ if(!S.pieces||S.pieces.length!==S.n*S.n)S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);
+ var fallback='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#9cdef7"/><circle cx="470" cy="105" r="58" fill="#ffd45c" stroke="#fff4b8" stroke-width="8"/><path d="M0 360 Q110 250 235 355 T480 340 T700 355 V600 H0Z" fill="#72c77a" stroke="#287c50" stroke-width="8"/><path d="M0 430 Q140 340 275 435 T600 420 V600 H0Z" fill="#3e9b63"/><path d="M205 345 L330 235 L455 345 V505 H205Z" fill="#f3a75c" stroke="#75452f" stroke-width="12"/><path d="M180 350 L330 210 L480 350" fill="none" stroke="#b94f45" stroke-width="28" stroke-linejoin="round"/><rect x="250" y="390" width="65" height="115" fill="#8a573c" stroke="#563622" stroke-width="8"/><rect x="350" y="370" width="65" height="65" fill="#c8f2ff" stroke="#5b8493" stroke-width="8"/><path d="M65 440 V280 M65 300 Q5 250 20 205 Q75 210 85 275 M65 330 Q125 265 145 300 Q125 365 65 365" fill="#2f8951" stroke="#21623c" stroke-width="10"/></svg>';
+ var fallbackUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(fallback),uri=S.image&&S.image.imageUrl||fallbackUri;
+ var workspace=E("div"),board=E("div"),tray=E("div"),pieceLayer=E("div"),cell=1,boardPx=1,moveLabel=E("span","chip","Перемещений: "+S.moves),groupLabel=E("span","chip","Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size);
+ workspace.setAttribute("data-jigsaw-workspace","true");workspace.style.cssText="position:relative;width:min(100%,460px);aspect-ratio:1/2.04;margin:14px auto 10px;touch-action:pan-y;user-select:none";
+ board.setAttribute("data-jigsaw-board","true");board.style.cssText="position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border:2px solid #22d3ee;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#10182e,#172344);box-shadow:0 8px 22px #0008";
+ var ghost=E("img");ghost.src=uri;ghost.alt="Образец изображения пазла";ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".10")+";pointer-events:none";board.appendChild(ghost);
+ var boardGrid=E("div");boardGrid.style.cssText="position:absolute;inset:0;background-image:linear-gradient(#22d3ee33 1px,transparent 1px),linear-gradient(90deg,#22d3ee33 1px,transparent 1px);background-size:"+100/S.n+"% "+100/S.n+"%;pointer-events:none";board.appendChild(boardGrid);
+ tray.setAttribute("data-jigsaw-tray","true");tray.style.cssText="position:absolute;left:0;top:calc(100% * .5 + 6px);width:100%;height:calc(100% * .5 - 6px);border:1px dashed #53658e;border-radius:12px;background:radial-gradient(#26345e 1px,transparent 1px),linear-gradient(145deg,#10182e,#0a1021);background-size:12px 12px,auto";
+ pieceLayer.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:visible";
+ workspace.appendChild(board);workspace.appendChild(tray);workspace.appendChild(pieceLayer);
  function edgeH(r,col){if(r===0||r===S.n)return 0;return((r*37+col*19+S.n)%2)?1:-1;}
  function edgeV(r,col){if(col===0||col===S.n)return 0;return((r*23+col*41+S.n)%2)?1:-1;}
- function segment(x1,y1,x2,y2,sign,nx,ny){
-  if(!sign)return"L "+x2+" "+y2;
-  var dx=x2-x1,dy=y2-y1;
-  function p(t){return{x:x1+dx*t,y:y1+dy*t};}
-  var a=p(.35),b=p(.42),m=p(.5),d=p(.58),e=p(.65),depth=sign*18;
-  return"L "+a.x+" "+a.y+" C "+(a.x+nx*3)+" "+(a.y+ny*3)+" "+(b.x+nx*depth)+" "+(b.y+ny*depth)+" "+(m.x+nx*depth)+" "+(m.y+ny*depth)+" C "+(d.x+nx*depth)+" "+(d.y+ny*depth)+" "+(e.x+nx*3)+" "+(e.y+ny*3)+" "+e.x+" "+e.y+" L "+x2+" "+y2;
- }
- function piecePath(r,col){
-  var d="M 0 0";
-  d+=segment(0,0,100,0,edgeH(r,col),0,-1);
-  d+=segment(100,0,100,100,edgeV(r,col+1),1,0);
-  d+=segment(100,100,0,100,-edgeH(r+1,col),0,1);
-  d+=segment(0,100,0,0,-edgeV(r,col),-1,0);
-  return d+" Z";
- }
- function solved(){return S.a.every(function(v,i){return v===i;});}
- function finishIfSolved(){if(solved()){FX.confetti(120);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений!");}}
- function groupFor(start){
-  var queue=[start],seen={};
-  while(queue.length){
-   var slot=queue.shift();if(seen[slot])continue;seen[slot]=1;
-   var piece=S.a[slot],pr=Math.floor(piece/S.n),pc=piece%S.n,sr=Math.floor(slot/S.n),sc=slot%S.n;
-   [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
-    var nr=sr+d[0],nc=sc+d[1],ni=nr*S.n+nc;
-    if(nr<0||nr>=S.n||nc<0||nc>=S.n||seen[ni])return;
-    var other=S.a[ni],or=Math.floor(other/S.n),oc=other%S.n;
-    if(or===pr+d[0]&&oc===pc+d[1])queue.push(ni);
-   });
-  }
-  return Object.keys(seen).map(Number).sort(function(a,b){return a-b;});
- }
- function movePiece(from,to){
-  if(from===to||from<0||to<0)return false;
-  var group=groupFor(from);if(group.indexOf(to)>=0)return false;
-  var fr=Math.floor(from/S.n),fc=from%S.n,tr=Math.floor(to/S.n),tc=to%S.n,set={};
-  group.forEach(function(v){set[v]=1;});
-  var destinations=group.map(function(slot){
-   var rr=Math.floor(slot/S.n)-fr,cc=slot%S.n-fc,nr=tr+rr,nc=tc+cc;
-   return nr<0||nr>=S.n||nc<0||nc>=S.n?-1:nr*S.n+nc;
+ function segment(x1,y1,x2,y2,sign,nx,ny){if(!sign)return"L "+x2+" "+y2;var dx=x2-x1,dy=y2-y1;function p(t){return{x:x1+dx*t,y:y1+dy*t};}var a=p(.35),b=p(.42),m=p(.5),d=p(.58),e=p(.65),depth=sign*18;return"L "+a.x+" "+a.y+" C "+(a.x+nx*3)+" "+(a.y+ny*3)+" "+(b.x+nx*depth)+" "+(b.y+ny*depth)+" "+(m.x+nx*depth)+" "+(m.y+ny*depth)+" C "+(d.x+nx*depth)+" "+(d.y+ny*depth)+" "+(e.x+nx*3)+" "+(e.y+ny*3)+" "+e.x+" "+e.y+" L "+x2+" "+y2;}
+ function piecePath(r,col){var d="M 0 0";d+=segment(0,0,100,0,edgeH(r,col),0,-1);d+=segment(100,0,100,100,edgeV(r,col+1),1,0);d+=segment(100,100,0,100,-edgeH(r+1,col),0,1);d+=segment(0,100,0,0,-edgeV(r,col),-1,0);return d+" Z";}
+ function metrics(){var rect=workspace.getBoundingClientRect();boardPx=rect.width;cell=boardPx/S.n;}
+ function applyPositions(){metrics();S.pieces.forEach(function(p){var el=pieceLayer.querySelector('[data-piece-id="'+p.id+'"]');if(el){el.style.left=(p.x*cell)+"px";el.style.top=(p.y*cell)+"px";el.style.transform="rotate("+p.rotation+"deg)";el.style.zIndex=String(S.sel===p.id?80:10+p.id);el.style.borderColor=p.placed?"#3ddc97":(S.sel===p.id?"#22d3ee":"#c7d7f4");}});groupLabel.textContent="Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size;}
+ function solved(){return jigsawSolved(S);}
+ function finishIfSolved(){if(solved()&&!S.completed){S.completed=true;var item=S.image,theme=S.catalogTheme||"nature";if(item&&S.imageIndex>=0){var p=jigsawThemeProgress(theme);p.completed[item.id]=true;p.unlocked=Math.min(100,Math.max(p.unlocked,S.imageIndex+2));var all=jigsawProgress();all[theme]=p;jigsawWrite("um.jigsaw.progress.v1",all);}if(S.sound)try{Snd.ok();}catch(e){}FX.confetti(150);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений! Следующая картинка в категории открыта.");}}
+ function paintPieces(){
+  pieceLayer.innerHTML="";
+  S.pieces.forEach(function(p){var sx=p.id%S.n,sy=Math.floor(p.id/S.n),d=piecePath(sy,sx),clip="jig-"+S.n+"-"+S.index+"-"+p.id;
+   var b=E("button");b.type="button";b.setAttribute("data-piece-id",String(p.id));b.setAttribute("data-piece-group",String(p.group));b.setAttribute("aria-label","Фрагмент "+(p.id+1)+(p.placed?", установлен":""));b.style.cssText="position:absolute;left:0;top:0;width:"+100/S.n+"%;height:"+100/S.n+"%;min-width:0;min-height:0;padding:0;border:2px solid "+(p.placed?"#3ddc97":"#c7d7f4")+";border-radius:3px;background:transparent;overflow:visible;pointer-events:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 3px 4px #03050c99)";
+   var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 140 140" style="position:absolute;left:-20%;top:-20%;width:140%;height:140%;overflow:visible;pointer-events:none"><defs><clipPath id="'+clip+'"><path d="'+d+'"/></clipPath></defs><image href="'+uri+'" x="'+(-sx*100)+'" y="'+(-sy*100)+'" width="'+(S.n*100)+'" height="'+(S.n*100)+'" preserveAspectRatio="none" clip-path="url(#'+clip+')"/><path d="'+d+'" fill="none" stroke="'+(p.placed?"#3ddc97":"#eaf0ff")+'" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+   b.innerHTML=svg;
+   b.addEventListener("pointerdown",function(ev){if(S.drag)return;metrics();S.sel=p.id;S.drag={id:p.id,pointerId:ev.pointerId,lastX:ev.clientX,lastY:ev.clientY,moved:false};try{b.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();applyPositions();});
+   b.addEventListener("pointermove",function(ev){if(!S.drag||S.drag.id!==p.id||S.drag.pointerId!==ev.pointerId)return;var dx=(ev.clientX-S.drag.lastX)/cell,dy=(ev.clientY-S.drag.lastY)/cell;if(Math.abs(dx)+Math.abs(dy)>.002){S.drag.moved=true;jigsawMoveGroup(S,p.id,dx,dy);S.drag.lastX=ev.clientX;S.drag.lastY=ev.clientY;applyPositions();}});
+   function endDrag(ev){if(!S.drag||S.drag.id!==p.id||S.drag.pointerId!==ev.pointerId)return;var moved=S.drag.moved;S.drag=null;if(moved){S.moves++;jigsawSnap(S,p.id,.72);moveLabel.textContent="Перемещений: "+S.moves;paintPieces();applyPositions();finishIfSolved();}else{S.sel=p.id;applyPositions();}}
+   b.addEventListener("pointerup",endDrag);b.addEventListener("pointercancel",endDrag);
+   b.addEventListener("click",function(){if(!S.drag)S.sel=p.id;applyPositions();});
+   pieceLayer.appendChild(b);
   });
-  if(destinations.some(function(v){return v<0;})){toast("Эта группа не помещается в выбранную область");return false;}
-  var next=S.a.slice(),displaced=[];
-  group.forEach(function(slot,i){var dest=destinations[i];if(!set[dest])displaced.push({old:slot,piece:S.a[dest]});next[slot]=null;});
-  displaced.forEach(function(v){next[v.old]=v.piece;});
-  group.forEach(function(slot,i){next[destinations[i]]=S.a[slot];});
-  if(next.some(function(v){return v==null;}))return false;
-  S.a=next;S.sel=-1;S.dragFrom=null;S.moves++;paint();
-  if(moveLabel)moveLabel.textContent="Перемещений: "+S.moves;
-  if(group.length>1)toast("Сцепленная группа: "+group.length+" детали");
-  finishIfSolved();return true;
+  applyPositions();
  }
- S._jigsawGroupFor=groupFor;S._jigsawMove=movePiece;
- function paint(){
-  grid.innerHTML="";
-  S.a.forEach(function(v,i){
-   var sx=v%S.n,sy=Math.floor(v/S.n),r=sy,col=sx,d=piecePath(r,col),id="jig-"+S.n+"-"+i,groupSize=groupFor(i).length;
-   var b=gameBtn("",function(){
-    if(Date.now()-(S.draggedAt||0)<450)return;
-    if(S.sel<0){S.sel=i;paint();return;}
-    if(S.sel===i){S.sel=-1;paint();return;}
-    movePiece(S.sel,i);
-   },"btn btn-sm");
-   b.setAttribute("data-piece-index",String(i));b.setAttribute("data-jigsaw-group-size",String(groupSize));
-   b.setAttribute("aria-label","Фрагмент "+(i+1)+", часть "+(sy+1)+" на "+(sx+1)+(groupSize>1?", группа "+groupSize+" деталей":""));
-   b.style.cssText="position:relative;z-index:"+(S.sel===i?40:10+i)+";overflow:visible;display:block;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:"+(S.sel===i?"0 0 0 3px #22d3ee,0 0 18px #22d3ee":(groupSize>1?"0 0 0 2px #ffc247":"none")); 
-   var piece='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 140 140" style="position:absolute;left:-20%;top:-20%;width:140%;height:140%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px #06142688)"><defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><image href="'+uri+'" x="'+(20-sx*100)+'" y="'+(20-sy*100)+'" width="'+(S.n*100)+'" height="'+(S.n*100)+'" preserveAspectRatio="none" clip-path="url(#'+id+')"/><path d="'+d+'" fill="none" stroke="'+(S.sel===i?"#22d3ee":"#eaf0ff")+'" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-   b.innerHTML=piece;
-   b.addEventListener("pointerdown",function(){S.dragFrom=i;});
-   b.addEventListener("pointerup",function(){if(S.dragFrom!=null&&S.dragFrom!==i){var from=S.dragFrom;S.draggedAt=Date.now();movePiece(from,i);}S.dragFrom=null;});
-   grid.appendChild(b);
-  });
-  if(S.preview){var shade=E("div");shade.style.cssText="position:absolute;z-index:80;inset:0;display:grid;place-items:center;padding:12px;background:#03050ce8;border:1px solid #22d3ee;border-radius:14px";var img=E("img");img.src=uri;img.alt="Образец собранной иллюстрации";img.style.cssText="display:block;width:100%;height:100%;object-fit:contain";shade.appendChild(img);shade.addEventListener("click",function(){S.preview=false;paint();});grid.appendChild(shade);}
- }
- paint();c.appendChild(grid);
- var catalog=window.UMJigsawCatalog,library=E("div"),libraryHead=E("div"),themeSelect=E("select"),libraryStatus=E("div"),gallery=E("div"),libraryPage=E("div");
- library.style.cssText="margin:12px 0;padding:12px;border:1px solid #26345e;border-radius:16px;background:linear-gradient(145deg,#10182e,#0a1021)";
- libraryHead.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap";
- themeSelect.style.cssText="flex:1 1 160px;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #34466e;border-radius:10px;background:#10182e;color:#eaf0ff;font:inherit";
- if(catalog&&catalog.themes){catalog.themes.forEach(function(t){var o=E("option");o.value=t.id;o.textContent=t.icon+" "+t.name;themeSelect.appendChild(o);});}
- themeSelect.value=S.catalogTheme||"nature";
- var loadImages=gameBtn("🌐 Найти картинки",function(){S.catalogTheme=themeSelect.value;S.catalogPage=1;loadCatalogPage();});
- var moreImages=gameBtn("Ещё 20 изображений",function(){S.catalogTheme=themeSelect.value;S.catalogPage=Math.min(5,(S.catalogPage||1)+1);loadCatalogPage();});
- libraryHead.appendChild(themeSelect);libraryHead.appendChild(loadImages);libraryHead.appendChild(moreImages);library.appendChild(libraryHead);
- libraryStatus=E("div","note","Каталог: цель 1 000 изображений · 10 тем · по 100 работ. Выбери тему и загрузи фотографии из открытых коллекций.");libraryStatus.setAttribute("role","status");libraryStatus.setAttribute("aria-live","polite");libraryStatus.style.margin="8px 0";library.appendChild(libraryStatus);
- gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";
- libraryPage.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:#93a1c9;font-size:12px";
- library.appendChild(gallery);library.appendChild(libraryPage);c.appendChild(library);
- function loadCatalogPage(){
-  if(!catalog){libraryStatus.textContent="Каталог изображений недоступен. Встроенная иллюстрация остаётся доступной офлайн.";return;}
-  libraryStatus.textContent="Загружаю изображения и проверяю качество и лицензии…";gallery.innerHTML="";moreImages.disabled=(S.catalogPage||1)>=5;
-  catalog.search(S.catalogTheme||"nature",S.catalogPage||1).then(function(result){
+ function rebuild(){boardPx=workspace.getBoundingClientRect().width;cell=boardPx/S.n;paintPieces();}
+ paintPieces();c.appendChild(workspace);
+ var info=E("div","chips");info.appendChild(E("span","chip gold","Деталей: "+S.n*S.n));info.appendChild(moveLabel);info.appendChild(groupLabel);c.appendChild(info);
+ var settingsBox=E("div"),settingsTitle=E("div","note","НАСТРОЙКИ ПАЗЛА · сложность, поворот, подсказки и звук");settingsBox.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;padding:10px;border:1px solid #26345e;border-radius:14px;background:#0a1021";settingsBox.appendChild(settingsTitle);
+ var sizeSelect=E("select");sizeSelect.style.cssText="grid-column:span 2;min-height:42px;padding:8px;border:1px solid #34466e;border-radius:9px;background:#10182e;color:#eaf0ff;font:inherit";[3,4,5,6,8,10].forEach(function(n){var o=E("option");o.value=String(n);o.textContent=n+" × "+n+" · "+n*n+" деталей";sizeSelect.appendChild(o);});sizeSelect.value=String(S.n);sizeSelect.onchange=function(){S.n=Number(sizeSelect.value);S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});G.jigsaw.draw(S);};
+ var rotationBtn=gameBtn(S.rotation?"↻ Поворот включён":"↻ Поворот выключен",function(){S.rotation=!S.rotation;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;G.jigsaw.draw(S);});
+ var soundBtn=gameBtn(S.sound?"🔊 Звук включён":"🔇 Звук выключен",function(){S.sound=!S.sound;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});soundBtn.textContent=S.sound?"🔊 Звук включён":"🔇 Звук выключен";});
+ var hintsBtn=gameBtn(S.hints?"💡 Подсказки включены":"💡 Подсказки выключены",function(){S.hints=!S.hints;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});hintsBtn.textContent=S.hints?"💡 Подсказки включены":"💡 Подсказки выключены";});
+ settingsBox.appendChild(sizeSelect);settingsBox.appendChild(rotationBtn);settingsBox.appendChild(soundBtn);settingsBox.appendChild(hintsBtn);c.appendChild(settingsBox);
+ var actions=E("div","acts");actions.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
+ actions.appendChild(gameBtn("↻ Повернуть выбранную",function(){if(!S.rotation||S.sel<0)return;var p=S.pieces.find(function(x){return x.id===S.sel;});if(p){p.rotation=(p.rotation+90)%360;p.placed=false;applyPositions();}}));
+ actions.appendChild(gameBtn("💡 Поставить подсказкой",function(){if(!S.hints||S.sel<0){toast("Выбери фрагмент для подсказки");return;}if(jigsawHint(S,S.sel)){S.hintsUsed++;S.moves++;moveLabel.textContent="Перемещений: "+S.moves;paintPieces();finishIfSolved();}}));
+ actions.appendChild(gameBtn(S.preview?"🙈 Скрыть образец":"👁️ Образец",function(){S.preview=!S.preview;ghost.style.opacity=S.preview?".55":".10";}));
+ actions.appendChild(gameBtn("🔀 Перемешать",function(){S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;moveLabel.textContent="Перемещений: 0";paintPieces();}));
+ actions.appendChild(gameBtn("↩ Сбросить уровень",function(){S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;moveLabel.textContent="Перемещений: 0";paintPieces();}));
+ actions.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
+ Array.from(actions.children).forEach(function(x){x.style.minWidth="0";x.style.whiteSpace="normal";});c.appendChild(actions);
+ var catalogBox=E("div"),catalogHead=E("div"),themeSelect=E("select"),catalogStatus=E("div","note","Каталог: 10 категорий × 100 изображений. В каждой категории доступна первая картинка; следующие открываются по мере прохождения.");var gallery=E("div");
+ catalogBox.style.cssText="margin:14px 0;padding:12px;border:1px solid #26345e;border-radius:16px;background:linear-gradient(145deg,#10182e,#0a1021)";catalogHead.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+ themeSelect.style.cssText="flex:1 1 160px;min-width:0;min-height:44px;padding:8px;border:1px solid #34466e;border-radius:10px;background:#10182e;color:#eaf0ff;font:inherit";
+ if(catalog&&catalog.themes)catalog.themes.forEach(function(t){var o=E("option");o.value=t.id;o.textContent=t.icon+" "+t.name;themeSelect.appendChild(o);});
+ themeSelect.value=S.catalogTheme||"nature";themeSelect.onchange=function(){S.catalogTheme=themeSelect.value;S.image=null;S.imageIndex=-1;jigsawWrite("um.jigsaw.settings.v1",{size:S.n,theme:S.catalogTheme,rotation:S.rotation,sound:S.sound,hints:S.hints});loadCatalog();};
+ catalogHead.appendChild(themeSelect);catalogBox.appendChild(catalogHead);catalogStatus.setAttribute("role","status");catalogStatus.setAttribute("aria-live","polite");catalogStatus.style.margin="8px 0";catalogBox.appendChild(catalogStatus);
+ gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";catalogBox.appendChild(gallery);c.appendChild(catalogBox);
+ function loadCatalog(){
+  if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Открытая коллекция недоступна офлайн. Можно собрать встроенную иллюстрацию; каталог загрузится при подключении к интернету.";return;}
+  catalogStatus.textContent="Ищу качественные изображения в открытых коллекциях, проверяю размер и лицензию…";gallery.innerHTML="";
+  catalog.collectTheme(S.catalogTheme||"nature").then(function(result){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
-   gallery.innerHTML="";
-   result.items.forEach(function(item){
-    var card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");
-    card.type="button";card.style.cssText="min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid "+(S.image&&S.image.id===item.id?"#22d3ee":"#26345e")+";border-radius:10px;background:#0a1021;color:#eaf0ff;text-align:left;overflow:hidden";
+   var progress=jigsawThemeProgress(S.catalogTheme||"nature"),items=result.items||[];
+   if(!S.image){var next=items.findIndex(function(x,i){return i<progress.unlocked&&!progress.completed[x.id];});if(next<0&&items.length)next=0;if(next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;}}
+   items.forEach(function(item,index){
+    var unlocked=index<progress.unlocked,card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");
+    card.type="button";card.disabled=!unlocked;card.setAttribute("data-jigsaw-image-index",String(index));card.style.cssText="min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid "+(S.image&&S.image.id===item.id?"#22d3ee":"#26345e")+";border-radius:10px;background:#0a1021;color:#eaf0ff;text-align:left;overflow:hidden;opacity:"+(unlocked?1:.58);
     thumb.src=item.thumbnailUrl;thumb.alt=item.title;thumb.loading="lazy";thumb.style.cssText="width:100%;height:76px;object-fit:cover;border-radius:6px;background:#16203c";
-    caption.textContent=item.title;caption.style.cssText="font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
+    caption.textContent=(unlocked?"":"🔒 ")+item.title;caption.style.cssText="font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
     credit.textContent=item.creator+" · "+item.license;credit.style.cssText="font-size:10px;color:#93a1c9;overflow-wrap:anywhere";
     card.appendChild(thumb);card.appendChild(caption);card.appendChild(credit);
-    card.addEventListener("click",function(){S.image=item;uri=item.imageUrl;S.preview=false;paint();Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";libraryStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license;});
+    card.addEventListener("click",function(){if(!unlocked)return;S.image=item;S.imageIndex=index;uri=item.imageUrl;S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;moveLabel.textContent="Перемещений: 0";paintPieces();Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";catalogStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license+" · "+item.width+"×"+item.height;});
     gallery.appendChild(card);
    });
-   var loaded=catalog.getCount();libraryStatus.textContent="Найдено на этой странице: "+result.items.length+" · загружено в каталог: "+loaded+" из 1 000 · "+result.resultCount+" результатов в теме. Лицензия и автор сохранены для каждой работы.";
-   libraryPage.textContent="Тема: "+(S.catalogPage||1)+" / "+Math.min(5,result.pageCount)+" · по 20 результатов";
-   moreImages.disabled=(S.catalogPage||1)>=Math.min(5,result.pageCount)||result.items.length===0;
-  }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;libraryStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной.";});
+   var total=catalog.getCount(),open=Math.min(progress.unlocked,items.length);
+   catalogStatus.textContent="Категория: "+progress.unlocked+" открыто · "+Object.keys(progress.completed).length+" пройдено · найдено "+result.uniqueCount+" из 100. Всего проверено в каталоге: "+total+" из 1 000. "+(result.complete?"Коллекция категории заполнена.":"Нужны дополнительные результаты для достижения 100; доступно "+result.uniqueCount+".");
+  }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;catalogStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной офлайн.";});
  }
- loadCatalogPage();
- var info=E("div","chips");info.appendChild(E("span","chip gold","Фрагментов: "+(S.n*S.n)));moveLabel=E("span","chip","Перемещений: "+S.moves);info.appendChild(moveLabel);c.appendChild(info);
- var a=E("div","acts");
- a.appendChild(gameBtn("🔀 Перемешать",function(){for(var i=S.a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=S.a[i];S.a[i]=S.a[j];S.a[j]=t;}if(S.a.every(function(v,i){return v===i;})){var t=S.a[0];S.a[0]=S.a[1];S.a[1]=t;}S.sel=-1;S.moves=0;S.dragFrom=null;paint();if(moveLabel)moveLabel.textContent="Перемещений: 0";}));
- a.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=-1;paint();}));
- a.appendChild(gameBtn(S.preview?"🙈 Скрыть образец":"👁️ Образец",function(){S.preview=!S.preview;paint();}));
- a.appendChild(gameBtn("🔄 Новый пазл",function(){Play.restart();}));
- a.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";Array.from(a.children).forEach(function(btn){btn.style.minWidth="0";btn.style.whiteSpace="normal";});
- c.appendChild(a);c.appendChild(E("div","note","У каждой детали свой выступ и выемка. Правильно соприкасающиеся соседи сцепляются и перемещаются группой; перетаскивай фрагменты или выбирай их касанием. Образец помогает сверить картинку."));mount(c);
+ loadCatalog();
+ mount(c);
 },
-help:"Пазлы: собирай оригинальную иллюстрацию из фигурных деталей с выступами и выемками."
+help:"Пазлы: выбери одну из 10 тематик. В каждой категории открыта первая картинка; следующая открывается после сборки текущей. Перетаскивай детали на поле, соединяй соседние фрагменты в группы и перемещай их вместе. Настраивай сложность, поворот, подсказки и звук."
 };
 /* Аркада «Шарики» */
 G.bubbles={

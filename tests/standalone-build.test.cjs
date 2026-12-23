@@ -6,6 +6,11 @@ assert.ok(html.includes('data-um-bundle="portal-shell.css"'),"portal CSS is bund
 assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
+assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"six restored game modules are bundled");
+const orderMatch=html.match(/var ORDER=\[([^\]]+)\]/);
+assert.ok(orderMatch,"standalone game order is present");
+assert.equal((orderMatch[1].match(/"/g)||[]).length/2,38,"standalone includes exactly 38 core game keys");
+for(const key of ["tictactoe","backgammon","solitaire","jigsaw","drawing","bubbles"])assert.ok(html.includes("G."+key+"="),"standalone registers "+key);
 assert.ok(html.includes('10 тем · 10 000 картин в генераторе'),"coloring album is included in standalone");
 assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is present");
 assert.doesNotMatch(html,/<div id="umMafiaLayer"|<template id="umMafiaTemplate-(?:poker|durak)"/,"Poker and Durak iframe/template markup is excluded from standalone");
@@ -13,4 +18,4 @@ assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var ba
 assert.ok(html.includes('id="stage"'),"portal game stage is present");
 const refs=[...html.matchAll(/(?:^|\s)(?:src|href)=["']([^"']+)["']/gi)].map(x=>x[1]).filter(x=>!/^https?:|^data:|^#|^javascript:|^mailto:/.test(x));
 assert.deepEqual(refs,[],"standalone has no required neighboring resource files");
-console.log("Standalone build test: "+Buffer.byteLength(html,"utf8")+" bytes; 32 core games + coloring album; no Poker/Durak or required neighboring files.");
+console.log("Standalone build test: "+Buffer.byteLength(html,"utf8")+" bytes; 38 core games + coloring album; no Poker/Durak or required neighboring files.");

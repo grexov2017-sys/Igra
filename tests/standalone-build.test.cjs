@@ -7,6 +7,8 @@ assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundle
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"five restored game modules are bundled");
+const shell=fs.readFileSync("portal/portal-shell.js","utf8");
+assert.doesNotMatch(shell,/\\bdrawing\\s*:/,"portal category map must not expose orphan game keys");
 const orderMatch=html.match(/var ORDER=\[([^\]]+)\]/);
 assert.ok(orderMatch,"standalone game order is present");
 assert.equal((orderMatch[1].match(/"/g)||[]).length/2,37,"standalone includes exactly 37 core game keys");

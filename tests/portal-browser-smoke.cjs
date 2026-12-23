@@ -131,7 +131,7 @@ const {chromium}=require("playwright");
      const points=page.locator('#stage [data-game-root="backgammon"] div[style*="repeat(6"] button');
      const before=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
      await points.nth(0).click();await points.nth(1).click();
-     const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
+     const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice(),turn:Play.state?.turn}));
      if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==0||after.turn!==-1)failures.push("backgammon: legal one-point move did not consume the die and pass to the AI: "+JSON.stringify({before,after}));
       await page.waitForFunction(()=>Play.state?.moves>=2&&Play.state?.turn===1,{timeout:6000}).catch(()=>{});
       const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,aiErrors:Play.state?.aiValidationErrors||0}));

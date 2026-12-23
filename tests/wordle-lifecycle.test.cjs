@@ -141,8 +141,9 @@ window.__UM_DEBUG__.toast("Обычное игровое сообщение");
 assert.deepEqual(toastCalls,["Обычное игровое сообщение"],"quiet filter should suppress only dictionary notices");
 assert.equal(intervalCount,0);
 // The noun-only gate is stage-driven too; it must not scan the page every 700ms.
-assert.match(noun,/watchStage\(function\(\)\{badge\(\);fixLive\(\);\},700\)/);
-assert.doesNotMatch(noun,/setInterval\(function\(\)\{badge\(\);fixLive\(\);\},700\)/,
+assert.ok(noun.includes("watchStage(function(){badge();fixLive();},700)"),
+  "noun gate must synchronize from the stage observer");
+assert.ok(!noun.includes("setInterval(function(){badge();fixLive();},700)"),
   "noun gate must not keep a permanent 700ms polling timer");
 {
   const body=snippet(noun,"function watchStage(fn,ms){","function allow()");

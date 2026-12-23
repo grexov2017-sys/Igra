@@ -152,12 +152,12 @@ const {chromium}=require("playwright");
        hint:!!document.querySelector("#stage [data-r='hint']"),
        bodyGame:document.body.getAttribute("data-game")
       }));
-      const hint=page.locator("#stage").getByText("Подсказка",{exact:false}).first();
-      if(!(await hint.count()))failures.push("wordsearch: visible hint label is missing: "+JSON.stringify(diagnostic));
+      const reset=page.locator("#stage").getByText("Заново",{exact:false}).first();
+      if(!(await reset.count()))failures.push("wordsearch: visible reset control is missing: "+JSON.stringify(diagnostic));
       else{
-       await hint.click();
-       const feedback=await page.evaluate(()=>({toast:document.querySelector("#toast")?.innerText||"",hinted:document.querySelectorAll("#stage .is-hint").length}));
-       if(!feedback.toast.includes("💡")&&!feedback.toast.toLowerCase().includes("подсказ")&&feedback.hinted<1)failures.push("wordsearch: hint action did not produce visible feedback: "+JSON.stringify(feedback));
+       await reset.click();
+       const toast=await page.locator("#toast").innerText().catch(()=>"");
+       if(!toast.includes("Поле возвращено к началу"))failures.push("wordsearch: reset action did not restore the board: "+toast);
       }
      }
      if(key==="sudoku"){

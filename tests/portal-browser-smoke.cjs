@@ -37,6 +37,12 @@ const {chromium}=require("playwright");
   assert.ok(favoriteStored.db.length>0,"favorite is written to the local DB before reload: "+JSON.stringify(favoriteStored));
   await nav("Магазин");
   await page.evaluate(()=>{window.UM13.profile.coins=1000;window.UM13.putProfile();});
+  const shopTabs=await page.locator("#stage .um-filter button").allTextContents();
+  assert.deepEqual(shopTabs,["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"],"only active cosmetic categories are listed");
+  for(const category of shopTabs){
+   await page.locator("#stage .um-filter button").filter({hasText:category}).click();
+   assert.ok(await page.locator("#stage .um-game").count()>0,"shop category has items: "+category);
+  }
   const shopText=await page.locator("#stage").innerText();
   assert.doesNotMatch(shopText,/Poker ·|Дурак ·|Рубашки карт|Столы/,"card-project cosmetics are not offered");
   await page.locator("#stage .um-filter button").filter({hasText:"Победы"}).click();
@@ -52,7 +58,9 @@ const {chromium}=require("playwright");
   await page.reload({waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"),null,{timeout:20000});
   await nav("Профиль");
-  assert.match(await page.locator("#stage").innerText(),/Browser Smoke.*Конфетти/s,"profile name and victory cosmetic survive reload");
+  const profileText=await page.locator("#stage").innerText();
+  assert.match(profileText,/Browser Smoke.*Конфетти/s,"profile name and victory cosmetic survive reload");
+  assert.doesNotMatch(profileText,/Рубашки карт|Столы|Poker|Durak/,"removed card-game cosmetics are absent from the active profile");
   await nav("Игры");
   await page.setViewportSize({width:320,height:720});
   const keys=await page.evaluate(()=>ORDER.slice());

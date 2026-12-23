@@ -171,6 +171,9 @@ jobs:
           assert all(f"{key}:{{" in game_meta for key in game_order), "Every ordered game must have catalogue metadata"
           game_source = html + extra
           assert all(f"G.{key}=" in game_source for key in game_order), "Every core catalogue game must have a registered game adapter"
+          inventory = Path("docs/GAME_INVENTORY.md").read_text(encoding="utf-8")
+          inventory_keys = re.findall(r"^\\|\\s*\\d+\\s*\\|\\s*`([^`]+)`", inventory, re.M)
+          assert inventory_keys == game_order, "GAME_INVENTORY must list the same 38 keys in the same order as ORDER"
           coloring = Path("games/coloring.js").read_text(encoding="utf-8")
           assert '<script src="games/coloring.js"></script>' in html and 'A.ORDER.push("coloring")' in coloring, "The additional coloring album must register in the catalogue"
           assert "umColoring.album.v1" in coloring and "umColoring.paint.v1" in coloring, "Coloring album and painting progress must persist"
@@ -204,6 +207,12 @@ jobs:
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
           group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
           assert len(order_keys) == 38, f"Expected 38 core games, found {len(order_keys)}"
+          own_start = html.find("var OWN=")
+          anch_start = html.find("var ANCH=", own_start)
+          shared_start = html.find("var SHARED=", anch_start)
+          own_keys = re.findall(r"^\\s*([a-z0-9]+):\\{", html[own_start:anch_start], re.M)
+          anch_keys = re.findall(r"^\\s*([a-z0-9]+):\\[", html[anch_start:shared_start], re.M)
+          assert set(order_keys).issubset(set(own_keys)) and set(order_keys).issubset(set(anch_keys)), "GAME_LOCK must register ownership and source anchors for all 38 games"
           assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 38 core games plus coloring"
 
           # Check source-level return/cleanup contracts; these are not browser tests.

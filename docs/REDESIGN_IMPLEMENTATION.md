@@ -1824,3 +1824,8 @@ The mandatory physical Android Chrome/WebView acceptance in `docs/ANDROID_ACCEPT
 - Portal Static #51370054253 completed SUCCESS (51 steps), including the new seed test: 10 complete themes, exactly 1,000 globally unique IDs, creator/credit fields, accepted licenses, HTTPS URLs, dimensions, compatible persistence and restoration without a network request. Coloring Album Checks #51370054292 completed SUCCESS.
 - Portal Mobile Browser Smoke #51370054252 completed SUCCESS (16 steps): all 37 games plus coloring passed in multi-file mobile Chromium and in the offline standalone HTML. Jigsaw screenshots confirm the built-in fallback remains playable when external images are blocked. The workflow published `dist/Igra-standalone.html` at commit `c8243c401a95d01504482be90a9583d0b048084d`, 3,535,020 bytes; blob SHA `ee9f89b854c6d39608f4137d1272848b3d09d8e2`. It contains the 1,000-image metadata seed and 37 games plus coloring; Poker/Durak remain excluded.
 - Physical Android Chrome/WebView acceptance is still outstanding. Chromium automation is not a device test. Supabase/backend remains unchanged and blocked by the documented Android acceptance and security gates.
+
+
+### Openverse rate-limit clarification — 2026-12-23
+
+- Supplementary Openverse live run #51368774742 completed FAILURE after HTTP 429 at 423 images (nature 100, animals 1, sea 100, space 100, cities 22, architecture 100). Do not repeatedly retry the live Openverse endpoint; its rate limit does not reduce or invalidate the curated Commons catalog already integrated at exactly 1,000 entries. Wikimedia Commons remains the verified seed/source of truth for the ten 100-image puzzle themes.

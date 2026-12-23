@@ -308,6 +308,14 @@ const {chromium}=require("playwright");
       }else await page.locator('#stage .tz-ctl button[aria-label="Вправо"]').click();
       const restoredX=await page.evaluate(()=>Play.state?.cur?.x);
       if(restoredX!==initialX)failures.push("tetris: opposite touch control did not restore the piece column");
+      const keyboardX=await page.evaluate(()=>Play.state?.cur?.x);
+      const key=keyboardX>0?"ArrowLeft":"ArrowRight",opposite=keyboardX>0?"ArrowRight":"ArrowLeft",expected=keyboardX>0?keyboardX-1:keyboardX+1;
+      await page.keyboard.press(key);
+      await page.waitForFunction(x=>Play.state?.cur?.x===x,expected,{timeout:1800});
+      await page.keyboard.press(opposite);
+      await page.waitForFunction(x=>Play.state?.cur?.x===x,keyboardX,{timeout:1800});
+      const keyboardRestored=await page.evaluate(()=>Play.state?.cur?.x);
+      if(keyboardRestored!==keyboardX)failures.push("tetris: keyboard arrow controls did not restore the active piece column");
      }
     }
     if(key==="g2048"){

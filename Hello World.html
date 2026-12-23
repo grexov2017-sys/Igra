@@ -34844,5 +34844,28 @@ SMART BRAIN AI ADAPTER COLLISION FIX · 2026-12-23:
      inside G.backgammon; diagnostics derive the live registered/missing list so
      the initial lazy state is not mistaken for a permanent installation failure.
      Static source checks only; real browser/Android matches remain required.
--->\n</body>
+-->\n
+
+<!-- BACKGAMMON AI SEARCH QA · 2026-12-23:
+     Continued stage 39 with execution tests against the exact functions extracted
+     from the current Hello World.html source (evaluateBackgammonPosition and
+     backgammonTurnSearch), not a rewritten approximation.
+     Results:
+     - 36/36 dice combinations on the standard starting position returned legal
+       paths, used the maximum possible number of dice, and left the input position
+       unchanged.
+     - 500/500 generated board scenarios matched a separate exhaustive traversal
+       for maximum dice usage; returned paths stayed within legal move constraints,
+       preserved the source position, and honoured the higher-die rule when only
+       one of two different dice could be played.
+     - 3/3 focused edge cases passed: mandatory bar-entry ordering, four-step
+       doubles, and bearing off from a fully occupied home board.
+     Scope limitation: these are isolated algorithm tests of the exact source
+     functions. They do not execute the full game UI, browser event flow, NetPlay,
+     Supabase, rewards, or Android rendering. Stage 39 remains OPEN; real browser/
+     Android playthroughs and end-to-end testing of all four AI-enabled games are
+     still required.
+-->
+
+</body>
 </html>

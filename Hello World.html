@@ -1237,7 +1237,7 @@ body[data-game="wordsearch"] #dock #btnRules{flex:0 0 auto!important;min-width:5
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
 <!-- /* ВНИМАНИЕ ИИ: Все блоки [LOCKED_GAME] и [LOCKED_VIEWPORT] закрыты замком. Запрещено изменять любой код внутри заблокированных секций, если пользователь прямо не дал команду разблокировать конкретную игру по имени. */ -->
-<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock. */ -->
+<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (38 игр, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock. */ -->
 <style id="umMobileGameControlsFix">
 /* Mobile-first game sizing: readable panels and reliable touch targets without fullscreen. */
 @media (max-width: 600px) {
@@ -1741,7 +1741,7 @@ checkers:{n:"ШашКи",i:"⚪",d:"Русские · летающие дамк�
 block:{n:"БлокПазл+",i:"🧊",d:"10×10 · сжигай линии"},
 gems:{n:"КрисТаллы",i:"💎",d:"Три в ряд · бонусы и каскады"},backgammon:{n:"Нарды",i:"🎲",d:"Кости, шашки и движение по кругу"},solitaire:{n:"Пасьянс",i:"🂡",d:"Классический пасьянс Косынка"},jigsaw:{n:"Пазлы",i:"🧩",d:"Собирай картинку из фрагментов"},drawing:{n:"Рисование",i:"🖌️",d:"Свободное творчество на холсте"},bubbles:{n:"Шарики",i:"🫧",d:"Прицеливайся и собирай группы цветов"}};
 var G={};
-// === [GAME_LOCK_INDEX] ГРАНИЦЫ ВСЕХ 32 ИГР · ЗАМОК: НЕ МЕНЯТЬ ЧУЖИЕ БЛОКИ ===
+// === [GAME_LOCK_INDEX] ГРАНИЦЫ ВСЕХ 38 ИГР · ЗАМОК: НЕ МЕНЯТЬ ЧУЖИЕ БЛОКИ ===
 // Каждая игра начинается со своей строки и заканчивается ПЕРЕД строкой следующей.
 // Правь только блок той игры, которую дорабатываешь. Границы: GAME_LOCK.where('имя').
 // Разблокировка одной игры: GAME_LOCK.unlock('имя','РАЗБЛОКИРОВАТЬ имя') или ?unlock=имя
@@ -16652,7 +16652,7 @@ w.setTimeout(check,12000);
 <!-- ============================================================
      UM FIT · ПОЛНАЯ АДАПТАЦИЯ ИГРОВЫХ ПОЛЕЙ ПОД ЛЮБОЙ ЭКРАН
      Вставить целиком ПЕРЕД закрывающим </body> (после основного скрипта).
-     Работает поверх всех 32 игр: поля масштабируются по ширине И высоте,
+     Работает поверх всех 38 игр: поля масштабируются по ширине И высоте,
      морской бой занимает весь экран, указатели/свайпы остаются точными.
 ============================================================ -->
 <style id="umFitCSS">
@@ -17052,7 +17052,7 @@ var guard=0;
 })();
 </script>
 <script id="chessProScript">/* === [LOCKED_GAME: ШахМаты] === */
-/* ♟ ChessPro -- изолированный модуль шахмат. Остальные 31 игру не трогает. */
+/* ♟ ChessPro -- изолированный модуль шахмат. Остальные 37 игр не трогает. */
 (function(){
 "use strict";
 var M={v:"1.0"};window.ChessProModule=M;
@@ -19931,7 +19931,7 @@ body.fs[data-game="sea"] #stage,body.fs[data-game="tetris"] #stage,body.fs[data-
 /* === [LOCKED_VIEWPORT_END] === */
 </style>
 <script id="gameLockCore">
-/* === [GAME_LOCK_CORE v2] ЗАМКИ ВСЕХ 32 ИГР ===
+/* === [GAME_LOCK_CORE v2] ЗАМКИ ВСЕХ 38 ИГР ===
 Каждая игра владеет: ключом G, своими <script>/<style>, префиксами классов и ключей хранилища.
 Менять чужой блок запрещено. Разблокировка только явной командой по имени игры:
   GAME_LOCK.unlock('wordle','РАЗБЛОКИРОВАТЬ wordle')   или   ?unlock=wordle
@@ -19941,6 +19941,7 @@ body.fs[data-game="sea"] #stage,body.fs[data-game="tetris"] #stage,body.fs[data-
 "use strict";
 var W=window,D=document,PAD=5;
 var OWN={
+tictactoe:{n:"Крестики-нолики",cls:["um-ttt-"],scr:[],sty:[],ls:[]},
 lights:{n:"НеоОгни",cls:["grid","cell"],scr:[],sty:[],ls:[]},
 rebus:{n:"РеБуС",cls:["rb-","cgl","cgi"],scr:[],sty:[],ls:[]},
 anagram:{n:"АнаГраМ",cls:["ana","slot","bank"],scr:[],sty:[],ls:[]},
@@ -19981,9 +19982,15 @@ chess:{n:"ШахМаты",cls:["b2-","b3-","chess","cs"],scr:["chessProScript"],
 checkers:{n:"ШашКи",cls:["b2-"],scr:[],sty:[],ls:["um16.checkers"]},
 block:{n:"БлокПазл+",cls:["bp-"],scr:[],sty:["bpCSS"],ls:["um16.block"]},
 gems:{n:"КрисТаллы",cls:["gm-","gx-","gr-"],scr:["gkJS","grRoyalJS"],sty:["gxProCSS","grRoyalCSS"],
- opt:["gmCampCSS"],ls:["um16.gems","um18.gx","um20.gk"]}
+ opt:["gmCampCSS"],ls:["um16.gems","um18.gx","um20.gk"]},
+backgammon:{n:"Нарды",cls:[],scr:[],sty:[],ls:[]},
+solitaire:{n:"Пасьянс",cls:[],scr:[],sty:[],ls:[]},
+jigsaw:{n:"Пазлы",cls:[],scr:[],sty:[],ls:[]},
+drawing:{n:"Рисование",cls:[],scr:[],sty:[],ls:[]},
+bubbles:{n:"Шарики",cls:[],scr:[],sty:[],ls:[]}
 };
 var ANCH={
+tictactoe:["G.tictactoe={","G.backgammon={"],
 lights:["G.lights={","/* === 🎮 Игра: Ребус === */"],
 rebus:["G.rebus={","/* === 🎮 Игра: Анаграмма === */"],
 anagram:["G.anagram={","/* === 🎮 Игра: Загадки === */"],
@@ -20015,7 +20022,12 @@ react:["G.react={","♞ ШАХМАТЫ 3D"],
 chess:["var Chess3D=(function(){","var CheckersCore=(function(){"],
 checkers:["var CheckersCore=(function(){","/* === ОБОЛОЧКА"],
 block:["🧊 БЛОК-ПАЗЛ 10×10","/* === КОНЕЦ модуля Блок-пазл === */"],
-gems:["G.gems=(function(){","/* === [/LOCKED_GAME: КрисТаллы] === */"]
+gems:["G.gems=(function(){","/* === [/LOCKED_GAME: КрисТаллы] === */"],
+backgammon:["G.backgammon={","G.solitaire={"],
+solitaire:["G.solitaire={","G.jigsaw={"],
+jigsaw:["G.jigsaw={","G.drawing={"],
+drawing:["G.drawing={","/* Аркада «Шарики» */"],
+bubbles:["G.bubbles={","\n})();\n})();\n\n</script>"]
 };
 var SHARED=["umFitCSS","umFitJS","lockedViewport","gameLockCore","gameLockGuard","gameLockStyles",
 "umBigCSS","umBigJS","umThemesScript","umBootWatch","umErr"];
@@ -20037,7 +20049,7 @@ isUnlocked:isUnlocked,anyUnlocked:anyUnlocked,
 unlock:function(k,token){
 if(!OWN[k])return "Нет игры «"+k+"». Ключи: "+KEYS.join(", ");
 if(token!=="РАЗБЛОКИРОВАТЬ "+k)return "Нужна явная команда: GAME_LOCK.unlock('"+k+"','РАЗБЛОКИРОВАТЬ "+k+"')";
-unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 31 игра под замком.";},
+unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 37 игр под замком.";},
 relock:function(k){if(k)delete unlocked[k];else unlocked={};session=null;return "🔒 Замки восстановлены.";},
 where:function(k){if(!ANCH[k])return "Нет игры «"+k+"»";
 return OWN[k].n+"\n  НАЧАЛО: "+ANCH[k][0]+"\n  КОНЕЦ (не включая): "+ANCH[k][1]+
@@ -24694,7 +24706,7 @@ try{sealG();}catch(e){log("seal sealG: "+(e&&e.message));}
 try{sealCore();}catch(e){log("seal sealCore: "+(e&&e.message));}
 grace=false;sealed=true;
 try{selfTest();}catch(e){log("seal selfTest: "+(e&&e.message));}
-log("sealed · 32 игры под замком · замечаний: "+changed.length);
+log("sealed · 38 игр под замком · замечаний: "+changed.length);
 /* Тихий режим: ничего не всплывает само. Отчёт только по команде:
    GAME_LOCK.report() в консоли или адрес ?locks -- панель откроется вручную. */
 }
@@ -24723,7 +24735,7 @@ var a=b.getAttribute("data-a");
 if(a==="x")ov.parentNode.removeChild(ov);
 else if(a==="accept"){base=blockHashes();changed=[];viol=[];panel();}
 else if(a==="restore"){L.keys.forEach(function(k){restore(k,true);});faults={};changed=[];viol=[];panel();}});}
-L.report=function(){panel();return changed.length?("замечаний: "+changed.length):"все 32 игры целы";};
+L.report=function(){panel();return changed.length?("замечаний: "+changed.length):"все 38 игр целы";};
 L.accept=function(k){base=blockHashes();changed=changed.filter(function(s){return k&&s.indexOf(own(k).n)<0;});return "✅ Правки приняты"+(k?" для "+own(k).n:"");};
 L.restore=function(k){if(k)return restore(k)?"↩️ "+own(k).n+" откатана":"нечего откатывать";
 var n=0;L.keys.forEach(function(q){if(restore(q,true))n++;});return "↩️ Откатано игр: "+n;};
@@ -24751,7 +24763,7 @@ function show(who){
 var d=D.createElement("div");d.className="lock-core";
 d.innerHTML='<b>🔒 Диагностика замка</b><p>'+msg+'</p>'+(who?'<p class="hit">'+who+'</p>':"")+
 (line?'<p>Строка ошибки: '+line+'</p>':"")+
-'<p>Открой границы игры командой GAME_LOCK.where(\'имя\') и проверь только её блок. Остальные 31 игра не затронуты.</p>'+
+'<p>Открой границы игры командой GAME_LOCK.where(\'имя\') и проверь только её блок. Остальные 37 игр не затронуты.</p>'+
 '<button type="button" onclick="location.reload()">🔄 Перезапустить</button>';
 box.appendChild(d);}
 if(!line||!W.fetch){show("");return;}

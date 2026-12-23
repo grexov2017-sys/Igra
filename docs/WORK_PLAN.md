@@ -1443,3 +1443,9 @@
 - Portal Static #51279523768 SUCCESS: https://github.com/grexov2017-sys/Igra/actions/runs/51279523768.
 - Portal Mobile Browser Smoke #51279523601 SUCCESS: все 32 основные игры в multi-file и offline standalone, включая background/foreground и exit сценарии: https://github.com/grexov2017-sys/Igra/actions/runs/51279523601.
 - Физическая Android Chrome/WebView-приёмка остаётся открытой. Следующий шаг — продолжить аудит остальных таймеров и RAF по фактическому lifecycle ownership.
+
+
+### Sudoku final regression confirmation — 2026-12-23
+
+- Final browser smoke with the exit-handle assertion: #51279682374 SUCCESS on test commit f2cf7e9b7b7877eb3b67a77c4a7f90e6973b6fdd. Multi-file portal and offline standalone each passed all 32 core games; Sudoku timer was confirmed stopped in background, restarted on foreground, and cleared on exit. https://github.com/grexov2017-sys/Igra/actions/runs/51279682374.
+- Final static suite: #51279682432 SUCCESS on the same test commit, all 48 steps. https://github.com/grexov2017-sys/Igra/actions/runs/51279682432.

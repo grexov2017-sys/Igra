@@ -68,7 +68,7 @@ const {chromium}=require("playwright");
   await page.evaluate(()=>DB.del("um17.story"));
   const failures=[];
   await page.evaluate(()=>{Save.d.name="Browser Smoke";Save.put();});
-  await page.evaluate(()=>{const tracker={created:[],cleared:[],created500:[],cleared500:[]},nativeSet=window.setInterval.bind(window),nativeClear=window.clearInterval.bind(window);window.__portalIntervalTracker=tracker;window.setInterval=function(fn,ms){const id=nativeSet(fn,ms);if(Number(ms)===200)tracker.created.push(id);if(Number(ms)===500)tracker.created500.push(id);return id;};window.clearInterval=function(id){if(tracker.created.indexOf(id)>=0)tracker.cleared.push(id);if(tracker.created500.indexOf(id)>=0)tracker.cleared500.push(id);return nativeClear(id);};});
+  await page.evaluate(()=>{const tracker={created:[],cleared:[],created500:[],cleared500:[]},nativeSet=window.setInterval.bind(window),nativeClear=window.clearInterval.bind(window),NativeWS=window.WebSocket,wsTracker={created:0};window.__portalIntervalTracker=tracker;window.setInterval=function(fn,ms){const id=nativeSet(fn,ms);if(Number(ms)===200)tracker.created.push(id);if(Number(ms)===500)tracker.created500.push(id);return id;};window.clearInterval=function(id){if(tracker.created.indexOf(id)>=0)tracker.cleared.push(id);if(tracker.created500.indexOf(id)>=0)tracker.cleared500.push(id);return nativeClear(id);};function TrackedWS(url,protocols){wsTracker.created++;return protocols===undefined?new NativeWS(url):new NativeWS(url,protocols);}TrackedWS.prototype=NativeWS.prototype;Object.setPrototypeOf(TrackedWS,NativeWS);window.WebSocket=TrackedWS;window.__cpWsTracker=wsTracker;});
   for(const key of keys){
    try{
     await page.evaluate(()=>Screens.games());
@@ -887,6 +887,21 @@ const {chromium}=require("playwright");
     if(!exit.nav)failures.push(key+": navigation not restored");
     if(exit.handles.some(h=>!exit.cleared.includes(h)))failures.push(key+": game exit did not clear all owned interval handles "+JSON.stringify(exit));
     if(key==="chess"&&visibility.chessProClock.before!=null&&(!visibility.chessProClock.backgroundStopped||!visibility.chessProClock.after||visibility.chessProClock.after===visibility.chessProClock.before||!exit.cpClockCleared))failures.push("chess: ChessPro clock interval did not pause, resume and clean up "+JSON.stringify({visibility:visibility.chessProClock,exit}));
+    if(key==="chess"){
+     const baseline=await page.evaluate(()=>window.__cpWsTracker?.created||0);
+     await page.evaluate(()=>Screens.games());
+     const launchedAgain=await page.evaluate(()=>{const name=META.chess?.n||"Шахматы",b=Array.from(document.querySelectorAll("#stage .um-game")).find(x=>x.getAttribute("aria-label")==="Открыть игру "+name);if(!b)return false;b.click();return true;});
+     if(!launchedAgain)failures.push("chess: catalogue launch button missing on re-entry");
+     else{
+      await page.waitForFunction(()=>Play.type==="chess"&&!!Play.state&&!!Play.state._cp,{timeout:6000});
+      await page.waitForFunction(n=>window.__cpWsTracker&&window.__cpWsTracker.created>n,baseline,{timeout:5000}).catch(()=>{});
+      const reentry=await page.evaluate(()=>({created:window.__cpWsTracker?.created||0,type:Play.type,hasState:!!Play.state}));
+      if(reentry.created<=baseline)failures.push("chess: ChessPro Realtime did not reconnect after exiting and re-entering the game "+JSON.stringify({baseline,reentry}));
+      const home=await page.evaluate(()=>{const b=document.getElementById("btnHome");if(!b)return false;b.click();return true;});
+      if(!home)failures.push("chess: home button missing after Realtime re-entry check");
+      else await page.waitForFunction(()=>Play.state===null&&Play.stateType===null,{timeout:3000});
+     }
+    }
     if(key==="wordsearch"&&visibility.slovolovClock.before!=null&&(!visibility.slovolovClock.backgroundStopped||!visibility.slovolovClock.after||visibility.slovolovClock.after===visibility.slovolovClock.before||!exit.slClockCleared))failures.push("wordsearch: SlovoLov gameplay clock did not pause, resume and clean up "+JSON.stringify({visibility:visibility.slovolovClock,exit}));
     if(key==="sea"&&visibility.before.seaWaterLive&&await page.evaluate(()=>document.body.classList.contains("sea-water-live")))failures.push("sea: water renderer remained active after leaving Sea Battle");
    }catch(e){failures.push(key+": "+e.message);try{await page.evaluate(()=>Screens.games());}catch(_){}}

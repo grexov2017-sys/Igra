@@ -32972,7 +32972,7 @@ var THEMES=[
 {id:"transport",name:"Транспорт",query:"classic cars trains aircraft ships",variants:["classic vintage cars automobile","historic trains railway locomotive","aircraft airplane ship transport"],icon:"🚂"},
 {id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
 ];
-var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null);
+var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null);
 var STORAGE_KEY="um.jigsaw.catalog.v2",STORAGE_TTL=30*24*60*60*1000;
 function persistCollections(){
  try{if(!root.localStorage)return;var themes={};Object.keys(collected).forEach(function(id){var c=collected[id];themes[id]={name:c.name,items:c.items,queries:c.queries};});root.localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,savedAt:Date.now(),themes:themes}));}
@@ -33004,7 +33004,7 @@ function normalize(x,t){
 function search(themeId,page,variant){
  var t=theme(themeId),v=Math.max(0,Math.min(MAX_VARIANTS-1,Number(variant)||0)),query=t.variants[v]||t.query,key=t.id+":"+v+":"+page;
  if(cache[key])return Promise.resolve(cache[key]);if(inflight[key])return inflight[key];
- var params=new URLSearchParams({q:query,page:String(page),page_size:String(PAGE_SIZE),license_type:"commercial",size:"large",aspect_ratio:"wide",mature:"false",filter_dead:"true"});
+ var params=new URLSearchParams({q:query,page:String(page),page_size:String(PAGE_SIZE),license_type:"commercial",size:"large",mature:"false",filter_dead:"true"});
  inflight[key]=root.fetch(API+"?"+params.toString(),{headers:{Accept:"application/json"}}).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
   var rows=(data.results||[]).map(function(x){return normalize(x,t);}).filter(Boolean),seen=Object.create(null);
   rows=rows.filter(function(x){if(seen[x.id])return false;seen[x.id]=1;return true;});
@@ -33015,6 +33015,7 @@ function search(themeId,page,variant){
 }
 function collectTheme(themeId){
  var t=theme(themeId),previous=collected[t.id];
+ if(collecting[t.id])return collecting[t.id];
  if(previous&&previous.complete)return Promise.resolve(previous);
  var unique=Object.create(null),items=[],stats=previous&&Array.isArray(previous.queries)?previous.queries.slice():[],chain=Promise.resolve();
  if(previous&&Array.isArray(previous.items))previous.items.forEach(function(item){if(item&&item.theme===t.id&&typeof item.id==="string"&&!unique[item.id]){unique[item.id]=true;items.push(item);}});
@@ -33031,7 +33032,9 @@ function collectTheme(themeId){
    });
   });
  })(variant);
- return chain.then(savePartial).catch(function(error){if(items.length)savePartial();throw error;});
+ var task=chain.then(savePartial).catch(function(error){if(items.length)savePartial();throw error;});
+ collecting[t.id]=task.then(function(result){delete collecting[t.id];return result;},function(error){delete collecting[t.id];throw error;});
+ return collecting[t.id];
 }
 function collectAll(onProgress){
  var results=[],chain=Promise.resolve();
@@ -33039,7 +33042,7 @@ function collectAll(onProgress){
  return chain.then(function(){return{themes:results,uniqueCount:results.reduce(function(n,x){return n+x.uniqueCount;},0),target:TARGET*THEMES.length,complete:results.every(function(x){return x.complete;})};});
 }
 function loadedCount(){var ids=Object.create(null);Object.keys(cache).forEach(function(k){cache[k].items.forEach(function(x){ids[x.id]=1;});});Object.keys(collected).forEach(function(k){collected[k].items.forEach(function(x){ids[x.id]=1;});});return Object.keys(ids).length;}
-root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);try{if(root.localStorage)root.localStorage.removeItem(STORAGE_KEY);}catch(e){}}};
+root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);collecting=Object.create(null);try{if(root.localStorage)root.localStorage.removeItem(STORAGE_KEY);}catch(e){}}};
 })(typeof window!=="undefined"?window:globalThis);
 
 </script>
@@ -33563,7 +33566,7 @@ draw:function(S){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
    var missingSequenceIndex=-1,activeTheme=S.catalogTheme||"nature",progress=jigsawThemeProgress(activeTheme),items=jigsawStableCatalogItems(activeTheme,result.items||[]);
    if(S.image&&S.imageIndex<0)S.imageIndex=progress.order.indexOf(S.image.id);
-   var next=-1,missing=-1;for(var ni=0;ni<Math.min(progress.unlocked,items.length);ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(missing>=0)missingSequenceIndex=missing;
+   var next=-1,missing=-1;for(var ni=0;ni<progress.unlocked;ni++){var candidate=items[ni];if(!candidate){missing=ni;break;}if(!progress.completed[candidate.id]){next=ni;break;}}if(missing>=0)missingSequenceIndex=missing;
    if(!S.image&&next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;ghost.src=uri;paintPieces();}
    showCredits(S.image);
    items.forEach(function(item,slotIndex){if(!item)return;var index=progress.order.indexOf(item.id),unlocked=index>=0&&index<progress.unlocked,card=E("button"),thumb=E("img"),caption=E("span"),credit=E("span");

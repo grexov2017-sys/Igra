@@ -1404,3 +1404,14 @@
 - Active Snake 2D: browser smoke #51275544477 SUCCESS (multi-file + offline standalone, все 32 игры); проверяется RAF до background, pause/cancel RAF при hidden, безопасная пауза после foreground и Continue с возобновлением одного RAF. Static checks #51275544327 SUCCESS, 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51275544477.
 - Для legacy Snake background state сохранён fallback: source fix в 8cdc2b72d3061a10fe17108a4f46a89f0b6b67d7; Browser smoke #51275688159 SUCCESS, Static checks #51275710893 SUCCESS. https://github.com/grexov2017-sys/Igra/actions/runs/51275688159.
 - Эти проверки покрывают автоматический lifecycle smoke, но не реальное завершение браузерного процесса/Android OS kill. Физическая Android Chrome/WebView-приёмка остаётся открытой.
+
+
+### Wordle dictionary mount lifecycle — 2026-12-23 (CI pending)
+
+- В трёх активных Wordle dictionary adapters обнаружены постоянные 900–1200 ms интервалы, которые регулярно проверяли DOM даже вне игры. Монтирование кнопки переведено на наблюдение за `#stage` через `MutationObserver`; начальный mount выполняется один раз, последующие DOM-переходы обрабатываются по событию.
+- Для браузеров без `MutationObserver` сохранён прежний interval fallback; словарь, сетевые источники, локальные ключи и формат кэша не менялись.
+- Source commit: `ea0aa137c61a3e871e498c085199c12ef35206e7`; regression test commit: `bef52bcc4e1d8feb094c91ade1fbc81a1677229c`.
+- Добавлена динамическая проверка observer target/options, однократного initial mount, отсутствия polling в современных браузерах и legacy fallback.
+- Portal Static #51276472325 для test commit ещё выполняется: https://github.com/grexov2017-sys/Igra/actions/runs/51276472325.
+- Portal Static #51276427948 и Mobile Browser Smoke #51276427830 для source commit ещё выполняются: https://github.com/grexov2017-sys/Igra/actions/runs/51276427948 и https://github.com/grexov2017-sys/Igra/actions/runs/51276427830.
+- Не отмечать эту работу принятой до зелёного CI и browser smoke. Android Chrome/WebView не проверялся.

@@ -5,7 +5,8 @@ const vm=require("node:vm");
 const source=fs.readFileSync("games/extra-games.js","utf8");
 const window={};
 const G={};
-vm.runInNewContext(source,{window,G},{timeout:10000});
+const cleared=[];
+vm.runInNewContext(source,{window,G,clearTimeout:id=>cleared.push(id)},{timeout:10000});
 
 const keys=["tictactoe","backgammon","solitaire","jigsaw","drawing","bubbles"];
 for(const key of keys){
@@ -19,6 +20,13 @@ assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI ta
 const bg=window.UMBackgammonRules.selfTest();
 assert.equal(bg.passed,true,"backgammon search rules: "+JSON.stringify(bg));
 const backgammon=G.backgammon.gen();
+backgammon._bgAiTimer=12345;
+G.backgammon.stop(backgammon);
+assert.deepEqual(cleared,[12345],"Backgammon stop cancels its pending AI turn");
+assert.equal(backgammon._bgAiTimer,0,"Backgammon clears the owned timer handle");
+const bgSource=source.slice(source.indexOf("G.backgammon="),source.indexOf("G.solitaire="));
+assert.equal((bgSource.match(/setTimeout/g)||[]).length,2,"both Backgammon AI delays are tracked by the adapter state");
+assert.ok(bgSource.includes("Play.state===S&&(Play.stateType||Play.type)===\"backgammon\""),"delayed Backgammon AI work checks that its game is still active");
 assert.equal(backgammon.p.length,24,"backgammon has 24 points");
 assert.equal(backgammon.p.reduce((n,v)=>n+Math.abs(v),0),30,"backgammon starts with 15 checkers per side");
 assert.equal(backgammon.bar[1]+backgammon.bar[-1]+backgammon.off[1]+backgammon.off[-1],0,"backgammon starts with empty bar and off trays");

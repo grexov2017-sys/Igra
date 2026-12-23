@@ -6,7 +6,15 @@ const source=fs.readFileSync("games/extra-games.js","utf8");
 const window={};
 const G={};
 const cleared=[];
-vm.runInNewContext(source,{window,G,clearTimeout:id=>cleared.push(id)},{timeout:10000});
+function fakeElement(){return{style:{},dataset:{},children:[],appendChild(x){this.children.push(x);},setAttribute(){},addEventListener(){},classList:{add(){},remove(){},contains(){return false;}},textContent:"",innerHTML:""};}
+const Play={state:null,stateType:"backgammon",win(){},lose(){},restart(){}};
+vm.runInNewContext(source,{
+ window,G,Play,
+ E:fakeElement,panel:fakeElement,mount(){},toast(){},
+ Snd:{ok(){},place(){}},FX:{confetti(){}},
+ document:{getElementById(){return fakeElement();},body:fakeElement(),createElement:fakeElement},
+ clearTimeout:id=>cleared.push(id)
+},{timeout:10000});
 
 const keys=["tictactoe","backgammon","solitaire","jigsaw","drawing","bubbles"];
 for(const key of keys){
@@ -17,9 +25,10 @@ assert.equal(window.UMTicTacToeRules.winner(["X","O","X","X","O","O","O","X","X"
 const tactical=["O","O",null,"X","X",null,null,null,null];
 assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI takes a winning move");
 
+const backgammon=G.backgammon.gen();
+G.backgammon.draw(backgammon); // The rules API is initialized with the game renderer.
 const bg=window.UMBackgammonRules.selfTest();
 assert.equal(bg.passed,true,"backgammon search rules: "+JSON.stringify(bg));
-const backgammon=G.backgammon.gen();
 backgammon._bgAiTimer=12345;
 G.backgammon.stop(backgammon);
 assert.deepEqual(cleared,[12345],"Backgammon stop cancels its pending AI turn");

@@ -213,6 +213,24 @@ const {chromium}=require("playwright");
        else await undo.click();
        const restored=await page.evaluate(p=>({value:Play.state?.grid?.[p.r]?.[p.c],history:Play.state?.hist?.length}),puzzle);
        if(restored.value!==puzzle.before||restored.history!==puzzle.moves)failures.push("sudoku: undo did not restore the blank cell: "+JSON.stringify({puzzle,restored}));
+       const keyboardCell=await page.evaluate(()=>{const s=Play.state;if(!s)return null;for(let r=0;r<9;r++)for(let c=0;c<8;c++)if(!s.fixed[r][c])for(let cc=c+1;cc<9;cc++)if(!s.fixed[r][cc])return{from:{r,c},to:{r,c:cc},answer:s.solution[r][cc],before:s.grid[r][cc],history:s.hist.length};return null;});
+       if(!keyboardCell)failures.push("sudoku: no adjacent editable cells for keyboard navigation test");
+       else{
+        await page.locator("#stage .sd .sdc").nth(keyboardCell.from.r*9+keyboardCell.from.c).click();
+        await page.keyboard.press("ArrowRight");
+        const selected=await page.evaluate(()=>Play.state?.sel);
+        if(selected?.r!==keyboardCell.to.r||selected?.c!==keyboardCell.to.c)failures.push("sudoku: ArrowRight did not select the next editable cell: "+JSON.stringify({keyboardCell,selected}));
+        else{
+         await page.keyboard.press(String(keyboardCell.answer));
+         const keyboardEntered=await page.evaluate(p=>({value:Play.state?.grid?.[p.to.r]?.[p.to.c],history:Play.state?.hist?.length}),keyboardCell);
+         if(keyboardEntered.value!==keyboardCell.answer||keyboardEntered.history!==keyboardCell.history+1)failures.push("sudoku: number key did not enter the selected cell: "+JSON.stringify({keyboardCell,keyboardEntered}));
+         else{
+          await page.keyboard.press("z");
+          const keyboardRestored=await page.evaluate(p=>({value:Play.state?.grid?.[p.to.r]?.[p.to.c],history:Play.state?.hist?.length}),keyboardCell);
+          if(keyboardRestored.value!==keyboardCell.before||keyboardRestored.history!==keyboardCell.history)failures.push("sudoku: keyboard Undo did not restore the blank cell: "+JSON.stringify({keyboardCell,keyboardRestored}));
+         }
+        }
+       }
       }
      }
     }

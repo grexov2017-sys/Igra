@@ -14,19 +14,31 @@ const {chromium}=require("playwright");
   for(const point of points.slice(1))await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:rect.x+point[0],y:rect.y+point[1],id:1}]});
   await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  }
- async function waitForVisualIdle(timeout=7000){
-  await page.waitForFunction(()=>{
-   const splash=document.getElementById("splash");
-   if(splash&&getComputedStyle(splash).visibility!=="hidden")return false;
-   const toast=document.getElementById("toast");
-   if(toast&&toast.classList.contains("on"))return false;
-   const fx=document.getElementById("fx");
-   if(fx&&fx.width&&fx.height){
-    const ctx=fx.getContext("2d");
-    if(ctx){try{const pixels=ctx.getImageData(0,0,fx.width,fx.height).data,stepX=Math.max(1,Math.floor(fx.width/48)),stepY=Math.max(1,Math.floor(fx.height/48));for(let y=0;y<fx.height;y+=stepY)for(let x=0;x<fx.width;x+=stepX)if(pixels[(y*fx.width+x)*4+3]>16)return false;}catch(e){}}
-   }
-   return true;
-  },null,{timeout});
+ async function waitForVisualIdle(timeout=7000,stableMs=450){
+  await page.waitForFunction((stable)=>{
+   const idle=()=>{
+    const splash=document.getElementById("splash");
+    if(splash&&getComputedStyle(splash).visibility!=="hidden")return false;
+    const toast=document.getElementById("toast");
+    if(toast&&toast.classList.contains("on"))return false;
+    const fx=document.getElementById("fx");
+    if(fx&&fx.width&&fx.height){
+     const ctx=fx.getContext("2d");
+     if(ctx){try{const pixels=ctx.getImageData(0,0,fx.width,fx.height).data,stepX=Math.max(1,Math.floor(fx.width/48)),stepY=Math.max(1,Math.floor(fx.height/48));for(let y=0;y<fx.height;y+=stepY)for(let x=0;x<fx.width;x+=stepX)if(pixels[(y*fx.width+x)*4+3]>16)return false;}catch(e){}}
+    }
+    return true;
+   };
+   return new Promise(resolve=>{
+    let since=0;
+    const check=()=>{
+     if(!idle())since=0;
+     else if(!since)since=performance.now();
+     if(since&&performance.now()-since>=stable)resolve(true);
+     else requestAnimationFrame(check);
+    };
+    check();
+   });
+  },stableMs,{timeout});
  }
  page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
  page.on("console",m=>{if(m.type()==="warning"||m.type()==="error")consoleWarnings.push(m.type()+": "+m.text());});

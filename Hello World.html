@@ -34197,7 +34197,7 @@ install();
     }
   }
   function selfTest() {
-    var id = "__hub_self_test__", checks = { validMove: false, illegalMoveRejected: false, noMovesHandled: false };
+    var id = "__hub_self_test__", checks = { validMove: false, illegalMoveRejected: false, noMovesHandled: false, applyMoveWorks: false, applyMoveIsolated: false };
     try {
       adapters[id] = {
         legalMoves: function (state) { return Array.isArray(state.moves) ? state.moves : []; },
@@ -34207,6 +34207,9 @@ install();
       };
       var valid = recommend(id, { moves: [1, 2], candidate: 2, value: "test" }, { level: "normal", adaptive: false });
       checks.validMove = !!(valid.ok && valid.move === 2);
+      var baseState = { value: 7 }, appliedState = adapters[id].applyMove(baseState, 2);
+      checks.applyMoveWorks = !!(appliedState && appliedState.value === 7 && appliedState.move === 2);
+      checks.applyMoveIsolated = !!(appliedState && appliedState !== baseState && baseState.value === 7);
       var invalid = recommend(id, { moves: [1, 2], candidate: 3, value: "test" }, { level: "normal", adaptive: false });
       checks.illegalMoveRejected = !!(!invalid.ok && invalid.reason === "illegal-ai-output");
       var empty = recommend(id, { moves: [], candidate: null, value: "test" }, { level: "normal", adaptive: false });
@@ -34216,7 +34219,7 @@ install();
     } finally {
       delete adapters[id];
     }
-    checks.passed = checks.validMove && checks.illegalMoveRejected && checks.noMovesHandled;
+    checks.passed = checks.validMove && checks.illegalMoveRejected && checks.noMovesHandled && checks.applyMoveWorks && checks.applyMoveIsolated;
     checks.scope = "hub-contract-only; does not replace browser tests of game engines";
     return checks;
   }

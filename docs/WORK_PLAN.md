@@ -1304,3 +1304,11 @@
 - Static checks #51265126727 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51265126727.
 - Клавиатурные действия автоматически проверяются в Tetris, 2048, Maze, Hanoi и Sokoban; это ещё не полная проверка клавиатуры/accessibility для всех игр.
 - Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.
+
+
+### Sudoku keyboard controls — 2026-12-23
+
+- Browser smoke #51265858662 SUCCESS на commit 77bc5951d37d9ca732582dc90070ea8c5bb790f7: multi-file + offline standalone; все 32 игры + альбом. В Sudoku тест кликает исходную editable cell, ArrowRight выбирает следующую доступную клетку, клавиша 1–9 вводит правильную цифру, Z отменяет ввод и восстанавливает пустую клетку/историю. https://github.com/grexov2017-sys/Igra/actions/runs/51265858662.
+- Static checks #51265858659 SUCCESS, все 48 шагов. https://github.com/grexov2017-sys/Igra/actions/runs/51265858659.
+- Клавиатурные runtime проверки теперь есть для Tetris, 2048, Maze, Hanoi, Sokoban и Sudoku; остальные игры и полная accessibility проверка остаются в работе.
+- Изменён только browser test; game source, Hello World.html, main, backend/Supabase/OAuth/production и пользовательские данные не менялись.

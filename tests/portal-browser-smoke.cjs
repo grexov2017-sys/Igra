@@ -919,8 +919,9 @@ const {chromium}=require("playwright");
      const originalViewport=page.viewportSize();
      for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
-      const categoryLabels=await page.evaluate(()=>Array.from(document.querySelectorAll("#stage button[data-coloring-category]")).map(button=>({button,label:button.querySelector("span:nth-child(2) b"),text:button.querySelector("span:nth-child(2)")})).filter(x=>x.label&&x.text).map(x=>{const b=x.button.getBoundingClientRect(),t=x.text.getBoundingClientRect();return{name:x.label.textContent,left:t.left,right:t.right,cardLeft:b.left,cardRight:b.right,scrollWidth:x.text.scrollWidth,clientWidth:x.text.clientWidth};}));
-      if(categoryLabels.length!==10||categoryLabels.some(x=>x.left<x.cardLeft+2||x.right>x.cardRight-2||x.scrollWidth>x.clientWidth+1))failures.push("coloring: category labels are clipped at "+width+"px: "+JSON.stringify(categoryLabels));
+      const categoryLayout=await page.evaluate(()=>{const cards=Array.from(document.querySelectorAll("#stage button[data-coloring-category]"));const grid=cards[0]?.parentElement;const columns=grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length:0;const labels=cards.map(button=>{const label=button.querySelector("span:nth-child(2) b"),text=button.querySelector("span:nth-child(2)"),b=button.getBoundingClientRect(),t=text.getBoundingClientRect();return{name:label?.textContent,left:t.left,right:t.right,cardLeft:b.left,cardRight:b.right,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,overflowWrap:getComputedStyle(text).overflowWrap};});return{columns,labels};});
+      const categoryLabels=categoryLayout.labels;
+      if(categoryLayout.columns!==(width===320?1:2)||categoryLabels.length!==10||categoryLabels.some(x=>x.left<x.cardLeft+2||x.right>x.cardRight-2||x.scrollWidth>x.clientWidth+1||x.overflowWrap!=="normal"))failures.push("coloring: category labels must fit without mid-word wrapping in the responsive grid at "+width+"px: "+JSON.stringify(categoryLayout));
      }
      if(originalViewport)await page.setViewportSize(originalViewport);
      await page.locator("#stage button").filter({hasText:"Природа"}).click();

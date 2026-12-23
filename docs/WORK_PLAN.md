@@ -1622,3 +1622,11 @@
 - The same run failed only because the new coloring label test counted 24 image cards in addition to the 10 category cards. The reported category label bounds themselves fit within their cards at both 320px and 390px.
 - Added a stable `data-coloring-category` marker to the 10 category buttons and narrowed the assertion to those controls. This corrects the test scope; it does not weaken the clipping check.
 - Re-run all three CI workflows before accepting the changes.
+
+
+### Coloring category word-wrap refinement — 2026-12-23
+
+- The latest 76-screenshot artifact confirmed that all category names now stay inside their cards, but “Подводный мир” breaks mid-word at 320px because the two-column grid is too narrow.
+- Refined the category grid to auto-fit 150px minimum cards: one column at 320px, two columns at 390px. Text now uses normal word wrapping rather than arbitrary mid-word breaks.
+- Browser smoke now asserts the expected column count and verifies all 10 category labels fit without horizontal clipping or anywhere-wrap at both widths.
+- This refinement is committed separately after the previous run passed and published; await all CI checks and standalone publication again.

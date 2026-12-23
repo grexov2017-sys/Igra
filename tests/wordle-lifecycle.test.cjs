@@ -164,4 +164,27 @@ assert.ok(!noun.includes("setInterval(function(){badge();fixLive();},700)"),
   assert.equal(fallback(()=>{},700),92,"legacy noun gate must preserve interval fallback");
   assert.equal(fallbackMs,700);
 }
+// Hard-mode controls also follow the stage lifecycle rather than scanning every 600ms.
+assert.match(hard,/watchStage\(function\(\)\{/);
+assert.doesNotMatch(hard,/setInterval\(function\(\)\{\s*var s=cur\(\);\s*if\(s\)paint\(s\);/,
+  "hard-mode painter must not keep a page-wide polling timer");
+{
+  const body=snippet(hard,"function watchStage(fn,ms){","function stat()");
+  const target={},observed=[],calls=[];
+  class Observer{constructor(fn){this.fn=fn;}observe(root,options){observed.push({root,options});}}
+  let intervals=0;
+  const watch=new Function("W","D","setInterval",body+";return watchStage;")(
+    {MutationObserver:Observer},{getElementById(){return target;},body:{}},()=>{intervals++;return 71;});
+  watch(()=>calls.push("sync"),600);
+  assert.deepEqual(calls,["sync"],"hard-mode adapter should perform one initial synchronization");
+  assert.equal(observed.length,1);
+  assert.equal(observed[0].root,target);
+  assert.deepEqual(observed[0].options,{childList:true,subtree:true});
+  assert.equal(intervals,0,"modern hard-mode adapter must not start a polling timer");
+  let fallbackMs=0;
+  const fallback=new Function("W","D","setInterval",body+";return watchStage;")(
+    {},{getElementById(){return target;},body:{}},(fn,ms)=>{fallbackMs=ms;return 72;});
+  assert.equal(fallback(()=>{},600),72,"legacy hard-mode adapter must preserve interval fallback");
+  assert.equal(fallbackMs,600);
+}
 console.log("Wordle lifecycle: singleton adapters are mode-gated; quiet-mode button hiding is observer-driven with no permanent 350ms poll.");

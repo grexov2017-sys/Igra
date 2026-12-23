@@ -427,7 +427,9 @@ function jigsawRead(key,fallback){try{return DB.get(key,fallback);}catch(e){retu
 function jigsawWrite(key,value){try{DB.set(key,value);return true;}catch(e){return false;}}
 function jigsawSettings(){var x=jigsawRead("um.jigsaw.settings.v1",{});return{size:[3,4,5,6,8,10].indexOf(Number(x.size))>=0?Number(x.size):null,theme:x.theme||"nature",rotation:!!x.rotation,sound:x.sound!==false,hints:x.hints!==false,edgesOnly:!!x.edgesOnly};}
 function jigsawProgress(){var p=jigsawRead("um.jigsaw.progress.v1",{});return p&&typeof p==="object"&&!Array.isArray(p)?p:{};}
-function jigsawThemeProgress(theme){var p=jigsawProgress(),x=p[theme];if(!x||typeof x!=="object")x={unlocked:1,completed:{}};if(!x.completed||typeof x.completed!=="object")x.completed={};x.unlocked=Math.max(1,Math.min(100,Number(x.unlocked)||1));return x;}
+function jigsawThemeProgress(theme){var p=jigsawProgress(),x=p[theme];if(!x||typeof x!=="object")x={unlocked:1,completed:{},order:[]};if(!x.completed||typeof x.completed!=="object")x.completed={};if(!Array.isArray(x.order))x.order=[];x.order=x.order.filter(function(id,i,a){return typeof id==="string"&&a.indexOf(id)===i;}).slice(0,100);x.unlocked=Math.max(1,Math.min(100,Number(x.unlocked)||1));return x;}
+function jigsawStableCatalogItems(theme,items){var p=jigsawThemeProgress(theme),byId=Object.create(null),order=p.order.slice();(items||[]).forEach(function(item){if(item&&typeof item.id==="string")byId[item.id]=item;});order.forEach(function(id){if(!byId[id])delete byId[id];});order=order.filter(function(id){return!!byId[id];});(items||[]).forEach(function(item){if(item&&typeof item.id==="string"&&order.indexOf(item.id)<0&&order.length<100)order.push(item.id);});p.order=order;var all=jigsawProgress();all[theme]=p;jigsawWrite("um.jigsaw.progress.v1",all);return order.map(function(id){return byId[id];}).filter(Boolean);}
+function jigsawCompleteCatalogItem(theme,itemId){var p=jigsawThemeProgress(theme),index=p.order.indexOf(itemId);if(index<0)return p;p.completed[itemId]=true;p.unlocked=Math.min(100,Math.max(p.unlocked,index+2));var all=jigsawProgress();all[theme]=p;jigsawWrite("um.jigsaw.progress.v1",all);return p;}
 function jigsawShuffle(n){var a=Array.from({length:n*n},function(_,i){return i;});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}if(a.every(function(v,i){return v===i;})){var t=a[0];a[0]=a[1];a[1]=t;}return a;}
 function jigsawCreatePieces(n,order,rotation){var a=Array.isArray(order)&&order.length===n*n?order.slice():jigsawShuffle(n);return a.map(function(id,k){return{id:id,x:n*1.033333+.05+(k%n)*.6,y:Math.floor(k/n)*.6,group:id,placed:false,rotation:rotation?Math.floor(Math.random()*4)*90:0};});}
 function jigsawCopyPieces(pieces){return(pieces||[]).map(function(p){return{id:p.id,x:p.x,y:p.y,group:p.group,placed:!!p.placed,rotation:Number(p.rotation)||0};});}
@@ -461,7 +463,7 @@ draw:function(S){
  function metrics(){var rect=workspace.getBoundingClientRect();boardPx=rect.width*.6;cell=boardPx/S.n;}
  function applyPositions(){metrics();S.pieces.forEach(function(p){var el=pieceLayer.querySelector('[data-piece-id="'+p.id+'"]');if(el){el.style.left=(p.x*cell)+"px";el.style.top=(p.y*cell)+"px";el.style.width=(cell*(p.placed?1:.6))+"px";el.style.height=(cell*(p.placed?1:.6))+"px";el.style.transform="rotate("+p.rotation+"deg)";el.style.zIndex=String(S.sel===p.id?80:10+p.id);el.style.borderColor=p.placed?"#3ddc97":(S.sel===p.id?"#22d3ee":"#c7d7f4");var edge=Math.floor(p.id/S.n)===0||Math.floor(p.id/S.n)===S.n-1||p.id%S.n===0||p.id%S.n===S.n-1;el.style.opacity=S.edgesOnly&&!edge?".12":"1";el.style.pointerEvents=S.edgesOnly&&!edge?"none":"auto";}});groupLabel.textContent="Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size;}
  function solved(){return jigsawSolved(S);}
- function finishIfSolved(){if(solved()&&!S.completed){S.completed=true;var item=S.image,theme=S.catalogTheme||"nature";if(item&&S.imageIndex>=0){var p=jigsawThemeProgress(theme);p.completed[item.id]=true;p.unlocked=Math.min(100,Math.max(p.unlocked,S.imageIndex+2));var all=jigsawProgress();all[theme]=p;jigsawWrite("um.jigsaw.progress.v1",all);}if(S.sound)try{Snd.ok();}catch(e){}FX.confetti(150);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений! Следующая картинка в категории открыта.");}}
+ function finishIfSolved(){if(solved()&&!S.completed){S.completed=true;var item=S.image,theme=S.catalogTheme||"nature";if(item){jigsawCompleteCatalogItem(theme,item.id);}if(S.sound)try{Snd.ok();}catch(e){}FX.confetti(150);finishNew("jigsaw","Картинка собрана за "+S.moves+" перемещений! Следующая картинка в категории открыта.");}}
  function paintPieces(){
   pieceLayer.innerHTML="";
   S.pieces.forEach(function(p){var sx=p.id%S.n,sy=Math.floor(p.id/S.n),d=piecePath(sy,sx),clip="jig-"+S.n+"-"+S.index+"-"+p.id;
@@ -512,7 +514,7 @@ draw:function(S){
   catalogStatus.textContent="Ищу качественные изображения в открытых коллекциях, проверяю размер и лицензию…";gallery.innerHTML="";
   catalog.collectTheme(S.catalogTheme||"nature").then(function(result){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
-   var progress=jigsawThemeProgress(S.catalogTheme||"nature"),items=result.items||[];
+   var activeTheme=S.catalogTheme||"nature",progress=jigsawThemeProgress(activeTheme),items=jigsawStableCatalogItems(activeTheme,result.items||[]);
    if(S.image&&S.imageIndex<0)S.imageIndex=items.findIndex(function(x){return x.id===S.image.id;});
    if(!S.image){var next=items.findIndex(function(x,i){return i<progress.unlocked&&!progress.completed[x.id];});if(next<0&&items.length)next=0;if(next>=0){S.image=items[next];S.imageIndex=next;S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);uri=S.image.imageUrl;ghost.src=uri;paintPieces();}}
    showCredits(S.image);
@@ -526,7 +528,7 @@ draw:function(S){
     card.addEventListener("click",function(){if(!unlocked)return;S.image=item;S.imageIndex=index;uri=item.imageUrl;S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;S.history=[];S.redo=[];ghost.src=uri;showCredits(item);moveLabel.textContent="Перемещений: 0";paintPieces();Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";catalogStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license+" · "+item.width+"×"+item.height;});
     gallery.appendChild(card);
    });
-   var total=typeof catalog.getUniqueCount==="function"?catalog.getUniqueCount():catalog.getCount(),open=Math.min(progress.unlocked,items.length);
+   progress=jigsawThemeProgress(activeTheme);var total=typeof catalog.getUniqueCount==="function"?catalog.getUniqueCount():catalog.getCount(),open=Math.min(progress.unlocked,items.length);
    catalogStatus.textContent="Категория: "+progress.unlocked+" открыто · "+Object.keys(progress.completed).length+" пройдено · найдено "+result.uniqueCount+" из 100. Уникальных картинок в коллекции: "+total+" из 1 000. "+(result.complete?"Коллекция категории заполнена.":"Нужны дополнительные результаты для достижения 100; доступно "+result.uniqueCount+".");
   }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;catalogStatus.textContent=error.message+" Встроенная иллюстрация остаётся доступной офлайн.";});
  }

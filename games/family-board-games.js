@@ -67,6 +67,71 @@ var positions=s.positions.slice();positions[p]=to;
 var outcome=to===100?{type:"win",winner:p}:null;
 return{version:1,kind:"snakes-ladders",target:100,playerCount:s.playerCount,positions:positions,currentPlayer:outcome?p:(p+1)%s.playerCount,turns:s.turns+1,lastRoll:roll,lastMove:{player:p,from:from,roll:roll,attempt:attempt,to:to,jump:jump},outcome:outcome};
 }
+
+function dominoSet(){
+var tiles=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)tiles.push({id:a+"-"+b,a:a,b:b});
+return tiles;
+}
+function dominoPips(tile){return tile.a+tile.b;}
+function createDominoState(playerCount,deckOrder){
+playerCount=playerCount||2;if(!Number.isInteger(playerCount)||playerCount<2||playerCount>4)throw new Error("В домино играют от 2 до 4 человек");
+var canonical=dominoSet(),deck=(deckOrder||canonical).map(function(t){return{id:t.id,a:t.a,b:t.b};});
+if(deck.length!==28||new Set(deck.map(function(t){return t.id;})).size!==28||deck.some(function(t){return !canonical.some(function(c){return c.id===t.id&&c.a===t.a&&c.b===t.b;});}))throw new Error("Колода должна содержать полный набор домино от 0–0 до 6–6");
+var handSize=playerCount===2?7:5,hands=Array.from({length:playerCount},function(){return[];});
+for(var i=0;i<handSize*playerCount;i++)hands[i%playerCount].push(deck[i]);
+var drawPile=deck.slice(handSize*playerCount),opening=null,openingPlayer=0;
+hands.forEach(function(hand,p){hand.forEach(function(t){if(t.a===t.b&&(!opening||t.a>opening.a)){opening=t;openingPlayer=p;}});});
+if(!opening){hands.forEach(function(hand,p){hand.forEach(function(t){if(!opening||dominoPips(t)>dominoPips(opening)){opening=t;openingPlayer=p;}});});}
+return{version:1,kind:"domino",playerCount:playerCount,hands:hands,drawPile:drawPile,chain:[],currentPlayer:openingPlayer,openingTileId:opening.id,passes:0,turns:0,outcome:null};
+}
+function dominoLegalMoves(state,player){
+if(!state||state.outcome||!state.chain.length)return[];
+var p=player==null?state.currentPlayer:player;if(!Number.isInteger(p)||p<0||p>=state.playerCount)return[];
+var left=state.chain[0].a,right=state.chain[state.chain.length-1].b,out=[];
+state.hands[p].forEach(function(t){if(t.a===left||t.b===left)out.push({tileId:t.id,side:"left"});if(t.a===right||t.b===right)out.push({tileId:t.id,side:"right"});});
+return out;
+}
+function dominoOutcome(hands,playerCount){
+var totals=hands.map(function(h){return h.reduce(function(n,t){return n+dominoPips(t);},0);}),best=Math.min.apply(null,totals),winners=[];
+totals.forEach(function(n,p){if(n===best)winners.push(p);});
+return{type:winners.length===1?"win":"draw",winner:winners.length===1?winners[0]:null,pips:totals};
+}
+function applyDominoOpening(state,tileId,player){
+if(!state||state.outcome||state.chain.length)throw new Error("Начальная костяшка уже выставлена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(tileId!==state.openingTileId)throw new Error("Первым выставляется старший дубль или старшая костяшка");
+var hand=state.hands[player],idx=hand.findIndex(function(t){return t.id===tileId;});if(idx<0)throw new Error("Костяшка отсутствует в руке");
+var hands=state.hands.map(function(h){return h.slice();});var tile=hands[player].splice(idx,1)[0];
+return{version:1,kind:"domino",playerCount:state.playerCount,hands:hands,drawPile:state.drawPile.slice(),chain:[tile],currentPlayer:(player+1)%state.playerCount,openingTileId:state.openingTileId,passes:0,turns:1,outcome:hands[player].length===0?{type:"win",winner:player,pips:hands.map(function(h){return h.reduce(function(n,t){return n+dominoPips(t);},0);})}:null};
+}
+function applyDominoPlace(state,tileId,side,player){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(side!=="left"&&side!=="right")throw new Error("Сторона должна быть left или right");
+var legal=dominoLegalMoves(state,player);if(!legal.some(function(m){return m.tileId===tileId&&m.side===side;}))throw new Error("Костяшка не подходит к выбранному краю");
+var hands=state.hands.map(function(h){return h.slice();}),idx=hands[player].findIndex(function(t){return t.id===tileId;}),tile=hands[player].splice(idx,1)[0],chain=state.chain.map(function(t){return{id:t.id,a:t.a,b:t.b};});
+if(side==="left"){if(tile.b===chain[0].a)chain.unshift(tile);else chain.unshift({id:tile.id,a:tile.b,b:tile.a});}
+else{if(tile.a===chain[chain.length-1].b)chain.push(tile);else chain.push({id:tile.id,a:tile.b,b:tile.a});}
+var outcome=hands[player].length===0?{type:"win",winner:player,pips:hands.map(function(h){return h.reduce(function(n,t){return n+dominoPips(t);},0);})}:null;
+return{version:1,kind:"domino",playerCount:state.playerCount,hands:hands,drawPile:state.drawPile.slice(),chain:chain,currentPlayer:outcome?player:(player+1)%state.playerCount,openingTileId:state.openingTileId,passes:0,turns:state.turns+1,outcome:outcome};
+}
+function applyDominoDraw(state,player){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(!state.chain.length)throw new Error("Сначала выставьте начальную костяшку");
+if(dominoLegalMoves(state,player).length)throw new Error("Сначала используйте подходящую костяшку");
+if(!state.drawPile.length)throw new Error("Костяшек для добора больше нет — можно пропустить ход");
+var hands=state.hands.map(function(h){return h.slice();}),drawPile=state.drawPile.slice(),tile=drawPile.shift();hands[player].push(tile);
+return{version:1,kind:"domino",playerCount:state.playerCount,hands:hands,drawPile:drawPile,chain:state.chain.map(function(t){return{id:t.id,a:t.a,b:t.b};}),currentPlayer:player,openingTileId:state.openingTileId,passes:0,turns:state.turns, outcome:null};
+}
+function applyDominoPass(state,player){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(!state.chain.length||state.drawPile.length||dominoLegalMoves(state,player).length)throw new Error("Пропускать ход пока нельзя");
+var passes=state.passes+1,outcome=passes>=state.playerCount?dominoOutcome(state.hands,state.playerCount):null;
+return{version:1,kind:"domino",playerCount:state.playerCount,hands:state.hands.map(function(h){return h.slice();}),drawPile:[],chain:state.chain.map(function(t){return{id:t.id,a:t.a,b:t.b};}),currentPlayer:outcome?player:(player+1)%state.playerCount,openingTileId:state.openingTileId,passes:passes,turns:state.turns+1,outcome:outcome};
+}
+
 function mountSnakesLadders(){
 var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
 var stage=D.getElementById("stage");if(!stage)return false;var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
@@ -126,6 +191,7 @@ return{
 reversiInitial:reversiInitial,reversiFlips:reversiFlips,reversiLegalMoves:reversiLegalMoves,applyReversiMove:applyReversiMove,reversiScore:reversiScore,
 gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,
 snakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
+createDominoState:createDominoState,dominoLegalMoves:dominoLegalMoves,applyDominoOpening:applyDominoOpening,applyDominoPlace:applyDominoPlace,applyDominoDraw:applyDominoDraw,applyDominoPass:applyDominoPass,
 startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},
 startSnakesLadders:mountSnakesLadders
 };

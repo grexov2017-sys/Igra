@@ -14,7 +14,11 @@ assert.match(shell,/\["sea","Морской бой"/,"existing battleship must b
 assert.match(shell,/\["chess","Шахматы"/,"existing chess must be launchable from family club");
 assert.match(shell,/\["checkers","Шашки"/,"existing checkers must be launchable from family club");
 assert.match(shell,/\["backgammon","Нарды"/,"existing backgammon must be launchable from family club");
-assert.match(shell,/Четыре в ряд[\s\S]*?Домино[\s\S]*?Лудо/,"family roadmap must include priority board games");
+assert.match(shell,/Четыре в ряд[\s\S]*?Реверси[\s\S]*?Гомоку[\s\S]*?Домино[\s\S]*?Лудо/,"family catalogue must include playable and planned board games");
+assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startReversi/,"Reversi local engine must be launchable");
+assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startGomoku/,"Gomoku local engine must be launchable");
+assert.doesNotMatch(shell,/Рисуй и угадывай/,"separate drawing game must not be reintroduced");
+assert.match(html,/games\/family-board-games\.js/,"family board games module must load before portal shell");
 assert.match(shell,/В разработке/,"not-yet-implemented games must be marked honestly");
 assert.match(shell,/Онлайн-комнаты и приглашения — следующий этап разработки/,"online play must not be falsely advertised as live");
 assert.match(shell,/function home\(\)[\s\S]*?Семейный клуб[\s\S]*?Открыть семейный клуб/,"home page must promote family club in place of marathon banner");

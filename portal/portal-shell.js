@@ -111,8 +111,9 @@ var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
 hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
-r.appendChild(heading("Продолжить"));
-r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){launchLevel(save.level||1);},"um-portal-btn primary"));
+r.appendChild(heading("Экспедиция"));
+if(W.EXP&&typeof W.EXP.banner==="function"){try{r.appendChild(W.EXP.banner());}catch(e){r.appendChild(button("🗺 Открыть экспедицию",function(){if(W.EXP&&W.EXP.open)W.EXP.open();},"um-portal-btn primary"));}}
+else r.appendChild(button("🗺 Открыть экспедицию",function(){if(W.EXP&&W.EXP.open)W.EXP.open();else if(W.toast)W.toast("Экспедиция временно недоступна");},"um-portal-btn primary"));
 r.appendChild(heading("Быстрый доступ"));
 var actions=el("div","um-actions");
 actions.appendChild(button("<i>▦</i>Все игры",function(){S.games();},"um-action"));

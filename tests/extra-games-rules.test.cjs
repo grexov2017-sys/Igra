@@ -28,6 +28,7 @@ const tactical=["O","O",null,"X","X",null,null,null,null];
 assert.equal(window.UMTicTacToeRules.bestMove(tactical,"O"),2,"tic-tac-toe AI takes a winning move");
 
 assert.ok(source.includes("function backgammonHasFartherChecker(pos,turn,from)"),"Backgammon shares one direction-aware oversize checker rule");
+assert.ok(source.includes("opening:true,openingRoll:null")&&source.includes("S.openingRoll=[a,b]"),"Backgammon implements the standard opening roll with rerolls on ties");
 assert.ok(source.includes("function hasMove(){return backgammonLegalTurnMoves(S).length>0;}")&&source.includes("backgammonLegalTurnMoves(S).find(function(m){return m.from===from&&m.off;})"),"human move availability and manual bearing-off use the complete legal turn plan");
 assert.ok(source.includes("backgammonHasFartherChecker(pos,-1,from)"),"AI search and legal moves use the mirrored blue-side rule");
 assert.ok(source.includes("checks.oversizeBearOffDirections"),"browser self-test covers both mirrored oversize directions");

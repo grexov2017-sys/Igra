@@ -53,6 +53,6 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  vm.runInNewContext(fs.readFileSync("games/resource-manager.js","utf8"),{window:fileWindow,document:{},Promise,Object,Array,Number,Math,String});
  await fileWindow.UMAssets.loadManifest();
  assert.equal(fileWindow.UMAssets.imageUrl("waterCaustics"),"assets/images/games/water/caustics.png","downloaded file:// build uses embedded local manifest");
- assert.equal(fileWindow.UMAssets.status().musicCount,5,"offline fallback includes registered background tracks");
+ assert.equal(fileWindow.UMAssets.status().musicCount,0,"offline fallback does not advertise absent MP3 files");
  console.log("Resource manager: local path allowlist, lazy preload, offline manifest, per-game music, victory, SFX and mute OK");
 })().catch(error=>{console.error(error);process.exitCode=1;});

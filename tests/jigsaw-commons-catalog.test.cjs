@@ -37,7 +37,11 @@ function load(win){
    assert.ok(["CC0","PDM","BY","BY-SA"].includes(item.license));
    assert.ok(item.licenseVersion,"every image has an explicit license version");
    assert.match(item.licenseUrl,/creativecommons\.org\/(?:licenses|publicdomain)/,"license URL must identify the exact license");
-   for(const field of ["imageUrl","sourceUrl","licenseUrl"])assert.ok(item[field].startsWith("https://"),field+" must use HTTPS");
+   assert.ok(item.imageUrl.startsWith("assets/puzzles/"+theme.id+"/")&&item.imageUrl.endsWith(".webp"),"game image must load from the project server bucket");
+   assert.equal(item.thumbnailUrl,item.imageUrl,"thumbnail must use the same server mirror");
+   assert.ok(item.originalImageUrl.startsWith("https://upload.wikimedia.org/"),"original Wikimedia source remains attribution metadata only");
+   assert.ok(item.sourceUrl.startsWith("https://")&&item.licenseUrl.startsWith("https://"),"source and license links must remain HTTPS metadata");
+   assert.equal(item.serverImagePath,item.imageUrl,"server path mapping must be deterministic");
    assert.ok(item.width>=1600&&item.height>=1000,"Commons seed enforces minimum image dimensions");
    allIds.push(item.id);
   }

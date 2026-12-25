@@ -9,7 +9,7 @@ const localStorage={getItem(key){return stored[key]||null;},setItem(key,value){s
 const window={localStorage,fetch(url){
  urls.push(url);
  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results:[
- {id:"ok",title:"Alpine lake",creator:"Photographer",creator_url:"https://example.test/creator",url:"https://images.example.test/alpine.jpg",thumbnail:"https://images.example.test/thumb.jpg",foreign_landing_url:"https://commons.wikimedia.org/wiki/File:Alpine.jpg",license:"by-sa",license_version:"4.0",license_url:"https://creativecommons.org/licenses/by-sa/4.0/",width:2400,height:1600,provider:"Wikimedia Commons"},
+ {id:"ok",title:"Alpine lake",creator:"Photographer",creator_url:"https://example.test/creator",url:"https://images.example.test/alpine.jpg",thumbnail:"https://images.example.test/thumb.jpg",foreign_landing_url:"https://commons.wikimedia.org/wiki/File:Alpine.jpg",license:"by-sa",license_url:"https://creativecommons.org/licenses/by-sa/4.0/",width:2400,height:1600,provider:"Wikimedia Commons"},
  {id:"small",url:"https://images.example.test/small.jpg",foreign_landing_url:"https://example.test/small",license:"by",license_url:"https://creativecommons.org/licenses/by/4.0/",width:800,height:500},
  {id:"missing-license",url:"https://images.example.test/x.jpg",foreign_landing_url:"https://example.test/x",width:2400,height:1600}
  ]})});
@@ -24,6 +24,7 @@ assert.equal(c.pageSize,20);
  const first=await c.search("nature",1);
  assert.equal(first.items.length,1);
  assert.equal(first.items[0].license,"BY-SA");
+ assert.equal(first.items[0].licenseVersion,"4.0","license version is recovered from the exact license URL when the API omits it");
  assert.equal(first.items[0].creator,"Photographer");
  assert.equal(first.items[0].sourceUrl,"https://commons.wikimedia.org/wiki/File:Alpine.jpg");
  assert.equal(first.items[0].licenseUrl,"https://creativecommons.org/licenses/by-sa/4.0/");

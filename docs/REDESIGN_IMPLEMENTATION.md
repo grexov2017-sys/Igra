@@ -1965,3 +1965,9 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - docs/ENGINE_ARCHITECTURE.md закрепляет контракт отдельного движка и честный реестр: часть игр уже вынесена в модули, остальные legacy-адаптеры будут переноситься по одному с unit/lifecycle/browser тестами.
 - Автоматическая проверка покрывает кошелёк, списание, недостаточный баланс, повторную награду, недопустимые суммы, журнал и SVG. Multi-file/standalone browser smoke должен подтвердить интеграцию до объявления приёмки.
 - Монеты виртуальные; реальных платежей, переводов, ставок или вывода нет. Сервер и production не менялись.
+
+### Модульные рендереры Canvas2D / WebGL2 и профиль 4K — 2026-12-25
+- Добавлены четыре отдельных движковых файла и общий CSS слой. WebGL2 используется как опциональный GPU backend, Canvas2D — fallback и быстрый backend для 2D-эффектов. Сборка не требует CDN.
+- `qualityFor()` ограничивает framebuffer по dimension/pixel budget, учитывает DPR, CPU, deviceMemory, saveData и reduced motion. Это предотвращает перегрузку мобильных устройств и позволяет работать на 4K дисплеях при наличии подходящего GPU/браузера.
+- Добавлен unit test для 4K профиля, мобильного low profile, reduced motion и конфигурации canvas.
+- Это архитектурный фундамент: все старые CSS keyframes, SVG/Canvas сцены и RAF циклы не объявляются мигрированными до индивидуального переноса и browser visual review.

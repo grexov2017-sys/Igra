@@ -37,10 +37,10 @@ function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0]
 function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?u.href:null;}catch(e){return null;}}
 function licenseVersionFromUrl(license,url){
  var value=String(url||"").toLowerCase(),pattern=null;
- if(license==="CC0")pattern=/creativecommons\\.org\\/publicdomain\\/zero\\/(\\d+(?:\\.\\d+)?)/;
- else if(license==="PDM")pattern=/creativecommons\\.org\\/publicdomain\\/mark\\/(\\d+(?:\\.\\d+)?)/;
- else if(license==="BY-SA")pattern=/creativecommons\\.org\\/licenses\\/by-sa\\/(\\d+(?:\\.\\d+)?)/;
- else if(license==="BY")pattern=/creativecommons\\.org\\/licenses\\/by\\/(\\d+(?:\\.\\d+)?)/;
+ if(license==="CC0")pattern=/creativecommons\.org\/publicdomain\/zero\/(\d+(?:\.\d+)?)/;
+ else if(license==="PDM")pattern=/creativecommons\.org\/publicdomain\/mark\/(\d+(?:\.\d+)?)/;
+ else if(license==="BY-SA")pattern=/creativecommons\.org\/licenses\/by-sa\/(\d+(?:\.\d+)?)/;
+ else if(license==="BY")pattern=/creativecommons\.org\/licenses\/by\/(\d+(?:\.\d+)?)/;
  var match=pattern&&value.match(pattern);return match?match[1]:"";
 }
 function normalize(x,t){

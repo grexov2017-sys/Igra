@@ -22,7 +22,7 @@ console.log("Durak adapter tests: embed, host exit bridge, fullscreen style and 
 
 const htmlSrc=html;
 const tablePart=htmlSrc.slice(htmlSrc.indexOf('const SKINS=['),htmlSrc.indexOf('const BACKS=['));
-const backPart=htmlSrc.slice(htmlSrc.indexOf('const BACKS=['),htmlSrc.indexOf('const FRPAL=['));
+const backPart=htmlSrc.slice(htmlSrc.indexOf('const BACKS=['),htmlSrc.indexOf('const FRPAL='));
 assert.equal((tablePart.match(/\{id:/g)||[]).length,20,'20 table and chair skin variants');
 assert.equal((backPart.match(/\{id:/g)||[]).length,20,'20 card back designs');
 for(const art of ["pat:'skull'","pat:'pinup'","pat:'snake'","pat:'bullet'"])assert.ok(htmlSrc.includes(art),art+' art is implemented');

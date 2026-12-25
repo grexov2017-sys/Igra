@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const uploader = fs.readFileSync("scripts/publish-server-assets.cjs", "utf8");
+const edge = fs.readFileSync("supabase/functions/game-entry/index.ts", "utf8");
+const workflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "utf8");
+assert.ok(uploader.includes('process.env.SUPABASE_SERVICE_ROLE_KEY'), "Publisher must take its privileged key from an environment secret");
+assert.ok(uploader.includes('if (!SERVICE_KEY) throw new Error'), "Publisher must fail closed when no server credential is configured");
+assert.ok(uploader.includes('"x-upsert": "true"'), "Publisher must support deterministic asset updates");
+assert.ok(uploader.includes('"Hello World.html"') && uploader.includes('"games"') && uploader.includes('"engines"') && uploader.includes('"assets"'), "Publisher must include the main app and all game runtime trees");
+assert.ok(!/service_role.{0,30}[A-Za-z0-9_-]{20,}/i.test(uploader), "No privileged key may be hardcoded in the publisher");
+assert.ok(edge.includes('storage/v1/object/public/') && edge.includes('game-assets') && edge.includes('Hello%20World.html'), "Edge Function must serve the main HTML from project Storage");
+assert.ok(edge.includes('<base href=') && edge.includes('"Content-Type": "text/html; charset=utf-8"'), "Edge Function must serve executable HTML with a storage base URL");
+assert.ok(edge.includes('status: 503') && edge.includes('Cache-Control": "no-store"'), "Missing server build must fail visibly without serving a partial app");
+assert.ok(workflow.includes('workflow_dispatch:'), "Server upload must be an explicit manual workflow");
+assert.ok(workflow.includes('secrets.SUPABASE_SERVICE_ROLE_KEY'), "Privileged upload key must remain a GitHub Actions secret");
+assert.ok(workflow.includes('vendor/three.module.js') && workflow.includes('vendor/supabase-js.mjs'), "Server publication must package local Three.js and Supabase client bundles");
+console.log("Server publication checks passed: secret-only upload, full runtime tree, vendor packaging and script-capable server entry.");

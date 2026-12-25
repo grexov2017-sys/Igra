@@ -1,6 +1,8 @@
 
-/* Load local asset manager before portal shell; standalone builder inlines it above this adapter. */
+/* UM_ASSET_BOOTSTRAP_BEGIN */
+/* Load local asset manager before portal shell in the multi-file build. */
 (function(){if(window.UMAssets)return;var tag='<script src="games/resource-manager.js"><\/script>';if(document.readyState==="loading")document.write(tag);})();
+/* UM_ASSET_BOOTSTRAP_END */
 /* === ORIGINAL GAME ADDITIONS === */
 /* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
 (function(){

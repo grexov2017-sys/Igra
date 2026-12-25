@@ -63,9 +63,9 @@ function normalizeCommons(x,t){
  var licenseVersion=String(x.licenseVersion||"").trim()||licenseVersionFromUrl(license,licenseUrl);
  if(!licenseVersion||licenseVersion!==licenseVersionFromUrl(license,licenseUrl))return null;
  var width=Number(x.width)||0,height=Number(x.height)||0;
- if(width<1200||height<800)return null;
+ if(width<1600||height<1000)return null;
  var creator=String(x.creator||"").trim();if(!creator)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnailUrl)||imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
+ return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnailUrl)||imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",serverImagePath:imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
 }
 function seedCommonsCollections(){
  var seed=root.UMJigsawCommonsSeed;

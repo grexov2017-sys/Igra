@@ -20,10 +20,10 @@ const effects=html.slice(burstAt,armAt);
 assert.match(effects,/S\._fxProfile\.maxParticles/,"particle count must obey device quality budget");
 assert.match(effects,/S\._fxProfile\.reducedMotion/,"reduced-motion must suppress beam effects");
 
-const buildAt=html.indexOf("function build(S){",end);
+const buildAt=html.lastIndexOf("function build(S){",start);
 assert.ok(buildAt>=0,"Gems UI builder must exist");
 assert.match(html.slice(buildAt,buildAt+240),/S\._fxRenderer\.dispose\(\)/,"rebuild must dispose the previous canvas renderer");
-const stopAt=html.indexOf("stop:function(S){",buildAt);
+const stopAt=html.indexOf("stop:function(S){",armAt);
 assert.ok(stopAt>=0,"Gems stop lifecycle must exist");
 assert.match(html.slice(stopAt,stopAt+260),/S\._fxRenderer\.dispose\(\)/,"game exit must dispose the canvas renderer");
 assert.match(html,/src="engines\/animation-engine\.js"/,"shared animation engine must be loaded by the HTML entry point");

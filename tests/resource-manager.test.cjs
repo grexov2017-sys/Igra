@@ -59,19 +59,21 @@ vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Pro
  assert.equal(await assets.playMusic("menu"),false,"mute blocks playback");
  assert.equal(assets.status().activeMusic,false,"mute stops background music");
  assert.equal(assets.status().activeSounds,0,"mute clears active sound tracking");
+ const testPuzzleSeed={target:1000,themes:{}};
+ ["nature","animals","sea","space","cities","architecture","travel","art","transport","plants"].forEach(theme=>{testPuzzleSeed.themes[theme]=[{imageUrl:"assets/puzzles/"+theme+"/0123456789abcdef.webp"}];});
  const failureManifest={version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{jigsaw:{requiredFiles:["vendor/missing.js"]}}};
  const failureWindow={
   location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
-  AbortController,setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,URL,
+  AbortController,setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,URL,UMJigsawCommonsSeed:testPuzzleSeed,
   fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>failureManifest}):({ok:false,status:404})
  };
  vm.runInNewContext(source,{window:failureWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
  await assert.rejects(failureWindow.UMAssets.preloadGame("jigsaw"),/Required game file unavailable/,"missing required server file blocks game readiness");
- class MissingImage extends FakeImage { set src(value){this._src=value;setTimeout(()=>this.onerror&&this.onerror(),0);} }
- const imageManifest={version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{jigsaw:{images:[{path:"assets/puzzles/nature/0123456789abcdef.webp",required:true}]}}};
+ class MissingSpecificImage extends FakeImage { set src(value){this._src=value;setTimeout(()=>value.endsWith("required-fail.webp")?this.onerror&&this.onerror():this.onload&&this.onload(),0);} }
+ const imageManifest={version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{jigsaw:{images:[{path:"assets/puzzles/nature/required-fail.webp",required:true}]}}};
  const imageWindow={
   location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
-  AbortController,setTimeout,clearTimeout,Image:MissingImage,Audio:FakeAudio,URL,
+  AbortController,setTimeout,clearTimeout,Image:MissingSpecificImage,Audio:FakeAudio,URL,UMJigsawCommonsSeed:testPuzzleSeed,
   fetch:async(url)=>({ok:true,json:async()=>imageManifest})
  };
  vm.runInNewContext(source,{window:imageWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});

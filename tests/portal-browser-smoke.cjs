@@ -122,6 +122,10 @@ const {chromium}=require("playwright");
     const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
+    if(key==="solitaire"||key==="backgammon"){
+     const tabletop=await page.evaluate(()=>{const kind=Play.type,board=document.querySelector('#stage [data-game-root="'+kind+'"] [data-sol-col]')?.closest("div")||document.querySelector('#stage [data-game-root="'+kind+'"] [data-bg-board]'),canvas=board&&board.querySelector(":scope > .um-tabletop-canvas"),r=board&&board.getBoundingClientRect();let variation=0;if(canvas&&canvas.width&&canvas.height){const x=canvas.getContext("2d"),p=x.getImageData(0,0,canvas.width,canvas.height).data;for(let i=0;i<Math.min(p.length,40000);i+=97)if(p[i]||p[i+1]||p[i+2])variation++;}return{kind,tag:board&&board.getAttribute("data-um-renderer"),engine:board&&board.getAttribute("data-um-tabletop-engine"),canvas:!!canvas,width:canvas&&canvas.width,height:canvas&&canvas.height,boardWidth:r&&r.width,boardHeight:r&&r.height,variation};});
+     if(!tabletop.canvas||tabletop.engine!=="1.0.0"||tabletop.tag!==key||!tabletop.width||!tabletop.height||tabletop.width*tabletop.height>3840*2160||tabletop.variation<10)failures.push(key+": 4K adaptive tabletop texture renderer did not mount/render correctly: "+JSON.stringify(tabletop));
+    }
     if(key===keys[0]){
      const pinch=await page.evaluate(()=>{
       const body=document.body,stage=document.getElementById("stage");

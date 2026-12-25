@@ -437,7 +437,7 @@ draw:function(S){
  controls.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
  c.appendChild(controls);c.appendChild(E("div","note","Направление белых: от 1 к 24; синих: от 24 к 1. Одиночную шашку соперника можно побить — она отправится на бар. Сначала возвращаются шашки с бара, затем разрешено выведение из домашней зоны."));
- mount(c);
+ mount(c);if(window.UMRealismEngine&&window.UMRealismEngine.decorateBackgammon)window.UMRealismEngine.decorateBackgammon(c,board);
 },
 stop:function(S){if(S&&S._bgAiTimer){clearTimeout(S._bgAiTimer);S._bgAiTimer=0;}},
 help:"Нарды: бросай две кости, перемещай шашки, бей одиночные шашки соперника, возвращай их с бара и выведи все 15 шашек из дома."
@@ -471,7 +471,7 @@ draw:function(S){
  c.appendChild(board);
  var actions=E("div","acts");actions.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.solitaire.draw(S);}));actions.appendChild(gameBtn("🔄 Новая раздача",function(){Play.restart();}));c.appendChild(actions);
  c.appendChild(E("div","note","Нажми на любую открытую карту, чтобы выбрать её вместе с нижней последовательностью. Перенос разрешён на карту другого цвета на единицу старше; в пустой столбец — только король. Колода раздаёт по одной карте."));
- mount(c);
+ mount(c);if(window.UMRealismEngine&&window.UMRealismEngine.decorateSolitaire)window.UMRealismEngine.decorateSolitaire(c,board);
 },
 help:"Пасьянс Косынка: перемещай последовательности карт по убыванию с чередованием цветов, открывай закрытые карты и собирай четыре масти от туза до короля."
 };

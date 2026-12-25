@@ -176,3 +176,21 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @media(min-width:1100px){#stage .um-family-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}#stage .um-family-game{padding:18px}#stage .um-family-game-icon{width:54px;height:54px;font-size:30px}}
 @media(min-width:1800px){#stage .um-family-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 @media(max-width:600px){.um-family-home{grid-template-columns:1fr}.um-family-modes{grid-template-columns:1fr}.um-family-grid{grid-template-columns:1fr}.um-family-game{grid-template-columns:44px minmax(0,1fr)}}
+
+/* Connect Four offline local game */
+.um-c4-screen{width:min(100%,1040px);margin:0 auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;color:#eef6ff}
+.um-c4-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-c4-back{border:1px solid rgba(148,163,184,.35);background:rgba(15,28,52,.9);color:inherit;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700}
+.um-c4-offline{font-size:11px;letter-spacing:.08em;color:#6ee7c1}
+.um-c4-title{text-align:center;font-size:clamp(28px,4vw,48px);margin:22px 0 6px}
+.um-c4-status{text-align:center;color:#c6d6ef;font-size:17px;font-weight:700;margin:8px 0 18px}
+.um-c4-board{width:min(100%,min(76vw,680px));margin:0 auto;padding:clamp(8px,1.8vw,16px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1vw,12px);background:linear-gradient(145deg,#1267b4,#143d89 65%,#102b68);border:2px solid rgba(125,211,252,.55);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.4),inset 0 2px 10px rgba(255,255,255,.16)}
+.um-c4-cell{appearance:none;aspect-ratio:1;border:2px solid rgba(8,28,68,.65);border-radius:50%;background:radial-gradient(circle at 35% 28%,#07152f,#0a1a39 72%);box-shadow:inset 0 4px 9px rgba(0,0,0,.65);padding:0;min-width:0;cursor:pointer;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.um-c4-cell:not(:disabled):hover{transform:scale(.94);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 0 0 2px rgba(103,232,249,.4)}
+.um-c4-cell.p1{background:radial-gradient(circle at 32% 26%,#fff0a8,#facc15 42%,#c16b08 100%);box-shadow:inset 0 2px 5px rgba(255,255,255,.65),0 2px 8px rgba(245,158,11,.25)}
+.um-c4-cell.p2{background:radial-gradient(circle at 32% 26%,#ffd1e1,#fb5c91 42%,#a31350 100%);box-shadow:inset 0 2px 5px rgba(255,255,255,.55),0 2px 8px rgba(236,72,153,.25)}
+.um-c4-cell:disabled{cursor:default}
+.um-c4-actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px auto 0}
+.um-c4-help{max-width:660px;text-align:center;color:#aebed8;line-height:1.55;font-size:13px;margin:0}
+@media(max-width:520px){.um-c4-board{width:100%;gap:4px;padding:7px;border-radius:15px}.um-c4-cell{border-width:1px}.um-c4-screen{padding:10px}.um-c4-offline{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.um-c4-cell{transition:none!important}}

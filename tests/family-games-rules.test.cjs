@@ -14,4 +14,7 @@ let v=game.createConnectFourState();
 for(let i=0;i<3;i++){v=game.applyConnectFourMove(v,0,1);v=game.applyConnectFourMove(v,1,2);}
 v=game.applyConnectFourMove(v,0,1);
 assert.deepEqual(v.outcome,{type:"win",winner:1});
-console.log("Connect Four rules: legal drops, turn order, horizontal/vertical wins and terminal-state lock: OK");
+let d=game.createConnectFourState();
+for(const [col,player] of [[0,1],[1,2],[1,1],[2,2],[2,1],[3,2],[2,1],[3,2],[4,1],[3,2],[3,1]])d=game.applyConnectFourMove(d,col,player);
+assert.deepEqual(d.outcome,{type:"win",winner:1},"diagonal four-in-a-row must be detected");
+console.log("Connect Four rules: legal drops, turn order, horizontal/vertical/diagonal wins and terminal-state lock: OK");

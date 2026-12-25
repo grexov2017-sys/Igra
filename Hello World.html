@@ -2506,23 +2506,13 @@ syncSound();
 if(!Save.d.muted){Snd.unlock();Snd.click();}
 toast(Save.d.muted?"🔇 Звук выключен":"🔊 Звук включён",1400);}
 var MUSIC_URLS=[
-CFG.REPO_RAW+"music/menu.mp3",
-CFG.REPO_RAW+"music/level.mp3",
-CFG.REPO_RAW+"music/logic.mp3",
-CFG.REPO_RAW+"music/words.mp3",
-CFG.REPO_RAW+"music/arcade.mp3"];
-var MUSIC_MIRROR=[
-CFG.GH_RAW+"music/menu.mp3",
-CFG.GH_RAW+"music/level.mp3",
-CFG.GH_RAW+"music/logic.mp3",
-CFG.GH_RAW+"music/words.mp3",
-CFG.GH_RAW+"music/arcade.mp3"];
-var MUSIC_OLD=[
-"https://files.catbox.moe/327vy2.mp3",
-"https://files.catbox.moe/5732ty.mp3",
-"https://files.catbox.moe/l50ehk.mp3",
-"https://files.catbox.moe/qsnr6m.mp3",
-"https://files.catbox.moe/a5n6ut.mp3"];
+"assets/audio/music/menu/menu-loop.mp3",
+"assets/audio/music/gameplay/level-loop.mp3",
+"assets/audio/music/gameplay/logic-loop.mp3",
+"assets/audio/music/gameplay/words-loop.mp3",
+"assets/audio/music/gameplay/arcade-loop.mp3"];
+var MUSIC_MIRROR=["","","","",""];
+var MUSIC_OLD=["","","","",""];
 var Music=(function(){
 var pool={},cur=null,curKey="",curIdx=-1,started=false,failed={},fadeT={},fadeSeq=0;
 var MAP={menu:0,level:1,logic:2,words:3,arcade:4};
@@ -2547,16 +2537,9 @@ var a=new Audio();
 a.loop=true;
 a.preload="none";
 a.volume=0;
-a._umSrc=[MUSIC_URLS[i],MUSIC_MIRROR[i],MUSIC_OLD[i]];
-a._umTry=0;
-a.addEventListener("error",function(){
-a._umTry++;
-if(a._umTry<a._umSrc.length){
-try{a.src=(win.__UM_MEDIA__&&win.__UM_MEDIA__.music&&win.__UM_MEDIA__.music[i])||a._umSrc[0];
-if(started&&cur===a&&!Save.d.muted){play(a);fadeTo(a,target(),400);}}catch(e){failed[i]=1;}
-return;}
-failed[i]=1;});
-a.src=(win.__UM_MEDIA__&&win.__UM_MEDIA__.music&&win.__UM_MEDIA__.music[i])||a._umSrc[0];
+a._umSrc=[MUSIC_URLS[i]];
+a.addEventListener("error",function(){failed[i]=1;if(cur===a){try{a.pause();}catch(e){}cur=null;}});
+a.src=a._umSrc[0];
 pool[i]=a;
 return a;}catch(e){failed[i]=1;return null;}}
 function play(a){

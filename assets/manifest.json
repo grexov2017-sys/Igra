@@ -2,12 +2,30 @@
   "version": 1,
   "buildId": "um-assets-manifest-v2",
   "policy": "No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.",
-  "images": {},
+  "images": {
+    "braincoin": {
+      "path": "assets/images/braincoin.svg",
+      "alt": "Оригинальная золотая монета Мозгкоин с рельефным символом мозга",
+      "purpose": "Визуальный знак виртуальной валюты в интерфейсе портала"
+    }
+  },
   "audio": {
     "music": {},
     "victory": {},
     "sfx": {}
   },
   "games": {},
-  "licenses": []
+  "licenses": [
+    {
+      "path": "assets/images/braincoin.svg",
+      "spdx": "MIT",
+      "creator": "Igra project — оригинальная AI-сгенерированная векторная графика, подготовленная для проекта",
+      "title": "Braincoin embossed gold coin SVG",
+      "sourceUrl": "https://github.com/grexov2017-sys/Igra/blob/redesign/portal-foundation/assets/images/braincoin.svg",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "redistribution": true,
+      "commercialUse": true,
+      "sha256": "74c23d25e9604043ea307c6125de9ebbb6a2444f7b2b246d156a5d813f3e9790"
+    }
+  ]
 }

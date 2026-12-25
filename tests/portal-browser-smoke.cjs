@@ -196,6 +196,11 @@ const {chromium}=require("playwright");
       await page.waitForFunction(()=>Play.state?.moves>=2&&Play.state?.turn===1,{timeout:6000}).catch(()=>{});
       const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,mode:Play.state?.mode,dice:Play.state?.dice?.slice(),warning:Play.state?.aiValidationWarning||"",log:Play.state?.log||"",type:Play.type,stateType:Play.stateType}));
       if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its deterministic one-die reply: "+JSON.stringify(aiReply));
+     await page.evaluate(()=>{const s=Play.state;s.mode="local";s.turn=1;s.p=Array(24).fill(0);s.p[23]=1;s.bar={1:0,"-1":0};s.off={1:14,"-1":0};s.dice=[1,6];s.sel=null;s.over=false;window.__bgForcedState=s;G.backgammon.draw(s);});
+     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="23"]').click();
+     await page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Снять шашку"}).click();
+     const forcedBearOff=await page.evaluate(()=>({off:window.__bgForcedState.off[1],moves:window.__bgForcedState.moves}));
+     if(forcedBearOff.off!==15)failures.push("backgammon: when only one die can be used, the higher die must be enforced for bearing off: "+JSON.stringify(forcedBearOff));
     }
     if(key==="solitaire"){
      const before=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length}));

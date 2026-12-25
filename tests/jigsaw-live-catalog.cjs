@@ -23,7 +23,10 @@ assert.equal(catalog.targetTotal,1000,"runtime catalog target is 1,000 images");
   for(const item of raw){
    assert.equal(item.theme,theme.id,theme.id+": source record belongs to its declared theme");
    assert.ok(item.id&&item.creator,theme.id+": stable image ID and creator attribution are present");
-   assert.ok(/^https:\/\//.test(item.imageUrl)&&/^https:\/\//.test(item.sourceUrl)&&/^https:\/\//.test(item.licenseUrl),theme.id+": image, source and license links use HTTPS");
+   assert.ok(item.imageUrl.startsWith("assets/puzzles/"+theme.id+"/")&&item.imageUrl.endsWith(".webp"),theme.id+": runtime image uses the project server mirror");
+   assert.ok(/^https:\/\/upload\.wikimedia\.org\//.test(item.originalImageUrl),theme.id+": original Wikimedia URL is retained only as metadata");
+   assert.ok(/^https:\/\//.test(item.sourceUrl)&&/^https:\/\//.test(item.licenseUrl),theme.id+": source and license links use HTTPS");
+   assert.equal(item.serverImagePath,item.imageUrl,theme.id+": runtime server path is deterministic");
    assert.ok(["BY","BY-SA","CC0","PDM"].includes(item.license),theme.id+": supported license is explicit");
    assert.ok(item.licenseVersion,theme.id+": license version is explicit");
    assert.ok(item.licenseUrl.includes("/"+item.licenseVersion),theme.id+": license version matches its canonical license URL");

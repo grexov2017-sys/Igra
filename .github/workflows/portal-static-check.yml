@@ -311,7 +311,7 @@ jobs:
           assert 'on($("#winMenu"),"click",function(){$("#ovWin").classList.remove("on");Screens.menu();});' in html, "The victory menu button must use the shared portal-home route"
           assert 'function games(){' in shell and 'if(oldGames)oldGames();' in shell, "Portal catalogue entry must invoke legacy cleanup before mounting the portal catalogue"
           assert 'function home(){' in shell and 'if(oldMenu)oldMenu();' in shell, "Portal home entry must invoke legacy cleanup before mounting the portal home"
-          assert 'P.startFree=function(){hideNav();return startFree.apply(this,arguments);};' in shell and 'P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};' in shell, "Starting either game mode must hide portal navigation only after the launch adapter is called"
+          assert 'P.startFree=function(){hideNav();var result=startFree.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};' in shell and 'P.startLevel=function(){hideNav();var result=startLevel.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};' in shell, "Starting either game mode must hide portal navigation only after the launch adapter is called"
           lifecycle = html
           assert lifecycle.count('activeType=Play.stateType||Play.type') >= 2, "Background and resume lifecycle paths must resolve the active state owner"
           assert 'if(activeType==="tetris"' in lifecycle and 'if(activeType==="snake"' in lifecycle and 'indexOf(activeType)>=0' in lifecycle, "Lifecycle pause/cleanup must use the active state owner"
@@ -330,7 +330,7 @@ jobs:
           assert 'S[it[0]]();' in shell, "Portal navigation dispatch is missing"
           assert 'function launch(key)' in shell and 'W.askName(prepare)' in shell and 'function prepare(){if(W.UMAssets)W.UMAssets.preloadGame(key).then(start,start);else start();}' in shell and 'function start(){try{P.startFree(key);rememberGame(key);' in shell, "Free-game launch must preload local assets before the game starts"
           assert 'function launch(key){function start()' in shell and 'function launchLevel(level){function start()' in shell, "Portal navigation must remain visible while the player name prompt is open"
-          assert 'P.startFree=function(){hideNav();return startFree.apply(this,arguments);}' in shell and 'P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);}' in shell, "Portal navigation must hide only when a game actually starts"
+          assert 'P.startFree=function(){hideNav();var result=startFree.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;}' in shell and 'P.startLevel=function(){hideNav();var result=startLevel.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;}' in shell, "Portal navigation must hide only when a game actually starts"
           assert 'function launchLevel(level)' in shell and 'W.askName(start)' in shell and 'function start(){try{P.startLevel(level);}catch(e)' in shell, "Marathon launch must guard deferred starts after name onboarding"
           assert 'Не удалось открыть игру");try{S.games();}catch(e2){}' in shell, "Failed free-game launch must restore the game catalogue"
           assert 'Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}' in shell, "Failed training path launch must restore the portal home screen"

@@ -45,6 +45,7 @@ console.log("Family board games: Reversi, Gomoku and Snakes and Ladders rules: O
 
 let deck=g.createDominoState(2).hands;
 let order=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)order.push({id:a+"-"+b,a,b});
+order=[order.find(t=>t.id==="6-6"),order.find(t=>t.id==="1-6"),...order.filter(t=>t.id!=="6-6"&&t.id!=="1-6")];
 let domino=g.createDominoState(2,order);
 assert.equal(domino.hands[0].length,7);assert.equal(domino.hands[1].length,7);assert.equal(domino.drawPile.length,14);
 assert.equal(domino.openingTileId,"6-6","highest double opens");

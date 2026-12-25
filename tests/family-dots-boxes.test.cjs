@@ -1,6 +1,9 @@
 "use strict";
 const assert=require("node:assert/strict");
 const g=require("../games/family-dots-boxes.js");
+assert.throws(()=>g.createState(0),/от 2 до 6/);
+assert.throws(()=>g.createState(1),/от 2 до 6/);
+assert.throws(()=>g.createState(7),/от 2 до 6/);
 let s=g.createState();
 assert.equal(g.legalMoves(s).length,40,"4x4 board has 40 edges");
 assert.equal(g.edgeCount(s),0);

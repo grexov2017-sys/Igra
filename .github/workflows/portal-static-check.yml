@@ -292,8 +292,8 @@ jobs:
           assert 'P.startFree=function(){hideNav();return startFree.apply(this,arguments);}' in shell and 'P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);}' in shell, "Portal navigation must hide only when a game actually starts"
           assert 'function launchLevel(level)' in shell and 'W.askName(start)' in shell and 'function start(){try{P.startLevel(level);}catch(e)' in shell, "Marathon launch must guard deferred starts after name onboarding"
           assert 'Не удалось открыть игру");try{S.games();}catch(e2){}' in shell, "Failed free-game launch must restore the game catalogue"
-          assert 'Не удалось продолжить марафон");try{S.menu();}catch(e2){}' in shell, "Failed marathon launch must restore the portal home screen"
-          assert 'function(){launchLevel(save.level||1);}' in shell, "Home marathon action must use the guarded launch path"
+          assert 'Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}' in shell, "Failed training path launch must restore the portal home screen"
+          assert 'familyHero.appendChild(button("Открыть семейный клуб →",function(){S.family();}' in shell, "Home primary action must open the Family Club"
           shop_start = shell.find('function shop(){')
           shop_end = shell.find('function profile(){', shop_start)
           shop = shell[shop_start:shop_end]

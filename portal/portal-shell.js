@@ -143,7 +143,7 @@ var local=[["tictactoe","Крестики-нолики","2 игрока · бы�
 var grid=el("div","um-family-grid");
 local.forEach(function(g){var m=W.META[g[0]];if(!m)return;var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+g[3]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small></div>';item.appendChild(button("Открыть игру",function(){launch(g[0]);},"um-portal-btn primary"));grid.appendChild(item);});
 r.appendChild(grid);
-r.appendChild(heading("Семейная библиотека · в разработке"));
+r.appendChild(heading("Локальные семейные игры · играть сейчас"));
 var ready=el("div","um-family-grid");
 function readyGame(icon,name,meta,run){var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+icon+'</div><div><b>'+esc(name)+'</b><small>'+esc(meta)+'</small></div>';item.appendChild(button("Играть",run,"um-portal-btn primary"));ready.appendChild(item);}
 readyGame("🎯","Четыре в ряд","2 игрока · локально · без интернета",function(){if(W.FamilyGames&&W.FamilyGames.startConnectFour)W.FamilyGames.startConnectFour();else if(W.toast)W.toast("Локальная игра пока не загружена");});
@@ -154,6 +154,7 @@ readyGame("🐍","Змеи и лестницы","2–4 игрока · лока�
 r.appendChild(ready);
 var planned=[["🁫","Домино","2–4 игрока · классические варианты"],["🎲","Лудо","2–4 игрока · знакомая гонка фишек"],["🧠","Мемори","2–6 игроков · найди пары"],["🃏","Восьмёрки","2–6 игроков · карточная игра"],["🐟","Рыбалка","2–6 игроков · собери наборы"],["👑","Старая дева","3+ игроков · карточная игра"],["♥","Червы","4 игрока · взятки"],["🔢","Рамми","2–4 игрока · наборы и серии"],["🪵","Манкала","2 игрока · тактика"],["🎭","Шарады","2+ игроков · пантомима"],["💬","Ассоциации","2+ игроков · командная игра"],["❓","Кто я?","2+ игроков · угадай персонажа"],["🧩","Кооперативные загадки","2+ игроков · общая цель"]
 ];
+r.appendChild(heading("Скоро в клубе · в разработке"));
 var pg=el("div","um-family-grid planned");
 planned.forEach(function(g){var item=el("article","um-family-game planned");item.innerHTML='<div class="um-family-game-icon">'+g[0]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small><em>В разработке</em></div>';pg.appendChild(item);});
 r.appendChild(pg);

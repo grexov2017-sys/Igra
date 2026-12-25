@@ -9,12 +9,12 @@ const ROOT = process.cwd();
 const INCLUDE = ["Hello World.html", "games", "engines", "portal", "assets", "data", "vendor"];
 const EXT = new Set([".html", ".js", ".mjs", ".cjs", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".mp3", ".ogg", ".wav", ".woff", ".woff2", ".glb", ".gltf", ".wasm", ".txt"]);
 const MIME = {
-  ".html":"text/html; charset=utf-8", ".js":"application/javascript; charset=utf-8", ".mjs":"application/javascript; charset=utf-8",
-  ".cjs":"application/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json; charset=utf-8",
+  ".html":"text/html", ".js":"application/javascript", ".mjs":"application/javascript",
+  ".cjs":"application/javascript", ".css":"text/css", ".json":"application/json",
   ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp",
   ".avif":"image/avif", ".mp3":"audio/mpeg", ".ogg":"audio/ogg", ".wav":"audio/wav",
   ".woff":"font/woff", ".woff2":"font/woff2", ".glb":"model/gltf-binary", ".gltf":"model/gltf+json",
-  ".wasm":"application/wasm", ".txt":"text/plain; charset=utf-8"
+  ".wasm":"application/wasm", ".txt":"text/plain"
 };
 if (!SERVICE_KEY) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY GitHub Actions secret. No upload was attempted.");
 function walk(p, out) {

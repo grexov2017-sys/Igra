@@ -1,0 +1,39 @@
+name: Publish game to Supabase server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned runtime libraries for server hosting
+        run: |
+          npm install --prefix .server-build --no-save --ignore-scripts three-r128@npm:three@0.128.0 three@0.160.0 @supabase/supabase-js@2 esbuild
+      - name: Prepare local vendor bundles
+        run: |
+          mkdir -p vendor
+          cp .server-build/node_modules/three-r128/build/three.min.js vendor/three-r128.min.js
+          cp .server-build/node_modules/three/build/three.module.js vendor/three.module.js
+          .server-build/node_modules/.bin/esbuild scripts/supabase-client-entry.mjs --bundle --format=esm --platform=browser --legal-comments=external --outfile=vendor/supabase-js.mjs
+          cp .server-build/node_modules/three-r128/LICENSE vendor/THREE-r128-LICENSE.txt
+          cp .server-build/node_modules/three/LICENSE vendor/THREE-r160-LICENSE.txt
+          cp .server-build/node_modules/@supabase/supabase-js/LICENSE vendor/SUPABASE-JS-LICENSE.txt
+      - name: Upload app and game assets to Supabase Storage
+        env:
+          SUPABASE_URL: https://imlhbhmnmitryhonbqhl.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_BUCKET: game-assets
+        run: node scripts/publish-server-assets.cjs
+      - name: Verify published server entry point
+        run: |
+          curl --fail --silent --show-error --head "https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/Hello%20World.html"

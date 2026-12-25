@@ -1437,6 +1437,9 @@ const FX={
 enabled:true,ready:false,
 init(renderer){
 this.r=renderer;
+const gl=renderer.getContext(),debugInfo=gl&&gl.getExtension("WEBGL_debug_renderer_info"),rendererName=debugInfo?String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)||""):"";
+this.softwareRenderer=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
+if(this.softwareRenderer){this.enabled=false;this.ready=false;return;}
 const size=renderer.getDrawingBufferSize(new THREE.Vector2());
 const gl2=renderer.capabilities.isWebGL2;
 const floatOK=gl2&&(renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'));
@@ -1912,7 +1915,7 @@ quality(q){
 this.quality_=q;
 const dpr=q==='ultra'?Math.min(devicePixelRatio,2.75):q==='low'?1:(DEV.android?Math.min(devicePixelRatio,1.75):Math.min(devicePixelRatio,2));
 this.r.setPixelRatio(dpr);
-FX.enabled=q!=='low';
+FX.enabled=q!=='low'&&!FX.softwareRenderer;
 if(q==='low'){this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=1.0;}
 else this.r.toneMapping=THREE.NoToneMapping;
 if(FX.ready){

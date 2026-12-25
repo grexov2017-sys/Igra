@@ -4336,7 +4336,7 @@ var cs=S.cs[r];if(!cs)continue;
 var g=S.rows[r].join("");
 for(i=0;i<5;i++){
 if(cs[i]==="correct"&&guess[i]!==g[i])return "Жёсткий режим: «"+g[i]+"» должна остаться на месте "+(i+1);
-if(cs[i]==="present")need[g[i]]=(need[g[i]]||0)+1;}}
+if(cs[i]==="correct"||cs[i]==="present")need[g[i]]=(need[g[i]]||0)+1;}}
 for(var k in need){var have=0;
 for(var q=0;q<5;q++)if(guess[q]===k)have++;
 if(have<need[k])return "Жёсткий режим: нужно использовать букву «"+k+"»";}

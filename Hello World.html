@@ -425,6 +425,24 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55;font-size:14.5p
 .stack{display:flex;flex-direction:column}
 .stack>*+*{margin-top:9px}
 .tile{display:flex;align-items:center;width:100%;padding:12px;border-radius:17px;text-align:left;background:linear-gradient(120deg,var(--card2),var(--card));border:1px solid var(--line);transition:border-color .18s,transform .1s}
+/* Winter holiday portal skin: carved wooden signboards and animated garlands */
+body[data-game="menu"]{background:radial-gradient(ellipse at 50% -10%,#24543d 0%,#102d2b 38%,#071522 78%,#030812 100%)}
+body[data-game="menu"] #app{position:relative;z-index:1}
+body[data-game="menu"] .card{background:linear-gradient(145deg,rgba(74,49,29,.96),rgba(38,28,25,.97) 48%,rgba(23,31,34,.97));border:1px solid #c18a4a;box-shadow:0 12px 30px #0009,inset 0 1px 0 #ffe0a055,inset 0 -3px 0 #120d0b;border-radius:17px}
+body[data-game="menu"] .hero{background:linear-gradient(135deg,#31533d,#4b3427 52%,#202c31);border-color:#e3b65e}
+body[data-game="menu"] .btn,body[data-game="menu"] .tile{isolation:isolate;overflow:hidden;color:#fff4d8;border:2px solid #c18a4a;border-radius:12px;background:linear-gradient(180deg,#9b6338 0%,#754326 18%,#512d20 52%,#2c201d 100%);box-shadow:0 5px 0 #1b100d,0 8px 18px #0009,inset 0 1px 0 #ffe6aa99,inset 0 -4px 8px #170e0b;text-shadow:0 2px 3px #160b08;position:relative}
+body[data-game="menu"] .btn:before,body[data-game="menu"] .tile:before{content:"";position:absolute;inset:3px;border:1px solid #f5d28a88;border-radius:8px;pointer-events:none;background:repeating-linear-gradient(3deg,transparent 0 12px,#f8d7a00b 13px 14px),linear-gradient(90deg,#ffffff08,transparent 22%,#00000012 80%,#ffffff08);z-index:-1}
+body[data-game="menu"] .btn:after,body[data-game="menu"] .tile:after{content:"";position:absolute;left:8%;right:8%;top:3px;height:12px;border-radius:50%;border-top:2px solid #ffe4a9;filter:drop-shadow(0 0 3px #ffcf69);background:radial-gradient(circle at 8% 2px,#fff7c5 0 2px,#ffbd48 3px,transparent 6px),radial-gradient(circle at 24% 2px,#fff7c5 0 2px,#f05b48 3px,transparent 6px),radial-gradient(circle at 40% 2px,#fff7c5 0 2px,#65d8ad 3px,transparent 6px),radial-gradient(circle at 56% 2px,#fff7c5 0 2px,#5eb8ff 3px,transparent 6px),radial-gradient(circle at 72% 2px,#fff7c5 0 2px,#ffbd48 3px,transparent 6px),radial-gradient(circle at 88% 2px,#fff7c5 0 2px,#f05b48 3px,transparent 6px);animation:umGarlandGlow 2.4s ease-in-out infinite alternate;pointer-events:none}
+body[data-game="menu"] .btn>*,body[data-game="menu"] .tile>*{position:relative;z-index:2}
+body[data-game="menu"] .btn:hover,body[data-game="menu"] .tile:hover{filter:brightness(1.16);box-shadow:0 5px 0 #1b100d,0 0 20px #ffc75b66,inset 0 1px 0 #fff}
+body[data-game="menu"] .btn-p,body[data-game="menu"] .btn-gold{background:linear-gradient(180deg,#b77b39,#855027 45%,#57331d)!important;border-color:#f0c66c!important;color:#fff9df!important}
+body[data-game="menu"] .tile-i{background:linear-gradient(145deg,#244e43,#172d2a);border:1px solid #d5ad63;box-shadow:inset 0 0 12px #0008,0 0 10px #e9bd6233}
+body[data-game="menu"] .tile-x small,body[data-game="menu"] .tile-s{color:#f3d9ac}
+body[data-game="menu"] .hero-tx p,body[data-game="menu"] .note{color:#ead4b5}
+body[data-game="menu"] .chip{background:#1d392f;color:#ffe7b5;border-color:#c18a4a}
+@keyframes umGarlandGlow{0%{opacity:.62;filter:drop-shadow(0 0 2px #ffc45b)}50%{opacity:1;filter:drop-shadow(0 0 8px #ffe08a)}100%{opacity:.8;filter:drop-shadow(0 0 4px #ff8c43)}}
+@media(prefers-reduced-motion:reduce){body[data-game="menu"] .btn:after,body[data-game="menu"] .tile:after{animation:none}}
+
 .tile>*+*{margin-left:13px}
 .tile:active{transform:scale(.99)}
 .tile-i{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--card3);border:1px solid var(--line)}
@@ -13855,7 +13873,7 @@ var qn=mailQueue().filter(function(x){return x.st!=="sent";}).length;
 lk.appendChild(E("div","note","Версия "+VERSION+" · сборка "+BUILD+". Прогресс сохраняется на устройстве."+
 (qn?" В очереди поддержки: "+qn+" писем.":"")));
 wrap.appendChild(lk);
-mount(wrap);Inbox.badges();try{Reviews.badges();}catch(e){}};
+mount(wrap);if(window.UMRealismEngine)window.UMRealismEngine.mountWinterMenu();Inbox.badges();try{Reviews.badges();}catch(e){}};
 Screens.games=function(){
 shellScreen();theme("menu");closeAll();Music.forKey("menu");
 txt($("#topSub"),"игровой центр");
@@ -13888,7 +13906,7 @@ s.appendChild(b);});
 list.appendChild(s);wrap.appendChild(list);
 var back=E("button","btn btn-wide mt10","← В меню");back.type="button";
 back.onclick=function(){Snd.click();Screens.menu();};
-wrap.appendChild(back);mount(wrap);};
+wrap.appendChild(back);mount(wrap);if(window.UMRealismEngine)window.UMRealismEngine.mountWinterMenu();};
 Screens.stats=function(){
 shellScreen();theme("menu");closeAll();Music.forKey("menu");
 txt($("#topSub"),"статистика");

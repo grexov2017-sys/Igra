@@ -154,6 +154,8 @@ jobs:
           assert script in html, "Portal JS is not linked"
           assert 'href="engines/braincoin.css"' in html, "Braincoin visual styles are not linked"
           assert 'src="engines/braincoin-engine.js"' in html, "Braincoin engine is not linked"
+          coin_script = '<script src="engines/braincoin-engine.js"></script>'
+          assert html.rfind(coin_script) > html.rfind("<!-- /* GAME_ARCHITECTURE_LOCK") and html.rfind(coin_script) < html.rfind("</body>"), "Braincoin engine must execute at the document end, outside comments"
           assert Path("assets/images/braincoin.svg").is_file(), "Original Braincoin SVG artwork is missing"
           assert html.rfind(script) < html.rfind("</body>"), "Portal JS must load before </body>"
           css = Path("portal/portal-shell.css")

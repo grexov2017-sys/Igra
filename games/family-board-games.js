@@ -62,7 +62,7 @@ function node(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(
 function back(){if(W.Screens&&W.Screens.family)W.Screens.family();}
 function render(){
 stage.innerHTML="";var root=node("section","um-family-board-screen "+(reversi?"um-reversi":"um-gomoku"));
-var top=node("div","um-fbg-top"),bk=node("button","um-fbg-back","← Семейный клуб");bk.type="button";bk.addEventListener("click",back);top.appendChild(bk);top.appendChild(node("span","um-fbg-status","● ЛОКАЛЬНО · БЕЗ ИНТЕРНЕТА"));root.appendChild(top);
+var top=node("div","um-fbg-top"),bk=node("button","um-fbg-back","← Семейный клуб");bk.type="button";bk.addEventListener("click",back);top.appendChild(bk);top.appendChild(node("span","um-fbg-status",reversi?"● ЛОКАЛЬНО · 8×8":"● ЛОКАЛЬНО · FREESTYLE · 15×15"));root.appendChild(top);
 root.appendChild(node("h1","um-fbg-title",reversi?"Реверси":"Гомоку"));
 var status=state.outcome?(state.outcome.type==="draw"?"Ничья! Поле заполнено.":reversi?(state.outcome.winner?"Победил игрок "+state.outcome.winner+"!":"Ничья по количеству фишек!"):"Победил игрок "+state.outcome.winner+"!"):(reversi&&state.passes?"Игрок "+(state.currentPlayer===1?2:1)+" пропускает ход · ход игрока "+state.currentPlayer:"Ход игрока "+state.currentPlayer);
 root.appendChild(node("p","um-fbg-turn",status));

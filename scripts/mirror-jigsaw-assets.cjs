@@ -40,7 +40,7 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
     ids.add(item.id);
     items.push({ id: item.id, theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl || "", sourceUrl: item.sourceUrl,
       license: item.license, licenseVersion: item.licenseVersion, licenseUrl: item.licenseUrl,
-      width: Number(item.width), height: Number(item.height), originalImageUrl: original, path: expected });
+      width: Number(item.width), height: Number(item.height), originalImageUrl: original, fallbackImageUrl: item.fallbackImageUrl || "", path: expected });
   }
 }
 if (items.length !== Number(seed.target) || items.length !== 1000) throw new Error("Expected exactly 1,000 unique licensed puzzle images; found " + items.length);
@@ -57,8 +57,11 @@ async function fetchImage(item) {
         "https://images.weserv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname),
         "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
       ];
-      const requestUrl = attempt === 0 ? item.originalImageUrl : proxyUrls[(attempt - 1) % proxyUrls.length];
-      const sourceName = attempt === 0 ? "Wikimedia" : (attempt % 2 === 1 ? "weserv proxy" : "wsrv proxy");
+      const candidates = [item.originalImageUrl, item.fallbackImageUrl, ...proxyUrls].filter(Boolean);
+      const requestUrl = candidates[Math.min(attempt, candidates.length - 1)];
+      const sourceName = requestUrl === item.originalImageUrl ? "Wikimedia original"
+        : requestUrl === item.fallbackImageUrl ? "verified Commons thumbnail"
+        : requestUrl === proxyUrls[0] ? "weserv proxy" : "wsrv proxy";
       process.stdout.write("Source " + sourceName + " for " + item.id + "\n");
       const response = await fetch(requestUrl, {
         signal: controller.signal, redirect: "follow",

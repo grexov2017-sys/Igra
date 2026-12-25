@@ -30,7 +30,7 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
   for (const item of rows) {
     if (!item || !item.id || item.theme !== theme || ids.has(item.id)) throw new Error("Duplicate or invalid puzzle item: " + (item && item.id));
     if (!ALLOWED_LICENSES.has(String(item.license || "").toUpperCase())) throw new Error("Unapproved license for " + item.id);
-    if (!item.creator || !item.sourceUrl || !item.licenseUrl || Number(item.width) < 1200 || Number(item.height) < 800) throw new Error("Incomplete attribution or dimensions for " + item.id);
+    if (!item.creator || !item.sourceUrl || !item.licenseUrl || !item.licenseVersion || !item.licenseUrl.includes("/" + item.licenseVersion) || Number(item.width) < 1200 || Number(item.height) < 800) throw new Error("Incomplete attribution, license version or dimensions for " + item.id);
     const original = item.originalImageUrl || item.imageUrl;
     let url;
     try { url = new URL(original); } catch (_) { throw new Error("Invalid original image URL for " + item.id); }

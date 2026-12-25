@@ -65,3 +65,16 @@ UI отдельно отображает доску/руку, очередь, д
 - На мобильном все клетки/карты доступны пальцем, board не обрезается.
 - Reduced-motion и доступность; контраст/цвет не единственный способ передать состояние.
 - Online нельзя помечать ready без e2e теста двух независимых клиентов и server validation.
+
+
+## Исследовательские источники по локальному и сетевому режиму
+- [boardgame.io — Multiplayer](https://boardgame.io/documentation/multiplayer): локальный master подходит для pass-and-play; remote master синхронизирует клиентов; правила игры должны выполняться единым master.
+- [Asmodee — Rules Engine](https://doc.asmodee.net/rules-engine): правила отделяются от UI/рендера, чтобы один rules engine поддерживал solo, pass-and-play и online.
+- [Asmodee — Online Gaming](https://doc.asmodee.net/online-gaming): для асинхронных ходов нужны список активных партий, приглашения и уведомления; таймеры должны учитывать продолжительность партий и не бросать игроков в незавершённых матчах.
+- [Unity — Turn-based Quickstart](https://docs.unity.com/en-us/multiplayer/quickstarts/turn-based-quickstart): серверная проверка каждого хода, authenticated player ID и передача обновления другим участникам.
+- [Nakama — Authoritative Multiplayer](https://heroiclabs.com/docs/nakama/concepts/multiplayer/authoritative/): сервер authoritative для turn-based и real-time режимов, проверка и трансляция состояния.
+- [Board Game Universe](https://boardgameuniverse.com/): ориентир по широте каталога, ботам на свободные места и запуску в браузере.
+- [World of Card Games — Rules](https://worldofcardgames.com/rules): примеры карточных семейств и необходимость интерактивного обучения правилам.
+
+## Вариант правил и интеллектуальная собственность
+Названия классических игр используются как описания жанров. Для современных брендированных игр создаём оригинальные названия, правила/арт/звуки и интерфейс; не копируем тексты, код, визуальные элементы, бренд и уникальные карты/дизайн. Варианты с региональными отличиями (шашки, нарды, дурак, рамми) выбираются явно и описываются в настройках партии.

@@ -2086,3 +2086,9 @@
 - Исправлен `scripts/build-standalone.cjs`: physics engine теперь встраивается в HTML как `data-um-bundle="engines/physics-engine.js"`.
 - Усилен `tests/standalone-build.test.cjs`: standalone обязан содержать `UMPhysicsEngine` и `createWorld`, а также bundle marker.
 - Повторный CI для исправленного builder/test ещё ожидается; предыдущие failure относились к этому найденному отсутствию bundle, не к physics unit tests.
+
+
+### CI workflow correction — 2026-12-25
+- После встраивания physics engine standalone build и его отдельный тест прошли в CI; следующий syntax-check шаг выявил, что в YAML случайно попала буквальная последовательность `\\n` между двумя командами `node --check`.
+- Исправлено: команды `node --check engines/render-core.js` и `node --check engines/physics-engine.js` теперь находятся на отдельных YAML строках.
+- Запуск `51761854106` относится к промежуточному commit до последней корректировки; нужен новый запуск после commit `374b05190843ef4c2f5d11d49820f553359d11f8`.

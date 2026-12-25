@@ -17,7 +17,11 @@ const familyGames=read("games/family-games.js").replace(/<\/script/gi,"<\\/scrip
 const familyBoardGames=read("games/family-board-games.js").replace(/<\/script/gi,"<\\/script");
 const familyDotsBoxes=read("games/family-dots-boxes.js").replace(/<\/script/gi,"<\\/script");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
+const braincoinCss=read("engines/braincoin.css").replace(/<\/style/gi,"<\\/style");
+const braincoinSvg="data:image/svg+xml;base64,"+Buffer.from(read("assets/images/braincoin.svg"),"utf8").toString("base64");
+const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,braincoinSvg).replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
+replaceOne(/<link\b[^>]*href="engines\/braincoin\.css"[^>]*>/i,"<style data-um-bundle=\"engines/braincoin.css\">\n"+braincoinCss+"\n</style>","Braincoin stylesheet");
 replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/slovolov.js">\n'+slovolov+'\n</script>',"Slovolov script");
 replaceOne(/<script\b[^>]*src=["']games\/jigsaw-commons-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-commons-catalog.js">\n'+jigsawCommonsCatalog+'\n</script>',"Jigsaw Commons catalog seed");
 replaceOne(/<script\b[^>]*src=["']games\/jigsaw-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-catalog.js">\n'+jigsawCatalog+'\n</script>',"Jigsaw catalog");
@@ -27,6 +31,7 @@ replaceOne(/<script\b[^>]*src=["']games\/family-games\.js["'][^>]*>\s*<\/script\
 replaceOne(/<script\b[^>]*src=["']games\/family-board-games\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-board-games.js">\n'+familyBoardGames+'\n</script>',"Family board games script");
 replaceOne(/<script\b[^>]*src=["']games\/family-dots-boxes\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-dots-boxes.js">\n'+familyDotsBoxes+'\n</script>',"Family Dots and Boxes script");
 replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
+replaceOne(/<script\b[^>]*src="engines\/braincoin-engine\.js"[^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/braincoin-engine.js\">\n"+braincoinEngine+"\n</script>","Braincoin engine");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

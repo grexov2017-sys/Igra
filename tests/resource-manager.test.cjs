@@ -47,6 +47,7 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assets.setMuted(true);
  assert.equal(await assets.playMusic("menu"),false,"mute blocks playback");
  assert.equal(assets.status().activeMusic,false,"mute stops background music");
+ assert.ok(played.every(a=>a.paused),"mute stops victory and short sound effects too");
  assert.equal(await assets.playMusic("missing"),false,"missing optional audio is harmless");
  console.log("Resource manager: local path allowlist, lazy preload, per-game music, victory, SFX and mute OK");
 })().catch(error=>{console.error(error);process.exitCode=1;});

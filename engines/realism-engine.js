@@ -161,7 +161,12 @@ function tabletopTexture(ctx,w,h,kind,time){
  ctx.strokeStyle="#d8b06b";ctx.lineWidth=Math.max(4,w*.008);ctx.strokeRect(p,p,w-p*2,h-p*2);ctx.strokeStyle="rgba(255,231,173,.55)";ctx.lineWidth=1.5;ctx.strokeRect(p+5,p+5,w-p*2-10,h-p*2-10);
  var bar=Math.max(18,w*.045),cx=w/2,left=p+12,right=w-p-12,usable=(right-left-bar)/2,step=usable/6,top=p+10,bottom=h-p-10,mid=h/2;
  var bg=ctx.createLinearGradient(cx-bar/2,0,cx+bar/2,0);bg.addColorStop(0,"#2b1718");bg.addColorStop(.5,"#a16a3b");bg.addColorStop(1,"#291719");ctx.fillStyle=bg;ctx.fillRect(cx-bar/2,p,bar,h-p*2);
- for(var row=0;row<2;row++)for(var i=0;i<12;i++){var side=i<6?0:1,idx=i%6,x=side===0?left+idx*step+step/2:left+usable+bar+idx*step+step/2,base=row===0?top:bottom,tip=row===0?Math.min(mid-8,top+h*.34):Math.max(mid+8,bottom-h*.34),light=(i+row)%2===0;ctx.beginPath();ctx.moveTo(x-step*.43,base);ctx.lineTo(x+step*.43,base);ctx.lineTo(x,tip);ctx.closePath();var g=ctx.createLinearGradient(x-step*.4,base,x+step*.35,tip);g.addColorStop(0,light?"#e8c18a":"#183a61");g.addColorStop(.55,light?"#b47a4a":"#294d7b");g.addColorStop(1,light?"#74432f":"#101f3b");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(255,226,173,.55)";ctx.lineWidth=1;ctx.stroke();}
+ var points=backgammonGeometry(w,h);for(var pi=0;pi<points.length;pi++){var point=points[pi],x=point.x,base=point.base,tip=point.tip,step=point.step,light=point.light;ctx.beginPath();ctx.moveTo(x-step*.43,base);ctx.lineTo(x+step*.43,base);ctx.lineTo(x,tip);ctx.closePath();var g=ctx.createLinearGradient(x-step*.4,base,x+step*.35,tip);g.addColorStop(0,light?"#e8c18a":"#183a61");g.addColorStop(.55,light?"#b47a4a":"#294d7b");g.addColorStop(1,light?"#74432f":"#101f3b");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(255,226,173,.55)";ctx.lineWidth=1;ctx.stroke();}
+}
+function backgammonGeometry(w,h){
+ var p=Math.max(7,w*.012),bar=Math.max(18,w*.045),left=p+12,right=w-p-12,usable=(right-left-bar)/2,step=usable/6,top=p+10,bottom=h-p-10,mid=h/2,out=[];
+ for(var row=0;row<2;row++)for(var i=0;i<12;i++){var side=i<6?0:1,idx=i%6,x=side===0?left+idx*step+step/2:left+usable+bar+idx*step+step/2,base=row===0?top:bottom,tip=row===0?Math.min(mid-8,top+h*.34):Math.max(mid+8,bottom-h*.34);out.push({index:row*12+i,row:row,x:x,base:base,tip:tip,step:step,light:(i+row)%2===0});}
+ return out;
 }
 function mountTabletop(node,board,kind){
  if(!board||!board.ownerDocument)return null;stopTabletop();var d=board.ownerDocument,canvas=d.createElement("canvas"),ctx=canvas.getContext&&canvas.getContext("2d");if(!ctx)return null;
@@ -180,7 +185,7 @@ function decorateSolitaire(node,board){var r=mountTabletop(node,board,"solitaire
 function decorateBackgammon(node,board){var r=mountTabletop(node,board,"backgammon");if(!r)return null;for(var i=0;i<board.children.length;i++){board.children[i].style.position="relative";board.children[i].style.zIndex="1";}var points=board.querySelectorAll("[data-point-index]");for(var j=0;j<points.length;j++){points[j].style.background="transparent";points[j].style.boxShadow="none";if(points[j].firstChild&&points[j].firstChild.style)points[j].firstChild.style.display="none";}var checkers=board.querySelectorAll("span");for(var k=0;k<checkers.length;k++)checkers[k].style.filter="drop-shadow(0 2px 2px rgba(0,0,0,.7))";return r;}
 function stopTabletop(){if(activeTabletop){activeTabletop.dispose();activeTabletop=null;return true;}return false;}
 
-var api={version:"1.4.0",palettes:PALETTES,quality:quality,seeded:rng,drawCrystal:drawCrystal,drawGrass:drawGrass,drawShip:drawShip,drawMatch:drawMatch,drawVictory:drawVictory,createFire:createFire,mountWelcomeScene:mountWelcomeScene,mountWinterMenu:mountWinterMenu,mountWinterGameStage:mountWinterGameStage,stopWinterGameStage:stopWinterGameStage,decorateSolitaire:decorateSolitaire,decorateBackgammon:decorateBackgammon,stopTabletop:stopTabletop};
+var api={version:"1.4.0",palettes:PALETTES,quality:quality,seeded:rng,drawCrystal:drawCrystal,drawGrass:drawGrass,drawShip:drawShip,drawMatch:drawMatch,drawVictory:drawVictory,createFire:createFire,mountWelcomeScene:mountWelcomeScene,mountWinterMenu:mountWinterMenu,mountWinterGameStage:mountWinterGameStage,stopWinterGameStage:stopWinterGameStage,decorateSolitaire:decorateSolitaire,decorateBackgammon:decorateBackgammon,backgammonGeometry:backgammonGeometry,stopTabletop:stopTabletop};
 root.UMRealismEngine=api;
 if(root.document&&root.document.getElementById){mountWelcomeScene(root.document.getElementById("splash"));}
 })(typeof globalThis!=="undefined"?globalThis:this);

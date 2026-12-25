@@ -2092,3 +2092,12 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Каталоги скинов экспортируются для тестов; adapter test считает точные 20+20, browser smoke сверяет runtime каталоги.
 - 4K качество сохраняется через high-DPI drawing buffer и Ultra profile; это рендеринг с повышенной плотностью пикселей, не обещание физической детализации каждого устройства.
 - Ограничение: рендерер в этой итерации всё ещё Three.js/WebGL. Запрошенная полная миграция на Babylon.js пока не сделана; отдельно запланирован полный перенос сцены и тестов.
+
+
+## Tabletop realism renderer — Solitaire and Backgammon (2026-12-25)
+- Extended the existing `UMRealismEngine` rather than adding a duplicate rendering runtime.
+- Added procedural Canvas2D materials: felt grain/vignette, wood grain, gold trim, central bar, symmetric triangular point geometry, and card/checker depth treatments.
+- Connected the renderer after the existing Solitaire and Backgammon DOM scene mounts; gameplay controls and rule engines remain intact.
+- Framebuffer sizing is constrained by `UMRenderCore.qualityFor()`, a 3840×2160 pixel budget, and a 4096-pixel maximum dimension. Animation uses `UMAnimationEngine.frameLoop()` and reduced-motion is respected.
+- Added browser smoke assertions for mounted canvas, renderer identity, non-empty texture pixels, and framebuffer bounds. CI and physical-device visual acceptance remain pending.
+- This is a procedural Canvas2D tabletop pass, not a Babylon.js migration or a claim of guaranteed native 4K output on every display.

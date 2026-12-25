@@ -1909,3 +1909,16 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Добавлены CI проверки `tests/family-club-portal.test.cjs`, `tests/family-games-rules.test.cjs`, обновлён `tests/wide-portal-layout.test.cjs`; standalone builder и test обновлены для включения `games/family-games.js`.
 - Coloring Album Checks на commit `e1044135` завершился success. Static checks на `e1044135` и последующие commits ещё выполнялись на момент записи; предыдущий run до обновления builder закономерно упал из-за незабандленного family-games.js. Проверить последний run после завершения и не объявлять общий CI зелёным заранее.
 - Online backend, Supabase schema, RLS и секреты не изменялись. Серверный этап остаётся отдельным и требует разрешения/приёмки.
+
+
+### Семейные настольные игры, ресурсный менеджер и повторная интеграционная проверка — 2026-12-25
+
+- В семейный клуб добавлена «Точки и квадраты» (4×4 квадрата, 5×5 точек) как отдельный локальный модуль `games/family-dots-boxes.js`. Правила: валидные горизонтальные/вертикальные рёбра, смена очереди, сохранение хода при замыкании квадрата, подсчёт очков, двойное замыкание одним ребром, финальный счёт и ничья. Модуль подключён в `Hello World.html`, портал и standalone builder.
+- Добавлены unit tests `tests/family-dots-boxes.test.cjs`: illegal moves, неизвестный игрок, границы, повторное ребро, обычный/двойной захват, дополнительный ход, полная партия, финальный победитель и ничья. Добавлен mobile Playwright smoke: 25 точек, 40 рёбер, квадратная геометрия, первое действие и цвет владельца ребра.
+- Добавлен/обновлён audit sheet `docs/game-audits/family-dots-boxes.md`; индекс audit sheets очищен от повторных ссылок.
+- Resource manager `games/resource-manager.js` усилен: path traversal/encoded path/control-character rejection, корректное ожидание загрузки manifest перед game music/victory, очистка завершённых звуков и отслеживание active SFX для mute. `tests/resource-manager.test.cjs` покрывает traversal, offline fallback, завершение звука, mute и вызовы аудио до завершения manifest loading.
+- Синхронизированы тестовые контракты с актуальной версией manifest v2 и формулировками legal integrity gate; workflow syntax-check дополнен новыми family modules и resource manager.
+- Portal Static run `51738707552` на commit `f7e7e117695cf9ca8a2d50c2ebd898d9a23dd553` завершился success. Он включает тесты ресурсного менеджера и legal gate. Более новые коммиты добавили проверку invalid board sizes и раннего audio API; свежие прогоны `51738811825`, `51738801140`, `51739004697` на момент записи требуют повторной проверки.
+- Browser smoke run `51738801126` на commit `8ad7fe0669172c4b718edeaa72ff0b92e60e8f64` выполнялся на этапе mobile multi-file all-37-games; проверить окончание и offline standalone шаг.
+- Важно: пустой `assets/manifest.json` означает, что новых MP3, SFX, 3D-моделей и текстур пока нет. Папки подготовлены, но не наполнены файлами. Не объявлять офлайн-библиотеку аудио/графики готовой.
+- Не объявлять полную визуальную приёмку 37 основных игр завершённой; существующие 37 audit sheets по-прежнему требуют индивидуальной проверки.

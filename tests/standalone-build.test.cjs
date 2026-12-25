@@ -4,6 +4,8 @@ const fs=require("node:fs");
 const html=fs.readFileSync("dist/Igra-standalone.html","utf8");
 assert.ok(html.includes('data-um-bundle="portal-shell.css"'),"portal CSS is bundled");
 assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundled");
+assert.ok(html.includes('data-um-bundle="games/family-games.js"'),"offline family games rules are bundled");
+assert.ok(html.includes("startConnectFour")&&html.includes("applyConnectFourMove"),"standalone embeds Connect Four local rules and UI");
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/jigsaw-commons-catalog.js"'),"the validated 1,000-image Commons seed is bundled");

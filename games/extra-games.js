@@ -660,8 +660,9 @@ draw:function(S){
   board.appendChild(projectile);S._bubbleProjectile=projectile;
   var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
   function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
-  function tick(now){
-   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return;}
+  function tick(frame){
+   var now=frame.time;
+   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return false;}
    if(!start){start=now;last=now;}
    var dt=Math.max(0,Math.min(32,now-last));last=now;
    var steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/12)),impact=null,slot=null;

@@ -25,11 +25,11 @@ jobs:
             exit 1
           fi
       - name: Check out project source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source_ref }}
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install pinned runtime libraries for server hosting

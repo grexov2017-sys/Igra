@@ -8,7 +8,7 @@ const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp
 const ROOT = process.cwd();
 const SOURCE = path.join(ROOT, "games/jigsaw-commons-catalog.js");
 const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
-const MAX_INPUT_BYTES = 32 * 1024 * 1024;
+const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 const CONCURRENCY = 3;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
 const sourceText = fs.readFileSync(SOURCE, "utf8");
@@ -59,7 +59,7 @@ async function fetchImage(item) {
       const type = String(response.headers.get("content-type") || "").toLowerCase();
       const length = Number(response.headers.get("content-length") || 0);
       if (type && !type.startsWith("image/")) throw new Error("not an image (" + type + ")");
-      if (length > MAX_INPUT_BYTES) throw new Error("source image exceeds 32 MiB");
+      if (length > MAX_INPUT_BYTES) throw new Error("source image exceeds 64 MiB");
       const input = Buffer.from(await response.arrayBuffer());
       if (!input.length || input.length > MAX_INPUT_BYTES) throw new Error("invalid image size " + input.length);
       const pipeline = sharp(input, { limitInputPixels: 120000000 }).rotate();
@@ -90,6 +90,7 @@ async function main() {
       if (fs.existsSync(out) && fs.statSync(out).size > 128) {
         result = { buffer: fs.readFileSync(out), width: item.width, height: item.height };
       } else {
+        await sleep(250);
         result = await fetchImage(item);
         fs.writeFileSync(out, result.buffer);
       }

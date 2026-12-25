@@ -1913,8 +1913,9 @@ if(Session.cur)Session.refresh();
 },
 quality(q){
 this.quality_=q;
-const dpr=q==='ultra'?Math.min(devicePixelRatio,2.75):q==='low'?1:(DEV.android?Math.min(devicePixelRatio,1.75):Math.min(devicePixelRatio,2));
+const dpr=this.softwareRenderer?1:q==='ultra'?Math.min(devicePixelRatio,2.75):q==='low'?1:(DEV.android?Math.min(devicePixelRatio,1.75):Math.min(devicePixelRatio,2));
 this.r.setPixelRatio(dpr);
+this.r.shadowMap.enabled=!this.softwareRenderer;
 FX.enabled=q!=='low'&&!FX.softwareRenderer;
 if(q==='low'){this.r.toneMapping=THREE.ACESFilmicToneMapping;this.r.toneMappingExposure=1.0;}
 else this.r.toneMapping=THREE.NoToneMapping;
@@ -1925,7 +1926,7 @@ FX.compMat.uniforms.soft.value=q==='ultra'?0.08:0.05;
 FX.compMat.uniforms.bloom.value=q==='ultra'?0.26:0.22;
 FX.compMat.uniforms.sat.value=q==='ultra'?1.10:q==='auto'?1.05:1.0;
 }
-const sh=q==='low'?1024:2048;
+const sh=this.softwareRenderer?512:q==='low'?1024:2048;
 if(this.spot.shadow.mapSize.x!==sh){this.spot.shadow.mapSize.set(sh,sh);if(this.spot.shadow.map){this.spot.shadow.map.dispose();this.spot.shadow.map=null;}}
 this.phys.forEach(m=>{
 if(q==='low'){if(m.userData._t===undefined)m.userData._t=m.transmission;m.transmission=0;m.transparent=true;m.opacity=0.55;}
@@ -3067,8 +3068,9 @@ loader(72,'Печатаем колоды…');await sleep(20);
 Cards.init();Shop.init();
 loader(90,'Раскуриваем сигару…');await sleep(20);
 World.mode('lobby');World.hall(HALLS.find(h=>h.skin===Store.d.eq.table)?.id||'nostra');
-let ema=16,tuned=false;
-World.r.setAnimationLoop(()=>{
+let ema=16,tuned=false,lastRender=0;
+World.r.setAnimationLoop(ts=>{
+if(World.softwareRenderer&&ts-lastRender<66)return;lastRender=ts;
 const dt=Math.min(World.clock.getDelta(),0.05),t=World.clock.elapsedTime;
 World.tick(dt,t);Cards.update(dt,t);Gifts.update(dt,t);Emo.update(dt);Shop.tick(dt);
 const now=performance.now();Game.update(now);

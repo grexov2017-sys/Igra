@@ -2027,3 +2027,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - После builder fix standalone build + standalone assertions прошли в run `51761744360`; ошибка сместилась на syntax step из-за буквальных символов `\\n` в YAML между командами `node --check`.
 - Workflow line corrected in commit `374b05190843ef4c2f5d11d49820f553359d11f8`: physics syntax check теперь отдельная команда в YAML block.
 - Intermediate run `51761854106` started on commit `70ac83c3...`, before this final correction. Await a new Actions run on the latest branch head before marking static CI green.
+
+
+### Physics engine edge-case hardening — 2026-12-25
+- Source review обнаружил edge case в `resolveBounds`: прямоугольные тела позиционируются центром, но границы ранее учитывали extent=0. Исправлено на half-width/half-height для box, circle по-прежнему использует radius.
+- `tests/physics-engine.test.cjs` дополнен проверками коробки у двух границ, bounce по X/Y, static body collision и sensor без физического импульса.
+- Commit engine fix `aecc1aab7ab4050cf8e9f1edbaf628609bbcc421`; test commit `da89b99b2e78c5290aabc2ca3e4f043137e4ae1b`.
+- Не подключали общий движок к Bubble Shooter: его игровая сетка использует гексагональное соседство и отдельную траекторию/слот-снап; интеграция общей физики без адаптера была бы рискованной и могла бы сломать правила.

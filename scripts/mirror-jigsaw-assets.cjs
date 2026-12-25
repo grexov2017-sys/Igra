@@ -1,0 +1,115 @@
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const crypto = require("node:crypto");
+const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp"));
+
+const ROOT = process.cwd();
+const SOURCE = path.join(ROOT, "games/jigsaw-commons-catalog.js");
+const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
+const MAX_INPUT_BYTES = 32 * 1024 * 1024;
+const CONCURRENCY = 3;
+const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
+const sourceText = fs.readFileSync(SOURCE, "utf8");
+const sandbox = {};
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+vm.runInNewContext(sourceText, sandbox, { timeout: 15000 });
+const seed = sandbox.UMJigsawCommonsSeed;
+if (!seed || !seed.themes) throw new Error("Wikimedia Commons seed is missing.");
+function hashId(value) {
+  const s = String(value); let a = 2166136261, b = 2246822519;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 3266489917); }
+  return ("00000000" + (a >>> 0).toString(16)).slice(-8) + ("00000000" + (b >>> 0).toString(16)).slice(-8);
+}
+const items = [];
+const ids = new Set();
+for (const [theme, rows] of Object.entries(seed.themes)) {
+  if (!Array.isArray(rows)) throw new Error("Invalid puzzle theme: " + theme);
+  for (const item of rows) {
+    if (!item || !item.id || item.theme !== theme || ids.has(item.id)) throw new Error("Duplicate or invalid puzzle item: " + (item && item.id));
+    if (!ALLOWED_LICENSES.has(String(item.license || "").toUpperCase())) throw new Error("Unapproved license for " + item.id);
+    if (!item.creator || !item.sourceUrl || !item.licenseUrl || Number(item.width) < 1200 || Number(item.height) < 800) throw new Error("Incomplete attribution or dimensions for " + item.id);
+    const original = item.originalImageUrl || item.imageUrl;
+    let url;
+    try { url = new URL(original); } catch (_) { throw new Error("Invalid original image URL for " + item.id); }
+    if (url.protocol !== "https:" || url.hostname !== "upload.wikimedia.org") throw new Error("Non-Wikimedia image source rejected for " + item.id);
+    const expected = "assets/puzzles/" + theme + "/" + hashId(item.id) + ".webp";
+    if (item.serverImagePath !== expected) throw new Error("Runtime path hash mismatch for " + item.id);
+    ids.add(item.id);
+    items.push({ id: item.id, theme, title: item.title, creator: item.creator, sourceUrl: item.sourceUrl,
+      license: item.license, licenseVersion: item.licenseVersion, licenseUrl: item.licenseUrl,
+      width: Number(item.width), height: Number(item.height), originalImageUrl: original, path: expected });
+  }
+}
+if (items.length !== Number(seed.target) || items.length !== 1000) throw new Error("Expected exactly 1,000 unique licensed puzzle images; found " + items.length);
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+async function fetchImage(item) {
+  let last;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(item.originalImageUrl, {
+        signal: controller.signal, redirect: "follow",
+        headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (Wikimedia Commons image mirror)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const type = String(response.headers.get("content-type") || "").toLowerCase();
+      const length = Number(response.headers.get("content-length") || 0);
+      if (type && !type.startsWith("image/")) throw new Error("not an image (" + type + ")");
+      if (length > MAX_INPUT_BYTES) throw new Error("source image exceeds 32 MiB");
+      const input = Buffer.from(await response.arrayBuffer());
+      if (!input.length || input.length > MAX_INPUT_BYTES) throw new Error("invalid image size " + input.length);
+      const pipeline = sharp(input, { limitInputPixels: 120000000 }).rotate();
+      const metadata = await pipeline.metadata();
+      if (!metadata.width || !metadata.height || metadata.width < 1200 || metadata.height < 800) throw new Error("source dimensions below 1200x800");
+      const output = await pipeline.resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 84, effort: 4, smartSubsample: true }).toBuffer();
+      if (!output.length || output.length > 50 * 1024 * 1024) throw new Error("processed file exceeds Storage object limit");
+      return { buffer: output, width: metadata.width, height: metadata.height };
+    } catch (error) {
+      last = error;
+      if (attempt < 3) await sleep(600 * (attempt + 1));
+    } finally { clearTimeout(timer); }
+  }
+  throw new Error("Could not mirror " + item.id + ": " + (last && last.message || "unknown error"));
+}
+async function main() {
+  let index = 0, completed = 0, totalBytes = 0;
+  const manifestItems = new Array(items.length);
+  async function worker() {
+    while (true) {
+      const current = index++;
+      if (current >= items.length) return;
+      const item = items[current];
+      const out = path.join(ROOT, item.path);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      let result;
+      if (fs.existsSync(out) && fs.statSync(out).size > 128) {
+        result = { buffer: fs.readFileSync(out), width: item.width, height: item.height };
+      } else {
+        result = await fetchImage(item);
+        fs.writeFileSync(out, result.buffer);
+      }
+      totalBytes += result.buffer.length;
+      if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
+      manifestItems[current] = {
+        id: item.id, theme: item.theme, title: item.title, creator: item.creator,
+        sourceUrl: item.sourceUrl, license: item.license, licenseVersion: item.licenseVersion,
+        licenseUrl: item.licenseUrl, path: item.path, width: result.width, height: result.height,
+        bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
+      };
+      completed++;
+      if (completed % 25 === 0 || completed === items.length) process.stdout.write("Mirrored " + completed + "/" + items.length + " puzzle images\n");
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  const manifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
+    quality: 84, total: manifestItems.length, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
+  const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  process.stdout.write(JSON.stringify({ mirrored: completed, totalBytes, manifest: "assets/puzzles/manifest.json" }) + "\n");
+}
+main().catch(error => { console.error(error.message || error); process.exitCode = 1; });

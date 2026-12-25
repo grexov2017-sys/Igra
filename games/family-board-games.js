@@ -190,7 +190,7 @@ var LUDO_COLORS=["#22d3ee","#f59e0b","#a78bfa","#4ade80"],LUDO_NAMES=["Голу�
 function ludoCoord(player,progress,token){
 if(progress<0)return LUDO_BASE[player][token];
 if(progress>=57)return[7,7];
-if(progress>=51)return LUDO_HOME[player][Math.min(5,progress-51)];
+if(progress>=52)return LUDO_HOME[player][Math.min(5,progress-52)];
 return LUDO_PATH[(LUDO_STARTS[player]+progress)%52];
 }
 function mountLudo(){

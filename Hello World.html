@@ -24913,7 +24913,7 @@ var W=window,D=document,t0=Date.now(),MIN=5000,BOOT_WAIT=30000,started=false,fin
 var MEDIA=W.__UM_MEDIA__||(W.__UM_MEDIA__={music:[]});
 var ST=W.__UM_PRELOAD__||(W.__UM_PRELOAD__={});
 ST.done=false;ST.error="";ST.pct=0;ST.label="Подготовка загрузчика";ST.doneN=0;ST.total=0;ST.coreReady=false;ST.skippedN=0;
-var A=null,queue=[],running=0,MAXC=2,mo=null,iv=0,bootTimer=0;
+var A=null,queue=[],backgroundQueue=[],running=0,backgroundRunning=0,MAXC=2,mo=null,iv=0,bootTimer=0;
 var app=D.getElementById("app"),sp=D.getElementById("splash");
 if(app){app.setAttribute("inert","");app.setAttribute("aria-hidden","true");}
 function api(){return A||(A=W.__UM_DEBUG__);}
@@ -24963,6 +24963,7 @@ var hint=D.getElementById("spLoadHint");if(hint)hint.textContent="Все игр�
 var bar=D.getElementById("spBar");if(bar){bar.setAttribute("aria-valuenow","100");bar.setAttribute("aria-valuetext","Все игровые файлы загружены");if(bar.firstElementChild)bar.firstElementChild.style.width="100%";}
 var delay=Math.max(0,t0+MIN-Date.now())+350;
 setTimeout(function(){release();closeSplash();},delay);
+pumpBackground();
 }
 function maybeFinish(){if(!queue.length&&!running&&ST.coreReady)finish();}
 function restore(n){if(!n)return;try{if(!n.parentNode)D.body.appendChild(n);n.classList.remove("off");n.style.opacity="";n.style.visibility="";n.style.pointerEvents="";}catch(e){}}
@@ -24992,14 +24993,23 @@ var task=queue.shift();running++;
 ST.label=task.label||"Загрузка игровых ресурсов";
 (function(t){
 var called=false,timer=setTimeout(function(){if(t.critical)showFailure("Обязательная проверка не завершилась: "+(t.label||"игровые файлы")+". Запуск заблокирован.");next(new Error("тайм-аут загрузки"));},t.critical?BOOT_WAIT+1500:20000);
-function next(err){if(called)return;called=true;clearTimeout(timer);running--;if(err){ST.skippedN++;}bump();}
+function next(err){if(called)return;called=true;clearTimeout(timer);running--;if(err){ST.skippedN++;if(t.critical)showFailure("Не удалось подготовить "+(t.label||"обязательный ресурс")+". "+(err.message||"Повторите загрузку."));}bump();}
 try{t.fn(next);}catch(e){if(t.critical)showFailure("Ошибка обязательного компонента: "+(e&&e.message||e));next(e);}
 })(task);
 }
 }
-function taskGameAsset(key,name){return{label:"Загрузка ресурсов игры «"+name+"»",fn:function(next){
+function taskGameAsset(key,name){return{critical:true,label:"Загрузка ресурсов игры «"+name+"»",fn:function(next){
 try{W.UMAssets.preloadGame(key).then(function(){next();})["catch"](function(e){next(e);});}catch(e){next(e);}
 }};}
+function pumpBackground(){
+while(backgroundRunning<2&&backgroundQueue.length){
+var task=backgroundQueue.shift();backgroundRunning++;ST.backgroundLabel=task.label||"Фоновые ресурсы";
+(function(t){var called=false,timer=setTimeout(function(){next(new Error("optional resource timeout"));},20000);
+function next(err){if(called)return;called=true;clearTimeout(timer);backgroundRunning--;ST.backgroundDone=(ST.backgroundDone||0)+1;ST.backgroundPct=ST.backgroundTotal?Math.round(ST.backgroundDone/ST.backgroundTotal*100):100;pumpBackground();}
+try{t.fn(next);}catch(e){next(e);}
+})(task);
+}
+}
 function taskCore(){return{critical:true,label:"Проверка обязательных игровых файлов",fn:function(next){
 var began=Date.now();
 function check(){
@@ -25055,12 +25065,12 @@ var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile&&a.UM13.profile.theme,cur
 for(i=0;i<list.length;i++)if(list[i].id===cur)curT=list[i];
 queue.push(taskCore());
 var gameKeys=Object.keys(a.META);for(i=0;i<gameKeys.length;i++)queue.push(taskGameAsset(gameKeys[i],a.META[gameKeys[i]].n||gameKeys[i]));
-if(curT){queue.push(taskTheme(curT,"bg"));queue.push(taskTheme(curT,"sw"));}
-for(i=0;i<list.length;i++)if(list[i]!==curT)queue.push(taskTheme(list[i],"sw"));
-for(i=0;i<list.length;i++){var t=list[i];if(t!==curT&&(!t.c||a.UM13.profile.unl["theme:"+t.id]))queue.push(taskTheme(t,"bg"));}
-for(i=0;i<5;i++)queue.push(taskMusic(i));
-queue.push(taskW5());queue.push(taskSlv());queue.push(taskWater("caustics"));queue.push(taskWater("normal"));
-ST.total=queue.length;
+if(curT){backgroundQueue.push(taskTheme(curT,"bg"));backgroundQueue.push(taskTheme(curT,"sw"));}
+for(i=0;i<list.length;i++)if(list[i]!==curT)backgroundQueue.push(taskTheme(list[i],"sw"));
+for(i=0;i<list.length;i++){var t=list[i];if(t!==curT&&(!t.c||a.UM13.profile.unl["theme:"+t.id]))backgroundQueue.push(taskTheme(t,"bg"));}
+for(i=0;i<5;i++)backgroundQueue.push(taskMusic(i));
+backgroundQueue.push(taskW5());backgroundQueue.push(taskSlv());backgroundQueue.push(taskWater("caustics"));backgroundQueue.push(taskWater("normal"));
+ST.total=queue.length;ST.backgroundTotal=backgroundQueue.length;ST.backgroundDone=0;ST.backgroundPct=0;
 for(i=0;i<5;i++)(function(q){blobGet("music:"+q,function(b){if(b)setMusic(q,b);});})(i);
 pump();
 }

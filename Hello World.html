@@ -26811,12 +26811,6 @@ return["https://images.weserv.nl/?url="+e+"&w=256&output=webp&q=82",
 "https://fastly.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
 "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
 "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/"+p];}
-(function(){if(D.getElementById("rb2HdPre"))return;
-var hosts=["images.weserv.nl","wsrv.nl","fastly.jsdelivr.net","cdn.jsdelivr.net","raw.githubusercontent.com"],i;
-for(i=0;i<hosts.length;i++){
-var l=D.createElement("link");l.rel="preconnect";l.href="https://"+hosts[i];l.crossOrigin="anonymous";D.head.appendChild(l);
-var d2=D.createElement("link");d2.rel="dns-prefetch";d2.href="https://"+hosts[i];D.head.appendChild(d2);}
-var m=D.createElement("meta");m.id="rb2HdPre";m.name="rb2-hd-preconnect";m.content="1";D.head.appendChild(m);})();
 function hdIdbGet(w,cb){var a=shell();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
 var done=false,to=later(function(){if(!done){done=true;cb(null);}},1200);
 try{a.DB.tx("imgs","readonly",function(st){var rq=st.get("rebus3d:"+w);
@@ -26862,19 +26856,7 @@ HD_SVG["ГРИБ"]='<svg viewBox="0 0 100 100"><defs><radialGradient id="rb2sMus
 HD_SVG["КОРОНА"]='<svg viewBox="0 0 100 100"><defs><linearGradient id="rb2sCrn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs><ellipse cx="50" cy="88" rx="32" ry="6" fill="#000" opacity=".35"/><path d="M16 70 L12 32 L32 48 L50 20 L68 48 L88 32 L84 70 Z" fill="url(#rb2sCrn)" stroke="#78350f" stroke-width="2.5"/><rect x="16" y="70" width="68" height="10" rx="4" fill="url(#rb2sCrn)" stroke="#78350f" stroke-width="2"/><circle cx="12" cy="30" r="5" fill="#fde047"/><circle cx="88" cy="30" r="5" fill="#fde047"/><circle cx="50" cy="18" r="5" fill="#fde047"/><circle cx="50" cy="60" r="5" fill="#ef4444"/><circle cx="32" cy="62" r="3.6" fill="#3b82f6"/><circle cx="68" cy="62" r="3.6" fill="#22c55e"/></svg>';
 /* === HD-3D v3: weserv с доменом (~15 КБ WebP), гонка вне BAG, анти-залипание === */
 function hdPath(w){var f=HD3D[w];return f?"assets/"+encodeURIComponent(f)+"/3D/"+hdFile(f):"";}
-function hdURLs(w){var f=HD3D[w];if(!f)return[];var p=hdPath(w);
-var e=encodeURIComponent("raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/"+f+"/3D/"+hdFile(f));
-return["https://images.weserv.nl/?url="+e+"&w=256&output=webp&q=82",
-"https://wsrv.nl/?url="+e+"&w=256&output=webp&q=82",
-"https://fastly.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
-"https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
-"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/"+p];}
-(function(){if(D.getElementById("rb2HdPre"))return;
-var hosts=["images.weserv.nl","wsrv.nl","fastly.jsdelivr.net","cdn.jsdelivr.net","raw.githubusercontent.com"],i;
-for(i=0;i<hosts.length;i++){
-var l=D.createElement("link");l.rel="preconnect";l.href="https://"+hosts[i];l.crossOrigin="anonymous";D.head.appendChild(l);
-var d2=D.createElement("link");d2.rel="dns-prefetch";d2.href="https://"+hosts[i];D.head.appendChild(d2);}
-var m=D.createElement("meta");m.id="rb2HdPre";m.name="rb2-hd-preconnect";m.content="1";D.head.appendChild(m);})();
+function hdURLs(w){var p=hdPath(w);return p?["https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/"+p]:[];}
 function hdIdbGet(w,cb){var a=shell();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
 var done=false,to=setTimeout(function(){if(!done){done=true;cb(null);}},1200);
 try{a.DB.tx("imgs","readonly",function(st){var rq=st.get("rebus3d:"+w);
@@ -26892,25 +26874,14 @@ if(to)clearTimeout(to);if(!b||b.size<200)throw 0;res(b);})["catch"](function(e){
 function hdLoad(w,cb){
 if(hdMem[w]){cb(hdMem[w]);return;}
 if(!HD3D[w]||!W.fetch){cb("");return;}
-if(hdBusy[w]){
-if(Date.now()-(hdBusy[w].t0||0)<12000){hdBusy[w].push(cb);return;}
-delete hdBusy[w];}
-hdBusy[w]=[cb];hdBusy[w].t0=Date.now();
-function done(u){var q=hdBusy[w]||[];delete hdBusy[w];
-for(var i=0;i<q.length;i++)try{q[i](u);}catch(e){}}
+if(hdBusy[w]){hdBusy[w].push(cb);return;}
+hdBusy[w]=[cb];
+function done(u){var q=hdBusy[w]||[];delete hdBusy[w];for(var i=0;i<q.length;i++)try{q[i](u);}catch(e){}}
 function put(b){try{var u=URL.createObjectURL(b);hdMem[w]=u;return u;}catch(e){return "";}}
-hdIdbGet(w,function(b){
-if(b){done(put(b));return;}
-if(navigator.onLine===false){done("");return;}
-var urls=hdURLs(w),settled=false,launched=0,failed=0;
-function win(bb){if(settled)return;settled=true;hdIdbPut(w,bb);done(put(bb));}
-function fail(){if(settled)return;settled=true;done("");}
-function fire(k){if(settled||k>=urls.length)return;launched++;
-hdFetch(urls[k],6500).then(win)["catch"](function(){failed++;
-if(!settled&&failed>=launched&&launched>=urls.length)fail();});}
-fire(0);fire(1);fire(2);
-setTimeout(function(){if(!settled){fire(3);fire(4);}},1300);
-setTimeout(function(){if(!settled)fail();},9500);});}
+var urls=hdURLs(w);
+if(!urls.length){done("");return;}
+hdFetch(urls[0],6500).then(function(blob){hdIdbPut(w,blob);done(put(blob));})["catch"](function(){done("");});
+}
 HD_SVG["ЗЕМЛЯ"]='<svg viewBox="0 0 100 100"><defs><radialGradient id="rb2sEarth" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="#bfe9ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0c4a6e"/></radialGradient></defs><ellipse cx="50" cy="90" rx="30" ry="6" fill="#000" opacity=".35"/><circle cx="50" cy="50" r="38" fill="url(#rb2sEarth)"/><path d="M30 26 C40 20 52 22 56 30 C60 38 52 42 44 40 C36 38 26 34 30 26 Z" fill="#22c55e"/><path d="M56 44 C68 40 78 46 76 56 C74 66 62 72 54 66 C48 60 48 48 56 44 Z" fill="#16a34a"/><path d="M28 52 C36 50 40 58 36 66 C32 74 22 72 20 64 C18 58 22 54 28 52 Z" fill="#22c55e"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e0f2fe" stroke-width="2.5"/><ellipse cx="50" cy="50" rx="17" ry="38" fill="none" stroke="#e0f2fe" stroke-width="1.6" opacity=".55"/><path d="M14 38 H86 M14 62 H86" stroke="#e0f2fe" stroke-width="1.6" opacity=".55"/><ellipse cx="36" cy="30" rx="10" ry="6" fill="#fff" opacity=".5" transform="rotate(-24 36 30)"/></svg>';
 HD_SVG["МЕДУЗА"]='<svg viewBox="0 0 100 100"><defs><radialGradient id="rb2sJelly" cx=".4" cy=".28" r=".9"><stop offset="0" stop-color="#fce7f3"/><stop offset=".5" stop-color="#f472b6"/><stop offset="1" stop-color="#9d174d"/></radialGradient></defs><ellipse cx="50" cy="92" rx="26" ry="5" fill="#000" opacity=".3"/><path d="M18 46 C18 22 32 10 50 10 C68 10 82 22 82 46 C82 54 74 58 50 58 C26 58 18 54 18 46 Z" fill="url(#rb2sJelly)"/><path d="M18 46 Q30 52 50 52 Q70 52 82 46" fill="none" stroke="#fbcfe8" stroke-width="3" opacity=".8"/><path d="M30 58 C26 70 34 76 28 90" stroke="#f9a8d4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M44 60 C42 72 48 80 42 92" stroke="#f472b6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 60 C60 72 54 80 60 92" stroke="#f9a8d4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 58 C74 70 66 76 72 90" stroke="#f472b6" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="34" r="4" fill="#831843"/><circle cx="60" cy="34" r="4" fill="#831843"/><path d="M44 44 Q50 48 56 44" stroke="#831843" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="24" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-20 36 24)"/></svg>';
 function hdFallback(w){return HD_SVG[w]||RA[w]||RB2ABS[w]||hdGeneric();}

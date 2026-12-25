@@ -82,6 +82,17 @@ vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Pro
  const fileWindow={location:{protocol:"file:"},setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false})};
  vm.runInNewContext(fs.readFileSync("games/resource-manager.js","utf8"),{window:fileWindow,document:{},Promise,Object,Array,Number,Math,String});
  await fileWindow.UMAssets.loadManifest();
+ const standaloneManifest={version:1,buildId:"standalone-test",images:{},audio:{music:{},victory:{},sfx:{}},games:{}};
+ const standaloneSource=source.replace("var manifest = FALLBACK,","var manifest = "+JSON.stringify(standaloneManifest)+",");
+ let standaloneFetches=0;
+ const standaloneWindow={location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/dist.html"},URL,
+  setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false}),
+  fetch:async()=>{standaloneFetches++;throw new Error("standalone must not fetch a neighboring manifest");}};
+ vm.runInNewContext(standaloneSource,{window:standaloneWindow,document:{baseURI:"https://game.example/",querySelector:selector=>selector==='meta[name="um-standalone-build"]'?{}:null},Promise,Object,Array,Number,Math,String,URL});
+ await standaloneWindow.UMAssets.loadManifest();
+ assert.equal(standaloneFetches,0,"standalone build uses its embedded manifest without neighboring files");
+ assert.equal(standaloneWindow.UMAssets.status().manifestVersion,1);
+
  assert.equal(fileWindow.UMAssets.imageUrl("waterCaustics"),null,"offline fallback does not advertise an absent water texture");
  assert.equal(fileWindow.UMAssets.status().musicCount,0,"offline fallback does not advertise absent MP3 files");
  console.log("Resource manager: local path allowlist, lazy preload, offline manifest, per-game music, victory, SFX and mute OK");

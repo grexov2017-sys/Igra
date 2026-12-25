@@ -16733,7 +16733,13 @@ catch(e){clearTimeout(guard);once(0);}
 wait(10000,function(){
 if(_booted)return;
 var _preloadState=win.__UM_PRELOAD__;
-if(_preloadState&&(!_preloadState.done||_preloadState.error))return;
+if(!_preloadState){
+var _loadBox=doc.getElementById("spLoadError"),_loadText=doc.getElementById("spLoadErrorText"),_loadRetry=doc.getElementById("spLoadRetry");
+if(_loadText)_loadText.textContent="Загрузчик проекта не инициализировался. Игровое меню заблокировано.";
+if(_loadBox)_loadBox.hidden=false;
+if(_loadRetry&&!_loadRetry.__bound){_loadRetry.__bound=true;_loadRetry.addEventListener("click",function(){location.reload();});}
+return;}
+if(!_preloadState.done||_preloadState.error)return;
 try{
 if(sessionStorage.getItem("um12.heal"))return;
 sessionStorage.setItem("um12.heal","1");

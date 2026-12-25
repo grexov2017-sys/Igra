@@ -25023,10 +25023,13 @@ function blobGet(id,cb){var a=api();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
 try{a.DB.tx("imgs","readonly",function(st){try{var rq=st.get(id);rq.onsuccess=function(){var r=rq.result;cb(r&&r.blob?r.blob:null);};rq.onerror=function(){cb(null);};}catch(e){cb(null);}});}catch(e){cb(null);}}
 function blobPut(id,b){var a=api();if(!a||!a.DB)return;try{a.DB.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:b,ts:Date.now()});}catch(e){}});}catch(e){}}
 function setMusic(i,b){try{if(!MEDIA.music[i])MEDIA.music[i]=URL.createObjectURL(b);}catch(e){}}
-function grab(u,ms){return new Promise(function(res,rej){var target;try{target=new URL(u,W.location.href);}catch(e){rej(new Error("invalid URL"));return;}if(target.origin!==W.location.origin){rej(new Error("внешний источник заблокирован"));return;}var ac=W.AbortController?new W.AbortController():null;
+function grab(u,ms){return new Promise(function(res,rej){
+var target;try{target=new W.URL(u,W.location.href);if(target.origin!==W.location.origin){rej(new Error("cross-origin preload blocked"));return;}}catch(e){rej(e);return;}
+var ac=W.AbortController?new W.AbortController():null;
 var to=setTimeout(function(){try{if(ac)ac.abort();}catch(e){}rej(new Error("timeout"));},ms||12000);
-W.fetch(u,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(b){if(!b||b.size<64)throw new Error("empty");res(b);})["catch"](function(e){clearTimeout(to);rej(e);});});}
+W.fetch(target.href,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(blob){if(!blob||blob.size<64)throw new Error("empty");res(blob);})["catch"](function(e){clearTimeout(to);rej(e);});});}
 function chain(us,ms){return new Promise(function(res,rej){var i=0;(function n(){if(i>=us.length){rej(new Error("all sources failed"));return;}grab(us[i++],ms).then(res)["catch"](n);})();});}
+/* All theme art is generated locally until verified files are present in the project server bucket. */
 function taskTheme(t,kind){return{label:"Загрузка темы «"+t.id+"» · "+(kind==="bg"?"фон":"обои"),fn:function(next){
 var id=t.id+":"+kind;blobGet(id,function(b){if(b){next();return;}try{api().THM.pic(t,kind,function(){next();});}catch(e){next(e);}});
 }};}
@@ -25048,11 +25051,12 @@ setTimeout(poll,250);}
 try{w.topUp(false);}catch(e){complete(e);return;}
 poll();
 }};}
-function taskSlv(){return{label:"Проверка локального словаря «Филворда»",fn:function(next){
-/* The word-search game ships with a local seed; no external dictionary mirrors are contacted. */
-var cached="";try{cached=localStorage.getItem("slovolov_dict_v2")||"";}catch(e){}
-ST.slovolovDictionary=cached.split(",").filter(Boolean).length;
-next();
+function taskSlv(){return{label:"Проверка локального словаря для «Филворда»",fn:function(next){
+var KM="slovolov_dict_meta_v2",m=null;
+try{m=JSON.parse(localStorage.getItem(KM)||"null");}catch(e){}
+if(m&&m.ts&&Date.now()-m.ts<6048e5&&(m.n||0)>500){next();return;}
+/* No public mirrors: the game uses its bundled dictionary and existing local cache while offline. */
+next(new Error("внешние словари отключены; используется встроенный набор слов"));
 }};}
 function taskWater(k){var id="water:"+k+":w3",url=k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png";
 return{label:"Загрузка текстуры воды · "+(k==="caustics"?"блики":"нормали"),fn:function(next){

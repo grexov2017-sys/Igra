@@ -20,3 +20,17 @@ assert.ok(realism.includes("mountWelcomeScene"), "Welcome splash must mount thro
 assert.ok(realism.includes("data-realism-engine"), "Realism engine must mark the mounted scene");
 assert.ok(html.includes('viewBox="0 0 400 800"'), "Vector art must remain resolution-independent for high-DPI and 4K displays");
 console.log("Welcome splash checks passed: original copy preserved, Santa sleigh and two animated reindeer present, high-contrast lettering and reduced-motion support verified.");
+
+assert.ok(html.includes('id="spLoadHint"'), "Splash must show the name of the resource currently loading");
+assert.ok(html.includes('id="spLoadError"') && html.includes('id="spLoadRetry"'), "A failed required load must remain visible and offer retry");
+assert.ok(html.includes('function coreMissing()') && html.includes('function taskCore()'), "Mandatory runtime and game-adapter gate is missing");
+assert.ok(html.includes('ST.coreReady') && html.includes('if(!ST.coreReady||queue.length||running)'), "Splash release must wait for all required game modules and queued resources");
+assert.ok(html.includes('app.setAttribute("inert","")') && html.includes('app.removeAttribute("inert")'), "The game application must remain inert until the preload gate passes");
+assert.ok(html.includes('label:"Загрузка темы') && html.includes('label:"Загрузка музыки') && html.includes('label:"Загрузка словаря'), "Preload tasks must identify the resource being loaded");
+assert.ok(!html.includes("setTimeout(finish,CAP+500)"), "A timeout must never force the game to start with missing required files");
+const startAt = html.indexOf("function startApp(){");
+const bootAt = html.indexOf("function boot(){", startAt);
+const startBlock = html.slice(startAt, bootAt);
+assert.ok(startBlock.includes("var gate=win.__UM_PRELOAD__") && startBlock.includes("if(!gate||!gate.done)"), "Application startup must wait for the preload gate");
+assert.ok(!startBlock.includes("splashCountdown();"), "The old independent splash countdown must not bypass the preload gate");
+console.log("Welcome splash readiness gate checks passed: named progress, required game-module validation, inert app, retry on failure, and no timeout bypass.");

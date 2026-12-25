@@ -117,20 +117,16 @@ assert.ok(source.includes("function tick(frame)")&&source.includes("var now=fram
 console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");
 
 (async function(){
- const catalogWindow={};
- catalogWindow.fetch=function(url){
-  const u=new URL(url),page=Number(u.searchParams.get("page")),query=u.searchParams.get("q");
-  const variant=query.includes("mountain")?0:query.includes("national")?1:2;
-  const results=Array.from({length:20},function(_,i){const n=(page-1)*20+i;return{id:"img-"+variant+"-"+n,title:"Nature image "+n,url:"https://images.example.org/"+variant+"-"+n+".jpg",thumbnail:"https://images.example.org/thumb-"+variant+"-"+n+".jpg",foreign_landing_url:"https://source.example.org/"+variant+"-"+n,license:"cc0",license_version:"1.0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",creator:"Open creator",creator_url:"https://creator.example.org",width:2400,height:1600,provider:"test"};});
-  if(page===1)results.push({id:"low-res",title:"Low resolution",url:"https://images.example.org/low.jpg",thumbnail:"https://images.example.org/low-thumb.jpg",foreign_landing_url:"https://source.example.org/low",license:"cc0",license_url:"https://creativecommons.org/publicdomain/zero/1.0/",width:640,height:480});
-  return Promise.resolve({ok:true,json:()=>Promise.resolve({page_count:5,result_count:100,results})});
- };
- const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise};
+ const catalogWindow={fetchCalls:0};
+ catalogWindow.fetch=function(){catalogWindow.fetchCalls++;return Promise.reject(new Error("Third-party image APIs are disabled in the game runtime"));};
+ const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise,Math,String,Number,Object,Array};
+ vm.runInNewContext(fs.readFileSync("games/jigsaw-commons-catalog.js","utf8"),catalogContext,{timeout:10000});
  vm.runInNewContext(fs.readFileSync("games/jigsaw-catalog.js","utf8"),catalogContext,{timeout:10000});
  const collection=await catalogWindow.UMJigsawCatalog.collectTheme("nature");
- assert.equal(collection.uniqueCount,100,"jigsaw catalog collects 100 unique high-resolution images in a theme");
+ assert.equal(collection.uniqueCount,100,"jigsaw catalog uses 100 curated server-mirrored images in a theme");
  assert.equal(collection.complete,true,"jigsaw catalog marks a theme complete only after 100 verified items");
  assert.equal(catalogWindow.UMJigsawCatalog.getCount(),100,"jigsaw catalog count is based on unique loaded image IDs");
- assert.ok(collection.items.every(x=>x.width>=1200&&x.height>=800&&x.license==="CC0"&&x.sourceUrl.startsWith("https://")),"jigsaw catalog retains image quality, source and license metadata");
- console.log("Jigsaw catalog: 100 unique, high-resolution, HTTPS-linked CC0 items and category completeness verified.");
+ assert.ok(collection.items.every(x=>x.width>=1200&&x.height>=800&&["BY","BY-SA"].includes(x.license)&&x.sourceUrl.startsWith("https://")&&x.imageUrl.startsWith("assets/puzzles/nature/")),"jigsaw catalog retains quality and attribution while using server image paths");
+ assert.equal(catalogWindow.fetchCalls,0,"puzzle catalog must not contact external image APIs at runtime");
+ console.log("Jigsaw catalog: 100 curated server-mirrored high-resolution images, attribution and no external API traffic verified.");
 })().catch(function(error){console.error(error);process.exitCode=1;});

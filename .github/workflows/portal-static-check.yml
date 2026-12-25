@@ -52,7 +52,7 @@ jobs:
         run: |
           node --check portal/portal-shell.js
           node --check engines/braincoin-engine.js
-          node --check engines/render-core.js
+          node --check engines/render-core.js\n          node --check engines/physics-engine.js
           node --check engines/canvas2d-renderer.js
           node --check engines/webgl2-renderer.js
           node --check engines/animation-engine.js

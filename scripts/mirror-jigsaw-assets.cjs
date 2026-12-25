@@ -110,6 +110,23 @@ async function main() {
     quality: 84, total: manifestItems.length, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
   const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
-  process.stdout.write(JSON.stringify({ mirrored: completed, totalBytes, manifest: "assets/puzzles/manifest.json" }) + "\n");
+  const appManifestPath = path.join(ROOT, "assets/manifest.json");
+  const appManifest = JSON.parse(fs.readFileSync(appManifestPath, "utf8"));
+  appManifest.games = appManifest.games || {};
+  const firstPerTheme = Object.keys(seed.themes).map(theme => {
+    const first = seed.themes[theme][0];
+    return { path: first.serverImagePath, required: true, alt: first.title, theme };
+  });
+  appManifest.games.jigsaw = {
+    images: firstPerTheme,
+    requiredFiles: ["assets/puzzles/manifest.json"]
+  };
+  appManifest.games.chess = { requiredFiles: ["vendor/three-r128.min.js"] };
+  appManifest.games.durak = {
+    requiredFiles: ["games/durak-vip.html", "games/durak-rules.js", "vendor/three.module.js", "vendor/supabase-js.mjs"]
+  };
+  fs.writeFileSync(appManifestPath, JSON.stringify(appManifest, null, 2));
+  process.stdout.write(JSON.stringify({ mirrored: completed, totalBytes, firstImagesRequired: firstPerTheme.length,
+    requiredFiles: ["assets/puzzles/manifest.json", "vendor/three-r128.min.js", "games/durak-vip.html", "games/durak-rules.js", "vendor/three.module.js", "vendor/supabase-js.mjs"] }) + "\n");
 }
 main().catch(error => { console.error(error.message || error); process.exitCode = 1; });

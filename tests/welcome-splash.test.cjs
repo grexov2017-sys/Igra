@@ -47,6 +47,7 @@ const preloadEnd = html.indexOf("</script>", preloadStart);
 const preloadCode = html.slice(preloadStart, preloadEnd);
 assert.ok(preloadCode.includes("target.origin!==W.location.origin"), "Preloader must reject non-project origins");
 assert.ok(html.includes("serverOnlyFetch") && html.includes("Внешняя загрузка отключена") && html.includes("target.origin!==w.location.origin&&target.origin!==\"https://imlhbhmnmitryhonbqhl.supabase.co\""), "Runtime fetch must be restricted to the project origin and its Supabase server");
+assert.ok(html.includes("if(P&&P.done&&!P.error)") && !html.includes("Date.now()-st0>12500") && html.includes("Все обязательные игровые файлы загружены"), "The welcome screen must never show 100% or close before every required file is ready");
 assert.ok(!/https?:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net|allorigins\.win|weserv\.nl|wsrv\.nl)/i.test(preloadCode), "Preloader must not request third-party mirrors or CDNs");
 assert.ok(html.includes('/* All theme art is generated locally until verified files are present in the project server bucket. */'), "Theme image loading must not fall back to external image hosts");
 const dictStart = html.indexOf('<script id="w5SrvDictJS">');

@@ -27,3 +27,13 @@
 ## Статус контента
 
 Каталоги подготовлены, загрузчик добавлен. Реальные MP3/изображения не считаются готовыми, пока не добавлены бинарные файлы с проверенными правами и тестами декодирования. Пустые каталоги не выдаются за заполненную библиотеку.
+
+
+## Current logical audio keys
+
+- Menu: `menu`
+- Background groups: `level`, `logic`, `words`, `arcade`
+- Victory: `default`, `level`
+- Effects: `click`, `correct`, `wrong`, `move`, `levelUp`, `explosion`
+
+These are manifest slots, not proof that the corresponding MP3 files exist. The binary tracks must be added only after rights review and decode tests.

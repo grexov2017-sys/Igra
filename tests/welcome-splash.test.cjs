@@ -37,3 +37,6 @@ console.log("Welcome splash readiness gate checks passed: named progress, requir
 
 assert.ok(html.includes("ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)"), "Benign ResizeObserver scheduling warnings must not create a blocking error overlay");
 assert.ok(html.includes('if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»"'), "Puzzle catalog must be present before the game shell is released");
+
+assert.ok(html.includes('function taskGameAsset(key,name)') && html.includes('W.UMAssets.preloadGame(key)'), "Each catalog game must preload its manifest-listed media before the portal unlocks");
+assert.ok(html.includes('if(!W.UMAssets||typeof W.UMAssets.preloadGame!=="function")'), "Local asset manager is a required runtime dependency");

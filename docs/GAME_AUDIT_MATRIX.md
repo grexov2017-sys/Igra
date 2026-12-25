@@ -64,8 +64,8 @@
 - Hasbro Battleship official instructions: https://instructions.hasbro.com/en-in/instruction/battleship
 - Sudoku standard rules: https://www.conceptispuzzles.com/ru/index.aspx?uri=puzzle%2Fsudoku%2Frules
 - KSudoku handbook (uniqueness/constraints): https://docs.kde.org/stable5/en/ksudoku/ksudoku/ksudoku.pdf
-- Sokoban official project / rules research to be added per implementation.
-- Tetris Guideline / official guideline research to be added before Tetris acceptance.
+- Sokoban official project / rules research: see linked JSoko rules below.
+- Tetris Guideline: community-maintained technical summary linked below; confirm official licensed requirements before branding/acceptance.
 - Bubble shooter: compare trajectory, wall bounce and cluster-removal conventions across reputable genre implementations; document selected variant.
 
 ## Обязательный отчёт по каждой игре
@@ -76,3 +76,10 @@
 4. Дефекты с severity P0–P3 и конкретными шагами воспроизведения.
 5. Тесты rules-engine и UI; до/после.
 6. Оценки R/L/V/C/A/O/M/P и подпись приёмки.
+
+- [Tetris Guideline (community-maintained summary)](https://www.tetris.wiki/Guideline) — ориентир по полю 10×20, SRS rotation/wall kicks и spawn; использовать как исследовательский материал, не как официальный документ правообладателя.
+- [FMJD International Draughts Rules](https://www.fmjd.org/downloads/news/948/Annex%201%20official%20rules%20of%20international%20draughts.pdf) — обязательные взятия, множественные взятия и правила дамки для международных шашек; не смешивать с английским вариантом.
+- [Backgammon rules](https://www.flyordie.com/backgammon/rules) и [Backgammon.com guide](https://backgammon.com/learn/how-to-play-backgammon) — bar, bearing off, doubling cube и scoring.
+- [Sokoban rules](https://jsokoapplet.sourceforge.io/sokoban/the-sokoban-game.html) — только толкать, не тянуть, deadlocks и цели.
+- [Hasbro Connect Four instructions](https://www.hasbro.com/common/instruct/ConnectFour.PDF) — победная линия из четырёх фишек по горизонтали/вертикали/диагонали.
+- [GNOME Reversi rules](https://help.gnome.org/iagno/rules.html) — начальная позиция, захват фланкированием, переворот всех захваченных фишек.

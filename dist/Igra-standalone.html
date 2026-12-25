@@ -1427,6 +1427,55 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @media(max-width:520px){.um-c4-board{width:100%;gap:4px;padding:7px;border-radius:15px}.um-c4-cell{border-width:1px}.um-c4-screen{padding:10px}.um-c4-offline{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.um-c4-cell{transition:none!important}}
 
+/* Family Reversi and Gomoku board surfaces */
+.um-family-board-screen{width:min(100%,1120px);margin:0 auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;color:#eef6ff}
+.um-fbg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-fbg-back{border:1px solid rgba(148,163,184,.35);background:rgba(15,28,52,.9);color:inherit;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700}
+.um-fbg-status{font-size:11px;letter-spacing:.08em;color:#6ee7c1}
+.um-fbg-title{text-align:center;font-size:clamp(28px,4vw,48px);margin:20px 0 6px}
+.um-fbg-turn{text-align:center;color:#c6d6ef;font-size:17px;font-weight:800;margin:8px 0 16px}
+.um-fbg-scores{display:flex;justify-content:center;gap:16px;margin:0 auto 14px;flex-wrap:wrap}
+.um-fbg-scores b{padding:9px 14px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff20}
+.um-fbg-scores .p1{color:#facc15}.um-fbg-scores .p2{color:#f9a8d4}
+.um-fbg-board{width:min(100%,min(82vw,720px));aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(var(--board-size),minmax(0,1fr));grid-template-rows:repeat(var(--board-size),minmax(0,1fr));gap:1px;padding:clamp(5px,1vw,10px);box-sizing:border-box;border:2px solid rgba(103,232,249,.42);border-radius:16px;background:linear-gradient(145deg,#155e75,#164e63 55%,#0f2948);box-shadow:0 20px 48px #0008,inset 0 2px 8px #ffffff20}
+.um-fbg-cell{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:2px;background:linear-gradient(145deg,#c59b54,#8b632f);cursor:pointer}
+.um-fbg-cell:disabled{cursor:default}
+.um-fbg-cell.p1:after,.um-fbg-cell.p2:after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:inset 0 2px 5px #ffffff80,0 2px 4px #0009}
+.um-fbg-cell.p1:after{background:radial-gradient(circle at 32% 26%,#fff5b4,#facc15 48%,#a65d08)}
+.um-fbg-cell.p2:after{background:radial-gradient(circle at 32% 26%,#fce7f3,#f472b6 48%,#86164b)}
+.um-fbg-board.gom{background:linear-gradient(145deg,#a8783e,#76502b);gap:0;padding:3px;border-radius:10px}
+.um-fbg-board.gom .um-fbg-cell{background:transparent;border-radius:0}
+.um-fbg-board.gom .um-fbg-cell:before{content:"";position:absolute;left:50%;top:50%;width:100%;height:1px;background:#422b18;transform:translate(-50%,-50%)}
+.um-fbg-board.gom .um-fbg-cell.p1:after{background:radial-gradient(circle at 30% 25%,#fff7c2,#facc15 48%,#a65d08)}
+.um-fbg-board.gom .um-fbg-cell.p2:after{background:radial-gradient(circle at 30% 25%,#e0f2fe,#64748b 48%,#172033)}
+.um-fbg-actions{width:min(100%,420px);margin:16px auto}
+.um-fbg-help{max-width:680px;margin:12px auto;text-align:center;color:#aebed8;font-size:13px;line-height:1.55}
+@media(max-width:600px){.um-family-board-screen{padding:9px}.um-fbg-board{width:100%;gap:1px;padding:4px}.um-fbg-cell.p1:after,.um-fbg-cell.p2:after{inset:5%}.um-fbg-status{font-size:9px}}
+@media(min-width:1600px){.um-fbg-board{width:min(72vw,900px)}}
+@media(prefers-reduced-motion:reduce){.um-fbg-cell{transition:none!important}}
+
+.um-fbg-board.rev .um-fbg-cell.legal{box-shadow:inset 0 0 0 2px rgba(103,232,249,.95),0 0 9px rgba(34,211,238,.32)}
+.um-fbg-board.rev .um-fbg-cell.legal:before{content:"";position:absolute;inset:30%;border:2px dashed rgba(207,250,254,.8);border-radius:50%;pointer-events:none}
+.um-fbg-board.rev .um-fbg-cell.legal:disabled{opacity:1}
+.um-fbg-board.gom .um-fbg-cell{border-right:1px solid rgba(66,43,24,.75);border-bottom:1px solid rgba(66,43,24,.75)}
+
+/* Dots and Boxes: 9x9 grid for a symmetric 4x4 box board */
+.um-dots-screen{width:min(100%,980px);margin:0 auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;color:#eef6ff}
+.um-dots-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-dots-board{width:min(100%,min(82vw,680px));aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(var(--dots-n),minmax(0,1fr));grid-template-rows:repeat(var(--dots-n),minmax(0,1fr));align-items:stretch;justify-items:stretch;padding:clamp(8px,1.4vw,16px);box-sizing:border-box;border-radius:20px;background:linear-gradient(145deg,#10264a,#0c1832);border:1px solid rgba(103,232,249,.42);box-shadow:0 20px 50px #0008,inset 0 2px 10px #ffffff18}
+.um-dots-dot{align-self:center;justify-self:center;width:clamp(5px,1.2vw,11px);height:clamp(5px,1.2vw,11px);border-radius:50%;background:#dbeafe;box-shadow:0 0 7px #67e8f9aa}
+.um-dots-edge{min-width:0;min-height:0;border:0;border-radius:6px;background:transparent;cursor:pointer;position:relative}
+.um-dots-edge.horizontal{margin:0 2px;min-height:8px}
+.um-dots-edge.vertical{margin:2px 0;min-width:8px}
+.um-dots-edge:not(:disabled):hover{background:#67e8f966;box-shadow:0 0 9px #22d3ee88}
+.um-dots-edge.p1{background:linear-gradient(90deg,#fef08a,#eab308);box-shadow:0 0 7px #facc1577}
+.um-dots-edge.p2{background:linear-gradient(90deg,#f9a8d4,#db2777);box-shadow:0 0 7px #ec489977}
+.um-dots-box{border-radius:5px;background:transparent}
+.um-dots-box.p1{background:linear-gradient(145deg,#facc1533,#d9770633);border:1px solid #facc1588}
+.um-dots-box.p2{background:linear-gradient(145deg,#ec489933,#9d174d33);border:1px solid #f472b688}
+@media(max-width:600px){.um-dots-screen{padding:9px}.um-dots-board{width:100%;padding:5px;border-radius:13px}.um-dots-edge.horizontal{margin:0 1px}.um-dots-edge.vertical{margin:1px 0}}
+@media(min-width:1600px){.um-dots-board{width:min(72vw,820px)}}
+
 </style>
 <meta name="um-standalone-build" content="1">
 </head>
@@ -33321,79 +33370,23 @@ root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targ
   if (W.UMAssets) return;
   var ROOT = "assets/";
   var FALLBACK = {
-    "version": 1,
-    "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
-    "images": {
-      "waterCaustics": {
-        "path": "assets/images/games/water/caustics.png"
-      },
-      "waterNormal": {
-        "path": "assets/images/games/water/normal.png"
-      }
-    },
-    "audio": {
-      "music": {
-        "menu": {
-          "path": "assets/audio/music/menu/menu-loop.mp3"
-        },
-        "level": {
-          "path": "assets/audio/music/gameplay/level-loop.mp3"
-        },
-        "logic": {
-          "path": "assets/audio/music/gameplay/logic-loop.mp3"
-        },
-        "words": {
-          "path": "assets/audio/music/gameplay/words-loop.mp3"
-        },
-        "arcade": {
-          "path": "assets/audio/music/gameplay/arcade-loop.mp3"
-        }
-      },
-      "victory": {
-        "default": {
-          "path": "assets/audio/music/victory/default-win.mp3"
-        },
-        "level": {
-          "path": "assets/audio/music/victory/level-win.mp3"
-        }
-      },
-      "sfx": {
-        "click": {
-          "path": "assets/audio/sfx/click.mp3"
-        },
-        "correct": {
-          "path": "assets/audio/sfx/correct-answer.mp3"
-        },
-        "wrong": {
-          "path": "assets/audio/sfx/wrong-answer.mp3"
-        },
-        "move": {
-          "path": "assets/audio/sfx/board-move.mp3"
-        },
-        "levelUp": {
-          "path": "assets/audio/sfx/level-up.mp3"
-        },
-        "explosion": {
-          "path": "assets/audio/sfx/explosion.mp3"
-        }
-      }
-    },
-    "games": {
-      "sea": {
-        "images": [
-          "assets/images/games/water/caustics.png",
-          "assets/images/games/water/normal.png"
-        ]
-      }
-    },
-    "licenses": [],
-    "buildId": "um-assets-manifest-v1"
+    version: 1,
+    buildId: "um-assets-manifest-v2",
+    policy: "No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.",
+    images: {},
+    audio: { music: {}, victory: {}, sfx: {} },
+    games: {},
+    licenses: []
   };
-  var manifest = {"version":1,"policy":"Local-first. Add only assets with documented redistribution rights and a verified checksum.","images":{"waterCaustics":{"path":"assets/images/games/water/caustics.png"},"waterNormal":{"path":"assets/images/games/water/normal.png"}},"audio":{"music":{"menu":{"path":"assets/audio/music/menu/menu-loop.mp3"},"level":{"path":"assets/audio/music/gameplay/level-loop.mp3"},"logic":{"path":"assets/audio/music/gameplay/logic-loop.mp3"},"words":{"path":"assets/audio/music/gameplay/words-loop.mp3"},"arcade":{"path":"assets/audio/music/gameplay/arcade-loop.mp3"}},"victory":{"default":{"path":"assets/audio/music/victory/default-win.mp3"},"level":{"path":"assets/audio/music/victory/level-win.mp3"}},"sfx":{"click":{"path":"assets/audio/sfx/click.mp3"},"correct":{"path":"assets/audio/sfx/correct-answer.mp3"},"wrong":{"path":"assets/audio/sfx/wrong-answer.mp3"},"move":{"path":"assets/audio/sfx/board-move.mp3"},"levelUp":{"path":"assets/audio/sfx/level-up.mp3"},"explosion":{"path":"assets/audio/sfx/explosion.mp3"}}},"games":{"sea":{"images":["assets/images/games/water/caustics.png","assets/images/games/water/normal.png"]}},"licenses":[],"buildId":"um-assets-manifest-v1"}, manifestPromise = null, audioCache = Object.create(null);
+  var manifest = {"version":1,"buildId":"um-assets-manifest-v2","policy":"No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.","images":{},"audio":{"music":{},"victory":{},"sfx":{}},"games":{},"licenses":[]}, manifestPromise = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
-    return typeof path === "string" && path.indexOf(ROOT) === 0 &&
-      path.indexOf("..") < 0 && !/^(?:https?:|data:|blob:|file:)/i.test(path);
+    if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
+        /[?#\u0000-\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
+    var parts = path.split("/");
+    return parts.length >= 2 && parts.every(function (part, index) {
+      return index === 0 ? part === "assets" : !!part && part !== "." && part !== "..";
+    });
   }
   function entryPath(entry) {
     var p = typeof entry === "string" ? entry : entry && entry.path;
@@ -33463,6 +33456,10 @@ root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targ
       return Promise.all(jobs);
     });
   }
+  function forgetSound(audio) {
+    var index = activeSounds.indexOf(audio);
+    if (index >= 0) activeSounds.splice(index, 1);
+  }
   function stopMusic() {
     if (!activeMusic) return;
     try { activeMusic.pause(); activeMusic.currentTime = 0; } catch (_) {}
@@ -33479,17 +33476,43 @@ root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targ
       audio.preload = "auto";
       audio.loop = kind === "music" && options.loop !== false;
       audio.volume = Math.max(0, Math.min(1, Number(options.volume == null ? 0.65 : options.volume)));
-      if (kind === "music") activeMusic = audio; else activeSounds.push(audio);
-      var playback; try { playback = audio.play(); } catch (_) { if (kind === "music" && activeMusic === audio) activeMusic = null; return Promise.resolve(false); }
-      return Promise.resolve(playback).then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
+      if (kind === "music") activeMusic = audio;
+      else {
+        activeSounds.push(audio);
+        var onEnded = function () { forgetSound(audio); };
+        if (audio.addEventListener) audio.addEventListener("ended", onEnded, { once: true });
+        else audio.onended = onEnded;
+      }
+      var playback;
+      try { playback = audio.play(); }
+      catch (_) {
+        if (kind === "music" && activeMusic === audio) activeMusic = null;
+        if (kind !== "music") forgetSound(audio);
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(playback).then(function () { return true; }).catch(function () {
+        if (kind === "music" && activeMusic === audio) activeMusic = null;
+        if (kind !== "music") forgetSound(audio);
+        return false;
+      });
     });
   }
-  function playGameMusic(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return game.music ? play("music", game.music, { loop: true }) : Promise.resolve(false); }
-  function playGameVictory(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return play("victory", game.victory || "default", { loop: false }); }
+  function playGameMusic(gameKey) {
+    return loadManifest().then(function () {
+      var game = (manifest.games || {})[gameKey] || {};
+      return game.music ? play("music", game.music, { loop: true }) : false;
+    });
+  }
+  function playGameVictory(gameKey) {
+    return loadManifest().then(function () {
+      var game = (manifest.games || {})[gameKey] || {};
+      return play("victory", game.victory || "default", { loop: false });
+    });
+  }
   function status() {
     return { manifestVersion: manifest.version, imageCount: Object.keys(manifest.images || {}).length,
       musicCount: Object.keys(group("music")).length, victoryCount: Object.keys(group("victory")).length,
-      sfxCount: Object.keys(group("sfx")).length, activeMusic: !!activeMusic, muted: muted };
+      sfxCount: Object.keys(group("sfx")).length, activeMusic: !!activeMusic, activeSounds: activeSounds.length, muted: muted };
   }
   W.UMAssets = {
     loadManifest: loadManifest,
@@ -33598,9 +33621,9 @@ draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
  var board=E("div");board.className="um-bg-board";
- board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:8px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
- var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-bottom:5px;border-bottom:5px solid #241b28";
- var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-top:5px";
+ board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 1fr;gap:0;max-width:680px;margin:14px auto;padding:8px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) clamp(12px,3vw,24px) repeat(6,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-bottom:5px;border-bottom:5px solid #241b28";
+ var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) clamp(12px,3vw,24px) repeat(6,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-top:5px";
  function point(i,row){
   var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
   var b=gameBtn("",function(){
@@ -33625,12 +33648,10 @@ draw:function(S){
   var num=E("span");num.textContent=String(i+1);num.style.cssText="position:absolute;z-index:2;"+(row==="top"?"bottom:2px":"top:2px")+";left:0;right:0;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;text-align:center;pointer-events:none";b.appendChild(num);
   (row==="top"?top:bottom).appendChild(b);
  }
- for(var ti=23;ti>=12;ti--)point(ti,"top");
- for(var bi=0;bi<12;bi++)point(bi,"bottom");
- board.appendChild(top);
- var centerBar=E("div");centerBar.setAttribute("data-bg-center-bar","true");centerBar.style.cssText="display:flex;align-items:center;justify-content:center;gap:18px;min-height:18px;padding:0 8px;background:linear-gradient(90deg,#241b28,#10182e 50%,#241b28);border-top:2px solid #d5ad78;border-bottom:2px solid #d5ad78;color:#f5eddf;font-size:10px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 3px #000";
- centerBar.appendChild(E("span","","БАР · "+S.bar[1]+" ♙"));centerBar.appendChild(E("span","","♟ "+S.bar[-1]));
- board.appendChild(centerBar);board.appendChild(bottom);
+ function barCell(label,side){var cell=E("div");cell.setAttribute("data-bg-center-bar","true");cell.setAttribute("aria-label",label);cell.style.cssText="display:flex;align-items:center;justify-content:center;min-width:0;padding:4px 1px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#211927,#10182e 52%,#211927);border-left:2px solid #d5ad78;border-right:2px solid #d5ad78;color:#f5eddf;font-size:clamp(8px,1.1vw,10px);font-weight:900;line-height:1.15;text-align:center;writing-mode:vertical-rl;text-shadow:0 1px 3px #000";cell.textContent=side;return cell;}
+ for(var ti=23;ti>=12;ti--){point(ti,"top");if(ti===18)top.appendChild(barCell("Бар белых: "+S.bar[1],"♙ "+S.bar[1]));}
+ for(var bi=0;bi<12;bi++){point(bi,"bottom");if(bi===5)bottom.appendChild(barCell("Бар синих: "+S.bar[-1],"♟ "+S.bar[-1]));}
+ board.appendChild(top);board.appendChild(bottom);
  var offTrays=E("div","chips");offTrays.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:680px;margin:8px auto";
  var whiteTray=E("div","chip","♙ Лоток белых · "+S.off[1]+"/15"),blueTray=E("div","chip","♟ Лоток синих · "+S.off[-1]+"/15");
  whiteTray.style.cssText="justify-content:center;min-width:0;padding:9px 6px;border:1px solid #d5ad78;background:linear-gradient(145deg,#293b55,#111c31);color:#f5eddf";
@@ -33748,12 +33769,15 @@ draw:function(S){
   });
  }
  function backgammonHasFartherChecker(pos,turn,from){
-  if(turn===1){for(var q=from+1;q<24;q++)if(pos.p[q]>0)return true;}
-  else{for(var q=0;q<from;q++)if(pos.p[q]<0)return true;}
+  /* Higher-numbered home points are farther from bearing off:
+     white moves toward 24 (indices decrease in point number),
+     blue moves toward 1 (indices increase in point number). */
+  if(turn===1){for(var q=0;q<from;q++)if(pos.p[q]>0)return true;}
+  else{for(var q=from+1;q<24;q++)if(pos.p[q]<0)return true;}
   return false;
  }
  function backgammonTurnSearch(position,dice){
-  var best={used:-1,score:-Infinity,moves:[]},initialDice=dice.slice();
+  var best={used:-1,score:-Infinity,moves:[],legalFirstMoves:[]},initialDice=dice.slice();
   function legal(pos,rolls){
    var out=[],allHome=true;
    if(pos.bar[-1]>0){
@@ -33786,7 +33810,11 @@ draw:function(S){
    var moves=legal(pos,rolls);
    if(!moves.length||!rolls.length){
     var used=path.length,score=evaluateBackgammonPosition(pos);
-    if(used>best.used||(used===best.used&&score>best.score))best={used:used,score:score,moves:path.slice()};
+    if(used>best.used)best={used:used,score:score,moves:path.slice(),legalFirstMoves:path.length?[path[0]]:[]};
+    else if(used===best.used){
+     if(path.length){var first=path[0],known=best.legalFirstMoves.some(function(m){return m.from===first.from&&m.to===first.to&&m.die===first.die&&m.off===first.off;});if(!known)best.legalFirstMoves.push(first);}
+     if(score>best.score){best.score=score;best.moves=path.slice();}
+    }
     return;
    }
    var seen={};
@@ -33811,13 +33839,27 @@ draw:function(S){
      if(best.used>highBest.used||(best.used===highBest.used&&best.score>highBest.score))highBest=best;
      best=saved;
     });
+    highBest.legalFirstMoves=highMoves.slice();
     best=highBest;
    }
   }
   return best;
  }
+ function backgammonLegalTurnMoves(state){
+  if(!state||!Array.isArray(state.dice)||!state.dice.length)return[];
+  var position;
+  if(state.turn===-1)position={p:state.p.slice(),bar:{1:state.bar[1],"-1":state.bar[-1]},off:{1:state.off[1],"-1":state.off[-1]}};
+  else if(state.turn===1){
+   var mirrored=Array(24).fill(0);
+   for(var i=0;i<24;i++)mirrored[23-i]=-state.p[i];
+   position={p:mirrored,bar:{1:state.bar[-1],"-1":state.bar[1]},off:{1:state.off[-1],"-1":state.off[1]}};
+  }else return[];
+  var plan=backgammonTurnSearch(position,state.dice.slice()),moves=plan.legalFirstMoves||[];
+  if(state.turn===1)return moves.map(function(m){return{from:m.from===null?null:23-m.from,to:m.to===null?null:23-m.to,die:m.die,off:!!m.off};});
+  return moves.map(function(m){return{from:m.from,to:m.to,die:m.die,off:!!m.off};});
+ }
  function backgammonSelfTest(){
-  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,oversizeBearOffDirections:false};
+  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,doublesUseFour:false,closedPointBlocks:false,exactBearOff:false,oversizeBearOffDirections:false,oversizeBearingOffUsesHighestPoint:false,humanMustUseMaximumDice:false,humanMustUseHigherDie:false};
   try{
    var opening=backgammonTurnSearch({p:(function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return p;})(),bar:{1:0,"-1":0},off:{1:0,"-1":0}},[1,2]);
    checks.openingUsesBothDice=!!(opening&&opening.used===2&&opening.moves.length===2);
@@ -33832,18 +33874,46 @@ draw:function(S){
    var highPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
    highPos.p[0]=-1;highPos.p[23]=15;
    var highPlan=backgammonTurnSearch(highPos,[1,6]);
-   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
+   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6&&highPlan.legalFirstMoves.every(function(m){return m.die===6;}));
+   var doublesPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   doublesPos.p[4]=-1;
+   var doublesPlan=backgammonTurnSearch(doublesPos,[1,1,1,1]);
+   checks.doublesUseFour=!!(doublesPlan.used===4&&doublesPlan.moves.length===4&&doublesPlan.moves.every(function(m){return m.die===1;}));
+   var blockedPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   blockedPos.p[10]=-1;blockedPos.p[9]=2;
+   var blockedPlan=backgammonTurnSearch(blockedPos,[1]);
+   checks.closedPointBlocks=!!(blockedPlan.used===0&&blockedPlan.moves.length===0);
+   var exactPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   exactPos.p[0]=-1;
+   var exactPlan=backgammonTurnSearch(exactPos,[1]);
+   checks.exactBearOff=!!(exactPlan.used===1&&exactPlan.moves[0].off&&exactPlan.moves[0].from===0);
    var plus={p:Array(24).fill(0)},minus={p:Array(24).fill(0)};
-   plus.p[18]=1;plus.p[20]=1;minus.p[3]=-1;
-   var plusAllowed=!backgammonHasFartherChecker(plus,1,20),minusAllowed=!backgammonHasFartherChecker(minus,-1,3);
-   plus.p[22]=1;minus.p[1]=-1;
-   checks.oversizeBearOffDirections=plusAllowed&&minusAllowed&&backgammonHasFartherChecker(plus,1,20)&&backgammonHasFartherChecker(minus,-1,3);
+   plus.p[20]=1;minus.p[3]=-1;
+   var plusClear=!backgammonHasFartherChecker(plus,1,20),minusClear=!backgammonHasFartherChecker(minus,-1,3);
+   plus.p[18]=1;minus.p[5]=-1;
+   checks.oversizeBearOffDirections=plusClear&&minusClear&&backgammonHasFartherChecker(plus,1,20)&&backgammonHasFartherChecker(minus,-1,3);
+   var oversizePos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   oversizePos.p[2]=-1;
+   var oversizePlan=backgammonTurnSearch(oversizePos,[4]);
+   var blockedOversize={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":13}};
+   blockedOversize.p[2]=-1;blockedOversize.p[4]=-1;
+   var blockedOversizePlan=backgammonTurnSearch(blockedOversize,[4]);
+   checks.oversizeBearingOffUsesHighestPoint=!!(oversizePlan.moves.some(function(m){return m.from===2&&m.off;})&&!blockedOversizePlan.moves.some(function(m){return m.from===2&&m.off;}));
+   var whiteState={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:14,"-1":0},turn:1,dice:[1,6]};
+   whiteState.p[23]=1;
+   var whiteLegal=backgammonLegalTurnMoves(whiteState);
+   checks.humanMustUseHigherDie=whiteLegal.length>0&&whiteLegal.every(function(m){return m.die===6;});
+   var whiteTwo={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":0},turn:1,dice:[1,2]};
+   whiteTwo.p[0]=1;whiteTwo.p[11]=5;whiteTwo.p[16]=3;whiteTwo.p[18]=5;
+   whiteTwo.p[23]=-2;whiteTwo.p[12]=-5;whiteTwo.p[7]=-3;whiteTwo.p[5]=-5;
+   var whiteTwoMoves=backgammonLegalTurnMoves(whiteTwo);
+   checks.humanMustUseMaximumDice=whiteTwoMoves.length>0&&backgammonTurnSearch({p:whiteTwo.p.map(function(v){return v===0?0:-v;}).reverse(),bar:{1:whiteTwo.bar[-1],"-1":whiteTwo.bar[1]},off:{1:whiteTwo.off[-1],"-1":whiteTwo.off[1]}},whiteTwo.dice).used===2;
   }catch(error){checks.error=String(error&&error.message||error);}
-  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.oversizeBearOffDirections;
-  checks.scope="backgammon search rules only; does not replace complete browser matches or online tests";
+  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.doublesUseFour&&checks.closedPointBlocks&&checks.exactBearOff&&checks.oversizeBearOffDirections&&checks.oversizeBearingOffUsesHighestPoint&&checks.humanMustUseMaximumDice&&checks.humanMustUseHigherDie;
+  checks.scope="backgammon move-search rules only; browser matches and Android acceptance are still required";
   return checks;
  }
- window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,hasFartherChecker:backgammonHasFartherChecker,selfTest:backgammonSelfTest};
+ window.UMBackgammonRules={turnSearch:backgammonTurnSearch,legalTurnMoves:backgammonLegalTurnMoves,evaluate:evaluateBackgammonPosition,hasFartherChecker:backgammonHasFartherChecker,selfTest:backgammonSelfTest};
  function backgammonAiTurn(){
   if(Play.state!==S||Play.type!=="backgammon"||S.mode!=="ai"||S.turn!==-1)return;
   if(!S.dice.length){S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];}
@@ -33883,16 +33953,16 @@ draw:function(S){
   if(!S.dice.length||!hasMove())finishTurn();
   G.backgammon.draw(S);
  }
- function hasMove(){if(S.bar[S.turn]){for(var d=0;d<S.dice.length;d++){var to=S.turn===1?S.dice[d]-1:24-S.dice[d];if(to>=0&&to<24&&S.p[to]*S.turn>=-1)return true;}return false;}for(var from=0;from<24;from++)if(S.p[from]*S.turn>0)for(var k=0;k<S.dice.length;k++){var to2=from+S.turn*S.dice[k];if(to2>=0&&to2<24&&S.p[to2]*S.turn>=-1)return true;var home=S.turn===1?from>=18:from<=5;if(home){var dist=S.turn===1?24-from:from+1,die=S.dice[k],farther=false;if(die>=dist){if(die===dist)return true;if(backgammonHasFartherChecker(S,S.turn,from))farther=true;if(!farther)return true;}}}return false;}
+ function hasMove(){return backgammonLegalTurnMoves(S).length>0;}
  function consume(d){var k=S.dice.indexOf(d);if(k>=0)S.dice.splice(k,1);if(!S.dice.length||!hasMove())finishTurn();}
- function moveTo(to){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel)return;var from=S.sel.from==="bar"?null:S.sel.idx,dist=from===null?(S.turn===1?to+1:24-to):Math.abs(to-from);if(from!==null&&to!==from+S.turn*dist){toast("Нельзя двигаться против своего направления");return;}if(S.dice.indexOf(dist)<0){toast("Для этого хода нужна кость "+dist);return;}if(S.p[to]*S.turn<-1){toast("Пункт закрыт двумя или более шашками соперника");return;}if(from===null){S.bar[S.turn]--;}else S.p[from]-=S.turn;if(S.p[to]*S.turn===-1){S.bar[-S.turn]++;S.p[to]=0;}S.p[to]+=S.turn;S.moves++;S.sel=null;S.log="Ход выполнен. Используй оставшуюся кость или заверши ход.";consume(dist);netSave();G.backgammon.draw(S);}
+ function moveTo(to){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel)return;var from=S.sel.from==="bar"?null:S.sel.idx,allowed=backgammonLegalTurnMoves(S),move=allowed.find(function(m){return m.from===from&&m.to===to&&!m.off;});if(!move){toast("Этот ход не входит в допустимую последовательность броска");return;}if(S.p[to]*S.turn<-1){toast("Пункт закрыт двумя или более шашками соперника");return;}if(from===null){S.bar[S.turn]--;}else S.p[from]-=S.turn;if(S.p[to]*S.turn===-1){S.bar[-S.turn]++;S.p[to]=0;}S.p[to]+=S.turn;S.moves++;S.sel=null;S.log="Ход выполнен. Используй оставшуюся кость или заверши ход.";consume(move.die);netSave();G.backgammon.draw(S);}
  c.appendChild(board);c.appendChild(offTrays);c.appendChild(boardNote);
  var controls=E("div","acts");
  var aiLevels=["beginner","easy","normal","hard","expert"],aiNames={beginner:"Начальный",easy:"Лёгкий",normal:"Средний",hard:"Сложный",expert:"Эксперт"};
  controls.appendChild(gameBtn("🧠 Сложность ИИ: "+(aiNames[S.aiLevel]||"Средний"),function(){var ix=aiLevels.indexOf(S.aiLevel);S.aiLevel=aiLevels[(ix+1)%aiLevels.length];G.backgammon.draw(S);},"btn btn-sm"));
  controls.appendChild(gameBtn("🎲 Бросить кости",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(S.dice.length){toast("Сначала используй доступные кости");return;}S.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];if(S.dice[0]===S.dice[1])S.dice=[S.dice[0],S.dice[0],S.dice[0],S.dice[0]];S.log="Выпало "+S.dice.join(" и ")+". Выбери шашку и пункт назначения.";if(!hasMove()){S.log="Нет допустимых ходов — очередь переходит сопернику.";finishTurn();}else netSave();G.backgammon.draw(S);},"btn btn-sm btn-gold"));
  controls.appendChild(gameBtn("Вернуть с бара",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.bar[S.turn]){toast("На баре нет твоих шашек");return;}if(!S.dice.length){toast("Сначала брось кости");return;}S.sel={from:"bar"};G.backgammon.draw(S);}));
- controls.appendChild(gameBtn("Снять шашку",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel||S.sel.from!=="point"){toast("Сначала выбери шашку в домашней зоне");return;}var from=S.sel.idx,home=S.turn===1?from>=18:from<=5,allHome=true;for(var z=0;z<24;z++)if(S.p[z]*S.turn>0&&(S.turn===1?z<18:z>5)){allHome=false;break;}if(!home||!allHome){toast("Снимать можно только когда все шашки находятся в домашней зоне");return;}if(S.bar[S.turn]){toast("Сначала верни шашки с бара");return;}var dist=S.turn===1?24-from:from+1,die=-1;for(var k=0;k<S.dice.length;k++)if(S.dice[k]===dist){die=dist;break;}if(die<0){var overshoot=S.dice.filter(function(d){return d>dist;}).sort(function(a,b){return a-b;})[0];var farther=false;if(backgammonHasFartherChecker(S,S.turn,from))farther=true;if(overshoot&&!farther)die=overshoot;}if(die<0){toast("Нет подходящей кости для выведения этой шашки");return;}S.p[from]-=S.turn;S.off[S.turn]++;S.sel=null;S.moves++;var k2=S.dice.indexOf(die);S.dice.splice(k2,1);S.log="Шашка выведена. Осталось снять "+(15-S.off[S.turn])+".";if(S.off[S.turn]===15){S.over=true;S.dice=[];finishBackgammon(S,S.turn);}else if(!S.dice.length||!hasMove())finishTurn();netSave();G.backgammon.draw(S);}));
+ controls.appendChild(gameBtn("Снять шашку",function(){if(!netTurn()){toast("⏳ Сейчас ход соперника");return;}if(!S.sel||S.sel.from!=="point"){toast("Сначала выбери шашку в домашней зоне");return;}var from=S.sel.idx,home=S.turn===1?from>=18:from<=5,allHome=true;for(var z=0;z<24;z++)if(S.p[z]*S.turn>0&&(S.turn===1?z<18:z>5)){allHome=false;break;}if(!home||!allHome){toast("Снимать можно только когда все шашки находятся в домашней зоне");return;}if(S.bar[S.turn]){toast("Сначала верни шашки с бара");return;}var bearingMove=backgammonLegalTurnMoves(S).find(function(m){return m.from===from&&m.off;});if(!bearingMove){toast("Снятие не входит в допустимую последовательность броска");return;}var die=bearingMove.die;S.p[from]-=S.turn;S.off[S.turn]++;S.sel=null;S.moves++;var k2=S.dice.indexOf(die);S.dice.splice(k2,1);S.log="Шашка выведена. Осталось снять "+(15-S.off[S.turn])+".";if(S.off[S.turn]===15){S.over=true;S.dice=[];finishBackgammon(S,S.turn);}else if(!S.dice.length||!hasMove())finishTurn();netSave();G.backgammon.draw(S);}));
  controls.appendChild(gameBtn(S.mode==="online"?"🌐 Онлайн · режим закреплён":S.mode==="ai"?"🤖 ИИ: включён":"👥 2 игрока",function(){if(S.mode==="online"){toast("🌐 В онлайн-партии режим нельзя менять");return;}S.mode=S.mode==="ai"?"local":"ai";S.log=S.mode==="ai"?"Режим против ИИ. Ты играешь белыми.":"Режим для двух игроков включён.";if(S.mode==="ai"&&S.turn===-1)S._bgAiTimer=setTimeout(function(){S._bgAiTimer=0;if(Play.state===S&&Play.type==="backgammon")backgammonAiTurn();},180);G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("↩ Снять выбор",function(){S.sel=null;G.backgammon.draw(S);}));
  controls.appendChild(gameBtn("🔄 Новая партия",function(){Play.restart();}));
@@ -34320,6 +34390,158 @@ return{createConnectFourState:createConnectFourState,getLegalMoves:getLegalMoves
 });
 
 </script>
+<script data-um-bundle="games/family-board-games.js">
+(function(root,factory){
+"use strict";
+var api=factory();
+if(typeof module==="object"&&module.exports)module.exports=api;
+if(root)root.FamilyBoardGames=api;
+})(typeof window!=="undefined"?window:globalThis,function(){
+"use strict";
+function copyBoard(b){return b.map(function(r){return r.slice();});}
+function reversiInitial(){
+var b=Array.from({length:8},function(){return Array(8).fill(0);});
+b[3][3]=1;b[3][4]=2;b[4][3]=2;b[4][4]=1;
+return{version:1,kind:"reversi",size:8,board:b,currentPlayer:1,moves:0,passes:0,outcome:null};
+}
+var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function reversiFlips(s,row,col,player){
+if(!s||s.outcome||!Number.isInteger(row)||!Number.isInteger(col)||row<0||col<0||row>=8||col>=8||s.board[row][col]!==0)return[];
+var other=player===1?2:1,all=[];
+DIRS.forEach(function(d){var r=row+d[0],c=col+d[1],line=[];
+while(r>=0&&r<8&&c>=0&&c<8&&s.board[r][c]===other){line.push([r,c]);r+=d[0];c+=d[1];}
+if(line.length&&r>=0&&r<8&&c>=0&&c<8&&s.board[r][c]===player)all=all.concat(line);
+});
+return all;
+}
+function reversiLegalMoves(s,player){
+if(!s||s.outcome)return[];
+var p=player||s.currentPlayer,out=[];
+for(var r=0;r<8;r++)for(var c=0;c<8;c++)if(reversiFlips(s,r,c,p).length)out.push([r,c]);
+return out;
+}
+function reversiScore(b){if(b&&b.board)b=b.board;var one=0,two=0;b.forEach(function(row){row.forEach(function(v){if(v===1)one++;else if(v===2)two++;});});return{1:one,2:two};}
+function applyReversiMove(s,row,col,player){
+if(!s||s.outcome)throw new Error("Партия уже завершена");
+if(player!==s.currentPlayer)throw new Error("Сейчас ход другого игрока");
+var flips=reversiFlips(s,row,col,player);if(!flips.length)throw new Error("Недопустимый ход: фишка не перевернёт соперника");
+var b=copyBoard(s.board);b[row][col]=player;flips.forEach(function(p){b[p[0]][p[1]]=player;});
+var next={version:1,kind:"reversi",size:8,board:b,currentPlayer:player===1?2:1,moves:s.moves+1,passes:0,outcome:null};
+var legal=reversiLegalMoves(next,next.currentPlayer);
+if(!legal.length){next.passes=1;if(!reversiLegalMoves(next,player).length){var score=reversiScore(b);next.outcome={type:"finished",score:score,winner:score[1]===score[2]?null:score[1]>score[2]?1:2};}else next.currentPlayer=player;}
+return next;
+}
+function gomokuInitial(size){
+size=size||15;if(!Number.isInteger(size)||size<9||size>19||size%2===0)throw new Error("Размер поля должен быть нечётным от 9 до 19");
+return{version:1,kind:"gomoku",size:size,board:Array.from({length:size},function(){return Array(size).fill(0);}),currentPlayer:1,moves:0,outcome:null};
+}
+function gomokuWinner(b,row,col,p){
+var n=b.length,dirs=[[0,1],[1,0],[1,1],[1,-1]];
+return dirs.some(function(d){var count=1;for(var sign of [-1,1]){var r=row+d[0]*sign,c=col+d[1]*sign;while(r>=0&&r<n&&c>=0&&c<n&&b[r][c]===p){count++;r+=d[0]*sign;c+=d[1]*sign;}}return count>=5;});
+}
+function applyGomokuMove(s,row,col,player){
+if(!s||s.outcome)throw new Error("Партия уже завершена");
+if(player!==s.currentPlayer)throw new Error("Сейчас ход другого игрока");
+var n=s.size;if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||col<0||row>=n||col>=n||s.board[row][col]!==0)throw new Error("Недопустимая клетка");
+var b=copyBoard(s.board);b[row][col]=player;var moves=s.moves+1,w=gomokuWinner(b,row,col,player);
+return{version:1,kind:"gomoku",size:n,board:b,currentPlayer:player===1?2:1,moves:moves,outcome:w?{type:"win",winner:player}:moves===n*n?{type:"draw",winner:null}:null};
+}
+function mountBoardGame(kind){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
+var stage=D.getElementById("stage");if(!stage)return false;
+var reversi=kind==="reversi",state=reversi?reversiInitial():gomokuInitial(15);
+var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
+function node(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function back(){if(W.Screens&&W.Screens.family)W.Screens.family();}
+function render(){
+stage.innerHTML="";var root=node("section","um-family-board-screen "+(reversi?"um-reversi":"um-gomoku"));
+var top=node("div","um-fbg-top"),bk=node("button","um-fbg-back","← Семейный клуб");bk.type="button";bk.addEventListener("click",back);top.appendChild(bk);top.appendChild(node("span","um-fbg-status",reversi?"● ЛОКАЛЬНО · 8×8":"● ЛОКАЛЬНО · FREESTYLE · 15×15"));root.appendChild(top);
+root.appendChild(node("h1","um-fbg-title",reversi?"Реверси":"Гомоку"));
+var status=state.outcome?(state.outcome.type==="draw"?"Ничья! Поле заполнено.":reversi?(state.outcome.winner?"Победил игрок "+state.outcome.winner+"!":"Ничья по количеству фишек!"):"Победил игрок "+state.outcome.winner+"!"):(reversi&&state.passes?"Игрок "+(state.currentPlayer===1?2:1)+" пропускает ход · ход игрока "+state.currentPlayer:"Ход игрока "+state.currentPlayer);
+root.appendChild(node("p","um-fbg-turn",status));
+if(reversi){var sc=reversiScore(state.board),scores=node("div","um-fbg-scores");scores.appendChild(node("b","p1","Игрок 1 · "+sc[1]));scores.appendChild(node("b","p2","Игрок 2 · "+sc[2]));root.appendChild(scores);}
+var board=node("div","um-fbg-board "+(reversi?"rev":"gom"));board.style.setProperty("--board-size",state.size);var legal=reversi?reversiLegalMoves(state):[];
+for(var r=0;r<state.size;r++)for(var c=0;c<state.size;c++){
+var v=state.board[r][c],isLegal=reversi&&legal.some(function(p){return p[0]===r&&p[1]===c;}),cell=node("button","um-fbg-cell"+(v?" p"+v:"")+(isLegal?" legal":""));
+cell.type="button";cell.setAttribute("aria-label","Строка "+(r+1)+", столбец "+(c+1)+(v?", игрок "+v:" пусто"));cell.disabled=!!state.outcome||!!v|| (reversi&&!isLegal);
+if(reversi)cell.addEventListener("click",function(row,col){return function(){try{state=applyReversiMove(state,row,col,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(r,c));
+else cell.addEventListener("click",function(row,col){return function(){try{state=applyGomokuMove(state,row,col,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(r,c));
+board.appendChild(cell);
+}
+root.appendChild(board);
+var actions=node("div","um-fbg-actions"),reset=node("button","um-portal-btn primary","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){state=reversi?reversiInitial():gomokuInitial(15);render();});actions.appendChild(reset);
+root.appendChild(actions);
+root.appendChild(node("p","um-fbg-help",reversi?"Ставьте фишку так, чтобы заключить одну или несколько фишек соперника между своими. Если ходов нет, очередь автоматически переходит.":"Два игрока по очереди ставят камни на пересечения сетки. Побеждает тот, кто первым соберёт пять или более камней подряд."));
+stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
+return{
+reversiInitial:reversiInitial,reversiFlips:reversiFlips,reversiLegalMoves:reversiLegalMoves,applyReversiMove:applyReversiMove,reversiScore:reversiScore,
+gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,
+startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");}
+};
+});
+
+</script>
+<script data-um-bundle="games/family-dots-boxes.js">
+(function(root,factory){
+"use strict";var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.FamilyDotsBoxes=api;
+})(typeof window!=="undefined"?window:globalThis,function(){
+"use strict";
+function createState(size){if(size==null)size=4;if(!Number.isInteger(size)||size<2||size>6)throw new Error("Размер поля должен быть от 2 до 6");return{version:1,kind:"dots-boxes",size:size,h:Array.from({length:size+1},function(){return Array(size).fill(0);}),v:Array.from({length:size},function(){return Array(size+1).fill(0);}),owners:Array.from({length:size},function(){return Array(size).fill(0);}),currentPlayer:1,moves:0,scores:{1:0,2:0},outcome:null};}
+function edgeCount(s){var n=0;s.h.forEach(function(r){r.forEach(function(x){if(x)n++;});});s.v.forEach(function(r){r.forEach(function(x){if(x)n++;});});return n;}
+function legalMoves(s){if(!s||s.outcome)return[];var out=[];for(var r=0;r<=s.size;r++)for(var c=0;c<s.size;c++)if(!s.h[r][c])out.push({type:"h",row:r,col:c});for(var y=0;y<s.size;y++)for(var x=0;x<=s.size;x++)if(!s.v[y][x])out.push({type:"v",row:y,col:x});return out;}
+function boxComplete(s,r,c){return !!(s.h[r][c]&&s.h[r+1][c]&&s.v[r][c]&&s.v[r][c+1]);}
+function applyMove(s,move,player){
+if(!s||s.outcome)throw new Error("Партия уже завершена");
+if(player!==1&&player!==2)throw new Error("Неизвестный игрок");
+if(player!==s.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(!move||!["h","v"].includes(move.type)||!Number.isInteger(move.row)||!Number.isInteger(move.col))throw new Error("Некорректное ребро");
+var r=move.row,c=move.col,limit=move.type==="h"?(r>=0&&r<=s.size&&c>=0&&c<s.size):(r>=0&&r<s.size&&c>=0&&c<=s.size);
+if(!limit)throw new Error("Ребро вне поля");
+var edges=move.type==="h"?s.h:s.v;if(edges[r][c])throw new Error("Это ребро уже занято");
+var h=s.h.map(function(row){return row.slice();}),v=s.v.map(function(row){return row.slice();}),owners=s.owners.map(function(row){return row.slice();});
+if(move.type==="h")h[r][c]=player;else v[r][c]=player;
+var next={version:1,kind:"dots-boxes",size:s.size,h:h,v:v,owners:owners,currentPlayer:player,moves:s.moves+1,scores:{1:s.scores[1],2:s.scores[2]},outcome:null},claimed=[];
+var candidates=move.type==="h"?[[r-1,c],[r,c]]:[[r,c-1],[r,c]];
+candidates.forEach(function(p){var br=p[0],bc=p[1];if(br>=0&&br<s.size&&bc>=0&&bc<s.size&&!owners[br][bc]&&boxComplete(next,br,bc)){owners[br][bc]=player;claimed.push([br,bc]);}});
+next.scores[player]+=claimed.length;
+var total=2*s.size*(s.size+1);
+if(next.moves===total){next.outcome={type:"finished",scores:{1:next.scores[1],2:next.scores[2]},winner:next.scores[1]===next.scores[2]?null:next.scores[1]>next.scores[2]?1:2};}
+else if(!claimed.length)next.currentPlayer=player===1?2:1;
+return next;
+}
+function start(){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;var stage=D.getElementById("stage");if(!stage)return false;
+var s=createState(4),nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
+function el(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function render(){
+stage.innerHTML="";var root=el("section","um-dots-screen"),top=el("div","um-dots-top"),back=el("button","um-fbg-back","← Семейный клуб");back.type="button";back.addEventListener("click",function(){if(W.Screens&&W.Screens.family)W.Screens.family();});top.appendChild(back);top.appendChild(el("span","um-fbg-status","● ЛОКАЛЬНО · БЕЗ ИНТЕРНЕТА"));root.appendChild(top);
+root.appendChild(el("h1","um-fbg-title","Точки и квадраты"));
+var status=s.outcome?(s.outcome.winner?"Победил игрок "+s.outcome.winner+"!":"Ничья!"):"Ход игрока "+s.currentPlayer+(s.moves?" · "+s.moves+" / "+(2*s.size*(s.size+1))+" рёбер":"");
+root.appendChild(el("p","um-fbg-turn",status));
+var score=el("div","um-fbg-scores");score.appendChild(el("b","p1","Игрок 1 · "+s.scores[1]));score.appendChild(el("b","p2","Игрок 2 · "+s.scores[2]));root.appendChild(score);
+var board=el("div","um-dots-board");board.style.setProperty("--dots-n",2*s.size+1);
+for(var y=0;y<2*s.size+1;y++)for(var x=0;x<2*s.size+1;x++){
+var item;
+if(y%2===0&&x%2===0)item=el("span","um-dots-dot");
+else if(y%2===0){var hr=y/2,hc=(x-1)/2,hp=s.h[hr][hc];item=el("button","um-dots-edge horizontal"+(hp?" p"+hp:""));item.type="button";item.disabled=!!s.outcome||!!hp;item.setAttribute("aria-label","Горизонтальное ребро "+(hr+1)+", "+(hc+1));item.addEventListener("click",function(r0,c0){return function(){try{s=applyMove(s,{type:"h",row:r0,col:c0},s.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(hr,hc));}
+else if(x%2===0){var vr=(y-1)/2,vc=x/2,vp=s.v[vr][vc];item=el("button","um-dots-edge vertical"+(vp?" p"+vp:""));item.type="button";item.disabled=!!s.outcome||!!vp;item.setAttribute("aria-label","Вертикальное ребро "+(vr+1)+", "+(vc+1));item.addEventListener("click",function(r0,c0){return function(){try{s=applyMove(s,{type:"v",row:r0,col:c0},s.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(vr,vc));}
+else{var br=(y-1)/2,bc=(x-1)/2,owner=s.owners[br][bc];item=el("span","um-dots-box"+(owner?" p"+owner:""));}
+board.appendChild(item);
+}
+root.appendChild(board);
+var reset=el("button","um-portal-btn primary","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){s=createState(4);render();});var actions=el("div","um-fbg-actions");actions.appendChild(reset);root.appendChild(actions);
+root.appendChild(el("p","um-fbg-help","Соединяйте соседние точки. Замкнув четвёртую сторону квадрата, получите очко и дополнительный ход. Побеждает игрок, закрывший больше квадратов."));
+stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
+return{createState:createState,legalMoves:legalMoves,applyMove:applyMove,boxComplete:boxComplete,edgeCount:edgeCount,start:start};
+});
+
+</script>
 <script data-um-bundle="portal-shell.js">
 (function(){
 "use strict";
@@ -34467,8 +34689,14 @@ var grid=el("div","um-family-grid");
 local.forEach(function(g){var m=W.META[g[0]];if(!m)return;var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+g[3]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small></div>';item.appendChild(button("Открыть игру",function(){launch(g[0]);},"um-portal-btn primary"));grid.appendChild(item);});
 r.appendChild(grid);
 r.appendChild(heading("Семейная библиотека · в разработке"));
-var ready=el("div","um-family-grid"),four=el("article","um-family-game");four.innerHTML='<div class="um-family-game-icon">🎯</div><div><b>Четыре в ряд</b><small>2 игрока · локально · без интернета</small></div>';four.appendChild(button("Играть",function(){if(W.FamilyGames&&W.FamilyGames.startConnectFour)W.FamilyGames.startConnectFour();else if(W.toast)W.toast("Локальная игра пока не загружена");},"um-portal-btn primary"));ready.appendChild(four);r.appendChild(ready);
-var planned=[["🁫","Домино","2–4 игрока · классические варианты"],["🎲","Лудо / Не сердись","2–4 игрока · семейная гонка"],["⚫","Реверси","2 игрока · захват поля"],["✖","Гомоку","2 игрока · пять в ряд"],["▦","Точки и квадраты","2–4 игрока · бумажная стратегия"],["🧠","Мемори","2–6 игроков · найди пары"],["🐍","Змеи и лестницы","2–4 игрока · игра на удачу"],["🪵","Манкала","2 игрока · тактика"],["🃏","Восьмёрки","2–6 игроков · карточная игра"],["🐟","Рыбалка","2–6 игроков · собери наборы"],["👑","Старая дева","3+ игроков · карточная игра"],["🂡","Дурак","2–6 игроков · варианты правил"],["♥","Червы","4 игрока · взятки"],["🔢","Рамми","2–4 игрока · наборы и серии"],["🎭","Шарады","2+ игроков · пантомима"],["💬","Ассоциации","2+ игроков · командная игра"],["❓","Кто я?","2+ игроков · угадай персонажа"],["✏️","Рисуй и угадывай","2+ игроков · творческая игра"],["🧩","Кооперативные загадки","2+ игроков · общая цель"]
+var ready=el("div","um-family-grid");
+function readyGame(icon,name,meta,run){var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+icon+'</div><div><b>'+esc(name)+'</b><small>'+esc(meta)+'</small></div>';item.appendChild(button("Играть",run,"um-portal-btn primary"));ready.appendChild(item);}
+readyGame("🎯","Четыре в ряд","2 игрока · локально · без интернета",function(){if(W.FamilyGames&&W.FamilyGames.startConnectFour)W.FamilyGames.startConnectFour();else if(W.toast)W.toast("Локальная игра пока не загружена");});
+readyGame("⚫","Реверси","2 игрока · захват поля · локально",function(){if(W.FamilyBoardGames&&W.FamilyBoardGames.startReversi)W.FamilyBoardGames.startReversi();else if(W.toast)W.toast("Реверси пока не загружено");});
+readyGame("✖","Гомоку","2 игрока · пять в ряд · локально",function(){if(W.FamilyBoardGames&&W.FamilyBoardGames.startGomoku)W.FamilyBoardGames.startGomoku();else if(W.toast)W.toast("Гомоку пока не загружено");});
+readyGame("▦","Точки и квадраты","2 игрока · стратегия · локально",function(){if(W.FamilyDotsBoxes&&W.FamilyDotsBoxes.start)W.FamilyDotsBoxes.start();else if(W.toast)W.toast("Игра пока не загружена");});
+r.appendChild(ready);
+var planned=[["🁫","Домино","2–4 игрока · классические варианты"],["🎲","Лудо / Не сердись","2–4 игрока · семейная гонка"],["🧠","Мемори","2–6 игроков · найди пары"],["🐍","Змеи и лестницы","2–4 игрока · игра на удачу"],["🪵","Манкала","2 игрока · тактика"],["🃏","Восьмёрки","2–6 игроков · карточная игра"],["🐟","Рыбалка","2–6 игроков · собери наборы"],["👑","Старая дева","3+ игроков · карточная игра"],["🂡","Дурак","2–6 игроков · варианты правил"],["♥","Червы","4 игрока · взятки"],["🔢","Рамми","2–4 игрока · наборы и серии"],["🎭","Шарады","2+ игроков · пантомима"],["💬","Ассоциации","2+ игроков · командная игра"],["❓","Кто я?","2+ игроков · угадай персонажа"],["🧩","Кооперативные загадки","2+ игроков · общая цель"]
 ];
 var pg=el("div","um-family-grid planned");
 planned.forEach(function(g){var item=el("article","um-family-game planned");item.innerHTML='<div class="um-family-game-icon">'+g[0]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small><em>В разработке</em></div>';pg.appendChild(item);});

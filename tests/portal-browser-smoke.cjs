@@ -5,7 +5,7 @@ const path=require("node:path");
 const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
- const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:"reduce"});
  const page=await context.newPage(),pageErrors=[],consoleWarnings=[];
  const touch=await context.newCDPSession(page);
  await touch.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});

@@ -2836,7 +2836,7 @@ function boardStat(){return DB.get("um16.board",{chess:{w:0,l:0,d:0},checkers:{w
 var reg=[
 {id:"w10",i:"🌱",n:"Первые шаги",d:"10 побед",goal:10,val:function(){return Stat.d.won;},rw:20},
 {id:"w50",i:"🌿",n:"Разгон",d:"50 побед",goal:50,val:function(){return Stat.d.won;},rw:35},
-{id:"w200",i:"🌳",n:"Марафонец",d:"200 побед",goal:200,val:function(){return Stat.d.won;},rw:60},
+{id:"w200",i:"🌳",n:"Чемпион 200 побед",d:"200 побед",goal:200,val:function(){return Stat.d.won;},rw:60},
 {id:"w750",i:"🏔️",n:"Железная воля",d:"750 побед",goal:750,val:function(){return Stat.d.won;},rw:120},
 {id:"s5",i:"🔥",n:"Серия 5",d:"5 побед подряд",goal:5,val:function(){return Stat.d.best;},rw:20},
 {id:"s15",i:"⚡",n:"Серия 15",d:"15 побед подряд",goal:15,val:function(){return Stat.d.best;},rw:45},
@@ -4321,7 +4321,7 @@ Snd.hint();wlTile(S,S.row,idx);
 var t=S.ui&&S.ui.tiles?S.ui.tiles[S.row][idx]:null;
 if(t){t.classList.add("hinted");wait(2200,function(){t.classList.remove("hinted");});}
 toast("Открыта буква №"+(idx+1));},
-help:"🟨 жёлтая -- буква на своём месте.<br>⬜ светлая -- буква есть, но не здесь.<br>⬛ серая -- буквы нет в слове.<br><br>Словарь игры: "+W5.length+" слов, каждое встречается один раз за марафон. Можно печатать на физической клавиатуре.<br><br>🔒 Жёсткий режим: все открытые буквы обязаны использоваться в следующих попытках."};
+help:"🟨 жёлтая -- буква на своём месте.<br>⬜ светлая -- буква есть, но не здесь.<br>⬛ серая -- буквы нет в слове.<br><br>Словарь игры: "+W5.length+" слов, каждое встречается один раз за игровую серию. Можно печатать на физической клавиатуре.<br><br>🔒 Жёсткий режим: все открытые буквы обязаны использоваться в следующих попытках."};
 function wlScore(guess,target){
 var res=["absent","absent","absent","absent","absent"],cnt={};
 for(var i=0;i<5;i++)cnt[target[i]]=(cnt[target[i]]||0)+1;

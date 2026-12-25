@@ -87,6 +87,22 @@ function createFire(canvas,options){
  },{onError:options.onError});
  var dispose=renderer.dispose,timer=root.setTimeout(function(){renderer.dispose();},life+1100);renderer.dispose=function(){root.clearTimeout(timer);particles.length=0;dispose.call(renderer);if(canvas&&canvas.parentNode)canvas.parentNode.removeChild(canvas);};return renderer;
 }
-var api={version:"1.0.0",palettes:PALETTES,quality:quality,seeded:rng,drawCrystal:drawCrystal,drawGrass:drawGrass,drawShip:drawShip,drawMatch:drawMatch,drawVictory:drawVictory,createFire:createFire};
+function mountWelcomeScene(node){
+ if(!node||!node.querySelector)return null;
+ var svg=node.querySelector(".sp-art"),flight=node.querySelector(".sp-sleigh-flight");
+ if(!svg||!flight)return null;
+ var q=quality({width:3840,height:2160,dpr:root.devicePixelRatio||1});
+ node.classList.add("um-realism-welcome");
+ node.setAttribute("data-realism-engine","UMRealismEngine");
+ node.setAttribute("data-render-tier",q.tier||"vector");
+ svg.setAttribute("shape-rendering","geometricPrecision");
+ svg.setAttribute("text-rendering","geometricPrecision");
+ svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+ svg.style.transform="translateZ(0)";
+ flight.setAttribute("data-scene-motion","sleigh-reindeer");
+ return {tier:q.tier||"vector",target:"4k-vector",resolutionIndependent:true};
+}
+var api={version:"1.1.0",palettes:PALETTES,quality:quality,seeded:rng,drawCrystal:drawCrystal,drawGrass:drawGrass,drawShip:drawShip,drawMatch:drawMatch,drawVictory:drawVictory,createFire:createFire,mountWelcomeScene:mountWelcomeScene};
 root.UMRealismEngine=api;
+if(root.document&&root.document.getElementById){mountWelcomeScene(root.document.getElementById("splash"));}
 })(typeof globalThis!=="undefined"?globalThis:this);

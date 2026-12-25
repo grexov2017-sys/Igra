@@ -59,27 +59,9 @@ async function upload(file) {
   }
   return { path: rel, bytes: body.length };
 }
-async function unpublishEntry() {
-  const publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + encodeURIComponent(BUCKET) + "/site/Hello%20World.html";
-  const current = await fetch(publicUrl, { method: "HEAD", cache: "no-store" });
-  if (current.status === 404) return;
-  if (!current.ok) throw new Error("Could not inspect the current entry point (HTTP " + current.status + ").");
-  const url = SUPABASE_URL + "/storage/v1/object/" + encodeURIComponent(BUCKET);
-  const response = await fetch(url, {
-    method: "DELETE",
-    headers: {
-      apikey: SERVICE_KEY,
-      Authorization: "Bearer " + SERVICE_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ prefixes: ["site/Hello World.html"] })
-  });
-  if (!response.ok) throw new Error("Could not close the old entry point before deployment (HTTP " + response.status + ").");
-}
 async function main() {
   let index = 0, completed = 0, bytes = 0;
   const results = [];
-  await unpublishEntry();
   async function worker() {
     while (index < runtimeFiles.length) {
       const file = runtimeFiles[index++];

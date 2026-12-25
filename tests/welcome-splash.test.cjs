@@ -55,3 +55,10 @@ assert.ok(!dictCode.includes('var OWN=[') && !dictCode.includes('var EXT=['), "W
 console.log("Server-only startup checks passed: preload requests are same-origin, theme art is local, and Wordle dictionary sync uses the project server only.");
 
 assert.ok(html.includes("function pumpBackground()") && html.includes("backgroundQueue.push(taskTheme"), "Optional themes, music and dictionaries must continue in the background without blocking the mandatory game startup gate");
+
+const bootWatchAt = html.indexOf('<script id="umBootWatch">');
+const bootWatchEnd = html.indexOf("</script>", bootWatchAt);
+const bootWatch = html.slice(bootWatchAt, bootWatchEnd);
+assert.ok(bootWatch.includes("if(!P||!P.done||P.error)return false;"), "Independent boot watcher must not launch the menu before preload completion");
+assert.ok(!bootWatch.includes("setTimeout(kill,CAP+500)") && !bootWatch.includes("function kill()"), "Independent boot watcher must not remove the splash by timeout");
+assert.ok(html.includes("if(!_preloadState.done||_preloadState.error)return;"), "Core recovery timer must not reload or bypass an incomplete preload gate");

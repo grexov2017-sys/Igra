@@ -13600,9 +13600,9 @@ dl.tasks.forEach(function(t){if(t.cl)dn++;});
 pc.appendChild(E("div","note","Задания дня: "+dn+"/"+dl.tasks.length+" · флешмоб недели "+Achiev.week()));
 wrap.appendChild(pc);
 var st=E("div","card rise"),s=E("div","stack");
-var cont=E("button","btn btn-p btn-wide",lv>1?"▶️ Продолжить с уровня "+lv:"🚀 Начать марафон");cont.type="button";
+var cont=E("button","btn btn-p btn-wide",lv>1?"▶️ Продолжить с уровня "+lv:"🚀 Начать тренировочный путь");cont.type="button";
 cont.onclick=function(){Snd.click();Music.start();askName(function(){Play.startLevel(Save.d.level);});};
-var fresh=E("button","btn btn-wide","🎯 Марафон с первого уровня");fresh.type="button";
+var fresh=E("button","btn btn-wide","🎯 Тренировочный путь с начала");fresh.type="button";
 fresh.onclick=function(){Snd.click();Music.start();askName(function(){Save.d.level=1;Save.put();Play.startLevel(1);});};
 var gm=E("button","btn btn-wide","🗺️ Игровой центр · "+Object.keys(META).length+" игр");gm.type="button";
 gm.onclick=function(){Snd.click();Screens.games();};
@@ -13780,7 +13780,7 @@ Save.d.diff=i;Save.put();Snd.click();
 $$("button",seg).forEach(function(x,j){x.classList.toggle("on",j===i);});
 toast("Сложность: "+n);};
 seg.appendChild(b);});
-c.appendChild(sect("🎯 Глобальная сложность · марафон и свободная игра",seg));
+c.appendChild(sect("🎯 Глобальная сложность · тренировочный путь и свободная игра",seg));
 c.appendChild(E("div","note","Сложность управляет генерацией на всех 3000 уровнях: размер полей, длина слов, таймеры, разрядность чисел. Номер уровня плавно растит параметры внутри выбранной сложности. Шахматы и шашки -- свои 4 уровня ИИ, они не зависят от этой настройки."));
 var th=E("div","thgrid");
 var thCards=[];
@@ -14001,7 +14001,7 @@ else if(this.mode==="level"){
 txt($("#hudT"),"Уровень "+this.level+" / "+MAXLV+" · "+m.n);
 txt($("#hudD"),(this.type==="chess"||this.type==="checkers")&&this.state?"ИИ: "+ChessBrain.LEVELS[clamp(this.state.level,0,3)].n:DIFF[Save.d.diff]);
 $("#hudBar").style.width=(this.level/MAXLV*100)+"%";
-txt($("#topSub"),"марафон · серия "+Stat.d.streak);}
+txt($("#topSub"),"тренировочный путь · серия "+Stat.d.streak);}
 else if(this.mode==="flash"){
 txt($("#hudT"),"🔥 Флешмоб · "+m.n);
 txt($("#hudD"),"неделя "+Achiev.week());
@@ -14160,7 +14160,7 @@ var _thmSet=THM.set;
 THM.set=function(id){_thmSet.call(THM,id);try{Achiev.onTheme();}catch(e){}};
 THM.warm=function(){try{ImgCache.warm(this.list);}catch(e){}};
 /* ============================================================
-🗺 ЭКСПЕДИЦИЯ УМНОГО МОЗГА · 30-дневный 3D-марафон
+🗺 ЭКСПЕДИЦИЯ УМНОГО МОЗГА · 30-дневная экспедиция
 4 биома · 3 этапа в день · детский/профи-билет · эстафета · щит
 ============================================================ */
 var EXP=(function(){
@@ -14675,7 +14675,7 @@ function banner(){
 var d=curDay(),pct=Math.round(doneCount()/DAYS*100);
 var el=E("button","card exp-banner rise");el.type="button";
 el.innerHTML='<div class="exp-bn-in"><span class="exp-bn-i">🗺</span>'+
-'<span class="exp-bn-x"><b>3D-Марафон: День '+d+'/30</b>'+
+'<span class="exp-bn-x"><b>Экспедиция: День '+d+'/30</b>'+
 '<small>Экспедиция Умного Мозга · '+biomeOf(d).i+' '+biomeOf(d).n+(st.streak?" · 🔥 "+st.streak:"")+'</small>'+
 '<span class="exp-bn-bar"><i style="width:'+pct+'%"></i></span></span>'+
 '<span class="exp-bn-go">▶</span></div>';
@@ -14740,7 +14740,7 @@ on(doc,"keydown",function(e){
 if(e.key!=="Escape")return;
 if(Play.mode==="exp"&&Play.state&&!topOverlay()){
 e.preventDefault();e.stopPropagation();Snd.click();
-toast("Прогресс дня сохранён -- вернись через баннер марафона",2200);
+toast("Прогресс дня сохранён -- вернись через карту Экспедиции",2200);
 open();}},true);
 try{
 Achiev.reg.push({id:"exp7",i:"🗺",n:"Первая неделя",d:"7 дней экспедиции",goal:7,
@@ -15577,7 +15577,7 @@ function openAbout(){
 Snd.click();closeAll();
 txt($("#aboutVer"),"v"+VERSION);txt($("#aboutBuild"),"сборка "+BUILD);
 $("#aboutBody").innerHTML=
-'<p><b>Умный мозг</b> -- тренажёр мышления на каждый день: '+MAXLV+' уровней марафона и '+Object.keys(META).length+' полноценных игр в свободном режиме.</p>'+
+'<p><b>Умный мозг</b> -- тренажёр мышления на каждый день: '+MAXLV+' уровней тренировочного пути и '+Object.keys(META).length+' полноценных игр в свободном режиме.</p>'+
 '<h3>Что тренируем</h3><ul>'+
 '<li><b>Логика и стратегия:</b> огни, спички, судоку, нонограмма, сокобан, Ханой, шахматы, шашки, морской бой.</li>'+
 '<li><b>Речь и словарь:</b> ребусы, анаграммы, филворд, 5 букв, криптограмма, кроссворд.</li>'+

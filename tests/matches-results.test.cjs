@@ -21,4 +21,5 @@ assert.ok(src.includes('if(match)decorateResult("lose",detail||title)'),"Matches
 assert.match(src,/if\(st\.used>=st\.limit\)\{snd\("bad"\);vb\(50\);lose\(st\);\}/,"using all moves without solving opens the defeat flow");
 assert.match(src,/function lose\(st\)\{if\(!st\|\|st\.solved\|\|st\.failed\)return;st\.failed=true;/,"defeat state is terminal until retry");
 assert.ok(src.includes("clearResultSkin();"),"leaving Matches clears its result theme from the shared modal");
+assert.ok(src.includes('if(next)next.style.display="";if(again)again.textContent="🔄 Ещё раз";'),"leaving Matches restores shared win modal controls for other games");
 console.log("Matches result screens: offline brain/trophy artwork, animated victory, clear defeat, retry and safe campaign actions.");

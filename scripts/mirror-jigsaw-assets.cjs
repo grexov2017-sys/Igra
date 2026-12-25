@@ -47,8 +47,10 @@ if (items.length !== Number(seed.target) || items.length !== 1000) throw new Err
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchImage(item) {
   let last;
+  let resolvedCommonsThumbnail = item.fallbackImageUrl || "";
+  let commonsThumbnailAttempted = false;
   for (let attempt = 0; attempt < 6; attempt++) {
-    process.stdout.write("Downloading " + item.id + " (attempt " + (attempt + 1) + "/6)\n");
+    process.stdout.write("Downloading " + item.id + " (attempt " + (attempt + 1) + "/6)\\n");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
@@ -57,22 +59,44 @@ async function fetchImage(item) {
         "https://images.weserv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname),
         "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
       ];
-      const candidates = [item.originalImageUrl, item.fallbackImageUrl, ...proxyUrls].filter(Boolean);
-      const requestUrl = candidates[Math.min(attempt, candidates.length - 1)];
+      if (attempt === 1 && !resolvedCommonsThumbnail && !commonsThumbnailAttempted) {
+        commonsThumbnailAttempted = true;
+        const pageMatch = String(item.sourceUrl || "").match(/(?:page\\/|pageid=)(\\d+)/);
+        if (pageMatch) {
+          const apiUrl = "https://commons.wikimedia.org/w/api.php?action=query&pageids=" + pageMatch[1] +
+            "&prop=imageinfo&iiprop=url&iiurlwidth=3840&format=json";
+          process.stdout.write("Resolving official Commons thumbnail for " + item.id + "\\n");
+          const apiResponse = await fetch(apiUrl, {
+            signal: controller.signal, redirect: "follow",
+            headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "application/json" }
+          });
+          if (apiResponse.ok) {
+            const apiData = await apiResponse.json();
+            const pages = apiData && apiData.query && apiData.query.pages;
+            const page = pages && Object.values(pages)[0];
+            const thumb = page && page.imageinfo && page.imageinfo[0] && page.imageinfo[0].thumburl;
+            if (thumb && new URL(thumb).hostname === "upload.wikimedia.org") resolvedCommonsThumbnail = thumb;
+          } else {
+            process.stdout.write("Commons thumbnail API returned HTTP " + apiResponse.status + "\\n");
+          }
+        }
+      }
+      const candidates = [item.originalImageUrl, resolvedCommonsThumbnail, ...proxyUrls].filter(Boolean);
+      const candidateIndex = Math.min(attempt, candidates.length - 1);
+      const requestUrl = candidates[candidateIndex];
       const sourceName = requestUrl === item.originalImageUrl ? "Wikimedia original"
-        : requestUrl === item.fallbackImageUrl ? "verified Commons thumbnail"
+        : requestUrl === resolvedCommonsThumbnail ? "official Commons thumbnail"
         : requestUrl === proxyUrls[0] ? "weserv proxy" : "wsrv proxy";
-      process.stdout.write("Source " + sourceName + " for " + item.id + "\n");
+      process.stdout.write("Source " + sourceName + " for " + item.id + "\\n");
       const response = await fetch(requestUrl, {
         signal: controller.signal, redirect: "follow",
         headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
       });
       if (!response.ok) {
         const retryAfter = response.headers.get("retry-after");
-        const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
+        const retrySeconds = retryAfter && /^\\d+(?:\\.\\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
         const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
-        const isNotFound = response.status === 404;
-        const waitMs = isNotFound ? 0 : attempt === 0 ? 1000
+        const waitMs = response.status === 404 ? 0 : attempt === 0 ? 1000
           : retrySeconds > 0 ? Math.min(15000, retrySeconds * 1000)
           : Number.isFinite(retryDate) ? Math.min(15000, Math.max(1000, retryDate - Date.now()))
           : 0;
@@ -98,7 +122,7 @@ async function fetchImage(item) {
       if (attempt < 5) {
         const backoff = Math.min(60000, 3000 * (2 ** attempt));
         const waitMs = Math.max(backoff, Number(last && last.retryAfterMs) || 0);
-        process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + (last && last.message || "unknown error") + "\n");
+        process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + (last && last.message || "unknown error") + "\\n");
         await sleep(waitMs);
       }
     } finally { clearTimeout(timer); }

@@ -10,7 +10,8 @@ assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bu
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/jigsaw-commons-catalog.js"'),"the validated 1,000-image Commons seed is bundled");
 assert.ok(html.includes("UMJigsawCommonsSeed")&&html.includes('"globalUnique":1000'),"standalone embeds the verified 1,000-image catalog manifest");
-assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"five restored game modules are bundled");
+assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"restored game modules are bundled");
+assert.ok(html.includes("UMAssets")&&html.includes("assets/manifest.json")===false,"standalone embeds the local asset manager without requiring a manifest fetch");
 const shell=fs.readFileSync("portal/portal-shell.js","utf8");
 assert.doesNotMatch(shell,/\bdrawing\s*:/,"portal category map must not expose orphan game keys");
 const orderMatch=html.match(/var ORDER=\[([^\]]+)\]/);

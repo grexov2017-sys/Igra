@@ -35162,6 +35162,147 @@ if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();
 })();
 </script>
+<script id="familyMemoryLocal">
+(function(){
+"use strict";
+var W=window,D=document,S=W.Screens;
+if(!S||typeof S.family!=="function"||W.FamilyMemoryLocal)return;
+var baseFamily=S.family,root=null,timerId=0,delayId=0,observer=null,game=null,generation=0;
+function node(tag,cls,text){var n=D.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function stop(){
+ generation++;
+ if(timerId){W.clearInterval(timerId);timerId=0;}
+ if(delayId){W.clearTimeout(delayId);delayId=0;}
+ if(observer){observer.disconnect();observer=null;}
+ root=null;game=null;
+}
+function addStyles(){
+ if(D.getElementById("umFamilyMemoryStyles"))return;
+ var style=node("style");style.id="umFamilyMemoryStyles";
+ style.textContent=".um-family-memory{width:100%;max-width:760px;margin:0 auto;padding:10px 12px 24px;box-sizing:border-box;color:#edf4ff}.um-fmem-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.um-fmem-btn{min-height:42px;padding:9px 14px;border:1px solid #53658e;border-radius:12px;background:linear-gradient(145deg,#1c2948,#10182e);color:#eaf4ff;font-weight:850;cursor:pointer}.um-fmem-title{margin:12px 0 6px;font-size:clamp(24px,6vw,34px);font-weight:950;letter-spacing:-.03em}.um-fmem-sub{margin:0 0 14px;color:#aebfdf;line-height:1.45}.um-fmem-panel{padding:14px;border:1px solid #34466e;border-radius:18px;background:linear-gradient(145deg,#131f3a,#0b1224);box-shadow:0 12px 28px #0006}.um-fmem-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.um-fmem-field{display:flex;flex-direction:column;gap:6px;color:#c5d5f1;font-size:13px;font-weight:850}.um-fmem-field select{width:100%;min-height:46px;padding:8px 10px;border:1px solid #40557f;border-radius:11px;background:#0c1730;color:#f3f7ff;font:inherit}.um-fmem-start{grid-column:1/-1;min-height:48px;border:1px solid #22d3ee88;border-radius:12px;background:linear-gradient(110deg,#0e7490,#4338a8);color:white;font-weight:950;font-size:16px;cursor:pointer}.um-fmem-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}.um-fmem-turn{font-weight:950;color:#fef3c7}.um-fmem-meta{display:flex;gap:7px;flex-wrap:wrap}.um-fmem-chip{padding:6px 10px;border:1px solid #3c5077;border-radius:99px;background:#172440;color:#dce9ff;font-size:12px;font-weight:850}.um-fmem-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.um-fmem-score{padding:8px 6px;border:1px solid #34466e;border-radius:12px;background:#101a31;text-align:center;color:#b8c8e5;font-size:12px}.um-fmem-score b{display:block;color:#f8fbff;font-size:20px}.um-fmem-score.active{border-color:#22d3ee;background:linear-gradient(145deg,#12324b,#1a2450);box-shadow:0 0 0 1px #22d3ee33}.um-fmem-board{display:grid;grid-template-columns:repeat(var(--fmem-cols,4),minmax(0,1fr));gap:8px;width:min(100%,560px);margin:14px auto}.um-fmem-card{display:grid;place-items:center;min-width:0;min-height:58px;aspect-ratio:3/4;padding:2px;border:1px solid #4d6592;border-radius:13px;background:linear-gradient(145deg,#24365f,#121d39);color:#dbeafe;font-size:clamp(23px,7vw,38px);font-weight:900;box-shadow:0 5px 12px #0005;cursor:pointer;touch-action:manipulation;transition:transform .12s,border-color .12s,background .12s}.um-fmem-card:active{transform:scale(.96)}.um-fmem-card.open{border-color:#22d3ee;background:linear-gradient(145deg,#16445a,#27336a);box-shadow:0 0 0 2px #22d3ee22,0 6px 16px #0005}.um-fmem-card.matched{border-color:#d6ad49;background:linear-gradient(145deg,#51421f,#252b43);color:#ffe7a0;cursor:default}.um-fmem-card:disabled{opacity:1}.um-fmem-result{margin:12px 0;padding:12px;border:1px solid #d6ad49;border-radius:14px;background:#5b461c33;color:#ffe7a0;font-weight:900;text-align:center}.um-fmem-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-width:420px){.um-fmem-board{gap:5px}.um-fmem-card{min-height:48px;border-radius:10px}.um-fmem-scores{gap:5px}.um-fmem-score{padding:7px 3px}}";
+ D.head.appendChild(style);
+}
+function observeStage(){
+ var stage=D.getElementById("stage");
+ if(!stage||!W.MutationObserver)return;
+ observer=new W.MutationObserver(function(){if(root&&!root.isConnected)stop();});
+ observer.observe(stage,{childList:true});
+}
+function setRoot(screen){
+ var stage=D.getElementById("stage");if(!stage)return false;
+ stage.innerHTML="";root=screen;stage.appendChild(root);stage.scrollTop=0;
+ var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;
+ D.body.classList.remove("um-portal-on");
+ observeStage();return true;
+}
+function backToFamily(){stop();if(W.Screens&&W.Screens.family)W.Screens.family();}
+function attachFamilyCard(){
+ var stage=D.getElementById("stage");if(!stage)return;
+ var grids=stage.querySelectorAll(".um-family-grid:not(.planned)"),ready=grids[1];
+ if(!ready||ready.querySelector("[data-family-memory-card]"))return;
+ var card=node("article","um-family-game");card.setAttribute("data-family-memory-card","true");
+ card.appendChild(node("div","um-family-game-icon","🧠"));
+ var info=node("div");info.appendChild(node("b","","Мемори"));info.appendChild(node("small","","2–6 игроков · найди пары · локально"));card.appendChild(info);
+ var play=node("button","um-portal-btn primary","Играть");play.type="button";play.addEventListener("click",showSetup);card.appendChild(play);ready.appendChild(card);
+ var planned=stage.querySelector(".um-family-grid.planned");
+ if(planned)Array.prototype.forEach.call(planned.querySelectorAll(".um-family-game"),function(item){var title=item.querySelector("b");if(title&&title.textContent.trim()==="Мемори")item.remove();});
+}
+function family(){var result=baseFamily.apply(this,arguments);attachFamilyCard();return result;}
+S.family=family;
+function showSetup(){
+ stop();addStyles();
+ var screen=node("section","um-family-memory");screen.setAttribute("data-family-memory-root","setup");
+ var top=node("div","um-fmem-top"),back=node("button","um-fmem-btn","← Семейный клуб");back.type="button";back.addEventListener("click",backToFamily);top.appendChild(back);top.appendChild(node("span","um-fmem-chip","ЛОКАЛЬНАЯ ПАРТИЯ"));screen.appendChild(top);
+ screen.appendChild(node("h1","um-fmem-title","Мемори"));
+ screen.appendChild(node("p","um-fmem-sub","Открывайте карточки по очереди, запоминайте расположение картинок и собирайте пары. Совпадение оставляет ход игроку; промах передаёт ход следующему."));
+ var panel=node("div","um-fmem-panel"),form=node("div","um-fmem-form");
+ var playerLabel=node("label","um-fmem-field","Количество игроков"),playerSelect=node("select");
+ for(var p=2;p<=6;p++){var po=node("option","",p+" игрока");po.value=String(p);playerSelect.appendChild(po);}
+ playerLabel.appendChild(playerSelect);
+ var pairsLabel=node("label","um-fmem-field","Сложность"),pairsSelect=node("select");
+ [[8,"Лёгкая · 8 пар"],[10,"Средняя · 10 пар"],[12,"Сложная · 12 пар"]].forEach(function(v){var o=node("option","",v[1]);o.value=String(v[0]);pairsSelect.appendChild(o);});
+ pairsLabel.appendChild(pairsSelect);
+ var start=node("button","um-fmem-start","Начать семейную игру");start.type="button";start.addEventListener("click",function(){startGame(Number(playerSelect.value),Number(pairsSelect.value));});
+ form.appendChild(playerLabel);form.appendChild(pairsLabel);form.appendChild(start);panel.appendChild(form);screen.appendChild(panel);
+ setRoot(screen);
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v;}return a;}
+function formatTime(ms){var s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60);return String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function startGame(players,pairs){
+ stop();addStyles();
+ var icons=["🐶","🐱","🐼","🦊","🐸","🦁","🐵","🐰","🐻","🐨","🦉","🐙"],cards=[];
+ for(var i=0;i<pairs;i++){cards.push({pair:i,face:icons[i]});cards.push({pair:i,face:icons[i]});}
+ shuffle(cards);
+ game={players:Math.max(2,Math.min(6,players)),pairs:pairs,cards:cards,turn:0,scores:Array(Math.max(2,Math.min(6,players))).fill(0),matched:new Set(),revealed:[],moves:0,busy:false,over:false,startedAt:0,finishedAt:0};
+ renderGame();
+}
+function renderGame(){
+ var screen=node("section","um-family-memory");screen.setAttribute("data-family-memory-root","game");
+ var top=node("div","um-fmem-top"),back=node("button","um-fmem-btn","← Семейный клуб");back.type="button";back.addEventListener("click",backToFamily);top.appendChild(back);top.appendChild(node("span","um-fmem-chip","2–6 ИГРОКОВ · PASS & PLAY"));screen.appendChild(top);
+ screen.appendChild(node("h1","um-fmem-title","Мемори"));
+ var hud=node("div","um-fmem-hud"),turn=node("div","um-fmem-turn"),meta=node("div","um-fmem-meta"),moves=node("span","um-fmem-chip"),time=node("span","um-fmem-chip");
+ meta.appendChild(moves);meta.appendChild(time);hud.appendChild(turn);hud.appendChild(meta);screen.appendChild(hud);
+ var scores=node("div","um-fmem-scores");screen.appendChild(scores);
+ var board=node("div","um-fmem-board");board.style.setProperty("--fmem-cols",String(game.pairs===8?4:game.pairs===10?5:6));board.setAttribute("role","group");board.setAttribute("aria-label","Карточки игры Мемори");screen.appendChild(board);
+ var result=node("div","um-fmem-result");result.hidden=true;screen.appendChild(result);
+ var actions=node("div","um-fmem-actions"),restart=node("button","um-fmem-btn","↻ Новая партия");restart.type="button";restart.addEventListener("click",function(){startGame(game.players,game.pairs);});actions.appendChild(restart);screen.appendChild(actions);
+ game.ui={turn:turn,moves:moves,time:time,scores:scores,board:board,result:result};
+ setRoot(screen);renderBoard();updateHud();
+}
+function renderBoard(){
+ if(!game||!game.ui)return;
+ var board=game.ui.board;board.innerHTML="";
+ game.cards.forEach(function(card,index){
+  var matched=game.matched.has(card.pair),open=matched||game.revealed.indexOf(index)>=0;
+  var b=node("button","um-fmem-card"+(open?" open":"")+(matched?" matched":""),open?card.face:"🧠");
+  b.type="button";b.disabled=game.over||game.busy||matched||open;
+  b.setAttribute("aria-label",open?"Карточка "+(index+1)+": "+card.face:"Открыть карточку "+(index+1));
+  b.setAttribute("aria-pressed",open?"true":"false");
+  b.addEventListener("click",function(){flip(index);});board.appendChild(b);
+ });
+}
+function updateHud(){
+ if(!game||!game.ui)return;
+ game.ui.turn.textContent=game.over?"Партия завершена":"Ход: Игрок "+(game.turn+1);
+ game.ui.moves.textContent="Попыток: "+game.moves;
+ game.ui.scores.innerHTML="";
+ game.scores.forEach(function(score,index){var item=node("div","um-fmem-score"+(index===game.turn&&!game.over?" active":""),"Игрок "+(index+1));item.appendChild(node("b","",score));game.ui.scores.appendChild(item);});
+ game.ui.result.hidden=!game.over;
+ if(game.over){var best=Math.max.apply(null,game.scores),winners=[];game.scores.forEach(function(score,index){if(score===best)winners.push(index+1);});game.ui.result.textContent=winners.length===1?"🏆 Победил игрок "+winners[0]+" · "+best+" пар!":"🤝 Ничья: игроки "+winners.join(", ")+" · по "+best+" пар.";}
+ updateTimer();
+}
+function updateTimer(){
+ if(!game||!game.ui)return;
+ var end=game.finishedAt||Date.now(),elapsed=game.startedAt?end-game.startedAt:0;
+ game.ui.time.textContent="Время: "+formatTime(elapsed);
+}
+function finishGame(){
+ if(!game)return;
+ game.over=true;game.finishedAt=Date.now();
+ if(timerId){W.clearInterval(timerId);timerId=0;}
+ renderBoard();updateHud();
+}
+function flip(index){
+ if(!game||game.over||game.busy||game.revealed.indexOf(index)>=0)return;
+ var card=game.cards[index];if(game.matched.has(card.pair))return;
+ if(!game.startedAt){game.startedAt=Date.now();timerId=W.setInterval(updateTimer,250);}
+ game.revealed.push(index);
+ if(game.revealed.length===2){
+  game.moves++;game.busy=true;
+  var a=game.cards[game.revealed[0]],b=game.cards[game.revealed[1]],token=generation;
+  if(a.pair===b.pair){
+   game.matched.add(a.pair);game.scores[game.turn]++;
+   renderBoard();updateHud();
+   delayId=W.setTimeout(function(){delayId=0;if(token!==generation||!game)return;game.revealed=[];game.busy=false;if(game.matched.size===game.pairs)finishGame();else{renderBoard();updateHud();}},520);
+  }else{
+   renderBoard();updateHud();
+   delayId=W.setTimeout(function(){delayId=0;if(token!==generation||!game)return;game.revealed=[];game.turn=(game.turn+1)%game.players;game.busy=false;renderBoard();updateHud();},900);
+  }
+ }else{renderBoard();updateHud();}
+}
+W.FamilyMemoryLocal={start:showSetup,version:1,rules:{minPlayers:2,maxPlayers:6,pairOptions:[8,10,12],samePlayerOnMatch:true,passTurnOnMismatch:true}};
+})();
+</script>
 <style id="umMobileUsabilityBatch1">
 body[data-game="wordsearch"] #stage{min-height:0;overflow:auto}
 .slv-game{width:100%;max-width:none;height:100%;min-height:0;box-sizing:border-box;padding:4px 5px 8px;display:flex;flex-direction:column;gap:4px}

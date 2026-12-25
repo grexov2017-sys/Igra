@@ -53,6 +53,45 @@ var n=s.size;if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||col<0||ro
 var b=copyBoard(s.board);b[row][col]=player;var moves=s.moves+1,w=gomokuWinner(b,row,col,player);
 return{version:1,kind:"gomoku",size:n,board:b,currentPlayer:player===1?2:1,moves:moves,outcome:w?{type:"win",winner:player}:moves===n*n?{type:"draw",winner:null}:null};
 }
+var SNAKES_LADDERS={2:38,7:14,8:31,15:26,21:42,28:84,36:44,51:67,71:91,78:98,87:94,16:6,46:25,49:11,62:19,64:60,74:53,89:68,92:88,95:75,99:80};
+function snakesInitial(playerCount){
+playerCount=playerCount||2;if(!Number.isInteger(playerCount)||playerCount<2||playerCount>4)throw new Error("В игре должно быть от 2 до 4 игроков");
+return{version:1,kind:"snakes-ladders",target:100,playerCount:playerCount,positions:Array(playerCount).fill(0),currentPlayer:0,turns:0,lastRoll:null,lastMove:null,outcome:null};
+}
+function applySnakesRoll(s,roll){
+if(!s||s.outcome)throw new Error("Партия уже завершена");
+if(!Number.isInteger(roll)||roll<1||roll>6)throw new Error("Кубик должен показать от 1 до 6");
+var p=s.currentPlayer,from=s.positions[p],attempt=from+roll,to=attempt>100?from:attempt,jump=null;
+if(attempt<=100&&SNAKES_LADDERS[to]){jump={from:to,to:SNAKES_LADDERS[to],type:SNAKES_LADDERS[to]>to?"ladder":"snake"};to=jump.to;}
+var positions=s.positions.slice();positions[p]=to;
+var outcome=to===100?{type:"win",winner:p}:null;
+return{version:1,kind:"snakes-ladders",target:100,playerCount:s.playerCount,positions:positions,currentPlayer:outcome?p:(p+1)%s.playerCount,turns:s.turns+1,lastRoll:roll,lastMove:{player:p,from:from,roll:roll,attempt:attempt,to:to,jump:jump},outcome:outcome};
+}
+function mountSnakesLadders(){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
+var stage=D.getElementById("stage");if(!stage)return false;var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
+var state=snakesInitial(2),colors=["#22d3ee","#f59e0b","#a78bfa","#4ade80"];
+function node(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function render(){
+stage.innerHTML="";var root=node("section","um-family-board-screen um-snakes-screen");
+var top=node("div","um-fbg-top"),back=node("button","um-fbg-back","← Семейный клуб");back.type="button";back.addEventListener("click",function(){if(W.Screens&&W.Screens.family)W.Screens.family();});top.appendChild(back);top.appendChild(node("span","um-fbg-status","● ЛОКАЛЬНО · 2–4 ИГРОКА"));root.appendChild(top);
+root.appendChild(node("h1","um-fbg-title","Змеи и лестницы"));
+var status=state.outcome?"🏆 Победил игрок "+(state.outcome.winner+1)+"!": "Ход игрока "+(state.currentPlayer+1)+(state.lastRoll?" · выпало "+state.lastRoll:" · брось кубик");root.appendChild(node("p","um-fbg-turn",status));
+var settings=node("label","um-snakes-settings","Игроков: "),select=node("select","");for(var n=2;n<=4;n++){var opt=node("option","",String(n));opt.value=String(n);if(n===state.playerCount)opt.selected=true;select.appendChild(opt);}select.disabled=state.turns>0;select.addEventListener("change",function(){state=snakesInitial(Number(select.value));render();});settings.appendChild(select);root.appendChild(settings);
+var board=node("div","um-snakes-board");board.setAttribute("role","grid");board.setAttribute("aria-label","Игровое поле от 1 до 100");
+for(var row=0;row<10;row++)for(var col=0;col<10;col++){
+var num=row%2===0?100-row*10-col:91-row*10+col,cell=node("div","um-snakes-cell"+(SNAKES_LADDERS[num]?(SNAKES_LADDERS[num]>num?" ladder":" snake"):""));cell.setAttribute("role","gridcell");cell.appendChild(node("span","um-snakes-number",String(num)));
+var tokens=node("span","um-snakes-tokens");state.positions.forEach(function(pos,p){if(pos===num)tokens.appendChild(node("i","um-snakes-token",""+(p+1)));});cell.appendChild(tokens);
+if(SNAKES_LADDERS[num])cell.appendChild(node("small","um-snakes-jump",SNAKES_LADDERS[num]>num?"↗ "+SNAKES_LADDERS[num]:"↘ "+SNAKES_LADDERS[num]));board.appendChild(cell);
+}
+root.appendChild(board);
+var actions=node("div","um-fbg-actions"),roll=node("button","um-portal-btn primary","🎲 Бросить кубик");roll.type="button";roll.disabled=!!state.outcome;roll.addEventListener("click",function(){try{state=applySnakesRoll(state,1+Math.floor(Math.random()*6));render();}catch(e){if(W.toast)W.toast(e.message);}});actions.appendChild(roll);
+var reset=node("button","um-portal-btn","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){state=snakesInitial(state.playerCount);render();});actions.appendChild(reset);root.appendChild(actions);
+var help=state.lastMove?"Игрок "+(state.lastMove.player+1)+": "+state.lastMove.from+" + "+state.lastMove.roll+" → "+state.lastMove.to+(state.lastMove.jump?(state.lastMove.jump.type==="ladder"?" · лестница вверх":" · змея вниз"):"")+".":"Двигайтесь от 1 к 100. Лестницы поднимают, змеи возвращают назад. Для победы нужно попасть ровно на клетку 100.";
+root.appendChild(node("p","um-fbg-help",help));stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
 function mountBoardGame(kind){
 var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
 var stage=D.getElementById("stage");if(!stage)return false;
@@ -85,7 +124,7 @@ render();return true;
 }
 return{
 reversiInitial:reversiInitial,reversiFlips:reversiFlips,reversiLegalMoves:reversiLegalMoves,applyReversiMove:applyReversiMove,reversiScore:reversiScore,
-gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,
-startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");}
+gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,\nsnakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
+startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},\nstartSnakesLadders:mountSnakesLadders
 };
 });

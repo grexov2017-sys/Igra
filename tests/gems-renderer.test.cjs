@@ -11,6 +11,8 @@ assert.match(fx,/UMAnimationEngine\.createCanvas\(u\.fx/,"Gems particles must us
 assert.doesNotMatch(fx,/requestAnimationFrame/,"Gems particle loop must not own a parallel RAF loop");
 assert.match(fx,/frame\.delta\/16\.67/,"particle physics must compensate for frame-rate changes");
 assert.match(fx,/S\._fxProfile= S\._fxRenderer\.getProfile\(\)|S\._fxProfile=S\._fxRenderer\.getProfile\(\)/,"Gems must retain the adaptive render profile");
+assert.match(html,/UMAnimationEngine\.animateElement\(boomSvg/,"Gems gem destruction must use the shared Web Animations API");
+assert.match(html,/gm-gem\.boom\.waapi svg\{animation:none!important\}/,"WAAPI animation must not compete with the CSS fallback");
 
 const burstAt=html.indexOf("function burst(S,i,n,col){");
 const beamAt=html.indexOf("function beam(S,i,dir){",burstAt);

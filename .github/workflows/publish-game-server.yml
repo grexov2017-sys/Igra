@@ -10,6 +10,14 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify server upload secret before downloading assets
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets before publishing. No assets were downloaded or uploaded."
+            exit 1
+          fi
       - name: Check out project
         uses: actions/checkout@v4
       - name: Set up Node.js

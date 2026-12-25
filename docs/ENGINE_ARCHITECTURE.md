@@ -59,3 +59,8 @@ engines/braincoin-engine.js — отдельный адаптер над сущ�
 - [x] Обновлён тест версии движка и наличие зимнего API.
 - [ ] Проверить CI и мобильный browser smoke на новой версии; затем расширять художественные сцены отдельных игр.
 - Примечание: текущая общая графика — адаптивная Canvas2D/SVG с процедурными эффектами, не полноценный фотореалистичный 3D-рендер.
+
+
+## UMPhysicsEngine
+
+`engines/physics-engine.js` provides an opt-in 2D simulation layer for games whose mechanics require physical motion. It exposes circle/box bodies, static bodies, gravity, per-body acceleration, friction, restitution, circle-circle and box-box collision resolution, playfield bounds, and a fixed-step world with capped catch-up work. Worlds expose `add`, `remove`, `update`, `clear`, and `dispose`. It is deliberately not auto-applied to deterministic board/logic games; adapters must own their world and dispose it on exit. The engine is loaded by `Hello World.html` and covered by `tests/physics-engine.test.cjs`.

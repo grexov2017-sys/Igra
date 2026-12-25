@@ -42,7 +42,7 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(assets.imageUrl("traversal"),null,"path traversal is rejected");
  const loaded=await assets.preloadGame("chess");
  assert.equal(loaded.length,4,"per-game image, sound, music and victory resources preload");
- assert.equal(assets.status().imageCount,2);
+ assert.equal(assets.status().imageCount,3,"manifest reports all three image entries, including rejected paths");
  assert.equal(await assets.playGameMusic("chess"),true,"per-game background music starts");
  assert.equal(await assets.playGameVictory("chess"),true,"victory audio starts");
  assert.equal(await assets.playSfx("click"),true,"short sound effects start");

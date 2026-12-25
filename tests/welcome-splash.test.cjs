@@ -62,3 +62,5 @@ const bootWatch = html.slice(bootWatchAt, bootWatchEnd);
 assert.ok(bootWatch.includes("if(!P||!P.done||P.error)return false;"), "Independent boot watcher must not launch the menu before preload completion");
 assert.ok(!bootWatch.includes("setTimeout(kill,CAP+500)") && !bootWatch.includes("function kill()"), "Independent boot watcher must not remove the splash by timeout");
 assert.ok(html.includes("if(!_preloadState.done||_preloadState.error)return;"), "Core recovery timer must not reload or bypass an incomplete preload gate");
+
+assert.ok(html.includes('script[data-um-bundle="games/coloring.js"]') && html.includes('script[data-um-bundle="games/extra-games.js"]'), "Standalone inline game modules must pass the same required-file gate as multi-file script tags");

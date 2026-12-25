@@ -45,89 +45,128 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
 }
 if (items.length !== Number(seed.target) || items.length !== 1000) throw new Error("Expected exactly 1,000 unique licensed puzzle images; found " + items.length);
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+async function resolveCommonsThumbnail(item) {
+  const title = String(item.id || "").replace(/^File:/, "");
+  const pageMatch = String(item.sourceUrl || "").match(/(?:\/page\/|pageid=)(\d+)/);
+  const params = new URLSearchParams({
+    action: "query",
+    prop: "imageinfo",
+    iiprop: "url",
+    iiurlwidth: "3840",
+    format: "json",
+    origin: "*"
+  });
+  if (pageMatch) params.set("pageids", pageMatch[1]);
+  else params.set("titles", "File:" + title);
+  const apiUrl = "https://commons.wikimedia.org/w/api.php?" + params.toString();
+  process.stdout.write("Resolving official Commons thumbnail for " + item.id + "\n");
+  const response = await fetch(apiUrl, {
+    redirect: "follow",
+    headers: {
+      "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation; contact via GitHub repository)",
+      "Accept": "application/json"
+    }
+  });
+  if (!response.ok) throw new Error("Commons API HTTP " + response.status);
+  const data = await response.json();
+  const pages = data && data.query && data.query.pages;
+  const page = pages && Object.values(pages)[0];
+  const info = page && page.imageinfo && page.imageinfo[0];
+  const thumb = info && (info.thumburl || info.url);
+  if (!thumb) {
+    const reason = page && (page.missing !== undefined ? "file page is missing" : page.title || "imageinfo unavailable");
+    throw new Error("Commons API did not return image URL (" + reason + ")");
+  }
+  const parsed = new URL(thumb);
+  if (parsed.protocol !== "https:" || !["upload.wikimedia.org", "thumb.wikimedia.org"].includes(parsed.hostname)) {
+    throw new Error("Commons API returned an untrusted image host: " + parsed.hostname);
+  }
+  return thumb;
+}
 async function fetchImage(item) {
   let last;
-  let resolvedCommonsThumbnail = item.fallbackImageUrl || "";
-  let commonsThumbnailAttempted = false;
-  for (let attempt = 0; attempt < 6; attempt++) {
-    process.stdout.write("Downloading " + item.id + " (attempt " + (attempt + 1) + "/6)\\n");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
-    try {
-      const sourceUrl = new URL(item.originalImageUrl);
-      const proxyUrls = [
-        "https://images.weserv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname),
-        "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
-      ];
-      if (attempt === 1 && !resolvedCommonsThumbnail && !commonsThumbnailAttempted) {
-        commonsThumbnailAttempted = true;
-        const pageMatch = String(item.sourceUrl || "").match(/(?:\/page\/|pageid=)(\d+)/);
-        if (pageMatch) {
-          const apiUrl = "https://commons.wikimedia.org/w/api.php?action=query&pageids=" + pageMatch[1] +
-            "&prop=imageinfo&iiprop=url&iiurlwidth=3840&format=json";
-          process.stdout.write("Resolving official Commons thumbnail for " + item.id + "\\n");
-          const apiResponse = await fetch(apiUrl, {
-            signal: controller.signal, redirect: "follow",
-            headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "application/json" }
-          });
-          if (apiResponse.ok) {
-            const apiData = await apiResponse.json();
-            const pages = apiData && apiData.query && apiData.query.pages;
-            const page = pages && Object.values(pages)[0];
-            const thumb = page && page.imageinfo && page.imageinfo[0] && page.imageinfo[0].thumburl;
-            if (thumb && new URL(thumb).hostname === "upload.wikimedia.org") resolvedCommonsThumbnail = thumb;
-          } else {
-            process.stdout.write("Commons thumbnail API returned HTTP " + apiResponse.status + "\\n");
-          }
-        }
-      }
-      const candidates = [item.originalImageUrl, resolvedCommonsThumbnail, ...proxyUrls].filter(Boolean);
-      const candidateIndex = Math.min(attempt, candidates.length - 1);
-      const requestUrl = candidates[candidateIndex];
-      const sourceName = requestUrl === item.originalImageUrl ? "Wikimedia original"
-        : requestUrl === resolvedCommonsThumbnail ? "official Commons thumbnail"
-        : requestUrl === proxyUrls[0] ? "weserv proxy" : "wsrv proxy";
-      process.stdout.write("Source " + sourceName + " for " + item.id + "\\n");
-      const response = await fetch(requestUrl, {
-        signal: controller.signal, redirect: "follow",
-        headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
-      });
-      if (!response.ok) {
-        const retryAfter = response.headers.get("retry-after");
-        const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
-        const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
-        const waitMs = response.status === 404 ? 0 : attempt === 0 ? 1000
-          : retrySeconds > 0 ? Math.min(15000, retrySeconds * 1000)
-          : Number.isFinite(retryDate) ? Math.min(15000, Math.max(1000, retryDate - Date.now()))
-          : 0;
-        const error = new Error("HTTP " + response.status);
-        error.retryAfterMs = waitMs;
-        throw error;
-      }
-      const type = String(response.headers.get("content-type") || "").toLowerCase();
-      const length = Number(response.headers.get("content-length") || 0);
-      if (type && !type.startsWith("image/")) throw new Error("not an image (" + type + ")");
-      if (length > MAX_INPUT_BYTES) throw new Error("source image exceeds 64 MiB");
-      const input = Buffer.from(await response.arrayBuffer());
-      if (!input.length || input.length > MAX_INPUT_BYTES) throw new Error("invalid image size " + input.length);
-      const pipeline = sharp(input, { limitInputPixels: 120000000 }).rotate();
-      const metadata = await pipeline.metadata();
-      if (!metadata.width || !metadata.height || metadata.width < 1200 || metadata.height < 800) throw new Error("source dimensions below 1200x800");
-      const output = await pipeline.resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 84, effort: 4, smartSubsample: true }).toBuffer();
-      if (!output.length || output.length > 50 * 1024 * 1024) throw new Error("processed file exceeds Storage object limit");
-      return { buffer: output, width: metadata.width, height: metadata.height };
-    } catch (error) {
-      last = error;
-      if (attempt < 5) {
-        const backoff = Math.min(60000, 3000 * (2 ** attempt));
-        const waitMs = Math.max(backoff, Number(last && last.retryAfterMs) || 0);
-        process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + (last && last.message || "unknown error") + "\\n");
-        await sleep(waitMs);
-      }
-    } finally { clearTimeout(timer); }
+  const sourceUrl = new URL(item.originalImageUrl);
+  const proxyUrls = [
+    "https://images.weserv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname),
+    "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
+  ];
+  const candidates = [];
+  const addCandidate = (url, name) => {
+    if (url && !candidates.some(candidate => candidate.url === url)) candidates.push({ url, name });
+  };
+  addCandidate(item.originalImageUrl, "Wikimedia original");
+  addCandidate(item.fallbackImageUrl, "catalogued Wikimedia thumbnail");
+  let commonsResolved = false;
+  try {
+    const thumb = await resolveCommonsThumbnail(item);
+    addCandidate(thumb, "official Commons thumbnail");
+    commonsResolved = true;
+  } catch (error) {
+    process.stdout.write("Commons thumbnail lookup unavailable for " + item.id + ": " + error.message + "\n");
   }
-  throw new Error("Could not mirror " + item.id + ": " + (last && last.message || "unknown error"));
+  addCandidate(proxyUrls[0], "weserv proxy");
+  addCandidate(proxyUrls[1], "wsrv proxy");
+
+  for (let index = 0; index < candidates.length; index++) {
+    const candidate = candidates[index];
+    for (let retry = 0; retry < 3; retry++) {
+      process.stdout.write("Downloading " + item.id + " (source " + (index + 1) + "/" + candidates.length + ", try " + (retry + 1) + "/3)\n");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        process.stdout.write("Source " + candidate.name + " for " + item.id + "\n");
+        const response = await fetch(candidate.url, {
+          signal: controller.signal,
+          redirect: "follow",
+          headers: {
+            "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation; contact via GitHub repository)",
+            "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+          }
+        });
+        if (!response.ok) {
+          const status = response.status;
+          const retryAfter = response.headers.get("retry-after");
+          const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
+          const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
+          const waitMs = status === 429 || status === 503
+            ? Math.min(30000, retrySeconds > 0 ? retrySeconds * 1000
+              : Number.isFinite(retryDate) ? Math.max(1000, retryDate - Date.now()) : 5000 * (retry + 1))
+            : 0;
+          const error = new Error("HTTP " + status);
+          error.retryable = status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+          error.retryAfterMs = waitMs;
+          throw error;
+        }
+        const type = String(response.headers.get("content-type") || "").toLowerCase();
+        const length = Number(response.headers.get("content-length") || 0);
+        if (type && !type.startsWith("image/")) throw new Error("not an image (" + type + ")");
+        if (length > MAX_INPUT_BYTES) throw new Error("source image exceeds 64 MiB");
+        const input = Buffer.from(await response.arrayBuffer());
+        if (!input.length || input.length > MAX_INPUT_BYTES) throw new Error("invalid image size " + input.length);
+        const pipeline = sharp(input, { limitInputPixels: 120000000 }).rotate();
+        const metadata = await pipeline.metadata();
+        if (!metadata.width || !metadata.height || metadata.width < 1200 || metadata.height < 800) throw new Error("source dimensions below 1200x800");
+        const output = await pipeline.resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 84, effort: 4, smartSubsample: true }).toBuffer();
+        if (!output.length || output.length > 50 * 1024 * 1024) throw new Error("processed file exceeds Storage object limit");
+        return { buffer: output, width: metadata.width, height: metadata.height };
+      } catch (error) {
+        last = error;
+        const canRetry = error.retryable === true && retry < 2;
+        if (canRetry) {
+          const waitMs = Math.max(Number(error.retryAfterMs) || 0, 3000 * (retry + 1));
+          process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + error.message + "\n");
+          await sleep(waitMs);
+        } else {
+          process.stdout.write("Source failed for " + item.id + ": " + error.message + "\n");
+          break;
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  throw new Error("Could not mirror " + item.id + ": " + (last && last.message || "no usable source"));
 }
 async function main() {
   let index = 0, completed = 0, totalBytes = 0;

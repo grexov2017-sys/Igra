@@ -2278,3 +2278,15 @@
 - The inbox UI now explains that in-app replies are temporarily disabled; players should use the email address provided with their support request.
 - Added browser assertion that the anonymous client has no remote inbox URL configured.
 - The anonymous database RLS SELECT policy still exists and remains a release security blocker. No RLS change was made; remove it only as part of the separately approved server-side access migration.
+
+### Live Supabase re-audit — 2026-12-25
+
+Read-only verification against the connected project `imlhbhmnmitryhonbqhl`:
+- The public Storage bucket `game-assets` exists but currently contains **0 objects**. The public `game-entry` function therefore cannot serve the game bundle yet; the server release is blocked until the complete bundle and all mandatory runtime assets are published and verified.
+- RLS is enabled on all inspected public tables, but several policies remain materially over-permissive: `leaderboard`, `reviews`, `rooms`, `chesspro_friends`, `chesspro_games`, `chesspro_invites`, `chesspro_players`, `um_rooms`, and `um_scores` include unconditional `true` policies for public/anon access. `um_dict` allows broad public insert/update. Do not equate enabled RLS with safe authorization. Do not tighten these policies in-place until the multiplayer ownership/session model and every client operation are mapped and tested.
+- The live deployed `quick-endpoint` is version 2 with `verify_jwt=false`. Its current source is a public support-ticket POST relay; GET returns only a static health response and no longer reads recent support tickets. It still needs abuse/rate-limit review before production reliance. The earlier documentation describing a GET diagnostic that queried support tickets is stale for the current deployed source.
+- `game-entry` is version 2 with `verify_jwt=false`, as expected for a public game entry point; it only fetches the published HTML from the public bucket and returns 503 when the object is absent.
+- Supabase reports a duplicate `um_rooms` code index and multiple permissive policies. These are confirmed findings; no policy, index, function, bucket, or production data was modified during this audit.
+- Supabase migration history currently reports no registered migrations. Record future schema/security changes as reviewed migrations rather than silently relying on dashboard-only state.
+
+Release gate remains closed: populate and verify the server bucket, design least-privilege policies without breaking online modes, verify the support relay, and complete all browser/mobile acceptance checks first.

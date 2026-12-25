@@ -7,6 +7,7 @@ if(!A||!A.Screens||!A.Play||!A.G||!A.META||!A.ORDER)return;
 ["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp","News","askName","openAbout"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
 W.META=A.META;W.ORDER=A.ORDER;
 var S=W.Screens,P=W.Play;
+if(W.UMAssets&&typeof P.win==="function"&&!P.__umAssetVictoryHook){var originalWin=P.win;P.win=function(){try{W.UMAssets.playGameVictory(P.type||"default");}catch(_){}return originalWin.apply(this,arguments);};P.__umAssetVictoryHook=true;}
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;
@@ -103,7 +104,7 @@ function rememberGame(key){try{if(!W.DB||!W.META[key])return;var a=recentGames()
 function favoriteGames(){try{var a=W.DB&&W.DB.get("umPortal.favoriteGames",[]);if(!Array.isArray(a))return[];var seen={};return a.filter(function(k){if(!W.META[k]||seen[k])return false;seen[k]=1;return true;});}catch(e){return[];}}
 function toggleFavorite(key){if(!W.DB||!W.META[key])return false;var a=favoriteGames(),i=a.indexOf(key);if(i>=0)a.splice(i,1);else a.push(key);W.DB.set("umPortal.favoriteGames",a);return i<0;}
 function gameCard(key,onFavoriteChange){var m=W.META[key],wrap=el("div","um-game-wrap"),play=el("button","um-game");play.type="button";play.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';play.setAttribute("aria-label","Открыть игру "+m.n);play.addEventListener("click",function(){launch(key);});wrap.appendChild(play);var active=favoriteGames().indexOf(key)>=0,fav=button(active?"★":"☆",function(){toggleFavorite(key);if(onFavoriteChange)onFavoriteChange();},"um-fav-toggle");fav.type="button";fav.setAttribute("aria-label",(active?"Убрать из избранного ":"Добавить в избранное ")+m.n);fav.setAttribute("aria-pressed",active?"true":"false");wrap.appendChild(fav);return wrap;}
-function launch(key){function start(){try{P.startFree(key);rememberGame(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
+function launch(key){function start(){try{P.startFree(key);rememberGame(key);if(W.UMAssets)W.UMAssets.playGameMusic(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}function prepare(){if(W.UMAssets)W.UMAssets.preloadGame(key).then(start,start);else start();}try{if(W.Music)W.Music.start();if(W.askName)W.askName(prepare);else prepare();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
 function launchLevel(level){function start(){try{P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}}}
 function home(){
 if(oldMenu)oldMenu();

@@ -2079,3 +2079,10 @@
 2. Подключить physics world к одной аркадной/физической игре с явным dispose и тестом правил/кадров.
 3. Проверить каждую активную игру по матрице `docs/GAME_INVENTORY.md`, отдельно отметить графику, правила, touch, lifecycle и offline.
 4. Продолжить новые семейные игры и аркады отдельными модулями с тестами; не добавлять карточки без работающего движка.
+
+
+### Standalone delivery fix — 2026-12-25
+- CI выявил реальную интеграционную проблему: новый `engines/physics-engine.js` загружался из многфайлового портала, но отсутствовал в standalone-сборке, из-за чего `tests/standalone-build.test.cjs` находил соседний файл.
+- Исправлен `scripts/build-standalone.cjs`: physics engine теперь встраивается в HTML как `data-um-bundle="engines/physics-engine.js"`.
+- Усилен `tests/standalone-build.test.cjs`: standalone обязан содержать `UMPhysicsEngine` и `createWorld`, а также bundle marker.
+- Повторный CI для исправленного builder/test ещё ожидается; предыдущие failure относились к этому найденному отсутствию bundle, не к physics unit tests.

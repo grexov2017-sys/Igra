@@ -78,9 +78,10 @@
   }
   function preloadGame(gameKey) {
     return loadManifest().then(function () {
-      var items = [], game = (manifest.games || {})[gameKey] || {};
-      listEntries(game.images, items);
+      var items = [], sounds = [], game = (manifest.games || {})[gameKey] || {};
+      listEntries(game.images, items); listEntries(game.audio, sounds);
       var jobs = items.map(function (item) { return preloadImage(entryPath(item)); });
+      sounds.forEach(function (item) { jobs.push(preloadAudio(entryPath(item))); });
       return Promise.all(jobs);
     });
   }
@@ -104,6 +105,8 @@
       return audio.play().then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
     });
   }
+  function playGameMusic(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return game.music ? play("music", game.music, { loop: true }) : Promise.resolve(false); }
+  function playGameVictory(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return play("victory", game.victory || "default", { loop: false }); }
   function status() {
     return { manifestVersion: manifest.version, imageCount: Object.keys(manifest.images || {}).length,
       musicCount: Object.keys(group("music")).length, victoryCount: Object.keys(group("victory")).length,
@@ -117,6 +120,8 @@
     playMusic: function (name, options) { return play("music", name, options); },
     playVictory: function (name, options) { return play("victory", name, options); },
     playSfx: function (name, options) { return play("sfx", name, options); },
+    playGameMusic: playGameMusic,
+    playGameVictory: playGameVictory,
     stopMusic: stopMusic,
     setMuted: function (value) { muted = !!value; if (muted) stopMusic(); },
     status: status

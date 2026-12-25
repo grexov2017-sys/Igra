@@ -69,3 +69,28 @@ assert.match(playFlow, /if\(this\.mode==="level"&&this\.level<MAXLV\)\{Save\.d\.
 assert.ok(html.includes('on($("#winNext"),"click",function(){Play.next();});'),
   "The visible victory action must invoke the shared next-level handler");
 console.log("Nonogram solved-state → victory overlay → persisted next campaign level: OK");
+
+
+// Dedicated Nonogram campaign: fixed numbered seeds, saved progress, and
+// advancing only after a solved board. The ordinary 3,000-step marathon stays separate.
+const coreStart = html.indexOf("var Play={");
+const coreEnd = html.indexOf('on($("#winNext")', coreStart);
+assert.ok(coreStart >= 0 && coreEnd > coreStart, "Shared play controller must exist");
+const core = html.slice(coreStart, coreEnd);
+assert.match(core, /campaign=this\.mode==="level"\|\|this\.mode==="nono"/,
+  "Nonogram campaign generation must use the level-scaled deterministic seed path");
+assert.match(core, /if\(t==="nono"\)\{this\.startNonoLevel\(DB\.get\("um18\.nono\.campaign\.v1",1\)\);return;\}/,
+  "Opening Nonogram from the game catalog must resume its saved campaign level");
+assert.match(core, /startNonoLevel:function\(n\)[\s\S]*?DB\.set\("um18\.nono\.campaign\.v1",n\)[\s\S]*?this\.make\("nono",n,0\)/,
+  "Starting a Nonogram campaign level must clamp, persist and seed that exact level");
+assert.match(core, /if\(this\.mode==="nono"\)this\.variant=0;else this\.variant\+\+/,
+  "Restarting a Nonogram campaign level must preserve its puzzle seed");
+assert.match(core, /if\(this\.mode==="nono"\)\{[\s\S]*?this\.startNonoLevel\(this\.level\+1\)/,
+  "The Nonogram victory action must advance to the next numbered Nonogram level");
+assert.match(core, /if\(this\.mode==="nono"&&this\.level<MAXLV\)DB\.set\("um18\.nono\.campaign\.v1",this\.level\+1\)/,
+  "Winning must persist the next unlocked Nonogram level");
+assert.match(core, /НоноГрам · уровень "\+this\.level\+" \/ "\+MAXLV/,
+  "The Nonogram HUD must display the dedicated campaign level and progress");
+assert.match(core, /this\.mode==="nono"\?\(this\.level>=MAXLV\?"🏆 В меню":"Следующий уровень →"\)/,
+  "The victory screen must offer next level and end cleanly at level 3,000");
+console.log("Nonogram dedicated 1–3,000 campaign: resume, deterministic retry, victory unlock and next level OK");

@@ -90,7 +90,7 @@ function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return
 function card(cls){return el("section","card rise "+(cls||""));}
 function button(label,fn,cls){var b=el("button",cls||"um-portal-btn",label);b.type="button";b.addEventListener("click",fn);return b;}
 function showNav(which){
-active=which;D.body.classList.add("um-portal-on");
+active=which;D.body.classList.remove("um-game-immersive");D.body.classList.add("um-portal-on");
 if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
 nav.innerHTML="";
 var items=[["home","⌂","Главная"],["family","♟","Семья"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];

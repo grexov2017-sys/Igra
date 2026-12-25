@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),{chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
- const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:true,reducedMotion:"reduce"});
+ const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:false,reducedMotion:"reduce"});
  const page=await context.newPage(),errors=[],requests=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("request",r=>requests.push(r.url()));
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html",url=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  await page.route("**/*",route=>{const u=new URL(route.request().url());if(u.origin===origin||u.protocol==="data:"||u.protocol==="blob:"||(u.hostname==="cdn.jsdelivr.net"&&u.pathname==="/npm/three@0.160.0/build/three.module.js"))return route.continue();return route.abort();});

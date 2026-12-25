@@ -60,7 +60,7 @@ const {chromium}=require("playwright");
   await nav("Игры");
   const search=page.locator('#stage input[aria-label="Поиск игр"]');
   await search.waitFor();
-  assert.equal(await page.locator("#stage .um-game").count(),39,"catalogue contains 37 core games, Durak 3D and coloring);
+  assert.equal(await page.locator("#stage .um-game").count(),39,"catalogue contains 37 core games, Durak 3D and coloring");
   const cardMetrics=await page.locator("#stage .um-game").first().evaluate(x=>({height:x.getBoundingClientRect().height,icon:getComputedStyle(x.querySelector(".gico")).fontSize}));
   assert.ok(cardMetrics.height>=138,"game cards use the larger mobile layout");
   assert.ok(parseFloat(cardMetrics.icon)>=30,"game card icons are enlarged");

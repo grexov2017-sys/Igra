@@ -48,7 +48,7 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(await assets.playSfx("click"),true,"short sound effects start");
  assert.equal(played.filter(a=>!a.paused).length,3);
  assert.equal(assets.status().activeSounds,2,"victory and SFX are tracked until completion");
- played.find(a=>a.src==="assets/audio/music/victory/win.mp3").finish();
+ played.find(a=>a.src==="assets/audio/music/victory/win.mp3"&&!a.paused).finish();
  assert.equal(assets.status().activeSounds,1,"completed sound is removed from active tracking");
  assets.setMuted(true);
  assert.equal(await assets.playMusic("menu"),false,"mute blocks playback");

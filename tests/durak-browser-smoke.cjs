@@ -3,11 +3,14 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:false,reducedMotion:"reduce"});
- const page=await context.newPage(),errors=[],requests=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("request",r=>requests.push(r.url()));
+ const page=await context.newPage(),errors=[],requests=[],consoleErrors=[],failedRequests=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});page.on("request",r=>requests.push(r.url()));page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText||"failed"}));
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html",url=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===origin||u.protocol==="data:"||u.protocol==="blob:")return route.continue();if(u.hostname==="imlhbhmnmitryhonbqhl.supabase.co"&&u.pathname==="/storage/v1/object/public/game-assets/site/vendor/three.module.js"){const response=await route.fetch({url:"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"});return route.fulfill({response});}return route.abort();});
  try{
-  await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:20000});await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
+  await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
+  try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:20000});}
+  catch(error){const diagnostic=await page.evaluate(()=>({title:document.title,readyState:document.readyState,debug:!!window.__UM_DEBUG__,portal:!!window.__UM_PORTAL_SHELL__,hasMeta:!!window.META,hasPlay:!!window.Play,preload:window.__UM_PRELOAD__?{pct:window.__UM_PRELOAD__.pct,label:window.__UM_PRELOAD__.label,done:window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__.error}:null,scripts:Array.from(document.scripts).map(x=>x.src).filter(Boolean),body:document.body.innerText.slice(0,1200)}));console.error("PORTAL BOOT DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests},null,2));throw error;}
+  await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
   await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===39,null,{timeout:10000});
   const search=page.locator('#stage input[aria-label="Поиск игр"]');await search.fill("Дурак 3D");
   const card=page.locator("#stage .um-game").filter({hasText:"Дурак 3D"});await card.waitFor({timeout:5000});assert.equal(await card.count(),1);await card.click();

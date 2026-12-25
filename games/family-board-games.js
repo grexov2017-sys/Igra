@@ -8,7 +8,7 @@ if(root)root.FamilyBoardGames=api;
 function copyBoard(b){return b.map(function(r){return r.slice();});}
 function reversiInitial(){
 var b=Array.from({length:8},function(){return Array(8).fill(0);});
-b[3][3]=2;b[3][4]=1;b[4][3]=1;b[4][4]=2;
+b[3][3]=1;b[3][4]=2;b[4][3]=2;b[4][4]=1;
 return{version:1,kind:"reversi",size:8,board:b,currentPlayer:1,moves:0,passes:0,outcome:null};
 }
 var DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];

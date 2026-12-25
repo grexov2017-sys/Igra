@@ -53,9 +53,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
   const game=await page.evaluate(()=>{const f=document.querySelector('#stage iframe[title="Дурак 3D — Умный мозг"]'),g=f.contentWindow.UMDurakEngine.game,r=f.contentWindow.UMDurakEngine.rules;return{players:g.s.players.length,deck:g.s.room.deck,cards:r.validateCardConservation(g.s,g.s.room.deck),offline:f.contentWindow.document.getElementById("netLabel").textContent};});
   assert.ok(game.players>=2);assert.ok(game.cards.ok,"card conservation: "+JSON.stringify(game.cards));assert.match(game.offline,/ОФЛАЙН/);
   assert.deepEqual(errors,[]);assert.ok(!frameRequests.some(x=>/supabase\.co\/(?:rest|realtime|auth)\//i.test(x.url)),"Durak iframe must not contact Supabase data or realtime APIs: "+JSON.stringify(frameRequests));
-  await child.locator("#btnBrand").click();
+  await page.locator("#um-durak-back").click();
   await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden&&!document.body.classList.contains("um-game-immersive"),null,{timeout:5000});
   assert.equal(await page.locator(selector).count(),0);assert.ok(await page.locator('#stage input[aria-label="Поиск игр"]').count());assert.deepEqual(errors,[]);
-  console.log("Durak 3D browser smoke: "+entry+"; offline bot party; 4K WebGL buffer; touch/pinch guards; isolated exit; project Storage dependency only; no Supabase data/realtime traffic.");
+  console.log("Durak 3D browser smoke: "+entry+"; offline bot party; adaptive WebGL quality; touch/pinch guards; host catalog exit; project Storage dependency only; no Supabase data/realtime traffic.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -39,7 +39,16 @@ assert.equal(engine.activeCount,1,"Canvas2D renderer is registered for lifecycle
 assert.equal(typeof renderer.getProfile,"function");
 renderer.stop();
 assert.equal(engine.activeCount,0,"stopping Canvas2D renderer releases lifecycle registration");
-assert.equal(typeof engine.frameLoop,"function");
+assert.equal(typeof engine.animateElement,"function");
+let cancelCalled=false,completed=0,animationEvents={};
+const mockAnimation={addEventListener:function(name,fn){animationEvents[name]=fn;},cancel:function(){cancelCalled=true;if(animationEvents.cancel)animationEvents.cancel();}};
+const motion=engine.animateElement({animate:function(){return mockAnimation;}},[{opacity:0},{opacity:1}],{duration:200,onComplete:function(){completed++;}});
+assert.ok(motion,"WAAPI animation handle is returned");
+assert.equal(engine.activeCount,1,"WAAPI animation is registered for cleanup");
+motion.stop();
+assert.equal(cancelCalled,true,"stop cancels the underlying Web Animation");
+assert.equal(completed,1,"completion callback runs when a WAAPI animation is stopped");
+assert.equal(engine.activeCount,0,"stopped WAAPI animation releases lifecycle registration");
 let frames=0;
 const loop=engine.frameLoop(frame=>{frames++;assert.ok(frame.delta>=0&&frame.delta<=50);return frames<2;});
 assert.equal(engine.activeCount,1,"frame loop registers its lifecycle controller");

@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Install pinned runtime libraries for server hosting
         run: |
-          npm install --prefix .server-build --no-save --ignore-scripts three-r128@npm:three@0.128.0 three@0.160.0 @supabase/supabase-js@2 esbuild
+          npm install --prefix .server-build --no-save --ignore-scripts three-r128@npm:three@0.128.0 three@0.160.0 @supabase/supabase-js@2.121.0 esbuild@0.28.2
       - name: Prepare local vendor bundles
         run: |
           mkdir -p vendor

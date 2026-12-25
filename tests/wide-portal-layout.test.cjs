@@ -3,6 +3,8 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const css=fs.readFileSync(path.join(__dirname,"..","portal","portal-shell.css"),"utf8");
+const shell=fs.readFileSync(path.join(__dirname,"..","portal","portal-shell.js"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"..","Hello World.html"),"utf8");
 assert.match(css,/@media\s*\(min-width:\s*1100px\)/,"wide desktop layout breakpoint must exist");
 assert.match(css,/#app\{width:calc\(100vw - 156px\);max-width:3600px;margin:0 20px 0 136px/,"desktop app must use the available wide viewport beside the side navigation");
 assert.match(css,/#umPortalNav\{left:18px;top:50%;bottom:auto;transform:translateY\(-50%\);width:100px/,"desktop navigation must become a vertical side rail");
@@ -10,4 +12,8 @@ assert.match(css,/@media\s*\(min-width:\s*1500px\)[\s\S]*?grid-template-columns:
 assert.match(css,/@media\s*\(min-width:\s*2200px\)[\s\S]*?grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/,"4K catalog must expand to six columns");
 assert.match(css,/@media\s*\(min-width:\s*1100px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)/,"wide layout must respect reduced-motion preference");
 assert.match(css,/@media\s*\(max-width:\s*380px\)/,"existing narrow-phone layout must remain");
-console.log("Wide desktop, 4K catalog, side navigation and reduced-motion contracts: OK");
+assert.match(shell,/heading\("Экспедиция"\)[\s\S]*?W\.EXP\.banner\(\)/,"portal home must expose the expedition route instead of the marathon CTA");
+assert.doesNotMatch(shell,/Продолжить марафон/,"portal home must not advertise the legacy marathon");
+assert.match(html,/Экспедиция: День /,"the 30-day expedition must use its new name");
+assert.match(html,/30-дневная экспедиция/,"expedition screen must not retain marathon branding");
+console.log("Wide desktop, 4K catalog, side navigation, reduced-motion and expedition contracts: OK");

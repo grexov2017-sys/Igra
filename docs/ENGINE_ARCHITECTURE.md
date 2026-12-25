@@ -25,3 +25,11 @@ engines/braincoin-engine.js — отдельный адаптер над сущ�
 - Исторические игровые адаптеры в Hello World.html и games/extra-games.js пока остаются legacy runtime. Не считать их разделёнными движками только по наличию отдельного каталога или карточки.
 - Переносить по одному домену за проход: сначала чистый rules core + тесты, затем UI adapter, lifecycle cleanup, multi-file smoke, standalone bundle. Не менять ключи сохранения и публичные точки входа Play.startFree, Play.startLevel, Screens.*.
 - Онлайн-движки и серверную валидацию не подключать на HTML-этапе; отдельно утвердить threat model и серверный этап после приёмки.
+
+## Рендеринг и анимация — первый слой
+- `engines/render-core.js` определяет профиль качества по размеру viewport, DPR, доступной памяти/ядрам, экономии трафика и `prefers-reduced-motion`. Профиль ограничивает размер framebuffer до 4096 px по стороне и около 8,3 млн пикселей, поэтому 4K-экран поддерживается без безусловного выделения тяжёлого буфера на телефонах.
+- `engines/canvas2d-renderer.js` — 2D backend с ResizeObserver, DPR scaling, паузой в скрытой вкладке и обязательным dispose.
+- `engines/webgl2-renderer.js` — WebGL2 backend с проверкой доступности, shader/program helpers и освобождением GPU ресурсов.
+- `engines/animation-engine.js` — общий API качества, tween, фабрики renderer и остановки активных задач; `engines/rendering.css` — общие поверхности/адаптивные стили.
+- Все модули локальные и встраиваются в автономную сборку; внешние CDN и удалённые ассеты не обязательны.
+- Это фундамент миграции, а не утверждение, что все старые эффекты уже переписаны. Legacy CSS/RAF эффекты переводятся группами с визуальными и lifecycle-тестами; при отсутствии WebGL2 используется Canvas2D/DOM fallback.

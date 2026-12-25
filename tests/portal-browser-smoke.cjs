@@ -307,10 +307,10 @@ const {chromium}=require("playwright");
      const ceiling=await page.evaluate(()=>{Math.random=window.__bubbleRandom;delete window.__bubbleRandom;return{shots:Play.state?.shots,missStreak:Play.state?.missStreak,ceilingDrops:Play.state?.ceilingDrops,over:Play.state?.over,rows:Play.state?.rows?.length};});
      if(ceiling.shots!==5||ceiling.ceilingDrops!==1||ceiling.missStreak!==0||ceiling.over||ceiling.rows!==8)failures.push("bubbles: five misses did not shift the ceiling down safely: "+JSON.stringify(ceiling));
      await page.evaluate(()=>{const s=Play.state;G.bubbles.draw(s);const b=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-board]'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:2,clientX:x,clientY:y}));b.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:2,clientX:x,clientY:y}));window.__bubbleLifecycleState=s;});
-     await page.waitForFunction(()=>window.__bubbleLifecycleState?._bubbleRaf>0,{timeout:3000});
+     await page.waitForFunction(()=>window.__bubbleLifecycleState?._bubbleAnimation?.running===true,{timeout:3000});
      await page.evaluate(()=>G.bubbles.stop(window.__bubbleLifecycleState));
-     const stopped=await page.evaluate(()=>({raf:window.__bubbleLifecycleState?._bubbleRaf,projectile:!!window.__bubbleLifecycleState?._bubbleProjectile,effectTimer:window.__bubbleLifecycleState?._bubbleEffectsTimer}));
-     if(stopped.raf!==0||stopped.projectile||stopped.effectTimer)failures.push("bubbles: active projectile/animation resources were not released on stop: "+JSON.stringify(stopped));
+     const stopped=await page.evaluate(()=>({animation:!!window.__bubbleLifecycleState?._bubbleAnimation,projectile:!!window.__bubbleLifecycleState?._bubbleProjectile,effectTimer:window.__bubbleLifecycleState?._bubbleEffectsTimer}));
+     if(stopped.animation||stopped.projectile||stopped.effectTimer)failures.push("bubbles: active projectile/animation resources were not released on stop: "+JSON.stringify(stopped));
      await page.evaluate(()=>G.bubbles.draw(Play.state));
     }
     if(key==="anagram"){

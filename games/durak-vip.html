@@ -556,7 +556,7 @@ body[data-screen="table"] #chatFeed{display:flex}
 window.__ready=false;
 window.__fatal=function(m){document.getElementById('fatalMsg').textContent=m;document.getElementById('fatal').classList.add('show');document.getElementById('loader').classList.add('hide');};
 window.__watch=setTimeout(function(){if(!window.__ready)window.__fatal('Подготовка 3D-сцены не завершилась вовремя. Проверьте доступность серверных игровых ресурсов и перезапустите игру.');},25000);
-window.addEventListener('error',function(e){if(!window.__ready&&e.message)window.__fatal('Ошибка запуска: '+e.message);});
+window.addEventListener('error',function(e){if(!window.__ready&&e.message){var where=e.filename?(' ['+e.filename+':'+(e.lineno||0)+':'+(e.colno||0)+']'):'';var stack=e.error&&e.error.stack?' '+String(e.error.stack).slice(0,900):'';window.__fatal('Ошибка запуска: '+e.message+where+stack);}});
 (function(){
  function stopPinch(e){
   if(e.type==='touchmove'&&(!e.touches||e.touches.length<2))return;

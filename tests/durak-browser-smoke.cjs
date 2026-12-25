@@ -1,22 +1,14 @@
 "use strict";
-const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:false,reducedMotion:"reduce"});
  const page=await context.newPage(),errors=[],requests=[],frameRequests=[],consoleErrors=[],failedRequests=[],badResponses=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});page.on("request",r=>{requests.push(r.url());try{if(r.frame().parentFrame())frameRequests.push({url:r.url(),frame:r.frame().url()});}catch(_){}});page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText||"failed"}));page.on("response",r=>{if(r.status()>=400)badResponses.push({url:r.url(),status:r.status()});});
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html",url=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
- const threeModulePath=path.join(path.dirname(require.resolve("three")),"three.module.js");
- const threeModule=fs.readFileSync(threeModulePath,"utf8");
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
   if(u.origin===origin||u.protocol==="data:"||u.protocol==="blob:")return route.continue();
   if(u.hostname==="imlhbhmnmitryhonbqhl.supabase.co"){
-   if(u.pathname==="/storage/v1/object/public/game-assets/site/vendor/three.module.js")
-    return route.fulfill({status:200,contentType:"application/javascript",body:threeModule});
-   if(u.pathname.startsWith("/rest/v1/"))
-    return route.fulfill({status:200,contentType:"application/json",body:"[]"});
-   if(u.pathname.startsWith("/storage/v1/object/public/"))
-    return route.fulfill({status:404,contentType:"text/plain",body:"optional test asset not seeded"});
+   if(u.pathname.startsWith("/storage/v1/object/public/")||u.pathname.startsWith("/rest/v1/"))return route.continue();
   }
   return route.abort();
  });

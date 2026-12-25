@@ -1,0 +1,3 @@
+# Game image assets
+
+Place original or properly licensed game illustrations, board textures, sprites and backgrounds here. Use descriptive stable filenames and register each asset in `assets/manifest.json` under `images` and the owning game key under `games`. Do not add hotlinked image URLs. Record source, creator, license, attribution text, modification status and SHA-256 in `docs/THIRD_PARTY_ASSETS.md` before shipping.

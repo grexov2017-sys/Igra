@@ -3070,14 +3070,13 @@ loader(90,'Раскуриваем сигару…');await sleep(20);
 World.mode('lobby');World.hall(HALLS.find(h=>h.skin===Store.d.eq.table)?.id||'nostra');
 let ema=16,tuned=false,lastRender=0;
 World.r.setAnimationLoop(ts=>{
-if(World.softwareRenderer&&ts-lastRender<66)return;lastRender=ts;
 const dt=Math.min(World.clock.getDelta(),0.05),t=World.clock.elapsedTime;
 World.tick(dt,t);Cards.update(dt,t);Gifts.update(dt,t);Emo.update(dt);Shop.tick(dt);
 const now=performance.now();Game.update(now);
 const bar=$('#timerBar');
 if(Game.s&&Game.dl){const f=clamp((Game.dl-now)/(Game.s.room.speed*1000),0,1);bar.style.width=(f*100)+'%';bar.classList.toggle('hot',f<0.3);$('#timerWrap').style.opacity=1;}
 else{bar.style.width='100%';bar.classList.remove('hot');$('#timerWrap').style.opacity=0.25;}
-FX.render(World.sc,World.cam,t);
+if(!World.softwareRenderer||ts-lastRender>=250){FX.render(World.sc,World.cam,t);lastRender=ts;}
 ema=ema*0.94+dt*1000*0.06;
 if(!tuned&&Store.d.set.q!=='low'&&t>7&&ema>42){tuned=true;World.r.setPixelRatio(Math.min(1.5,devicePixelRatio));FX.resize();}
 if(Store.d.set.q!=='low'){

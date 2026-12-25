@@ -13,6 +13,7 @@ on:
       - portal/**
       - projects/**
       - tests/portal-browser-smoke.cjs
+      - tests/matches-results.test.cjs
       - tests/standalone-build.test.cjs
       - tests/standalone-browser-smoke.cjs
       - tests/memory-lifecycle.test.cjs

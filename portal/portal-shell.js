@@ -111,7 +111,7 @@ function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
-hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
+hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b class="um-braincoin-balance">'+(profile.coins||0)+' '+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+'</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
 r.appendChild(heading("Семейный клуб"));
 var familyHero=card("um-family-home");familyHero.innerHTML='<div class="um-family-hero-icon">♟🎲🃏</div><div><b>Собирайтесь за одним игровым столом</b><p>Настольные, карточные и командные игры для семьи — дома и на расстоянии.</p></div>';
@@ -179,11 +179,11 @@ drawList();
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
 var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"];
-c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
+c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold um-braincoin-balance" id="umShopWallet">'+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+' '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
 function draw(){
-var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);
+var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.innerHTML=(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+" "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);
 tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";b.setAttribute("aria-pressed",tab===name?"true":"false");tabs.appendChild(b);});
 items.innerHTML="";
 var data=[],kind="";
@@ -198,7 +198,7 @@ data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
 var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
 b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));b.setAttribute("aria-pressed",it.selected?"true":"false");
-b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
+b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+' '+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙"))+(it.r?" · "+it.r:"")+'</small>';
 if(it.css)b.style.backgroundImage="linear-gradient(180deg,rgba(8,12,16,.18),rgba(8,12,16,.88)),"+it.css;
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){

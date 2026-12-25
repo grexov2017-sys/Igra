@@ -36,3 +36,8 @@
 
 ## Запланированные аудиослоты
 После добавления лицензированных/оригинальных файлов заполнить: menu loop; gameplay logic/words/arcade loops; victory stings; click/correct/wrong/board move/level-up/explosion SFX. Слоты не считаются файлами до фактической поставки.
+
+
+## Automated legal/integrity gate
+
+`scripts/verify-assets.cjs` runs in CI. It rejects missing files, unregistered binaries, paths outside `assets/`, missing creator/source/license data, unconfirmed redistribution/commercial use, absent CC attribution, missing BY-SA acknowledgement, and SHA-256 mismatch. It checks MP3/PNG/JPEG/WebP file signatures. Empty folders and empty manifest slots are permitted; they are not reported as shipped content. `tests/asset-manifest.test.cjs` exercises the acceptance and rejection cases.

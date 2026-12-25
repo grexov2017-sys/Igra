@@ -328,7 +328,7 @@ draw:function(S){
    var highPlan=backgammonTurnSearch(highPos,[1,6]);
    checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
    var doublesPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
-   doublesPos.p[20]=-1;
+   doublesPos.p[4]=-1;
    var doublesPlan=backgammonTurnSearch(doublesPos,[1,1,1,1]);
    checks.doublesUseFour=!!(doublesPlan.used===4&&doublesPlan.moves.length===4&&doublesPlan.moves.every(function(m){return m.die===1;}));
    var blockedPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};

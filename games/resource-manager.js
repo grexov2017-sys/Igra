@@ -19,7 +19,7 @@
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
     if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
-        /[?#\\u0000-\\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
+        /[?#\u0000-\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
     var parts = path.split("/");
     return parts.length >= 2 && parts.every(function (part, index) {
       return index === 0 ? part === "assets" : !!part && part !== "." && part !== "..";

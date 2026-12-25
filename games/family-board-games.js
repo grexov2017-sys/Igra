@@ -182,6 +182,69 @@ var passes=state.passes+1,outcome=passes>=state.playerCount?dominoOutcome(state.
 return{version:1,kind:"domino",playerCount:state.playerCount,hands:state.hands.map(function(h){return h.slice();}),drawPile:[],chain:state.chain.map(function(t){return{id:t.id,a:t.a,b:t.b};}),currentPlayer:outcome?player:(player+1)%state.playerCount,openingTileId:state.openingTileId,passes:passes,turns:state.turns+1,outcome:outcome};
 }
 
+
+var LUDO_PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+var LUDO_HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]];
+var LUDO_BASE=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
+var LUDO_COLORS=["#22d3ee","#f59e0b","#a78bfa","#4ade80"],LUDO_NAMES=["Голубые","Золотые","Фиолетовые","Зелёные"];
+function ludoCoord(player,progress,token){
+if(progress<0)return LUDO_BASE[player][token];
+if(progress>=57)return[7,7];
+if(progress>=51)return LUDO_HOME[player][Math.min(5,progress-51)];
+return LUDO_PATH[(LUDO_STARTS[player]+progress)%52];
+}
+function mountLudo(){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
+var stage=D.getElementById("stage");if(!stage)return false;
+var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
+var state=ludoInitial(2),playerCount=2,bonusSix=true,bonusCapture=true;
+function node(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function render(){
+stage.innerHTML="";
+var root=node("section","um-family-board-screen um-ludo-screen");
+var top=node("div","um-fbg-top"),back=node("button","um-fbg-back","← Семейный клуб");back.type="button";back.addEventListener("click",function(){if(W.Screens&&W.Screens.family)W.Screens.family();});top.appendChild(back);top.appendChild(node("span","um-fbg-status","● ЛОКАЛЬНО · 2–4 ИГРОКА"));root.appendChild(top);
+root.appendChild(node("h1","um-fbg-title","Лудо"));
+var status=state.outcome?"🏆 Победили "+LUDO_NAMES[state.outcome.winner]+"!": "Ход: "+LUDO_NAMES[state.currentPlayer]+(state.pendingRoll!==null?" · выпало "+state.pendingRoll:" · бросьте кубик");
+root.appendChild(node("p","um-fbg-turn",status));
+var controls=node("div","um-ludo-settings");
+var countLabel=node("label","","Игроков: "),count=node("select","");
+for(var n=2;n<=4;n++){var opt=node("option","",String(n));opt.value=String(n);if(n===playerCount)opt.selected=true;count.appendChild(opt);}
+count.disabled=state.turns>0;count.addEventListener("change",function(){playerCount=Number(count.value);state=ludoInitial(playerCount,{bonusOnSix:bonusSix,bonusOnCapture:bonusCapture});render();});countLabel.appendChild(count);controls.appendChild(countLabel);
+var six=node("label","um-ludo-check"),sixInput=node("input","");sixInput.type="checkbox";sixInput.checked=bonusSix;sixInput.disabled=state.turns>0;sixInput.addEventListener("change",function(){bonusSix=sixInput.checked;state=ludoInitial(playerCount,{bonusOnSix:bonusSix,bonusOnCapture:bonusCapture});render();});six.appendChild(sixInput);six.appendChild(node("span","","Бонус за 6"));controls.appendChild(six);
+var capture=node("label","um-ludo-check"),captureInput=node("input","");captureInput.type="checkbox";captureInput.checked=bonusCapture;captureInput.disabled=state.turns>0;captureInput.addEventListener("change",function(){bonusCapture=captureInput.checked;state=ludoInitial(playerCount,{bonusOnSix:bonusSix,bonusOnCapture:bonusCapture});render();});capture.appendChild(captureInput);capture.appendChild(node("span","","Бонус за выбивание"));controls.appendChild(capture);root.appendChild(controls);
+var board=node("div","um-ludo-board");board.setAttribute("role","grid");board.setAttribute("aria-label","Поле Лудо с четырьмя базами и центральным финишем");
+var cells=[];
+for(var rr=0;rr<15;rr++)for(var cc=0;cc<15;cc++){
+var cell=node("div","um-ludo-cell");cell.setAttribute("role","gridcell");
+if(rr<6&&cc<6)cell.classList.add("base","base-0");
+else if(rr<6&&cc>8)cell.classList.add("base","base-1");
+else if(rr>8&&cc>8)cell.classList.add("base","base-2");
+else if(rr>8&&cc<6)cell.classList.add("base","base-3");
+if(rr===7&&cc===7)cell.classList.add("finish");
+if(LUDO_PATH.some(function(p){return p[0]===rr&&p[1]===cc;}))cell.classList.add("track");
+for(var hp=0;hp<4;hp++)if(LUDO_HOME[hp].some(function(p){return p[0]===rr&&p[1]===cc;}))cell.classList.add("home-lane","home-"+hp);
+if(LUDO_SAFE.some(function(idx){var p=LUDO_PATH[idx];return p[0]===rr&&p[1]===cc;}))cell.classList.add("safe");
+cells.push(cell);board.appendChild(cell);
+}
+function cellAt(coord){return cells[coord[0]*15+coord[1]];}
+for(var p=0;p<playerCount;p++)for(var k=0;k<4;k++){
+var progress=state.tokens[p][k],coord=ludoCoord(p,progress,k),legal=p===state.currentPlayer&&state.pendingRoll!==null&&ludoLegalMoves(state).indexOf(k)>=0;
+var token=node("button","um-ludo-token p"+p+(legal?" legal":"")+(progress===57?" finished":""),String(k+1));token.type="button";token.style.setProperty("--token-color",LUDO_COLORS[p]);token.setAttribute("aria-label",LUDO_NAMES[p]+", фишка "+(k+1)+(progress<0?", в базе":", позиция "+(progress+1))+(legal?", доступный ход":""));
+token.disabled=!legal||!!state.outcome;
+token.addEventListener("click",function(player,index){return function(){try{state=applyLudoMove(state,index,player);render();}catch(e){if(W.toast)W.toast(e.message);}};}(p,k));
+cellAt(coord).appendChild(token);
+}
+root.appendChild(board);
+var actions=node("div","um-fbg-actions"),roll=node("button","um-portal-btn primary","🎲 Бросить кубик");roll.type="button";roll.disabled=!!state.outcome||state.pendingRoll!==null;roll.addEventListener("click",function(){try{state=applyLudoRoll(state,1+Math.floor(Math.random()*6));render();}catch(e){if(W.toast)W.toast(e.message);}});actions.appendChild(roll);
+var reset=node("button","um-portal-btn","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){state=ludoInitial(playerCount,{bonusOnSix:bonusSix,bonusOnCapture:bonusCapture});render();});actions.appendChild(reset);root.appendChild(actions);
+var hint=state.outcome?"Партия завершена. Начните новую, чтобы сыграть ещё раз.":state.pendingRoll!==null?(ludoLegalMoves(state).length?"Выберите подсвеченную фишку.":"Нет доступного хода — очередь перейдёт автоматически."):"Выведите фишку из базы шестёркой. На безопасных клетках соперник не может вас выбить. Для финиша нужно точное число.";
+root.appendChild(node("p","um-fbg-help",hint));
+var legend=node("div","um-ludo-legend");for(var q=0;q<playerCount;q++){var li=node("span","");li.style.setProperty("--token-color",LUDO_COLORS[q]);li.textContent=LUDO_NAMES[q];legend.appendChild(li);}root.appendChild(legend);
+stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
+
 function mountSnakesLadders(){
 var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
 var stage=D.getElementById("stage");if(!stage)return false;var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
@@ -244,6 +307,6 @@ snakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
 ludoInitial:ludoInitial,ludoSquare:ludoSquare,ludoLegalMoves:ludoLegalMoves,applyLudoRoll:applyLudoRoll,applyLudoMove:applyLudoMove,
 createDominoState:createDominoState,dominoLegalMoves:dominoLegalMoves,applyDominoOpening:applyDominoOpening,applyDominoPlace:applyDominoPlace,applyDominoDraw:applyDominoDraw,applyDominoPass:applyDominoPass,
 startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},
-startSnakesLadders:mountSnakesLadders
+startSnakesLadders:mountSnakesLadders,startLudo:mountLudo
 };
 });

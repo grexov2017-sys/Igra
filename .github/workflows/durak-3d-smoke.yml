@@ -45,16 +45,17 @@ jobs:
         run: node scripts/build-standalone.cjs
       - name: Verify standalone distribution structure
         run: node tests/standalone-build.test.cjs
-      - name: Serve the local portal
+      - name: Serve and verify Durak 3D in both portal builds
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/durak-http.log 2>&1 &
+          test -s "$GITHUB_WORKSPACE/games/durak-rules.js"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >/tmp/durak-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for i in {1..20}; do
-            if curl -fsS http://127.0.0.1:8765/Hello%20World.html >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:8765/Hello%20World.html >/dev/null; then break; fi
             sleep 1
           done
-          cat /tmp/durak-http.log
-          exit 1
-      - name: Verify Durak 3D in multi-file portal
-        run: PORTAL_FILE='Hello World.html' node tests/durak-browser-smoke.cjs
-      - name: Verify Durak 3D in standalone HTML
-        run: PORTAL_FILE='dist/Igra-standalone.html' node tests/durak-browser-smoke.cjs
+          curl -fsS http://127.0.0.1:8765/games/durak-rules.js -o /tmp/durak-rules-served.js
+          grep -q 'UMDurakRules' /tmp/durak-rules-served.js
+          PORTAL_FILE='Hello World.html' node tests/durak-browser-smoke.cjs
+          PORTAL_FILE='dist/Igra-standalone.html' node tests/durak-browser-smoke.cjs

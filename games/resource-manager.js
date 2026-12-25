@@ -7,73 +7,13 @@
   if (W.UMAssets) return;
   var ROOT = "assets/";
   var FALLBACK = {
-    "version": 1,
-    "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
-    "images": {
-      "waterCaustics": {
-        "path": "assets/images/games/water/caustics.png"
-      },
-      "waterNormal": {
-        "path": "assets/images/games/water/normal.png"
-      }
-    },
-    "audio": {
-      "music": {
-        "menu": {
-          "path": "assets/audio/music/menu/menu-loop.mp3"
-        },
-        "level": {
-          "path": "assets/audio/music/gameplay/level-loop.mp3"
-        },
-        "logic": {
-          "path": "assets/audio/music/gameplay/logic-loop.mp3"
-        },
-        "words": {
-          "path": "assets/audio/music/gameplay/words-loop.mp3"
-        },
-        "arcade": {
-          "path": "assets/audio/music/gameplay/arcade-loop.mp3"
-        }
-      },
-      "victory": {
-        "default": {
-          "path": "assets/audio/music/victory/default-win.mp3"
-        },
-        "level": {
-          "path": "assets/audio/music/victory/level-win.mp3"
-        }
-      },
-      "sfx": {
-        "click": {
-          "path": "assets/audio/sfx/click.mp3"
-        },
-        "correct": {
-          "path": "assets/audio/sfx/correct-answer.mp3"
-        },
-        "wrong": {
-          "path": "assets/audio/sfx/wrong-answer.mp3"
-        },
-        "move": {
-          "path": "assets/audio/sfx/board-move.mp3"
-        },
-        "levelUp": {
-          "path": "assets/audio/sfx/level-up.mp3"
-        },
-        "explosion": {
-          "path": "assets/audio/sfx/explosion.mp3"
-        }
-      }
-    },
-    "games": {
-      "sea": {
-        "images": [
-          "assets/images/games/water/caustics.png",
-          "assets/images/games/water/normal.png"
-        ]
-      }
-    },
-    "licenses": [],
-    "buildId": "um-assets-manifest-v1"
+    version: 1,
+    buildId: "um-assets-manifest-v2",
+    policy: "No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.",
+    images: {},
+    audio: { music: {}, victory: {}, sfx: {} },
+    games: {},
+    licenses: []
   };
   var manifest = FALLBACK, manifestPromise = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;

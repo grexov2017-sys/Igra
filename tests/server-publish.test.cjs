@@ -14,5 +14,6 @@ assert.ok(edge.includes('<base href=') && edge.includes('"Content-Type": "text/h
 assert.ok(edge.includes('status: 503') && edge.includes('Cache-Control": "no-store"'), "Missing server build must fail visibly without serving a partial app");
 assert.ok(workflow.includes('workflow_dispatch:'), "Server upload must be an explicit manual workflow");
 assert.ok(workflow.includes('secrets.SUPABASE_SERVICE_ROLE_KEY'), "Privileged upload key must remain a GitHub Actions secret");
+assert.ok(workflow.includes("@supabase/supabase-js@2.121.0") && workflow.includes("esbuild@0.28.2"), "Server build dependencies must be pinned to exact versions");
 assert.ok(workflow.includes('vendor/three.module.js') && workflow.includes('vendor/supabase-js.mjs'), "Server publication must package local Three.js and Supabase client bundles");
 console.log("Server publication checks passed: secret-only upload, full runtime tree, vendor packaging and script-capable server entry.");

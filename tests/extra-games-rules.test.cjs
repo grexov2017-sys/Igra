@@ -32,6 +32,8 @@ assert.ok(source.includes("backgammonHasFartherChecker(S,S.turn,from)"),"human m
 assert.ok(source.includes("backgammonHasFartherChecker(pos,-1,from)"),"AI search and legal moves use the mirrored blue-side rule");
 assert.ok(source.includes("checks.oversizeBearOffDirections"),"browser self-test covers both mirrored oversize directions");
 assert.ok(source.includes("checks.doublesUseFour")&&source.includes("checks.closedPointBlocks")&&source.includes("checks.exactBearOff")&&source.includes("checks.oversizeBearingOffUsesHighestPoint"),"Backgammon self-test covers doubles, blocked points, exact bearing off and oversize bearing off");
+assert.ok(source.includes("function backgammonLegalTurnMoves(state)")&&source.includes("allowed=backgammonLegalTurnMoves(S)")&&source.includes("function hasMove(){return backgammonLegalTurnMoves(S).length>0;}"),"human Backgammon moves are validated against a complete maximum-dice turn plan");
+assert.ok(source.includes("backgammonLegalTurnMoves(S).find(function(m){return m.from===from&&m.off;})"),"human bearing-off must follow the legal turn plan");
 const backgammon=G.backgammon.gen();
 assert.ok(source.includes("function backgammonSelfTest()")&&source.includes("window.UMBackgammonRules={turnSearch:backgammonTurnSearch"),"Backgammon exposes its deterministic search self-test when the game engine initializes; the browser smoke executes it.");
 backgammon._bgAiTimer=12345;

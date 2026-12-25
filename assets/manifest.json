@@ -56,7 +56,14 @@
       }
     }
   },
-  "games": {},
+  "games": {
+    "sea": {
+      "images": [
+        "assets/images/games/water/caustics.png",
+        "assets/images/games/water/normal.png"
+      ]
+    }
+  },
   "licenses": [],
   "buildId": "um-assets-manifest-v1"
 }

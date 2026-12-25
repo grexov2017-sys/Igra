@@ -26,7 +26,7 @@ function frameLoop(onFrame,options){
  if(options.autoStart!==false)start();
  return api;
 }
-function createCanvas(canvas,draw,options){if(!root.Canvas2DRenderer)throw new Error("Canvas2DRenderer module is not loaded");var r=root.Canvas2DRenderer.create(canvas,draw,options);active.add(r);var dispose=r.dispose;r.dispose=function(){dispose();active.delete(r);};return r;}
+function createCanvas(canvas,draw,options){if(!root.Canvas2DRenderer)throw new Error("Canvas2DRenderer module is not loaded");var r=root.Canvas2DRenderer.create(canvas,draw,options);active.add(r);var stop=r.stop,dispose=r.dispose;r.stop=function(){stop();active.delete(r);};r.dispose=function(){dispose();active.delete(r);};return r;}
 function createWebGL(canvas,options){if(!root.WebGL2Renderer)throw new Error("WebGL2Renderer module is not loaded");return root.WebGL2Renderer.create(canvas,options);}
 function disposeAll(){Array.from(active).forEach(function(x){if(x&&x.stop)x.stop();else if(x&&x.dispose)x.dispose();});active.clear();}
 var api={version:"1.0.0",quality:profileFor,capabilities:Core.capabilities,tween:tween,frameLoop:frameLoop,createCanvas:createCanvas,createWebGL:createWebGL,disposeAll:disposeAll,setReducedMotion:function(value){reduced=!!value;},get reducedMotion(){return reduced;},get activeCount(){return active.size;}};

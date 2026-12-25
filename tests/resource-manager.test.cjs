@@ -90,7 +90,8 @@ vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Pro
  assert.equal(requiredPuzzleImages.length,10,"all ten initially unlocked category images are required before launch");
  assert.equal(puzzleImages.length,10,"preloader actually loads one image from each of the ten puzzle themes");
  assert.ok(puzzleImages.every(path=>path.startsWith("assets/puzzles/")),"puzzle image requests stay on the project server");
- const incompletePuzzleWindow={...puzzleWindow,UMJigsawCommonsSeed:{target:1000,themes:{nature:puzzleSeed.themes.nature}}};
+ const incompletePuzzleWindow={location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},URL,AbortController,setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,UMJigsawCommonsSeed:{target:1000,themes:{nature:puzzleSeed.themes.nature}},
+  fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>({version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{}})}):({ok:true,arrayBuffer:async()=>new ArrayBuffer(128)})};
  vm.runInNewContext(source,{window:incompletePuzzleWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
  await assert.rejects(incompletePuzzleWindow.UMAssets.preloadGame("jigsaw"),/complete 1,000-image server catalog/,"incomplete puzzle catalog blocks launch");
 

@@ -59,6 +59,8 @@ jobs:
         run: node tests/nonogram-campaign.test.js
       - name: Verify all Mines campaign levels and first-click safety
         run: node tests/mines-campaign.test.js
+      - name: Verify mobile usability batch 1
+        run: node tests/mobile-usability-batch.test.cjs
       - name: Verify Wordle duplicate-letter scoring and hard mode
         run: node tests/wordle-rules.test.js
       - name: Verify Wordle page-level adapter lifecycle

@@ -1,0 +1,14 @@
+"use strict";
+const fs=require("fs"),assert=require("assert");
+const html=fs.readFileSync("Hello World.html","utf8");
+const slv=fs.readFileSync("games/slovolov.js","utf8");
+assert.match(slv,/\.slv-grid\{width:100%;max-width:none;gap:2px/);
+assert.match(slv,/\.slv-cell\{font-size:clamp\(15px/);
+assert.match(html,/var kbW=W;/);
+assert.match(html,/var kh=clamp\(Math\.round\(kw\*1\.8\),46,64\)/);
+assert.match(html,/cg-kbd/);assert.match(html,/cg-kkey/);
+assert.match(html,/\.tz-g\{height:min\(68vh,680px\)!important/);
+assert.match(html,/\.tz-ctl button\{height:64px;min-height:64px/);
+assert.match(html,/var base=225,step=3\+/);
+assert.match(html,/body\[data-game="snake"\] #stage>\.sn-card/);
+console.log("Mobile usability batch 1 contracts passed.");

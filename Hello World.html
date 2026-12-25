@@ -4691,6 +4691,16 @@ c.appendChild(fa);
 var mp=E("div","cg-map"),mpEls={};
 S.uniq.slice().sort().forEach(function(ch){var sp=E("span","empty",esc(ch)+"<b>·</b>");mp.appendChild(sp);mpEls[ch]=sp;});
 c.appendChild(mp);
+var kbd=E("div","cg-kbd"),activeInp=null,keyRows=["ЙЦУКЕНГШЩЗХ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮ"];
+inputs.forEach(function(o){o.inp.setAttribute("inputmode","none");o.inp.addEventListener("focus",function(){activeInp=o.inp;});o.inp.addEventListener("click",function(){activeInp=o.inp;});});
+function cgKey(v){
+if(!activeInp||activeInp.readOnly){activeInp=null;for(var q=0;q<inputs.length;q++)if(!inputs[q].inp.readOnly){activeInp=inputs[q].inp;break;}}
+if(!activeInp)return;
+if(v==="⌫"){activeInp.value="";activeInp.focus();return;}
+activeInp.value=v;activeInp.dispatchEvent(new Event("input",{bubbles:true}));
+}
+keyRows.forEach(function(row){var line=E("div","cg-krow");row.split("").forEach(function(ch){var b=E("button","cg-kkey",ch);b.type="button";b.setAttribute("aria-label","Буква "+ch);b.onclick=function(){cgKey(ch);};line.appendChild(b);});kbd.appendChild(line);});
+var last=E("div","cg-krow"),del=E("button","cg-kkey cg-del","⌫");del.type="button";del.onclick=function(){cgKey("⌫");};last.appendChild(del);kbd.appendChild(last);c.appendChild(kbd);
 c.appendChild(E("div","note","Автор: "+esc(S.author)+" · верная буква открывает все её вхождения. Частые буквы сверху -- начни с них: обычно О, Е, А, И."));
 S.ui.root=c;S.ui.inputs=inputs;S.ui.encs=encs;S.ui.chip=c._chip;S.ui.map=mpEls;},
 function(){
@@ -7658,8 +7668,8 @@ return{x:R.int(-A+60,A-60),y:R.int(-A+60,A-60),r:20,h:42,p:0};}
 // Keep the first level at normal speed for every difficulty; scale only later-level acceleration.
 // Free-play uses the same base speed and accelerates by round; the legacy tempo field does not alter the opening pace.
 function speedFor(c,lvl,round){
-var base=151,step=8+Math.max(0,c.diff||0)*2;
-return base+(lvl>0?Math.min(120,Math.max(0,lvl-1)*step):Math.min(80,round*5));}
+var base=225,step=3+Math.max(0,c.diff||0);
+return base+(lvl>0?Math.min(105,Math.max(0,lvl-1)*step):Math.min(60,round*3));}
 function gen(c){
 var R=(c&&c.rng)?c.rng:rngOf(seedOf(c.level||1,"sn15",c.variant||0));
 var lvl=Play.mode==="level"?(c.level||1):0;
@@ -15681,14 +15691,14 @@ var fs=doc.body.classList.contains("fs");
 var W=Math.max(240,(stage.clientWidth||win.innerWidth)-14);
 var H=Math.max(300,stage.clientHeight||win.innerHeight-150);
 var gap=5,kg=4;
-var kbW=Math.min(W,560);
+var kbW=W;
 var kw=Math.max(14,Math.floor((kbW-12*kg)/13));
-var kh=clamp(Math.round(kw*1.5),38,54);
+var kh=clamp(Math.round(kw*1.8),46,64);
 var kbH=3*kh+2*kg;
 var acts=u.root.querySelector(".acts"),two=fs,actH=two?86:34;
 var task=u.root.querySelector(".task");
 if(task)task.style.display=fs?"flex":"none";
-var pad=fs?16:32;
+var pad=fs?8:12;
 var fixed=pad+26+(fs?30:0)+18+actH;
 var px=Math.floor((H-fixed-kbH-5*gap)/6);
 if(px<28&&two){two=false;actH=34;fixed=pad+26+(fs?30:0)+18+actH;px=Math.floor((H-fixed-kbH-5*gap)/6);}
@@ -15704,8 +15714,8 @@ t.style.width=px+"px";t.style.height=px+"px";
 t.style.borderRadius=rad+"px";
 t.style.fontSize=Math.round(px*.5)+"px";}
 u.kb.style.width=kbW+"px";u.kb.style.maxWidth=kbW+"px";
-var lf=clamp(Math.min(Math.round(kh*.44),Math.floor(kw*.95)),10,22);
-var wf=clamp(Math.min(Math.round(kh*.32),Math.floor(kw*1.9)),9,14);
+var lf=clamp(Math.min(Math.round(kh*.52),Math.floor(kw*1.05)),14,25);
+var wf=clamp(Math.min(Math.round(kh*.36),Math.floor(kw*2.0)),10,16);
 u.keyList.forEach(function(b){
 var wide=b.classList.contains("w");
 b.style.height=kh+"px";b.style.minHeight=kh+"px";
@@ -32526,5 +32536,43 @@ W.addEventListener("resize",function(){if(S&&UI)scale(S);});
 <script src="games/jigsaw-catalog.js"></script>
 <script src="games/extra-games.js"></script>
 <script src="portal/portal-shell.js"></script>
+<style id="umMobileUsabilityBatch1">
+body[data-game="wordsearch"] #stage{min-height:0;overflow:auto}
+.slv-game{width:100%;max-width:none;height:100%;min-height:0;box-sizing:border-box;padding:4px 5px 8px;display:flex;flex-direction:column;gap:4px}
+.slv-title{font-size:clamp(18px,4.8vw,23px);margin:2px 0}
+.slv-sub,.slv-help{display:none!important}
+.slv-progress{margin:4px 0}
+.slv-board-wrap{width:100%;box-sizing:border-box;padding:3px;flex:0 0 auto}
+.slv-grid{width:100%;max-width:none;gap:2px}
+.slv-cell{font-size:clamp(15px,calc(92vw / var(--slv-size)),26px);border-radius:4px}
+.slv-words{margin:5px 0;gap:5px}
+.slv-word{padding:5px 7px;font-size:11px}
+.slv-actions{margin-top:5px;gap:6px}
+.slv-btn{min-height:44px}
+body[data-game="wordle"] #stage{min-height:0;overflow:hidden}
+body[data-game="wordle"] #stage>.wl-card{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important}
+body[data-game="wordle"] .wl-card .wlk{width:100%!important;max-width:none!important}
+body[data-game="wordle"] .wl-card .wlkey{min-height:46px;touch-action:manipulation}
+.cg-kbd{display:grid;gap:5px;width:min(100%,620px);margin:12px auto 0;padding:0 2px}
+.cg-krow{display:flex;justify-content:center;gap:4px}
+.cg-kkey{flex:1;min-width:0;min-height:clamp(42px,7.2vw,56px);border:1px solid #ffffff24;border-radius:10px;background:linear-gradient(145deg,#26345e,#16203c);color:#f4f7ff;font-size:clamp(14px,3.8vw,19px);font-weight:900;touch-action:manipulation}
+.cg-kkey:active{transform:scale(.94);background:#22d3ee44}
+.cg-kkey.cg-del{max-width:90px;background:linear-gradient(145deg,#56314b,#2c1c38)}
+body[data-game="tetris"] #stage{min-height:0;overflow:hidden}
+body[data-game="tetris"] #stage>.tz{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;justify-content:space-between}
+body[data-game="tetris"] .tz-b{flex:1 1 auto;min-height:0;align-items:center}
+body[data-game="tetris"] .tz-g{height:min(68vh,680px)!important;width:auto!important;aspect-ratio:1/2!important;max-width:100%!important;min-height:260px}
+body[data-game="tetris"] .tz-ctl{gap:8px;margin-top:10px}
+body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px;font-size:27px;border-radius:14px}
+body[data-game="snake"] #stage{display:flex;min-height:0;overflow:hidden}
+body[data-game="snake"] #stage>.sn-card{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important}
+body[data-game="snake"] .sn-stage{flex:1 1 auto;min-height:240px}
+body[data-game="snake"] .sn-cv{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-height:650px){
+ body[data-game="tetris"] .tz-g{height:min(60vh,520px)!important;min-height:210px}
+ body[data-game="tetris"] .tz-ctl button{height:52px;min-height:52px}
+ body[data-game="snake"] .sn-stage{min-height:180px}
+}
+</style>
 </body>
 </html>

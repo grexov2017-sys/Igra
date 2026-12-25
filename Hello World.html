@@ -16732,6 +16732,8 @@ catch(e){clearTimeout(guard);once(0);}
 }
 wait(10000,function(){
 if(_booted)return;
+var _preloadState=win.__UM_PRELOAD__;
+if(_preloadState&&(!_preloadState.done||_preloadState.error))return;
 try{
 if(sessionStorage.getItem("um12.heal"))return;
 sessionStorage.setItem("um12.heal","1");
@@ -18825,37 +18827,32 @@ try{thmFixOld();thmGenOverride();}catch(e){}
 <script id="umBootWatch">
 (function(){
 "use strict";
-function kill(){
-var s=document.getElementById("splash");if(!s)return;
-try{s.classList.add("off");}catch(e){}
-s.style.opacity="0";s.style.pointerEvents="none";
-setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},700);
-}
 function menu(){
+var P=window.__UM_PRELOAD__;
+if(!P||!P.done||P.error)return false;
 var A=window.__UM_DEBUG__;if(!A)return false;
 try{if(A.Play&&!A.Play.state&&A.Screens&&A.Screens.menu){A.Screens.menu();return true;}}catch(e){}
 return false;
 }
-var tries=0,t0=Date.now(),HOLD=5000,CAP=15000;
-function holdKill(){
-(function w(){
+function waitForGate(){
+(function poll(){
 var P=window.__UM_PRELOAD__;
-if((P&&P.done)||Date.now()-t0>CAP){kill();return;}
-setTimeout(w,180);})();}
+if(P&&(P.done||P.error))return;
+setTimeout(poll,180);
+})();
+}
 function tick(){
-var A=window.__UM_DEBUG__;
-if(A){menu();holdKill();return;}
+var P=window.__UM_PRELOAD__,A=window.__UM_DEBUG__;
+if(P&&P.error)return;
+if(A){if(P&&P.done)menu();else waitForGate();return;}
 if(tries++<40){setTimeout(tick,150);return;}
-var st=document.getElementById("stage");
-if(st&&!st.children.length){
-st.innerHTML='<div class="card"><div class="big-ico">⚠️</div><div class="task">Не удалось запустить ядро</div><div class="acts"><button class="btn btn-p" type="button" onclick="location.reload()">🔄 Перезапустить</button></div></div>';
+/* Keep the welcome screen in place; the preload gate owns the actionable failure message and retry. */
+waitForGate();
 }
-holdKill();
-}
+var tries=0;
 function arm(){setTimeout(tick,900);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arm);
 else arm();
-setTimeout(kill,CAP+500);
 })();
 </script>
 <style id="gxProCSS">

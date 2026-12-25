@@ -1240,6 +1240,34 @@ const {chromium}=require("playwright");
   await familyCta.click();
   await page.waitForFunction(()=>document.querySelector("#stage .um-family-hero")!==null,{timeout:3000});
   assert.match(await page.locator("#stage").innerText(),/Один стол\. Вся семья\./,"Family Club opens from the home dashboard");
+  // Reversi: legal opening move flips the enclosed disc; board remains square on mobile.
+  await nav("Семья");
+  const reversiCard=page.locator("#stage .um-family-game").filter({hasText:"Реверси"});
+  assert.equal(await reversiCard.count(),1,"Reversi is available in Family Club");
+  await reversiCard.locator("button").click();
+  await page.waitForSelector("#stage .um-fbg-board.rev");
+  assert.equal(await page.locator("#stage .um-fbg-board.rev .um-fbg-cell").count(),64,"Reversi renders an 8x8 board");
+  const revGeometry=await page.locator("#stage .um-fbg-board.rev").evaluate(e=>{const r=e.getBoundingClientRect();return{w:r.width,h:r.height};});
+  assert.ok(Math.abs(revGeometry.w-revGeometry.h)<3,"Reversi board preserves square geometry");
+  const revCells=page.locator("#stage .um-fbg-board.rev .um-fbg-cell");
+  await revCells.nth(20).click();
+  assert.ok((await revCells.nth(20).getAttribute("class")).includes("p1"),"Reversi legal move places player one disc");
+  assert.ok((await revCells.nth(28).getAttribute("class")).includes("p1"),"Reversi legal move flips the enclosed opponent disc");
+  await page.locator("#stage .um-fbg-back").click();
+  await page.waitForSelector("#stage .um-family-hero");
+  // Gomoku: legal stone placement and a 15x15 square board.
+  const gomokuCard=page.locator("#stage .um-family-game").filter({hasText:"Гомоку"});
+  assert.equal(await gomokuCard.count(),1,"Gomoku is available in Family Club");
+  await gomokuCard.locator("button").click();
+  await page.waitForSelector("#stage .um-fbg-board.gom");
+  const gomCells=page.locator("#stage .um-fbg-board.gom .um-fbg-cell");
+  assert.equal(await gomCells.count(),225,"Gomoku renders a 15x15 board");
+  const gomGeometry=await page.locator("#stage .um-fbg-board.gom").evaluate(e=>{const r=e.getBoundingClientRect();return{w:r.width,h:r.height};});
+  assert.ok(Math.abs(gomGeometry.w-gomGeometry.h)<3,"Gomoku board preserves square geometry");
+  await gomCells.nth(112).click();
+  assert.ok((await gomCells.nth(112).getAttribute("class")).includes("p1"),"Gomoku accepts a legal stone placement");
+  await page.locator("#stage .um-fbg-back").click();
+  await page.waitForSelector("#stage .um-family-hero");
   await nav("Главная");
   // Dedicated Nonogram campaign: catalog resume, stable retry, solve, unlock, and next level.
   await page.evaluate(()=>DB.del("um18.nono.campaign.v1"));

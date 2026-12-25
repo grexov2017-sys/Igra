@@ -1971,3 +1971,6 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - `qualityFor()` ограничивает framebuffer по dimension/pixel budget, учитывает DPR, CPU, deviceMemory, saveData и reduced motion. Это предотвращает перегрузку мобильных устройств и позволяет работать на 4K дисплеях при наличии подходящего GPU/браузера.
 - Добавлен unit test для 4K профиля, мобильного low profile, reduced motion и конфигурации canvas.
 - Это архитектурный фундамент: все старые CSS keyframes, SVG/Canvas сцены и RAF циклы не объявляются мигрированными до индивидуального переноса и browser visual review.
+
+### Gems — первая миграция частиц на общий Canvas2D renderer
+В `Hello World.html` частицы и лучи Gems переведены на `UMAnimationEngine.createCanvas`; старый ручной RAF удалён, шаг симуляции использует delta time, число частиц ограничивается профилем качества, а reduced-motion отключает декоративные частицы. Renderer освобождается при пересборке UI и остановке игры. Добавлен отдельный регрессионный тест и CI шаг.

@@ -53,7 +53,7 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   await waitForVisualIdle(20000);
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
-  assert.equal(await page.locator("#umPortalNav button").count(),5,"five portal destinations");
+  assert.equal(await page.locator("#umPortalNav button").count(),6,"six portal destinations including Family Club");
   assert.equal(await page.evaluate(()=>Object.keys(META).length),38,"37 core games plus the coloring album are registered");
   async function nav(name){await page.locator("#umPortalNav button").filter({hasText:name}).click();}
   await nav("Игры");

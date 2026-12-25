@@ -64,13 +64,13 @@ function render(){
 stage.innerHTML="";var root=node("section","um-family-board-screen "+(reversi?"um-reversi":"um-gomoku"));
 var top=node("div","um-fbg-top"),bk=node("button","um-fbg-back","← Семейный клуб");bk.type="button";bk.addEventListener("click",back);top.appendChild(bk);top.appendChild(node("span","um-fbg-status","● ЛОКАЛЬНО · БЕЗ ИНТЕРНЕТА"));root.appendChild(top);
 root.appendChild(node("h1","um-fbg-title",reversi?"Реверси":"Гомоку"));
-var status=state.outcome?(state.outcome.type==="draw"?"Ничья! Поле заполнено.":reversi?(state.outcome.winner?"Победил игрок "+state.outcome.winner+"!":"Ничья по количеству фишек!"):"Победил игрок "+state.outcome.winner+"!"):"Ход игрока "+state.currentPlayer;
+var status=state.outcome?(state.outcome.type==="draw"?"Ничья! Поле заполнено.":reversi?(state.outcome.winner?"Победил игрок "+state.outcome.winner+"!":"Ничья по количеству фишек!"):"Победил игрок "+state.outcome.winner+"!"):(reversi&&state.passes?"Игрок "+(state.currentPlayer===1?2:1)+" пропускает ход · ход игрока "+state.currentPlayer:"Ход игрока "+state.currentPlayer);
 root.appendChild(node("p","um-fbg-turn",status));
 if(reversi){var sc=reversiScore(state.board),scores=node("div","um-fbg-scores");scores.appendChild(node("b","p1","Игрок 1 · "+sc[1]));scores.appendChild(node("b","p2","Игрок 2 · "+sc[2]));root.appendChild(scores);}
-var board=node("div","um-fbg-board "+(reversi?"rev":"gom"));board.style.setProperty("--board-size",state.size);
+var board=node("div","um-fbg-board "+(reversi?"rev":"gom"));board.style.setProperty("--board-size",state.size);var legal=reversi?reversiLegalMoves(state):[];
 for(var r=0;r<state.size;r++)for(var c=0;c<state.size;c++){
-var v=state.board[r][c],cell=node("button","um-fbg-cell"+(v?" p"+v:""));
-cell.type="button";cell.setAttribute("aria-label","Строка "+(r+1)+", столбец "+(c+1)+(v?", игрок "+v:" пусто"));cell.disabled=!!state.outcome||!!v;
+var v=state.board[r][c],isLegal=reversi&&legal.some(function(p){return p[0]===r&&p[1]===c;}),cell=node("button","um-fbg-cell"+(v?" p"+v:"")+(isLegal?" legal":""));
+cell.type="button";cell.setAttribute("aria-label","Строка "+(r+1)+", столбец "+(c+1)+(v?", игрок "+v:" пусто"));cell.disabled=!!state.outcome||!!v|| (reversi&&!isLegal);
 if(reversi)cell.addEventListener("click",function(row,col){return function(){try{state=applyReversiMove(state,row,col,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(r,c));
 else cell.addEventListener("click",function(row,col){return function(){try{state=applyGomokuMove(state,row,col,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(r,c));
 board.appendChild(cell);

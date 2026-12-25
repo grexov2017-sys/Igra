@@ -18,8 +18,12 @@
   var manifest = FALLBACK, manifestPromise = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
-    return typeof path === "string" && path.indexOf(ROOT) === 0 &&
-      path.indexOf("..") < 0 && !/^(?:https?:|data:|blob:|file:)/i.test(path);
+    if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
+        /[?#\\u0000-\\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
+    var parts = path.split("/");
+    return parts.length >= 2 && parts.every(function (part, index) {
+      return index === 0 ? part === "assets" : !!part && part !== "." && part !== "..";
+    });
   }
   function entryPath(entry) {
     var p = typeof entry === "string" ? entry : entry && entry.path;
@@ -89,6 +93,10 @@
       return Promise.all(jobs);
     });
   }
+  function forgetSound(audio) {
+    var index = activeSounds.indexOf(audio);
+    if (index >= 0) activeSounds.splice(index, 1);
+  }
   function stopMusic() {
     if (!activeMusic) return;
     try { activeMusic.pause(); activeMusic.currentTime = 0; } catch (_) {}
@@ -105,13 +113,39 @@
       audio.preload = "auto";
       audio.loop = kind === "music" && options.loop !== false;
       audio.volume = Math.max(0, Math.min(1, Number(options.volume == null ? 0.65 : options.volume)));
-      if (kind === "music") activeMusic = audio; else activeSounds.push(audio);
-      var playback; try { playback = audio.play(); } catch (_) { if (kind === "music" && activeMusic === audio) activeMusic = null; return Promise.resolve(false); }
-      return Promise.resolve(playback).then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
+      if (kind === "music") activeMusic = audio;
+      else {
+        activeSounds.push(audio);
+        var onEnded = function () { forgetSound(audio); };
+        if (audio.addEventListener) audio.addEventListener("ended", onEnded, { once: true });
+        else audio.onended = onEnded;
+      }
+      var playback;
+      try { playback = audio.play(); }
+      catch (_) {
+        if (kind === "music" && activeMusic === audio) activeMusic = null;
+        if (kind !== "music") forgetSound(audio);
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(playback).then(function () { return true; }).catch(function () {
+        if (kind === "music" && activeMusic === audio) activeMusic = null;
+        if (kind !== "music") forgetSound(audio);
+        return false;
+      });
     });
   }
-  function playGameMusic(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return game.music ? play("music", game.music, { loop: true }) : Promise.resolve(false); }
-  function playGameVictory(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return play("victory", game.victory || "default", { loop: false }); }
+  function playGameMusic(gameKey) {
+    return loadManifest().then(function () {
+      var game = (manifest.games || {})[gameKey] || {};
+      return game.music ? play("music", game.music, { loop: true }) : false;
+    });
+  }
+  function playGameVictory(gameKey) {
+    return loadManifest().then(function () {
+      var game = (manifest.games || {})[gameKey] || {};
+      return play("victory", game.victory || "default", { loop: false });
+    });
+  }
   function status() {
     return { manifestVersion: manifest.version, imageCount: Object.keys(manifest.images || {}).length,
       musicCount: Object.keys(group("music")).length, victoryCount: Object.keys(group("victory")).length,

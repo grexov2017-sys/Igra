@@ -2043,3 +2043,13 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Next: rerun mobile smoke, fix the Backgammon test harness deterministically, then continue per-game QA. No backend/server was connected and no user save data was touched.
 
 - Follow-up commit `9ad5d0edc0ce921ce25f85c93349c48882580079`: Backgammon browser smoke now stubs dice randomness and dispatches the UI click synchronously in one browser evaluation, then reads the same state snapshot. This removes timing between separate automation calls while preserving checks for tied reroll, higher opening die and both dice. Await fresh mobile CI before treating this as verified.
+
+
+### Контрольная точка CI — 2026-12-25 (HEAD 166f828)
+- Рабочая ветка подтверждена: `redesign/portal-foundation`, HEAD `166f8282490daa6eb3a3dce7210bcb4f627449ef`; `main` не менялся.
+- Portal Static Checks run `51765434133`: SUCCESS, 69/69 шагов на этом HEAD.
+- Coloring Album Checks run `51765247987`: SUCCESS, 11/11 шагов (проверка на более раннем commit `9c1820e2d311799bbd2745499bf34c804459c71a`).
+- Portal Mobile Browser Smoke run `51765434063` на текущем HEAD: multi-file smoke всех 37 основных игр прошёл; standalone bundle structure и standalone offline bundle checks прошли; автономный browser smoke всех 37 игр + coloring всё ещё IN_PROGRESS на шаге `Verify standalone HTML offline with all 37 core games plus coloring`. На последней проверке ошибок не зафиксировано, но job не завершён; screenshot upload и standalone publication ещё не выполнены.
+- Jigsaw live catalog run `51765027383` всё ещё IN_PROGRESS на commit `4a9e66bfbc7b8bf816c2eb0bdcee714a34a9d48f`, который старше текущего HEAD. Это длительная последовательная Openverse-проверка (лимит запросов 3.1 секунды); её нельзя считать актуальной приёмкой текущей ветки. Статический manifest по-прежнему содержит 1000 уникальных ID/URL, 10 категорий по 100, но это не заменяет свежую live-проверку и визуальную/юридическую проверку каждого изображения.
+- Мобильный Chromium smoke не равен физической Android Chrome/WebView-приёмке. Сервер/Supabase не подключать до завершения локальной приёмки и отдельного разрешения.
+- Следующий шаг: получить завершение текущего standalone smoke; если workflow зависнет/упадёт, извлечь конкретный failing step/log, исправить причину и повторить на актуальном HEAD. Затем отдельно актуализировать live catalog audit и продолжить индивидуальную матрицу правил/визуала всех 37 игр. Не объявлять весь проект готовым по этим частичным CI.

@@ -80,6 +80,8 @@
     return loadManifest().then(function () {
       var items = [], sounds = [], game = (manifest.games || {})[gameKey] || {};
       listEntries(game.images, items); listEntries(game.audio, sounds);
+      if (game.music) sounds.push(entryPath(group("music")[game.music]));
+      if (game.victory) sounds.push(entryPath(group("victory")[game.victory]));
       var jobs = items.map(function (item) { return preloadImage(entryPath(item)); });
       sounds.forEach(function (item) { jobs.push(preloadAudio(entryPath(item))); });
       return Promise.all(jobs);

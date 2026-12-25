@@ -35,7 +35,12 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
 (async()=>{
  const assets=window.UMAssets;
  assert.ok(assets,"asset manager is exposed");
+ const earlyMusic=assets.playGameMusic("chess");
+ const earlyVictory=assets.playGameVictory("chess");
  await assets.loadManifest();
+ assert.equal(await earlyMusic,true,"game music waits for an asynchronously loading manifest");
+ assert.equal(await earlyVictory,true,"game victory waits for an asynchronously loading manifest");
+ assets.setMuted(true);assets.setMuted(false);played.length=0;
  assert.equal(assets.status().manifestVersion,1);
  assert.equal(assets.imageUrl("board"),"assets/images/games/board.svg");
  assert.equal(assets.imageUrl("unsafe"),null,"external image URLs are rejected");

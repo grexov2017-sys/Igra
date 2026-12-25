@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Install pinned runtime libraries for server hosting
         run: |
-          npm install --prefix .server-build --no-save --ignore-scripts three-r128@npm:three@0.128.0 three@0.160.0 @supabase/supabase-js@2.121.0 esbuild@0.28.2 sharp@0.34.5
+          npm install --prefix .server-build --no-save --no-audit --no-fund three-r128@npm:three@0.128.0 three@0.160.0 @supabase/supabase-js@2.121.0 esbuild@0.28.2 sharp@0.34.5
       - name: Mirror 1,000 curated puzzle images to server-owned WebP files
         run: node scripts/mirror-jigsaw-assets.cjs
       - name: Prepare local vendor bundles

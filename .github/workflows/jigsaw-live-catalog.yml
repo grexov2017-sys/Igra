@@ -1,19 +1,20 @@
-name: Jigsaw live catalog verification
+name: Jigsaw curated catalog integration
 on:
   push:
     branches:
       - redesign/portal-foundation
     paths:
       - games/jigsaw-catalog.js
+      - games/jigsaw-commons-catalog.js
       - tests/jigsaw-live-catalog.cjs
       - .github/workflows/jigsaw-live-catalog.yml
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  verify-live-catalog:
+  verify-curated-catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,5 +22,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Query Openverse live API and validate 1,000 unique licensed images
+      - name: Validate 1,000 curated Commons images, runtime normalization and offline restore
         run: node tests/jigsaw-live-catalog.cjs

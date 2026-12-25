@@ -16,6 +16,8 @@ assert.ok(src.includes('sub.textContent=kind==="win"?"ПОЗДРАВЛЯЕМ! Т
 assert.ok(src.includes('kind==="win"?"🔄 Ещё раз":"🔄 Повторить"'),"result screen provides a retry action");
 assert.ok(src.includes('next.style.display=kind==="win"?"":"none"'),"defeat cannot accidentally advance the campaign");
 assert.ok(src.includes("A.Play._matchesResultScreens=true"),"result wrappers install once");
+assert.ok(src.includes('A.Play.next=function(){if(this.type!=="matches")return baseNext.apply(this,arguments);'),"Matches next action advances its own campaign instead of the portal game order");
+assert.ok(src.includes("this.set(make(P.cur));"),"Matches next action loads the next deterministic level");
 assert.ok(src.includes('if(match)decorateResult("win",detail)'),"Matches victory decorates the existing win flow");
 assert.ok(src.includes('if(match)decorateResult("lose",detail||title)'),"Matches defeat decorates the existing lose flow");
 assert.match(src,/if\(st\.used>=st\.limit\)\{snd\("bad"\);vb\(50\);lose\(st\);\}/,"using all moves without solving opens the defeat flow");

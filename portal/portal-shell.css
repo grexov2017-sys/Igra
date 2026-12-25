@@ -296,6 +296,8 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 .um-domino-stock{text-align:center;color:#8fa4c4;font-size:11px;margin:8px}
 @media(max-width:600px){.um-domino-screen{padding:8px}.um-domino-chain-wrap{padding:8px;border-radius:12px}.um-domino-hand-tile{min-width:43px;min-height:54px}.um-domino-scores{gap:5px}.um-domino-score{padding:6px 8px}}
 
+/* Prevent two-finger pinch zoom on active game screens while preserving one-finger scrolling. */
+body.um-game-immersive,body.um-game-immersive #app,body.um-game-immersive #stage{touch-action:pan-x pan-y;overscroll-behavior:contain}
 /* Universal immersive game viewport. Browser Fullscreen API remains user-gesture-only. */
 body.um-game-immersive{min-height:100dvh;min-height:100vh}
 body.um-game-immersive #app{width:100%;max-width:none;min-height:100dvh;min-height:100vh;margin:0;padding-left:max(8px,var(--sl));padding-right:max(8px,var(--sr))}

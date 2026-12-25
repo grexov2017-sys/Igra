@@ -16,6 +16,15 @@ assert.equal(s.owners[0][0],2,"the player closing the fourth side claims the box
 assert.equal(s.scores[2],1);
 assert.equal(s.currentPlayer,2,"closing a box grants an extra turn");
 assert.equal(g.edgeCount(s),4);
+let double=g.createState(2);
+double.h[0][0]=1;double.h[1][0]=1;double.v[0][0]=1;
+double.h[0][1]=2;double.h[1][1]=2;double.v[0][2]=2;
+double.moves=6;double.currentPlayer=1;
+double=g.applyMove(double,{type:"v",row:0,col:1},1);
+assert.equal(double.scores[1],2,"one shared edge can award two adjacent boxes");
+assert.equal(double.owners[0][0],1);
+assert.equal(double.owners[0][1],1);
+assert.equal(double.currentPlayer,1,"double-box capture grants one extra turn, not two");
 let m=g.createState(2);
 const seq=[["h",0,0,1],["v",0,0,2],["h",1,0,1],["v",0,1,2],["h",0,1,1],["v",0,2,2],["h",1,1,1],["v",1,1,2],["h",2,0,1],["v",1,0,2],["h",2,1,1],["v",1,2,2]];
 for(const [type,row,col] of seq)m=g.applyMove(m,{type,row,col},m.currentPlayer);

@@ -2005,3 +2005,12 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Важно: это первый общий runtime слой на общем game mount, не доказательство визуальной приёмки всех 37 игр. Нужны CI, браузерный smoke и индивидуальная матрица по ключам. Android/WebView не проверялся.
 - План параллельных потоков записан в `docs/WORK_PLAN.md`: winter runtime, simulation/physics, family board rules/AI, arcade, puzzle/content, QA/release, architecture/performance.
 - `main`, backend, Supabase, production и пользовательские сохранения не затрагивались.
+
+
+### Physics/simulation foundation — 2026-12-25
+- Добавлен `engines/physics-engine.js`, API `UMPhysicsEngine` 1.0.0. Поддерживает circle/box bodies, static bodies, gravity, acceleration, friction, restitution, circle-circle/box-box collisions, bounds collision response, fixed timestep world, capped substeps, add/remove/clear/dispose.
+- Подключён в `Hello World.html` рядом с общими rendering engines.
+- Добавлен `tests/physics-engine.test.cjs`: проверяет столкновения кругов/коробок, отражение от границ, гравитацию, fixed-step, frame cap, очистку мира и запрет add после dispose.
+- Portal Static Checks дополнен запуском physics tests и `node --check engines/physics-engine.js`.
+- Commits: engine `fe030a91826c5c2ae54862029654bedab2326abe`; HTML loader `f5f48547561549c9bcc053e34cd592efa20f3096`; CI `74b9ac07db606e6c14252e589c662b9a882d2f29`; test `6ec2c79aed852c586ab751633385ff4253d43573`.
+- Важно: это общая физическая основа, пока не интегрированная в каждую игру. Физику применять только там, где она соответствует жанру. CI для новых коммитов и mobile smoke на момент записи выполняются.

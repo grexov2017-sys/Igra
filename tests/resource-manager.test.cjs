@@ -49,5 +49,10 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(assets.status().activeMusic,false,"mute stops background music");
  assert.ok(played.every(a=>a.paused),"mute stops victory and short sound effects too");
  assert.equal(await assets.playMusic("missing"),false,"missing optional audio is harmless");
- console.log("Resource manager: local path allowlist, lazy preload, per-game music, victory, SFX and mute OK");
+ const fileWindow={location:{protocol:"file:"},setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false})};
+ vm.runInNewContext(fs.readFileSync("games/resource-manager.js","utf8"),{window:fileWindow,document:{},Promise,Object,Array,Number,Math,String});
+ await fileWindow.UMAssets.loadManifest();
+ assert.equal(fileWindow.UMAssets.imageUrl("waterCaustics"),"assets/images/games/water/caustics.png","downloaded file:// build uses embedded local manifest");
+ assert.equal(fileWindow.UMAssets.status().musicCount,5,"offline fallback includes registered background tracks");
+ console.log("Resource manager: local path allowlist, lazy preload, offline manifest, per-game music, victory, SFX and mute OK");
 })().catch(error=>{console.error(error);process.exitCode=1;});

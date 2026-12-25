@@ -1874,3 +1874,14 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - The third hint still applies the full remaining verified path, one legal move at a time, and completes through the existing win handler. Preview timers are isolated and cleared on completion/stop; tapping during preview cancels it safely. No storage keys or generator rules changed.
 - Added `tests/matches-hints.test.cjs` for complete multi-step preview, no mutation during preview, and full auto-solve on the third hint.
 - Commits: source `0dc0cdfea0844782e6668d5f310e1c7cdaa92f17`; focused test `273cf699cf4ebd174d594942bd4f70f63ca87aed`; plan `5ab586e29250381727270a64d332f39ccd44180b`. Awaiting current CI workflow results; no runtime/Android acceptance claim is made.
+
+
+### Сверка веток и перенос полезных исходников — 2026-12-25
+
+- Зафиксирована полная стратегия продукта в `docs/PROJECT_STRATEGY.md`; `docs/WORK_PLAN.md` дополнен обязательным порядком исполнения.
+- Сверены 12 нерабочих refs с деревом `redesign/portal-foundation`. Отчёт по веткам, перенесённым и исключённым файлам: `docs/BRANCH_CONSOLIDATION.md`.
+- В рабочую ветку точечно добавлен 31 полезный файл из `release-38-games`: 17 SVG-иллюстраций, 2 игровых/вспомогательных JS-модуля, 1 проверочный скрипт, 8 регрессионных тестов и 3 документа по ассетам/визуальной системе. Главный HTML и существующие игровые движки не заменялись.
+- Не переносились старые HTML-снимки, APK, устаревшие планы, backend migration и старые workflow. Supabase/server не менялись.
+- Инструмент GitHub в этой сессии не предоставляет операции удаления веток; поэтому удаление веток или файлов из других refs не выполнялось. `main` не менялся. Не заявлять, что лишние ветки уже удалены.
+- Import CI run: https://github.com/grexov2017-sys/Igra/actions/runs/51730679995; на момент проверки queued. Нужен результат завершения до интеграции новых модулей.
+- Следующий шаг: проверить CI, затем проверить импортированные тесты/ассеты на соответствие актуальным путям и runtime-контрактам; после этого продолжить desktop-wide portal, адаптивность, анимации, «Экспедиции» и экономику по `docs/PROJECT_STRATEGY.md`.

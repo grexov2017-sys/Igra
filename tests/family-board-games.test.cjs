@@ -94,3 +94,6 @@ assert.equal(overshoot.currentPlayer,1);
 let noSixBonus=g.ludoInitial(2,{bonusOnSix:false});noSixBonus=g.applyLudoRoll(noSixBonus,6);noSixBonus=g.applyLudoMove(noSixBonus,0,0);
 assert.equal(noSixBonus.currentPlayer,1,"the selected rules option can disable the bonus turn on six");
 console.log("Family board games: Ludo base exit, turn flow, safe squares, capture, exact home finish and rule options: OK");
+
+assert.equal(typeof g.startLudo,"function","Ludo local game screen must be exported");
+console.log("Family board games: Ludo UI entry point export: OK");

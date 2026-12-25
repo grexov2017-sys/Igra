@@ -79,6 +79,21 @@ vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Pro
 
  assert.ok(played.every(a=>a.paused),"mute stops victory and short sound effects too");
  assert.equal(await assets.playMusic("missing"),false,"missing optional audio is harmless");
+ const puzzleSeed={target:1000,themes:{}};
+ ["nature","animals","sea","space","cities","architecture","travel","art","transport","plants"].forEach((theme,i)=>{puzzleSeed.themes[theme]=[{imageUrl:"assets/puzzles/"+theme+"/0123456789abcdef.webp"}];});
+ const puzzleImages=[];
+ class TrackingImage extends FakeImage {set src(value){this._src=value;puzzleImages.push(value);setTimeout(()=>this.onload&&this.onload(),0);}get src(){return this._src;}}
+ const puzzleWindow={location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},URL,AbortController,setTimeout,clearTimeout,Image:TrackingImage,Audio:FakeAudio,UMJigsawCommonsSeed:puzzleSeed,
+  fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>({version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{}})}):({ok:true,arrayBuffer:async()=>new ArrayBuffer(128)})};
+ vm.runInNewContext(source,{window:puzzleWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
+ const requiredPuzzleImages=await puzzleWindow.UMAssets.preloadGame("jigsaw");
+ assert.equal(requiredPuzzleImages.length,10,"all ten initially unlocked category images are required before launch");
+ assert.equal(puzzleImages.length,10,"preloader actually loads one image from each of the ten puzzle themes");
+ assert.ok(puzzleImages.every(path=>path.startsWith("assets/puzzles/")),"puzzle image requests stay on the project server");
+ const incompletePuzzleWindow={...puzzleWindow,UMJigsawCommonsSeed:{target:1000,themes:{nature:puzzleSeed.themes.nature}}};
+ vm.runInNewContext(source,{window:incompletePuzzleWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
+ await assert.rejects(incompletePuzzleWindow.UMAssets.preloadGame("jigsaw"),/complete 1,000-image server catalog/,"incomplete puzzle catalog blocks launch");
+
  const fileWindow={location:{protocol:"file:"},setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false})};
  vm.runInNewContext(fs.readFileSync("games/resource-manager.js","utf8"),{window:fileWindow,document:{},Promise,Object,Array,Number,Math,String});
  await fileWindow.UMAssets.loadManifest();

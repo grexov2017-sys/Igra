@@ -1326,6 +1326,7 @@ const {chromium}=require("playwright");
   await page.locator("#stage .um-fbg-back").click();
   await page.waitForSelector("#stage .um-family-hero");
   await nav("Главная");
+  await nav("Семья");
   // Ludo: playable 2–4 player board, exact local launch and a deterministic legal token release.
   const ludoCard=page.locator("#stage .um-family-game").filter({hasText:"Лудо"});
   assert.equal(await ludoCard.count(),1,"Ludo is available as a playable family game");

@@ -2206,3 +2206,13 @@
 - The welcome preloader now rejects cross-origin requests for its queued resources. Theme artwork uses the built-in procedural generator rather than remote image mirrors. The five-letter dictionary loader now reads from this project's Supabase tables and local cache only; GitFlic, GitHub raw, jsDelivr and public proxy fallback chains were removed from its active top-up path.
 - Remaining server-delivery work: package all runtime dependencies (including Three.js and the Supabase client currently referenced by the Durak standalone page), upload the complete app/runtime tree to `game-assets`, serve the HTML entry point through a script-capable origin, and verify from a browser with external network access disabled. Storage serves uploaded static files; the HTML entry point must not be opened directly from Storage as executable HTML.
 - Upload automation must use a server-side credential stored only as a GitHub Actions secret (never a service-role key in client code). Until the asset upload and entry-point hosting are verified, server-only delivery is **in progress**, not accepted.
+
+
+### Server publication status update
+
+- Public game entry function is deployed and ACTIVE at `https://imlhbhmnmitryhonbqhl.supabase.co/functions/v1/game-entry`. It fetches `site/Hello World.html` from the project's Storage bucket and injects a same-origin base URL for all relative game scripts and assets.
+- The function intentionally returns HTTP 503 until the main HTML file has been published; this prevents the server from displaying an incomplete or half-loaded build.
+- The bucket currently contains **0 objects**. The app is therefore not yet being served from Supabase; only the bucket and entry function are prepared.
+- Added the manual workflow `.github/workflows/publish-game-server.yml`. It packages pinned Three.js builds and a bundled Supabase JS client, then uploads the app and game files to Storage. It requires the GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`. Never paste this key into chat or put it in browser code.
+- To complete the upload: add the project's service-role key as the repository Actions secret, then run **Actions → Publish game to Supabase server → Run workflow**. The workflow verifies that the uploaded main HTML is publicly readable. After that, verify the entry URL and run browser smoke tests with third-party network access disabled.
+- Storage is a public-read bucket for game assets only. No public object listing or anonymous upload policy was created. The Supabase security advisor currently reports one pre-existing INFO item on `public.um_support`; it is unrelated to the new bucket and was not changed.

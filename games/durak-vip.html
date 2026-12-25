@@ -588,8 +588,8 @@ android:/android/i.test(navigator.userAgent||''),
 mem:navigator.deviceMemory||4,
 cores:navigator.hardwareConcurrency||4
 };
-const $=s=>document.querySelector(s);
-const $$=s=>[...document.querySelectorAll(s)];
+const $d=s=>document.querySelector(s);
+const $=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -674,8 +674,8 @@ get bal(){return Store.d.bal;},
 add(n){Store.d.bal+=n;Store.save();this.render(true);},
 spend(n){if(Store.d.bal<n)return false;Store.d.bal-=n;Store.save();this.render(true);return true;},
 render(anim){
-$('#balanceVal').textContent=Math.round(this.bal).toLocaleString('ru-RU').replace(/\u00A0/g,' ');
-if(anim){const c=$('#balanceChip');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
+$d('#balanceVal').textContent=Math.round(this.bal).toLocaleString('ru-RU').replace(/\u00A0/g,' ');
+if(anim){const c=$d('#balanceChip');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
 UI.stats();
 },
 info(){
@@ -691,17 +691,17 @@ UI.toast(`Конверт: +${money(i.reward)} • серия ${i.streak}🔥`,'g
 SFX.win();Gifts.coinBurst();
 },
 tick(){
-const i=this.info(),b=$('#dailyBtn'),dt=b.querySelector('.dt');
+const i=this.info(),b=$d('#dailyBtn'),dt=b.querySelector('.dt');
 b.classList.toggle('ready',i.ready);
 if(i.ready)dt.textContent='Бонус!';
 else{const s=Math.ceil(i.rem/1000);dt.textContent=`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}`;}
 b.title=i.ready?'Конверт готов':'Следующий конверт через '+dt.textContent;
-if($('#modal-daily').classList.contains('open')){
-$('#dailyAmount').textContent=money(i.reward);
-$('#dailyStreak').textContent=`Серия: ${i.streak} из 7 • бонус растет каждый день`;
-$('#dailyTimer').textContent=i.ready?'Конверт ждет вас, босс.':'Следующий через '+dt.textContent;
-$('#dailyClaim').disabled=!i.ready;
-$('#dailyClaim').textContent=i.ready?'Забрать конверт':'Уже получено';
+if($d('#modal-daily').classList.contains('open')){
+$d('#dailyAmount').textContent=money(i.reward);
+$d('#dailyStreak').textContent=`Серия: ${i.streak} из 7 • бонус растет каждый день`;
+$d('#dailyTimer').textContent=i.ready?'Конверт ждет вас, босс.':'Следующий через '+dt.textContent;
+$d('#dailyClaim').disabled=!i.ready;
+$d('#dailyClaim').textContent=i.ready?'Забрать конверт':'Уже получено';
 }
 }
 };
@@ -851,20 +851,20 @@ mk('Золотой Фонд',10000,'cheat',36,6,4,'waiting',false,'','gold'),
 mk('Изумрудная комната',250,'throw',36,3,2,'waiting',false,'','emerald'),
 mk('Императорский приват',7500,'transfer',52,5,2,'waiting',true,'2020','imperial')
 ];
-const hs=$('#fHall'),cs=$('#cHall');
+const hs=$d('#fHall'),cs=$d('#cHall');
 HALLS.forEach(h=>{hs.insertAdjacentHTML('beforeend',`<option value="${h.id}">${h.name}</option>`);cs.insertAdjacentHTML('beforeend',`<option value="${h.id}">${h.name}</option>`);});
 },
 all(){return[...Store.d.rooms,...this.online,...this.demo];},
 byId(id){return this.all().find(r=>r.id===id);},
 filtered(){
-const q=$('#fSearch').value.trim().toLowerCase(),nt=$('#fNet').value,hl=$('#fHall').value,m=$('#fMode').value,d=$('#fDeck').value,s=$('#fSeats').value,st=$('#fStake').value,f=$('#fFree').checked;
+const q=$d('#fSearch').value.trim().toLowerCase(),nt=$d('#fNet').value,hl=$d('#fHall').value,m=$d('#fMode').value,d=$d('#fDeck').value,s=$d('#fSeats').value,st=$d('#fStake').value,f=$d('#fFree').checked;
 return this.all().filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!nt||(nt==='online'?r.online:!r.online))&&(!hl||r.hall===hl)&&(!m||r.mode===m)&&(!d||r.deck===+d)&&(!s||r.seats===+s)&&(!st||r.stake<=+st)&&(!f||(r.status==='waiting'&&r.players.length<r.seats)));
 },
 render(fresh){
 const L=this.filtered();
-$('#roomsCount').textContent=`Столов: ${L.length}`;
-$('#roomsEmpty').hidden=L.length>0;
-$('#roomsGrid').innerHTML=L.map(r=>{
+$d('#roomsCount').textContent=`Столов: ${L.length}`;
+$d('#roomsEmpty').hidden=L.length>0;
+$d('#roomsGrid').innerHTML=L.map(r=>{
 const h=hallOf(r.hall),full=r.players.length>=r.seats,pl=r.status==='playing';
 const av=r.players.map((p,i)=>`<div class="av ${p.id===Store.d.id?'you':''}" data-pl="${r.id}|${i}" title="${esc(p.name)}" style="background:linear-gradient(135deg,hsl(${hueOf(p.name)},58%,40%),hsl(${hueOf(p.name)},64%,20%))">${esc(p.name[0].toUpperCase())}${p.bot?'<span class="ai">AI</span>':''}</div>`).join('')+Array.from({length:Math.max(0,r.seats-r.players.length)},()=>'<div class="av e">＋</div>').join('');
 const btn=pl?'<button class="btn btn-dark btn-sm" disabled>Идет игра</button>':full?'<button class="btn btn-dark btn-sm" disabled>Стол полон</button>':`<button class="btn btn-gold btn-sm" data-join="${r.id}">${r.private?'🔒 ':''}Сесть за стол</button>`;
@@ -897,145 +897,145 @@ const UI={
 passRoom:null,armed:false,plTarget:null,
 show(n){
 document.body.dataset.screen=n;
-$$('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+n));
+$d('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+n));
 World.mode(n==='table'?'table':'lobby');
 if(n==='lobby'){Rooms.render();World.startShowcase();}else World.stopShowcase();
 if(n==='shop')Shop.render();
 if(n==='menu')World.hall(HALLS.find(h=>h.skin===Store.d.eq.table)?.id||'nostra');
-if(n!=='table'){$('#socialTray').classList.remove('open');Chat.unlift();}
+if(n!=='table'){$d('#socialTray').classList.remove('open');Chat.unlift();}
 this.stats();
 },
-modal(id,o){$('#'+id).classList.toggle('open',o);if(id==='modal-daily'&&o)Econ.tick();},
+modal(id,o){$d('#'+id).classList.toggle('open',o);if(id==='modal-daily'&&o)Econ.tick();},
 toast(m,t){
 const e=document.createElement('div');e.className='toast '+(t||'');
 e.innerHTML=`<span>${t==='bad'?'✖':t==='gold'?'♠':'✔'}</span><span>${esc(m)}</span>`;
-$('#toasts').appendChild(e);
+$d('#toasts').appendChild(e);
 setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),450);},3000);
 },
-hint(t){$('#handHint').textContent=t||'';},
+hint(t){$d('#handHint').textContent=t||'';},
 stats(){
-$('#statGames').textContent='Партий: '+Store.d.st.games;
-$('#statWins').textContent='Побед: '+Store.d.st.wins;
-$('#statSkins').textContent='Скинов: '+(Store.d.own.tables.length+Store.d.own.backs.length+(Store.d.own.frames?Store.d.own.frames.length:1));
+$d('#statGames').textContent='Партий: '+Store.d.st.games;
+$d('#statWins').textContent='Побед: '+Store.d.st.wins;
+$d('#statSkins').textContent='Скинов: '+(Store.d.own.tables.length+Store.d.own.backs.length+(Store.d.own.frames?Store.d.own.frames.length:1));
 },
-askPass(r){this.passRoom=r;$('#passRoomName').textContent=`«${r.name}» — вход для семьи.`;$('#passInput').value='';this.modal('modal-pass',true);},
-net(s,l){const b=$('#netBadge');b.classList.toggle('on',s==='online');b.classList.toggle('wait',s==='connecting');$('#netLabel').textContent=l;$('#menuFoot').textContent=`${CFG.VER} • ${l}`;},
+askPass(r){this.passRoom=r;$d('#passRoomName').textContent=`«${r.name}» — вход для семьи.`;$d('#passInput').value='';this.modal('modal-pass',true);},
+net(s,l){const b=$d('#netBadge');b.classList.toggle('on',s==='online');b.classList.toggle('wait',s==='connecting');$d('#netLabel').textContent=l;$d('#menuFoot').textContent=`${CFG.VER} • ${l}`;},
 player(pid){
 const L=Game.s?Game.s.players:Session.disp,p=L[pid];
 if(!p||p.id===Store.d.id)return;
 this.plTarget=pid;
 const h=hueOf(p.name);
-$('#plAv').textContent=p.name[0].toUpperCase();
-$('#plAv').style.background=`linear-gradient(135deg,hsl(${h},58%,40%),hsl(${h},64%,20%))`;
-$('#plName').textContent=p.name;
-$('#plInfo').textContent=(p.bot?'Бот семьи':'Игрок клуба')+' • капитал '+money(p.bal||10000)+(Game.s?` • карт: ${p.hand.length}`:'');
+$d('#plAv').textContent=p.name[0].toUpperCase();
+$d('#plAv').style.background=`linear-gradient(135deg,hsl(${h},58%,40%),hsl(${h},64%,20%))`;
+$d('#plName').textContent=p.name;
+$d('#plInfo').textContent=(p.bot?'Бот семьи':'Игрок клуба')+' • капитал '+money(p.bal||10000)+(Game.s?` • карт: ${p.hand.length}`:'');
 this.modal('modal-player',true);SFX.click();
 },
 gift(pid){
 const s=Game.s;
 if(!s){this.toast('Подарки дарят за игровым столом.','bad');return;}
-$('#giftTo').innerHTML=s.players.map((p,i)=>i===0?'':`<option value="${i}" ${i===pid?'selected':''}>${esc(p.name)}${p.bot?' 🤖':''}</option>`).join('');
-$('#giftGrid').innerHTML=GIFTS.map(g=>`<button class="gi" data-gift="${g.id}"><span class="i">${g.i}</span><span class="n">${g.n}</span><span class="p">${money(g.p)}</span></button>`).join('');
+$d('#giftTo').innerHTML=s.players.map((p,i)=>i===0?'':`<option value="${i}" ${i===pid?'selected':''}>${esc(p.name)}${p.bot?' 🤖':''}</option>`).join('');
+$d('#giftGrid').innerHTML=GIFTS.map(g=>`<button class="gi" data-gift="${g.id}"><span class="i">${g.i}</span><span class="n">${g.n}</span><span class="p">${money(g.p)}</span></button>`).join('');
 this.modal('modal-gift',true);
 },
 peekCards(name,cards){
-$('#peekTitle').textContent='👁 Рука: '+name;
-$('#peekCards').innerHTML=cards.map(c=>`<span class="pc ${RED[c.s]?'r':''}">${RL[c.r]}${SG[c.s]}</span>`).join('')||'<span class="chip">Пусто</span>';
+$d('#peekTitle').textContent='👁 Рука: '+name;
+$d('#peekCards').innerHTML=cards.map(c=>`<span class="pc ${RED[c.s]?'r':''}">${RL[c.r]}${SG[c.s]}</span>`).join('')||'<span class="chip">Пусто</span>';
 this.modal('modal-peek',true);
 setTimeout(()=>this.modal('modal-peek',false),5000);
 },
 bind(){
-$('#btnBrand').onclick=()=>{SFX.click();if(window.parent!==window){window.parent.postMessage({type:'um-durak-exit'},'*');}else this.show('menu');};
-$('#btnLobby').onclick=()=>{SFX.click();this.show('lobby');};
-$('#btnShop').onclick=()=>{SFX.click();this.show('shop');};
-$('#btnShopBack').onclick=()=>this.show('menu');
-$('#btnLobbyBack').onclick=()=>this.show('menu');
-$('#btnRules').onclick=()=>this.modal('modal-rules',true);
-$('#btnSettings').onclick=()=>this.modal('modal-settings',true);
-$('#dailyBtn').onclick=()=>this.modal('modal-daily',true);
-$('#dailyClaim').onclick=()=>Econ.claim();
-$('#btnSound').onclick=()=>{SFX.on=!SFX.on;Store.d.set.sound=SFX.on;Store.save();$('#btnSound').textContent=SFX.on?'🔊':'🔇';$('#btnSound').classList.toggle('gold',!SFX.on);if(SFX.on)SFX.click();};
-$('#btnChatTop').onclick=()=>Chat.openAll();
-$('#hrToggle').onclick=()=>{$('#hroom').classList.toggle('open');SFX.click();};
-$('#btnQuick').onclick=()=>{SFX.click();Rooms.seat({id:uid(),name:`Приватный стол • ${Store.d.name}`,stake:500,mode:'throw',deck:36,seats:4,status:'waiting',private:true,pass:'',speed:25,nb:false,mine:false,online:false,hall:HALLS.find(h=>h.skin===Store.d.eq.table)?.id||'nostra',players:[]});};
-$('#btnCreateRoom').onclick=()=>this.modal('modal-create',true);
-$('#btnLeave').onclick=()=>Session.leave();
-$('#btnStartGame').onclick=()=>Net.hostStart();
-['fSearch','fNet','fHall','fMode','fDeck','fSeats','fStake','fFree'].forEach(i=>$('#'+i).addEventListener('input',()=>Rooms.render()));
-$('#roomsGrid').addEventListener('click',e=>{
+$d('#btnBrand').onclick=()=>{SFX.click();if(window.parent!==window){window.parent.postMessage({type:'um-durak-exit'},'*');}else this.show('menu');};
+$d('#btnLobby').onclick=()=>{SFX.click();this.show('lobby');};
+$d('#btnShop').onclick=()=>{SFX.click();this.show('shop');};
+$d('#btnShopBack').onclick=()=>this.show('menu');
+$d('#btnLobbyBack').onclick=()=>this.show('menu');
+$d('#btnRules').onclick=()=>this.modal('modal-rules',true);
+$d('#btnSettings').onclick=()=>this.modal('modal-settings',true);
+$d('#dailyBtn').onclick=()=>this.modal('modal-daily',true);
+$d('#dailyClaim').onclick=()=>Econ.claim();
+$d('#btnSound').onclick=()=>{SFX.on=!SFX.on;Store.d.set.sound=SFX.on;Store.save();$d('#btnSound').textContent=SFX.on?'🔊':'🔇';$d('#btnSound').classList.toggle('gold',!SFX.on);if(SFX.on)SFX.click();};
+$d('#btnChatTop').onclick=()=>Chat.openAll();
+$d('#hrToggle').onclick=()=>{$d('#hroom').classList.toggle('open');SFX.click();};
+$d('#btnQuick').onclick=()=>{SFX.click();Rooms.seat({id:uid(),name:`Приватный стол • ${Store.d.name}`,stake:500,mode:'throw',deck:36,seats:4,status:'waiting',private:true,pass:'',speed:25,nb:false,mine:false,online:false,hall:HALLS.find(h=>h.skin===Store.d.eq.table)?.id||'nostra',players:[]});};
+$d('#btnCreateRoom').onclick=()=>this.modal('modal-create',true);
+$d('#btnLeave').onclick=()=>Session.leave();
+$d('#btnStartGame').onclick=()=>Net.hostStart();
+['fSearch','fNet','fHall','fMode','fDeck','fSeats','fStake','fFree'].forEach(i=>$d('#'+i).addEventListener('input',()=>Rooms.render()));
+$d('#roomsGrid').addEventListener('click',e=>{
 const j=e.target.closest('[data-join]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-pl]');
 if(j){const r=Rooms.byId(j.dataset.join);if(r)Rooms.join(r);}
 if(d)Rooms.del(d.dataset.del);
 if(a){const[rid,i]=a.dataset.pl.split('|');if(Session.cur&&Session.cur.id===rid)this.player(+i);else this.toast('Сядьте за этот стол, чтобы написать игроку.','');}
 });
-$$('[data-shoptab]').forEach(b=>b.onclick=()=>{$$('[data-shoptab]').forEach(x=>x.classList.toggle('on',x===b));Shop.tab=b.dataset.shoptab;SFX.click();Shop.render();});
-['shSearch','shSort','shOwned'].forEach(i=>$('#'+i).addEventListener('input',()=>Shop.render()));
-$('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)Shop.act(b.dataset.buy,b.dataset.kind);});
-$$('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>m.classList.remove('open'));});
+$d('[data-shoptab]').forEach(b=>b.onclick=()=>{$d('[data-shoptab]').forEach(x=>x.classList.toggle('on',x===b));Shop.tab=b.dataset.shoptab;SFX.click();Shop.render();});
+['shSearch','shSort','shOwned'].forEach(i=>$d('#'+i).addEventListener('input',()=>Shop.render()));
+$d('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)Shop.act(b.dataset.buy,b.dataset.kind);});
+$d('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>m.classList.remove('open'));});
 window.addEventListener('keydown',e=>{
-if(e.key==='Escape'){$$('.modal.open').forEach(m=>m.classList.remove('open'));Chat.unlift();}
+if(e.key==='Escape'){$d('.modal.open').forEach(m=>m.classList.remove('open'));Chat.unlift();}
 const tag=(document.activeElement&&document.activeElement.tagName)||'';
 if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
 if(e.code==='Space'){
-const b=$('#btnPass').style.display!=='none'?$('#btnPass'):($('#btnBito').style.display!=='none'?$('#btnBito'):null);
+const b=$d('#btnPass').style.display!=='none'?$d('#btnPass'):($d('#btnBito').style.display!=='none'?$d('#btnBito'):null);
 if(b){e.preventDefault();b.click();}
-}else if(e.code==='KeyT'&&$('#btnTake').style.display!=='none'){
-$('#btnTake').click();
+}else if(e.code==='KeyT'&&$d('#btnTake').style.display!=='none'){
+$d('#btnTake').click();
 }
 });
-$('#cSeats').addEventListener('input',()=>$('#cSeatsVal').textContent=$('#cSeats').value);
-$('#cPrivate').addEventListener('change',()=>$('#cPassWrap').hidden=!$('#cPrivate').checked);
+$d('#cSeats').addEventListener('input',()=>$d('#cSeatsVal').textContent=$d('#cSeats').value);
+$d('#cPrivate').addEventListener('change',()=>$d('#cPassWrap').hidden=!$d('#cPrivate').checked);
 let ja=false;
-$$('#createForm [data-join]').forEach(b=>b.onclick=()=>ja=b.dataset.join==='1');
-$('#createForm').addEventListener('submit',e=>{
+$d('#createForm [data-join]').forEach(b=>b.onclick=()=>ja=b.dataset.join==='1');
+$d('#createForm').addEventListener('submit',e=>{
 e.preventDefault();
-const name=$('#cName').value.trim()||`Стол ${Store.d.name}`,stake=+$('#cStake').value,pr=$('#cPrivate').checked,ps=$('#cPass').value.trim(),on=$('#cOnline').checked;
-const bad=i=>{const f=$('#'+i).closest('.field');f.classList.remove('bad');void f.offsetWidth;f.classList.add('bad');};
+const name=$d('#cName').value.trim()||`Стол ${Store.d.name}`,stake=+$d('#cStake').value,pr=$d('#cPrivate').checked,ps=$d('#cPass').value.trim(),on=$d('#cOnline').checked;
+const bad=i=>{const f=$d('#'+i).closest('.field');f.classList.remove('bad');void f.offsetWidth;f.classList.add('bad');};
 if(!(stake>=100)){bad('cStake');this.toast('Минимальная ставка — $100.','bad');return;}
 if(stake>Econ.bal){bad('cStake');this.toast('Ставка выше капитала.','bad');return;}
 if(pr&&ps.length<4){bad('cPass');this.toast('Пароль — минимум 4 символа.','bad');return;}
-Rooms.create({name,stake,mode:$('#cMode').value,deck:+$('#cDeck').value,seats:+$('#cSeats').value,speed:+$('#cSpeed').value,nb:$('#cNeighbors').checked,private:pr,pass:pr?ps:'',hall:$('#cHall').value,online:on&&Net.ready},ja);
+Rooms.create({name,stake,mode:$d('#cMode').value,deck:+$d('#cDeck').value,seats:+$d('#cSeats').value,speed:+$d('#cSpeed').value,nb:$d('#cNeighbors').checked,private:pr,pass:pr?ps:'',hall:$d('#cHall').value,online:on&&Net.ready},ja);
 this.modal('modal-create',false);
 });
-const tp=()=>{const r=this.passRoom;if(!r)return;if($('#passInput').value===r.pass){this.modal('modal-pass',false);Rooms.join(r,$('#passInput').value);}else{this.toast('Неверный пароль.','bad');$('#passInput').value='';}};
-$('#passOk').onclick=tp;
-$('#passInput').addEventListener('keydown',e=>{if(e.key==='Enter')tp();});
-$('#sName').value=Store.d.name;
-$('#sName').addEventListener('change',()=>{Store.d.name=$('#sName').value.trim()||'Игрок';Store.save();if(Session.cur)Session.refresh();Net.rename();});
-$('#sQuality').value=Store.d.set.q;$('#sQuality').addEventListener('change',()=>{Store.d.set.q=$('#sQuality').value;Store.save();World.quality($('#sQuality').value);this.toast('Качество: '+$('#sQuality').selectedOptions[0].textContent,'gold');});
-$('#sTopCam').checked=Store.d.set.topCam!==false;
-$('#sTopCam').addEventListener('change',()=>{
-Store.d.set.topCam=$('#sTopCam').checked;Store.save();
+const tp=()=>{const r=this.passRoom;if(!r)return;if($d('#passInput').value===r.pass){this.modal('modal-pass',false);Rooms.join(r,$d('#passInput').value);}else{this.toast('Неверный пароль.','bad');$d('#passInput').value='';}};
+$d('#passOk').onclick=tp;
+$d('#passInput').addEventListener('keydown',e=>{if(e.key==='Enter')tp();});
+$d('#sName').value=Store.d.name;
+$d('#sName').addEventListener('change',()=>{Store.d.name=$d('#sName').value.trim()||'Игрок';Store.save();if(Session.cur)Session.refresh();Net.rename();});
+$d('#sQuality').value=Store.d.set.q;$d('#sQuality').addEventListener('change',()=>{Store.d.set.q=$d('#sQuality').value;Store.save();World.quality($d('#sQuality').value);this.toast('Качество: '+$d('#sQuality').selectedOptions[0].textContent,'gold');});
+$d('#sTopCam').checked=Store.d.set.topCam!==false;
+$d('#sTopCam').addEventListener('change',()=>{
+Store.d.set.topCam=$d('#sTopCam').checked;Store.save();
 if(Session.cur){Session.refresh();if(Game.s)Cards.counts(Game.s);}
 });
-$('#sSway').checked=Store.d.set.sway;
-$('#sSway').addEventListener('change',()=>{Store.d.set.sway=$('#sSway').checked;Store.save();World.sway=$('#sSway').checked;});
-$('#sBots').checked=Store.d.set.bots;
-$('#sBots').addEventListener('change',()=>{Store.d.set.bots=$('#sBots').checked;Store.save();});
-$('#sReset').onclick=()=>{if(confirm('Сбросить капитал, скины и столы?')){try{localStorage.removeItem(CFG.SAVE);localStorage.removeItem('mafiaDurak.v3');}catch(e){}location.reload();}};
-$('#btnSocial').onclick=()=>{$('#socialTray').classList.toggle('open');SFX.click();};
-$('#btnGift').onclick=()=>this.gift(1);
-$('#giftGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gift]');if(b){Gifts.send(+$('#giftTo').value,b.dataset.gift);this.modal('modal-gift',false);}});
-$('#emoteRow').innerHTML=EMO.map(e=>`<button class="eb" data-e="${e}">${e}</button>`).join('');
-$('#phraseRow').innerHTML=PHR.map(p=>`<button class="pb" data-p="${esc(p)}">${esc(p)}</button>`).join('');
-$('#emoteRow').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)Net.emote(b.dataset.e);});
-$('#phraseRow').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){Chat.send(b.dataset.p);$('#socialTray').classList.remove('open');}});
-$('#plPM').onclick=()=>{this.modal('modal-player',false);Chat.openPM(this.plTarget);};
-$('#plGift').onclick=()=>{this.modal('modal-player',false);this.gift(this.plTarget);};
-$('#plEmote').onclick=()=>{this.modal('modal-player',false);Net.emote('😉');};
-$('#chatSend').onclick=()=>{Chat.send($('#chatInput').value);$('#chatInput').focus();};
-$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();Chat.send($('#chatInput').value);}});
-$('#chatInput').addEventListener('focus',()=>Chat.lift());
-$('#chatInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#chatInput'))Chat.unlift();},120));
-$('#chatEsc').onclick=()=>{Chat.unlift();$('#chatInput').blur();};
-$('#chatQuickBtn').onclick=()=>{$('#socialTray').classList.toggle('open');SFX.click();};
-$('#chatAllSend').onclick=()=>{Chat.send($('#chatAllInput').value);$('#chatAllInput').value='';};
-$('#chatAllInput').addEventListener('keydown',e=>{if(e.key==='Enter'){Chat.send($('#chatAllInput').value);$('#chatAllInput').value='';}});
-$('#pmSend').onclick=()=>{Chat.sendPM($('#pmInput').value);$('#pmInput').value='';};
-$('#pmInput').addEventListener('keydown',e=>{if(e.key==='Enter'){Chat.sendPM($('#pmInput').value);$('#pmInput').value='';}});
+$d('#sSway').checked=Store.d.set.sway;
+$d('#sSway').addEventListener('change',()=>{Store.d.set.sway=$d('#sSway').checked;Store.save();World.sway=$d('#sSway').checked;});
+$d('#sBots').checked=Store.d.set.bots;
+$d('#sBots').addEventListener('change',()=>{Store.d.set.bots=$d('#sBots').checked;Store.save();});
+$d('#sReset').onclick=()=>{if(confirm('Сбросить капитал, скины и столы?')){try{localStorage.removeItem(CFG.SAVE);localStorage.removeItem('mafiaDurak.v3');}catch(e){}location.reload();}};
+$d('#btnSocial').onclick=()=>{$d('#socialTray').classList.toggle('open');SFX.click();};
+$d('#btnGift').onclick=()=>this.gift(1);
+$d('#giftGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gift]');if(b){Gifts.send(+$d('#giftTo').value,b.dataset.gift);this.modal('modal-gift',false);}});
+$d('#emoteRow').innerHTML=EMO.map(e=>`<button class="eb" data-e="${e}">${e}</button>`).join('');
+$d('#phraseRow').innerHTML=PHR.map(p=>`<button class="pb" data-p="${esc(p)}">${esc(p)}</button>`).join('');
+$d('#emoteRow').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)Net.emote(b.dataset.e);});
+$d('#phraseRow').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){Chat.send(b.dataset.p);$d('#socialTray').classList.remove('open');}});
+$d('#plPM').onclick=()=>{this.modal('modal-player',false);Chat.openPM(this.plTarget);};
+$d('#plGift').onclick=()=>{this.modal('modal-player',false);this.gift(this.plTarget);};
+$d('#plEmote').onclick=()=>{this.modal('modal-player',false);Net.emote('😉');};
+$d('#chatSend').onclick=()=>{Chat.send($d('#chatInput').value);$d('#chatInput').focus();};
+$d('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();Chat.send($d('#chatInput').value);}});
+$d('#chatInput').addEventListener('focus',()=>Chat.lift());
+$d('#chatInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$d('#chatInput'))Chat.unlift();},120));
+$d('#chatEsc').onclick=()=>{Chat.unlift();$d('#chatInput').blur();};
+$d('#chatQuickBtn').onclick=()=>{$d('#socialTray').classList.toggle('open');SFX.click();};
+$d('#chatAllSend').onclick=()=>{Chat.send($d('#chatAllInput').value);$d('#chatAllInput').value='';};
+$d('#chatAllInput').addEventListener('keydown',e=>{if(e.key==='Enter'){Chat.send($d('#chatAllInput').value);$d('#chatAllInput').value='';}});
+$d('#pmSend').onclick=()=>{Chat.sendPM($d('#pmInput').value);$d('#pmInput').value='';};
+$d('#pmInput').addEventListener('keydown',e=>{if(e.key==='Enter'){Chat.sendPM($d('#pmInput').value);$d('#pmInput').value='';}});
 if(window.visualViewport){
 const vv=window.visualViewport;
-const fit=()=>{const bar=$('#chatBar');if(bar.classList.contains('lift'))bar.style.top=Math.max(56,vv.offsetTop+8)+'px';};
+const fit=()=>{const bar=$d('#chatBar');if(bar.classList.contains('lift'))bar.style.top=Math.max(56,vv.offsetTop+8)+'px';};
 vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
 }
 document.addEventListener('visibilitychange',()=>{
@@ -1050,10 +1050,10 @@ const Session={
 cur:null,disp:[],
 enter(r){
 this.cur=r;
-$('#hudName').textContent=r.name;
-$('#hudMini').textContent=`${money(r.stake)} • ${r.deck}`;
-$('#hudStake').textContent=money(r.stake);$('#hudMode').textContent=CFG.MODES[r.mode];
-$('#hudDeck').textContent=r.deck+' карт';$('#hudSeats').textContent=r.seats+' мест';$('#hudHall').textContent=hallOf(r.hall).name;
+$d('#hudName').textContent=r.name;
+$d('#hudMini').textContent=`${money(r.stake)} • ${r.deck}`;
+$d('#hudStake').textContent=money(r.stake);$d('#hudMode').textContent=CFG.MODES[r.mode];
+$d('#hudDeck').textContent=r.deck+' карт';$d('#hudSeats').textContent=r.seats+' мест';$d('#hudHall').textContent=hallOf(r.hall).name;
 World.stopShowcase();World.hall(r.hall);World.seats(r.seats);
 this.refresh();UI.show('table');Chat.room(r);
 },
@@ -1062,7 +1062,7 @@ const r=this.cur;if(!r)return;
 this.disp=[...r.players];
 if(!r.online&&Store.d.set.bots){let i=0;while(this.disp.length<r.seats){this.disp.push(bot(r.name.length,i+5));i++;}}
 if(!r.online)while(this.disp.length<2)this.disp.push(bot(r.name.length,this.disp.length+7));
-$('#hudPlayers').textContent=this.disp.map(p=>p.name+(p.bot?' 🤖':'')).join(' • ')||'ожидание игроков';
+$d('#hudPlayers').textContent=this.disp.map(p=>p.name+(p.bot?' 🤖':'')).join(' • ')||'ожидание игроков';
 World.plaques(this.disp,r.seats);
 },
 leave(silent){const r=this.cur;if(!r)return;r.players=r.players.filter(p=>p.id!==Store.d.id);this.cur=null;this.disp=[];if(!silent){UI.show('lobby');UI.toast('Вы вышли из-за стола.','');}}
@@ -2781,7 +2781,7 @@ x.fillText(f.name,160,215);
 },
 items(){
 const arr=this.tab==='tables'?SKINS:this.tab==='backs'?BACKS:FRAMES;
-const q=$('#shSearch').value.trim().toLowerCase(),oo=$('#shOwned').checked,so=$('#shSort').value,own=Store.d.own[this.tab]||[];
+const q=$d('#shSearch').value.trim().toLowerCase(),oo=$d('#shOwned').checked,so=$d('#shSort').value,own=Store.d.own[this.tab]||[];
 let o=arr.filter(i=>(!q||i.name.toLowerCase().includes(q))&&(!oo||own.includes(i.id)));
 o=[...o].sort((a,b)=>so==='name'?a.name.localeCompare(b.name,'ru'):so==='priceDesc'?b.price-a.price:a.price-b.price);
 return o.map(i=>({...i,kind:this.tab}));
@@ -2789,10 +2789,10 @@ return o.map(i=>({...i,kind:this.tab}));
 render(){
 if(!this.inited)return;
 const L=this.items();
-$('#shopCount').textContent=`Позиций: ${L.length}`;$('#shopEmpty').hidden=L.length>0;
+$d('#shopCount').textContent=`Позиций: ${L.length}`;$d('#shopEmpty').hidden=L.length>0;
 this.obs?.disconnect();this.prev.clear();this.order=[];
 const eq=this.tab==='tables'?Store.d.eq.table:this.tab==='backs'?Store.d.eq.back:Store.d.eq.frame;
-$('#shopGrid').innerHTML=L.map(i=>{
+$d('#shopGrid').innerHTML=L.map(i=>{
 const ow=(Store.d.own[this.tab]||[]).includes(i.id),e=eq===i.id;
 const btn=e?'<button class="btn btn-dark btn-sm" disabled>Надето</button>':ow?`<button class="btn btn-ghost btn-sm" data-buy="${i.id}" data-kind="${i.kind}">Надеть</button>`:`<button class="btn btn-gold btn-sm" data-buy="${i.id}" data-kind="${i.kind}">Купить</button>`;
 const cvAttr=this.tab==='frames'?`data-f="${i.id}"`:`data-prev="${i.id}" data-kind="${i.kind}"`;
@@ -2800,11 +2800,11 @@ return `<div class="sc ${e?'eq':''}"><div class="sp"><canvas width="320" height=
 <div class="sb"><div class="sn">${esc(i.name)}</div><div class="sd">${esc(i.desc||'')}</div><div class="sf"><span class="sprice">${ow?'✓ Куплено':money(i.price)}</span>${btn}</div></div></div>`;
 }).join('');
 if(this.tab==='frames'){
-$$('#shopGrid canvas[data-f]').forEach(cv=>this.drawF(cv,cv.dataset.f));
+$d('#shopGrid canvas[data-f]').forEach(cv=>this.drawF(cv,cv.dataset.f));
 return;
 }
-this.obs=new IntersectionObserver(es=>es.forEach(e=>{const p=this.prev.get(e.target.dataset.prev);if(p)p.vis=e.isIntersecting;}),{root:$('#screen-shop'),threshold:0.05});
-$$('#shopGrid canvas[data-prev]').forEach(c=>{this.prev.set(c.dataset.prev,{c,x:c.getContext('2d'),kind:c.dataset.kind,vis:false});this.order.push(c.dataset.prev);this.obs.observe(c);});
+this.obs=new IntersectionObserver(es=>es.forEach(e=>{const p=this.prev.get(e.target.dataset.prev);if(p)p.vis=e.isIntersecting;}),{root:$d('#screen-shop'),threshold:0.05});
+$d('#shopGrid canvas[data-prev]').forEach(c=>{this.prev.set(c.dataset.prev,{c,x:c.getContext('2d'),kind:c.dataset.kind,vis:false});this.order.push(c.dataset.prev);this.obs.observe(c);});
 },
 act(id,kind){
 const arr=kind==='tables'?SKINS:kind==='backs'?BACKS:FRAMES;
@@ -2833,9 +2833,9 @@ p.x.clearRect(0,0,320,240);p.x.drawImage(this.r.domElement,0,0,320,240);
 const Chat={
 msgs:[],pm:{},with:null,unread:0,roomObj:null,feedToken:0,
 room(r){this.roomObj=r;this.msgs=[];this.unread=0;this.badge();this.sys(r?`Стол «${r.name}» • ${hallOf(r.hall).name} • банк ${money(r.stake)}`:'Клубный чат.');this.feed();},
-lift(){$('#chatBar').classList.add('lift');if(window.visualViewport)$('#chatBar').style.top=Math.max(56,window.visualViewport.offsetTop+8)+'px';},
-unlift(){$('#chatBar').classList.remove('lift');$('#chatBar').style.top='';},
-badge(){const b=$('#chatUnread');b.textContent=this.unread>9?'9+':this.unread;b.classList.toggle('on',this.unread>0);},
+lift(){$d('#chatBar').classList.add('lift');if(window.visualViewport)$d('#chatBar').style.top=Math.max(56,window.visualViewport.offsetTop+8)+'px';},
+unlift(){$d('#chatBar').classList.remove('lift');$d('#chatBar').style.top='';},
+badge(){const b=$d('#chatUnread');b.textContent=this.unread>9?'9+':this.unread;b.classList.toggle('on',this.unread>0);},
 push(m){
 if(m.to&&m.to!==Store.d.id&&m.fromId!==Store.d.id)return;
 this.msgs.push(m);if(this.msgs.length>120)this.msgs.shift();
@@ -2856,7 +2856,7 @@ send(raw){
 const t=String(raw||'').trim();
 if(!t){UI.hint('Введите сообщение.');return;}
 const m={id:uid(),kind:'text',fromId:Store.d.id,fromName:Store.d.name,to:null,text:t.slice(0,160),ts:hhmm()};
-this.push(m);$('#chatInput').value='';Net.chat(m);
+this.push(m);$d('#chatInput').value='';Net.chat(m);
 if(!Net.ready||!Net.rid)this.reply();
 },
 sendPM(raw){
@@ -2869,7 +2869,7 @@ if(p.bot)setTimeout(()=>this.push({id:uid(),kind:'text',fromId:p.id,fromName:p.n
 reply(){const B=(Session.disp||[]).filter(p=>p.bot);if(!B.length)return;const b=B[Math.floor(Math.random()*B.length)];const pool=LINES.idle.concat(LINES.beat);setTimeout(()=>this.push({id:uid(),kind:'text',fromId:b.id,fromName:b.name,to:null,text:pool[Math.floor(Math.random()*pool.length)],ts:hhmm()}),900+Math.random()*1500);},
 line(pid,key){const s=Game.s;if(!s)return;const p=s.players[pid];if(!p||!p.bot)return;const L=LINES[key]||LINES.idle;this.push({id:uid(),kind:'text',fromId:p.id,fromName:p.name,to:null,text:L[Math.floor(Math.random()*L.length)],ts:hhmm()});},
 feed(){
-const F=$('#chatFeed'),L=this.msgs.filter(m=>!m.to).slice(-3),token=++this.feedToken;
+const F=$d('#chatFeed'),L=this.msgs.filter(m=>!m.to).slice(-3),token=++this.feedToken;
 F.innerHTML=L.map(m=>m.kind==='sys'?`<div class="fm sy">${esc(m.text)}</div>`:`<div class="fm ${m.fromId===Store.d.id?'me':''}"><span class="n">${esc(m.fromName)}</span>${esc(m.text)}</div>`).join('');
 clearTimeout(this._ft);
 this._ft=setTimeout(()=>{if(token!==this.feedToken)return;[...F.children].forEach(c=>c.classList.add('fade'));setTimeout(()=>{if(token===this.feedToken)F.innerHTML='';},700);},11000);
@@ -2877,12 +2877,12 @@ this._ft=setTimeout(()=>{if(token!==this.feedToken)return;[...F.children].forEac
 openPM(pid){
 const L=Game.s?Game.s.players:Session.disp,p=L[pid];if(!p||p.id===Store.d.id)return;
 this.with=p.id;const h=hueOf(p.name);
-$('#pmAv').textContent=p.name[0].toUpperCase();$('#pmAv').style.background=`linear-gradient(135deg,hsl(${h},58%,40%),hsl(${h},64%,20%))`;
-$('#pmName').textContent=p.name;this.renderPM();UI.modal('modal-pm',true);setTimeout(()=>$('#pmInput').focus(),200);
+$d('#pmAv').textContent=p.name[0].toUpperCase();$d('#pmAv').style.background=`linear-gradient(135deg,hsl(${h},58%,40%),hsl(${h},64%,20%))`;
+$d('#pmName').textContent=p.name;this.renderPM();UI.modal('modal-pm',true);setTimeout(()=>$d('#pmInput').focus(),200);
 },
-renderPM(){const L=this.pm[this.with]||[],me=Store.d.id;$('#pmList').innerHTML=L.map(m=>`<div class="msg ${m.fromId===me?'me':''}"><div class="h"><span class="n">${esc(m.fromName)}</span><span class="t">${m.ts}</span></div>${esc(m.text)}</div>`).join('')||'<div class="msg sy">Личная переписка пуста. Напишите первым — это видит только он.</div>';$('#pmList').scrollTop=$('#pmList').scrollHeight;},
-openAll(){this.renderAll();UI.modal('modal-chat',true);this.unread=0;this.badge();setTimeout(()=>$('#chatAllInput').focus(),200);},
-renderAll(){const L=this.msgs.filter(m=>!m.to),me=Store.d.id;$('#chatAll').innerHTML=L.map(m=>m.kind==='sys'?`<div class="msg sy">${esc(m.text)}</div>`:`<div class="msg ${m.fromId===me?'me':''}"><div class="h"><span class="n">${esc(m.fromName)}</span><span class="t">${m.ts}</span></div>${esc(m.text)}</div>`).join('')||'<div class="msg sy">В чате тихо. Семья ждет первого слова.</div>';$('#chatAll').scrollTop=$('#chatAll').scrollHeight;}
+renderPM(){const L=this.pm[this.with]||[],me=Store.d.id;$d('#pmList').innerHTML=L.map(m=>`<div class="msg ${m.fromId===me?'me':''}"><div class="h"><span class="n">${esc(m.fromName)}</span><span class="t">${m.ts}</span></div>${esc(m.text)}</div>`).join('')||'<div class="msg sy">Личная переписка пуста. Напишите первым — это видит только он.</div>';$d('#pmList').scrollTop=$d('#pmList').scrollHeight;},
+openAll(){this.renderAll();UI.modal('modal-chat',true);this.unread=0;this.badge();setTimeout(()=>$d('#chatAllInput').focus(),200);},
+renderAll(){const L=this.msgs.filter(m=>!m.to),me=Store.d.id;$d('#chatAll').innerHTML=L.map(m=>m.kind==='sys'?`<div class="msg sy">${esc(m.text)}</div>`:`<div class="msg ${m.fromId===me?'me':''}"><div class="h"><span class="n">${esc(m.fromName)}</span><span class="t">${m.ts}</span></div>${esc(m.text)}</div>`).join('')||'<div class="msg sy">В чате тихо. Семья ждет первого слова.</div>';$d('#chatAll').scrollTop=$d('#chatAll').scrollHeight;}
 };
 const Net={
 sb:null,lobby:null,ch:null,rid:null,isHost:false,ready:false,hosted:new Map(),pend:null,
@@ -2968,21 +2968,21 @@ emote(text,phrase=false){Emo.show(0,text,phrase);if(this.rid)this.send('emote',{
 fine(id,f,w){if(this.isHost&&id!==Store.d.id)this.send('fine',{forId:id,f,w});},
 rename(){for(const[,r]of this.hosted){const me=r.players.find(p=>p.id===Store.d.id);if(me)me.name=Store.d.name;this.announce(r);}if(Session.cur)Session.refresh();}
 };
-UI.startBtn=function(){$('#btnStartGame').style.display=(Net.isHost&&Session.cur&&(!Game.s||Game.s.phase==='over'))?'':'none';};
+UI.startBtn=function(){$d('#btnStartGame').style.display=(Net.isHost&&Session.cur&&(!Game.s||Game.s.phase==='over'))?'':'none';};
 UI.waiting=function(){
 const r=Session.cur;if(!r)return;
-$('#chipPot').textContent='Банк '+money(r.stake*Math.max(1,r.players.length));
-$('#chipTrump').innerHTML='Козырь —';$('#chipDeck').textContent='Колода: '+r.deck;$('#chipRound').textContent='Ожидание';
-$('#turnStatus').innerHTML=Net.isHost?'Семья собирается. Нажмите <span class="who">▶</span>':'Ожидаем начала партии хостом…';
-$('#actionBar').style.display='none';
+$d('#chipPot').textContent='Банк '+money(r.stake*Math.max(1,r.players.length));
+$d('#chipTrump').innerHTML='Козырь —';$d('#chipDeck').textContent='Колода: '+r.deck;$d('#chipRound').textContent='Ожидание';
+$d('#turnStatus').innerHTML=Net.isHost?'Семья собирается. Нажмите <span class="who">▶</span>':'Ожидаем начала партии хостом…';
+$d('#actionBar').style.display='none';
 UI.hint(Net.isHost?'Пустые места займут боты.':'Хост начнет, когда все сядут.');
-$('#timerWrap').style.opacity=0.25;this.startBtn();
+$d('#timerWrap').style.opacity=0.25;this.startBtn();
 };
 UI.hud=function(G){
 const s=G.s;if(!s){this.waiting();return;}
-$('#chipPot').textContent='Банк '+money(s.pot);
-const t=s.trump;$('#chipTrump').innerHTML=`Козырь <span class="${RED[t.s]?'r':'b'}">${RL[t.r]}${SG[t.s]}</span>`;
-$('#chipDeck').textContent='Колода: '+s.deck.length;$('#chipRound').textContent='Отбой №'+G.round+' • до '+G.max();
+$d('#chipPot').textContent='Банк '+money(s.pot);
+const t=s.trump;$d('#chipTrump').innerHTML=`Козырь <span class="${RED[t.s]?'r':'b'}">${RL[t.r]}${SG[t.s]}</span>`;
+$d('#chipDeck').textContent='Колода: '+s.deck.length;$d('#chipRound').textContent='Отбой №'+G.round+' • до '+G.max();
 const a=G.actor(),you=a&&a.pid===0,role=a?a.role:'';
 let st='',hint='';
 if(s.phase==='over')st='Партия окончена';
@@ -2996,36 +2996,36 @@ const rl=role==='defend'?'отбивается':role==='attack'?'атакует'
 st=`<span class="who">${esc(s.players[a.pid].name)}</span> ${rl}…`;
 if(s.players[0].out)st+=' • вы наблюдаете';
 }
-$('#turnStatus').innerHTML=st;UI.hint(hint);
-const show=(id,on,arm)=>{const b=$('#'+id);b.style.display=on?'':'none';b.classList.toggle('armed',!!arm);};
+$d('#turnStatus').innerHTML=st;UI.hint(hint);
+const show=(id,on,arm)=>{const b=$d('#'+id);b.style.display=on?'':'none';b.classList.toggle('armed',!!arm);};
 const cb=you&&role==='throw'&&s.attacker===0&&G.allBeaten()&&s.phase==='throw';
 const ct=you&&role==='defend';
 const ctr=you&&role==='defend'&&G.transferCards(0).length>0;
 const cp=you&&role==='throw';
 const ch=s.room.mode==='cheat'&&you&&!s.cheat;
 show('btnBito',cb,true);show('btnTake',ct);show('btnTransfer',ctr,UI.armed);show('btnPass',cp&&!cb);show('btnSwap',ch);show('btnPeek',ch);
-$('#actionBar').style.display=(cb||ct||ctr||cp||ch)?'flex':'none';
+$d('#actionBar').style.display=(cb||ct||ctr||cp||ch)?'flex':'none';
 this.startBtn();
 };
 UI.over=function({G,pay,title}){
-const s=G.s;$('#overTitle').textContent=title;
-$('#overList').innerHTML=[...s.players].sort((a,b)=>(a.place||99)-(b.place||99)).map(p=>{
+const s=G.s;$d('#overTitle').textContent=title;
+$d('#overList').innerHTML=[...s.players].sort((a,b)=>(a.place||99)-(b.place||99)).map(p=>{
 const l=s.loser===p.idx;
 return `<div class="orow ${l?'l':''} ${p.idx===0?'y':''}"><span class="md">${p.place===1?'🏆':l?'💀':'♠'}</span><span class="nm">${esc(p.name)}${p.idx===0?' (вы)':''}${p.bot?' 🤖':''}</span><span class="ca">${p.place===1?'+'+money(s.pot):l?'−'+money(s.room.stake):'возврат'}</span></div>`;
 }).join('');
-$('#overPay').textContent=pay>0?'Ваш выигрыш: +'+money(pay):'Банк ушел другому. Реванш?';
+$d('#overPay').textContent=pay>0?'Ваш выигрыш: +'+money(pay):'Банк ушел другому. Реванш?';
 const r=Net.hosted.get(Session.cur?Session.cur.id:'');
 if(r){r.status='waiting';Net.announce(r);}
 setTimeout(()=>{if(Game.s&&Game.s.phase==='over'&&Session.cur)UI.modal('modal-over',true);},1400);
 };
-$('#btnBito').onclick=()=>{SFX.click();Game.reqPass(0);};
-$('#btnTake').onclick=()=>{SFX.click();Game.reqTake(0);};
-$('#btnPass').onclick=()=>{SFX.click();Game.reqPass(0);};
-$('#btnTransfer').onclick=()=>{UI.armed=!UI.armed;Cards.transfer=UI.armed;Cards.sel=null;Cards.playable(Game);Cards.markRing(Game);Cards.relayout();UI.hud(Game);SFX.click();UI.hint(UI.armed?'Режим перевода: тап по карте того же ранга ×2.':'');};
-$('#btnSwap').onclick=()=>{const s=Game.s;if(!s)return;const id=Cards.sel!==null&&s.players[0].hand[Cards.sel]?s.players[0].hand[Cards.sel].id:null;if(!id){UI.toast('Сначала выберите карту (один тап).','bad');return;}if(Game.remote)Net.send('act',{k:'swap',id});else Game.swap(0,id);};
-$('#btnPeek').onclick=()=>{if(Game.remote)Net.send('act',{k:'peek'});else Game.peek(0);};
-$('#btnRematch').onclick=()=>{UI.modal('modal-over',false);if(!Session.cur)return;if(Session.cur.online){if(Net.isHost)Net.hostStart();else UI.toast('Реванш начинает хост.','');}else Game.start(Session.cur);};
-$('#btnOverLobby').onclick=()=>{UI.modal('modal-over',false);Session.leave();};Bus.on('sync',({G,hint})=>{
+$d('#btnBito').onclick=()=>{SFX.click();Game.reqPass(0);};
+$d('#btnTake').onclick=()=>{SFX.click();Game.reqTake(0);};
+$d('#btnPass').onclick=()=>{SFX.click();Game.reqPass(0);};
+$d('#btnTransfer').onclick=()=>{UI.armed=!UI.armed;Cards.transfer=UI.armed;Cards.sel=null;Cards.playable(Game);Cards.markRing(Game);Cards.relayout();UI.hud(Game);SFX.click();UI.hint(UI.armed?'Режим перевода: тап по карте того же ранга ×2.':'');};
+$d('#btnSwap').onclick=()=>{const s=Game.s;if(!s)return;const id=Cards.sel!==null&&s.players[0].hand[Cards.sel]?s.players[0].hand[Cards.sel].id:null;if(!id){UI.toast('Сначала выберите карту (один тап).','bad');return;}if(Game.remote)Net.send('act',{k:'swap',id});else Game.swap(0,id);};
+$d('#btnPeek').onclick=()=>{if(Game.remote)Net.send('act',{k:'peek'});else Game.peek(0);};
+$d('#btnRematch').onclick=()=>{UI.modal('modal-over',false);if(!Session.cur)return;if(Session.cur.online){if(Net.isHost)Net.hostStart();else UI.toast('Реванш начинает хост.','');}else Game.start(Session.cur);};
+$d('#btnOverLobby').onclick=()=>{UI.modal('modal-over',false);Session.leave();};Bus.on('sync',({G,hint})=>{
 UI.armed=false;Cards.transfer=false;
 const u=G.unbeaten();
 if(u.length){const i=G.s.table.indexOf(u[0]);if(!G.s.table[Cards.tgt]||G.s.table[Cards.tgt].d)Cards.tgt=i;}
@@ -3046,19 +3046,19 @@ const _leave=Session.leave.bind(Session);
 Session.leave=function(silent){
 if(Game.s&&Game.s.phase!=='over'&&!silent){if(!confirm('Покинуть партию? Ставка '+money(Game.s.room.stake)+' сгорит.'))return;}
 if(Session.cur&&Session.cur.online)Net.leave();
-Game.abort();UI.modal('modal-over',false);$('#socialTray').classList.remove('open');Chat.unlift();
+Game.abort();UI.modal('modal-over',false);$d('#socialTray').classList.remove('open');Chat.unlift();
 _leave(silent);UI.startBtn();
 };
 window.UMDurakEngine={version:'1.1.0',rules:UMDurakRules,game:Game,bots:Bot,world:World,rooms:Rooms,ui:UI,skins:{tables:SKINS,backs:BACKS,frames:FRAMES}};
-const loader=(p,t)=>{$('#loaderBar').style.width=p+'%';$('#loaderText').textContent=t;};
+const loader=(p,t)=>{$d('#loaderBar').style.width=p+'%';$d('#loaderText').textContent=t;};
 async function main(){
 Store.load();
 if(Store.d.set.q==='auto'&&DEV.coarse&&(DEV.mem<=3||DEV.cores<=3))Store.d.set.q='low';
 if(Store.d.set.q==='ultra'&&DEV.coarse&&DEV.mem<=4)Store.d.set.q='auto';
 SFX.on=Store.d.set.sound!==false;
-$('#btnSound').textContent=SFX.on?'🔊':'🔇';
-$('#btnSound').classList.toggle('gold',!SFX.on);
-UI.bind();if(window.parent!==window){$('#btnBrand').innerHTML='<span class="suit">←</span><span class="btxt">В ИГРЫ<small>НАЗАД В КАТАЛОГ</small></span>';document.body.classList.add('um-embedded');}$('#cOnline').disabled=true;$('#cOnline').checked=false;UI.net('local','ОФЛАЙН');Econ.render(false);Econ.tick();UI.stats();
+$d('#btnSound').textContent=SFX.on?'🔊':'🔇';
+$d('#btnSound').classList.toggle('gold',!SFX.on);
+UI.bind();if(window.parent!==window){$d('#btnBrand').innerHTML='<span class="suit">←</span><span class="btxt">В ИГРЫ<small>НАЗАД В КАТАЛОГ</small></span>';document.body.classList.add('um-embedded');}$d('#cOnline').disabled=true;$d('#cOnline').checked=false;UI.net('local','ОФЛАЙН');Econ.render(false);Econ.tick();UI.stats();
 setInterval(()=>Econ.tick(),1000);
 Rooms.init();Rooms.render();
 loader(10,'Шьем костюмы…');
@@ -3066,7 +3066,7 @@ await Promise.race([document.fonts.ready,sleep(1800)]);
 loader(24,'Полируем красное дерево…');await sleep(20);
 const probe=document.createElement('canvas');
 if(!(probe.getContext('webgl2')||probe.getContext('webgl')))window.__fatal('Устройство не поддерживает WebGL. Игра не может быть запущена.');
-await World.init($('#gl'));
+await World.init($d('#gl'));
 loader(56,'Настраиваем оптику…');await sleep(20);
 FX.init(World.r);World.quality(Store.d.set.q);
 loader(72,'Печатаем колоды…');await sleep(20);
@@ -3078,19 +3078,19 @@ World.r.setAnimationLoop(ts=>{
 const dt=Math.min(World.clock.getDelta(),0.05),t=World.clock.elapsedTime;
 World.tick(dt,t);Cards.update(dt,t);Gifts.update(dt,t);Emo.update(dt);Shop.tick(dt);
 const now=performance.now();Game.update(now);
-const bar=$('#timerBar');
-if(Game.s&&Game.dl){const f=clamp((Game.dl-now)/(Game.s.room.speed*1000),0,1);bar.style.width=(f*100)+'%';bar.classList.toggle('hot',f<0.3);$('#timerWrap').style.opacity=1;}
-else{bar.style.width='100%';bar.classList.remove('hot');$('#timerWrap').style.opacity=0.25;}
+const bar=$d('#timerBar');
+if(Game.s&&Game.dl){const f=clamp((Game.dl-now)/(Game.s.room.speed*1000),0,1);bar.style.width=(f*100)+'%';bar.classList.toggle('hot',f<0.3);$d('#timerWrap').style.opacity=1;}
+else{bar.style.width='100%';bar.classList.remove('hot');$d('#timerWrap').style.opacity=0.25;}
 if(!World.softwareRenderer||ts-lastRender>=250){FX.render(World.sc,World.cam,t);lastRender=ts;}
 ema=ema*0.94+dt*1000*0.06;
 if(!tuned&&Store.d.set.q!=='low'&&t>7&&ema>42){tuned=true;World.r.setPixelRatio(Math.min(1.5,devicePixelRatio));FX.resize();}
 if(Store.d.set.q!=='low'){
-if(ema>46){World.slow++;if(World.slow>160){World.slow=0;const nxt=World.quality_==='ultra'?'auto':'low';Store.d.set.q=nxt;Store.save();World.quality(nxt);$('#sQuality').value=nxt;UI.toast('Устройство просит проще: качество снижено авто-режимом.','');}}
+if(ema>46){World.slow++;if(World.slow>160){World.slow=0;const nxt=World.quality_==='ultra'?'auto':'low';Store.d.set.q=nxt;Store.save();World.quality(nxt);$d('#sQuality').value=nxt;UI.toast('Устройство просит проще: качество снижено авто-режимом.','');}}
 else World.slow=0;
 }
 });
 loader(100,'Добро пожаловать в семью.');
-$('#loader').classList.add('hide');window.__ready=true;clearTimeout(window.__watch);
+$d('#loader').classList.add('hide');window.__ready=true;clearTimeout(window.__watch);
 UI.show('menu');
 if(Store.mem)UI.toast('localStorage недоступен — прогресс до перезагрузки.','bad');
 Net.init();

@@ -37,3 +37,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 ```
+
+
+## Local asset pipeline and release rights gate
+
+The project now has a local resource manager at `games/resource-manager.js` and a versioned registry at `assets/manifest.json`. Resource categories are separated into game images, menu music, gameplay music, victory music, sound effects, 3D models/textures and fonts. The standalone builder embeds both the manager and the manifest; the multi-file build loads the manager locally.
+
+**No new MP3 or third-party image binaries have been approved or added by this change.** The top-level `music` file is a legacy list of five historical track paths, not a directory containing those MP3 files. Those tracks must not be assumed present or licensed. The new asset directories contain README placeholders until each actual file has documented redistribution rights.
+
+Before adding an asset, record the source, creator/rightsholder, license version, allowed redistribution/modification, required attribution, copyright/NOTICE text and SHA-256. For music, check both composition rights and sound-recording/master rights. Use `docs/LEGAL_COMPLIANCE.md` and `docs/ASSET_PIPELINE.md` as release gates.

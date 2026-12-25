@@ -51,11 +51,11 @@ let highest=doubles[0]||domino.hands.flat().slice().sort((a,b)=>(b.a+b.b)-(a.a+a
 assert.equal(domino.openingTileId,highest.id,"highest double (or highest tile when no double is dealt) opens");
 assert.ok(domino.hands[domino.currentPlayer].some(t=>t.id===domino.openingTileId),"opening tile belongs to the starting player");
 assert.throws(()=>g.createDominoState(5),/от 2 до 4/);
-const dominoFixture={version:1,kind:"domino",playerCount:2,hands:[[{id:"0-0",a:0,b:0}],[{id:"1-6",a:1,b:6}]],drawPile:[],chain:[],currentPlayer:0,openingTileId:"0-0",passes:0,turns:0,outcome:null};
-let opened=g.applyDominoOpening(dominoFixture,"0-0",0);
+const dominoFixture={version:1,kind:"domino",playerCount:2,hands:[[{id:"6-6",a:6,b:6}],[{id:"1-6",a:1,b:6}]],drawPile:[],chain:[],currentPlayer:0,openingTileId:"6-6",passes:0,turns:0,outcome:null};
+let opened=g.applyDominoOpening(dominoFixture,"6-6",0);
 assert.equal(opened.chain.length,1);assert.equal(opened.currentPlayer,1);
 assert.deepEqual(g.dominoLegalMoves(opened).map(m=>m.tileId),["1-6"]);
-assert.throws(()=>g.applyDominoPlace(opened,"0-0","left",1),/не подходит/);
+assert.throws(()=>g.applyDominoPlace(opened,"1-6","left",1),/не подходит/);
 let placed=g.applyDominoPlace(opened,"1-6","right",1);
 assert.equal(placed.chain.at(-1).b,1,"right endpoint orientation exposes the unmatched pip");
 assert.equal(placed.hands[1].length,0);

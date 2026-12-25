@@ -2101,3 +2101,11 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Framebuffer sizing is constrained by `UMRenderCore.qualityFor()`, a 3840×2160 pixel budget, and a 4096-pixel maximum dimension. Animation uses `UMAnimationEngine.frameLoop()` and reduced-motion is respected.
 - Added browser smoke assertions for mounted canvas, renderer identity, non-empty texture pixels, and framebuffer bounds. CI and physical-device visual acceptance remain pending.
 - This is a procedural Canvas2D tabletop pass, not a Babylon.js migration or a claim of guaranteed native 4K output on every display.
+
+
+## Приветственная загрузка и блокировка старта
+- Индикатор заставки отражает реальный прогресс очереди и выводит имя текущего ресурса, а не только анимированную полосу.
+- Обязательный gate проверяет ядро, метаданные каталога и наличие `gen()`/`draw()` у каждого зарегистрированного игрового адаптера, а также ключевые отдельные скрипты.
+- `#app` получает `inert` до готовности; `startApp()` не запускает меню/игру до `__UM_PRELOAD__.done`.
+- Ошибка обязательного компонента оставляет заставку и блокировку активными; автоматического обхода по тайм-ауту нет, доступен явный retry.
+- Дополнительные аудио/темы/словарные ресурсы могут завершиться в fallback-режиме, но не подменяют проверку обязательных игровых файлов.

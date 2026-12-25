@@ -55,7 +55,7 @@ assert.equal(domino.chain.length,1);assert.equal(domino.chain[0].a,6);assert.equ
 assert.deepEqual(g.dominoLegalMoves(domino).map(m=>m.tileId),["1-6"]);
 assert.throws(()=>g.applyDominoPlace(domino,"0-0","left",1),/не подходит/);
 domino=g.applyDominoPlace(domino,"1-6","right",1);
-assert.equal(domino.chain.at(-1).b,6,"right endpoint orientation is normalized");
+assert.equal(domino.chain.at(-1).b,1,"right endpoint orientation exposes the unmatched pip");
 assert.equal(domino.hands[1].length,6);
 assert.throws(()=>g.applyDominoPlace(domino,"1-6","right",1),/другого игрока/);
 console.log("Family board games: Domino double-six dealing, opening double, legal placement and endpoint orientation: OK");

@@ -2063,3 +2063,12 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - После исправления cross-realm strict assertion новый Jigsaw curated catalog integration run `51766597624` завершился SUCCESS на commit `4a63f1143b98ff80decc985c0ab1a50bb6bdeade`; log подтверждает 100 записей в каждой из 10 тем, 1,000 unique IDs/URLs и offline restore. Openverse fallback и HTTP 429 retry остаются отдельно покрыты mocked API tests; это не подтверждает доступность внешнего API в любой момент.
 - Portal Static run `51766597640` на том же HEAD ещё выполняется; предыдущий run `51766495288` на предыдущем docs/test checkpoint дошёл до 67/68 steps. Нужен SUCCESS latest run перед отметкой static gate.
 - Следующий шаг: дождаться latest static gate, затем дождаться/получить mobile smoke на актуальном HEAD, дать ему опубликовать актуальный standalone dist и проверить его blob/размер. После этого продолжить индивидуальный игровой QA и реальную Android Chrome/WebView приёмку. Сервер/Supabase не подключать.
+
+
+### Игровой экран: блокировка pinch-to-zoom — 2026-12-25
+- В `portal/portal-shell.css` добавлены `touch-action: pan-x pan-y` и `overscroll-behavior: contain` для body/app/stage только при `body.um-game-immersive`.
+- В `portal/portal-shell.js` добавлен capture guard: multi-touch `touchmove`, Safari `gesturestart`/`gesturechange`, Ctrl+wheel отменяются только во время активной игры. Single-touch не блокируется; обычная прокрутка мышью сохраняется.
+- `tests/fullscreen-default.test.cjs` проверяет CSS и JS guard; `tests/portal-browser-smoke.cjs` синтетически проверяет двухпальцевый и одиночный touch, а также проверяет immersive + touch-action для каждого игрового запуска (37 core games + coloring album).
+- Коммиты: `2c612d21001fa7e75affa2e3753fedbb0b82a064` (runtime/CSS + pinch test) и `203544c191b6841e714861fdecdd8a59a088a5d7` (all-games browser assertion).
+- Static Checks run `51768820332` на промежуточном commit `2c612d2` — SUCCESS. Static Checks run `51768907069` на актуальном commit `203544c` — IN_PROGRESS; Mobile Browser Smoke `51768907050` — PENDING на момент записи. Нужен свежий SUCCESS mobile smoke; синтетический Chromium touch-event test не заменяет физический телефон.
+- Ограничение: браузерный pinch отключён только в режиме игры; в каталоге/профиле/магазине штатное масштабирование браузера не блокируется. Настоящий OS/browser fullscreen по-прежнему требует пользовательского жеста.

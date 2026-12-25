@@ -24,7 +24,7 @@ console.log("Welcome splash checks passed: original copy preserved, Santa sleigh
 assert.ok(html.includes('id="spLoadHint"'), "Splash must show the name of the resource currently loading");
 assert.ok(html.includes('id="spLoadError"') && html.includes('id="spLoadRetry"'), "A failed required load must remain visible and offer retry");
 assert.ok(html.includes('function coreMissing()') && html.includes('function taskCore()'), "Mandatory runtime and game-adapter gate is missing");
-assert.ok(html.includes('ST.coreReady') && html.includes('if(!ST.coreReady||queue.length||running)'), "Splash release must wait for all required game modules and queued resources");
+assert.ok(html.includes('ST.coreReady') && html.includes('!ST.coreReady||queue.length||running'), "Splash release must wait for all required game modules and queued resources");
 assert.ok(html.includes('app.setAttribute("inert","")') && html.includes('app.removeAttribute("inert")'), "The game application must remain inert until the preload gate passes");
 assert.ok(html.includes('label:"Загрузка темы') && html.includes('label:"Загрузка музыки') && html.includes('label:"Загрузка словаря'), "Preload tasks must identify the resource being loaded");
 assert.ok(!html.includes("setTimeout(finish,CAP+500)"), "A timeout must never force the game to start with missing required files");

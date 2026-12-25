@@ -23,6 +23,7 @@ assert.match(shell,/FamilyDotsBoxes&&W\.FamilyDotsBoxes\.start/,"Dots and Boxes 
 assert.doesNotMatch(shell,/Рисуй и угадывай/,"separate drawing game must not be reintroduced");
 assert.match(html,/games\/family-board-games\.js/,"family board games module must load before portal shell");
 assert.match(css,/\.um-snakes-board/,"Snakes and Ladders board must have responsive styling");
+assert.match(css,/\.um-ludo-board/,"Ludo board must have responsive styling");
 assert.match(shell,/В разработке/,"not-yet-implemented games must be marked honestly");
 assert.match(shell,/Онлайн-комнаты и приглашения — следующий этап разработки/,"online play must not be falsely advertised as live");
 assert.match(shell,/function home\(\)[\s\S]*?Семейный клуб[\s\S]*?Открыть семейный клуб/,"home page must promote family club in place of marathon banner");

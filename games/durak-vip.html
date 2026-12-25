@@ -1918,7 +1918,8 @@ if(Session.cur)Session.refresh();
 },
 quality(q){
 this.quality_=q;
-const dpr=this.softwareRenderer?1:q==='ultra'?Math.min(devicePixelRatio,2.75):q==='low'?1:(DEV.android?Math.min(devicePixelRatio,1.75):Math.min(devicePixelRatio,2));
+const baseDpr=q==='ultra'?Math.min(devicePixelRatio||1,2.75):q==='low'?1:(DEV.android?Math.min(devicePixelRatio||1,1.75):Math.min(devicePixelRatio||1,2));
+const dpr=Math.max(0.5,Math.min(this.softwareRenderer?1:baseDpr,4096/Math.max(1,innerWidth),4096/Math.max(1,innerHeight),Math.sqrt((3840*2160)/(Math.max(1,innerWidth)*Math.max(1,innerHeight)))));
 this.r.setPixelRatio(dpr);
 this.r.shadowMap.enabled=!this.softwareRenderer;
 FX.enabled=q!=='low'&&!FX.softwareRenderer;

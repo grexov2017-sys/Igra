@@ -122,6 +122,16 @@ const {chromium}=require("playwright");
     const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
+    if(key==="solitaire"){
+     const deal=await page.evaluate(()=>{const d=G.solitaire.gen(),all=[...d.stock,...d.cols.flat(),...d.waste,...d.found.flat()],ids=new Set(all.map(c=>c.s+":"+c.v));return{columns:d.cols.length,columnSizes:d.cols.map(c=>c.length),faceUp:d.cols.flat().filter(c=>c.up).length,stock:d.stock.length,waste:d.waste.length,foundations:d.found.length,cards:all.length,unique:ids.size,faceUpPerColumn:d.cols.every(c=>c.filter(x=>x.up).length===1&&c[c.length-1].up)};});
+     if(deal.columns!==7||deal.columnSizes.some((n,i)=>n!==i+1)||deal.faceUp!==7||deal.stock!==24||deal.waste!==0||deal.foundations!==4||deal.cards!==52||deal.unique!==52||!deal.faceUpPerColumn)failures.push("solitaire deal invariants failed: "+JSON.stringify(deal));
+    }
+    if(key==="backgammon"){
+     const rules=await page.evaluate(()=>window.UMBackgammonRules&&window.UMBackgammonRules.selfTest());
+     if(!rules||!rules.passed)failures.push("backgammon move-search rules self-test failed: "+JSON.stringify(rules));
+     const geometry=await page.evaluate(()=>{const g=window.UMRealismEngine.backgammonGeometry(680,360);return{count:g.length,mirrorX:g.every((p,i)=>Math.abs(p.x+g[Math.floor(i/12)*12+11-(i%12)].x-680)<1e-8),mirrorY:g.slice(0,12).every((p,i)=>Math.abs(p.base+g[i+12].base-360)<1e-8&&Math.abs(p.tip+g[i+12].tip-360)<1e-8)};});
+     if(geometry.count!==24||!geometry.mirrorX||!geometry.mirrorY)failures.push("backgammon 24-point symmetry failed: "+JSON.stringify(geometry));
+    }
     if(key==="solitaire"||key==="backgammon"){
      const tabletop=await page.evaluate(()=>{const kind=Play.type,board=document.querySelector('#stage [data-game-root="'+kind+'"] [data-sol-col]')?.closest("div")?.parentElement||document.querySelector('#stage [data-game-root="'+kind+'"] [data-bg-board]'),canvas=board&&board.querySelector(":scope > .um-tabletop-canvas"),r=board&&board.getBoundingClientRect();let variation=0;if(canvas&&canvas.width&&canvas.height){const x=canvas.getContext("2d"),p=x.getImageData(0,0,canvas.width,canvas.height).data;for(let i=0;i<Math.min(p.length,40000);i+=97)if(p[i]||p[i+1]||p[i+2])variation++;}return{kind,tag:board&&board.getAttribute("data-um-renderer"),engine:board&&board.getAttribute("data-um-tabletop-engine"),canvas:!!canvas,width:canvas&&canvas.width,height:canvas&&canvas.height,boardWidth:r&&r.width,boardHeight:r&&r.height,variation};});
      if(!tabletop.canvas||tabletop.engine!=="1.0.0"||tabletop.tag!==key||!tabletop.width||!tabletop.height||tabletop.width*tabletop.height>3840*2160||tabletop.variation<10)failures.push(key+": 4K adaptive tabletop texture renderer did not mount/render correctly: "+JSON.stringify(tabletop));

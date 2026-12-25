@@ -10839,6 +10839,7 @@ cell.key=true;S.keysOnBoard=1;}
 function px(S){return S.ui?S.ui.px:40;}
 function pos(S,i){var r=(i/N)|0,c=i%N,p=px(S);return[c*p,r*p];}
 function build(S){
+if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}S._fxProfile=null;
 var avail=Math.min(width()-8,560);
 var p=clamp(Math.floor((avail-16)/N),26,56);
 var c=panel("Меняй соседние кристаллы, собирай 3+ в ряд. Каскады множат счёт.","Счёт: 0");
@@ -10956,41 +10957,45 @@ var u=S.ui;if(!u)return;
 u.wrap.classList.remove("shake");void u.wrap.offsetWidth;u.wrap.classList.add("shake");}
 function burst(S,i,n,col){
 var u=S.ui;if(!u||!Save.d.fx)return;
+var cap=S._fxProfile?S._fxProfile.maxParticles:320;
+if(cap<=0)return;n=Math.min(n,cap-S._parts.length);if(n<=0)return;
 var rc=pos(S,i),p=u.px,cx=rc[0]+p/2,cy=rc[1]+p/2;
 for(var k=0;k<n;k++){
 var a=Math.random()*6.283,sp=1+Math.random()*3;
 S._parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,g:.12,life:30+Math.random()*20,s:2+Math.random()*3,c:col||COL[Math.max(0,S.b[i]?S.b[i].t:0)].c});}
 if(S._parts.length>300)S._parts.splice(0,S._parts.length-300);}
 function beam(S,i,dir){
-var u=S.ui;if(!u)return;
+var u=S.ui;if(!u||!S._fxProfile||S._fxProfile.reducedMotion||S._fxProfile.maxParticles<=0)return;
+if(S._parts.length>=S._fxProfile.maxParticles)return;
 var p=u.px,r=(i/N)|0,c=i%N;
 S._parts.push({beam:true,dir:dir,r:r,c:c,life:14,p:p});}
 function startFx(S){
-if(S._raf)return;
-function loop(){
-if(Play.state!==S){S._raf=0;return;}
-S._raf=requestAnimationFrame(loop);
-var u=S.ui;if(!u||!u.ctx)return;
-var ctx=u.ctx,p=u.px;
-ctx.setTransform(u.dpr,0,0,u.dpr,0,0);
+if(S._fxRenderer)return;
+var u=S.ui;if(!u||!u.fx||!window.UMAnimationEngine)return;
+S._fxRenderer=window.UMAnimationEngine.createCanvas(u.fx,function(ctx,frame){
+if(Play.state!==S){if(S._fxRenderer){var old=S._fxRenderer;S._fxRenderer=null;old.dispose();}return;}
+var ui=S.ui;if(!ui)return;
+var p=ui.px,step=Math.max(.25,Math.min(3,frame.delta/16.67));
 ctx.clearRect(0,0,p*N,p*N);
 for(var i=S._parts.length-1;i>=0;i--){
 var q=S._parts[i];
 if(q.beam){
-q.life--;
+q.life-=step;
 if(q.life<=0){S._parts.splice(i,1);continue;}
-ctx.globalAlpha=q.life/14;
+ctx.globalAlpha=Math.min(1,q.life/14);
 ctx.fillStyle="#7dd3fc";
 if(q.dir==="h")ctx.fillRect(0,q.r*p+p*.3,p*N,p*.4);
 else ctx.fillRect(q.c*p+p*.3,0,p*.4,p*N);
 ctx.globalAlpha=1;continue;}
-q.vy+=q.g;q.x+=q.vx;q.y+=q.vy;q.life--;
+q.vy+=q.g*step;q.x+=q.vx*step;q.y+=q.vy*step;q.life-=step;
 if(q.life<=0){S._parts.splice(i,1);continue;}
 ctx.globalAlpha=Math.min(1,q.life/20);
 ctx.fillStyle=q.c;
 ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);
-ctx.globalAlpha=1;}}
-S._raf=requestAnimationFrame(loop);}
+ctx.globalAlpha=1;}
+},{onError:function(){if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}}});
+S._fxProfile=S._fxRenderer.getProfile();
+}
 function armHint(S){
 clearHint(S);
 S._hintT=wait(4000,function(){
@@ -11266,7 +11271,7 @@ reflow=function(){if(Play.state===S){S.ui.root=null;build(S);}};},
 stop:function(S){
 if(!S)return;
 clearHint(S);
-if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}
+if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}S._fxProfile=null;
 S._parts=[];},
 key:function(S,e){
 var k=e.key;

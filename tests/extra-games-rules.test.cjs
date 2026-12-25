@@ -46,6 +46,7 @@ assert.equal((bgSource.match(/setTimeout/g)||[]).length,3,"opening-roll, AI-turn
 assert.ok(bgSource.includes("Play.state===S&&Play.type===\"backgammon\""),"delayed Backgammon AI work checks that its game is still active");
 assert.equal(backgammon.p.length,24,"backgammon has 24 points");
 assert.ok(source.includes("repeat(6,minmax(0,1fr)) clamp(12px,3vw,24px) repeat(6,minmax(0,1fr))"),"Backgammon visual layout separates both six-point quadrants with a central bar");
+assert.ok(source.includes("aspect-ratio:1;height:auto;max-height:360px")&&source.includes("y:63+r*87")&&source.includes("dist<94*94"),"Bubble shooter uses a square board, circular bubbles and matching hex-grid collision geometry");
 assert.equal(backgammon.p.reduce((n,v)=>n+Math.abs(v),0),30,"backgammon starts with 15 checkers per side");
 assert.equal(backgammon.bar[1]+backgammon.bar[-1]+backgammon.off[1]+backgammon.off[-1],0,"backgammon starts with empty bar and off trays");
 

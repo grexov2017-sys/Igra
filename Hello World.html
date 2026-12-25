@@ -16653,17 +16653,24 @@ _splashGone=true;
 try{var sp=$("#splash");if(sp){sp.classList.add("off");
 wait(420,function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}});}}catch(e){}}
 function splashCountdown(){
-var bar=$("#spBar"),hint=$(".sp-hint"),tm=$("#spTimer"),st0=Date.now();
-if(tm)tm.style.display="none";
+var bar=$("#spBar"),hint=$(".sp-hint");
 var iv=setInterval(function(){
-var P=win.__UM_PRELOAD__,pct=P?Math.min(100,Math.round(P.pct||0)):0,lab=P?(P.label||""):"";
+var P=win.__UM_PRELOAD__,pct=P?Math.min(99,Math.round(P.pct||0)):0,lab=P?(P.label||""):"Подготовка";
 if(bar&&bar.firstElementChild){bar.firstElementChild.style.animation="none";bar.firstElementChild.style.width=pct+"%";}
 if(hint)hint.textContent=(lab||"Подготовка")+" · "+pct+"%";
-if((P&&P.done)||Date.now()-st0>12500){
-clearInterval(iv);
-if(bar&&bar.firstElementChild)bar.firstElementChild.style.width="100%";
-if(hint)hint.textContent="✅ Всё готово · 100%";
-wait(380,killSplash);}},120);}
+if(P&&P.error){
+ clearInterval(iv);
+ if(hint)hint.textContent="Ошибка загрузки · "+pct+"%";
+ return;
+}
+if(P&&P.done&&!P.error){
+ clearInterval(iv);
+ if(bar&&bar.firstElementChild)bar.firstElementChild.style.width="100%";
+ if(hint)hint.textContent="✅ Все обязательные игровые файлы загружены · 100%";
+ wait(380,killSplash);
+ }
+},120);}
+
 (function(){try{var _fk=Music.forKey;Music.forKey=function(k){try{_fk.call(Music,k);}catch(e){}try{if(!Save.d.muted)Music.start();}catch(e){}};}catch(e){}})();
 var _startGateTimer=0;
 function startApp(){

@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),path=require("node:path"),{chromium}=require("playwright");
+(async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:false,reducedMotion:"reduce"});
  const page=await context.newPage(),errors=[],requests=[],frameRequests=[],consoleErrors=[],failedRequests=[],badResponses=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});page.on("request",r=>{requests.push(r.url());try{if(r.frame().parentFrame())frameRequests.push({url:r.url(),frame:r.frame().url()});}catch(_){}});page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText||"failed"}));page.on("response",r=>{if(r.status()>=400)badResponses.push({url:r.url(),status:r.status()});});

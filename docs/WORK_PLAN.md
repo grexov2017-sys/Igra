@@ -2271,3 +2271,10 @@
 - Supabase review found an unused legacy SMTP endpoint `swift-responder` with anonymous invocation enabled. Active client references only `quick-endpoint`; retired `swift-responder` with JWT verification and a 410 response. Verified function version 6 and `verify_jwt=true`.
 - Supabase Storage `game-assets` still has zero objects. Publishing remains blocked on GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`.
 - RLS policies on multiplayer/leaderboard/reviews/dictionary/inbox remain unmodified pending a full client-access migration design; these remain production security blockers.
+
+
+### Private support inbox safeguard — 2026-12-25
+- Disabled client-side download of the full `um_inbox` table and the raw-GitHub fallback. The prior client-side filtering by player ID/email happened only after the full response arrived and did not protect other users' messages.
+- The inbox UI now explains that in-app replies are temporarily disabled; players should use the email address provided with their support request.
+- Added browser assertion that the anonymous client has no remote inbox URL configured.
+- The anonymous database RLS SELECT policy still exists and remains a release security blocker. No RLS change was made; remove it only as part of the separately approved server-side access migration.

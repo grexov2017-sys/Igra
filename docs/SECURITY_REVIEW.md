@@ -66,3 +66,11 @@ The policies were not changed in this pass because the existing clients use thes
 - On commit `5cbb268524b4c01f5c2e1067a71b9eb32b3001b1`, the mobile multi-file and standalone portal browser suites passed, including 39 catalogue entries, 320px layout, game launch/render/exit, shop/profile/favorites and persistence checks.
 - The Durak browser suite failed before launching the browser because the workflow installed Playwright but did not install the pinned Three.js dependency required by the test harness (`require("three")`). This is a CI dependency omission, not a game runtime assertion.
 - Fix: install the same pinned Three.js 0.160.0 used by the server vendor pipeline alongside Playwright. The rerun must confirm the Durak test itself.
+
+
+## Private support inbox client safeguard — 2026-12-25
+
+- The active portal previously fetched the full `um_inbox` table into every browser and only filtered messages by player ID/email in client-side JavaScript. That is not access control: other users' messages could still be observed in network responses or browser memory.
+- The active portal now has an empty remote inbox URL list and does not request `um_inbox` or the legacy raw-GitHub inbox mirror. The UI explains that in-app replies are temporarily unavailable and directs the player to the email address used for the support request.
+- Added a browser smoke assertion that the client has no remote inbox URLs.
+- Important: the database still has the anonymous `um_inbox_read` RLS policy. The client safeguard prevents the current app from making the request, but a direct REST API caller can still read the table. Removing that policy or introducing authenticated per-user delivery remains a separate release blocker; no RLS policy was changed in this pass.

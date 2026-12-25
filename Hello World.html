@@ -1814,8 +1814,7 @@ REPO_PAGE:"https://gitflic.ru/project/ihorgrekhov/igra-umnyi-mozg",
 GH_RAW:"https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/",
 GH_PAGES:"https://grexov2017-sys.github.io/Igra/",
 STORE_URL:"https://www.rustore.ru/catalog/app/ru.smartbrain.umnymozg",
-INBOX_URLS:["https://imlhbhmnmitryhonbqhl.supabase.co/rest/v1/um_inbox?select=id,to,ticket,text,d&order=d.desc&limit=50",
-"https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/data/inbox.json"],
+INBOX_URLS:[],
 REVIEWS_URLS:["https://imlhbhmnmitryhonbqhl.supabase.co/rest/v1/um_reviews?select=id,name,r:stars,t:text,d&order=id.desc&limit=120","https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/data/reviews.json"],
 REV_API:"", /* ← вставь URL сервера отзывов: "https://…workers.dev" или "https://script.google.com/macros/s/…/exec" */
 WATER:{cacheVer:"w4",maxBytes:3*1024*1024,
@@ -15605,6 +15604,7 @@ if(added){save(a);Snd.reveal();toast("📬 Ответы поддержки: "+ad
 return added;}
 function poll(manual){
 if(busy)return;
+if(!CFG.INBOX_URLS||!CFG.INBOX_URLS.length){if(manual)toast("Личные ответы в приложении временно отключены для защиты переписки. Проверь указанную почту.");render();return;}
 if(!HAS_FETCH||!navigator.onLine){if(manual)toast("Нет сети -- ответы проверятся при подключении");return;}
 busy=true;
 var i=0;
@@ -15621,7 +15621,7 @@ function render(){
 var box=$("#inboxBody");if(!box)return;
 var a=all().slice().reverse();
 if(!a.length){
-box.innerHTML='<div class="msgbox info">Ответов пока нет. Напиши в поддержку, указав почту -- ответ придёт лично тебе по твоему ID игрока и появится только у тебя.<div class="note">Твой ID: <b class="mono">'+esc(UM13.profile.pid)+'</b> · тикет: <b class="mono">'+esc(mailTicket())+'</b></div></div>';
+box.innerHTML='<div class="msgbox info">Личный просмотр ответов в приложении временно отключён для защиты переписки. Ответь на письмо поддержки с указанного адреса или проверь почту, которую ты указал в обращении.<div class="note">Твой ID: <b class="mono">'+esc(UM13.profile.pid)+'</b> · тикет: <b class="mono">'+esc(mailTicket())+'</b></div></div>';
 return;}
 box.innerHTML=a.map(function(m){
 return '<div class="news-item" style="'+(m.read?"":"border-color:var(--ok)")+'">'+

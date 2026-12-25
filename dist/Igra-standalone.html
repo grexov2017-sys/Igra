@@ -1529,6 +1529,9 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @media(max-width:600px){.um-domino-screen{padding:8px}.um-domino-chain-wrap{padding:8px;border-radius:12px}.um-domino-hand-tile{min-width:43px;min-height:54px}.um-domino-scores{gap:5px}.um-domino-score{padding:6px 8px}}
 
 </style>
+<style data-um-bundle="engines/braincoin.css">
+.um-braincoin-inline{display:inline-block;width:1.16em;height:1.16em;min-width:16px;vertical-align:-.22em;object-fit:contain;filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 3px #fbbf2466);transform-origin:50% 50%;animation:um-braincoin-glint 5.8s ease-in-out infinite}.um-braincoin-inline:hover{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 7px #fbbf24cc)}@keyframes um-braincoin-glint{0%,100%{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 2px #fbbf2433)}48%{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 8px #fbbf24bb)}}@media(prefers-reduced-motion:reduce){.um-braincoin-inline{animation:none}}.um-braincoin-balance{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.um-braincoin-balance .um-braincoin-inline{width:1.35em;height:1.35em}
+</style>
 <meta name="um-standalone-build" content="1">
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
@@ -33430,7 +33433,7 @@ root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targ
     games: {},
     licenses: []
   };
-  var manifest = {"version":1,"buildId":"um-assets-manifest-v2","policy":"No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.","images":{},"audio":{"music":{},"victory":{},"sfx":{}},"games":{},"licenses":[]}, manifestPromise = null, audioCache = Object.create(null);
+  var manifest = {"version":1,"buildId":"um-assets-manifest-v2","policy":"No binary asset is shipped until its file, SHA-256, source, creator and redistribution license are recorded and verified.","images":{"braincoin":{"path":"assets/images/braincoin.svg","alt":"Оригинальная золотая монета Мозгкоин с рельефным символом мозга","purpose":"Визуальный знак виртуальной валюты в интерфейсе портала"}},"audio":{"music":{},"victory":{},"sfx":{}},"games":{},"licenses":[{"path":"assets/images/braincoin.svg","spdx":"MIT","creator":"Igra project — оригинальная AI-сгенерированная векторная графика, подготовленная для проекта","title":"Braincoin embossed gold coin SVG","sourceUrl":"https://github.com/grexov2017-sys/Igra/blob/redesign/portal-foundation/assets/images/braincoin.svg","licenseUrl":"https://opensource.org/license/mit","redistribution":true,"commercialUse":true,"sha256":"74c23d25e9604043ea307c6125de9ebbb6a2444f7b2b246d156a5d813f3e9790"}]}, manifestPromise = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
     if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
@@ -35015,7 +35018,7 @@ function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
-hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
+hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b class="um-braincoin-balance">'+(profile.coins||0)+' '+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+'</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
 r.appendChild(heading("Семейный клуб"));
 var familyHero=card("um-family-home");familyHero.innerHTML='<div class="um-family-hero-icon">♟🎲🃏</div><div><b>Собирайтесь за одним игровым столом</b><p>Настольные, карточные и командные игры для семьи — дома и на расстоянии.</p></div>';
@@ -35083,11 +35086,11 @@ drawList();
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
 var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"];
-c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold" id="umShopWallet">🪙 '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
+c.innerHTML='<div class="chips"><span class="chip acc">✦ Магазин</span><span class="chip gold um-braincoin-balance" id="umShopWallet">'+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+' '+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)+'</span></div><div class="um-h1">Твоя коллекция</div><div class="um-muted">Покупай оформление за игровые монеты. Купленные предметы остаются в локальной коллекции, экипировка не списывает монеты.</div>';
 var tabs=el("div","um-filter"),items=el("div","um-game-grid");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Категории магазина");
 c.appendChild(tabs);c.appendChild(items);r.appendChild(c);
 function draw(){
-var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);
+var wallet=c.querySelector("#umShopWallet");if(wallet)wallet.innerHTML=(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+" "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0);
 tabs.innerHTML="";cats.forEach(function(name){var b=button(name,function(){tab=name;draw();},"");b.className=tab===name?"on":"";b.setAttribute("aria-pressed",tab===name?"true":"false");tabs.appendChild(b);});
 items.innerHTML="";
 var data=[],kind="";
@@ -35102,7 +35105,7 @@ data.forEach(function(it){
 var b=el("button","um-game");b.type="button";
 var selectedStatus=kind==="theme"?"Применена":"Экипирована",itemStatus=it.selected?selectedStatus:it.owned?"Открыто":it.c+" игровых монет";
 b.setAttribute("aria-label",it.n+". "+it.desc+". "+itemStatus+(it.r?". Редкость: "+it.r:""));b.setAttribute("aria-pressed",it.selected?"true":"false");
-b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+" 🪙")+(it.r?" · "+it.r:"")+'</small>';
+b.innerHTML='<span class="gico">'+it.i+'</span><b>'+esc(it.n)+'</b><small>'+esc(it.desc)+' · '+(it.selected?selectedStatus:it.owned?"Открыто":it.c+' '+(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙"))+(it.r?" · "+it.r:"")+'</small>';
 if(it.css)b.style.backgroundImage="linear-gradient(180deg,rgba(8,12,16,.18),rgba(8,12,16,.88)),"+it.css;
 if(it.selected)b.style.borderColor="rgba(34,211,238,.75)";else if(it.owned)b.style.borderColor="rgba(61,220,151,.42)";
 b.addEventListener("click",function(){
@@ -35362,5 +35365,59 @@ body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px}
  body[data-game="tetris"] .tz-ctl button{height:54px;min-height:54px}
 }
 </style>
+<script data-um-bundle="engines/braincoin-engine.js">
+(function(root){
+"use strict";
+var API_KEY="um.braincoin.ledger.v1",MAX_REWARDS=500,MAX_AMOUNT=10000;
+function validAmount(n){n=Number(n);return Number.isSafeInteger(n)&&n>0&&n<=MAX_AMOUNT?n:0;}
+function storage(){return root.DB&&typeof root.DB.get==="function"&&typeof root.DB.set==="function"?root.DB:null;}
+function economy(){return root.UMX&&typeof root.UMX.wallet==="function"&&typeof root.UMX.add==="function"&&typeof root.UMX.spend==="function"?root.UMX:null;}
+function wallet(){var e=economy();return e?Math.max(0,Math.floor(Number(e.wallet())||0)):0;}
+function canAfford(n){n=Number(n);return Number.isSafeInteger(n)&&n>=0&&wallet()>=n;}
+function spend(n,note){var e=economy();n=Number(n);if(!e||!Number.isSafeInteger(n)||n<0)return false;return e.spend(n,String(note||"Покупка").slice(0,60));}
+function ledger(){var db=storage(),v=db&&db.get(API_KEY,{});return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
+function awardOnce(eventId,amount,note){
+var db=storage(),e=economy(),id=String(eventId||"").trim(),n=validAmount(amount);
+if(!db||!e||!n||id.length<3||id.length>120||!/^[a-zA-Z0-9._:-]+$/.test(id))return false;
+var entries=ledger();if(entries[id])return false;
+entries[id]={status:"pending",amount:n,createdAt:Date.now()};
+var keys=Object.keys(entries);
+if(keys.length>MAX_REWARDS){keys.sort(function(a,b){return (entries[a].createdAt||0)-(entries[b].createdAt||0);});while(keys.length>MAX_REWARDS)delete entries[keys.shift()];}
+db.set(API_KEY,entries);
+try{
+var credited=e.add(n,String(note||"Награда").slice(0,60));
+if(credited!==n)return false;
+entries=ledger();entries[id]={status:"credited",amount:n,createdAt:Date.now()};db.set(API_KEY,entries);return true;
+}catch(err){return false;}
+}
+function history(limit){
+var db=storage(),rows=db&&db.get("um16.tx",[]);if(!Array.isArray(rows))return [];
+limit=Math.max(1,Math.min(50,Math.floor(Number(limit)||20)));
+return rows.slice(-limit).reverse().map(function(x){return{time:Number(x.t)||0,type:x.k==="out"?"spend":"earn",amount:Number(x.n)||0,note:String(x.m||"")};});
+}
+var SVG_SRC="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+Cjx0aXRsZSBpZD0idGl0bGUiPtCX0L7Qu9C+0YLQvtC5INCc0L7Qt9Cz0LrQvtC40L08L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj7QntCx0YrRkdC80L3QsNGPINC30L7Qu9C+0YLQsNGPINC80L7QvdC10YLQsCDRgSDRgNC10LvRjNC10YTQvdGL0Lwg0YHQuNC80LLQvtC70L7QvCDQvNC+0LfQs9CwLCDQv9C+0LvQuNGA0L7QstCw0L3QvdGL0LzQuCDQsdC70LjQutCw0LzQuCDQuCDRh9C10LrQsNC90L3Ri9C8INC+0LHQvtC00LrQvtC8LjwvZGVzYz4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iZmFjZSIgY3g9IjM0JSIgY3k9IjI0JSIgcj0iNzglIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY5YzkiLz48c3RvcCBvZmZzZXQ9Ii4xOCIgc3RvcC1jb2xvcj0iI2ZmZTk4YiIvPjxzdG9wIG9mZnNldD0iLjQyIiBzdG9wLWNvbG9yPSIjZjhjNTQ0Ii8+PHN0b3Agb2Zmc2V0PSIuNjgiIHN0b3AtY29sb3I9IiNkODhiMTIiLz48c3RvcCBvZmZzZXQ9Ii44NiIgc3RvcC1jb2xvcj0iIzljNTcwOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y5ZDU2YSIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icmltIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjRiMSIvPjxzdG9wIG9mZnNldD0iLjE3IiBzdG9wLWNvbG9yPSIjYjY2YTBiIi8+PHN0b3Agb2Zmc2V0PSIuMzIiIHN0b3AtY29sb3I9IiNmZmU2OGEiLz48c3RvcCBvZmZzZXQ9Ii41NCIgc3RvcC1jb2xvcj0iIzhmNGEwNSIvPjxzdG9wIG9mZnNldD0iLjc2IiBzdG9wLWNvbG9yPSIjZjljZjViIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmUzODAzIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJlZGdlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjJhMSIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjZDU4YTE3Ii8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiM4ZTRhMDYiLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjZjRjNDRiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzEzYTAzIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzaGluZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjg4Ii8+PHN0b3Agb2Zmc2V0PSIuMjIiIHN0b3AtY29sb3I9IiNmZmY3YzUiIHN0b3Atb3BhY2l0eT0iLjM4Ii8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjc4IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii4xNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJyZWxpZWYiIHgxPSIwIiB5MT0iMCIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjJhMyIvPjxzdG9wIG9mZnNldD0iLjI0IiBzdG9wLWNvbG9yPSIjZTZhOTJmIi8+PHN0b3Agb2Zmc2V0PSIuNTgiIHN0b3AtY29sb3I9IiM5YTU3MDkiLz48c3RvcCBvZmZzZXQ9Ii44IiBzdG9wLWNvbG9yPSIjZjlkNzZhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2U0MzA1Ii8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ic2hhZG93IiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNzAlIj48ZmVHYXVzc2lhbkJsdXIgaW49IlNvdXJjZUFscGhhIiBzdGREZXZpYXRpb249IjUiLz48ZmVPZmZzZXQgZHk9IjciLz48ZmVDb21wb25lbnRUcmFuc2Zlcj48ZmVGdW5jQSB0eXBlPSJsaW5lYXIiIHNsb3BlPSIuNTUiLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlTWVyZ2U+PGZlTWVyZ2VOb2RlLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+PC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImVtYm9zcyIgeD0iLTI1JSIgeT0iLTI1JSIgd2lkdGg9IjE1MCUiIGhlaWdodD0iMTUwJSI+PGZlR2F1c3NpYW5CbHVyIGluPSJTb3VyY2VBbHBoYSIgc3RkRGV2aWF0aW9uPSIxLjgiIHJlc3VsdD0iYmx1ciIvPjxmZU9mZnNldCBpbj0iYmx1ciIgZHg9IjEuNSIgZHk9IjIuNSIgcmVzdWx0PSJvZmZzZXQiLz48ZmVDb21wb3NpdGUgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0ib2Zmc2V0IiBvcGVyYXRvcj0iYXJpdGhtZXRpYyIgazI9IjEiIGszPSItMSIgcmVzdWx0PSJsaXQiLz48ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49Im9mZnNldCIvPjxmZU1lcmdlTm9kZSBpbj0ibGl0Ii8+PC9mZU1lcmdlPjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9ImNvaW5DbGlwIj48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjEiIHI9IjEwNCIvPjwvY2xpcFBhdGg+CjwvZGVmcz4KPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjEzMiIgcng9IjEwNSIgcnk9IjEwNyIgZmlsbD0iIzQzMjMwNSIgb3BhY2l0eT0iLjgiIGZpbHRlcj0idXJsKCNzaGFkb3cpIi8+CjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyMSIgcj0iMTExIiBmaWxsPSJ1cmwoI2VkZ2UpIiBzdHJva2U9IiM2ZTNhMDQiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyMSIgcj0iMTA1IiBmaWxsPSJ1cmwoI3JpbSkiIHN0cm9rZT0iI2ZmZTk5YSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjEiIHI9Ijk2IiBmaWxsPSJ1cmwoI2ZhY2UpIiBzdHJva2U9IiM4ZjUxMDgiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjEyMSIgcj0iODkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjBhMCIgc3Ryb2tlLXdpZHRoPSIyLjIiIG9wYWNpdHk9Ii45Ii8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTIxIiByPSI4NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWU1ZDBiIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iMi4yIDQuOCIgb3BhY2l0eT0iLjg1Ii8+CjxnIGNsaXAtcGF0aD0idXJsKCNjb2luQ2xpcCkiPjxwYXRoIGQ9Ik0yMiA1NSBRODMgLTUgMTY3IDIwIFEyMTEgMzEgMjQ2IDg4IFExODAgNTUgMTMxIDY5IFE2OSA4OCAyMiA1NVoiIGZpbGw9IiNmZmY4ZDUiIG9wYWNpdHk9Ii4xNyIvPjxwYXRoIGQ9Ik0xNSAxMDIgUTYyIDM5IDExNSA1MSBRMTY4IDYyIDIzNyAyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIuMTEiLz48cGF0aCBkPSJNMzggMjA3IFExMTggMjM4IDIwNiAxNzciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjBhNiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMzIgNzkgUTU4IDMxIDEwMSAyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTQ1IDE4MSBRNzcgMjE1IDExMyAyMTkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdkNDIwNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii4xOCIvPjwvZz4KPGcgZmlsbD0iIzhjNGEwNSIgb3BhY2l0eT0iLjgiPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjM5IiByPSIyLjYiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIyMDMiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMTIxIiByPSIyLjYiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxMjEiIHI9IjIuNiIvPjwvZz4KPGcgZmlsdGVyPSJ1cmwoI2VtYm9zcykiIGZpbGw9InVybCgjcmVsaWVmKSIgc3Ryb2tlPSIjOGQ0ZTA4IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyOCA3OGMtMTMtMTUtMzctOC0zOSAxMS0xMyAzLTE5IDE4LTExIDI5LTggMTItMSAyOCAxMiAzMSAzIDE3IDIxIDI0IDM2IDEzIDE0IDExIDM0IDMgMzYtMTMgMTQtNCAxOS0yMCAxMC0zMSA4LTEyIDEtMjctMTItMzAtMy0xOS0yNC0yNS0zMi0xMFoiLz48cGF0aCBkPSJNMTI4IDg0djc5IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ODQyMDciIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExNiA4OGMtMTItNy0yMiA0LTE3IDE0LTEyIDYtMTAgMjAgMSAyNC01IDEzIDUgMjIgMTcgMTdNMTQwIDg4YzEyLTcgMjIgNCAxNyAxNCAxMiA2IDEwIDIwLTEgMjQgNSAxMy01IDIyLTE3IDE3IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ODQyMDciIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTExMSAxMTFjLTEwLTItMTUgNy0xMCAxNE0xNDUgMTExYzEwLTIgMTUgNyAxMCAxNE0xMTYgMTM5Yy03IDMtOCAxMC0zIDE0TTE0MCAxMzljNyAzIDggMTAgMyAxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMGEwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz4KPGcgZmlsbD0iI2ZmZjRiZCIgb3BhY2l0eT0iLjk1Ij48cGF0aCBkPSJtNzUgODcgMyA4IDggMy04IDMtMyA4LTMtOC04LTMgOC0zeiIvPjxwYXRoIGQ9Im0xODMgMTQ4IDIuNSA2LjUgNi41IDIuNS02LjUgMi41LTIuNSA2LjUtMi41LTYuNS02LjUtMi41IDYuNS0yLjV6Ii8+PC9nPjxwYXRoIGQ9Ik01MCA3MiBRNzYgMzQgMTE4IDMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41OCIvPjxwYXRoIGQ9Ik0xODQgMTg5IFEyMDUgMTczIDIxMyAxNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjRiMCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTIxIiByPSIxMDMiIGZpbGw9InVybCgjc2hpbmUpIiBvcGFjaXR5PSIuMzQiLz4KPC9zdmc+";
+function iconMarkup(extraClass){return '<img class="um-braincoin-inline'+(extraClass?" "+String(extraClass).replace(/[^a-zA-Z0-9_-]/g,""):"")+'" src="'+SVG_SRC+'" alt="Мозгкоин" width="24" height="24" loading="eager" decoding="async">';}
+function decorate(scope){
+var doc=root.document;if(!doc||!scope)return 0;
+var walker=doc.createTreeWalker(scope,4),nodes=[],n;
+while((n=walker.nextNode()))if(n.nodeValue&&n.nodeValue.indexOf("🪙")>=0)nodes.push(n);
+nodes.forEach(function(textNode){
+var parts=textNode.nodeValue.split("🪙");if(parts.length<2)return;var frag=doc.createDocumentFragment();
+parts.forEach(function(part,i){if(part)frag.appendChild(doc.createTextNode(part));if(i<parts.length-1){var img=doc.createElement("img");img.className="um-braincoin-inline";img.src=SVG_SRC;img.alt="Мозгкоин";img.width=24;img.height=24;img.decoding="async";frag.appendChild(img);}});
+if(textNode.parentNode)textNode.parentNode.replaceChild(frag,textNode);
+});return nodes.length;
+}
+function boot(){
+if(!root.document||!root.MutationObserver)return;var stage=root.document.getElementById("stage");if(!stage)return;
+decorate(stage);
+var observer=new root.MutationObserver(function(records){for(var i=0;i<records.length;i++){if(records[i].type==="characterData"||records[i].addedNodes.length){decorate(stage);break;}}});
+observer.observe(stage,{subtree:true,childList:true,characterData:true});API.observer=observer;
+}
+var API={version:1,currency:"Мозгкоин",wallet:wallet,canAfford:canAfford,spend:spend,awardOnce:awardOnce,history:history,iconMarkup:iconMarkup,decorate:decorate,ledger:function(){return JSON.parse(JSON.stringify(ledger()));},destroy:function(){if(API.observer){API.observer.disconnect();API.observer=null;}}};
+root.BraincoinEngine=API;
+if(root.document){if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();}
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
 </body>
 </html>

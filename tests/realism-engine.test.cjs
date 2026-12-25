@@ -6,7 +6,7 @@ require("../engines/animation-engine.js");
 require("../engines/realism-engine.js");
 const R=globalThis.UMRealismEngine;
 assert.ok(R,"realism engine API is registered");
-assert.equal(R.version,"1.2.0");
+assert.equal(R.version,"1.3.0");
 assert.equal(typeof R.mountWinterMenu,"function","realism engine exposes animated winter menu effects");
 assert.equal(typeof R.mountWelcomeScene,"function","realism engine exposes the 4K-ready welcome scene mount");
 assert.equal(Object.keys(R.palettes).length,10,"all ten ship skin palettes are available");

@@ -1,6 +1,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
 <html lang="ru" data-app="UMNY_MOZG_APP">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://imlhbhmnmitryhonbqhl.supabase.co; style-src 'self' 'unsafe-inline' https://imlhbhmnmitryhonbqhl.supabase.co; img-src 'self' data: blob: https://imlhbhmnmitryhonbqhl.supabase.co; media-src 'self' data: blob: https://imlhbhmnmitryhonbqhl.supabase.co; font-src 'self' data: https://imlhbhmnmitryhonbqhl.supabase.co; connect-src 'self' https://imlhbhmnmitryhonbqhl.supabase.co wss://imlhbhmnmitryhonbqhl.supabase.co; frame-src 'self' https://imlhbhmnmitryhonbqhl.supabase.co; worker-src 'self' blob:">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
@@ -23526,12 +23527,6 @@ var SB="https://imlhbhmnmitryhonbqhl.supabase.co";
 var SK="sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjy_fPsz";
 var K_G="um21.w5.dict",K_N="um21.w5.nouns",K_M="um21.w5.dictMeta";
 var GOAL_N=6000,GOAL_G=20000,FRESH=72*3600*1000,CHUNK=6000,MAXC=8;
-var GIT="https://gitflic.ru/project/ihorgrekhov/igra-umnyi-mozg/blob/raw?file=";
-var GHR="https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/";
-var GHP="https://grexov2017-sys.github.io/Igra/";
-var JSD="https://cdn.jsdelivr.net/gh/grexov2017-sys/Igra@main/";
-var HN="https://raw.githubusercontent.com/Harrix/Russian-Nouns/master/dist/russian_nouns.txt";
-var MH="https://raw.githubusercontent.com/mediahope/Wordle-Russian-Dictionary/main/Russian.txt";
 var nouns={},guess={},baseN=[],log=[],busy=false,seeded=false,pubBusy=false;
 var btn=null,ov=null,serverKind=null,serverEmpty=false,gotRemote=false,lastSrc="кэш";
 function poll(){A=W.__UM_DEBUG__;if(A&&A.DB&&A.Play&&A.UM13){install();return;}if(tries++<300)setTimeout(poll,120);}
@@ -23549,14 +23544,6 @@ return r.text().then(function(t){
 var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
 if(!r.ok)throw new Error((j&&(j.message||j.hint))||("HTTP "+r.status));
 return j;});});}
-function dec(buf,enc){
-try{if(W.TextDecoder)return new TextDecoder(enc).decode(buf);}catch(e){}
-if(enc==="windows-1251"){var s="",b=new Uint8Array(buf);
-for(var i=0;i<b.length;i++){var c=b[i];
-if(c>=192&&c<=255)s+=String.fromCharCode(1040+(c-192));
-else if(c===184)s+="ё";else if(c===168)s+="Ё";else s+=String.fromCharCode(c);}
-return s;}
-try{return new TextDecoder("utf-8").decode(buf);}catch(e2){return "";}}
 function addWord(w,toN){
 if(!/^[А-ЯЁ]{5}$/.test(w))return 0;
 var e=w.replace(/Ё/g,"Е"),a=0;
@@ -23620,20 +23607,6 @@ pubBusy=false;say("✕ Публикация: "+e.message);
 if(manual)toast("⚠️ Не удалось записать на сервер: "+e.message,3000);
 if(cb)cb(false);paint();});}
 tryKind(serverKind||"um_dict");}
-function grab(url,enc,ms){
-return new Promise(function(res,rej){
-var ctrl=W.AbortController?new AbortController():null,to=0;
-if(ctrl)to=setTimeout(function(){try{ctrl.abort();}catch(e){}},ms||15000);
-fetch(url,{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
-.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
-.then(function(b){if(to)clearTimeout(to);var t=dec(b,enc||"utf-8");
-if(!t||t.charAt(0)==="<")throw new Error("не текст");res(t);})
-["catch"](function(e){if(to)clearTimeout(to);rej(e);});});}
-function parseText(t,toN){var lines=t.split(/\r?\n/),seen={},a=0;
-for(var i=0;i<lines.length;i++){var w=lines[i].trim().toUpperCase();
-if(w.length!==5||seen[w])continue;seen[w]=1;a+=addWord(w,toN);}return a;}
-/* No third-party or GitHub mirrors: dictionary reads and writes use this project's Supabase server only. */
-
 function met(){var c=counts();return c.n>=GOAL_N&&c.g>=GOAL_G;}
 function topUp(force){
 if(busy)return;seed();
@@ -23644,17 +23617,6 @@ serverRead(function(){
 lastSrc="сервер игры / локальный кэш";
 finish();
 });}
-function walk(list,done){
-var i=0;
-(function step(){
-if(i>=list.length||met()){done();return;}
-var s=list[i++];
-grab(s.u,s.e,15000).then(function(t){
-var a=parseText(t,s.k==="n");
-if(a>=300){gotRemote=true;lastSrc=s.n;save();rebuild();say("✓ "+s.n+" · +"+a);}
-else say("✕ "+s.n+" · мало слов");
-step();})
-["catch"](function(e){say("✕ "+s.n+" · "+(e.message||"сбой"));step();});})();}
 function finish(){
 busy=false;save();rebuild();
 var c=counts();
@@ -26809,12 +26771,7 @@ HD3D["ДОЖДЬ"]="Cloud with rain";HD3D["СНЕГ"]="Cloud with snow";HD3D["В
 var HD_SVG={},hdMem={},hdBusy={},HD_CACHE="um-rebus-hd3d-v1";
 function hdFile(f){return f.toLowerCase().replace(/ /g,"_")+"_3d.png";}
 function hdPath(w){var f=HD3D[w];return f?"assets/"+encodeURIComponent(f)+"/3D/"+hdFile(f):"";}
-function hdURLs(w){var p=hdPath(w);if(!p)return[];var e=encodeURIComponent(p);
-return["https://images.weserv.nl/?url="+e+"&w=256&output=webp&q=82",
-"https://wsrv.nl/?url="+e+"&w=256&output=webp&q=82",
-"https://fastly.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
-"https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/"+p,
-"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/"+p];}
+function hdURLs(w){var p=hdPath(w);return p?["https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/"+p]:[];}
 function hdIdbGet(w,cb){var a=shell();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
 var done=false,to=later(function(){if(!done){done=true;cb(null);}},1200);
 try{a.DB.tx("imgs","readonly",function(st){var rq=st.get("rebus3d:"+w);

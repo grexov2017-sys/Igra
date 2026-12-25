@@ -14070,11 +14070,11 @@ return{open:open,won:won,get:get,keys:function(){return Object.keys(DATA);}};
 var Play={
 mode:"level",level:1,type:"lights",variant:0,state:null,stateType:null,lock:false,_won:false,
 make:function(type,level,variant){
-var flash=this.mode==="flash";
+var flash=this.mode==="flash",campaign=this.mode==="level"||this.mode==="nono";
 var salt=flash?"":("|"+Save.d.diff+"|"+(this.mode==="free"?Math.floor(Math.random()*1e6):""));
 var ctx={level:level,
 diff:flash?1:Save.d.diff,
-t:flash?.5:this.mode==="level"?(UM_LONG[type]?Math.min(tierOf(level),.5):tierOf(level)):clamp(Save.d.diff/2,.15,1),
+t:flash?.5:campaign?(UM_LONG[type]?Math.min(tierOf(level),.5):tierOf(level)):clamp(Save.d.diff/2,.15,1),
 variant:variant,rng:rngOf(seedOf(level,type,variant+salt))};
 Ledger._flash=flash;
 try{
@@ -14094,14 +14094,19 @@ try{G[this.type].draw(S);}catch(e){
 try{console.warn(e);}catch(_){}
 mount(E("div","card",'<div class="big-ico">⚠️</div><div class="task">Не удалось построить задание</div><div class="note">Нажми «Заново» -- генератор соберёт другой вариант.</div>'));}
 this.hud();
-Music.forKey(this.mode==="level"?"level":this.type);
+Music.forKey(this.mode==="level"||this.mode==="nono"?"level":this.type);
 try{Music.start();}catch(e){}
 try{Achiev.taskStart();}catch(e2){}
 try{StoryCampaign.open(this.type);}catch(storyErr){try{console.warn(storyErr);}catch(_){}}},
 hud:function(){
 var m=META[this.type];if(!m)return;
 hud.classList.add("on");dock.classList.add("on");
-if(this.mode==="level"){
+if(this.mode==="nono"){
+txt($("#hudT"),"НоноГрам · уровень "+this.level+" / "+MAXLV);
+txt($("#hudD"),DIFF[Save.d.diff]);
+$("#hudBar").style.width=(this.level/MAXLV*100)+"%";
+txt($("#topSub"),"кампания · последовательные уровни");}
+else if(this.mode==="level"){
 txt($("#hudT"),"Уровень "+this.level+" / "+MAXLV+" · "+m.n);
 txt($("#hudD"),(this.type==="chess"||this.type==="checkers")&&this.state?"ИИ: "+ChessBrain.LEVELS[clamp(this.state.level,0,3)].n:DIFF[Save.d.diff]);
 $("#hudBar").style.width=(this.level/MAXLV*100)+"%";
@@ -14132,9 +14137,16 @@ Save.d.level=n;Save.put();
 closeAll();setFS(false);Stat.begin();
 this.set(this.make(this.type,n,0));},
 startFree:function(t){
+if(t==="nono"){this.startNonoLevel(DB.get("um18.nono.campaign.v1",1));return;}
 this.mode="free";this.variant=0;this.type=t;this.level=Save.d.level;
 closeAll();setFS(false);Stat.begin();
 this.set(this.make(t,1+Math.floor(Math.random()*MAXLV),0));},
+startNonoLevel:function(n){
+n=parseInt(n,10);if(!isFinite(n))n=1;n=clamp(n,1,MAXLV);
+this.mode="nono";this.type="nono";this.level=n;this.variant=0;
+DB.set("um18.nono.campaign.v1",n);
+closeAll();setFS(false);Stat.begin();
+this.set(this.make("nono",n,0));},
 startFlash:function(t,seed){
 this.mode="flash";this.type=t;this.level=500;this.variant=(seed%997)|0;
 closeAll();setFS(false);Stat.begin();
@@ -14142,12 +14154,15 @@ this.set(this.make(t,500,this.variant));},
 restart:function(){
 if(!this.state)return;
 if(this.type==="sokoban"&&G.sokoban&&G.sokoban.reset){Snd.click();if(G.sokoban.reset(this.state)){this.lock=false;this._won=false;Stat.begin();return;}}
-Snd.click();this.variant++;
-var lv=this.mode==="level"?this.level:this.mode==="flash"?500:1+Math.floor(Math.random()*MAXLV);
+Snd.click();if(this.mode==="nono")this.variant=0;else this.variant++;
+var lv=this.mode==="level"||this.mode==="nono"?this.level:this.mode==="flash"?500:1+Math.floor(Math.random()*MAXLV);
 this.set(this.make(this.type,lv,this.variant));Stat.begin();},
 next:function(){
 Snd.click();$("#ovWin").classList.remove("on");
-if(this.mode==="level"){
+if(this.mode==="nono"){
+if(this.level>=MAXLV){Screens.menu();toast("🏆 Все "+MAXLV+" уровней Нонограмм пройдены!");return;}
+this.startNonoLevel(this.level+1);}
+else if(this.mode==="level"){
 if(this.level>=MAXLV){Screens.menu();toast("🏆 Все "+MAXLV+" уровней пройдены!");return;}
 this.startLevel(this.level+1);}
 else if(this.mode==="flash")Achiev.open();
@@ -14167,14 +14182,15 @@ Snd.win();vibe([28,45,28,45,60]);FX.confetti(150);
 Stat.win(this.type);
 try{StoryCampaign.won(this.type);}catch(storyErr){try{console.warn(storyErr);}catch(_){}}
 if(this.mode==="level"&&this.level<MAXLV){Save.d.level=this.level+1;Save.put();}
+if(this.mode==="nono"&&this.level<MAXLV)DB.set("um18.nono.campaign.v1",this.level+1);
 try{Achiev.onLevel();}catch(e){}
 var rw=Achiev.last||{xp:10,coins:3},name=Save.d.name||"друг";
 var pr=["Молодец, "+name+"!","Так держать, "+name+"!","Отличная работа, "+name+"!","Умница, "+name+"!","Блестяще, "+name+"!"];
-txt($("#winT"),"🎉 "+(this.mode==="level"?"Уровень "+this.level+" пройден":this.mode==="flash"?"Флешмоб зачтён":META[this.type].n+" -- готово"));
+txt($("#winT"),"🎉 "+(this.mode==="level"||this.mode==="nono"?"Уровень "+this.level+" пройден":this.mode==="flash"?"Флешмоб зачтён":META[this.type].n+" -- готово"));
 txt($("#winS"),"✨ "+pr[Math.floor(Math.random()*pr.length)]);
 txt($("#winX"),text||"Задание выполнено верно.");
 txt($("#winR"),"+"+rw.xp+" XP · +"+rw.coins+" 🪙"+(rw.daily?" · 📅 задание дня":"")+(rw.umNote?" · "+rw.umNote:""));
-txt($("#winNext"),this.mode==="level"?(this.level>=MAXLV?"🏆 В меню":"Следующий →"):this.mode==="flash"?"🏆 К достижениям":"🎲 Новое задание");
+txt($("#winNext"),this.mode==="level"?(this.level>=MAXLV?"🏆 В меню":"Следующий →"):this.mode==="nono"?(this.level>=MAXLV?"🏆 В меню":"Следующий уровень →"):this.mode==="flash"?"🏆 К достижениям":"🎲 Новое задание");
 var rated=false;
 $$('input[name="rate"]').forEach(function(i){
 i.checked=false;

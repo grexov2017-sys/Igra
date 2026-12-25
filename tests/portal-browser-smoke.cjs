@@ -994,6 +994,8 @@ const {chromium}=require("playwright");
      await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),null,{timeout:3000});
      const winScreen=await page.evaluate(()=>({title:document.getElementById("winT")?.innerText,subtitle:document.getElementById("winS")?.innerText,theme:document.querySelector("#ovWin .sheet")?.classList.contains("mx-win"),art:!!document.querySelector("#ovWin .mx-result-art"),next:getComputedStyle(document.getElementById("winNext")).display}));
      if(!/ПОБЕДА/.test(winScreen.title)||!/ПОЗДРАВЛЯЕМ/.test(winScreen.subtitle)||!winScreen.theme||!winScreen.art||winScreen.next==="none")failures.push("matches: branded victory artwork, copy or next-level action is missing: "+JSON.stringify(winScreen));
+     await page.locator("#winNext").click();
+     await page.waitForFunction(()=>!document.getElementById("ovWin")?.classList.contains("on")&&!!Play.state,null,{timeout:4000});
     }
     if(key==="coloring"){
      const originalViewport=page.viewportSize();

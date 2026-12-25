@@ -1,11 +1,60 @@
 {
   "version": 1,
   "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
-  "images": {},
+  "images": {
+    "waterCaustics": {
+      "path": "assets/images/games/water/caustics.png"
+    },
+    "waterNormal": {
+      "path": "assets/images/games/water/normal.png"
+    }
+  },
   "audio": {
-    "music": {},
-    "victory": {},
-    "sfx": {}
+    "music": {
+      "menu": {
+        "path": "assets/audio/music/menu/menu-loop.mp3"
+      },
+      "level": {
+        "path": "assets/audio/music/gameplay/level-loop.mp3"
+      },
+      "logic": {
+        "path": "assets/audio/music/gameplay/logic-loop.mp3"
+      },
+      "words": {
+        "path": "assets/audio/music/gameplay/words-loop.mp3"
+      },
+      "arcade": {
+        "path": "assets/audio/music/gameplay/arcade-loop.mp3"
+      }
+    },
+    "victory": {
+      "default": {
+        "path": "assets/audio/music/victory/default-win.mp3"
+      },
+      "level": {
+        "path": "assets/audio/music/victory/level-win.mp3"
+      }
+    },
+    "sfx": {
+      "click": {
+        "path": "assets/audio/sfx/click.mp3"
+      },
+      "correct": {
+        "path": "assets/audio/sfx/correct-answer.mp3"
+      },
+      "wrong": {
+        "path": "assets/audio/sfx/wrong-answer.mp3"
+      },
+      "move": {
+        "path": "assets/audio/sfx/board-move.mp3"
+      },
+      "levelUp": {
+        "path": "assets/audio/sfx/level-up.mp3"
+      },
+      "explosion": {
+        "path": "assets/audio/sfx/explosion.mp3"
+      }
+    }
   },
   "games": {},
   "licenses": [],

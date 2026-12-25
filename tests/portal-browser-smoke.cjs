@@ -1268,6 +1268,20 @@ const {chromium}=require("playwright");
   assert.ok((await gomCells.nth(112).getAttribute("class")).includes("p1"),"Gomoku accepts a legal stone placement");
   await page.locator("#stage .um-fbg-back").click();
   await page.waitForSelector("#stage .um-family-hero");
+  // Dots and Boxes: square 4x4 box grid and legal edge interaction.
+  const dotsCard=page.locator("#stage .um-family-game").filter({hasText:"Точки и квадраты"});
+  assert.equal(await dotsCard.count(),1,"Dots and Boxes is available in Family Club");
+  await dotsCard.locator("button").click();
+  await page.waitForSelector("#stage .um-dots-board");
+  const dotsBoard=page.locator("#stage .um-dots-board");
+  assert.equal(await dotsBoard.locator(".um-dots-dot").count(),25,"4x4 board has 25 dots");
+  assert.equal(await dotsBoard.locator(".um-dots-edge").count(),40,"4x4 board has 40 edges");
+  const dotsGeometry=await dotsBoard.evaluate(e=>{const r=e.getBoundingClientRect();return{w:r.width,h:r.height};});
+  assert.ok(Math.abs(dotsGeometry.w-dotsGeometry.h)<3,"Dots and Boxes board preserves square geometry");
+  await dotsBoard.locator(".um-dots-edge.horizontal").first().click();
+  assert.ok((await dotsBoard.locator(".um-dots-edge.horizontal").first().getAttribute("class")).includes("p1"),"edge belongs to player one after a legal move");
+  await page.locator("#stage .um-fbg-back").click();
+  await page.waitForSelector("#stage .um-family-hero");
   await nav("Главная");
   // Dedicated Nonogram campaign: catalog resume, stable retry, solve, unlock, and next level.
   await page.evaluate(()=>DB.del("um18.nono.campaign.v1"));

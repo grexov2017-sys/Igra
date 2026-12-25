@@ -149,7 +149,7 @@
   function status() {
     return { manifestVersion: manifest.version, imageCount: Object.keys(manifest.images || {}).length,
       musicCount: Object.keys(group("music")).length, victoryCount: Object.keys(group("victory")).length,
-      sfxCount: Object.keys(group("sfx")).length, activeMusic: !!activeMusic, muted: muted };
+      sfxCount: Object.keys(group("sfx")).length, activeMusic: !!activeMusic, activeSounds: activeSounds.length, muted: muted };
   }
   W.UMAssets = {
     loadManifest: loadManifest,

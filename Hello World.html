@@ -32599,12 +32599,39 @@ function install(){
    function afterDrop(ev){
     var target=ev.target&&ev.target.closest?ev.target.closest("[data-piece-id]"):null;
     if(!target)return;
+    var pieceId=Number(target.getAttribute("data-piece-id"));
     window.setTimeout(function(){
-     if(!mergeNearby(S))return;
+     var piece=S.pieces.find(function(p){return p.id===pieceId;});
+     var board=ws.querySelector("[data-jigsaw-board]"),rect=board&&board.getBoundingClientRect();
+     if(piece&&rect&&S.n){
+      var tx=piece.id%S.n,ty=Math.floor(piece.id/S.n);
+      var cx=rect.left+(tx+.5)*rect.width/S.n,cy=rect.top+(ty+.5)*rect.height/S.n;
+      var threshold=Math.max(8,Math.min(rect.width,rect.height)/S.n*.45);
+      if(Math.hypot(ev.clientX-cx,ev.clientY-cy)<=threshold){
+       var dx=tx-piece.x,dy=ty-piece.y;
+       var members=S.pieces.filter(function(p){return p.group===piece.group;});
+       var fits=members.every(function(p){
+        return (Number(p.rotation)||0)%360===0&&
+         Math.hypot(p.x+dx-(p.id%S.n),p.y+dy-Math.floor(p.id/S.n))<=.72;
+       });
+       if(fits)members.forEach(function(p){
+        p.x=p.id%S.n;p.y=Math.floor(p.id/S.n);p.placed=true;
+       });
+      }
+     }
+     if(window.UMJigsawRules&&typeof window.UMJigsawRules.mergePlaced==="function")window.UMJigsawRules.mergePlaced(S);
+     mergeNearby(S);
+     var cellPx=ws.getBoundingClientRect().width*.6/S.n;
      ws.querySelectorAll("[data-piece-id]").forEach(function(el){
       var id=Number(el.getAttribute("data-piece-id"));
       var p=S.pieces.find(function(x){return x.id===id;});
-      if(p)el.setAttribute("data-piece-group",String(p.group));
+      if(!p)return;
+      el.setAttribute("data-piece-group",String(p.group));
+      el.style.left=(p.x*cellPx)+"px";
+      el.style.top=(p.y*cellPx)+"px";
+      el.style.width=(cellPx*(p.placed?1:.6))+"px";
+      el.style.height=(cellPx*(p.placed?1:.6))+"px";
+      el.style.borderColor=p.placed?"#3ddc97":"#c7d7f4";
      });
      root.querySelectorAll(".chip").forEach(function(el){
       if(el.textContent.indexOf("Групп:")===0)el.textContent="Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size;

@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const uploader = fs.readFileSync("scripts/publish-server-assets.cjs", "utf8");
 const edge = fs.readFileSync("supabase/functions/game-entry/index.ts", "utf8");
 const workflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "utf8");
+const mirror = fs.readFileSync("scripts/mirror-jigsaw-assets.cjs", "utf8");
+const resourceManager = fs.readFileSync("games/resource-manager.js", "utf8");
 assert.ok(uploader.includes('process.env.SUPABASE_SERVICE_ROLE_KEY'), "Publisher must take its privileged key from an environment secret");
 assert.ok(uploader.includes('if (!SERVICE_KEY) throw new Error'), "Publisher must fail closed when no server credential is configured");
 assert.ok(uploader.includes('"x-upsert": "true"'), "Publisher must support deterministic asset updates");
@@ -18,4 +20,6 @@ assert.ok(workflow.includes('workflow_dispatch:'), "Server upload must be an exp
 assert.ok(workflow.includes('secrets.SUPABASE_SERVICE_ROLE_KEY'), "Privileged upload key must remain a GitHub Actions secret");
 assert.ok(workflow.includes("@supabase/supabase-js@2.121.0") && workflow.includes("esbuild@0.28.2"), "Server build dependencies must be pinned to exact versions");
 assert.ok(workflow.includes('vendor/three.module.js') && workflow.includes('vendor/supabase-js.mjs'), "Server publication must package local Three.js and Supabase client bundles");
+assert.ok(mirror.includes("appManifest.games.jigsaw") && mirror.includes("appManifest.games.chess") && mirror.includes("appManifest.games.durak"), "Server mirror must declare critical puzzle, chess and Durak assets");
+assert.ok(resourceManager.includes("function preloadRequiredFile(path)") && resourceManager.includes("Required game image failed") && resourceManager.includes("Required game file unavailable"), "Resource manager must reject missing required game files and images");
 console.log("Server publication checks passed: secret-only upload, full runtime tree, vendor packaging and script-capable server entry.");

@@ -36,7 +36,7 @@ function load(win){
    assert.ok(item.attribution,"every image has credit metadata");
    assert.ok(["CC0","PDM","BY","BY-SA"].includes(item.license));
    assert.ok(item.licenseVersion,"every image has an explicit license version");
-   assert.match(item.licenseUrl,/creativecommons\\.org\\/(?:licenses|publicdomain)/,"license URL must identify the exact license");
+   assert.match(item.licenseUrl,/creativecommons\.org\/(?:licenses|publicdomain)/,"license URL must identify the exact license");
    for(const field of ["imageUrl","sourceUrl","licenseUrl"])assert.ok(item[field].startsWith("https://"),field+" must use HTTPS");
    assert.ok(item.width>=1600&&item.height>=1000,"Commons seed enforces minimum image dimensions");
    allIds.push(item.id);

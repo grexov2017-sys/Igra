@@ -24989,7 +24989,7 @@ try{a.DB.tx("imgs","readonly",function(st){try{var rq=st.get(id);rq.onsuccess=fu
 function blobPut(id,b){var a=api();if(!a||!a.DB)return;try{a.DB.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:b,ts:Date.now()});}catch(e){}});}catch(e){}}
 function setMusic(i,b){try{if(!MEDIA.music[i])MEDIA.music[i]=URL.createObjectURL(b);}catch(e){}}
 function grab(u,ms){return new Promise(function(res,rej){
-var target;try{target=new W.URL(u,W.location.href);if(target.origin!==W.location.origin){rej(new Error("cross-origin preload blocked"));return;}}catch(e){rej(e);return;}
+var target;try{target=new W.URL(u,D.baseURI||W.location.href);if(target.origin!==W.location.origin){rej(new Error("cross-origin preload blocked"));return;}}catch(e){rej(e);return;}
 var ac=W.AbortController?new W.AbortController():null;
 var to=setTimeout(function(){try{if(ac)ac.abort();}catch(e){}rej(new Error("timeout"));},ms||12000);
 W.fetch(target.href,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(blob){if(!blob||blob.size<64)throw new Error("empty");res(blob);})["catch"](function(e){clearTimeout(to);rej(e);});});}

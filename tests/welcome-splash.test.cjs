@@ -40,3 +40,16 @@ assert.ok(html.includes('if(!W.UMJigsawCatalog)return "каталог изобр
 
 assert.ok(html.includes('function taskGameAsset(key,name)') && html.includes('W.UMAssets.preloadGame(key)'), "Each catalog game must preload its manifest-listed media before the portal unlocks");
 assert.ok(html.includes('if(!W.UMAssets||typeof W.UMAssets.preloadGame!=="function")'), "Local asset manager is a required runtime dependency");
+
+const preloadStart = html.indexOf("/* UM_PRELOAD v3");
+const preloadEnd = html.indexOf("</script>", preloadStart);
+const preloadCode = html.slice(preloadStart, preloadEnd);
+assert.ok(preloadCode.includes("target.origin!==W.location.origin"), "Preloader must reject non-project origins");
+assert.ok(!/https?:\\/\\/(?:raw\\.githubusercontent\\.com|cdn\\.jsdelivr\\.net|allorigins\\.win|weserv\\.nl|wsrv\\.nl)/i.test(preloadCode), "Preloader must not request third-party mirrors or CDNs");
+assert.ok(html.includes('/* All theme art is generated locally until verified files are present in the project server bucket. */'), "Theme image loading must not fall back to external image hosts");
+const dictStart = html.indexOf('<script id="w5SrvDictJS">');
+const dictEnd = html.indexOf("</script>", dictStart);
+const dictCode = html.slice(dictStart, dictEnd);
+assert.ok(dictCode.includes('serverRead(function(){') && dictCode.includes('lastSrc="сервер игры / локальный кэш"'), "Wordle dictionary must sync from the project's Supabase server");
+assert.ok(!dictCode.includes('var OWN=[') && !dictCode.includes('var EXT=['), "Wordle dictionary must not use GitFlic, GitHub, CDN or public proxy fallbacks");
+console.log("Server-only startup checks passed: preload requests are same-origin, theme art is local, and Wordle dictionary sync uses the project server only.");

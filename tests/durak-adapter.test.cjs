@@ -7,9 +7,6 @@ assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhy
 assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'"));
 assert.ok(html.includes("UMDurakRules.legalAttack")&&html.includes("UMDurakRules.legalDefense")&&html.includes("UMDurakRules.legalTransfer"));
 assert.ok(html.includes("defenderStartHand")&&html.includes("UMDurakRules.defenderCap"));
-assert.ok(html.includes("UMDurakRules.canDeal")&&html.includes("const tr=dk[dk.length-1]||P[P.length-1].hand[P[P.length-1].hand.length-1]"));
-assert.ok(html.includes("const syncDeckSeats="));
-assert.ok(html.includes("antialias:!DEV.coarse")&&html.includes("4096"));
 assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.doesNotMatch(html,/imlhbhmnmitryhonbqhl|sb_publishable_/i);
 assert.ok(html.includes("document.addEventListener('touchmove',stopPinch")&&html.includes("gesturestart"));
 assert.ok(html.includes("window.parent.postMessage({type:'um-durak-exit'}")&&html.includes("$('#cOnline').disabled=true"));
@@ -22,3 +19,11 @@ const S=G.durak.gen();Play.state=S;G.durak.draw(S);assert.ok(mounted&&S._durakFr
 listeners.message({source:S._durakFrame.contentWindow,data:{type:"um-durak-exit"}});
 assert.equal(Play.state,null);assert.equal(returned,1);assert.equal(window.UMRealismEngine.stopped,true);assert.equal(listeners.message,undefined);assert.equal(S._durakFrame,null);assert.equal(head.children.length,0);
 console.log("Durak adapter tests: embed, host exit bridge, fullscreen style and cleanup — OK");
+
+const htmlSrc=html;
+const tablePart=htmlSrc.slice(htmlSrc.indexOf('const SKINS=['),htmlSrc.indexOf('const BACKS=['));
+const backPart=htmlSrc.slice(htmlSrc.indexOf('const BACKS=['),htmlSrc.indexOf('const FRPAL=['));
+assert.equal((tablePart.match(/\{id:/g)||[]).length,20,'20 table and chair skin variants');
+assert.equal((backPart.match(/\{id:/g)||[]).length,20,'20 card back designs');
+for(const art of ["pat:'skull'","pat:'pinup'","pat:'snake'","pat:'bullet'"])assert.ok(htmlSrc.includes(art),art+' art is implemented');
+assert.ok(htmlSrc.includes("cv.addEventListener('pointermove',e=>{if(!drag)return")&&htmlSrc.includes('this.play(d.id)')&&htmlSrc.includes('setPointerCapture'),'card drag and swipe are wired');

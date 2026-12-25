@@ -38,7 +38,7 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
     const expected = "assets/puzzles/" + theme + "/" + hashId(item.id) + ".webp";
     if (item.serverImagePath !== expected) throw new Error("Runtime path hash mismatch for " + item.id);
     ids.add(item.id);
-    items.push({ id: item.id, theme, title: item.title, creator: item.creator, sourceUrl: item.sourceUrl,
+    items.push({ id: item.id, theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl || "", sourceUrl: item.sourceUrl,
       license: item.license, licenseVersion: item.licenseVersion, licenseUrl: item.licenseUrl,
       width: Number(item.width), height: Number(item.height), originalImageUrl: original, path: expected });
   }
@@ -97,7 +97,7 @@ async function main() {
       totalBytes += result.buffer.length;
       if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
       manifestItems[current] = {
-        id: item.id, theme: item.theme, title: item.title, creator: item.creator,
+        id: item.id, theme: item.theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl,
         sourceUrl: item.sourceUrl, license: item.license, licenseVersion: item.licenseVersion,
         licenseUrl: item.licenseUrl, path: item.path, width: result.width, height: result.height,
         bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
@@ -126,6 +126,27 @@ async function main() {
   appManifest.games.durak = {
     requiredFiles: ["games/durak-vip.html", "games/durak-rules.js", "vendor/three.module.js", "vendor/supabase-js.mjs"]
   };
+  const existingLicenses = (Array.isArray(appManifest.licenses) ? appManifest.licenses : [])
+    .filter(entry => !entry || typeof entry.path !== "string" || !entry.path.startsWith("assets/puzzles/"));
+  const puzzleLicenses = manifestItems.map(item => {
+    const spdx = item.license === "BY" ? "CC-BY-" + item.licenseVersion : "CC-BY-SA-" + item.licenseVersion;
+    const attributionText = [item.creator, item.creatorUrl, item.title, item.sourceUrl, "Licensed under " + spdx].filter(Boolean).join(". ");
+    return {
+      path: item.path, spdx, creator: item.creator, title: item.title,
+      sourceUrl: item.sourceUrl, licenseUrl: item.licenseUrl,
+      redistribution: true, commercialUse: true, attributionText,
+      shareAlike: item.license === "BY-SA", sha256: item.sha256
+    };
+  });
+  const puzzleManifestSha = crypto.createHash("sha256").update(fs.readFileSync(manifestPath)).digest("hex");
+  puzzleLicenses.push({
+    path: "assets/puzzles/manifest.json", spdx: "MIT", creator: "Igra project",
+    title: "Wikimedia Commons puzzle asset manifest",
+    sourceUrl: "https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/assets/puzzles",
+    licenseUrl: "https://opensource.org/license/mit",
+    redistribution: true, commercialUse: true, sha256: puzzleManifestSha
+  });
+  appManifest.licenses = existingLicenses.concat(puzzleLicenses);
   fs.writeFileSync(appManifestPath, JSON.stringify(appManifest, null, 2));
   process.stdout.write(JSON.stringify({ mirrored: completed, totalBytes, firstImagesRequired: firstPerTheme.length,
     requiredFiles: ["assets/puzzles/manifest.json", "vendor/three-r128.min.js", "games/durak-vip.html", "games/durak-rules.js", "vendor/three.module.js", "vendor/supabase-js.mjs"] }) + "\n");

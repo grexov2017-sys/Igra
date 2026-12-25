@@ -555,7 +555,7 @@ body[data-screen="table"] #chatFeed{display:flex}
 <script>
 window.__ready=false;
 window.__fatal=function(m){document.getElementById('fatalMsg').textContent=m;document.getElementById('fatal').classList.add('show');document.getElementById('loader').classList.add('hide');};
-window.__watch=setTimeout(function(){if(!window.__ready)window.__fatal('Не удалось загрузить Three.js с CDN. Проверьте интернет и обновите страницу.');},25000);
+window.__watch=setTimeout(function(){if(!window.__ready)window.__fatal('Подготовка 3D-сцены не завершилась вовремя. Проверьте доступность серверных игровых ресурсов и перезапустите игру.');},25000);
 window.addEventListener('error',function(e){if(!window.__ready&&e.message)window.__fatal('Ошибка запуска: '+e.message);});
 (function(){
  function stopPinch(e){
@@ -1561,6 +1561,8 @@ this.sc.fog=new THREE.FogExp2(0x07111f,0.016);
 this.cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.08,40);
 this.cam.position.copy(this.camPos);this.clock=new THREE.Clock();
 this.timerGeo=new THREE.PlaneGeometry(1,1);
+const gl=this.r.getContext(),debugInfo=gl&&gl.getExtension("WEBGL_debug_renderer_info"),rendererName=debugInfo?String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)||""):"";
+this.softwareRenderer=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
 this.buildEnv();this.buildLights();this.buildShell();this.buildProps();
 this.pack=MatLib.get(SKINS.find(s=>s.id===Store.d.eq.table)||SKINS[0]);
 this.buildTable();this.buildChairs(this.nSeats);
@@ -1584,9 +1586,9 @@ mk(5,3.4,[0.55,0.32,0.14],-5,1.5,0,0,Math.PI/2);
 mk(5,3.4,[0.10,0.17,0.34],5,1.5,0,0,-Math.PI/2);
 mk(4,3,[0.34,0.22,0.10],0,1.6,-5,0,0);
 mk(9,9,[0.02,0.015,0.010],0,-2,0,-Math.PI/2,0);
-const p=new THREE.PMREMGenerator(this.r);
-this.sc.environment=p.fromScene(e,0.03).texture;
-p.dispose();e.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+if(!this.softwareRenderer){const p=new THREE.PMREMGenerator(this.r);this.sc.environment=p.fromScene(e,0.03).texture;p.dispose();}
+else{this.sc.environment=null;}
+e.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
 },
 buildLights(){
 this.sc.add(new THREE.HemisphereLight(0x6a5236,0x100b07,0.32));

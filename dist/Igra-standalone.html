@@ -4445,7 +4445,7 @@ var cs=S.cs[r];if(!cs)continue;
 var g=S.rows[r].join("");
 for(i=0;i<5;i++){
 if(cs[i]==="correct"&&guess[i]!==g[i])return "Жёсткий режим: «"+g[i]+"» должна остаться на месте "+(i+1);
-if(cs[i]==="present")need[g[i]]=(need[g[i]]||0)+1;}}
+if(cs[i]==="correct"||cs[i]==="present")need[g[i]]=(need[g[i]]||0)+1;}}
 for(var k in need){var have=0;
 for(var q=0;q<5;q++)if(guess[q]===k)have++;
 if(have<need[k])return "Жёсткий режим: нужно использовать букву «"+k+"»";}
@@ -32459,7 +32459,7 @@ var t=0;(function w(){if(install())return;if(t++<300)setTimeout(w,120);})();
 <script id="mtFixJS">
 /* === СпичКи · исправленное ядро (перехват G.matches, замки не тронуты) === */
 (function(){"use strict";
-var W=window,D=document,A=null,tries=0,ROOT=null,S=null,UI=null,TMR=[];
+var W=window,D=document,A=null,tries=0,ROOT=null,S=null,UI=null,TMR=[],HTMR=[];
 function cl(v,a,b){return v<a?a:v>b?b:v;}
 function hs(s){var h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rg(sd){var a=sd>>>0;function f(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return(((t^(t>>>14))>>>0)/4294967296);}f.int=function(n){return Math.floor(f()*Math.max(1,n));};return f;}
@@ -32539,14 +32539,14 @@ var w=(stg?stg.clientWidth:360)-26,n=st.cells.length,rawW=n*46+(n-1)*6+28;
 var sc=cl(w/rawW,.35,2.4);
 UI.stage.style.width=Math.round(rawW*sc)+"px";UI.stage.style.height=Math.round(136*sc)+"px";
 UI.board.style.transform="scale("+sc+")";}
-function sync(st){if(!UI)return;var i,j,k,c,el;
+function sync(st){if(!UI)return;var i,j,k,c,el,cells=st.hintPreview||st.cells;
 UI.lv.textContent="🔥 Уровень "+st.lv+" / 3000";
 UI.md.textContent="🧮 Арифметика · "+st.limit+" "+(st.limit===1?"ход":st.limit<5?"хода":"ходов");
 UI.sc.textContent="🏆 "+P.solved+" · 🔥 "+P.streak;
-var s=read(st.cells),ok=truth(s);
+var s=read(cells),ok=truth(s);
 UI.task.textContent=(s?("Текущее: "+s+(ok?" ✅":" ❌")):"⚠ Символ разобран -- верни спичку")+" · ходов "+st.used+"/"+st.limit;
 UI.task.style.color=ok?"var(--ok)":s?"var(--warn)":"var(--bad)";
-for(i=0;i<st.cells.length;i++){c=st.cells[i];
+for(i=0;i<cells.length;i++){c=cells[i];
 for(j=0;j<c.slots.length;j++){k=c.slots[j];el=UI.slots[i][k];if(!el)continue;
 var on=!!c.on[k],tg=targets(st,i,k);
 var hf=!!(st.show&&st.show.f[0]===i&&st.show.f[1]===k);
@@ -32570,47 +32570,65 @@ el.style.background=ht?"#3ddc9744":tg?"rgba(255,255,255,.06)":"transparent";
 }
 if(GEO[k][4]==="x")el.style.transform="rotate("+GEO[k][5]+"deg)";
 }}
-UI.bU.disabled=!st.hist.length||st.solved;UI.bR.disabled=st.solved;}
-function commit(st,f,t){if(!st||st.solved||st.used>=st.limit)return;
+UI.bU.disabled=!st.hist.length||st.solved||st.failed||st.hintBusy;UI.bR.disabled=st.solved||st.failed||st.hintBusy;UI.bH.disabled=st.solved||st.failed||st.hintBusy;}
+function commit(st,f,t){if(!st||st.solved||st.failed||st.used>=st.limit)return;
 if(!legal(st.cells,f,t)){snd("bad");return;}
 applyM(st.cells,f,t);st.used++;st.hist.push({f:f,t:t});st.sel=null;st.show=null;
 snd("place");vb(12);sync(st);
 var s=read(st.cells);
 if(s&&truth(s)){win(st,s);return;}
-if(st.used>=st.limit){snd("bad");vb(50);tst("❌ Ходы кончились -- «Отменить ход» или «Сброс»",2400);}}
-function win(st,s){st.solved=true;P.solved++;P.streak++;P.cur=cl(Math.max(P.cur,st.lv+1),1,3000);P.unl=Math.max(P.unl,P.cur);sv();
+if(st.used>=st.limit){snd("bad");vb(50);lose(st);}}
+function win(st,s){st.solved=true;st.failed=false;P.solved++;P.streak++;P.cur=cl(Math.max(P.cur,st.lv+1),1,3000);P.unl=Math.max(P.unl,P.cur);sv();
 try{A.FX.confetti(120);}catch(e){}
 snd("win");vb([25,45,25,45,70]);
 A.Play.win("🔥 Верно: "+s+" · ходов "+st.used+"/"+st.limit+".");
 TMR.push(setTimeout(function(){if(S!==st||!st.solved)return;var nx=D.getElementById("winNext");if(!nx)return;
-nx.textContent="Уровень "+P.cur+" →";
-nx.onclick=function(){var ov=D.getElementById("ovWin");if(ov)ov.classList.remove("on");
-try{A.Play.set(make(P.cur));}catch(e){}};},700));}
-function undo(st){if(!st||st.solved||!st.hist.length){snd("back");return;}
+nx.textContent="Следующий уровень →";},700));}
+function lose(st){if(!st||st.solved||st.failed)return;st.failed=true;st.sel=null;st.show=null;sync(st);A.Play.lose("Ходы закончились","На этот раз не получилось. Попробуй ещё раз — каждый ход можно продумать заново.");}
+function undo(st){if(!st||st.solved||st.failed||!st.hist.length){snd("back");return;}clearHint(st);
 var h=st.hist.pop();delete st.cells[h.t[0]].on[h.t[1]];st.cells[h.f[0]].on[h.f[1]]=1;
 st.used=Math.max(0,st.used-1);st.sel=null;st.show=null;snd("click");sync(st);}
-function reset(st){if(!st||st.solved)return;st.cells=clone(st.startCells);st.used=0;st.hist=[];st.sel=null;st.show=null;
+function reset(st){if(!st||st.solved||st.failed)return;clearHint(st);st.cells=clone(st.startCells);st.used=0;st.hist=[];st.sel=null;st.show=null;
 snd("click");sync(st);tst("Поле возвращено к началу",1400);}
-function hint(st){if(!st||st.solved)return;
-var mv=scan1(st.cells);
-if(!mv&&st.sol&&st.sol.length&&legal(st.cells,st.sol[0].f,st.sol[0].t))mv=st.sol[0];
-if(!mv){tst("💡 Нажми «Сброс» -- покажу ход с начала",2400);return;}
-st.hintN++;st.show=mv;sync(st);snd("hint");
-tst(st.hintN===1?"💡 Красным -- откуда взять, зелёным -- куда положить":"💡 Переложи по подсветке",2400);
-TMR.push(setTimeout(function(){if(S===st){st.show=null;sync(st);}},2600));
-if(st.hintN>=3){var i=0;st.show=null;
-(function step(){if(S!==st||st.solved)return;
-if(i>=st.sol.length)return;
-var m=st.sol[i++];
-if(legal(st.cells,m.f,m.t)){applyM(st.cells,m.f,m.t);st.used++;st.hist.push({f:m.f,t:m.t});sync(st);
-var s=read(st.cells);if(s&&truth(s)){win(st,s);return;}}
-TMR.push(setTimeout(step,340));})();}}
-function tap(st,ci,k){if(!st||st.solved)return;var c=st.cells[ci];
+function clearHint(st){HTMR.forEach(clearTimeout);HTMR=[];if(st){st.hintBusy=false;st.hintPreview=null;st.show=null;}}
+function hint(st){if(!st||st.solved||st.failed)return;
+clearHint(st);
+var prefix=st.hist.length,aligned=!!(st.sol&&st.sol.length);
+for(var h=0;h<prefix&&aligned;h++){var old=st.hist[h],expected=st.sol[h];if(!expected||old.f[0]!==expected.f[0]||old.f[1]!==expected.f[1]||old.t[0]!==expected.t[0]||old.t[1]!==expected.t[1])aligned=false;}
+var path=aligned?st.sol.slice(prefix):[];
+if(!path.length){var direct=scan1(st.cells);if(direct)path=[direct];}
+if(!path.length){tst("💡 Сбрось задание, чтобы показать всю последовательность ходов",2400);return;}
+st.hintN++;var auto=st.hintN>=3,preview=clone(st.cells),i=0,run=st.hintN;
+st.hintBusy=true;sync(st);snd("hint");
+tst(auto?"💡 Показываю полное решение по шагам":"💡 Все перестановки будут подсвечены по очереди",2400);
+function step(){
+ if(S!==st||st.solved||st.failed||run!==st.hintN){clearHint(st);return;}
+ if(i>=path.length){clearHint(st);sync(st);return;}
+ var m=path[i],board=auto?st.cells:preview;
+ if(!legal(board,m.f,m.t)){clearHint(st);sync(st);tst("💡 Для полной подсказки нажми «Сброс»",2200);return;}
+ st.hintPreview=clone(board);st.show=m;sync(st);
+ if(UI&&UI.task)UI.task.textContent+=" · Шаг "+(i+1)+"/"+path.length;
+ HTMR.push(setTimeout(function(){
+  if(S!==st||st.solved||st.failed||run!==st.hintN){clearHint(st);return;}
+  if(auto){applyM(st.cells,m.f,m.t);st.used++;st.hist.push({f:m.f,t:m.t});}
+  else applyM(preview,m.f,m.t);
+  i++;
+  if(auto){var current=read(st.cells);if(current&&truth(current)){clearHint(st);sync(st);win(st,current);return;}}
+  if(i<path.length)step();else{clearHint(st);sync(st);}
+ },auto?850:1150));
+}
+step();}
+function tap(st,ci,k){if(!st||st.solved||st.failed)return;if(st.hintBusy){clearHint(st);sync(st);}var c=st.cells[ci];
 if(c.on[k]){if(st.sel&&st.sel[0]===ci&&st.sel[1]===k)st.sel=null;else{st.sel=[ci,k];snd("click");}sync(st);return;}
 if(!st.sel){tst("Сначала выбери спичку",1500);snd("back");return;}
 if(!targets(st,ci,k)){tst("Сюда нельзя",1400);snd("back");return;}
 commit(st,st.sel,[ci,k]);}
-function build(st){TMR.forEach(clearTimeout);TMR=[];
+function resultCSS(){if(D.getElementById("matches-result-css"))return;var css=D.createElement("style");css.id="matches-result-css";css.textContent=".mx-result-sheet{max-width:470px!important;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#24365f 0%,#111a31 58%,#0b1122 100%)!important;border:1px solid rgba(255,194,71,.34)!important;box-shadow:0 24px 80px #000b,0 0 42px #22d3ee22!important}.mx-result-sheet h2{font-size:clamp(25px,7vw,34px)!important;font-weight:1000;letter-spacing:.035em;text-align:center;text-shadow:0 3px 22px #ffc24755}.mx-result-sheet .sub{font-size:17px;font-weight:950;letter-spacing:.08em;text-align:center;color:#ffe29a}.mx-result-art{width:min(100%,310px);height:auto;margin:2px auto 0;display:block;overflow:visible}.mx-result-art .mx-brain{transform-origin:160px 125px;animation:mxBrainFloat 2.7s ease-in-out infinite}.mx-result-art .mx-cup{transform-origin:160px 44px;animation:mxCupLift 2.1s cubic-bezier(.2,.8,.2,1) infinite}.mx-result-art .mx-spark{transform-origin:center;animation:mxSpark 1.4s ease-in-out infinite alternate}.mx-result-copy{text-align:center;margin:0 auto 4px;max-width:330px;font-size:14px;line-height:1.55;color:#dbeafe}.mx-result-sheet .rate{margin-top:8px}.mx-win .mx-brain{filter:drop-shadow(0 0 12px #22d3ee66)}.mx-lose .mx-cup{opacity:.42;animation:none}.mx-lose .mx-brain{animation:mxBrainLow 1.8s ease-in-out infinite}.mx-lose h2{color:#ffb4c2;text-shadow:0 3px 20px #fb718555}.mx-lose .sub{color:#fecdd3}.mx-lose .mx-result-art{filter:saturate(.72)}@keyframes mxBrainFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes mxCupLift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}@keyframes mxSpark{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.2)}}@keyframes mxBrainLow{0%,100%{transform:translateY(3px)}50%{transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.mx-result-art *{animation:none!important}}";D.head.appendChild(css);}
+function resultMarkup(){return '<svg class="mx-result-art" viewBox="0 0 320 220" role="img" aria-label="Мозг в ладонях и кубок победителя"><defs><linearGradient id="mxGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3b0"/><stop offset=".48" stop-color="#ffc247"/><stop offset="1" stop-color="#b77916"/></linearGradient><linearGradient id="mxBrain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc4e1"/><stop offset=".55" stop-color="#ed83b7"/><stop offset="1" stop-color="#a94d91"/></linearGradient><linearGradient id="mxHand" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd6bc"/><stop offset="1" stop-color="#d68c75"/></linearGradient><filter id="mxGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="mx-cup" filter="url(#mxGlow)"><path d="M133 13h54v24c0 22-10 34-27 34s-27-12-27-34z" fill="url(#mxGold)" stroke="#fff0b0" stroke-width="2"/><path d="M133 22h-16v12c0 16 8 24 22 24M187 22h16v12c0 16-8 24-22 24" fill="none" stroke="#ffc247" stroke-width="8" stroke-linecap="round"/><path d="M160 71v17m-20 8h40l-5 9h-30z" fill="url(#mxGold)" stroke="#e6a52e" stroke-width="2"/><path d="M146 32l14 7 14-7-5 18h-18z" fill="#fff5c8" opacity=".8"/></g><g class="mx-spark" fill="#ffe59a"><path d="M62 65l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M252 72l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="92" cy="111" r="3"/><circle cx="229" cy="113" r="3"/></g><g class="mx-brain" filter="url(#mxGlow)"><path d="M160 91c-9-17-31-20-43-8-15-3-27 10-25 24-13 9-12 29 1 37-1 16 14 27 29 23 10 13 27 13 38 3 11 10 28 10 38-3 15 4 30-7 29-23 13-8 14-28 1-37 2-14-10-27-25-24-12-12-34-9-43 8z" fill="url(#mxBrain)" stroke="#ffd5ed" stroke-width="3"/><path d="M160 91v78m-31-67c-10 2-14 12-9 20m-16 10c10-4 18 2 17 12m14-35c-2 10 4 17 13 17m-17 26c8-8 17-8 24-2m24-45c10 2 14 12 9 20m16 10c-10-4-18 2-17 12m-14-35c2 10-4 17-13 17m17 26c-8-8-17-8-24-2" fill="none" stroke="#a94d91" stroke-width="4" stroke-linecap="round"/><path d="M146 107c-7-8-17-3-16 6m44-6c7-8 17-3 16 6" fill="none" stroke="#fff0f8" stroke-width="3" stroke-linecap="round"/></g><g fill="none" stroke="url(#mxHand)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M28 181c23-23 47-34 70-35 15-1 23 8 34 15 9 6 18 10 28 10"/><path d="M292 181c-23-23-47-34-70-35-15-1-23 8-34 15-9 6-18 10-28 10"/></g><path d="M34 185c38 21 78 27 126 27s88-6 126-27" fill="none" stroke="#ffc7b1" stroke-width="7" stroke-linecap="round" opacity=".9"/></svg>';}
+function clearResultSkin(){var sh=D.querySelector("#ovWin .sheet"),next=D.getElementById("winNext"),again=D.getElementById("winAgain");if(sh)sh.classList.remove("mx-result-sheet","mx-win","mx-lose");if(next)next.style.display="";if(again)again.textContent="🔄 Ещё раз";}
+function decorateResult(kind,detail){resultCSS();var sh=D.querySelector("#ovWin .sheet"),t=D.getElementById("winT"),sub=D.getElementById("winS"),x=D.getElementById("winX"),again=D.getElementById("winAgain"),next=D.getElementById("winNext");if(sh)sh.classList.add("mx-result-sheet",kind==="win"?"mx-win":"mx-lose");if(t)t.textContent=kind==="win"?"🏆 ПОБЕДА!":"ПОРАЖЕНИЕ";if(sub)sub.textContent=kind==="win"?"ПОЗДРАВЛЯЕМ! Ты справился!":"Не получилось с первого раза — это часть игры.";if(x){x.innerHTML=resultMarkup();var p=D.createElement("div");p.className="mx-result-copy";p.textContent=String(detail||(kind==="win"?"Ты нашёл верное равенство!":"Попробуй ещё раз — у тебя получится."));x.appendChild(p);}if(again)again.textContent=kind==="win"?"🔄 Ещё раз":"🔄 Повторить";if(next){next.textContent=kind==="win"?"Следующий уровень →":"🎲 Новое задание";next.style.display=kind==="win"?"":"none";}}
+function hookResultScreens(){if(!A||!A.Play||A.Play._matchesResultScreens)return;var baseWin=A.Play.win,baseLose=A.Play.lose,baseNext=A.Play.next;A.Play.win=function(detail){var match=this.type==="matches";baseWin.apply(this,arguments);if(match)decorateResult("win",detail);};A.Play.lose=function(title,detail){var match=this.type==="matches";baseLose.apply(this,arguments);if(match)decorateResult("lose",detail||title);};A.Play.next=function(){if(this.type!=="matches")return baseNext.apply(this,arguments);D.getElementById("ovWin").classList.remove("on");this.lock=false;this._won=false;if(S&&S.lv>=3000){tst("🏆 Все 3000 уровней Спичек пройдены!",3000);return;}this.set(make(P.cur));};A.Play._matchesResultScreens=true;}
+function build(st){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];if(S)clearHint(S);
 ROOT=A.E("div","card rise");
 var ch=A.E("div","chips");
 var lvP=A.E("span","chip acc",""),mdP=A.E("span","chip",""),scP=A.E("span","chip gold","");
@@ -32640,7 +32658,7 @@ var ADAPTER={
 gen:function(c){var lv=(A&&A.Play&&A.Play.mode==="level"&&c&&c.level)?c.level:P.cur;return make(lv);},
 draw:function(st){if(!st||!st.mtFix)st=make(P.cur);S=st;
 if(!ROOT||!ROOT.parentNode||st.ui!==UI)build(st);else{scale(st);sync(st);}},
-stop:function(){TMR.forEach(clearTimeout);TMR=[];
+stop:function(){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];clearHint(S);clearResultSkin();
 if(ROOT&&ROOT.parentNode)ROOT.parentNode.removeChild(ROOT);
 ROOT=null;UI=null;S=null;},
 resume:function(st){if(st&&st.mtFix){st.solved=false;sync(st);}},
@@ -32656,6 +32674,7 @@ if(A.G.matches===ADAPTER)return true;
 try{Object.defineProperty(A.G,"matches",{get:function(){return ADAPTER;},set:function(){},configurable:true,enumerable:true});}
 catch(e){try{A.G.matches=ADAPTER;}catch(e2){return false;}}
 if(A.Play.type==="matches"&&A.Play.state){try{A.Play.restart();}catch(e3){}}
+hookResultScreens();
 return true;}
 (function wait(){if(install())return;if(tries++<300)setTimeout(wait,120);})();
 W.addEventListener("resize",function(){if(S&&UI)scale(S);});

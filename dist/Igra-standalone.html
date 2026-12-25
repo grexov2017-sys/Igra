@@ -32473,7 +32473,7 @@ function snd(n){try{if(A&&A.Snd&&A.Snd[n])A.Snd[n]();}catch(e){}}
 function tst(m,d){try{if(A)A.toast(m,d);}catch(e){}}
 function vb(p){try{if(A&&A.Save&&!A.Save.d.vib)return;if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 var BITS={a:1,b:2,c:4,d:8,e:16,f:32,g:64},DM={0:63,1:6,2:91,3:79,4:102,5:109,6:125,7:7,8:127,9:111};
-var GEO={a:[3,2,40,5,"h"],b:[38,6.5,5,41,"v"],c:[38,52.5,5,41,"v"],d:[3,93,40,5,"h"],e:[3,52.5,5,41,"v"],f:[3,6.5,5,41,"v"],g:[3,47.5,40,5,"h"],h:[6,47.5,34,5,"h"],v:[20.5,30,5,36,"v"],t:[6,38,34,5,"h"],b2:[6,57,34,5,"h"],x1:[8,29,30,42,"x",45],x2:[8,29,30,42,"x",-45]};
+var GEO={a:[3,2,40,3.2,"h"],b:[38,6.5,3.2,41,"v"],c:[38,52.5,3.2,41,"v"],d:[3,93,40,3.2,"h"],e:[3,52.5,3.2,41,"v"],f:[3,6.5,3.2,41,"v"],g:[3,47.5,40,3.2,"h"],h:[6,47.5,34,3.2,"h"],v:[20.5,30,3.2,36,"v"],t:[6,38,34,3.2,"h"],b2:[6,57,34,3.2,"h"],x1:[8,29,30,42,"x",45],x2:[8,29,30,42,"x",-45]};
 var PAT={"=":"t,b2","+":"h,v","-":"h","×":"x1,x2"};
 function cellD(ch){var on={},j;for(j in BITS)if(DM[+ch]&BITS[j])on[j]=1;return{t:"d",slots:["a","b","c","d","e","f","g"],on:on,allow:"0123456789"};}
 function cellS(ch){if(ch==="=")return{t:"s",slots:["t","b2"],on:{t:1,b2:1},allow:"="};
@@ -32531,9 +32531,9 @@ if(!ok)for(j=0;j<c.slots.length;j++){s2=c.slots[j];if(s2===k||!c.on[s2])continue
 delete c.on[k];return ok;}
 function stickHTML(p){var hor=p[4]==="h";
 var wood=hor?"linear-gradient(180deg,#f8e6c9,#e3c08d 55%,#b3854f)":"linear-gradient(90deg,#f8e6c9,#e3c08d 55%,#b3854f)";
-var pos=hor?"left:-2.5px;top:-2.5px;border-radius:50% 38% 38% 50%":"top:-2.5px;left:-2.5px;border-radius:50% 50% 38% 38%";
-return '<div style="width:100%;height:100%;border-radius:2.5px;position:relative;background:'+wood+'">'+
-'<div style="position:absolute;width:10px;height:10px;'+pos+';background:radial-gradient(circle at 34% 32%,#ff8a7a,#c62828 62%,#7f1d1d);box-shadow:0 1px 2px #0007"></div></div>';}
+var pos=hor?"left:-1.6px;top:-1.6px;border-radius:50% 38% 38% 50%":"top:-1.6px;left:-1.6px;border-radius:50% 50% 38% 38%";
+return '<div style="width:100%;height:100%;border-radius:1.6px;position:relative;background:'+wood+'">'+
+'<div style="position:absolute;width:6.5px;height:6.5px;'+pos+';background:radial-gradient(circle at 34% 32%,#ff9b8e,#c62828 62%,#7f1d1d);box-shadow:0 1px 1.5px #0007"></div></div>';}
 function scale(st){if(!UI)return;var stg=D.getElementById("stage");
 var w=(stg?stg.clientWidth:360)-26,n=st.cells.length,rawW=n*46+(n-1)*6+28;
 var sc=cl(w/rawW,.35,2.4);

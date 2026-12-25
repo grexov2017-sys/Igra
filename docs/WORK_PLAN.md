@@ -2218,3 +2218,13 @@
 - Storage is a public-read bucket for game assets only. No public object listing or anonymous upload policy was created. The Supabase security advisor currently reports one pre-existing INFO item on `public.um_support`; it is unrelated to the new bucket and was not changed.
 
 - [x] Устранён второй обход gate: `umBootWatch` больше не запускает меню и не удаляет заставку по таймеру; 10-секундный recovery watchdog также не перезагружает страницу, пока обязательные модули загружаются или отображается ошибка.
+
+
+### Required server assets and launch barrier
+
+- Added `scripts/mirror-jigsaw-assets.cjs`: it validates all 1,000 Commons records (creator, source, exact license/version and minimum dimensions), downloads originals only during the server publication workflow, converts them to optimized WebP up to 2048 px, preserves attribution/license/source metadata, and creates deterministic paths under `assets/puzzles/{theme}/`.
+- Runtime catalog entries now point only to those local server paths. Original Wikimedia URLs remain attribution metadata and are not used as image sources in the browser.
+- The publish workflow generates the app manifest with required assets: one initially unlocked puzzle image for each of the ten themes, the complete puzzle asset manifest, Chess Three.js, and the Durak page/rules/Three.js/Supabase client bundles.
+- `UMAssets.preloadGame` now waits for required files and images and rejects if any is missing, empty, cross-origin or unavailable. The welcome-screen gate treats these failures as blocking errors; the game remains inert and offers retry instead of showing a false 100%.
+- The publisher removes the old HTML entry point before replacing assets and uploads `Hello World.html` last. The Edge Function returns 503 while no complete entry point is published. This prevents users from opening a half-uploaded build.
+- The mirroring/upload workflow has not yet been run because it requires the private GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`. The Storage bucket remains empty until that secret is configured and the manual publish workflow succeeds.

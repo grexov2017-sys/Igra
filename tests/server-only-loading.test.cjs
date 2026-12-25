@@ -25,3 +25,13 @@ assert.ok(durak.includes(projectOrigin + "/storage/v1/object/public/game-assets/
 assert.ok(durak.includes(projectOrigin + "/storage/v1/object/public/game-assets/site/vendor/supabase-js.mjs"), "Durak Supabase client must load from the project server bucket");
 assert.ok(!durak.includes("cdn.jsdelivr.net"), "Durak must not load code from public CDNs");
 console.log("Project-only loading checks passed: CSP allowlist, server-hosted game dependencies, server dictionary and preload origin guard.");
+
+const commons = fs.readFileSync("games/jigsaw-commons-catalog.js", "utf8");
+const puzzleCatalog = fs.readFileSync("games/jigsaw-catalog.js", "utf8");
+const mirror = fs.readFileSync("scripts/mirror-jigsaw-assets.cjs", "utf8");
+const publishWorkflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "utf8");
+assert.ok(commons.includes("item.originalImageUrl=item.originalImageUrl||item.imageUrl") && commons.includes('item.serverImagePath="assets/puzzles/"+theme+"/"+hashId(item.id)+".webp"'), "Commons catalog must rewrite image requests to server-owned paths while preserving source metadata");
+assert.ok(puzzleCatalog.includes("function safeImage(value)") && puzzleCatalog.includes("safeImage(x.imageUrl)"), "Puzzle runtime must accept only mirrored local image paths, not third-party image URLs");
+assert.ok(mirror.includes("items.length !== 1000") && mirror.includes("upload.wikimedia.org") && mirror.includes("MAX_TOTAL_BYTES"), "Server mirror must verify all 1,000 licensed images and enforce storage budget");
+assert.ok(publishWorkflow.includes("sharp@0.34.5") && publishWorkflow.includes("node scripts/mirror-jigsaw-assets.cjs"), "Server publish workflow must generate optimized local puzzle images before upload");
+console.log("Puzzle server mirror checks passed: 1,000 catalog paths, license/source checks, WebP conversion and server upload ordering.");

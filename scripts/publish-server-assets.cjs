@@ -60,6 +60,10 @@ async function upload(file) {
   return { path: rel, bytes: body.length };
 }
 async function unpublishEntry() {
+  const publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + encodeURIComponent(BUCKET) + "/site/Hello%20World.html";
+  const current = await fetch(publicUrl, { method: "HEAD", cache: "no-store" });
+  if (current.status === 404) return;
+  if (!current.ok) throw new Error("Could not inspect the current entry point (HTTP " + current.status + ").");
   const url = SUPABASE_URL + "/storage/v1/object/" + encodeURIComponent(BUCKET);
   const response = await fetch(url, {
     method: "DELETE",

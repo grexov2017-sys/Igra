@@ -5,6 +5,8 @@ const html=fs.readFileSync("dist/Igra-standalone.html","utf8");
 assert.ok(html.includes('data-um-bundle="portal-shell.css"'),"portal CSS is bundled");
 assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundled");
 assert.ok(html.includes('data-um-bundle="engines/render-core.js"'),"render core is bundled");
+assert.ok(html.includes('data-um-bundle="engines/physics-engine.js"'),"physics engine is bundled");
+assert.ok(html.includes("UMPhysicsEngine")&&html.includes("createWorld"),"standalone embeds the shared physics runtime");
 assert.ok(html.includes('data-um-bundle="engines/canvas2d-renderer.js"'),"Canvas2D renderer is bundled");
 assert.ok(html.includes('data-um-bundle="engines/webgl2-renderer.js"'),"WebGL2 renderer is bundled");
 assert.ok(html.includes('data-um-bundle="engines/animation-engine.js"'),"animation engine is bundled");

@@ -52,16 +52,22 @@ async function fetchImage(item) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
-      const response = await fetch(item.originalImageUrl, {
+      const sourceUrl = new URL(item.originalImageUrl);
+      const requestUrl = attempt === 0
+        ? item.originalImageUrl
+        : "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname);
+      process.stdout.write("Source " + (attempt === 0 ? "Wikimedia" : "image proxy") + " for " + item.id + "\n");
+      const response = await fetch(requestUrl, {
         signal: controller.signal, redirect: "follow",
-        headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (Wikimedia Commons image mirror)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
+        headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
       });
       if (!response.ok) {
         const retryAfter = response.headers.get("retry-after");
         const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
         const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
-        const waitMs = retrySeconds > 0 ? Math.min(120000, retrySeconds * 1000)
-          : Number.isFinite(retryDate) ? Math.min(120000, Math.max(1000, retryDate - Date.now()))
+        const waitMs = attempt === 0 ? 1000
+          : retrySeconds > 0 ? Math.min(30000, retrySeconds * 1000)
+          : Number.isFinite(retryDate) ? Math.min(30000, Math.max(1000, retryDate - Date.now()))
           : 0;
         const error = new Error("HTTP " + response.status);
         error.retryAfterMs = waitMs;

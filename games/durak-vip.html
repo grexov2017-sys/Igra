@@ -3089,7 +3089,7 @@ if(ema>46){World.slow++;if(World.slow>160){World.slow=0;const nxt=World.quality_
 else World.slow=0;
 }
 });
-loader(100,'Добро пожаловать в семью.');await sleep(320);
+loader(100,'Добро пожаловать в семью.');
 $('#loader').classList.add('hide');window.__ready=true;clearTimeout(window.__watch);
 UI.show('menu');
 if(Store.mem)UI.toast('localStorage недоступен — прогресс до перезагрузки.','bad');

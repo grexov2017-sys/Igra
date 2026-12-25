@@ -10,6 +10,18 @@ assert.equal(R.version,"1.4.0");
 assert.equal(typeof R.decorateSolitaire,"function","realism engine decorates Solitaire with its 4K tabletop renderer");
 assert.equal(typeof R.decorateBackgammon,"function","realism engine decorates Backgammon with its symmetric 24-point renderer");
 assert.equal(typeof R.stopTabletop,"function","tabletop renderer exposes deterministic cleanup");
+assert.equal(typeof R.backgammonGeometry,"function","backgammon geometry is exported for symmetry tests");
+const geometry=R.backgammonGeometry(680,360);
+assert.equal(geometry.length,24,"backgammon board has exactly 24 playable points");
+for(let row=0;row<2;row++){
+ const points=geometry.slice(row*12,(row+1)*12);
+ for(let i=0;i<6;i++)assert.ok(Math.abs(points[i].x+points[11-i].x-680)<1e-8,"point "+i+" mirrors point "+(11-i)+" around the vertical center");
+}
+for(let i=0;i<12;i++){
+ assert.ok(Math.abs(geometry[i].base+geometry[12+i].base-360)<1e-8,"top and bottom point baselines mirror vertically");
+ assert.ok(Math.abs(geometry[i].tip+geometry[12+i].tip-360)<1e-8,"top and bottom point tips mirror vertically");
+}
+
 assert.equal(typeof R.mountWinterMenu,"function","realism engine exposes animated winter menu effects");
 assert.equal(typeof R.mountWelcomeScene,"function","realism engine exposes the 4K-ready welcome scene mount");
 assert.equal(Object.keys(R.palettes).length,10,"all ten ship skin palettes are available");

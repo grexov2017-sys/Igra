@@ -48,7 +48,7 @@ function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchImage(item) {
   let last;
   for (let attempt = 0; attempt < 6; attempt++) {
-    process.stdout.write("Downloading " + item.id + " (attempt " + (attempt + 1) + "/6)\\n");
+    process.stdout.write("Downloading " + item.id + " (attempt " + (attempt + 1) + "/6)\n");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
@@ -85,7 +85,7 @@ async function fetchImage(item) {
       if (attempt < 5) {
         const backoff = Math.min(60000, 3000 * (2 ** attempt));
         const waitMs = Math.max(backoff, Number(last && last.retryAfterMs) || 0);
-        process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + (last && last.message || "unknown error") + "\\n");
+        process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + (last && last.message || "unknown error") + "\n");
         await sleep(waitMs);
       }
     } finally { clearTimeout(timer); }
@@ -95,14 +95,14 @@ async function fetchImage(item) {
 async function main() {
   let index = 0, completed = 0, totalBytes = 0;
   const startedAt = Date.now();
-  process.stdout.write("Starting puzzle mirror: " + items.length + " images; resumable local files will be reused.\\n");
+  process.stdout.write("Starting puzzle mirror: " + items.length + " images; resumable local files will be reused.\n");
   const manifestItems = new Array(items.length);
   async function worker() {
     while (true) {
       const current = index++;
       if (current >= items.length) return;
       const item = items[current];
-      process.stdout.write("Progress " + (current + 1) + "/" + items.length + ": " + item.id + "\\n");
+      process.stdout.write("Progress " + (current + 1) + "/" + items.length + ": " + item.id + "\n");
       const out = path.join(ROOT, item.path);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       let result;
@@ -122,7 +122,7 @@ async function main() {
         bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
       };
       completed++;
-      if (completed % 25 === 0 || completed === items.length) process.stdout.write("Mirrored " + completed + "/" + items.length + " puzzle images\n");
+      process.stdout.write("Mirrored " + completed + "/" + items.length + " puzzle images (" + (totalBytes / 1024 / 1024).toFixed(1) + " MiB; " + Math.round((Date.now() - startedAt) / 1000) + "s elapsed)\\n");
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));

@@ -169,8 +169,8 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="backgammon"){
-     const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>{const ids=Array.from(el.querySelectorAll("button[data-point-index]")).map(b=>b.getAttribute("data-point-index"));return{points:new Set(ids).size,total:ids.length,bar:!!el.querySelector("[data-bg-center-bar]"),rows:el.children.length};});
-     if(bgVisual.points!==24||bgVisual.total!==24||!bgVisual.bar||bgVisual.rows!==3)failures.push("backgammon: classic board must show 24 points, a center bar and two home halves: "+JSON.stringify(bgVisual));
+     const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>{const ids=Array.from(el.querySelectorAll("button[data-point-index]")).map(b=>b.getAttribute("data-point-index")),rows=Array.from(el.children),bars=Array.from(el.querySelectorAll("[data-bg-center-bar]"));return{points:new Set(ids).size,total:ids.length,bars:bars.length,rows:rows.length,columns:rows.map(r=>getComputedStyle(r).gridTemplateColumns.split(" ").length),barCenters:bars.map(b=>{const r=b.getBoundingClientRect();return r.left+r.width/2;})};});
+     if(bgVisual.points!==24||bgVisual.total!==24||bgVisual.bars!==2||bgVisual.rows!==2||bgVisual.columns.some(n=>n!==13)||Math.abs(bgVisual.barCenters[0]-bgVisual.barCenters[1])>2)failures.push("backgammon: classic board must show 24 points in four six-point quadrants around one aligned vertical bar: "+JSON.stringify(bgVisual));
      const viewportBefore=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
      await page.setViewportSize({width:320,height:720});
      const compactBoard=await page.evaluate(()=>{

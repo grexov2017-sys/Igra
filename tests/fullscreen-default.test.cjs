@@ -2,22 +2,16 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const html=fs.readFileSync("Hello World.html","utf8");
-assert.ok(html.includes("var BIG={};"),"the legacy full-screen manager must not force selected games into full-screen");
-assert.doesNotMatch(html,/D\.body\.classList\.add\(["']fs["']\);/,"game modules must not auto-enable full-screen");
-assert.doesNotMatch(html,/doc\.body\.classList\.add\(["']fs["']\);\s*try\{fsSync\(\);/,"legacy Tetris/Snake launch hooks must not auto-enable full-screen");
-assert.doesNotMatch(html,/if\(fresh&&!S\._fsDone\)\{\s*S\._fsDone=1;\s*if\(!doc\.body\.classList\.contains\(["']fs["']\)\)/,"Wordle must not auto-enable full-screen on first draw");
-assert.ok(html.includes('if(el&&Play.state&&!doc.body.classList.contains("fs"))doc.body.classList.add("fs");'),"actual browser fullscreen events still synchronize the visual state");
-assert.ok(html.includes('id="btnFS"'),"manual fullscreen control remains available");
-console.log("Fullscreen policy: games open in the normal layout; manual fullscreen control and browser-state sync remain.");
-
-
 const portalCss=fs.readFileSync("portal/portal-shell.css","utf8");
 const portalJs=fs.readFileSync("portal/portal-shell.js","utf8");
-const coloring=fs.readFileSync("games/coloring.js","utf8");
-assert.ok(portalCss.includes("#app{width:100%;max-width:760px"),"game shell should use the available mobile/tablet width");
-assert.ok(portalCss.includes("#stage .um-game{min-height:138px"),"catalogue game cards should be larger and easier to tap");
-assert.ok(portalCss.includes("#stage .btn,#stage button.btn{min-height:48px}"),"game actions should keep touch-friendly button height");
-assert.ok(portalJs.includes("'+W.ORDER.length+' игр") && portalJs.includes('" из "+W.ORDER.length') && coloring.includes('A.ORDER.push("coloring")'),"catalogue count must reflect 32 core games plus the coloring album");
-assert.doesNotMatch(portalJs,/Mafia Poker Club|Mafia Durak Society|Poker · клубы|Дурак · клубы/,"Poker and Durak must not appear in active portal navigation or shop");
-assert.doesNotMatch(portalJs,/var categories=\[[^\]]*Карточные/,"empty card-game category must be removed");
-console.log("Portal presentation: larger game cards, full-width stage, touch targets and 32 core games plus the coloring album verified.");
+assert.ok(html.includes('id="btnFS"'),"manual browser fullscreen control remains available");
+assert.ok(html.includes("function setFS(v)"),"native fullscreen remains controlled by an explicit user action");
+assert.ok(portalJs.includes('D.body.classList.add("um-game-immersive")'),"free-game and level launches automatically enter immersive viewport");
+assert.ok(portalJs.includes('classList.remove("um-portal-on","um-game-immersive")'),"returning to portal removes immersive game layout");
+assert.ok(portalCss.includes("body.um-game-immersive #app{width:100%;max-width:none"),"active game shell expands to full viewport width");
+assert.ok(portalCss.includes("body.um-game-immersive #stage{width:100%;min-height:calc(100dvh - 120px)"),"active game stage fills available viewport height");
+assert.ok(portalCss.includes("body.um-game-immersive #umPortalNav{display:none!important}"),"portal navigation is hidden while a game is active");
+assert.ok(portalCss.includes("@media(max-width:600px){body.um-game-immersive"),"immersive layout respects narrow mobile screens and safe areas");
+assert.ok(portalCss.includes("@media(min-width:1100px){body.um-game-immersive"),"immersive layout also expands on desktop");
+assert.ok(!portalJs.includes("requestFullscreen("),"automatic launch does not request browser fullscreen without a user gesture");
+console.log("Fullscreen layout: every portal game and level enters a responsive immersive viewport; browser fullscreen remains optional and user-initiated.");

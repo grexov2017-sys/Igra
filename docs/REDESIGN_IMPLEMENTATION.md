@@ -1993,3 +1993,15 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Последний проверенный HEAD до этой записи: c033043f34da4cd291936ccf4482f2fc13f174f8. Portal Static Checks run 51759914610 — SUCCESS. Mobile Browser Smoke run 51759914688 на момент фиксации — IN_PROGRESS; финальный результат ещё не подтверждён.
 - Следующий технический шаг: дождаться результата mobile smoke, затем внедрить общий зимний слой гирлянд/частиц в игровой экран одной выбранной игры и добавить тесты lifecycle/reduced-motion до массового подключения.
 - Сервер, Supabase, production и main не менялись.
+
+
+### Параллельный запуск разработки и общий зимний игровой runtime — 2026-12-25
+- Реализован `UMRealismEngine` 1.3.0: `mountWinterGameStage()` и `stopWinterGameStage()`.
+- Новый overlay добавляет в игровую сцену SVG-гирлянду с индивидуальными мерцающими лампочками, снежные частицы и золотистые искры на Canvas2D; количество частиц ограничивается `UMRenderCore.qualityFor()`.
+- Анимация работает через `UMAnimationEngine.frameLoop()`, реагирует на ResizeObserver/resize, выключает движение при `prefers-reduced-motion`, освобождает RAF/observer/listener/DOM при переходе из игры.
+- `Hello World.html`: общий `mount(el)` подключает зимнюю сцену, если активна игра; `shellScreen()` гарантированно вызывает teardown. Добавлены стили игрового overlay.
+- Добавлен `tests/winter-game-stage.test.cjs`, подключён к Portal Static Checks.
+- Commit sequence: engine `59bb62ec8b07361de46a23036a8dd1ccba96743c`; lifecycle fix `40c3c5584fc66a92074e6a10863ff23cdd41b1db`; HTML integration `d8a44c060dac403d71bceccc71b0579d4a41a83a`; focused test `f74c900e1c7237b4c6e2d9deaf6f5ffbfe70fd7f`; CI workflow `f6c487f9220c4e8a77696a160e59914c62821e55`.
+- Важно: это первый общий runtime слой на общем game mount, не доказательство визуальной приёмки всех 37 игр. Нужны CI, браузерный smoke и индивидуальная матрица по ключам. Android/WebView не проверялся.
+- План параллельных потоков записан в `docs/WORK_PLAN.md`: winter runtime, simulation/physics, family board rules/AI, arcade, puzzle/content, QA/release, architecture/performance.
+- `main`, backend, Supabase, production и пользовательские сохранения не затрагивались.

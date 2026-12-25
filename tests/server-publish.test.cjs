@@ -7,6 +7,8 @@ const workflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "u
 assert.ok(uploader.includes('process.env.SUPABASE_SERVICE_ROLE_KEY'), "Publisher must take its privileged key from an environment secret");
 assert.ok(uploader.includes('if (!SERVICE_KEY) throw new Error'), "Publisher must fail closed when no server credential is configured");
 assert.ok(uploader.includes('"x-upsert": "true"'), "Publisher must support deterministic asset updates");
+assert.ok(uploader.includes("await unpublishEntry()") && uploader.includes("const runtimeFiles = unique.filter(file => file !== entryFile)"), "Publisher must keep the entry point unavailable while runtime assets are being replaced");
+assert.ok(uploader.indexOf("await Promise.all(Array.from({ length: 4 }, worker))") < uploader.indexOf("const entryResult = await upload(entryFile)"), "Main HTML must be published last, after all game resources");
 assert.ok(uploader.includes('"Hello World.html"') && uploader.includes('"games"') && uploader.includes('"engines"') && uploader.includes('"assets"'), "Publisher must include the main app and all game runtime trees");
 assert.ok(!/service_role.{0,30}[A-Za-z0-9_-]{20,}/i.test(uploader), "No privileged key may be hardcoded in the publisher");
 assert.ok(edge.includes('storage/v1/object/public/') && edge.includes('game-assets') && edge.includes('Hello%20World.html'), "Edge Function must serve the main HTML from project Storage");

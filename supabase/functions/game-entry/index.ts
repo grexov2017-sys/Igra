@@ -17,12 +17,12 @@ Deno.serve(async (request: Request) => {
       });
     }
     let html = await upstream.text();
-    if (!/<head(?:\\s[^>]*)?>/i.test(html)) {
+    if (!/<head(?:\s[^>]*)?>/i.test(html)) {
       return new Response("Некорректная сборка: отсутствует секция head.", {
         status: 500, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
       });
     }
-    html = html.replace(/<head(?:\\s[^>]*)?>/i, match => match + `\\n<base href="${ASSET_ROOT}">`);
+    html = html.replace(/<head(?:\s[^>]*)?>/i, match => match + `\n<base href="${ASSET_ROOT}">`);
     const headers = new Headers({
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",

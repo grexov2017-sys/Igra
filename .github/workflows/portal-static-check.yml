@@ -38,6 +38,8 @@ jobs:
         run: node tests/winter-theme.test.cjs
       - name: Verify animated Santa sleigh welcome splash and greeting legibility
         run: node tests/welcome-splash.test.cjs
+      - name: Verify named loading progress and mandatory game startup gate
+        run: node tests/welcome-splash.test.cjs
       - name: Verify Gems Canvas2D particle renderer integration
         run: node tests/gems-renderer.test.cjs
       - name: Verify asset manifest and legal rights gate

@@ -226,3 +226,20 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 .um-fbg-board.rev .um-fbg-cell.legal:before{content:"";position:absolute;inset:30%;border:2px dashed rgba(207,250,254,.8);border-radius:50%;pointer-events:none}
 .um-fbg-board.rev .um-fbg-cell.legal:disabled{opacity:1}
 .um-fbg-board.gom .um-fbg-cell{border-right:1px solid rgba(66,43,24,.75);border-bottom:1px solid rgba(66,43,24,.75)}
+
+/* Dots and Boxes: 9x9 grid for a symmetric 4x4 box board */
+.um-dots-screen{width:min(100%,980px);margin:0 auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;color:#eef6ff}
+.um-dots-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-dots-board{width:min(100%,min(82vw,680px));aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(var(--dots-n),minmax(0,1fr));grid-template-rows:repeat(var(--dots-n),minmax(0,1fr));align-items:stretch;justify-items:stretch;padding:clamp(8px,1.4vw,16px);box-sizing:border-box;border-radius:20px;background:linear-gradient(145deg,#10264a,#0c1832);border:1px solid rgba(103,232,249,.42);box-shadow:0 20px 50px #0008,inset 0 2px 10px #ffffff18}
+.um-dots-dot{align-self:center;justify-self:center;width:clamp(5px,1.2vw,11px);height:clamp(5px,1.2vw,11px);border-radius:50%;background:#dbeafe;box-shadow:0 0 7px #67e8f9aa}
+.um-dots-edge{min-width:0;min-height:0;border:0;border-radius:6px;background:transparent;cursor:pointer;position:relative}
+.um-dots-edge.horizontal{margin:0 2px;min-height:8px}
+.um-dots-edge.vertical{margin:2px 0;min-width:8px}
+.um-dots-edge:not(:disabled):hover{background:#67e8f966;box-shadow:0 0 9px #22d3ee88}
+.um-dots-edge.p1{background:linear-gradient(90deg,#fef08a,#eab308);box-shadow:0 0 7px #facc1577}
+.um-dots-edge.p2{background:linear-gradient(90deg,#f9a8d4,#db2777);box-shadow:0 0 7px #ec489977}
+.um-dots-box{border-radius:5px;background:transparent}
+.um-dots-box.p1{background:linear-gradient(145deg,#facc1533,#d9770633);border:1px solid #facc1588}
+.um-dots-box.p2{background:linear-gradient(145deg,#ec489933,#9d174d33);border:1px solid #f472b688}
+@media(max-width:600px){.um-dots-screen{padding:9px}.um-dots-board{width:100%;padding:5px;border-radius:13px}.um-dots-edge.horizontal{margin:0 1px}.um-dots-edge.vertical{margin:1px 0}}
+@media(min-width:1600px){.um-dots-board{width:min(72vw,820px)}}

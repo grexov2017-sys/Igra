@@ -40,6 +40,8 @@ jobs:
         run: node tests/welcome-splash.test.cjs
       - name: Verify all game runtime dependencies use the project server only
         run: node tests/server-only-loading.test.cjs
+      - name: Verify secure Supabase server publication pipeline
+        run: node tests/server-publish.test.cjs
       - name: Verify game preload and dictionary use project-owned server sources only
         run: node tests/welcome-splash.test.cjs
       - name: Verify Gems Canvas2D particle renderer integration
@@ -72,6 +74,8 @@ jobs:
           node --check games/family-board-games.js
           node --check games/family-dots-boxes.js
           node --check games/resource-manager.js
+          node --check scripts/publish-server-assets.cjs
+          node --check scripts/supabase-client-entry.mjs
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels

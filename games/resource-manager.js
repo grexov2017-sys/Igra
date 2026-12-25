@@ -53,6 +53,11 @@
   }
   function loadManifest() {
     if (manifestPromise) return manifestPromise;
+    if (D.querySelector && D.querySelector('meta[name="um-standalone-build"]')) {
+      manifestError = null;
+      manifestPromise = Promise.resolve(manifest);
+      return manifestPromise;
+    }
     manifestPromise = new Promise(function (resolve) {
       if (!W.fetch || W.location.protocol === "file:") { manifestError = null; resolve(manifest); return; }
       var controller = W.AbortController ? new W.AbortController() : null;

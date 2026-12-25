@@ -12,7 +12,7 @@ const jigsawCommonsCatalog=read("games/jigsaw-commons-catalog.js").replace(/<\/s
 const jigsawCatalog=read("games/jigsaw-catalog.js").replace(/<\/script/gi,"<\\/script");
 const assetManifest=JSON.parse(read("assets/manifest.json"));
 const resourceManager=read("games/resource-manager.js").replace("var manifest = FALLBACK,","var manifest = "+JSON.stringify(assetManifest)+",").replace(/<\/script/gi,"<\\/script");
-const extraGames=(resourceManager+"\n"+read("games/extra-games.js")).replace(/<\/script/gi,"<\\/script");
+const extraGames=(resourceManager+"\\n"+read("games/extra-games.js")).replace(/\\/\\* UM_ASSET_BOOTSTRAP_BEGIN \\*\\/[\\s\\S]*?\\/\\* UM_ASSET_BOOTSTRAP_END \\*\\//,"").replace(/<\\/script/gi,"<\\\\/script");
 const familyGames=read("games/family-games.js").replace(/<\/script/gi,"<\\/script");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");

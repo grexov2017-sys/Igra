@@ -97,7 +97,7 @@ var items=[["home","⌂","Главная"],["family","♟","Семья"],["games
 items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){returnToMore=false;S[it[0]]();});nav.appendChild(b);});
 nav.hidden=!!P.state;
 }
-function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");}
+function hideNav(){if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on","um-game-immersive");}
 function frame(which){showNav(which);var root=el("div");var stage=D.getElementById("stage");if(stage){stage.innerHTML="";stage.appendChild(root);stage.scrollTop=0;}return root;}
 function heading(t,action,fn){var h=el("div","um-section-head");h.appendChild(el("b","",t));if(action)h.appendChild(button(action,fn,""));return h;}
 function recentGames(){try{var a=W.DB&&W.DB.get("umPortal.recentGames",[]);return Array.isArray(a)?a.filter(function(k){return !!W.META[k];}).slice(0,5):[];}catch(e){return[];}}
@@ -254,6 +254,6 @@ var observer=new W.MutationObserver(apply);observer.observe(ov,{attributes:true,
 bindVictoryEffects();
 S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();};S.home=home;S.family=family;S.games=games;S.shop=shop;S.profile=profile;S.more=more;
 var startFree=P.startFree,startLevel=P.startLevel;
-if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply(this,arguments);};P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};P.__umPortalWrapped=true;}
+if(!P.__umPortalWrapped){P.startFree=function(){hideNav();var result=startFree.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};P.startLevel=function(){hideNav();var result=startLevel.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};P.__umPortalWrapped=true;}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();
 })();

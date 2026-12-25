@@ -49,8 +49,8 @@ on:
       - .github/workflows/portal-browser-smoke.yml
 
 concurrency:
-  group: portal-mobile-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  group: portal-branch-publisher-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   mobile-browser-smoke:

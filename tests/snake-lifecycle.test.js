@@ -55,7 +55,7 @@ assert.match(sn2,/pause:function\(S\)\{var K=S&&S\.sn;if\(K\)pause\(K\);\}/,
   "active Snake adapter must expose the pause hook used by the portal");
 assert.match(sn2,/resume:function\(S\)\{var K=S&&S\.sn;if\(K\)resume\(K\);\}/,
   "active Snake adapter must expose its resume hook");
-assert.ok(html.includes('if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);else if(S._alive&&!S._over&&!S._paused&&G.snake.pause)G.snake.pause(S);}'),
-  "global background lifecycle must target the active Snake state.sn contract and preserve legacy fallback");
+assert.ok(html.includes('if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused){S._snakeHiddenPaused=true;G.snake.pause(S);}else if(S._alive&&!S._over&&!S._paused&&G.snake.pause){S._snakeHiddenPaused=true;G.snake.pause(S);}}'),
+  "global background lifecycle must pause only a running Snake instance and preserve legacy fallback");
 assert.ok(html.includes('if(activeType==="snake"&&S._snakeHiddenPaused){S._snakeHiddenPaused=false;if(G.snake&&G.snake.resume)G.snake.resume(S);}'),
   "global foreground lifecycle must resume only a Snake instance paused by backgrounding");

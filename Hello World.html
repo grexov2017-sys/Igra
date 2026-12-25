@@ -1360,7 +1360,7 @@ var art=D.createElement("div");art.className="um-victory-art"+(lose?" um-defeat-
 var rays=D.createElement("i");rays.className="um-victory-rays";
 var brain=D.createElement("span");brain.className="um-victory-brain";brain.textContent="🧠";
 var cup=D.createElement("span");cup.className="um-victory-cup";cup.textContent=lose?"💔":"🏆";
-art.appendChild(rays);art.appendChild(brain);art.appendChild(cup);node.insertBefore(art,node.firstChild);
+art.appendChild(rays);var scene=D.createElement("canvas");scene.width=640;scene.height=220;scene.style.width="min(100%,320px)";scene.style.height="110px";scene.style.position="relative";scene.style.zIndex="1";if(W.UMRealismEngine){var sceneCtx=scene.getContext("2d");W.UMRealismEngine.drawVictory(sceneCtx,320,105,.9,!!lose,W.performance&&W.performance.now?W.performance.now():Date.now());brain.style.display="none";cup.style.display="none";art.appendChild(scene);}else{art.appendChild(brain);art.appendChild(cup);}node.insertBefore(art,node.firstChild);
 }
 function watchResults(){
 var mo=new MutationObserver(function(){var win=D.getElementById("ovWin");if(win&&win.classList.contains("on"))victoryArt(win.querySelector(".sheet")||win,false);
@@ -31071,7 +31071,7 @@ function drawStick(ci,k,lift,glow){var r=slotRect(ci,k),p=r.p,spr=SPR[stickLen(p
 CX.save();CX.translate(r.x+r.w/2,r.y+r.h/2-(lift||0));
 if(glow){CX.shadowColor="rgba(255,194,71,.9)";CX.shadowBlur=10;}
 if(p[4]==="v")CX.rotate(Math.PI/2);else if(p[4]==="x")CX.rotate(p[5]*Math.PI/180);
-CX.drawImage(spr.c,-spr.w/2,-spr.h/2,spr.w,spr.h);CX.restore();}
+if(W.UMRealismEngine)W.UMRealismEngine.drawMatch(CX,0,0,spr.w,0,false,W.performance&&W.performance.now?W.performance.now():Date.now());else CX.drawImage(spr.c,-spr.w/2,-spr.h/2,spr.w,spr.h);CX.restore();}
 function drawSlot(ci,k,hot){var r=slotRect(ci,k),p=r.p,L=stickLen(p);CX.save();
 CX.translate(r.x+r.w/2,r.y+r.h/2);if(p[4]==="v")CX.rotate(Math.PI/2);else if(p[4]==="x")CX.rotate(p[5]*Math.PI/180);
 rr(CX,-L/2,-2.5,L,5,2.5);CX.setLineDash([3,3]);CX.lineWidth=hot?1.6:1;
@@ -31094,7 +31094,7 @@ if(FLY){var q=(t-FLY.t0)/260;if(q>=1)FLY=null;else{var a=slotCenter(FLY.f[0],FLY
 var e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e-Math.sin(Math.PI*q)*26;
 var p2=API.engine.SEGPOS[FLY.t[1]],s2=SPR[stickLen(p2)];CX.save();CX.translate(x,y);
 if(p2[4]==="v")CX.rotate(Math.PI/2);else if(p2[4]==="x")CX.rotate(p2[5]*Math.PI/180);
-CX.drawImage(s2.c,-s2.w/2,-s2.h/2,s2.w,s2.h);CX.restore();flame(x,y,1);}}
+if(W.UMRealismEngine)W.UMRealismEngine.drawMatch(CX,0,0,s2.w,0,false,W.performance&&W.performance.now?W.performance.now():Date.now());else CX.drawImage(s2.c,-s2.w/2,-s2.h/2,s2.w,s2.h);CX.restore();flame(x,y,1);}}
 for(i=PARTS.length-1;i>=0;i--){var pp=PARTS[i];pp.x+=pp.vx;pp.y+=pp.vy;pp.vy-=.012;pp.l-=pp.d;
 if(pp.l<=0){PARTS.splice(i,1);continue;}
 CX.save();CX.globalCompositeOperation="lighter";CX.globalAlpha=Math.max(0,pp.l)*.85;

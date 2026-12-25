@@ -18489,28 +18489,15 @@ rq.onerror=function(){clearTimeout(g);if(!done){done=true;cb(null);}};}catch(e){
 function cachePut(id,blob){var D=A&&A.DB;if(!D||!D.tx||!blob)return;
 D.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:blob,ts:Date.now()});}catch(e){}});}
 function thmPicOverride(){
+/* All theme art is generated locally until verified files are present in the project server bucket. */
 THM.pic=function(t,kind,cb){
 var id=t.id+":"+kind,self=this;
 if(this._picMem[id]){cb(this._picMem[id]);return;}
-var urls=[],prim=kind==="bg"?((t.imgs||[])[1]||(t.imgs||[])[0]):((t.imgs||[])[0]||(t.imgs||[])[1]);
-var sec=kind==="bg"?(t.imgs||[])[0]:(t.imgs||[])[1];
-if(prim)urls.push(prim);if(sec&&sec!==prim)urls.push(sec);
-(t.alt||[]).forEach(function(u){if(urls.indexOf(u)<0)urls.push(u);});
-var prox=[];urls.slice(0,3).forEach(function(u){var bare=u.replace(/^https?:\/\//,"");
-prox.push("https://images.weserv.nl/?url="+encodeURIComponent(bare)+"&w="+(kind==="bg"?1600:400)+"&q=70");
-prox.push("https://wsrv.nl/?url="+encodeURIComponent(bare)+"&w="+(kind==="bg"?1600:400)+"&q=70");});
-var list=urls.concat(prox);
-function finish(u,src){t._src=src;self._picMem[id]=u;cb(u);}
-if(!list.length){finish(self.genPic(t,kind),"art");return;}
-cacheGet(id,function(u){if(u){finish(u,"photo");return;}tryAt(0);});
-function tryAt(i){
-if(i>=list.length){finish(self.genPic(t,kind),"art");return;}
-fetch(list[i],{mode:"cors",cache:"force-cache"}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
-if(!b||b.size<256)throw 0;
-var u=URL.createObjectURL(b),im=new Image();
-im.onload=function(){if(auditImg(im,t)){cachePut(id,b);finish(u,"photo");}else{URL.revokeObjectURL(u);tryAt(i+1);}};
-im.onerror=function(){URL.revokeObjectURL(u);tryAt(i+1);};
-im.src=u;}).catch(function(){tryAt(i+1);});}};
+var generated=self.genPic(t,kind);
+self._picMem[id]=generated;
+t._src="art";
+cb(generated);
+};
 }
 function thmFixOld(){
 var F={
@@ -23533,7 +23520,7 @@ poll();
 })();
 </script>
 <script id="w5SrvDictJS">
-/* === [5БУКВ] Словарь через свой сервер: Supabase → GitFlic/jsDelivr/Pages → GitHub === */
+/* === [5БУКВ] Словарь только с собственного Supabase-сервера; внешние зеркала отключены === */
 (function(){
 "use strict";
 var W=window,D=document,A=null,tries=0;
@@ -23647,33 +23634,18 @@ if(!t||t.charAt(0)==="<")throw new Error("не текст");res(t);})
 function parseText(t,toN){var lines=t.split(/\r?\n/),seen={},a=0;
 for(var i=0;i<lines.length;i++){var w=lines[i].trim().toUpperCase();
 if(w.length!==5||seen[w])continue;seen[w]=1;a+=addWord(w,toN);}return a;}
-var OWN=[
-{u:GIT+"data/w5nouns.txt",n:"GitFlic · существительные",k:"n"},
-{u:GIT+"data/w5all.txt",n:"GitFlic · все слова",k:"g"},
-{u:JSD+"data/w5nouns.txt",n:"jsDelivr ваш · существительные",k:"n"},
-{u:JSD+"data/w5all.txt",n:"jsDelivr ваш · все слова",k:"g"},
-{u:GHP+"data/w5nouns.txt",n:"Pages ваш · существительные",k:"n"},
-{u:GHR+"data/w5nouns.txt",n:"GitHub ваш · существительные",k:"n"}];
-var EXT=[
-{u:HN,n:"Harrix · существительные",k:"n"},
-{u:"https://cdn.jsdelivr.net/gh/Harrix/Russian-Nouns@master/dist/russian_nouns.txt",n:"Harrix · jsDelivr",k:"n"},
-{u:"https://api.allorigins.win/raw?url="+encodeURIComponent(HN),n:"Harrix · мост 1",k:"n"},
-{u:"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(HN),n:"Harrix · мост 2",k:"n"},
-{u:MH,n:"Wordle-словарь 27083",k:"n"},
-{u:"https://cdn.jsdelivr.net/gh/mediahope/Wordle-Russian-Dictionary@main/Russian.txt",n:"Wordle · jsDelivr",k:"n"},
-{u:"https://cdn.jsdelivr.net/gh/danakt/russian-words@master/russian.txt",n:"danakt · cp1251",k:"g",e:"windows-1251"},
-{u:"https://raw.githubusercontent.com/danakt/russian-words/master/russian.txt",n:"danakt · зеркало",k:"g",e:"windows-1251"}];
+/* No third-party or GitHub mirrors: dictionary reads and writes use this project's Supabase server only. */
+
 function met(){var c=counts();return c.n>=GOAL_N&&c.g>=GOAL_G;}
 function topUp(force){
 if(busy)return;seed();
 var m=null;try{m=JSON.parse(ls(K_M)||"null");}catch(e){}
 if(!force&&m&&Date.now()-m.ts<FRESH&&met())return;
-busy=true;gotRemote=false;paint();toast("📚 Загружаю словарь: ваш сервер → зеркала…",1800);
+busy=true;gotRemote=false;paint();toast("📚 Загружаю словарь с сервера игры…",1800);
 serverRead(function(){
-if(met()){finish();return;}
-walk(OWN,function(){
-if(met()){finish();return;}
-walk(EXT,finish);});});}
+lastSrc="сервер игры / локальный кэш";
+finish();
+});}
 function walk(list,done){
 var i=0;
 (function step(){
@@ -23702,7 +23674,7 @@ function openOv(){
 if(ov){ov.classList.add("on");paint();return;}
 ov=D.createElement("div");ov.className="ov on";
 ov.innerHTML='<div class="sheet" tabindex="-1"><h2>📚 Словарь «5 букв»</h2>'+
-'<div class="sub">Загадки -- существительные; ввод -- любые проверенные слова. Порядок: кэш → ваш Supabase → ваши зеркала → GitHub. Успешная загрузка автоматически публикуется на ваш сервер для всех устройств.</div>'+
+'<div class="sub">Загадки -- существительные; ввод -- любые проверенные слова. Источник: кэш устройства и ваш сервер Supabase. Внешние зеркала и CDN не используются.</div>'+
 '<div class="msgbox info mt10" data-r="stats"></div>'+
 '<div class="lbl mt12">Журнал</div><div class="small dim" data-r="log" style="max-height:130px;overflow:auto"></div>'+
 '<button class="btn btn-p btn-wide mt12" type="button" data-r="go">⬇️ Загрузить сейчас</button>'+
@@ -25043,7 +25015,7 @@ function blobGet(id,cb){var a=api();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
 try{a.DB.tx("imgs","readonly",function(st){try{var rq=st.get(id);rq.onsuccess=function(){var r=rq.result;cb(r&&r.blob?r.blob:null);};rq.onerror=function(){cb(null);};}catch(e){cb(null);}});}catch(e){cb(null);}}
 function blobPut(id,b){var a=api();if(!a||!a.DB)return;try{a.DB.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:b,ts:Date.now()});}catch(e){}});}catch(e){}}
 function setMusic(i,b){try{if(!MEDIA.music[i])MEDIA.music[i]=URL.createObjectURL(b);}catch(e){}}
-function grab(u,ms){return new Promise(function(res,rej){var ac=W.AbortController?new W.AbortController():null;
+function grab(u,ms){return new Promise(function(res,rej){var target;try{target=new URL(u,W.location.href);}catch(e){rej(new Error("invalid URL"));return;}if(target.origin!==W.location.origin){rej(new Error("внешний источник заблокирован"));return;}var ac=W.AbortController?new W.AbortController():null;
 var to=setTimeout(function(){try{if(ac)ac.abort();}catch(e){}rej(new Error("timeout"));},ms||12000);
 W.fetch(u,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(b){if(!b||b.size<64)throw new Error("empty");res(b);})["catch"](function(e){clearTimeout(to);rej(e);});});}
 function chain(us,ms){return new Promise(function(res,rej){var i=0;(function n(){if(i>=us.length){rej(new Error("all sources failed"));return;}grab(us[i++],ms).then(res)["catch"](n);})();});}
@@ -25056,24 +25028,24 @@ var id="music:"+i,us=["assets/audio/music/"+MN[i]];
 blobGet(id,function(b){if(b){setMusic(i,b);next();return;}
 chain(us,15000).then(function(bb){blobPut(id,bb);setMusic(i,bb);next();})["catch"](function(){next(new Error("музыка недоступна — будет использован тихий режим"));});});
 }};}
-function taskW5(){return{label:"Подготовка словаря",fn:function(next){
-var fired=false,once=function(err){if(!fired){fired=true;next(err);}};
-setTimeout(function(){once(new Error("словарь не успел обновиться — используется сохранённый набор"));},15000);
-(function waitW(){var w=W.__w5DictPro;if(w&&w.topUp){try{w.topUp(false);}catch(e){}
-(function poll(){var s=null;try{s=w.stats?w.stats():null;}catch(e){}
-if(!s||!s.busy){once();return;}setTimeout(poll,350);})();return;}
-if(Date.now()-t0>8000){once(new Error("внешний словарь недоступен — используется локальный набор"));return;}
-setTimeout(waitW,200);})();}};}
-function taskSlv(){return{label:"Загрузка словаря для «Филворда»",fn:function(next){
-var DK="slovolov_dict_v2",KM="slovolov_dict_meta_v2",m=null;
-try{m=JSON.parse(localStorage.getItem(KM)||"null");}catch(e){}
-if(m&&m.ts&&Date.now()-m.ts<6048e5&&(m.n||0)>500){next();return;}
-var HN="https://raw.githubusercontent.com/Harrix/Russian-Nouns/master/dist/russian_nouns.txt";
-chain([HN,"https://cdn.jsdelivr.net/gh/Harrix/Russian-Nouns@master/dist/russian_nouns.txt","https://api.allorigins.win/raw?url="+encodeURIComponent(HN)],15000)
-.then(function(b){return b.text();}).then(function(tx){var seen={},out=[];
-tx.split(/\r?\n/).forEach(function(l){var w=l.trim().toUpperCase().replace(/Ё/g,"Е");if(w.length>=3&&w.length<=10&&/^[А-Я]{3,10}$/.test(w)&&!seen[w]){seen[w]=1;out.push(w);}});
-if(out.length>500){try{localStorage.setItem(DK,out.join(","));localStorage.setItem(KM,JSON.stringify({ts:Date.now(),n:out.length,src:"preloader"}));}catch(e){}}
-next();})["catch"](function(){next(new Error("внешний словарь недоступен — используется локальный набор"));});}};}
+function taskW5(){return{label:"Синхронизация словаря «5 букв» с сервером игры",fn:function(next){
+var w=W.__w5DictPro,done=false;
+function complete(err){if(done)return;done=true;next(err);}
+if(!w||!w.stats){complete(new Error("локальный словарный модуль не инициализирован"));return;}
+var started=Date.now();
+function poll(){var st=null;try{st=w.stats();}catch(e){}
+if(st&&!st.busy){ST.wordleDictionary={n:st.n||0,g:st.g||0,source:st.src||"кэш"};complete();return;}
+if(Date.now()-started>18000){complete(new Error("серверный словарь не ответил вовремя"));return;}
+setTimeout(poll,250);}
+try{w.topUp(false);}catch(e){complete(e);return;}
+poll();
+}};}
+function taskSlv(){return{label:"Проверка локального словаря «Филворда»",fn:function(next){
+/* The word-search game ships with a local seed; no external dictionary mirrors are contacted. */
+var cached="";try{cached=localStorage.getItem("slovolov_dict_v2")||"";}catch(e){}
+ST.slovolovDictionary=cached.split(",").filter(Boolean).length;
+next();
+}};}
 function taskWater(k){var id="water:"+k+":w3",url=k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png";
 return{label:"Загрузка текстуры воды · "+(k==="caustics"?"блики":"нормали"),fn:function(next){
 blobGet(id,function(b){if(b){next();return;}chain([url],15000).then(function(bb){blobPut(id,bb);next();})["catch"](function(){next(new Error("локальная текстура воды не найдена"));});});

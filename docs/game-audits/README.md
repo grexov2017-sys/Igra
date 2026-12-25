@@ -49,3 +49,5 @@
 - [family-dots-boxes](family-dots-boxes.md) — локальный движок и тесты добавлены; браузерная приёмка ожидает.
 
 - [family-dots-boxes](family-dots-boxes.md) — локальная игра, правила и симметрия сетки.
+
+- [family-dots-boxes](family-dots-boxes.md) — local rules engine, score/extra-turn tests and responsive board; manual visual acceptance still required.

@@ -46,3 +46,4 @@
 
 - [family-reversi](family-reversi.md) — локальный движок добавлен; полная ручная приёмка ожидает.
 - [family-gomoku](family-gomoku.md) — локальный движок добавлен; выбран вариант Freestyle, не Renju; полная ручная приёмка ожидает.
+- [family-dots-boxes](family-dots-boxes.md) — локальный движок и тесты добавлены; браузерная приёмка ожидает.

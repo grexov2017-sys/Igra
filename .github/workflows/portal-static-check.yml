@@ -32,6 +32,8 @@ jobs:
         run: node tests/braincoin-engine.test.cjs
       - name: Verify adaptive 4K rendering and animation engines
         run: node tests/render-engine.test.cjs
+      - name: Test procedural realism engine
+        run: node tests/realism-engine.test.cjs
       - name: Verify Gems Canvas2D particle renderer integration
         run: node tests/gems-renderer.test.cjs
       - name: Verify asset manifest and legal rights gate

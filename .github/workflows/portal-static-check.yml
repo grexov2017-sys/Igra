@@ -318,7 +318,7 @@ jobs:
           shop_start = shell.find('function shop(){')
           shop_end = shell.find('function profile(){', shop_start)
           shop = shell[shop_start:shop_end]
-          assert 'id="umShopWallet"' in shop and 'wallet.textContent="🪙 "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)' in shop, "Shop wallet must refresh after purchases and category redraws"
+          assert 'id="umShopWallet"' in shop and 'wallet.innerHTML=(W.BraincoinEngine?W.BraincoinEngine.iconMarkup():"🪙")+" "+((W.UMX&&W.UMX.wallet)?W.UMX.wallet():0)' in shop, "Shop wallet must refresh with the original Braincoin artwork after purchases and category redraws"
           assert 'b.setAttribute("aria-pressed",filter===c?"true":"false")' in shell, "Game category filters must expose their selected state"
           assert 'empty.setAttribute("role","status");empty.setAttribute("aria-live","polite")' in shell, "Empty game search results must be announced to assistive technology"
           assert 'resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite")' in shell and 'resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length' in shell, "Catalogue must announce the current filtered result count"

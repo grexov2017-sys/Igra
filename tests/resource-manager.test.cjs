@@ -10,7 +10,7 @@ const manifest={
   victory:{default:{path:"assets/audio/music/victory/win.mp3"}},
   sfx:{click:{path:"assets/audio/sfx/click.mp3"}}
  },
- games:{chess:{images:["assets/images/games/board.svg"],audio:["assets/audio/music/gameplay/chess-loop.mp3"],music:"menu",victory:"default"}},
+ games:{chess:{images:[{path:"assets/images/games/board.svg",required:true}],audio:["assets/audio/music/gameplay/chess-loop.mp3"],music:"menu",victory:"default",requiredFiles:["vendor/three.module.js"]}},
  licenses:[]
 };
 const played=[];
@@ -23,15 +23,15 @@ class FakeAudio {
  finish(){this.paused=true;if(this.onended)this.onended();}
 }
 const window={
- location:{protocol:"https:"},
+ location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
  AbortController,
  setTimeout,clearTimeout,
  Image:FakeImage,Audio:FakeAudio,
  matchMedia:()=>({matches:false}),
- fetch:async()=>({ok:true,json:async()=>manifest})
+ fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>manifest}):({ok:true,arrayBuffer:async()=>new ArrayBuffer(128)})
 };
 const source=fs.readFileSync("games/resource-manager.js","utf8");
-vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,String});
+vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
 (async()=>{
  const assets=window.UMAssets;
  assert.ok(assets,"asset manager is exposed");
@@ -46,7 +46,7 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(assets.imageUrl("unsafe"),null,"external image URLs are rejected");
  assert.equal(assets.imageUrl("traversal"),null,"path traversal is rejected");
  const loaded=await assets.preloadGame("chess");
- assert.equal(loaded.length,4,"per-game image, sound, music and victory resources preload");
+ assert.equal(loaded.length,5,"per-game image, sound, music, victory and required server files preload");
  assert.equal(assets.status().imageCount,3,"manifest reports all three image entries, including rejected paths");
  assert.equal(await assets.playGameMusic("chess"),true,"per-game background music starts");
  assert.equal(await assets.playGameVictory("chess"),true,"victory audio starts");
@@ -59,6 +59,24 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(await assets.playMusic("menu"),false,"mute blocks playback");
  assert.equal(assets.status().activeMusic,false,"mute stops background music");
  assert.equal(assets.status().activeSounds,0,"mute clears active sound tracking");
+ const failureManifest={version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{jigsaw:{requiredFiles:["vendor/missing.js"]}}};
+ const failureWindow={
+  location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
+  AbortController,setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,URL,
+  fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>failureManifest}):({ok:false,status:404})
+ };
+ vm.runInNewContext(source,{window:failureWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
+ await assert.rejects(failureWindow.UMAssets.preloadGame("jigsaw"),/Required game file unavailable/,"missing required server file blocks game readiness");
+ class MissingImage extends FakeImage { set src(value){this._src=value;setTimeout(()=>this.onerror&&this.onerror(),0);} }
+ const imageManifest={version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{jigsaw:{images:[{path:"assets/puzzles/nature/0123456789abcdef.webp",required:true}]}}};
+ const imageWindow={
+  location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
+  AbortController,setTimeout,clearTimeout,Image:MissingImage,Audio:FakeAudio,URL,
+  fetch:async(url)=>({ok:true,json:async()=>imageManifest})
+ };
+ vm.runInNewContext(source,{window:imageWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
+ await assert.rejects(imageWindow.UMAssets.preloadGame("jigsaw"),/Required game image failed/,"missing required puzzle image blocks game readiness");
+
  assert.ok(played.every(a=>a.paused),"mute stops victory and short sound effects too");
  assert.equal(await assets.playMusic("missing"),false,"missing optional audio is harmless");
  const fileWindow={location:{protocol:"file:"},setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false})};

@@ -97,3 +97,6 @@ console.log("Family board games: Ludo base exit, turn flow, safe squares, captur
 
 assert.equal(typeof g.startLudo,"function","Ludo local game screen must be exported");
 console.log("Family board games: Ludo UI entry point export: OK");
+
+assert.equal(typeof g.startDomino,"function","Domino local game screen must be exported");
+console.log("Family board games: Domino UI entry point export: OK");

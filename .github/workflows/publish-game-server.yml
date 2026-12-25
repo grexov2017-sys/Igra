@@ -2,6 +2,12 @@ name: Publish game to Supabase server
 
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'Ветка с полной версией игрового проекта'
+        required: true
+        default: 'redesign/portal-foundation'
+        type: string
 
 permissions:
   contents: read
@@ -18,8 +24,10 @@ jobs:
             echo "::error::Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets before publishing. No assets were downloaded or uploaded."
             exit 1
           fi
-      - name: Check out project
+      - name: Check out project source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

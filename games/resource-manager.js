@@ -31,7 +31,8 @@
   }
   function safeRuntimePath(path) {
     if (typeof path !== "string" || path.indexOf("\\") >= 0 ||
-        /[?#\\u0000-\\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
+        path.indexOf("?") >= 0 || path.indexOf("#") >= 0 || /%2e|%2f|%5c/i.test(path)) return false;
+    for (var i = 0; i < path.length; i++) if (path.charCodeAt(i) < 32) return false;
     var parts = path.split("/");
     if (parts.length < 2 || ["assets","games","engines","portal","vendor","data"].indexOf(parts[0]) < 0) return false;
     return parts.every(function (part) { return !!part && part !== "." && part !== ".."; });

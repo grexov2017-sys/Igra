@@ -68,6 +68,56 @@ var outcome=to===100?{type:"win",winner:p}:null;
 return{version:1,kind:"snakes-ladders",target:100,playerCount:s.playerCount,positions:positions,currentPlayer:outcome?p:(p+1)%s.playerCount,turns:s.turns+1,lastRoll:roll,lastMove:{player:p,from:from,roll:roll,attempt:attempt,to:to,jump:jump},outcome:outcome};
 }
 
+
+var LUDO_STARTS=[0,13,26,39],LUDO_SAFE=[0,8,13,21,26,34,39,47];
+function ludoInitial(playerCount,options){
+playerCount=playerCount||2;if(!Number.isInteger(playerCount)||playerCount<2||playerCount>4)throw new Error("В Лудо играют от 2 до 4 человек");
+options=options||{};
+return{version:1,kind:"ludo",playerCount:playerCount,starts:LUDO_STARTS.slice(0,playerCount),safeSquares:LUDO_SAFE.slice(),tokens:Array.from({length:playerCount},function(){return[-1,-1,-1,-1];}),currentPlayer:0,pendingRoll:null,bonusOnSix:options.bonusOnSix!==false,bonusOnCapture:options.bonusOnCapture!==false,turns:0,lastMove:null,outcome:null};
+}
+function ludoSquare(player,progress){
+if(!Number.isInteger(player)||player<0||player>=4||!Number.isInteger(progress)||progress<0||progress>51)return null;
+return(LUDO_STARTS[player]+progress)%52;
+}
+function ludoLegalMoves(state,roll){
+if(!state||state.outcome)return[];
+var n=roll==null?state.pendingRoll:roll;if(!Number.isInteger(n)||n<1||n>6)return[];
+var p=state.currentPlayer,out=[];
+state.tokens[p].forEach(function(progress,index){
+if(progress===-1){if(n===6)out.push(index);}
+else if(progress+n<=57)out.push(index);
+});
+return out;
+}
+function applyLudoRoll(state,roll){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(state.pendingRoll!==null)throw new Error("Сначала переместите выбранную фишку");
+if(!Number.isInteger(roll)||roll<1||roll>6)throw new Error("Кубик должен показать от 1 до 6");
+var legal=ludoLegalMoves(state,roll),player=state.currentPlayer;
+if(!legal.length){
+var keep=roll===6&&state.bonusOnSix;
+return{version:1,kind:"ludo",playerCount:state.playerCount,starts:state.starts.slice(),safeSquares:state.safeSquares.slice(),tokens:state.tokens.map(function(a){return a.slice();}),currentPlayer:keep?player:(player+1)%state.playerCount,pendingRoll:null,bonusOnSix:state.bonusOnSix,bonusOnCapture:state.bonusOnCapture,turns:state.turns+1,lastMove:{player:player,roll:roll,skipped:true},outcome:null};
+}
+return{version:1,kind:"ludo",playerCount:state.playerCount,starts:state.starts.slice(),safeSquares:state.safeSquares.slice(),tokens:state.tokens.map(function(a){return a.slice();}),currentPlayer:player,pendingRoll:roll,bonusOnSix:state.bonusOnSix,bonusOnCapture:state.bonusOnCapture,turns:state.turns,lastMove:state.lastMove,outcome:null};
+}
+function applyLudoMove(state,tokenIndex,player){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(state.pendingRoll===null)throw new Error("Сначала бросьте кубик");
+if(!Number.isInteger(tokenIndex)||ludoLegalMoves(state).indexOf(tokenIndex)<0)throw new Error("Эта фишка не может сделать такой ход");
+var roll=state.pendingRoll,tokens=state.tokens.map(function(a){return a.slice();}),from=tokens[player][tokenIndex],to=from===-1?0:from+roll,captured=[];
+tokens[player][tokenIndex]=to;
+var square=to<=51?ludoSquare(player,to):null,safe=square!==null&&state.safeSquares.indexOf(square)>=0;
+if(square!==null&&!safe){
+for(var p=0;p<state.playerCount;p++)if(p!==player)for(var k=0;k<4;k++){
+var other=tokens[p][k];
+if(other>=0&&other<=51&&ludoSquare(p,other)===square){tokens[p][k]=-1;captured.push({player:p,token:k});}
+}
+}
+var won=tokens[player].every(function(v){return v===57;}),bonus=(roll===6&&state.bonusOnSix)||(captured.length>0&&state.bonusOnCapture);
+return{version:1,kind:"ludo",playerCount:state.playerCount,starts:state.starts.slice(),safeSquares:state.safeSquares.slice(),tokens:tokens,currentPlayer:won?player:bonus?player:(player+1)%state.playerCount,pendingRoll:null,bonusOnSix:state.bonusOnSix,bonusOnCapture:state.bonusOnCapture,turns:state.turns+1,lastMove:{player:player,token:tokenIndex,from:from,to:to,roll:roll,square:square,safe:safe,captured:captured},outcome:won?{type:"win",winner:player}:null};
+}
+
 function dominoSet(){
 var tiles=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)tiles.push({id:a+"-"+b,a:a,b:b});
 return tiles;

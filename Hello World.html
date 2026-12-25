@@ -15011,7 +15011,6 @@ if(!doc.hidden){
 Music.resume();FX.resume();SeaWater.resume();
 try{
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
-if(activeType==="snake"&&S._snakeHiddenPaused){S._snakeHiddenPaused=false;if(G.snake&&G.snake.resume)G.snake.resume(S);}
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
@@ -21420,7 +21419,7 @@ function resume(K){
  if(!K||K.over)return;
  K.paused=false;K.last=0;sync(K);
  if(!K.raf&&!D.hidden&&A.Play.state&&A.Play.state.sn===K)K.raf=W.requestAnimationFrame(function(t){loop(K,t);});}
-function togglePause(K){if(!K||K.over)return;if(K.paused)resume(K);else pause(K);}
+function togglePause(K){if(!K||K.over)return;if(K.paused){var S=A.Play.state;if(S&&S.sn===K)S._snakeHiddenPaused=false;resume(K);}else pause(K);}
 var api={
  gen:function(c){var lv=(A.Play.mode==="level"&&c&&c.level)?c.level:A.DB.get("um23.sn.lv",1);return genLevel(cl(Math.round(lv)||1,1,3000));},
  draw:function(S){var K=S&&S.sn;if(!K)return;if(!K.ui||!K.ui.root||!K.ui.root.parentNode)build(K,S);else{layout(K);sync(K);}},

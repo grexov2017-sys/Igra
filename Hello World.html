@@ -2,6 +2,23 @@
 <html lang="ru" data-app="UMNY_MOZG_APP">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://imlhbhmnmitryhonbqhl.supabase.co; style-src 'self' 'unsafe-inline' https://imlhbhmnmitryhonbqhl.supabase.co; img-src 'self' data: blob: https://imlhbhmnmitryhonbqhl.supabase.co; media-src 'self' data: blob: https://imlhbhmnmitryhonbqhl.supabase.co; font-src 'self' data: https://imlhbhmnmitryhonbqhl.supabase.co; connect-src 'self' https://imlhbhmnmitryhonbqhl.supabase.co wss://imlhbhmnmitryhonbqhl.supabase.co; frame-src 'self' https://imlhbhmnmitryhonbqhl.supabase.co; worker-src 'self' blob:">
+<script>
+(function(w){
+ "use strict";
+ if(!w.fetch||w.fetch.__umServerOnly)return;
+ var nativeFetch=w.fetch;
+ function serverOnlyFetch(input,init){
+  var raw=typeof input==="string"?input:(input&&input.url)||"";
+  var target;
+  try{target=new w.URL(raw,w.location.href);}catch(e){return Promise.reject(new TypeError("Некорректный адрес игрового ресурса."));}
+  if(target.protocol!=="https:"&&target.protocol!=="http:")return Promise.reject(new TypeError("Недопустимый протокол игрового ресурса."));
+  if(target.origin!==w.location.origin&&target.origin!=="https://imlhbhmnmitryhonbqhl.supabase.co")return Promise.reject(new TypeError("Внешняя загрузка отключена: игровые ресурсы должны находиться на сервере проекта."));
+  return nativeFetch.call(this,input,init);
+ }
+ serverOnlyFetch.__umServerOnly=true;
+ w.fetch=serverOnlyFetch;
+})(window);
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">

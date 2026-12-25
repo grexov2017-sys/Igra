@@ -1284,7 +1284,7 @@ function spend(n,reason){if(!n)return true;try{if(W.UM13&&typeof W.UM13.spend===
 function applySkin(){D.querySelectorAll(".sea-ship3d,.sea-dock-art svg").forEach(function(el){var s=skins.filter(function(x){return x.id===active;})[0]||skins[0];el.style.filter=s.filter;});}
 function drawShip(canvas,skin){
 var g=canvas.getContext("2d");if(!g)return;var dpr=Math.min(W.devicePixelRatio||1,3),w=canvas.clientWidth||112,h=canvas.clientHeight||76;
-canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);if(W.UMRealismEngine){W.UMRealismEngine.drawShip(g,w/2,h/2,w,h,skin.id,W.performance&&W.performance.now?W.performance.now():Date.now());return;}
 var palette={starter:["#526f83","#b2c4cb"],copper:["#8b4e2f","#e5aa65"],arctic:["#8aaebd","#e3f5ff"],emerald:["#1c745f","#8fe0b0"],crimson:["#842c42","#ff9c9c"],royal:["#8c7139","#f4d68a"],abyss:["#263b68","#8ba9f2"],phantom:["#596a7a","#d8e6ed"],solar:["#9b6824","#ffe3a0"],legend:["#3e2d71","#d5a9ff"]};
 var p=palette[skin.id]||palette.starter;
 g.save();g.translate(w/2,h/2);
@@ -1329,7 +1329,7 @@ if(!cell||fireNodes.has(cell))return;
 var cv=D.createElement("canvas");cv.className="um-sea-fire";cell.appendChild(cv);fireNodes.set(cell,cv);
 var rect=cell.getBoundingClientRect(),dpr=Math.min(W.devicePixelRatio||1,3),w=Math.max(24,rect.width*1.5),h=Math.max(24,rect.height*1.5);
 cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width="150%";cv.style.height="150%";
-var g=cv.getContext("2d"),parts=[],start=performance.now(),duration=1900;
+if(W.UMRealismEngine&&W.UMRealismEngine.createFire){var realistic=W.UMRealismEngine.createFire(cv,{duration:1800,intensity:1.35,seed:cell.cellIndex||41});fireNodes.set(cell,realistic);W.setTimeout(function(){fireNodes.delete(cell);},3200);return;}var g=cv.getContext("2d"),parts=[],start=performance.now(),duration=1900;
 function burst(){for(var i=0;i<4;i++)parts.push({x:w*.5+(Math.random()-.5)*w*.22,y:h*.76,vx:(Math.random()-.5)*.8,vy:-1.3-Math.random()*2.2,life:1,size:2+Math.random()*5,smoke:Math.random()<.22});}
 function tick(t){if(!g)return;var elapsed=t-start;if(elapsed>duration){cv.remove();fireNodes.delete(cell);return;}burst();g.clearRect(0,0,w,h);g.save();g.globalCompositeOperation="lighter";
 for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy*=.99;p.life-=.022+Math.random()*.018;if(p.life<=0){parts.splice(i,1);continue;}
@@ -33011,5 +33011,6 @@ body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px}
 <script src="engines/canvas2d-renderer.js"></script>
 <script src="engines/webgl2-renderer.js"></script>
 <script src="engines/animation-engine.js"></script>
+<script src="engines/realism-engine.js"></script>
 </body>
 </html>

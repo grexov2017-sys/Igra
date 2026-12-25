@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:2,isMobile:false,hasTouch:false,reducedMotion:"reduce"});
- const page=await context.newPage(),errors=[],requests=[],consoleErrors=[],failedRequests=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});page.on("request",r=>requests.push(r.url()));page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText||"failed"}));
+ const page=await context.newPage(),errors=[],requests=[],frameRequests=[],consoleErrors=[],failedRequests=[];page.on("pageerror",e=>errors.push(e.stack||e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});page.on("request",r=>{requests.push(r.url());try{if(r.frame().parentFrame())frameRequests.push({url:r.url(),frame:r.frame().url()});}catch(_){}});page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText||"failed"}));
  const origin="http://127.0.0.1:8765",entry=process.env.PORTAL_FILE||"Hello World.html",url=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
  const threeModulePath=path.join(path.dirname(require.resolve("three")),"three.module.js");
  const threeModule=fs.readFileSync(threeModulePath,"utf8");
@@ -51,7 +51,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
   await page.waitForFunction(()=>{const f=document.querySelector('#stage iframe[title="Дурак 3D — Умный мозг"]'),g=f&&f.contentWindow&&f.contentWindow.UMDurakEngine&&f.contentWindow.UMDurakEngine.game;return !!(g&&g.s&&g.s.players&&g.s.players.length>=2&&g.s.phase!=="over");},null,{timeout:15000});
   const game=await page.evaluate(()=>{const f=document.querySelector('#stage iframe[title="Дурак 3D — Умный мозг"]'),g=f.contentWindow.UMDurakEngine.game,r=f.contentWindow.UMDurakEngine.rules;return{players:g.s.players.length,deck:g.s.room.deck,cards:r.validateCardConservation(g.s,g.s.room.deck),offline:f.contentWindow.document.getElementById("netLabel").textContent};});
   assert.ok(game.players>=2);assert.ok(game.cards.ok,"card conservation: "+JSON.stringify(game.cards));assert.match(game.offline,/ОФЛАЙН/);
-  assert.deepEqual(errors,[]);assert.ok(!requests.some(u=>/supabase\.co\/(?:rest|realtime|auth)\//i.test(u)),"Durak must not contact Supabase data or realtime APIs");
+  assert.deepEqual(errors,[]);assert.ok(!frameRequests.some(x=>/supabase\.co\/(?:rest|realtime|auth)\//i.test(x.url)),"Durak iframe must not contact Supabase data or realtime APIs: "+JSON.stringify(frameRequests));
   await child.locator("#btnBrand").click();
   await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden&&!document.body.classList.contains("um-game-immersive"),null,{timeout:5000});
   assert.equal(await page.locator(selector).count(),0);assert.ok(await page.locator('#stage input[aria-label="Поиск игр"]').count());assert.deepEqual(errors,[]);

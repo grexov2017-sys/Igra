@@ -288,7 +288,7 @@ const {chromium}=require("playwright");
      const projectileCount=await projectile.count(),flightTop=projectileCount?await projectile.evaluate(el=>parseFloat(el.style.top)):flightStart;
      if(projectileCount!==1)failures.push("bubbles: animated projectile was not rendered during the shot");
      if(!(flightTop<flightStart))failures.push("bubbles: projectile position did not advance continuously between animation frames: "+JSON.stringify({flightStart,flightTop}));
-     await page.waitForFunction(()=>Play.state?.shots===1);
+     await page.waitForFunction(()=>Play.state?.shots===1,null,{timeout:6000});
      const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
      if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));
      await page.evaluate(()=>{
@@ -307,7 +307,7 @@ const {chromium}=require("playwright");
      const ceiling=await page.evaluate(()=>{Math.random=window.__bubbleRandom;delete window.__bubbleRandom;return{shots:Play.state?.shots,missStreak:Play.state?.missStreak,ceilingDrops:Play.state?.ceilingDrops,over:Play.state?.over,rows:Play.state?.rows?.length};});
      if(ceiling.shots!==5||ceiling.ceilingDrops!==1||ceiling.missStreak!==0||ceiling.over||ceiling.rows!==8)failures.push("bubbles: five misses did not shift the ceiling down safely: "+JSON.stringify(ceiling));
      await page.evaluate(()=>{const s=Play.state;G.bubbles.draw(s);const b=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-board]'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:2,clientX:x,clientY:y}));b.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:2,clientX:x,clientY:y}));window.__bubbleLifecycleState=s;});
-     await page.waitForFunction(()=>window.__bubbleLifecycleState?._bubbleAnimation?.running===true,{timeout:3000});
+     await page.waitForFunction(()=>window.__bubbleLifecycleState?._bubbleAnimation?.running===true,null,{timeout:3000});
      await page.evaluate(()=>G.bubbles.stop(window.__bubbleLifecycleState));
      const stopped=await page.evaluate(()=>({animation:!!window.__bubbleLifecycleState?._bubbleAnimation,projectile:!!window.__bubbleLifecycleState?._bubbleProjectile,effectTimer:window.__bubbleLifecycleState?._bubbleEffectsTimer}));
      if(stopped.animation||stopped.projectile||stopped.effectTimer)failures.push("bubbles: active projectile/animation resources were not released on stop: "+JSON.stringify(stopped));

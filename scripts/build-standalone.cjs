@@ -20,6 +20,7 @@ const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
 const braincoinCss=read("engines/braincoin.css").replace(/<\/style/gi,"<\\/style");
 const renderingCss=read("engines/rendering.css").replace(/<\/style/gi,"<\\/style");
 const renderCore=read("engines/render-core.js").replace(/<\/script/gi,"<\\/script");
+const physicsEngine=read("engines/physics-engine.js").replace(/<\/script/gi,"<\\/script");
 const canvasRenderer=read("engines/canvas2d-renderer.js").replace(/<\/script/gi,"<\\/script");
 const webglRenderer=read("engines/webgl2-renderer.js").replace(/<\/script/gi,"<\\/script");
 const animationEngine=read("engines/animation-engine.js").replace(/<\/script/gi,"<\\/script");
@@ -40,6 +41,7 @@ replaceOne(/<script\b[^>]*src=["']games\/family-dots-boxes\.js["'][^>]*>\s*<\/sc
 replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
 replaceOne(/<script\b[^>]*src="engines\/braincoin-engine\.js"[^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/braincoin-engine.js\">\n"+braincoinEngine+"\n</script>","Braincoin engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/render-core\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/render-core.js\">\n"+renderCore+"\n</script>","Render core");
+replaceOne(/<script\b[^>]*src=["\']engines\/physics-engine.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/physics-engine.js\">\n"+physicsEngine+"\n</script>","Physics engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/canvas2d-renderer\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/canvas2d-renderer.js\">\n"+canvasRenderer+"\n</script>","Canvas2D renderer");
 replaceOne(/<script\b[^>]*src=["\']engines\/webgl2-renderer\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/webgl2-renderer.js\">\n"+webglRenderer+"\n</script>","WebGL2 renderer");
 replaceOne(/<script\b[^>]*src=["\']engines\/animation-engine\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/animation-engine.js\">\n"+animationEngine+"\n</script>","Animation engine");

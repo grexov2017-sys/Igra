@@ -2322,3 +2322,10 @@ Release gate remains closed: populate and verify the server bucket, design least
 - Fixed in commit `19ddf216d7727f2578bb0c5955147949384354ce`. This changes only the Playwright frame-scoped selector; it does not weaken the readiness assertion or alter game code. Await the rerun before accepting Durak 3D.
 - The diagnostic also surfaced numerous expected/missing optional assets in the test fixture (music, water textures, and object textures) plus 404s for public Storage objects. Those are separate asset completeness issues and remain release blockers where assets are mandatory. The ten initial puzzle placeholders are test-only and are not production resources.
 - Portal Static run `51801236198` on commit `10244b92` completed SUCCESS. Durak rerun and mobile browser run on that commit were still in progress at the time of this correction.
+
+### Durak host exit assertion: class-vs-ID selector correction — 2026-12-25
+
+- Durak run `51801707839` passed the rules and adapter suites, built the 4,001,985-byte standalone file, and passed standalone structure checks. Its browser test also passed portal preload, iframe readiness, renderer/game initialization, quick offline match, and card-conservation assertions, then failed only while locating the host catalog-exit control.
+- Source inspection of `games/extra-games.js` and the shared `E(tag, className, html)` helper showed the control is created with class `.um-durak-back`, not ID `#um-durak-back`. The test's ID selector was therefore wrong; product markup and exit handler are class-based as intended.
+- Corrected the Playwright selector to `.um-durak-back` in commit `53f5126dca4434947675a7d8ced294f4481d2f45`. This preserves the actual click and return-to-catalog assertions. Awaiting a fresh smoke run in both multi-file and standalone builds.
+- The earlier iframe readiness selector correction (`frameLocator`) is confirmed to work; the run progressed through offline game creation and card conservation before reaching the exit check. Durak is not yet accepted until the new run passes the full return/reload checks.

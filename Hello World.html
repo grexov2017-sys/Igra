@@ -24906,7 +24906,7 @@ if(typeof g.gen!=="function"||typeof g.draw!=="function")return "игровой 
 if(!W.UMAssets||typeof W.UMAssets.preloadGame!=="function")return "менеджер игровых ресурсов";
 if(!W.GameSlovolov)return "игровой файл «Филворд»";
 if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
-if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
+if(!W.UMJigsawCommonsSeed||W.UMJigsawCommonsSeed.target!==1000||Object.keys(W.UMJigsawCommonsSeed.themes||{}).length!==10)return "полный серверный каталог из 1 000 изображений пазлов";
 if(!D.querySelector('script[src="games/coloring.js"],script[data-um-bundle="games/coloring.js"]'))return "файл альбома раскрасок";
 if(!D.querySelector('script[src="games/jigsaw-commons-catalog.js"],script[data-um-bundle="games/jigsaw-commons-catalog.js"]')||!D.querySelector('script[src="games/jigsaw-catalog.js"],script[data-um-bundle="games/jigsaw-catalog.js"]'))return "файлы каталога пазлов";
 if(!D.querySelector('script[src="games/extra-games.js"],script[data-um-bundle="games/extra-games.js"]'))return "дополнительные игровые модули";

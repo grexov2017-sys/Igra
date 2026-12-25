@@ -24714,12 +24714,9 @@ function chain(us,ms){return new Promise(function(res,rej){var i=0;
 function taskTheme(t,kind){return{fn:function(next){var id=t.id+":"+kind;
 blobGet(id,function(b){if(b){next();return;}
 try{api().THM.pic(t,kind,function(){next();});}catch(e){next();}});}};}
-var GB="https://gitflic.ru/project/ihorgrekhov/igra-umnyi-mozg/blob/raw?file=";
-var GHR="https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/";
-var OLD=["https://files.catbox.moe/327vy2.mp3","https://files.catbox.moe/5732ty.mp3","https://files.catbox.moe/l50ehk.mp3","https://files.catbox.moe/qsnr6m.mp3","https://files.catbox.moe/a5n6ut.mp3"];
-var MN=["menu","level","logic","words","arcade"];
+var MN=["menu/menu-loop.mp3","gameplay/level-loop.mp3","gameplay/logic-loop.mp3","gameplay/words-loop.mp3","gameplay/arcade-loop.mp3"];
 function taskMusic(i){return{fn:function(next){var id="music:"+i;
-var us=[GB+"music/"+MN[i]+".mp3",GHR+"music/"+MN[i]+".mp3",OLD[i]];
+var us=["assets/audio/music/"+MN[i]];
 blobGet(id,function(b){if(b){setMusic(i,b);next();return;}
 chain(us,15000).then(function(bb){blobPut(id,bb);setMusic(i,bb);next();})["catch"](function(){next();});});}};}
 function taskW5(){var fired=false;return{fn:function(next){
@@ -24748,7 +24745,7 @@ if(out.length>500){try{localStorage.setItem(DK,out.join(","));
 localStorage.setItem(KM,JSON.stringify({ts:Date.now(),n:out.length,src:"preloader"}));}catch(e){}}
 next();})["catch"](function(){next();});}};}
 function taskWater(k){var id="water:"+k+":w3";
-var us=k==="caustics"?["https://opengameart.org/sites/default/files/caustics.png",GHR+"assets/water/caustics.png"]:[GHR+"assets/water/normal.png"];
+var us=[k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png"];
 return{fn:function(next){blobGet(id,function(b){if(b){next();return;}
 chain(us,15000).then(function(bb){blobPut(id,bb);next();})["catch"](function(){next();});});}};}
 function build(){var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile.theme,curT=null,i;

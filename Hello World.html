@@ -24985,7 +24985,7 @@ try{t.fn(next);}catch(e){if(t.critical)showFailure("Ошибка обязате�
 })(task);
 }
 }
-function taskGameAsset(key,name){return{critical:true,label:"Загрузка ресурсов игры «"+name+"»",fn:function(next){
+function taskGameAsset(key,name){return{critical:true,label:key==="jigsaw"?"Загрузка 10 стартовых изображений пазлов":"Загрузка ресурсов игры «"+name+"»",fn:function(next){
 try{W.UMAssets.preloadGame(key).then(function(){next();})["catch"](function(e){next(e);});}catch(e){next(e);}
 }};}
 function pumpBackground(){

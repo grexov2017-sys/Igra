@@ -13,6 +13,7 @@ const preStart = html.indexOf("/* UM_PRELOAD v3");
 const preEnd = html.indexOf("</script>", preStart);
 const pre = html.slice(preStart, preEnd);
 assert.ok(pre.includes("target.origin!==W.location.origin"), "Preloader must reject arbitrary external origins");
+assert.ok(pre.includes("new W.URL(u,D.baseURI||W.location.href)"), "Relative preloads must resolve against the server-injected base URL");
 assert.ok(!/https?:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net|allorigins\.win|weserv\.nl|wsrv\.nl)/i.test(pre), "Preloader must not request third-party mirrors or CDNs");
 const dictStart = html.indexOf('<script id="w5SrvDictJS">');
 const dictEnd = html.indexOf("</script>", dictStart);

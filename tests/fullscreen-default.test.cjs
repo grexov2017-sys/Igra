@@ -14,6 +14,11 @@ assert.ok(portalJs.includes('classList.remove("um-portal-on","um-game-immersive"
 assert.ok(portalJs.includes('active=which;D.body.classList.remove("um-game-immersive")'),"every portal destination removes immersive game layout when leaving a game");
 assert.ok(portalCss.includes("body.um-game-immersive #app{width:100%;max-width:none"),"active game shell expands to full viewport width");
 assert.ok(portalCss.includes("body.um-game-immersive #stage{width:100%;min-height:calc(100dvh - 120px)"),"active game stage fills available viewport height");
+assert.ok(portalCss.includes("body.um-game-immersive,body.um-game-immersive #app,body.um-game-immersive #stage{touch-action:pan-x pan-y;overscroll-behavior:contain}"),"active game viewport disallows pinch zoom while retaining single-finger panning");
+assert.ok(portalJs.includes('D.addEventListener("touchmove",blockGamePinch,{capture:true,passive:false})'),"two-finger touchmove is guarded against pinch zoom on game screens");
+assert.ok(portalJs.includes('D.addEventListener("gesturestart",blockGamePinch,{capture:true,passive:false})')&&portalJs.includes('D.addEventListener("gesturechange",blockGamePinch,{capture:true,passive:false})'),"Safari gesture events are guarded against pinch zoom");
+assert.ok(portalJs.includes('if(e.type==="touchmove"&&(!e.touches||e.touches.length<2))return;'),"single-finger touch interaction is not cancelled by the pinch guard");
+assert.ok(portalJs.includes('if(e.type==="wheel"&&!e.ctrlKey)return;'),"ordinary mouse-wheel scrolling remains available");
 assert.ok(portalCss.includes("body.um-game-immersive #umPortalNav{display:none!important}"),"portal navigation is hidden while a game is active");
 assert.ok(portalCss.includes("@media(max-width:600px){body.um-game-immersive"),"immersive layout respects narrow mobile screens and safe areas");
 assert.ok(portalCss.includes("@media(min-width:1100px){body.um-game-immersive"),"immersive layout also expands on desktop");

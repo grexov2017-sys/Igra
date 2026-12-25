@@ -2290,3 +2290,11 @@ Read-only verification against the connected project `imlhbhmnmitryhonbqhl`:
 - Supabase migration history currently reports no registered migrations. Record future schema/security changes as reviewed migrations rather than silently relying on dashboard-only state.
 
 Release gate remains closed: populate and verify the server bucket, design least-privilege policies without breaking online modes, verify the support relay, and complete all browser/mobile acceptance checks first.
+
+### Durak 3D browser smoke: rules asset 404 diagnostic and workflow isolation — 2026-12-25
+
+- Durak browser smoke #51799825806 failed after unit/rules tests, adapter tests, standalone build, and standalone structure checks all passed. Runtime diagnostic: iframe `games/durak-vip.html` remained `ready=false`; its `<script src="durak-rules.js">` had `loaded=false`, and the browser logged a local 404 for `/games/durak-rules.js`. The loader then timed out waiting for `#loader.hide`. The failure is a resource-serving issue, not a rules-test failure or a reason to increase timeouts.
+- Git tree inspection at source commit `13a41afe594c037319ccd2e692ce7d0118de51a6` confirms `games/durak-rules.js` exists as a tracked blob (4,221 bytes); the current branch also contains the same file. This narrows the issue to the CI local HTTP serving/runtime path, but the exact underlying cause is not yet proven.
+- Workflow commit `198a4327e7b92d85b87be6c5b45e6d5ce83c7ffd` changes the Durak smoke workflow to serve from explicit `$GITHUB_WORKSPACE`, verify the rules file through HTTP before launching Chromium, and keep the server plus both browser runs inside one shell step with a cleanup trap. This adds an early, precise failure point and removes dependence on a background server surviving across Actions steps.
+- Await the new workflow result. If the HTTP preflight fails, inspect the runner checkout/path immediately; if it passes but Chromium still reports 404, capture response status/URL and document base URI in the iframe before changing game code. Do not mask the error, loosen the readiness assertion, or claim Durak 3D accepted.
+- Previous static run `51799894996` completed SUCCESS; Durak run `51799825806` completed FAILURE on the old workflow. Mobile run `51799050114` is still pending final conclusion at this checkpoint.

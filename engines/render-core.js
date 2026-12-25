@@ -10,7 +10,7 @@ function qualityFor(input){
  if(cores<=2||memory<=2||save)pixelRatio=Math.min(pixelRatio,1);
  if(reduced)pixelRatio=Math.min(pixelRatio,1.25);
  var pixels=width*height*pixelRatio*pixelRatio;
- return {width:width,height:height,pixelRatio:Math.max(.5,pixelRatio),renderWidth:Math.max(1,Math.round(width*pixelRatio)),renderHeight:Math.max(1,Math.round(height*pixelRatio)),tier:pixels>=5000000?"ultra":pixels>=2000000?"high":pixels>=700000?"medium":"low",maxParticles:save||cores<=2?48:cores>=8&&memory>=8?900:320,shadows:cores>=4&&!save&&!reduced,antialias:!save&&cores>=4,reducedMotion:reduced};
+ return {width:width,height:height,pixelRatio:Math.max(.5,pixelRatio),renderWidth:Math.max(1,Math.round(width*pixelRatio)),renderHeight:Math.max(1,Math.round(height*pixelRatio)),tier:pixels>=5000000?"ultra":pixels>=2000000?"high":pixels>=700000?"medium":"low",maxParticles:reduced?0:(save||cores<=2?48:cores>=8&&memory>=8?900:320),shadows:cores>=4&&!save&&!reduced,antialias:!save&&cores>=4,reducedMotion:reduced};
 }
 function configureCanvas(canvas,profile){
  if(!canvas||!profile)throw new TypeError("canvas and profile are required");
@@ -21,9 +21,9 @@ function configureCanvas(canvas,profile){
  return {context:ctx,profile:profile};
 }
 function capabilities(){
- var d=typeof document!=="undefined"?document:null,c=d&&d.createElement?d.createElement("canvas"):null;
- var gl=null;if(c&&c.getContext)try{gl=c.getContext("webgl2",{failIfMajorPerformanceCaveat:true});}catch(_){}
- return {canvas2d:!!(c&&c.getContext&&c.getContext("2d")),webgl2:!!gl,dpr:typeof devicePixelRatio==="number"?devicePixelRatio:1};
+ var d=typeof document!=="undefined"?document:null,c2=d&&d.createElement?d.createElement("canvas"):null,cg=d&&d.createElement?d.createElement("canvas"):null;
+ var gl=null;if(cg&&cg.getContext)try{gl=cg.getContext("webgl2",{failIfMajorPerformanceCaveat:true});}catch(_){}
+ return {canvas2d:!!(c2&&c2.getContext&&c2.getContext("2d")),webgl2:!!gl,dpr:typeof devicePixelRatio==="number"?devicePixelRatio:1};
 }
 root.UMRenderCore={qualityFor:qualityFor,configureCanvas:configureCanvas,capabilities:capabilities,MAX_PIXELS:MAX_PIXELS,MAX_DIMENSION:MAX_DIMENSION};
 })(typeof globalThis!=="undefined"?globalThis:this);

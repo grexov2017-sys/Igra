@@ -247,7 +247,7 @@ draw:function(S){
   return false;
  }
  function backgammonTurnSearch(position,dice){
-  var best={used:-1,score:-Infinity,moves:[]},initialDice=dice.slice();
+  var best={used:-1,score:-Infinity,moves:[],legalFirstMoves:[]},initialDice=dice.slice();
   function legal(pos,rolls){
    var out=[],allHome=true;
    if(pos.bar[-1]>0){
@@ -280,7 +280,11 @@ draw:function(S){
    var moves=legal(pos,rolls);
    if(!moves.length||!rolls.length){
     var used=path.length,score=evaluateBackgammonPosition(pos);
-    if(used>best.used||(used===best.used&&score>best.score))best={used:used,score:score,moves:path.slice()};
+    if(used>best.used)best={used:used,score:score,moves:path.slice(),legalFirstMoves:path.length?[path[0]]:[]};
+    else if(used===best.used){
+     if(path.length){var first=path[0],known=best.legalFirstMoves.some(function(m){return m.from===first.from&&m.to===first.to&&m.die===first.die&&m.off===first.off;});if(!known)best.legalFirstMoves.push(first);}
+     if(score>best.score){best.score=score;best.moves=path.slice();}
+    }
     return;
    }
    var seen={};
@@ -305,13 +309,27 @@ draw:function(S){
      if(best.used>highBest.used||(best.used===highBest.used&&best.score>highBest.score))highBest=best;
      best=saved;
     });
+    highBest.legalFirstMoves=highMoves.slice();
     best=highBest;
    }
   }
   return best;
  }
+ function backgammonLegalTurnMoves(state){
+  if(!state||!Array.isArray(state.dice)||!state.dice.length)return[];
+  var position;
+  if(state.turn===-1)position={p:state.p.slice(),bar:{1:state.bar[1],"-1":state.bar[-1]},off:{1:state.off[1],"-1":state.off[-1]}};
+  else if(state.turn===1){
+   var mirrored=Array(24).fill(0);
+   for(var i=0;i<24;i++)mirrored[23-i]=-state.p[i];
+   position={p:mirrored,bar:{1:state.bar[-1],"-1":state.bar[1]},off:{1:state.off[-1],"-1":state.off[1]}};
+  }else return[];
+  var plan=backgammonTurnSearch(position,state.dice.slice()),moves=plan.legalFirstMoves||[];
+  if(state.turn===1)return moves.map(function(m){return{from:m.from===null?null:23-m.from,to:m.to===null?null:23-m.to,die:m.die,off:!!m.off};});
+  return moves.map(function(m){return{from:m.from,to:m.to,die:m.die,off:!!m.off};});
+ }
  function backgammonSelfTest(){
-  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,doublesUseFour:false,closedPointBlocks:false,exactBearOff:false,oversizeBearOffDirections:false,oversizeBearingOffUsesHighestPoint:false};
+  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,doublesUseFour:false,closedPointBlocks:false,exactBearOff:false,oversizeBearOffDirections:false,oversizeBearingOffUsesHighestPoint:false,humanMustUseMaximumDice:false,humanMustUseHigherDie:false};
   try{
    var opening=backgammonTurnSearch({p:(function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return p;})(),bar:{1:0,"-1":0},off:{1:0,"-1":0}},[1,2]);
    checks.openingUsesBothDice=!!(opening&&opening.used===2&&opening.moves.length===2);
@@ -326,7 +344,7 @@ draw:function(S){
    var highPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
    highPos.p[0]=-1;highPos.p[23]=15;
    var highPlan=backgammonTurnSearch(highPos,[1,6]);
-   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
+   checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6&&highPlan.legalFirstMoves.every(function(m){return m.die===6;}));
    var doublesPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
    doublesPos.p[4]=-1;
    var doublesPlan=backgammonTurnSearch(doublesPos,[1,1,1,1]);
@@ -352,7 +370,17 @@ draw:function(S){
    var blockedOversizePlan=backgammonTurnSearch(blockedOversize,[4]);
    checks.oversizeBearingOffUsesHighestPoint=!!(oversizePlan.moves.some(function(m){return m.from===2&&m.off;})&&!blockedOversizePlan.moves.some(function(m){return m.from===2&&m.off;}));
   }catch(error){checks.error=String(error&&error.message||error);}
-  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.doublesUseFour&&checks.closedPointBlocks&&checks.exactBearOff&&checks.oversizeBearOffDirections&&checks.oversizeBearingOffUsesHighestPoint;
+   var whiteState={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:14,"-1":0},turn:1,dice:[1,6]};
+   whiteState.p[23]=1;
+   var whiteLegal=backgammonLegalTurnMoves(whiteState);
+   checks.humanMustUseMaximumDice=whiteLegal.length>0&&whiteLegal.every(function(m){return m.die===6;});
+   var whiteTwo={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":0},turn:1,dice:[1,2]};
+   whiteTwo.p[0]=1;whiteTwo.p[11]=5;whiteTwo.p[16]=3;whiteTwo.p[18]=5;
+   whiteTwo.p[23]=-2;whiteTwo.p[12]=-5;whiteTwo.p[7]=-3;whiteTwo.p[5]=-5;
+   var whiteTwoMoves=backgammonLegalTurnMoves(whiteTwo);
+   checks.humanMustUseHigherDie=whiteTwoMoves.length>0&&whiteTwoMoves.every(function(m){return m.die===1||m.die===2;});
+  }catch(error){checks.error=String(error&&error.message||error);}
+  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.doublesUseFour&&checks.closedPointBlocks&&checks.exactBearOff&&checks.oversizeBearOffDirections&&checks.oversizeBearingOffUsesHighestPoint&&checks.humanMustUseMaximumDice&&checks.humanMustUseHigherDie;
   checks.scope="backgammon move-search rules only; browser matches and Android acceptance are still required";
   return checks;
  }

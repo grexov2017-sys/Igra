@@ -28,6 +28,8 @@ jobs:
         run: node tests/family-dots-boxes.test.cjs
       - name: Verify local asset and audio manager
         run: node tests/resource-manager.test.cjs
+      - name: Verify Braincoin wallet, idempotency and gold artwork
+        run: node tests/braincoin-engine.test.cjs
       - name: Verify asset manifest and legal rights gate
         run: node tests/asset-manifest-integrity.test.cjs && node scripts/verify-assets.cjs
       - name: Verify asset license and binary integrity
@@ -39,6 +41,7 @@ jobs:
       - name: Check portal and game JavaScript syntax
         run: |
           node --check portal/portal-shell.js
+          node --check engines/braincoin-engine.js
           node --check games/slovolov.js
           node --check games/coloring.js
           node --check games/jigsaw-catalog.js
@@ -149,6 +152,9 @@ jobs:
           assert '<script src="games/extra-games.js"></script>' in html, "Restored game modules are not linked"
           script = '<script src="portal/portal-shell.js"></script>'
           assert script in html, "Portal JS is not linked"
+          assert 'href="engines/braincoin.css"' in html, "Braincoin visual styles are not linked"
+          assert 'src="engines/braincoin-engine.js"' in html, "Braincoin engine is not linked"
+          assert Path("assets/images/braincoin.svg").is_file(), "Original Braincoin SVG artwork is missing"
           assert html.rfind(script) < html.rfind("</body>"), "Portal JS must load before </body>"
           css = Path("portal/portal-shell.css")
           css_text = css.read_text(encoding="utf-8")

@@ -9,6 +9,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  const threeModule=fs.readFileSync(threeModulePath,"utf8");
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
+  if(u.origin===origin&&u.pathname.includes("/assets/puzzles/"))return route.fulfill({status:200,contentType:"image/gif",body:Buffer.from("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=","base64")});
   if(u.origin===origin||u.protocol==="data:"||u.protocol==="blob:")return route.continue();
   if(u.hostname==="imlhbhmnmitryhonbqhl.supabase.co"){
    if(u.pathname==="/storage/v1/object/public/game-assets/site/vendor/three.module.js")

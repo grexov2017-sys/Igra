@@ -32,7 +32,9 @@ function walk(p, out) {
 const files = [];
 for (const item of INCLUDE) walk(path.join(ROOT, item), files);
 const unique = [...new Set(files)].sort();
-if (!unique.includes(path.join(ROOT, "Hello World.html"))) throw new Error("Main HTML entry point is missing.");
+const entryFile = path.join(ROOT, "Hello World.html");
+if (!unique.includes(entryFile)) throw new Error("Main HTML entry point is missing.");
+const runtimeFiles = unique.filter(file => file !== entryFile);
 function encodedPath(p) { return p.split(path.sep).map(encodeURIComponent).join("/"); }
 async function upload(file) {
   const rel = path.relative(ROOT, file).split(path.sep).join("/");
@@ -57,18 +59,35 @@ async function upload(file) {
   }
   return { path: rel, bytes: body.length };
 }
+async function unpublishEntry() {
+  const url = SUPABASE_URL + "/storage/v1/object/" + encodeURIComponent(BUCKET);
+  const response = await fetch(url, {
+    method: "DELETE",
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: "Bearer " + SERVICE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ prefixes: ["site/Hello World.html"] })
+  });
+  if (!response.ok) throw new Error("Could not close the old entry point before deployment (HTTP " + response.status + ").");
+}
 async function main() {
   let index = 0, completed = 0, bytes = 0;
   const results = [];
+  await unpublishEntry();
   async function worker() {
-    while (index < unique.length) {
-      const file = unique[index++];
+    while (index < runtimeFiles.length) {
+      const file = runtimeFiles[index++];
       const result = await upload(file);
       completed++; bytes += result.bytes; results.push(result);
-      process.stdout.write("Uploaded " + completed + "/" + unique.length + " " + result.path + "\n");
+      process.stdout.write("Uploaded runtime " + completed + "/" + runtimeFiles.length + " " + result.path + "\n");
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  const entryResult = await upload(entryFile);
+  completed++; bytes += entryResult.bytes; results.push(entryResult);
+  process.stdout.write("Published entry point last: " + entryResult.path + "\n");
   const checkUrl = SUPABASE_URL + "/storage/v1/object/public/" + encodeURIComponent(BUCKET) + "/site/Hello%20World.html";
   const check = await fetch(checkUrl, { method: "HEAD", cache: "no-store" });
   if (!check.ok) throw new Error("Public entry object verification failed: HTTP " + check.status);

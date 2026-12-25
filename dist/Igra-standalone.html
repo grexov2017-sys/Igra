@@ -1337,6 +1337,96 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 #stage .um-game small{font-size:11px;line-height:1.4}
 @media(min-width:520px){#stage .um-game-wrap,#stage .um-game{min-height:150px}}
 
+
+/* Wide desktop / 4K portal layout. Keep the game stage responsive rather than stretching individual boards. */
+@media (min-width:1100px){
+  #app{width:calc(100vw - 156px);max-width:3600px;margin:0 20px 0 136px;padding-left:24px;padding-right:24px}
+  body.um-portal-on #stage{padding:18px 4px 28px!important;scroll-padding-bottom:28px}
+  #umPortalNav{left:18px;top:50%;bottom:auto;transform:translateY(-50%);width:100px;max-height:calc(100dvh - 36px);overflow-y:auto;grid-template-columns:1fr;gap:8px;padding:9px;border-radius:22px}
+  #umPortalNav button{min-height:68px;padding:8px 4px;font-size:11px;gap:5px}
+  #umPortalNav button span:first-child{font-size:23px}
+  #stage .um-game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  #stage .um-game-wrap,#stage .um-game{min-height:166px}
+  #stage .um-game{padding:18px 16px}
+  #stage .um-game .gico{font-size:34px}
+  #stage .um-game b{font-size:15px}
+  #stage .um-game small{font-size:12px}
+  #stage .um-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  #stage .um-home-hero{padding:30px 32px;border-radius:24px}
+  #stage .um-h1{font-size:clamp(30px,2.2vw,48px)}
+  #stage .um-section-head{margin-top:24px}
+}
+@media (min-width:1500px){
+  #stage .um-game-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  #stage .um-game-wrap,#stage .um-game{min-height:178px}
+  #stage .um-game{padding:20px}
+  #stage .um-game .gico{font-size:38px}
+  #stage .um-game b{font-size:16px}
+  #stage .um-game small{font-size:12px}
+  #stage .um-actions{gap:16px}
+  #stage .um-action{min-height:84px;padding:18px}
+}
+@media (min-width:2200px){
+  #app{padding-left:36px;padding-right:36px}
+  #umPortalNav{left:24px;width:108px;padding:11px}
+  #umPortalNav button{min-height:76px;font-size:12px}
+  #umPortalNav button span:first-child{font-size:26px}
+  #stage .um-game-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+  #stage .um-game-wrap,#stage .um-game{min-height:194px}
+  #stage .um-game{padding:22px}
+  #stage .um-game .gico{font-size:42px}
+  #stage .um-game b{font-size:17px}
+  #stage .um-game small{font-size:13px}
+  #stage .um-home-hero{padding:40px 46px}
+}
+@media (min-width:1100px) and (prefers-reduced-motion:reduce){
+  #umPortalNav,#stage .um-game,#stage .um-action{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Family Club */
+.um-family-home,.um-family-hero,.um-family-note{display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid rgba(94,234,212,.18);background:radial-gradient(ellipse at 12% 0%,rgba(34,211,238,.13),transparent 55%),linear-gradient(145deg,rgba(17,34,65,.98),rgba(22,22,55,.98));border-radius:22px;box-shadow:0 16px 38px rgba(0,0,0,.22)}
+.um-family-home{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 18px}
+.um-family-home>div:nth-child(2){min-width:0}
+.um-family-home b{font-size:clamp(17px,2vw,24px)}
+.um-family-home p,.um-family-note p{margin:6px 0 0;color:var(--muted,#a9b8d2);line-height:1.55}
+.um-family-home .um-portal-btn{grid-column:1/-1}
+.um-family-hero .um-h1{font-size:clamp(28px,3vw,48px)}
+.um-family-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.um-family-modes>div{display:flex;flex-direction:column;gap:7px;padding:15px;border-radius:16px;background:rgba(7,15,34,.5);border:1px solid rgba(148,163,184,.16)}
+.um-family-modes b{font-size:15px}
+.um-family-modes span{font-size:13px;line-height:1.5;color:var(--muted,#a9b8d2)}
+.um-family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.um-family-game{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;padding:14px;border:1px solid rgba(148,163,184,.17);border-radius:17px;background:linear-gradient(145deg,rgba(20,35,66,.96),rgba(13,22,45,.96));min-width:0}
+.um-family-game-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,rgba(34,211,238,.16),rgba(139,92,246,.2));font-size:26px}
+.um-family-game b{display:block;font-size:15px}
+.um-family-game small{display:block;margin-top:4px;color:var(--muted,#a9b8d2);font-size:12px;line-height:1.35}
+.um-family-game .um-portal-btn{grid-column:1/-1;width:100%;min-height:42px}
+.um-family-game.planned{opacity:.83}
+.um-family-game em{display:inline-block;margin-top:6px;font-size:10px;font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:#f6c76b}
+.um-family-note{margin-top:16px}
+.um-family-note b{font-size:16px}
+@media(min-width:1100px){#stage .um-family-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}#stage .um-family-game{padding:18px}#stage .um-family-game-icon{width:54px;height:54px;font-size:30px}}
+@media(min-width:1800px){#stage .um-family-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(max-width:600px){.um-family-home{grid-template-columns:1fr}.um-family-modes{grid-template-columns:1fr}.um-family-grid{grid-template-columns:1fr}.um-family-game{grid-template-columns:44px minmax(0,1fr)}}
+
+/* Connect Four offline local game */
+.um-c4-screen{width:min(100%,1040px);margin:0 auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;color:#eef6ff}
+.um-c4-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-c4-back{border:1px solid rgba(148,163,184,.35);background:rgba(15,28,52,.9);color:inherit;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700}
+.um-c4-offline{font-size:11px;letter-spacing:.08em;color:#6ee7c1}
+.um-c4-title{text-align:center;font-size:clamp(28px,4vw,48px);margin:22px 0 6px}
+.um-c4-status{text-align:center;color:#c6d6ef;font-size:17px;font-weight:700;margin:8px 0 18px}
+.um-c4-board{width:min(100%,min(76vw,680px));margin:0 auto;padding:clamp(8px,1.8vw,16px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1vw,12px);background:linear-gradient(145deg,#1267b4,#143d89 65%,#102b68);border:2px solid rgba(125,211,252,.55);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.4),inset 0 2px 10px rgba(255,255,255,.16)}
+.um-c4-cell{appearance:none;aspect-ratio:1;border:2px solid rgba(8,28,68,.65);border-radius:50%;background:radial-gradient(circle at 35% 28%,#07152f,#0a1a39 72%);box-shadow:inset 0 4px 9px rgba(0,0,0,.65);padding:0;min-width:0;cursor:pointer;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.um-c4-cell:not(:disabled):hover{transform:scale(.94);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 0 0 2px rgba(103,232,249,.4)}
+.um-c4-cell.p1{background:radial-gradient(circle at 32% 26%,#fff0a8,#facc15 42%,#c16b08 100%);box-shadow:inset 0 2px 5px rgba(255,255,255,.65),0 2px 8px rgba(245,158,11,.25)}
+.um-c4-cell.p2{background:radial-gradient(circle at 32% 26%,#ffd1e1,#fb5c91 42%,#a31350 100%);box-shadow:inset 0 2px 5px rgba(255,255,255,.55),0 2px 8px rgba(236,72,153,.25)}
+.um-c4-cell:disabled{cursor:default}
+.um-c4-actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px auto 0}
+.um-c4-help{max-width:660px;text-align:center;color:#aebed8;line-height:1.55;font-size:13px;margin:0}
+@media(max-width:520px){.um-c4-board{width:100%;gap:4px;padding:7px;border-radius:15px}.um-c4-cell{border-width:1px}.um-c4-screen{padding:10px}.um-c4-offline{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.um-c4-cell{transition:none!important}}
+
 </style>
 <meta name="um-standalone-build" content="1">
 </head>
@@ -1653,11 +1743,10 @@ INBOX_URLS:["https://imlhbhmnmitryhonbqhl.supabase.co/rest/v1/um_inbox?select=id
 "https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/data/inbox.json"],
 REVIEWS_URLS:["https://imlhbhmnmitryhonbqhl.supabase.co/rest/v1/um_reviews?select=id,name,r:stars,t:text,d&order=id.desc&limit=120","https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/data/reviews.json"],
 REV_API:"", /* ← вставь URL сервера отзывов: "https://…workers.dev" или "https://script.google.com/macros/s/…/exec" */
-WATER:{cacheVer:"w3",maxBytes:3*1024*1024,
-caustics:["https://opengameart.org/sites/default/files/caustics.png",
-"https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/caustics.png"],
-normal:["https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/assets/water/normal.png"]},
-MODELS:{chess:["assets/chess/chess_set_1k.gltf"],checkers:["assets/chess/checker_board/scene.gltf"]},
+WATER:{cacheVer:"w4",maxBytes:3*1024*1024,
+caustics:["assets/images/games/water/caustics.png"],
+normal:["assets/images/games/water/normal.png"]},
+MODELS:{chess:["assets/3d/models/chess/chess-set.gltf"],checkers:["assets/3d/models/checkers/checker-board.gltf"]},
 PVP_WS:""};
 var VERSION=win.UM_VERSION||"16.4.0",BUILD=win.UM_BUILD||"2026-12-12";
 var HAS_PE=!!win.PointerEvent,HAS_FETCH=!!win.fetch,HAS_AC=!!win.AbortController,
@@ -2615,23 +2704,13 @@ syncSound();
 if(!Save.d.muted){Snd.unlock();Snd.click();}
 toast(Save.d.muted?"🔇 Звук выключен":"🔊 Звук включён",1400);}
 var MUSIC_URLS=[
-CFG.REPO_RAW+"music/menu.mp3",
-CFG.REPO_RAW+"music/level.mp3",
-CFG.REPO_RAW+"music/logic.mp3",
-CFG.REPO_RAW+"music/words.mp3",
-CFG.REPO_RAW+"music/arcade.mp3"];
-var MUSIC_MIRROR=[
-CFG.GH_RAW+"music/menu.mp3",
-CFG.GH_RAW+"music/level.mp3",
-CFG.GH_RAW+"music/logic.mp3",
-CFG.GH_RAW+"music/words.mp3",
-CFG.GH_RAW+"music/arcade.mp3"];
-var MUSIC_OLD=[
-"https://files.catbox.moe/327vy2.mp3",
-"https://files.catbox.moe/5732ty.mp3",
-"https://files.catbox.moe/l50ehk.mp3",
-"https://files.catbox.moe/qsnr6m.mp3",
-"https://files.catbox.moe/a5n6ut.mp3"];
+"assets/audio/music/menu/menu-loop.mp3",
+"assets/audio/music/gameplay/level-loop.mp3",
+"assets/audio/music/gameplay/logic-loop.mp3",
+"assets/audio/music/gameplay/words-loop.mp3",
+"assets/audio/music/gameplay/arcade-loop.mp3"];
+var MUSIC_MIRROR=["","","","",""];
+var MUSIC_OLD=["","","","",""];
 var Music=(function(){
 var pool={},cur=null,curKey="",curIdx=-1,started=false,failed={},fadeT={},fadeSeq=0;
 var MAP={menu:0,level:1,logic:2,words:3,arcade:4};
@@ -2656,16 +2735,9 @@ var a=new Audio();
 a.loop=true;
 a.preload="none";
 a.volume=0;
-a._umSrc=[MUSIC_URLS[i],MUSIC_MIRROR[i],MUSIC_OLD[i]];
-a._umTry=0;
-a.addEventListener("error",function(){
-a._umTry++;
-if(a._umTry<a._umSrc.length){
-try{a.src=(win.__UM_MEDIA__&&win.__UM_MEDIA__.music&&win.__UM_MEDIA__.music[i])||a._umSrc[0];
-if(started&&cur===a&&!Save.d.muted){play(a);fadeTo(a,target(),400);}}catch(e){failed[i]=1;}
-return;}
-failed[i]=1;});
-a.src=(win.__UM_MEDIA__&&win.__UM_MEDIA__.music&&win.__UM_MEDIA__.music[i])||a._umSrc[0];
+a._umSrc=[MUSIC_URLS[i]];
+a.addEventListener("error",function(){failed[i]=1;if(cur===a){try{a.pause();}catch(e){}cur=null;}});
+a.src=a._umSrc[0];
 pool[i]=a;
 return a;}catch(e){failed[i]=1;return null;}}
 function play(a){
@@ -2945,7 +3017,7 @@ function boardStat(){return DB.get("um16.board",{chess:{w:0,l:0,d:0},checkers:{w
 var reg=[
 {id:"w10",i:"🌱",n:"Первые шаги",d:"10 побед",goal:10,val:function(){return Stat.d.won;},rw:20},
 {id:"w50",i:"🌿",n:"Разгон",d:"50 побед",goal:50,val:function(){return Stat.d.won;},rw:35},
-{id:"w200",i:"🌳",n:"Марафонец",d:"200 побед",goal:200,val:function(){return Stat.d.won;},rw:60},
+{id:"w200",i:"🌳",n:"Чемпион 200 побед",d:"200 побед",goal:200,val:function(){return Stat.d.won;},rw:60},
 {id:"w750",i:"🏔️",n:"Железная воля",d:"750 побед",goal:750,val:function(){return Stat.d.won;},rw:120},
 {id:"s5",i:"🔥",n:"Серия 5",d:"5 побед подряд",goal:5,val:function(){return Stat.d.best;},rw:20},
 {id:"s15",i:"⚡",n:"Серия 15",d:"15 побед подряд",goal:15,val:function(){return Stat.d.best;},rw:45},
@@ -4430,7 +4502,7 @@ Snd.hint();wlTile(S,S.row,idx);
 var t=S.ui&&S.ui.tiles?S.ui.tiles[S.row][idx]:null;
 if(t){t.classList.add("hinted");wait(2200,function(){t.classList.remove("hinted");});}
 toast("Открыта буква №"+(idx+1));},
-help:"🟨 жёлтая -- буква на своём месте.<br>⬜ светлая -- буква есть, но не здесь.<br>⬛ серая -- буквы нет в слове.<br><br>Словарь игры: "+W5.length+" слов, каждое встречается один раз за марафон. Можно печатать на физической клавиатуре.<br><br>🔒 Жёсткий режим: все открытые буквы обязаны использоваться в следующих попытках."};
+help:"🟨 жёлтая -- буква на своём месте.<br>⬜ светлая -- буква есть, но не здесь.<br>⬛ серая -- буквы нет в слове.<br><br>Словарь игры: "+W5.length+" слов, каждое встречается один раз за игровую серию. Можно печатать на физической клавиатуре.<br><br>🔒 Жёсткий режим: все открытые буквы обязаны использоваться в следующих попытках."};
 function wlScore(guess,target){
 var res=["absent","absent","absent","absent","absent"],cnt={};
 for(var i=0;i<5;i++)cnt[target[i]]=(cnt[target[i]]||0)+1;
@@ -13709,9 +13781,9 @@ dl.tasks.forEach(function(t){if(t.cl)dn++;});
 pc.appendChild(E("div","note","Задания дня: "+dn+"/"+dl.tasks.length+" · флешмоб недели "+Achiev.week()));
 wrap.appendChild(pc);
 var st=E("div","card rise"),s=E("div","stack");
-var cont=E("button","btn btn-p btn-wide",lv>1?"▶️ Продолжить с уровня "+lv:"🚀 Начать марафон");cont.type="button";
+var cont=E("button","btn btn-p btn-wide",lv>1?"▶️ Продолжить с уровня "+lv:"🚀 Начать тренировочный путь");cont.type="button";
 cont.onclick=function(){Snd.click();Music.start();askName(function(){Play.startLevel(Save.d.level);});};
-var fresh=E("button","btn btn-wide","🎯 Марафон с первого уровня");fresh.type="button";
+var fresh=E("button","btn btn-wide","🎯 Тренировочный путь с начала");fresh.type="button";
 fresh.onclick=function(){Snd.click();Music.start();askName(function(){Save.d.level=1;Save.put();Play.startLevel(1);});};
 var gm=E("button","btn btn-wide","🗺️ Игровой центр · "+Object.keys(META).length+" игр");gm.type="button";
 gm.onclick=function(){Snd.click();Screens.games();};
@@ -13889,7 +13961,7 @@ Save.d.diff=i;Save.put();Snd.click();
 $$("button",seg).forEach(function(x,j){x.classList.toggle("on",j===i);});
 toast("Сложность: "+n);};
 seg.appendChild(b);});
-c.appendChild(sect("🎯 Глобальная сложность · марафон и свободная игра",seg));
+c.appendChild(sect("🎯 Глобальная сложность · тренировочный путь и свободная игра",seg));
 c.appendChild(E("div","note","Сложность управляет генерацией на всех 3000 уровнях: размер полей, длина слов, таймеры, разрядность чисел. Номер уровня плавно растит параметры внутри выбранной сложности. Шахматы и шашки -- свои 4 уровня ИИ, они не зависят от этой настройки."));
 var th=E("div","thgrid");
 var thCards=[];
@@ -14110,7 +14182,7 @@ else if(this.mode==="level"){
 txt($("#hudT"),"Уровень "+this.level+" / "+MAXLV+" · "+m.n);
 txt($("#hudD"),(this.type==="chess"||this.type==="checkers")&&this.state?"ИИ: "+ChessBrain.LEVELS[clamp(this.state.level,0,3)].n:DIFF[Save.d.diff]);
 $("#hudBar").style.width=(this.level/MAXLV*100)+"%";
-txt($("#topSub"),"марафон · серия "+Stat.d.streak);}
+txt($("#topSub"),"тренировочный путь · серия "+Stat.d.streak);}
 else if(this.mode==="flash"){
 txt($("#hudT"),"🔥 Флешмоб · "+m.n);
 txt($("#hudD"),"неделя "+Achiev.week());
@@ -14269,7 +14341,7 @@ var _thmSet=THM.set;
 THM.set=function(id){_thmSet.call(THM,id);try{Achiev.onTheme();}catch(e){}};
 THM.warm=function(){try{ImgCache.warm(this.list);}catch(e){}};
 /* ============================================================
-🗺 ЭКСПЕДИЦИЯ УМНОГО МОЗГА · 30-дневный 3D-марафон
+🗺 ЭКСПЕДИЦИЯ УМНОГО МОЗГА · 30-дневная экспедиция
 4 биома · 3 этапа в день · детский/профи-билет · эстафета · щит
 ============================================================ */
 var EXP=(function(){
@@ -14784,7 +14856,7 @@ function banner(){
 var d=curDay(),pct=Math.round(doneCount()/DAYS*100);
 var el=E("button","card exp-banner rise");el.type="button";
 el.innerHTML='<div class="exp-bn-in"><span class="exp-bn-i">🗺</span>'+
-'<span class="exp-bn-x"><b>3D-Марафон: День '+d+'/30</b>'+
+'<span class="exp-bn-x"><b>Экспедиция: День '+d+'/30</b>'+
 '<small>Экспедиция Умного Мозга · '+biomeOf(d).i+' '+biomeOf(d).n+(st.streak?" · 🔥 "+st.streak:"")+'</small>'+
 '<span class="exp-bn-bar"><i style="width:'+pct+'%"></i></span></span>'+
 '<span class="exp-bn-go">▶</span></div>';
@@ -14849,7 +14921,7 @@ on(doc,"keydown",function(e){
 if(e.key!=="Escape")return;
 if(Play.mode==="exp"&&Play.state&&!topOverlay()){
 e.preventDefault();e.stopPropagation();Snd.click();
-toast("Прогресс дня сохранён -- вернись через баннер марафона",2200);
+toast("Прогресс дня сохранён -- вернись через карту Экспедиции",2200);
 open();}},true);
 try{
 Achiev.reg.push({id:"exp7",i:"🗺",n:"Первая неделя",d:"7 дней экспедиции",goal:7,
@@ -15686,7 +15758,7 @@ function openAbout(){
 Snd.click();closeAll();
 txt($("#aboutVer"),"v"+VERSION);txt($("#aboutBuild"),"сборка "+BUILD);
 $("#aboutBody").innerHTML=
-'<p><b>Умный мозг</b> -- тренажёр мышления на каждый день: '+MAXLV+' уровней марафона и '+Object.keys(META).length+' полноценных игр в свободном режиме.</p>'+
+'<p><b>Умный мозг</b> -- тренажёр мышления на каждый день: '+MAXLV+' уровней тренировочного пути и '+Object.keys(META).length+' полноценных игр в свободном режиме.</p>'+
 '<h3>Что тренируем</h3><ul>'+
 '<li><b>Логика и стратегия:</b> огни, спички, судоку, нонограмма, сокобан, Ханой, шахматы, шашки, морской бой.</li>'+
 '<li><b>Речь и словарь:</b> ребусы, анаграммы, филворд, 5 букв, криптограмма, кроссворд.</li>'+
@@ -24840,12 +24912,9 @@ function chain(us,ms){return new Promise(function(res,rej){var i=0;
 function taskTheme(t,kind){return{fn:function(next){var id=t.id+":"+kind;
 blobGet(id,function(b){if(b){next();return;}
 try{api().THM.pic(t,kind,function(){next();});}catch(e){next();}});}};}
-var GB="https://gitflic.ru/project/ihorgrekhov/igra-umnyi-mozg/blob/raw?file=";
-var GHR="https://raw.githubusercontent.com/grexov2017-sys/Igra/refs/heads/main/";
-var OLD=["https://files.catbox.moe/327vy2.mp3","https://files.catbox.moe/5732ty.mp3","https://files.catbox.moe/l50ehk.mp3","https://files.catbox.moe/qsnr6m.mp3","https://files.catbox.moe/a5n6ut.mp3"];
-var MN=["menu","level","logic","words","arcade"];
+var MN=["menu/menu-loop.mp3","gameplay/level-loop.mp3","gameplay/logic-loop.mp3","gameplay/words-loop.mp3","gameplay/arcade-loop.mp3"];
 function taskMusic(i){return{fn:function(next){var id="music:"+i;
-var us=[GB+"music/"+MN[i]+".mp3",GHR+"music/"+MN[i]+".mp3",OLD[i]];
+var us=["assets/audio/music/"+MN[i]];
 blobGet(id,function(b){if(b){setMusic(i,b);next();return;}
 chain(us,15000).then(function(bb){blobPut(id,bb);setMusic(i,bb);next();})["catch"](function(){next();});});}};}
 function taskW5(){var fired=false;return{fn:function(next){
@@ -24874,7 +24943,7 @@ if(out.length>500){try{localStorage.setItem(DK,out.join(","));
 localStorage.setItem(KM,JSON.stringify({ts:Date.now(),n:out.length,src:"preloader"}));}catch(e){}}
 next();})["catch"](function(){next();});}};}
 function taskWater(k){var id="water:"+k+":w3";
-var us=k==="caustics"?["https://opengameart.org/sites/default/files/caustics.png",GHR+"assets/water/caustics.png"]:[GHR+"assets/water/normal.png"];
+var us=[k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png"];
 return{fn:function(next){blobGet(id,function(b){if(b){next();return;}
 chain(us,15000).then(function(bb){blobPut(id,bb);next();})["catch"](function(){next();});});}};}
 function build(){var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile.theme,curT=null,i;
@@ -33243,6 +33312,204 @@ root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targ
 
 </script>
 <script data-um-bundle="games/extra-games.js">
+/* УМНЫЙ МОЗГ · local-first asset and audio manager
+ * Only project-owned or explicitly licensed files belong in assets/.
+ * No remote asset URLs are required for normal play.
+ */
+(function (W, D) {
+  "use strict";
+  if (W.UMAssets) return;
+  var ROOT = "assets/";
+  var FALLBACK = {
+    "version": 1,
+    "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
+    "images": {
+      "waterCaustics": {
+        "path": "assets/images/games/water/caustics.png"
+      },
+      "waterNormal": {
+        "path": "assets/images/games/water/normal.png"
+      }
+    },
+    "audio": {
+      "music": {
+        "menu": {
+          "path": "assets/audio/music/menu/menu-loop.mp3"
+        },
+        "level": {
+          "path": "assets/audio/music/gameplay/level-loop.mp3"
+        },
+        "logic": {
+          "path": "assets/audio/music/gameplay/logic-loop.mp3"
+        },
+        "words": {
+          "path": "assets/audio/music/gameplay/words-loop.mp3"
+        },
+        "arcade": {
+          "path": "assets/audio/music/gameplay/arcade-loop.mp3"
+        }
+      },
+      "victory": {
+        "default": {
+          "path": "assets/audio/music/victory/default-win.mp3"
+        },
+        "level": {
+          "path": "assets/audio/music/victory/level-win.mp3"
+        }
+      },
+      "sfx": {
+        "click": {
+          "path": "assets/audio/sfx/click.mp3"
+        },
+        "correct": {
+          "path": "assets/audio/sfx/correct-answer.mp3"
+        },
+        "wrong": {
+          "path": "assets/audio/sfx/wrong-answer.mp3"
+        },
+        "move": {
+          "path": "assets/audio/sfx/board-move.mp3"
+        },
+        "levelUp": {
+          "path": "assets/audio/sfx/level-up.mp3"
+        },
+        "explosion": {
+          "path": "assets/audio/sfx/explosion.mp3"
+        }
+      }
+    },
+    "games": {
+      "sea": {
+        "images": [
+          "assets/images/games/water/caustics.png",
+          "assets/images/games/water/normal.png"
+        ]
+      }
+    },
+    "licenses": [],
+    "buildId": "um-assets-manifest-v1"
+  };
+  var manifest = {"version":1,"policy":"Local-first. Add only assets with documented redistribution rights and a verified checksum.","images":{"waterCaustics":{"path":"assets/images/games/water/caustics.png"},"waterNormal":{"path":"assets/images/games/water/normal.png"}},"audio":{"music":{"menu":{"path":"assets/audio/music/menu/menu-loop.mp3"},"level":{"path":"assets/audio/music/gameplay/level-loop.mp3"},"logic":{"path":"assets/audio/music/gameplay/logic-loop.mp3"},"words":{"path":"assets/audio/music/gameplay/words-loop.mp3"},"arcade":{"path":"assets/audio/music/gameplay/arcade-loop.mp3"}},"victory":{"default":{"path":"assets/audio/music/victory/default-win.mp3"},"level":{"path":"assets/audio/music/victory/level-win.mp3"}},"sfx":{"click":{"path":"assets/audio/sfx/click.mp3"},"correct":{"path":"assets/audio/sfx/correct-answer.mp3"},"wrong":{"path":"assets/audio/sfx/wrong-answer.mp3"},"move":{"path":"assets/audio/sfx/board-move.mp3"},"levelUp":{"path":"assets/audio/sfx/level-up.mp3"},"explosion":{"path":"assets/audio/sfx/explosion.mp3"}}},"games":{"sea":{"images":["assets/images/games/water/caustics.png","assets/images/games/water/normal.png"]}},"licenses":[],"buildId":"um-assets-manifest-v1"}, manifestPromise = null, audioCache = Object.create(null);
+  var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
+  function safePath(path) {
+    return typeof path === "string" && path.indexOf(ROOT) === 0 &&
+      path.indexOf("..") < 0 && !/^(?:https?:|data:|blob:|file:)/i.test(path);
+  }
+  function entryPath(entry) {
+    var p = typeof entry === "string" ? entry : entry && entry.path;
+    return safePath(p) ? p : null;
+  }
+  function loadManifest() {
+    if (manifestPromise) return manifestPromise;
+    manifestPromise = new Promise(function (resolve) {
+      if (!W.fetch || W.location.protocol === "file:") { resolve(manifest); return; }
+      var controller = W.AbortController ? new W.AbortController() : null;
+      var timer = W.setTimeout(function () { if (controller) controller.abort(); resolve(manifest); }, 2500);
+      W.fetch(ROOT + "manifest.json", controller ? { signal: controller.signal, cache: "no-cache" } : {})
+        .then(function (r) { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); })
+        .then(function (m) {
+          if (!m || m.version !== 1 || typeof m !== "object") throw new Error("unsupported asset manifest");
+          manifest = m; resolve(manifest);
+        })
+        .catch(function () { resolve(manifest); })
+        .then(function () { W.clearTimeout(timer); });
+    });
+    return manifestPromise;
+  }
+  function group(kind) {
+    var audio = manifest.audio || {};
+    return audio[kind] || {};
+  }
+  function find(kind, name) {
+    var bucket = kind === "images" ? (manifest.images || {}) : group(kind);
+    return entryPath(bucket[name]);
+  }
+  function preloadImage(path) {
+    if (!safePath(path)) return Promise.resolve(null);
+    if (imageCache[path]) return imageCache[path];
+    imageCache[path] = new Promise(function (resolve) {
+      if (!W.Image) { resolve(null); return; }
+      var img = new W.Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { delete imageCache[path]; resolve(null); };
+      img.src = path;
+    });
+    return imageCache[path];
+  }
+  function preloadAudio(path) {
+    if (!safePath(path)) return Promise.resolve(null);
+    if (audioCache[path]) return Promise.resolve(audioCache[path]);
+    if (!W.Audio) return Promise.resolve(null);
+    var audio = new W.Audio();
+    audio.preload = "auto";
+    audio.src = path;
+    audioCache[path] = audio;
+    return Promise.resolve(audio);
+  }
+  function listEntries(value, out) {
+    if (!value) return;
+    if (typeof value === "string") { out.push(value); return; }
+    if (Array.isArray(value)) { value.forEach(function (v) { listEntries(v, out); }); return; }
+    if (typeof value === "object") Object.keys(value).forEach(function (k) { listEntries(value[k], out); });
+  }
+  function preloadGame(gameKey) {
+    return loadManifest().then(function () {
+      var items = [], sounds = [], game = (manifest.games || {})[gameKey] || {};
+      listEntries(game.images, items); listEntries(game.audio, sounds);
+      if (game.music) sounds.push(entryPath(group("music")[game.music]));
+      if (game.victory) sounds.push(entryPath(group("victory")[game.victory]));
+      var jobs = items.map(function (item) { return preloadImage(entryPath(item)); });
+      sounds.forEach(function (item) { jobs.push(preloadAudio(entryPath(item))); });
+      return Promise.all(jobs);
+    });
+  }
+  function stopMusic() {
+    if (!activeMusic) return;
+    try { activeMusic.pause(); activeMusic.currentTime = 0; } catch (_) {}
+    activeMusic = null;
+  }
+  function play(kind, name, options) {
+    options = options || {};
+    if (muted || (W.matchMedia && W.matchMedia("(prefers-reduced-data: reduce)").matches)) return Promise.resolve(false);
+    return loadManifest().then(function () {
+      var path = find(kind, name);
+      if (!path || !W.Audio) return false;
+      if (kind === "music") stopMusic();
+      var audio = new W.Audio(path);
+      audio.preload = "auto";
+      audio.loop = kind === "music" && options.loop !== false;
+      audio.volume = Math.max(0, Math.min(1, Number(options.volume == null ? 0.65 : options.volume)));
+      if (kind === "music") activeMusic = audio; else activeSounds.push(audio);
+      var playback; try { playback = audio.play(); } catch (_) { if (kind === "music" && activeMusic === audio) activeMusic = null; return Promise.resolve(false); }
+      return Promise.resolve(playback).then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
+    });
+  }
+  function playGameMusic(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return game.music ? play("music", game.music, { loop: true }) : Promise.resolve(false); }
+  function playGameVictory(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return play("victory", game.victory || "default", { loop: false }); }
+  function status() {
+    return { manifestVersion: manifest.version, imageCount: Object.keys(manifest.images || {}).length,
+      musicCount: Object.keys(group("music")).length, victoryCount: Object.keys(group("victory")).length,
+      sfxCount: Object.keys(group("sfx")).length, activeMusic: !!activeMusic, muted: muted };
+  }
+  W.UMAssets = {
+    loadManifest: loadManifest,
+    preloadGame: preloadGame,
+    preloadImage: function (name) { return loadManifest().then(function () { return preloadImage(find("images", name)); }); },
+    imageUrl: function (name) { return find("images", name); },
+    playMusic: function (name, options) { return play("music", name, options); },
+    playVictory: function (name, options) { return play("victory", name, options); },
+    playSfx: function (name, options) { return play("sfx", name, options); },
+    playGameMusic: playGameMusic,
+    playGameVictory: playGameVictory,
+    stopMusic: stopMusic,
+    setMuted: function (value) { muted = !!value; if (muted) { stopMusic(); activeSounds.forEach(function (audio) { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }); activeSounds = []; } },
+    status: status
+  };
+  loadManifest();
+})(window, document);
+
+
+
 /* === ORIGINAL GAME ADDITIONS === */
 /* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
 (function(){
@@ -33908,6 +34175,151 @@ help:"Шарики: целься и стреляй по траектории, о
 })();
 
 </script>
+<script id="jigsawFreeGroupPatch">
+(function(){
+"use strict";
+var attempts=0;
+function mergeNearby(S){
+ if(!S||!Array.isArray(S.pieces)||!S.n)return false;
+ var changed=true,merged=false,tolerance=.18;
+ while(changed){
+  changed=false;
+  for(var i=0;i<S.pieces.length;i++){
+   var a=S.pieces[i];if(!a)continue;
+   for(var j=i+1;j<S.pieces.length;j++){
+    var b=S.pieces[j];if(!b||a.group===b.group)continue;
+    var ax=a.id%S.n,ay=Math.floor(a.id/S.n),bx=b.id%S.n,by=Math.floor(b.id/S.n);
+    var gx=bx-ax,gy=by-ay;if(Math.abs(gx)+Math.abs(gy)!==1)continue;
+    var ar=Number(a.rotation)||0,br=Number(b.rotation)||0;
+    if(Math.abs((ar-br)%360)>.001)continue;
+    var rad=(ar%360)*Math.PI/180;
+    var ex=gx*Math.cos(rad)-gy*Math.sin(rad),ey=gx*Math.sin(rad)+gy*Math.cos(rad);
+    if(Math.hypot((b.x-a.x)-ex,(b.y-a.y)-ey)>tolerance)continue;
+    var old=b.group,keep=a.group;
+    S.pieces.forEach(function(p){if(p.group===old)p.group=keep;});
+    var members=S.pieces.filter(function(p){return p.group===keep;});
+    var atTarget=members.every(function(p){return Math.hypot(p.x-(p.id%S.n),p.y-Math.floor(p.id/S.n))<.08&&(Number(p.rotation)||0)%360===0;});
+    members.forEach(function(p){p.placed=atTarget;});
+    changed=true;merged=true;
+   }
+  }
+ }
+ return merged;
+}
+function install(){
+ var api=window.__UM_DEBUG__,G=api&&api.G;
+ if(!G||!G.jigsaw||typeof G.jigsaw.draw!=="function")return false;
+ if(G.jigsaw.__freeGroupPatch)return true;
+ var original=G.jigsaw.draw;
+ G.jigsaw.draw=function(S){
+  var root=original.apply(this,arguments);
+  var ws=root&&root.querySelector?root.querySelector("[data-jigsaw-workspace]"):null;
+  if(ws&&!ws.__freeGroupPatch){
+   ws.__freeGroupPatch=true;
+   function afterDrop(ev){
+    var target=ev.target&&ev.target.closest?ev.target.closest("[data-piece-id]"):null;
+    if(!target)return;
+    window.setTimeout(function(){
+     if(!mergeNearby(S))return;
+     ws.querySelectorAll("[data-piece-id]").forEach(function(el){
+      var id=Number(el.getAttribute("data-piece-id"));
+      var p=S.pieces.find(function(x){return x.id===id;});
+      if(p)el.setAttribute("data-piece-group",String(p.group));
+     });
+     root.querySelectorAll(".chip").forEach(function(el){
+      if(el.textContent.indexOf("Групп:")===0)el.textContent="Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size;
+     });
+    },0);
+   }
+   ws.addEventListener("pointerup",afterDrop,true);
+   ws.addEventListener("pointercancel",afterDrop,true);
+  }
+  return root;
+ };
+ G.jigsaw.__freeGroupPatch=true;
+ return true;
+}
+function wait(){if(!install()&&attempts++<300)window.setTimeout(wait,120);}
+wait();
+})();
+</script>
+
+<script data-um-bundle="games/family-games.js">
+(function(root,factory){
+"use strict";
+var api=factory();
+if(typeof module==="object"&&module.exports)module.exports=api;
+if(root)root.FamilyGames=api;
+})(typeof window!=="undefined"?window:globalThis,function(){
+"use strict";
+function createConnectFourState(){
+return{version:1,rows:6,cols:7,board:Array.from({length:6},function(){return Array(7).fill(0);}),currentPlayer:1,moves:0,outcome:null};
+}
+function getLegalMoves(state){
+if(!state||state.outcome)return[];
+var out=[];for(var c=0;c<state.cols;c++)if(state.board[0][c]===0)out.push(c);return out;
+}
+function hasFour(board,row,col,player){
+var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+return dirs.some(function(d){
+var n=1;
+for(var sign of [-1,1]){
+var r=row+d[0]*sign,c=col+d[1]*sign;
+while(r>=0&&r<6&&c>=0&&c<7&&board[r][c]===player){n++;r+=d[0]*sign;c+=d[1]*sign;}
+}
+return n>=4;
+});
+}
+function applyConnectFourMove(state,column,player){
+if(!state||state.outcome)throw new Error("Партия уже завершена");
+if(player!==state.currentPlayer)throw new Error("Сейчас ход другого игрока");
+if(!Number.isInteger(column)||column<0||column>=state.cols||!getLegalMoves(state).includes(column))throw new Error("Недопустимый столбец");
+var next={version:1,rows:6,cols:7,board:state.board.map(function(row){return row.slice();}),currentPlayer:state.currentPlayer,moves:state.moves+1,outcome:null};
+var row=-1;for(var r=5;r>=0;r--)if(next.board[r][column]===0){row=r;break;}
+if(row<0)throw new Error("Столбец заполнен");
+next.board[row][column]=player;
+if(hasFour(next.board,row,column,player))next.outcome={type:"win",winner:player};
+else if(next.moves===42)next.outcome={type:"draw",winner:null};
+else next.currentPlayer=player===1?2:1;
+return next;
+}
+function startConnectFour(){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;
+if(!W||!D)return false;
+var stage=D.getElementById("stage");if(!stage)return false;
+var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;
+D.body.classList.remove("um-portal-on");
+var state=createConnectFourState();
+function node(tag,cls,text){var n=D.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function render(){
+stage.innerHTML="";
+var root=node("section","um-c4-screen");
+var top=node("div","um-c4-top");
+var back=node("button","um-c4-back","← Семейный клуб");back.type="button";back.addEventListener("click",function(){if(W.Screens&&W.Screens.family)W.Screens.family();});
+top.appendChild(back);top.appendChild(node("span","um-c4-offline","● ЛОКАЛЬНАЯ ИГРА · БЕЗ ИНТЕРНЕТА"));root.appendChild(top);
+root.appendChild(node("h1","um-c4-title","Четыре в ряд"));
+var status=state.outcome?(state.outcome.type==="draw"?"Ничья! Поле заполнено.":"Победил игрок "+state.outcome.winner+"!"):"Ход игрока "+state.currentPlayer;
+root.appendChild(node("p","um-c4-status",status));
+var board=node("div","um-c4-board");board.setAttribute("role","group");board.setAttribute("aria-label","Поле игры четыре в ряд");
+for(var r=0;r<6;r++)for(var c=0;c<7;c++){
+var cell=node("button","um-c4-cell"+(state.board[r][c]?" p"+state.board[r][c]:""));
+cell.type="button";cell.setAttribute("aria-label","Строка "+(r+1)+", столбец "+(c+1)+(state.board[r][c]?", игрок "+state.board[r][c]:" пусто"));
+cell.disabled=!!state.outcome||state.board[0][c]!==0;
+cell.addEventListener("click",function(col){return function(){try{state=applyConnectFourMove(state,col,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}};}(c));
+board.appendChild(cell);
+}
+root.appendChild(board);
+var actions=node("div","um-c4-actions");
+var reset=node("button","um-portal-btn primary","↻ Новая партия");reset.type="button";reset.addEventListener("click",function(){state=createConnectFourState();render();});actions.appendChild(reset);
+var help=node("p","um-c4-help","Два игрока ходят по очереди на одном устройстве. Побеждает тот, кто первым соберёт четыре фишки по горизонтали, вертикали или диагонали.");actions.appendChild(help);
+root.appendChild(actions);stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
+return{createConnectFourState:createConnectFourState,getLegalMoves:getLegalMoves,applyConnectFourMove:applyConnectFourMove,startConnectFour:startConnectFour};
+});
+
+</script>
 <script data-um-bundle="portal-shell.js">
 (function(){
 "use strict";
@@ -33918,6 +34330,8 @@ if(!A||!A.Screens||!A.Play||!A.G||!A.META||!A.ORDER)return;
 ["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp","News","askName","openAbout"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
 W.META=A.META;W.ORDER=A.ORDER;
 var S=W.Screens,P=W.Play;
+if(W.UMAssets&&W.Music&&typeof W.Music.vol==="function"&&!W.Music.__umAssetsMuteHook){var originalMusicVol=W.Music.vol;W.Music.vol=function(){W.UMAssets.setMuted(!!(W.Save&&W.Save.d&&W.Save.d.muted));return originalMusicVol.apply(this,arguments);};W.Music.__umAssetsMuteHook=true;W.UMAssets.setMuted(!!(W.Save&&W.Save.d&&W.Save.d.muted));}
+if(W.UMAssets&&typeof P.win==="function"&&!P.__umAssetVictoryHook){var originalWin=P.win;P.win=function(){try{W.UMAssets.playGameVictory(P.type||"default");}catch(_){}return originalWin.apply(this,arguments);};P.__umAssetVictoryHook=true;}
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;
@@ -34002,7 +34416,7 @@ function showNav(which){
 active=which;D.body.classList.add("um-portal-on");
 if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
 nav.innerHTML="";
-var items=[["home","⌂","Главная"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
+var items=[["home","⌂","Главная"],["family","♟","Семья"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
 items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){returnToMore=false;S[it[0]]();});nav.appendChild(b);});
 nav.hidden=!!P.state;
 }
@@ -34014,16 +34428,17 @@ function rememberGame(key){try{if(!W.DB||!W.META[key])return;var a=recentGames()
 function favoriteGames(){try{var a=W.DB&&W.DB.get("umPortal.favoriteGames",[]);if(!Array.isArray(a))return[];var seen={};return a.filter(function(k){if(!W.META[k]||seen[k])return false;seen[k]=1;return true;});}catch(e){return[];}}
 function toggleFavorite(key){if(!W.DB||!W.META[key])return false;var a=favoriteGames(),i=a.indexOf(key);if(i>=0)a.splice(i,1);else a.push(key);W.DB.set("umPortal.favoriteGames",a);return i<0;}
 function gameCard(key,onFavoriteChange){var m=W.META[key],wrap=el("div","um-game-wrap"),play=el("button","um-game");play.type="button";play.innerHTML='<span class="gico">'+m.i+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>';play.setAttribute("aria-label","Открыть игру "+m.n);play.addEventListener("click",function(){launch(key);});wrap.appendChild(play);var active=favoriteGames().indexOf(key)>=0,fav=button(active?"★":"☆",function(){toggleFavorite(key);if(onFavoriteChange)onFavoriteChange();},"um-fav-toggle");fav.type="button";fav.setAttribute("aria-label",(active?"Убрать из избранного ":"Добавить в избранное ")+m.n);fav.setAttribute("aria-pressed",active?"true":"false");wrap.appendChild(fav);return wrap;}
-function launch(key){function start(){try{P.startFree(key);rememberGame(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
-function launchLevel(level){function start(){try{P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось продолжить марафон");try{S.menu();}catch(e2){}}}
+function launch(key){function start(){try{P.startFree(key);rememberGame(key);if(W.UMAssets)W.UMAssets.playGameMusic(key);}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}function prepare(){if(W.UMAssets)W.UMAssets.preloadGame(key).then(start,start);else start();}try{if(W.Music)W.Music.start();if(W.askName)W.askName(prepare);else prepare();}catch(e){if(W.toast)W.toast("Не удалось открыть игру");try{S.games();}catch(e2){}}}
+function launchLevel(level){function start(){try{P.startLevel(level);}catch(e){if(W.toast)W.toast("Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}}}try{if(W.Music)W.Music.start();if(W.askName)W.askName(start);else start();}catch(e){if(W.toast)W.toast("Не удалось продолжить тренировочный путь");try{S.menu();}catch(e2){}}}
 function home(){
 if(oldMenu)oldMenu();
 var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=W.UM13&&W.UM13.profile||{};
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
 hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
-r.appendChild(heading("Продолжить"));
-r.appendChild(button("▶ Продолжить марафон · уровень "+(save.level||1),function(){launchLevel(save.level||1);},"um-portal-btn primary"));
+r.appendChild(heading("Семейный клуб"));
+var familyHero=card("um-family-home");familyHero.innerHTML='<div class="um-family-hero-icon">♟🎲🃏</div><div><b>Собирайтесь за одним игровым столом</b><p>Настольные, карточные и командные игры для семьи — дома и на расстоянии.</p></div>';
+familyHero.appendChild(button("Открыть семейный клуб →",function(){S.family();},"um-portal-btn primary"));r.appendChild(familyHero);
 r.appendChild(heading("Быстрый доступ"));
 var actions=el("div","um-actions");
 actions.appendChild(button("<i>▦</i>Все игры",function(){S.games();},"um-action"));
@@ -34039,6 +34454,26 @@ r.appendChild(heading("Избранное"));var favorites=favoriteGames();if(fa
 var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Выбери задание, чтобы сразу открыть нужную игру.</div>';
 try{var d=W.Achiev.daily(),done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));var taskList=el("div","um-daily-list");d.tasks.forEach(function(x){var taskButton=el("button","um-daily-task");taskButton.type="button";var valid=!!W.META[x.t],goal=Math.max(1,Math.floor(+x.goal||1)),got=Math.max(0,Math.min(goal,Math.floor(+x.got||0))),reward=Math.max(0,Math.floor(+x.reward||0)),progress=got+"/"+goal,rewardText=x.cl?"Награда получена +"+reward+" монет":"Награда "+reward+" монет";taskButton.innerHTML='<span class="um-daily-mark" aria-hidden="true">' +(x.cl?"✓":valid?"›":"!")+'</span><span class="um-daily-copy"><b>'+esc(x.name||"Задание")+'</b><small>'+progress+(x.cl?" · Выполнено":valid?" · Нажми, чтобы играть":" · Игра временно недоступна")+" · "+rewardText+"</small></span>";taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress+". "+rewardText+(x.cl?". Выполнено":valid?". Открыть игру":". Игра временно недоступна"));taskButton.disabled=!!x.cl||!valid;taskButton.addEventListener("click",function(){if(valid&&!x.cl)launch(x.t);});taskList.appendChild(taskButton);});daily.appendChild(taskList);}catch(e){daily.appendChild(el("div","um-muted","Ежедневные задания временно недоступны."));}
 r.appendChild(daily);
+}
+function family(){
+if(oldMenu)oldMenu();
+var r=frame("family");
+var hero=card("um-family-hero");
+hero.innerHTML='<div class="um-eyebrow">УМНЫЙ МОЗГ · СЕМЕЙНЫЙ КЛУБ</div><div class="um-h1">Один стол. Вся семья.</div><p class="um-muted">Выбирайте игру, собирайте игроков и проводите время вместе — даже когда вы далеко друг от друга.</p><div class="um-family-modes"><div><b>📴 Без интернета</b><span>Локальные партии на одном устройстве, передача хода и игра против компьютера там, где она поддерживается.</span></div><div><b>🌐 По сети</b><span>Онлайн-комнаты и приглашения — следующий этап разработки. Сейчас сетевые партии не активированы.</span></div></div>';
+r.appendChild(hero);
+r.appendChild(heading("Играть сейчас · локальные версии"));
+var local=[["tictactoe","Крестики-нолики","2 игрока · быстрая партия","⭕"],["sea","Морской бой","2 игрока · скрытые поля","🚢"],["chess","Шахматы","2 игрока · стратегия","♟"],["checkers","Шашки","2 игрока · стратегия","⚫"],["backgammon","Нарды","2 игрока · кости и тактика","🎲"]];
+var grid=el("div","um-family-grid");
+local.forEach(function(g){var m=W.META[g[0]];if(!m)return;var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+g[3]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small></div>';item.appendChild(button("Открыть игру",function(){launch(g[0]);},"um-portal-btn primary"));grid.appendChild(item);});
+r.appendChild(grid);
+r.appendChild(heading("Семейная библиотека · в разработке"));
+var ready=el("div","um-family-grid"),four=el("article","um-family-game");four.innerHTML='<div class="um-family-game-icon">🎯</div><div><b>Четыре в ряд</b><small>2 игрока · локально · без интернета</small></div>';four.appendChild(button("Играть",function(){if(W.FamilyGames&&W.FamilyGames.startConnectFour)W.FamilyGames.startConnectFour();else if(W.toast)W.toast("Локальная игра пока не загружена");},"um-portal-btn primary"));ready.appendChild(four);r.appendChild(ready);
+var planned=[["🁫","Домино","2–4 игрока · классические варианты"],["🎲","Лудо / Не сердись","2–4 игрока · семейная гонка"],["⚫","Реверси","2 игрока · захват поля"],["✖","Гомоку","2 игрока · пять в ряд"],["▦","Точки и квадраты","2–4 игрока · бумажная стратегия"],["🧠","Мемори","2–6 игроков · найди пары"],["🐍","Змеи и лестницы","2–4 игрока · игра на удачу"],["🪵","Манкала","2 игрока · тактика"],["🃏","Восьмёрки","2–6 игроков · карточная игра"],["🐟","Рыбалка","2–6 игроков · собери наборы"],["👑","Старая дева","3+ игроков · карточная игра"],["🂡","Дурак","2–6 игроков · варианты правил"],["♥","Червы","4 игрока · взятки"],["🔢","Рамми","2–4 игрока · наборы и серии"],["🎭","Шарады","2+ игроков · пантомима"],["💬","Ассоциации","2+ игроков · командная игра"],["❓","Кто я?","2+ игроков · угадай персонажа"],["✏️","Рисуй и угадывай","2+ игроков · творческая игра"],["🧩","Кооперативные загадки","2+ игроков · общая цель"]
+];
+var pg=el("div","um-family-grid planned");
+planned.forEach(function(g){var item=el("article","um-family-game planned");item.innerHTML='<div class="um-family-game-icon">'+g[0]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small><em>В разработке</em></div>';pg.appendChild(item);});
+r.appendChild(pg);
+var note=card("um-family-note");note.innerHTML='<b>Как будет работать игра на расстоянии</b><p>Комнаты по коду или ссылке, приглашения, восстановление партии после обрыва связи и проверка каждого хода сервером. Пока серверная версия не подключена, мы честно показываем только локальные запуски.</p>';r.appendChild(note);
 }
 function games(){
 if(oldGames)oldGames();
@@ -34130,7 +34565,7 @@ var node=el("div","um-victory-effect um-victory-"+item.effect);node.setAttribute
 var observer=new W.MutationObserver(apply);observer.observe(ov,{attributes:true,attributeFilter:["class"]});apply();
 }
 bindVictoryEffects();
-S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();};S.home=home;S.games=games;S.shop=shop;S.profile=profile;S.more=more;
+S.menu=function(){if(returnToMore&&active==="more"){returnToMore=false;more();return;}returnToMore=false;home();};S.home=home;S.family=family;S.games=games;S.shop=shop;S.profile=profile;S.more=more;
 var startFree=P.startFree,startLevel=P.startLevel;
 if(!P.__umPortalWrapped){P.startFree=function(){hideNav();return startFree.apply(this,arguments);};P.startLevel=function(){hideNav();return startLevel.apply(this,arguments);};P.__umPortalWrapped=true;}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){if(!P.state)home();},{once:true});else if(!P.state)home();

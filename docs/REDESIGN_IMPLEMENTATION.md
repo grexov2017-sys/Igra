@@ -2034,3 +2034,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - `tests/physics-engine.test.cjs` дополнен проверками коробки у двух границ, bounce по X/Y, static body collision и sensor без физического импульса.
 - Commit engine fix `aecc1aab7ab4050cf8e9f1edbaf628609bbcc421`; test commit `da89b99b2e78c5290aabc2ca3e4f043137e4ae1b`.
 - Не подключали общий движок к Bubble Shooter: его игровая сетка использует гексагональное соседство и отдельную траекторию/слот-снап; интеграция общей физики без адаптера была бы рискованной и могла бы сломать правила.
+
+
+### Mobile QA follow-up — 2026-12-25
+- Static checks run `51762347123` passed on the prior checkpoint. Mobile browser smoke run `51762346976` failed in the all-games lifecycle pass and uploaded visual review screenshots.
+- Failure analysis: the generic visual-idle probe left Snake unattended for several seconds; the game correctly reached its wall and ended before the test exercised pause/resume. This was a test orchestration flaw, not evidence that Snake pause/RAF logic is broken. Updated `tests/portal-browser-smoke.cjs` to pause Snake during the generic visual-idle wait and resume it immediately before the dedicated lifecycle assertions (commit `2dff8966c398fe338008b16e8b15bcd8953238b2`).
+- The same failed smoke exposed a non-deterministic Backgammon opening-roll test: its expected roll sequence `[6,1]` was observed as `[1,2]`, so the test did not reliably control randomness around the UI click. Production opening logic currently chooses the higher die when the actual generated dice differ; the deterministic browser test must be repaired without weakening rule assertions.
+- Next: rerun mobile smoke, fix the Backgammon test harness deterministically, then continue per-game QA. No backend/server was connected and no user save data was touched.

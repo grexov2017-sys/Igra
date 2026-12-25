@@ -34,3 +34,6 @@ const startBlock = html.slice(startAt, bootAt);
 assert.ok(startBlock.includes("var gate=win.__UM_PRELOAD__") && startBlock.includes("if(!gate||!gate.done)"), "Application startup must wait for the preload gate");
 assert.ok(!startBlock.includes("splashCountdown();"), "The old independent splash countdown must not bypass the preload gate");
 console.log("Welcome splash readiness gate checks passed: named progress, required game-module validation, inert app, retry on failure, and no timeout bypass.");
+
+assert.ok(html.includes("ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)"), "Benign ResizeObserver scheduling warnings must not create a blocking error overlay");
+assert.ok(html.includes('if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»"'), "Puzzle catalog must be present before the game shell is released");

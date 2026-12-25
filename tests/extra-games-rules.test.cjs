@@ -31,6 +31,7 @@ assert.ok(source.includes("function backgammonHasFartherChecker(pos,turn,from)")
 assert.ok(source.includes("backgammonHasFartherChecker(S,S.turn,from)"),"human move availability and manual bearing-off use the shared rule");
 assert.ok(source.includes("backgammonHasFartherChecker(pos,-1,from)"),"AI search and legal moves use the mirrored blue-side rule");
 assert.ok(source.includes("checks.oversizeBearOffDirections"),"browser self-test covers both mirrored oversize directions");
+assert.ok(source.includes("checks.doublesUseFour")&&source.includes("checks.closedPointBlocks")&&source.includes("checks.exactBearOff")&&source.includes("checks.oversizeBearingOffUsesHighestPoint"),"Backgammon self-test covers doubles, blocked points, exact bearing off and oversize bearing off");
 const backgammon=G.backgammon.gen();
 assert.ok(source.includes("function backgammonSelfTest()")&&source.includes("window.UMBackgammonRules={turnSearch:backgammonTurnSearch"),"Backgammon exposes its deterministic search self-test when the game engine initializes; the browser smoke executes it.");
 backgammon._bgAiTimer=12345;

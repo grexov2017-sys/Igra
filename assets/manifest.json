@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
+  "images": {},
+  "audio": {
+    "music": {},
+    "victory": {},
+    "sfx": {}
+  },
+  "games": {},
+  "licenses": []
+}

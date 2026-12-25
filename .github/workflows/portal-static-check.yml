@@ -32,6 +32,8 @@ jobs:
         run: node tests/braincoin-engine.test.cjs
       - name: Verify adaptive 4K rendering and animation engines
         run: node tests/render-engine.test.cjs
+      - name: Verify Gems Canvas2D particle renderer integration
+        run: node tests/gems-renderer.test.cjs
       - name: Verify asset manifest and legal rights gate
         run: node tests/asset-manifest-integrity.test.cjs && node scripts/verify-assets.cjs
       - name: Verify asset license and binary integrity
@@ -48,6 +50,7 @@ jobs:
           node --check engines/canvas2d-renderer.js
           node --check engines/webgl2-renderer.js
           node --check engines/animation-engine.js
+          node --check engines/render-core.js
           node --check games/slovolov.js
           node --check games/coloring.js
           node --check games/jigsaw-catalog.js

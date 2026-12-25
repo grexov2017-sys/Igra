@@ -7,7 +7,7 @@ assert.match(slv,/\.slv-cell\{font-size:clamp\(15px/);
 assert.match(html,/var kbW=W;/);
 assert.match(html,/var kh=clamp\(Math\.round\(kw\*1\.8\),46,64\)/);
 assert.match(html,/cg-kbd/);assert.match(html,/cg-kkey/);
-assert.match(html,/\.tz-g\{height:min\(68vh,680px\)!important/);
+assert.match(html,/\.tz-g\{height:min\(56vh,560px\)!important/);
 assert.match(html,/\.tz-ctl button\{height:64px;min-height:64px/);
 assert.match(html,/var base=225,step=3\+/);
 assert.match(html,/body\[data-game="snake"\] #stage>\.sn-card/);
@@ -17,3 +17,11 @@ assert.match(html,/S.initial=\{boxes:S.boxes.map/,"Sokoban must preserve the ini
 assert.match(html,/reset:function\(S\)\{if\(!S\|\|!S.initial\)return false/,"Sokoban reset restores its saved initial state");
 assert.match(html,/if\(it&&kind!=="chess"\)/,"Chess 2D renderer must not replay the piece pop animation on every tap");
 assert.match(html,/body\[data-game="chess"\] \.b2-pc\.pop\{animation:none!important\}/,"Chess 2D pop animation is disabled");
+
+assert.match(html,/d:\[0,1\]/,"Sokoban D key must move right");
+assert.match(html,/Цель: убрать весь лёд и камни\. Осталось льда:/,"Crystal clear objective must list exact remaining ice and stone counts");
+assert.match(html,/animation:none\}/,"Sea Battle target highlight must not pulse");
+assert.match(html,/seaFireImpact/,"Sea Battle hit must have a one-shot fire animation");
+assert.match(html,/timeLimit:clamp\(4200-c\.diff\*350-c\.t\*650,2800,4200\)/,"Stroop test must provide a usable answer window");
+assert.match(html,/var isCorrect=String\(id\)===String\(t\.correct\.id\)/,"Stroop must compare answer identifiers consistently");
+assert.match(html,/\.tz-ctl\{position:relative;z-index:12/,"Tetris controls must stay above the enlarged playfield");

@@ -775,7 +775,7 @@ body[data-game=sea] #top{padding:3px 2px}body[data-game=sea] #stage{padding:1px}
 .sea-grid{grid-column:2;grid-row:2;position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);background:radial-gradient(ellipse at 30% 20%,#22d3ee22,transparent 60%),radial-gradient(ellipse at 70% 80%,#a78bfa22,transparent 60%),linear-gradient(180deg,#0a1a38,#061024);overflow:hidden}
 .sea-cell{position:relative;border:1px solid #ffffff0e;background:linear-gradient(180deg,#ffffff07,transparent 45%);cursor:pointer}
 .sea-cell:hover{background:#ffffff14}.sea-cell.sea-aim{cursor:crosshair}
-.sea-cell.sea-target{background:radial-gradient(circle,#ffc24766,#ffc24722 60%,transparent);animation:pulse 1s infinite}
+.sea-cell.sea-target{background:radial-gradient(circle,#ffc24755,#ffc24722 60%,transparent);animation:none}
 .sea-cell.sea-target-used{background:#ff5f6d33}
 .sea-cell.sea-miss:after{content:"";position:absolute;top:50%;left:50%;width:28%;height:28%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffffff88,#ffffff33)}
 .sea-cell.sea-hit{background:radial-gradient(circle,#ff5f6d88,#ff5f6d44 55%,transparent)}
@@ -4950,7 +4950,7 @@ st.textContent=
 '.sea-corner{background:transparent}.sea-cols,.sea-rows{display:contents}.sea-cols span,.sea-rows span{display:flex;align-items:center;justify-content:center;font:700 calc(var(--sea-lab,16px)*.58)/1 ui-monospace,Menlo,Consolas,monospace;color:#93a1c9;letter-spacing:.5px}'+
 '.sea-grid{grid-column:2;grid-row:2;position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);background:radial-gradient(ellipse at 30% 20%,#22d3ee22,transparent 60%),radial-gradient(ellipse at 70% 80%,#a78bfa22,transparent 60%),linear-gradient(180deg,#0a1a38,#061024);overflow:hidden}'+
 '.sea-cell{position:relative;border:1px solid #ffffff0e;background:linear-gradient(180deg,#ffffff07,transparent 45%);transition:background .12s;cursor:pointer}.sea-cell:hover{background:#ffffff14}.sea-cell.sea-aim{cursor:crosshair}.sea-cell.sea-lastrow{border-bottom:none}'+
-'.sea-cell.sea-target{background:radial-gradient(circle,#ffc24766,#ffc24722 60%,transparent);animation:pulse 1s infinite}.sea-cell.sea-target-used{background:#ff5f6d33}'+
+'.sea-cell.sea-target{background:radial-gradient(circle,#ffc24755,#ffc24722 60%,transparent);animation:none}.sea-cell.sea-target-used{background:#ff5f6d33}'+
 '.sea-cell.sea-miss:after{content:"";position:absolute;top:50%;left:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffffff88,#ffffff33);box-shadow:0 0 8px #ffffff44}'+
 '.sea-cell.sea-hit{background:radial-gradient(circle,#ff5f6d88,#ff5f6d44 55%,transparent)}.sea-cell.sea-hit:after{content:"💥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sea-px,28px)*.55);filter:drop-shadow(0 0 4px #ff5f6d)}'+
 '.sea-cell.sea-kill{background:radial-gradient(circle,#ff5f6daa,#7f1d1d66 60%,transparent)}.sea-cell.sea-kill:after{content:"💀";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sea-px,28px)*.6);filter:drop-shadow(0 0 6px #ff5f6d)}'+
@@ -8318,7 +8318,7 @@ if(k==="r"||k==="R"||k==="к"||k==="К"){
 api.reset(S);
 toast("Уровень перезапущен",1400);return true;}
 var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],
-w:[-1,0],s:[1,0],a:[0,-1],d:[1,0],
+w:[-1,0],s:[1,0],a:[0,-1],d:[0,1],
 "ц":[-1,0],"ы":[1,0],"ф":[0,-1],"в":[0,1]}[k];
 if(!m)return false;
 api.move(S,m[0],m[1]);return true;},
@@ -8463,7 +8463,7 @@ correct:correct,answers:answers});}
 Ledger.add("stroop",trials.map(function(t){return t.word.id+t.ink.id+t.task;}).join(""));
 return{trials:trials,idx:0,lives:3,correct:0,err:0,streak:0,best:0,
 rtCong:[],rtInc:[],trialT0:Date.now(),t0:Date.now(),
-timer:0,timeLimit:clamp(3000-c.diff*400-c.t*500,1600,3000),
+timer:0,timeLimit:clamp(4200-c.diff*350-c.t*650,2800,4200),
 over:false,busy:false};},
 viewKey:function(S){return S.idx;},
 answer:function(S,id){
@@ -8471,7 +8471,8 @@ if(!live(S)||S.over||S.busy)return;
 S.busy=true;clearInterval(S.timer);
 if(S.ui&&S.ui.optMap)Object.keys(S.ui.optMap).forEach(function(k){S.ui.optMap[k].disabled=true;});
 var t=S.trials[S.idx],rt=Date.now()-S.trialT0;
-if(id===t.correct.id){
+var isCorrect=String(id)===String(t.correct.id);
+if(isCorrect){
 S.correct++;S.streak++;S.best=Math.max(S.best,S.streak);
 if(t.task==="color"&&!t.congruent)S.rtInc.push(rt);
 if(t.task==="color"&&t.congruent)S.rtCong.push(rt);
@@ -8482,7 +8483,7 @@ S.lives--;S.streak=0;S.err++;
 Snd.bad();vibe(50);
 var el2=S.ui&&S.ui.optMap[id];if(el2)el2.classList.add("bad");
 var okEl=S.ui&&S.ui.optMap[t.correct.id];if(okEl)okEl.classList.add("ok");}
-wait(id===t.correct.id?320:700,function(){
+wait(isCorrect?320:700,function(){
 if(Play.state!==S)return;
 S.busy=false;S.idx++;
 if(S.lives<=0){G.stroop.finish(S,false);return;}
@@ -10789,9 +10790,9 @@ var g=S.camp.goal;
 if(g==="score")return{pct:clamp(S.score/S.camp.target,0,1),label:S.score+"/"+S.camp.target,text:"Набери "+S.camp.target+" очков"};
 if(g==="keys")return{pct:S.keysGot/S.camp.keys,label:S.keysGot+"/"+S.camp.keys,text:"Доставь "+S.camp.keys+" "+plural(S.camp.keys,"ключ","ключа","ключей")+" на дно поля"};
 if(g==="clear"){
-var left=0;for(var i=0;i<N*N;i++){var cl=S.b[i];if(cl&&(cl.ice||cl.stone))left++;}
-var tot=Math.max(1,S.camp.ice+S.camp.stone);
-return{pct:clamp(1-left/tot,0,1),label:"🧊 "+left,text:"Разбей все блоки · осталось "+left};}
+var iceLeft=0,stoneLeft=0;for(var i=0;i<N*N;i++){var cl=S.b[i];if(cl&&cl.ice)iceLeft++;if(cl&&cl.stone)stoneLeft++;}
+var left=iceLeft+stoneLeft,tot=Math.max(1,S.camp.ice+S.camp.stone);
+return{pct:clamp(1-left/tot,0,1),label:"🧊 "+iceLeft+" · 🪨 "+stoneLeft,text:"Цель: убрать весь лёд и камни. Осталось льда: "+iceLeft+", камней: "+stoneLeft};}
 var got=S.got[S.camp.ct]||0;
 var CN=["красных","синих","зелёных","жёлтых","фиолетовых","бирюзовых"];
 return{pct:clamp(got/S.camp.need,0,1),label:got+"/"+S.camp.need,text:"Собери "+S.camp.need+" "+CN[S.camp.ct]+" кристаллов"};}
@@ -10819,6 +10820,7 @@ var R=rngOf(seedOf(cs.lv,"gemsCampB",3));
 var b=genBoard(R,0,{nt:cfg.nt,ice:cfg.ice,st:cfg.stone});
 var guard=0;
 while(!hasMove(b)&&guard++<25)b=genBoard(R,0,{nt:cfg.nt,ice:cfg.ice,st:cfg.stone});
+if(cfg.goal==="clear"){var actualIce=0,actualStone=0;for(var bi=0;bi<b.length;bi++){if(b[bi].ice)actualIce++;if(b[bi].stone)actualStone++;}cfg.ice=actualIce;cfg.stone=actualStone;}
 var S={b:b,R:R,diff:0,mode:"camp",camp:cfg,nt:cfg.nt,
 score:0,best:+DB.get("um16.gems",{best:0}).best||0,
 moves:cfg.moves,target:cfg.target,
@@ -32577,6 +32579,26 @@ body[data-game="chess"] .b2-pc.pop{animation:none!important}
  body[data-game="tetris"] .tz-g{height:min(60vh,520px)!important;min-height:210px}
  body[data-game="tetris"] .tz-ctl button{height:52px;min-height:52px}
  body[data-game="snake"] .sn-stage{min-height:180px}
+}
+</style>
+<style id="umSeaNoBlinkFire">
+body[data-game="sea"] .sea-cell.sea-target{animation:none!important;transition:none!important}
+body[data-game="sea"] .sea-bob{animation:none!important}
+body[data-game="sea"] .sea-cell.sea-hit::after,
+body[data-game="sea"] .sea-cell.sea-kill::after{content:"🔥";animation:seaFireImpact .85s ease-out 1;font-size:calc(var(--sea-px)*.62);transform-origin:center}
+@keyframes seaFireImpact{
+0%{transform:translateY(4px) scale(.25);opacity:0;filter:drop-shadow(0 0 0 #ff6b22)}
+38%{transform:translateY(-2px) scale(1.18);opacity:1;filter:drop-shadow(0 0 10px #ff8a24)}
+100%{transform:translateY(-4px) scale(1);opacity:.95;filter:drop-shadow(0 0 6px #ff5f2e)}
+}
+body[data-game="tetris"] #stage>.card{height:100%!important;min-height:0!important;display:flex;flex-direction:column}
+body[data-game="tetris"] .tz{width:100%;max-width:none;height:100%;min-height:0}
+body[data-game="tetris"] .tz-g{height:min(56vh,560px)!important;width:auto!important;aspect-ratio:1/2!important;max-width:100%!important;min-height:220px}
+body[data-game="tetris"] .tz-ctl{position:relative;z-index:12;flex:0 0 auto;gap:8px;margin-top:8px}
+body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px}
+@media(max-height:650px){
+ body[data-game="tetris"] .tz-g{height:min(52vh,440px)!important;min-height:190px}
+ body[data-game="tetris"] .tz-ctl button{height:54px;min-height:54px}
 }
 </style>
 </body>

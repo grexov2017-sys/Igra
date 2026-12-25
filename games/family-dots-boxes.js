@@ -2,7 +2,7 @@
 "use strict";var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.FamilyDotsBoxes=api;
 })(typeof window!=="undefined"?window:globalThis,function(){
 "use strict";
-function createState(size){size=size||4;if(!Number.isInteger(size)||size<2||size>6)throw new Error("Размер поля должен быть от 2 до 6");return{version:1,kind:"dots-boxes",size:size,h:Array.from({length:size+1},function(){return Array(size).fill(0);}),v:Array.from({length:size},function(){return Array(size+1).fill(0);}),owners:Array.from({length:size},function(){return Array(size).fill(0);}),currentPlayer:1,moves:0,scores:{1:0,2:0},outcome:null};}
+function createState(size){if(size==null)size=4;if(!Number.isInteger(size)||size<2||size>6)throw new Error("Размер поля должен быть от 2 до 6");return{version:1,kind:"dots-boxes",size:size,h:Array.from({length:size+1},function(){return Array(size).fill(0);}),v:Array.from({length:size},function(){return Array(size+1).fill(0);}),owners:Array.from({length:size},function(){return Array(size).fill(0);}),currentPlayer:1,moves:0,scores:{1:0,2:0},outcome:null};}
 function edgeCount(s){var n=0;s.h.forEach(function(r){r.forEach(function(x){if(x)n++;});});s.v.forEach(function(r){r.forEach(function(x){if(x)n++;});});return n;}
 function legalMoves(s){if(!s||s.outcome)return[];var out=[];for(var r=0;r<=s.size;r++)for(var c=0;c<s.size;c++)if(!s.h[r][c])out.push({type:"h",row:r,col:c});for(var y=0;y<s.size;y++)for(var x=0;x<=s.size;x++)if(!s.v[y][x])out.push({type:"v",row:y,col:x});return out;}
 function boxComplete(s,r,c){return !!(s.h[r][c]&&s.h[r+1][c]&&s.v[r][c]&&s.v[r][c+1]);}

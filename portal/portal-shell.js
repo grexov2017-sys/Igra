@@ -91,7 +91,7 @@ function showNav(which){
 active=which;D.body.classList.add("um-portal-on");
 if(!nav){nav=el("nav");nav.id="umPortalNav";nav.setAttribute("aria-label","Основная навигация");D.getElementById("app").appendChild(nav);}
 nav.innerHTML="";
-var items=[["home","⌂","Главная"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
+var items=[["home","⌂","Главная"],["family","♟","Семья"],["games","▦","Игры"],["shop","✦","Магазин"],["profile","◉","Профиль"],["more","•••","Ещё"]];
 items.forEach(function(it){var b=el("button");b.type="button";b.innerHTML="<span>"+it[1]+"</span><span>"+it[2]+"</span>";b.setAttribute("aria-label",it[2]);b.firstChild.setAttribute("aria-hidden","true");if(which===it[0])b.setAttribute("aria-current","page");b.addEventListener("click",function(){returnToMore=false;S[it[0]]();});nav.appendChild(b);});
 nav.hidden=!!P.state;
 }
@@ -111,9 +111,9 @@ var r=frame("home"),save=W.Save&&W.Save.d||{},stat=W.Stat&&W.Stat.d||{},profile=
 var hero=card("um-home-hero"),homeAvatar=PORTAL_COSMETICS.avatars.filter(function(x){return x.id===cosmeticSelected("avatar");})[0]||PORTAL_COSMETICS.avatars[0],homeFrame=PORTAL_COSMETICS.frames.filter(function(x){return x.id===cosmeticSelected("frame");})[0]||PORTAL_COSMETICS.frames[0];
 hero.innerHTML='<div class="um-profile-row"><div class="um-avatar" aria-hidden="true" style="border:3px solid transparent;background:linear-gradient(#121a30,#121a30) padding-box,'+homeFrame.css+' border-box">'+homeAvatar.i+'</div><div><div class="um-eyebrow">ТВОЯ ЛАБОРАТОРИЯ МЫШЛЕНИЯ</div><div class="um-h1">Привет, '+esc(save.name||"друг")+'!</div><div class="um-muted">'+esc(homeAvatar.n)+' · '+esc(homeFrame.n)+'</div></div></div><div class="um-muted">Тренируй внимание, память и логику. Выбирай игру и двигайся дальше.</div><div class="um-metrics"><div class="um-metric"><b>'+(save.level||1)+'</b><small>УРОВЕНЬ</small></div><div class="um-metric"><b>'+(stat.won||0)+'</b><small>ПОБЕДЫ</small></div><div class="um-metric"><b>'+(profile.coins||0)+' 🪙</b><small>МОНЕТЫ</small></div></div>';
 r.appendChild(hero);
-r.appendChild(heading("Экспедиция"));
-if(W.EXP&&typeof W.EXP.banner==="function"){try{r.appendChild(W.EXP.banner());}catch(e){r.appendChild(button("🗺 Открыть экспедицию",function(){if(W.EXP&&W.EXP.open)W.EXP.open();},"um-portal-btn primary"));}}
-else r.appendChild(button("🗺 Открыть экспедицию",function(){if(W.EXP&&W.EXP.open)W.EXP.open();else if(W.toast)W.toast("Экспедиция временно недоступна");},"um-portal-btn primary"));
+r.appendChild(heading("Семейный клуб"));
+var familyHero=card("um-family-home");familyHero.innerHTML='<div class="um-family-hero-icon">♟🎲🃏</div><div><b>Собирайтесь за одним игровым столом</b><p>Настольные, карточные и командные игры для семьи — дома и на расстоянии.</p></div>';
+familyHero.appendChild(button("Открыть семейный клуб →",function(){S.family();},"um-portal-btn primary"));r.appendChild(familyHero);
 r.appendChild(heading("Быстрый доступ"));
 var actions=el("div","um-actions");
 actions.appendChild(button("<i>▦</i>Все игры",function(){S.games();},"um-action"));
@@ -129,6 +129,25 @@ r.appendChild(heading("Избранное"));var favorites=favoriteGames();if(fa
 var daily=card();daily.innerHTML='<div class="chips"><span class="chip acc">📅 На сегодня</span></div><div class="um-muted">Выбери задание, чтобы сразу открыть нужную игру.</div>';
 try{var d=W.Achiev.daily(),done=0;d.tasks.forEach(function(x){if(x.cl)done++;});daily.appendChild(el("div","note","Выполнено заданий: "+done+"/"+d.tasks.length));var taskList=el("div","um-daily-list");d.tasks.forEach(function(x){var taskButton=el("button","um-daily-task");taskButton.type="button";var valid=!!W.META[x.t],goal=Math.max(1,Math.floor(+x.goal||1)),got=Math.max(0,Math.min(goal,Math.floor(+x.got||0))),reward=Math.max(0,Math.floor(+x.reward||0)),progress=got+"/"+goal,rewardText=x.cl?"Награда получена +"+reward+" монет":"Награда "+reward+" монет";taskButton.innerHTML='<span class="um-daily-mark" aria-hidden="true">' +(x.cl?"✓":valid?"›":"!")+'</span><span class="um-daily-copy"><b>'+esc(x.name||"Задание")+'</b><small>'+progress+(x.cl?" · Выполнено":valid?" · Нажми, чтобы играть":" · Игра временно недоступна")+" · "+rewardText+"</small></span>";taskButton.setAttribute("aria-label",(x.name||"Задание")+". Прогресс "+progress+". "+rewardText+(x.cl?". Выполнено":valid?". Открыть игру":". Игра временно недоступна"));taskButton.disabled=!!x.cl||!valid;taskButton.addEventListener("click",function(){if(valid&&!x.cl)launch(x.t);});taskList.appendChild(taskButton);});daily.appendChild(taskList);}catch(e){daily.appendChild(el("div","um-muted","Ежедневные задания временно недоступны."));}
 r.appendChild(daily);
+}
+function family(){
+var r=frame("family");
+var hero=card("um-family-hero");
+hero.innerHTML='<div class="um-eyebrow">УМНЫЙ МОЗГ · СЕМЕЙНЫЙ КЛУБ</div><div class="um-h1">Один стол. Вся семья.</div><p class="um-muted">Выбирайте игру, собирайте игроков и проводите время вместе — даже когда вы далеко друг от друга.</p><div class="um-family-modes"><div><b>📴 Без интернета</b><span>Локальные партии на одном устройстве, передача хода и игра против компьютера там, где она поддерживается.</span></div><div><b>🌐 По сети</b><span>Онлайн-комнаты и приглашения — следующий этап разработки. Сейчас сетевые партии не активированы.</span></div></div>';
+r.appendChild(hero);
+r.appendChild(heading("Играть сейчас · локальные версии"));
+var local=[["tictactoe","Крестики-нолики","2 игрока · быстрая партия","⭕"],["sea","Морской бой","2 игрока · скрытые поля","🚢"],["chess","Шахматы","2 игрока · стратегия","♟"],["checkers","Шашки","2 игрока · стратегия","⚫"],["backgammon","Нарды","2 игрока · кости и тактика","🎲"]];
+var grid=el("div","um-family-grid");
+local.forEach(function(g){var m=W.META[g[0]];if(!m)return;var item=el("article","um-family-game");item.innerHTML='<div class="um-family-game-icon">'+g[3]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small></div>';item.appendChild(button("Открыть игру",function(){launch(g[0]);},"um-portal-btn primary"));grid.appendChild(item);});
+r.appendChild(grid);
+r.appendChild(heading("Семейная библиотека · в разработке"));
+var planned=[
+["🎯","Четыре в ряд","2 игрока · короткая стратегия"],["🁫","Домино","2–4 игрока · классические варианты"],["🎲","Лудо / Не сердись","2–4 игрока · семейная гонка"],["⚫","Реверси","2 игрока · захват поля"],["✖","Гомоку","2 игрока · пять в ряд"],["▦","Точки и квадраты","2–4 игрока · бумажная стратегия"],["🧠","Мемори","2–6 игроков · найди пары"],["🐍","Змеи и лестницы","2–4 игрока · игра на удачу"],["🪵","Манкала","2 игрока · тактика"],["🃏","Восьмёрки","2–6 игроков · карточная игра"],["🐟","Рыбалка","2–6 игроков · собери наборы"],["👑","Старая дева","3+ игроков · карточная игра"],["🂡","Дурак","2–6 игроков · варианты правил"],["♥","Червы","4 игрока · взятки"],["🔢","Рамми","2–4 игрока · наборы и серии"],["🎭","Шарады","2+ игроков · пантомима"],["💬","Ассоциации","2+ игроков · командная игра"],["❓","Кто я?","2+ игроков · угадай персонажа"],["✏️","Рисуй и угадывай","2+ игроков · творческая игра"],["🧩","Кооперативные загадки","2+ игроков · общая цель"]
+];
+var pg=el("div","um-family-grid planned");
+planned.forEach(function(g){var item=el("article","um-family-game planned");item.innerHTML='<div class="um-family-game-icon">'+g[0]+'</div><div><b>'+esc(g[1])+'</b><small>'+esc(g[2])+'</small><em>В разработке</em></div>';pg.appendChild(item);});
+r.appendChild(pg);
+var note=card("um-family-note");note.innerHTML='<b>Как будет работать игра на расстоянии</b><p>Комнаты по коду или ссылке, приглашения, восстановление партии после обрыва связи и проверка каждого хода сервером. Пока серверная версия не подключена, мы честно показываем только локальные запуски.</p>';r.appendChild(note);
 }
 function games(){
 if(oldGames)oldGames();

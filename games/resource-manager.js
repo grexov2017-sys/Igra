@@ -15,7 +15,7 @@
     games: {},
     licenses: []
   };
-  var manifest = FALLBACK, manifestPromise = null, audioCache = Object.create(null);
+  var manifest = FALLBACK, manifestPromise = null, manifestError = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
     if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
@@ -29,19 +29,47 @@
     var p = typeof entry === "string" ? entry : entry && entry.path;
     return safePath(p) ? p : null;
   }
+  function safeRuntimePath(path) {
+    if (typeof path !== "string" || path.indexOf("\\") >= 0 ||
+        /[?#\\u0000-\\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
+    var parts = path.split("/");
+    if (parts.length < 2 || ["assets","games","engines","portal","vendor","data"].indexOf(parts[0]) < 0) return false;
+    return parts.every(function (part) { return !!part && part !== "." && part !== ".."; });
+  }
+  function preloadRequiredFile(path) {
+    if (!safeRuntimePath(path) || !W.fetch) return Promise.reject(new Error("Invalid required game file path: " + path));
+    var url;
+    try { url = new W.URL(path, D.baseURI || W.location.href); }
+    catch (_) { return Promise.reject(new Error("Invalid required game file URL: " + path)); }
+    if (url.origin !== W.location.origin) return Promise.reject(new Error("External game file blocked: " + path));
+    return W.fetch(url.href, { cache: "force-cache" }).then(function (response) {
+      if (!response.ok) throw new Error("Required game file unavailable: " + path + " (" + response.status + ")");
+      return response.arrayBuffer();
+    }).then(function (buffer) {
+      if (!buffer || buffer.byteLength < 64) throw new Error("Required game file is empty: " + path);
+      return true;
+    });
+  }
   function loadManifest() {
     if (manifestPromise) return manifestPromise;
     manifestPromise = new Promise(function (resolve) {
-      if (!W.fetch || W.location.protocol === "file:") { resolve(manifest); return; }
+      if (!W.fetch || W.location.protocol === "file:") { manifestError = null; resolve(manifest); return; }
       var controller = W.AbortController ? new W.AbortController() : null;
-      var timer = W.setTimeout(function () { if (controller) controller.abort(); resolve(manifest); }, 2500);
+      var timer = W.setTimeout(function () {
+        if (controller) controller.abort();
+        manifestError = new Error("Не загружен обязательный манифест игровых ресурсов.");
+        resolve(manifest);
+      }, 5000);
       W.fetch(ROOT + "manifest.json", controller ? { signal: controller.signal, cache: "no-cache" } : {})
         .then(function (r) { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); })
         .then(function (m) {
           if (!m || m.version !== 1 || typeof m !== "object") throw new Error("unsupported asset manifest");
-          manifest = m; resolve(manifest);
+          manifest = m; manifestError = null; resolve(manifest);
         })
-        .catch(function () { resolve(manifest); })
+        .catch(function (error) {
+          manifestError = error || new Error("manifest unavailable");
+          resolve(manifest);
+        })
         .then(function () { W.clearTimeout(timer); });
     });
     return manifestPromise;
@@ -80,16 +108,29 @@
     if (!value) return;
     if (typeof value === "string") { out.push(value); return; }
     if (Array.isArray(value)) { value.forEach(function (v) { listEntries(v, out); }); return; }
-    if (typeof value === "object") Object.keys(value).forEach(function (k) { listEntries(value[k], out); });
+    if (typeof value === "object") {
+      if (typeof value.path === "string") { out.push(value); return; }
+      Object.keys(value).forEach(function (k) { listEntries(value[k], out); });
+    }
   }
   function preloadGame(gameKey) {
     return loadManifest().then(function () {
+      if (manifestError) throw new Error("Game resources manifest failed: " + manifestError.message);
       var items = [], sounds = [], game = (manifest.games || {})[gameKey] || {};
       listEntries(game.images, items); listEntries(game.audio, sounds);
       if (game.music) sounds.push(entryPath(group("music")[game.music]));
       if (game.victory) sounds.push(entryPath(group("victory")[game.victory]));
-      var jobs = items.map(function (item) { return preloadImage(entryPath(item)); });
+      var jobs = items.map(function (item) {
+        var path = entryPath(item), required = !!(item && typeof item === "object" && item.required === true);
+        return preloadImage(path).then(function (image) {
+          if (required && !image) throw new Error("Required game image failed: " + path);
+          return image;
+        });
+      });
       sounds.forEach(function (item) { jobs.push(preloadAudio(entryPath(item))); });
+      (Array.isArray(game.requiredFiles) ? game.requiredFiles : []).forEach(function (path) {
+        jobs.push(preloadRequiredFile(path));
+      });
       return Promise.all(jobs);
     });
   }

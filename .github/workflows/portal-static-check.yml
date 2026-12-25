@@ -43,6 +43,9 @@ jobs:
           node --check games/coloring.js
           node --check games/jigsaw-catalog.js
           node --check games/extra-games.js
+          node --check games/family-board-games.js
+          node --check games/family-dots-boxes.js
+          node --check games/resource-manager.js
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js
       - name: Verify all 3000 matches campaign levels

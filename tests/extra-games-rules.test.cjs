@@ -123,7 +123,7 @@ console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backg
  const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date,Math};
  vm.runInNewContext(fs.readFileSync("games/jigsaw-commons-catalog.js","utf8"),catalogContext,{timeout:10000});
  vm.runInNewContext(fs.readFileSync("games/jigsaw-catalog.js","utf8"),catalogContext,{timeout:10000});
- const collection=await catalogWindow.UMJigsawCatalog.collectTheme("nature");
+ const collection=catalogWindow.UMJigsawCatalog.getCollection("nature");
  assert.equal(collection.uniqueCount,100,"jigsaw catalog uses 100 curated server-mirrored images in a theme");
  assert.equal(collection.complete,true,"jigsaw catalog marks a theme complete only after 100 verified items");
  assert.equal(catalogWindow.UMJigsawCatalog.getCount(),100,"jigsaw catalog count is based on unique loaded image IDs");

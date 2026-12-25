@@ -11,8 +11,7 @@
 <title>ДУРАК 3D • УМНЫЙ МОЗГ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Manrope:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -573,7 +572,7 @@ window.addEventListener('error',function(e){if(!window.__ready&&e.message)window
 })();
 </script>
 <script src="durak-rules.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const CFG={
@@ -2882,7 +2881,7 @@ async init(){
 if(!CFG.URL||!CFG.KEY){UI.net('local','ОФЛАЙН');return;}
 UI.net('connecting','ПОДКЛЮЧЕНИЕ…');
 try{
-const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const m=await import('https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/supabase-js.mjs');
 this.sb=m.createClient(CFG.URL,CFG.KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:8}}});
 this.lobby=this.sb.channel('durak-lobby-v6',{config:{broadcast:{self:false}}});
 this.lobby.on('broadcast',{event:'room'},({payload})=>this.announceIn(payload));

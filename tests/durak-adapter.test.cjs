@@ -7,7 +7,7 @@ assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhy
 assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'"));
 assert.ok(html.includes("UMDurakRules.legalAttack")&&html.includes("UMDurakRules.legalDefense")&&html.includes("UMDurakRules.legalTransfer"));
 assert.ok(html.includes("defenderStartHand")&&html.includes("UMDurakRules.defenderCap"));
-assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.doesNotMatch(html,/imlhbhmnmitryhonbqhl|sb_publishable_/i);
+assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.ok(html.includes("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/three.module.js")&&html.includes("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/supabase-js.mjs"),"Durak runtime dependencies must load from the project Storage bucket");assert.doesNotMatch(html,/sb_publishable_|sb_secret_|service_role/i);
 assert.ok(html.includes("document.addEventListener('touchmove',stopPinch")&&html.includes("gesturestart"));
 assert.ok(html.includes("window.parent.postMessage({type:'um-durak-exit'}")&&html.includes("$('#cOnline').disabled=true"));
 assert.ok(html.includes("внутриигровой счёт"));

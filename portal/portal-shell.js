@@ -7,6 +7,7 @@ if(!A||!A.Screens||!A.Play||!A.G||!A.META||!A.ORDER)return;
 ["G","Play","DB","Save","Stat","Ledger","UM13","Screens","Snd","Music","FX","THM","Achiev","toast","mount","E","esc","clamp","News","askName","openAbout"].forEach(function(k){if(A[k]!==undefined)W[k]=A[k];});
 W.META=A.META;W.ORDER=A.ORDER;
 var S=W.Screens,P=W.Play;
+if(W.UMAssets&&W.Music&&typeof W.Music.vol==="function"&&!W.Music.__umAssetsMuteHook){var originalMusicVol=W.Music.vol;W.Music.vol=function(){W.UMAssets.setMuted(!!(W.Save&&W.Save.d&&W.Save.d.muted));return originalMusicVol.apply(this,arguments);};W.Music.__umAssetsMuteHook=true;W.UMAssets.setMuted(!!(W.Save&&W.Save.d&&W.Save.d.muted));}
 if(W.UMAssets&&typeof P.win==="function"&&!P.__umAssetVictoryHook){var originalWin=P.win;P.win=function(){try{W.UMAssets.playGameVictory(P.type||"default");}catch(_){}return originalWin.apply(this,arguments);};P.__umAssetVictoryHook=true;}
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;

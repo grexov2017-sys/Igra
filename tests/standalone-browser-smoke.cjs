@@ -8,6 +8,9 @@ const {chromium}=require("playwright");
  await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith("data:")||url.startsWith("blob:")||new URL(url).origin===origin)return route.continue();return route.abort();});
  try{
   await page.goto(origin+"/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.__UM_PRELOAD__&&(window.__UM_PRELOAD__.done||window.__UM_PRELOAD__.error),null,{timeout:35000});
+  const preloadState=await page.evaluate(()=>({done:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.error,label:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.label,pct:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.pct,coreReady:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.coreReady,skipped:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.skippedN,missing:(()=>{const A=window.__UM_DEBUG__;if(!A)return "no core";const keys=Object.keys(A.META||{});return keys.filter(k=>!A.G[k]||typeof A.G[k].gen!=="function"||typeof A.G[k].draw!=="function");})(),assets:!!window.UMAssets,jigsaw:!!window.UMJigsawCatalog,slovolov:!!window.GameSlovolov}));
+  assert.ok(preloadState.done,"mandatory startup gate failed: "+JSON.stringify(preloadState));
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
   const bundle=await page.evaluate(()=>({
    order:ORDER.filter(k=>k!=="coloring"),allOrder:ORDER.slice(),catalog:Object.keys(META),durak:!!(G.durak&&typeof G.durak.gen==="function"&&typeof G.durak.draw==="function"),durakHtml:typeof window.UMDurakHTML==="string"&&window.UMDurakHTML.includes("UMDurakRules")&&window.UMDurakHTML.includes("new THREE.WebGLRenderer"),

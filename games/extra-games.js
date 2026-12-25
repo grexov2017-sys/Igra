@@ -1,6 +1,6 @@
 
 /* Load local asset manager before portal shell; standalone builder inlines it above this adapter. */
-(function(){if(window.UMAssets)return;var tag='<script src="games/resource-manager.js"><\\/script>';if(document.readyState==="loading")document.write(tag);})();
+(function(){if(window.UMAssets)return;var tag='<script src="games/resource-manager.js"><\/script>';if(document.readyState==="loading")document.write(tag);})();
 /* === ORIGINAL GAME ADDITIONS === */
 /* УМНЫЙ МОЗГ · Крестики-нолики · original game module */
 (function(){

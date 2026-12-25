@@ -1957,10 +1957,10 @@ if(this.ready&&Session.cur)this.plaques(Session.disp,Session.cur.seats);
 },
 tick(dt,t){
 this.lamp.rotation.z=Math.sin(t*0.4)*0.006;this.lamp.rotation.x=Math.cos(t*0.31)*0.004;
-this.ember.material.emissiveIntensity=2.6;this.eL.intensity=0.035;
-this.bulb.material.emissiveIntensity=2.2;
+if(this.ember)this.ember.material.emissiveIntensity=2.6;if(this.eL)this.eL.intensity=0.035;
+if(this.bulb)this.bulb.material.emissiveIntensity=2.2;
 if(this.ray&&this.ray.visible){this.ray.material.uniforms.time.value=t;this.ray.rotation.z=this.lamp.rotation.z;this.ray.rotation.x=this.lamp.rotation.x;}
-for(const p of this.smoke){
+if(this.tipW)for(const p of this.smoke){
 p.l+=dt/p.d;
 if(p.l>=1){p.l=0;p.p=Math.random()*7;p.d=4+Math.random()*2.6;}
 const L=p.l;

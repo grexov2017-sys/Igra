@@ -33578,7 +33578,32 @@ function jigsawCopyPieces(pieces){return(pieces||[]).map(function(p){return{id:p
 function jigsawRemember(S,snapshot){if(!Array.isArray(S.history))S.history=[];S.history.push(jigsawCopyPieces(snapshot||S.pieces));if(S.history.length>100)S.history.shift();S.redo=[];}
 function jigsawGroupIds(S,id){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return[];return S.pieces.filter(function(x){return x.group===p.group;}).map(function(x){return x.id;});}
 function jigsawMoveGroup(S,id,dx,dy){var ids=jigsawGroupIds(S,id);ids.forEach(function(k){var p=S.pieces.find(function(x){return x.id===k;});p.x+=dx;p.y+=dy;p.placed=false;});return ids;}
-function jigsawMergePlaced(S){var changed=true;while(changed){changed=false;for(var i=0;i<S.pieces.length;i++){var a=S.pieces[i];if(!a.placed)continue;for(var j=i+1;j<S.pieces.length;j++){var b=S.pieces[j];if(!b.placed||a.group===b.group)continue;var ax=a.id%S.n,ay=Math.floor(a.id/S.n),bx=b.id%S.n,by=Math.floor(b.id/S.n);if(Math.abs(ax-bx)+Math.abs(ay-by)===1){var old=b.group;S.pieces.forEach(function(p){if(p.group===old)p.group=a.group;});changed=true;}}}}}
+function jigsawMergePlaced(S){
+ if(!S||!Array.isArray(S.pieces)||!S.n)return false;
+ var changed=true,merged=false,tolerance=.18;
+ while(changed){
+  changed=false;
+  for(var i=0;i<S.pieces.length;i++){
+   var a=S.pieces[i];if(!a)continue;
+   for(var j=i+1;j<S.pieces.length;j++){
+    var b=S.pieces[j];if(!b||a.group===b.group)continue;
+    var ax=a.id%S.n,ay=Math.floor(a.id/S.n),bx=b.id%S.n,by=Math.floor(b.id/S.n);
+    var gx=bx-ax,gy=by-ay;if(Math.abs(gx)+Math.abs(gy)!==1)continue;
+    var ra=((Number(a.rotation)||0)%360)*Math.PI/180,rb=((Number(b.rotation)||0)%360)*Math.PI/180;
+    if(Math.abs(((Number(a.rotation)||0)-(Number(b.rotation)||0))%360)>.001)continue;
+    var ex=gx*Math.cos(ra)-gy*Math.sin(ra),ey=gx*Math.sin(ra)+gy*Math.cos(ra);
+    if(Math.hypot((b.x-a.x)-ex,(b.y-a.y)-ey)>tolerance)continue;
+    var old=b.group,keep=a.group;
+    S.pieces.forEach(function(p){if(p.group===old)p.group=keep;});
+    var members=S.pieces.filter(function(p){return p.group===keep;});
+    var atTarget=members.every(function(p){return Math.hypot(p.x-(p.id%S.n),p.y-Math.floor(p.id/S.n))<.08&&(Number(p.rotation)||0)%360===0;});
+    members.forEach(function(p){p.placed=atTarget;});
+    changed=true;merged=true;
+   }
+  }
+ }
+ return merged;
+}
 function jigsawSnap(S,id,tolerance){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return false;var tx=id%S.n,ty=Math.floor(id/S.n),dx=tx-p.x,dy=ty-p.y;if(Math.hypot(dx,dy)>(tolerance||.62))return false;var ids=jigsawGroupIds(S,id),members=S.pieces.filter(function(x){return ids.indexOf(x.id)>=0;});for(var i=0;i<members.length;i++){var m=members[i],mx=m.id%S.n,my=Math.floor(m.id/S.n);if(Math.hypot(m.x+dx-mx,m.y+dy-my)>(tolerance||.62)||m.rotation%360!==0)return false;}members.forEach(function(m){m.x=m.id%S.n;m.y=Math.floor(m.id/S.n);m.placed=true;});jigsawMergePlaced(S);return true;}
 function jigsawHint(S,id){var p=S.pieces.find(function(x){return x.id===id;});if(!p)return false;jigsawRemember(S);var ids=jigsawGroupIds(S,id);S.pieces.filter(function(x){return ids.indexOf(x.id)>=0;}).forEach(function(m){m.x=m.id%S.n;m.y=Math.floor(m.id/S.n);m.rotation=0;m.placed=true;});jigsawMergePlaced(S);return true;}
 function jigsawSolved(S){return!!(S.pieces&&S.pieces.length===S.n*S.n&&S.pieces.every(function(p){return p.placed&&p.rotation%360===0&&Math.abs(p.x-p.id%S.n)<.001&&Math.abs(p.y-Math.floor(p.id/S.n))<.001;}));}
@@ -33615,7 +33640,7 @@ draw:function(S){
    b.innerHTML=svg;
    b.addEventListener("pointerdown",function(ev){if(S.drag)return;metrics();S.sel=p.id;S.drag={id:p.id,pointerId:ev.pointerId,lastX:ev.clientX,lastY:ev.clientY,moved:false,before:jigsawCopyPieces(S.pieces)};try{b.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();applyPositions();});
    b.addEventListener("pointermove",function(ev){if(!S.drag||S.drag.id!==p.id||S.drag.pointerId!==ev.pointerId)return;var dx=(ev.clientX-S.drag.lastX)/cell,dy=(ev.clientY-S.drag.lastY)/cell;if(Math.abs(dx)+Math.abs(dy)>.002){S.drag.moved=true;jigsawMoveGroup(S,p.id,dx,dy);S.drag.lastX=ev.clientX;S.drag.lastY=ev.clientY;applyPositions();}});
-   function endDrag(ev){if(!S.drag||S.drag.id!==p.id||S.drag.pointerId!==ev.pointerId)return;var drag=S.drag,moved=drag.moved;S.drag=null;if(moved){jigsawRemember(S,drag.before);S.moves++;jigsawSnap(S,p.id,.72);moveLabel.textContent="Перемещений: "+S.moves;paintPieces();applyPositions();finishIfSolved();}else{S.sel=p.id;applyPositions();}}
+   function endDrag(ev){if(!S.drag||S.drag.id!==p.id||S.drag.pointerId!==ev.pointerId)return;var drag=S.drag,moved=drag.moved;S.drag=null;if(moved){jigsawRemember(S,drag.before);S.moves++;jigsawSnap(S,p.id,.72);jigsawMergePlaced(S);moveLabel.textContent="Перемещений: "+S.moves;paintPieces();applyPositions();finishIfSolved();}else{S.sel=p.id;applyPositions();}}
    b.addEventListener("pointerup",endDrag);b.addEventListener("pointercancel",endDrag);
    b.addEventListener("click",function(){if(!S.drag)S.sel=p.id;applyPositions();});
    pieceLayer.appendChild(b);

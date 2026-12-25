@@ -15011,6 +15011,7 @@ if(!doc.hidden){
 Music.resume();FX.resume();SeaWater.resume();
 try{
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
+if(activeType==="snake"&&S._snakeHiddenPaused){S._snakeHiddenPaused=false;if(G.snake&&G.snake.resume)G.snake.resume(S);}
 if(activeType==="sea"&&!S.over&&S.turn==="foe")G.sea.aiTurn(S);
 if(activeType==="stroop"&&!S.over&&!S.busy){S.trialT0=Date.now();G.stroop.draw(S);}
 if(activeType==="react"&&!S.over&&S.phase==="idle"&&S.idx<S.rounds)G.react.startRound(S);
@@ -15024,7 +15025,7 @@ saveFull();Music.suspend();SeaWater.suspend();
 var S=Play.state,activeType=Play.stateType||Play.type;if(!S)return;
 try{
 if(activeType==="tetris"&&!S.over&&!S.paused)tzPause(S);
-if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused)G.snake.pause(S);else if(S._alive&&!S._over&&!S._paused&&G.snake.pause)G.snake.pause(S);}
+if(activeType==="snake"){if(S.sn&&!S.sn.over&&!S.sn.paused){S._snakeHiddenPaused=true;G.snake.pause(S);}else if(S._alive&&!S._over&&!S._paused&&G.snake.pause){S._snakeHiddenPaused=true;G.snake.pause(S);}}
 if(activeType==="react"&&!S.over){S._lifeToken=(S._lifeToken||0)+1;clearTimeout(S.timer);S.timer=0;if(S.phase!=="idle"){S.phase="idle";G.react.draw(S);}}
 if(activeType==="chain"&&!S.over){clearInterval(S.timer);clearInterval(S._h2);clearInterval(S.cdT);S.timer=0;S._h2=0;S.cdT=0;}
 if(activeType==="stroop"&&!S.over){clearInterval(S.timer);S.timer=0;}

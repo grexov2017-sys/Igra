@@ -34,6 +34,8 @@ jobs:
         run: node tests/render-engine.test.cjs
       - name: Test procedural realism engine
         run: node tests/realism-engine.test.cjs
+      - name: Verify winter menu realism and wooden holiday controls
+        run: node tests/winter-theme.test.cjs
       - name: Verify animated Santa sleigh welcome splash and greeting legibility
         run: node tests/welcome-splash.test.cjs
       - name: Verify Gems Canvas2D particle renderer integration

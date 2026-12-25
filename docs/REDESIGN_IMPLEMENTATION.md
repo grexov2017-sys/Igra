@@ -2014,3 +2014,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Portal Static Checks дополнен запуском physics tests и `node --check engines/physics-engine.js`.
 - Commits: engine `fe030a91826c5c2ae54862029654bedab2326abe`; HTML loader `f5f48547561549c9bcc053e34cd592efa20f3096`; CI `74b9ac07db606e6c14252e589c662b9a882d2f29`; test `6ec2c79aed852c586ab751633385ff4253d43573`.
 - Важно: это общая физическая основа, пока не интегрированная в каждую игру. Физику применять только там, где она соответствует жанру. CI для новых коммитов и mobile smoke на момент записи выполняются.
+
+
+### CI regression and standalone bundle correction — 2026-12-25
+- Portal Static Checks run `51761554687` failed only at `tests/standalone-build.test.cjs`: standalone HTML referenced neighboring `engines/physics-engine.js`, because `scripts/build-standalone.cjs` had not yet embedded the new engine.
+- Fixed builder to inline `engines/physics-engine.js` as `data-um-bundle="engines/physics-engine.js"` and expanded standalone test to require both bundle marker and `UMPhysicsEngine.createWorld`.
+- Correction commits: builder `cc013ce1e84c6f52176b7c2848b30d1d4ae275c7`; standalone assertion `b6104f4fa0ce532c94851e7b1c16f8d175c9471f`.
+- New CI run for these correction commits not yet confirmed at the time of this log. Earlier failures are not to be treated as passing; recheck current Actions status.

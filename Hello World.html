@@ -1583,7 +1583,8 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",start);else st
 <div class="sp-wish">🎄 С наступающим Новым годом! Пусть мысли будут ясными, реакции -- молниеносными, а победы -- лёгкими! ✨<em>Желаем крепкой памяти, спокойного внимания и удачи в каждом из 3000 уровней. Играйте всей семьёй -- и пусть каждый день приносит маленькую победу! 🎁</em></div>
 <div class="sp-b" id="spBar" role="progressbar" aria-label="Заставка приветствия" aria-valuetext="5 секунд"><i></i></div>
 <div class="sp-timer" id="spTimer">5 с</div>
-<div class="sp-hint">Заставка закроется автоматически -- успейте прочитать пожелание</div>
+<div class="sp-hint" id="spLoadHint">Подготовка игровых модулей · 0%</div>
+<div class="sp-load-error" id="spLoadError" role="alert" hidden><b>Не удалось подготовить игру</b><span id="spLoadErrorText"></span><button type="button" id="spLoadRetry">Повторить загрузку</button></div>
 <div class="sp-v" id="spVer"></div>
 </div>
 <script>
@@ -16645,10 +16646,16 @@ if(bar&&bar.firstElementChild)bar.firstElementChild.style.width="100%";
 if(hint)hint.textContent="✅ Всё готово · 100%";
 wait(380,killSplash);}},120);}
 (function(){try{var _fk=Music.forKey;Music.forKey=function(k){try{_fk.call(Music,k);}catch(e){}try{if(!Save.d.muted)Music.start();}catch(e){}};}catch(e){}})();
+var _startGateTimer=0;
 function startApp(){
 if(_booted)return;
+var gate=win.__UM_PRELOAD__;
+if(!gate||!gate.done){
+if(!_startGateTimer)_startGateTimer=setInterval(function(){var p=win.__UM_PRELOAD__;
+if(p&&p.error){clearInterval(_startGateTimer);_startGateTimer=0;return;}
+if(p&&p.done){clearInterval(_startGateTimer);_startGateTimer=0;startApp();}},120);
+return;}
 _booted=true;
-splashCountdown();
 try{if(win.__spSync)win.__spSync();}catch(e0){}
 try{txt($("#spVer"),"v"+VERSION+" · сборка "+BUILD);}catch(e){}
 try{txt($("#spName"),MAXLV+" уровней · "+Object.keys(META).length+" игр");}catch(e){}
@@ -24918,118 +24925,172 @@ try{if(/[?&#]locks\b/i.test(location.href))setTimeout(function(){if(api())panel(
 #splash .sp-b i{animation:none!important;transition:width .25s ease}
 #splash .sp-timer{display:none!important}
 #splash .sp-hint{min-height:16px;color:#bfe3ff;font-weight:800}
+#splash .sp-load-error{width:min(440px,90vw);margin:10px auto 0;padding:12px;border:1px solid #ff7b8b88;border-radius:14px;background:#210f20e8;color:#ffe7eb;display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.45;box-shadow:0 12px 36px #0008}
+#splash .sp-load-error[hidden]{display:none}
+#splash .sp-load-error b{color:#ffd2a3;font-size:13px}
+#splash .sp-load-error button{min-height:42px;border:0;border-radius:11px;background:linear-gradient(110deg,#22d3ee,#a78bfa);color:#071326;font-weight:900}
 </style>
 <script id="umPreloadJS">
-/* === [UM_PRELOAD v2] автозагрузка под заставкой: темы, музыка, словари, вода. Один индикатор. Ядро не трогает. === */
+/* UM_PRELOAD v3: real progress + mandatory game-module readiness gate. */
 (function(){
 "use strict";
-var W=window,D=document,A=null,t0=Date.now(),CAP=15000,MIN=5000,started=false,finished=false;
+var W=window,D=document,t0=Date.now(),MIN=5000,BOOT_WAIT=30000,started=false,finished=false;
 var MEDIA=W.__UM_MEDIA__||(W.__UM_MEDIA__={music:[]});
 var ST=W.__UM_PRELOAD__||(W.__UM_PRELOAD__={});
-ST.done=false;ST.pct=0;ST.label="Инициализация";ST.doneN=0;ST.total=0;
-var queue=[],running=0,MAXC=2,mo=null,iv=0;
+ST.done=false;ST.error="";ST.pct=0;ST.label="Подготовка загрузчика";ST.doneN=0;ST.total=0;ST.coreReady=false;ST.skippedN=0;
+var A=null,queue=[],running=0,MAXC=2,mo=null,iv=0,bootTimer=0;
+var app=D.getElementById("app"),sp=D.getElementById("splash");
+if(app){app.setAttribute("inert","");app.setAttribute("aria-hidden","true");}
 function api(){return A||(A=W.__UM_DEBUG__);}
-function guardOff(){return (finished&&Date.now()>=t0+MIN-100)||Date.now()-t0>CAP;}
-function release(){if(mo){try{mo.disconnect();}catch(e){}mo=null;}}
-function closeSplash(){var s=D.getElementById("splash");if(!s)return;
+function showFailure(message){
+if(finished)return;
+ST.error=String(message||"Неизвестная ошибка");ST.label="Ошибка загрузки: "+ST.error;
+var box=D.getElementById("spLoadError"),txt=D.getElementById("spLoadErrorText");
+if(txt)txt.textContent=ST.error;
+if(box)box.hidden=false;
+var hint=D.getElementById("spLoadHint");if(hint)hint.textContent=ST.label+" · "+Math.min(99,ST.pct||0)+"%";
+var retry=D.getElementById("spLoadRetry");
+if(retry&&!retry.__bound){retry.__bound=true;retry.addEventListener("click",function(){retry.disabled=true;retry.textContent="Перезапуск…";W.location.reload();});}
+}
+function coreMissing(){
+var a=api();
+if(!a)return "основное ядро приложения";
+var need=["DB","UM13","THM","Play","Screens","G","META"];
+for(var i=0;i<need.length;i++)if(!a[need[i]])return "системный модуль "+need[i];
+if(!Array.isArray(a.THM.list)||!a.THM.list.length)return "каталог графических тем";
+var keys=Object.keys(a.META);
+if(!keys.length)return "каталог игр";
+for(i=0;i<keys.length;i++){
+var key=keys[i],g=a.G[key];
+if(!g)return "игра «"+key+"»";
+if(typeof g.gen!=="function"||typeof g.draw!=="function")return "игровой модуль «"+key+"»";
+}
+if(!W.GameSlovolov)return "игровой файл «Филворд»";
+if(!D.querySelector('script[src="games/coloring.js"]'))return "файл альбома раскрасок";
+if(!D.querySelector('script[src="games/jigsaw-commons-catalog.js"]')||!D.querySelector('script[src="games/jigsaw-catalog.js"]'))return "файлы каталога пазлов";
+if(!D.querySelector('script[src="games/extra-games.js"]'))return "дополнительные игровые модули";
+return "";
+}
+function release(){if(mo){try{mo.disconnect();}catch(e){}mo=null;}if(iv){clearInterval(iv);iv=0;}if(bootTimer){clearTimeout(bootTimer);bootTimer=0;}}
+function closeSplash(){
+var s=D.getElementById("splash");if(!s)return;
 try{s.classList.add("off");}catch(e){}
-setTimeout(function(){try{if(s.parentNode)s.parentNode.removeChild(s);}catch(e){}},460);}
-function finish(){if(finished)return;finished=true;ST.done=true;ST.pct=100;ST.label="Готово";
-var wMs=Math.max(0,(t0+MIN)-Date.now())+350;
-setTimeout(function(){release();closeSplash();},wMs);}
-setTimeout(finish,CAP+500);
-var sp=D.getElementById("splash");
-function restore(n){if(!n)return;try{if(!n.parentNode)D.body.appendChild(n);
-n.classList.remove("off");n.style.opacity="";n.style.pointerEvents="";n.style.visibility="";}catch(e){}}
+setTimeout(function(){try{if(s.parentNode)s.parentNode.removeChild(s);}catch(e){}},460);
+}
+function finish(){
+if(finished||ST.error||!ST.coreReady||queue.length||running)return;
+finished=true;ST.done=true;ST.pct=100;ST.label="Все обязательные игровые файлы загружены";
+if(app){app.removeAttribute("inert");app.setAttribute("aria-hidden","false");}
+var hint=D.getElementById("spLoadHint");if(hint)hint.textContent="Все игровые модули готовы · 100%";
+var bar=D.getElementById("spBar");if(bar){bar.setAttribute("aria-valuenow","100");bar.setAttribute("aria-valuetext","Все игровые файлы загружены");if(bar.firstElementChild)bar.firstElementChild.style.width="100%";}
+var delay=Math.max(0,t0+MIN-Date.now())+350;
+setTimeout(function(){release();closeSplash();},delay);
+}
+function maybeFinish(){if(!queue.length&&!running&&ST.coreReady)finish();}
+function restore(n){if(!n)return;try{if(!n.parentNode)D.body.appendChild(n);n.classList.remove("off");n.style.opacity="";n.style.visibility="";n.style.pointerEvents="";}catch(e){}}
 if(sp&&W.MutationObserver){
-mo=new MutationObserver(function(ms){if(guardOff())return;
+mo=new MutationObserver(function(ms){if(finished)return;
 for(var i=0;i<ms.length;i++){var m=ms[i];
-if(m.type==="childList"){for(var j=0;j<m.removedNodes.length;j++){var n=m.removedNodes[j];
-if(n&&n.nodeType===1&&n.id==="splash"){restore(n);sp=n;}}}
-else if(m.target&&m.target.id==="splash"){
-if(m.target.classList.contains("off"))m.target.classList.remove("off");
-if(m.target.style.opacity==="0")m.target.style.opacity="";
-if(m.target.style.pointerEvents==="none")m.target.style.pointerEvents="none";}}});
+if(m.type==="childList"){for(var j=0;j<m.removedNodes.length;j++){var n=m.removedNodes[j];if(n&&n.nodeType===1&&n.id==="splash"){restore(n);sp=n;}}}
+else if(m.target&&m.target.id==="splash"&&m.target.classList.contains("off"))m.target.classList.remove("off");
+}});
 mo.observe(D.body,{childList:true});
-mo.observe(sp,{attributes:true,attributeFilter:["class","style"]});}
-iv=setInterval(function(){var s=D.getElementById("splash");
-if(!s){if(finished){clearInterval(iv);}return;}
-var bar=D.getElementById("spBar"),hint=s.querySelector(".sp-hint"),tm=D.getElementById("spTimer");
-if(tm&&tm.style.display!=="none")tm.style.display="none";
-var pct=Math.min(100,Math.round(ST.pct||0));
-if(bar&&bar.firstElementChild){bar.firstElementChild.style.animation="none";bar.firstElementChild.style.width=pct+"%";}
-if(hint)hint.textContent=(ST.label||"Подготовка")+" · "+pct+"%";},120);
-function bump(){ST.doneN++;ST.pct=ST.total?Math.min(99,Math.round(ST.doneN/ST.total*100)):99;
-pump();if(!queue.length&&!running)finish();}
-function pump(){while(running<MAXC&&queue.length){running++;(function(fn){fn(function(){running--;bump();});})(queue.shift().fn);}}
+mo.observe(sp,{attributes:true,attributeFilter:["class","style"]});
+}
+iv=setInterval(function(){
+var s=D.getElementById("splash");if(!s){if(finished)release();return;}
+var bar=D.getElementById("spBar"),hint=D.getElementById("spLoadHint");
+var pct=finished?100:Math.min(99,Math.max(0,Math.round(ST.pct||0)));
+if(bar){bar.setAttribute("aria-valuenow",String(pct));bar.setAttribute("aria-valuetext",ST.label+" · "+pct+"%");if(bar.firstElementChild){bar.firstElementChild.style.animation="none";bar.firstElementChild.style.width=pct+"%";}}
+if(hint&&!ST.error)hint.textContent=(ST.label||"Подготовка игровых модулей")+" · "+pct+"%";
+},120);
+function bump(){
+ST.doneN++;ST.pct=ST.total?Math.min(99,Math.round(ST.doneN/ST.total*100)):0;
+pump();maybeFinish();
+}
+function pump(){
+while(running<MAXC&&queue.length&&!ST.error){
+var task=queue.shift();running++;
+ST.label=task.label||"Загрузка игровых ресурсов";
+(function(t){
+var called=false;
+function next(err){if(called)return;called=true;running--;if(err){ST.skippedN++;}bump();}
+try{t.fn(next);}catch(e){next(e);}
+})(task);
+}
+}
+function taskCore(){return{label:"Проверка обязательных игровых файлов",fn:function(next){
+var began=Date.now();
+function check(){
+var missing=coreMissing();
+if(!missing){ST.coreReady=true;next();return;}
+ST.label="Загрузка: "+missing;
+if(Date.now()-began>BOOT_WAIT){showFailure("Не готов обязательный компонент: "+missing+". Игра заблокирована, пока файл не загрузится.");return;}
+setTimeout(check,180);
+}
+check();
+}};}
 function blobGet(id,cb){var a=api();if(!a||!a.DB||!a.DB.tx){cb(null);return;}
-try{a.DB.tx("imgs","readonly",function(st){try{var rq=st.get(id);
-rq.onsuccess=function(){var r=rq.result;cb(r&&r.blob?r.blob:null);};
-rq.onerror=function(){cb(null);};}catch(e){cb(null);}});}catch(e){cb(null);}}
-function blobPut(id,b){var a=api();if(!a||!a.DB)return;
-try{a.DB.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:b,ts:Date.now()});}catch(e){}});}catch(e){}}
+try{a.DB.tx("imgs","readonly",function(st){try{var rq=st.get(id);rq.onsuccess=function(){var r=rq.result;cb(r&&r.blob?r.blob:null);};rq.onerror=function(){cb(null);};}catch(e){cb(null);}});}catch(e){cb(null);}}
+function blobPut(id,b){var a=api();if(!a||!a.DB)return;try{a.DB.tx("imgs","readwrite",function(st){try{st.put({id:id,blob:b,ts:Date.now()});}catch(e){}});}catch(e){}}
 function setMusic(i,b){try{if(!MEDIA.music[i])MEDIA.music[i]=URL.createObjectURL(b);}catch(e){}}
-function grab(u,ms){return new Promise(function(res,rej){var ac=W.AbortController?new AbortController():null;
+function grab(u,ms){return new Promise(function(res,rej){var ac=W.AbortController?new W.AbortController():null;
 var to=setTimeout(function(){try{if(ac)ac.abort();}catch(e){}rej(new Error("timeout"));},ms||12000);
-fetch(u,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);
-if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(b){
-if(!b||b.size<64)throw new Error("empty");res(b);})["catch"](function(e){clearTimeout(to);rej(e);});});}
-function chain(us,ms){return new Promise(function(res,rej){var i=0;
-(function n(){if(i>=us.length){rej(new Error("all"));return;}grab(us[i++],ms).then(res)["catch"](n);})();});}
-function taskTheme(t,kind){return{fn:function(next){var id=t.id+":"+kind;
-blobGet(id,function(b){if(b){next();return;}
-try{api().THM.pic(t,kind,function(){next();});}catch(e){next();}});}};}
+W.fetch(u,{cache:"force-cache",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.blob();}).then(function(b){if(!b||b.size<64)throw new Error("empty");res(b);})["catch"](function(e){clearTimeout(to);rej(e);});});}
+function chain(us,ms){return new Promise(function(res,rej){var i=0;(function n(){if(i>=us.length){rej(new Error("all sources failed"));return;}grab(us[i++],ms).then(res)["catch"](n);})();});}
+function taskTheme(t,kind){return{label:"Загрузка темы «"+t.id+"» · "+(kind==="bg"?"фон":"обои"),fn:function(next){
+var id=t.id+":"+kind;blobGet(id,function(b){if(b){next();return;}try{api().THM.pic(t,kind,function(){next();});}catch(e){next(e);}});
+}};}
 var MN=["menu/menu-loop.mp3","gameplay/level-loop.mp3","gameplay/logic-loop.mp3","gameplay/words-loop.mp3","gameplay/arcade-loop.mp3"];
-function taskMusic(i){return{fn:function(next){var id="music:"+i;
-var us=["assets/audio/music/"+MN[i]];
+function taskMusic(i){return{label:"Загрузка музыки · дорожка "+(i+1),fn:function(next){
+var id="music:"+i,us=["assets/audio/music/"+MN[i]];
 blobGet(id,function(b){if(b){setMusic(i,b);next();return;}
-chain(us,15000).then(function(bb){blobPut(id,bb);setMusic(i,bb);next();})["catch"](function(){next();});});}};}
-function taskW5(){var fired=false;return{fn:function(next){
-var once=function(){if(!fired){fired=true;next();}};
-setTimeout(once,CAP);
-(function waitW(){var w=W.__w5DictPro;
-if(w&&w.topUp){try{w.topUp(false);}catch(e){}
+chain(us,15000).then(function(bb){blobPut(id,bb);setMusic(i,bb);next();})["catch"](function(){next(new Error("музыка недоступна — будет использован тихий режим"));});});
+}};}
+function taskW5(){return{label:"Подготовка словаря",fn:function(next){
+var fired=false,once=function(err){if(!fired){fired=true;next(err);}};
+setTimeout(function(){once(new Error("словарь не успел обновиться — используется сохранённый набор"));},15000);
+(function waitW(){var w=W.__w5DictPro;if(w&&w.topUp){try{w.topUp(false);}catch(e){}
 (function poll(){var s=null;try{s=w.stats?w.stats():null;}catch(e){}
-if(!s||!s.busy||Date.now()-t0>CAP){once();return;}
-setTimeout(poll,350);})();
-return;}
-if(Date.now()-t0>4000){once();return;}
+if(!s||!s.busy){once();return;}setTimeout(poll,350);})();return;}
+if(Date.now()-t0>8000){once(new Error("внешний словарь недоступен — используется локальный набор"));return;}
 setTimeout(waitW,200);})();}};}
-function taskSlv(){return{fn:function(next){
+function taskSlv(){return{label:"Загрузка словаря для «Филворда»",fn:function(next){
 var DK="slovolov_dict_v2",KM="slovolov_dict_meta_v2",m=null;
 try{m=JSON.parse(localStorage.getItem(KM)||"null");}catch(e){}
 if(m&&m.ts&&Date.now()-m.ts<6048e5&&(m.n||0)>500){next();return;}
 var HN="https://raw.githubusercontent.com/Harrix/Russian-Nouns/master/dist/russian_nouns.txt";
-chain([HN,"https://cdn.jsdelivr.net/gh/Harrix/Russian-Nouns@master/dist/russian_nouns.txt",
-"https://api.allorigins.win/raw?url="+encodeURIComponent(HN)],15000)
-.then(function(b){return b.text();}).then(function(tx){
-var seen={},out=[];tx.split(/\r?\n/).forEach(function(l){
-var w=l.trim().toUpperCase().replace(/Ё/g,"Е");
-if(w.length>=3&&w.length<=10&&/^[А-Я]{3,10}$/.test(w)&&!seen[w]){seen[w]=1;out.push(w);}});
-if(out.length>500){try{localStorage.setItem(DK,out.join(","));
-localStorage.setItem(KM,JSON.stringify({ts:Date.now(),n:out.length,src:"preloader"}));}catch(e){}}
-next();})["catch"](function(){next();});}};}
-function taskWater(k){var id="water:"+k+":w3";
-var us=[k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png"];
-return{fn:function(next){blobGet(id,function(b){if(b){next();return;}
-chain(us,15000).then(function(bb){blobPut(id,bb);next();})["catch"](function(){next();});});}};}
-function build(){var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile.theme,curT=null,i;
+chain([HN,"https://cdn.jsdelivr.net/gh/Harrix/Russian-Nouns@master/dist/russian_nouns.txt","https://api.allorigins.win/raw?url="+encodeURIComponent(HN)],15000)
+.then(function(b){return b.text();}).then(function(tx){var seen={},out=[];
+tx.split(/\r?\n/).forEach(function(l){var w=l.trim().toUpperCase().replace(/Ё/g,"Е");if(w.length>=3&&w.length<=10&&/^[А-Я]{3,10}$/.test(w)&&!seen[w]){seen[w]=1;out.push(w);}});
+if(out.length>500){try{localStorage.setItem(DK,out.join(","));localStorage.setItem(KM,JSON.stringify({ts:Date.now(),n:out.length,src:"preloader"}));}catch(e){}}
+next();})["catch"](function(){next(new Error("внешний словарь недоступен — используется локальный набор"));});}};}
+function taskWater(k){var id="water:"+k+":w3",url=k==="caustics"?"assets/images/games/water/caustics.png":"assets/images/games/water/normal.png";
+return{label:"Загрузка текстуры воды · "+(k==="caustics"?"блики":"нормали"),fn:function(next){
+blobGet(id,function(b){if(b){next();return;}chain([url],15000).then(function(bb){blobPut(id,bb);next();})["catch"](function(){next(new Error("локальная текстура воды не найдена"));});});
+}};}
+function build(){
+var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile&&a.UM13.profile.theme,curT=null,i;
 for(i=0;i<list.length;i++)if(list[i].id===cur)curT=list[i];
+queue.push(taskCore());
 if(curT){queue.push(taskTheme(curT,"bg"));queue.push(taskTheme(curT,"sw"));}
 for(i=0;i<list.length;i++)if(list[i]!==curT)queue.push(taskTheme(list[i],"sw"));
-for(i=0;i<list.length;i++){var t=list[i];
-if(t!==curT&&(!t.c||a.UM13.profile.unl["theme:"+t.id]))queue.push(taskTheme(t,"bg"));}
+for(i=0;i<list.length;i++){var t=list[i];if(t!==curT&&(!t.c||a.UM13.profile.unl["theme:"+t.id]))queue.push(taskTheme(t,"bg"));}
 for(i=0;i<5;i++)queue.push(taskMusic(i));
-queue.push(taskW5());queue.push(taskSlv());
-queue.push(taskWater("caustics"));queue.push(taskWater("normal"));
+queue.push(taskW5());queue.push(taskSlv());queue.push(taskWater("caustics"));queue.push(taskWater("normal"));
 ST.total=queue.length;
 for(i=0;i<5;i++)(function(q){blobGet("music:"+q,function(b){if(b)setMusic(q,b);});})(i);
-ST.label="Очередь собрана";pump();pump();}
+pump();
+}
 function boot(){if(started)return;started=true;
-(function w(){var a=api();
-if(a&&a.THM&&a.DB&&a.UM13){build();return;}
-if(Date.now()-t0>7000){finish();return;}
-setTimeout(w,150);})();}
+var began=Date.now();
+(function waitCore(){var a=api();
+if(a&&a.THM&&a.DB&&a.UM13){try{build();}catch(e){showFailure("Ошибка подготовки ресурсов: "+(e&&e.message||e));}return;}
+if(Date.now()-began>BOOT_WAIT){showFailure("Основное ядро приложения не загрузилось. Игра остаётся заблокированной.");return;}
+ST.label="Загрузка основного ядра приложения";
+setTimeout(waitCore,180);
+})();
+}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>

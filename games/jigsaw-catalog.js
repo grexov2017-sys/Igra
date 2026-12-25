@@ -108,52 +108,14 @@ function scheduledFetch(url){
  return job;
 }
 function search(themeId,page,variant){
- var t=theme(themeId),v=Math.max(0,Math.min(MAX_VARIANTS-1,Number(variant)||0)),query=t.variants[v]||t.query,key=t.id+":"+v+":"+page;
- if(cache[key])return Promise.resolve(cache[key]);if(inflight[key])return inflight[key];
- var params=new URLSearchParams({q:query,page:String(page),page_size:String(PAGE_SIZE),license_type:"commercial",size:"large",mature:"false",filter_dead:"true"});
- inflight[key]=scheduledFetch(API+"?"+params.toString()).then(function(response){if(!response.ok)throw new Error(response.status===429?"Каталог временно ограничил запросы. Попробуйте позже.":"Не удалось загрузить каталог изображений ("+response.status+").");return response.json();}).then(function(data){
-  var rows=(data.results||[]).map(function(x){return normalize(x,t);}).filter(Boolean),seen=Object.create(null);
-  rows=rows.filter(function(x){if(seen[x.id])return false;seen[x.id]=1;return true;});
-  var result={theme:t.id,query:query,variant:v,page:page,pageCount:Number(data.page_count)||1,resultCount:Number(data.result_count)||0,items:rows,requested:PAGE_SIZE,target:TARGET};
-  cache[key]=result;delete inflight[key];return result;
- }).catch(function(error){delete inflight[key];throw error;});
- return inflight[key];
+ var t=theme(themeId),previous=collected[t.id];
+ if(previous&&previous.complete)return Promise.resolve({theme:t.id,query:"server-seed",variant:0,page:1,pageCount:1,resultCount:previous.uniqueCount,items:previous.items.slice(),requested:previous.uniqueCount,target:TARGET});
+ return Promise.reject(new Error("Серверный каталог пазлов не загружен полностью. Внешний поиск отключён."));
 }
 function collectTheme(themeId){
  var t=theme(themeId),previous=collected[t.id];
- if(collecting[t.id])return collecting[t.id];
  if(previous&&previous.complete)return Promise.resolve(previous);
- var unique=Object.create(null),items=[],stats=previous&&Array.isArray(previous.queries)?previous.queries.slice():[],chain=Promise.resolve();
- if(previous&&Array.isArray(previous.items))previous.items.forEach(function(item){if(item&&item.theme===t.id&&typeof item.id==="string"&&!unique[item.id]){unique[item.id]=true;items.push(item);}});
- function add(rows){rows.forEach(function(item){if(items.length<TARGET&&!unique[item.id]&&!globallyClaimed[item.id]){unique[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);}});}
- function savePartial(){var result={theme:t.id,name:t.name,target:TARGET,items:items.slice(),uniqueCount:items.length,complete:items.length>=TARGET,queries:stats.slice(),shortfall:Math.max(0,TARGET-items.length)};collected[t.id]=result;persistCollections();return result;}
- for(var variant=0;variant<MAX_VARIANTS;variant++)(function(v){
-  chain=chain.then(function(){
-   if(items.length>=TARGET)return null;
-   var firstStat=stats.find(function(x){return x.variant===v&&x.page===1&&Number(x.pageCount)>0;});
-   var firstPromise=firstStat?Promise.resolve({pageCount:Number(firstStat.pageCount),resultCount:Number(firstStat.available)||0}):search(t.id,1,v).then(function(first){
-    stats.push({variant:v,page:1,pageCount:first.pageCount,available:first.resultCount});
-    add(first.items);return first;
-   });
-   return firstPromise.then(function(first){
-    var last=Math.min(Number(first.pageCount)||1,5),pages=Promise.resolve();
-    for(var p=2;p<=last;p++)(function(page){
-     pages=pages.then(function(){
-      if(items.length>=TARGET)return null;
-      var saved=stats.find(function(x){return x.variant===v&&x.page===page&&Number(x.pageCount)>0;});
-      if(saved)return null;
-      return search(t.id,page,v).then(function(result){
-       stats.push({variant:v,page:page,pageCount:result.pageCount,available:result.resultCount});add(result.items);
-      });
-     });
-    })(p);
-    return pages;
-   });
-  });
- })(variant);
- var task=chain.then(savePartial).catch(function(error){if(items.length)savePartial();throw error;});
- collecting[t.id]=task.then(function(result){delete collecting[t.id];return result;},function(error){delete collecting[t.id];throw error;});
- return collecting[t.id];
+ return Promise.reject(new Error("Серверный каталог «"+t.name+"» не готов: требуется 100 проверенных изображений."));
 }
 function collectAll(onProgress){
  var results=[],chain=Promise.resolve();

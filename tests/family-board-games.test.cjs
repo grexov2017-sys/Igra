@@ -42,3 +42,20 @@ sl=g.applySnakesRoll(sl,6);assert.equal(sl.positions[1],6,"square 16 slides down
 let bounce=g.snakesInitial(2);bounce.positions[0]=98;bounce=g.applySnakesRoll(bounce,3);assert.equal(bounce.positions[0],98,"overshooting 100 leaves the token in place");
 let win=g.snakesInitial(2);win.positions[0]=99;win=g.applySnakesRoll(win,1);assert.deepEqual(win.outcome,{type:"win",winner:0});assert.throws(()=>g.applySnakesRoll(win,1),/завершена/);
 console.log("Family board games: Reversi, Gomoku and Snakes and Ladders rules: OK");
+
+let deck=g.createDominoState(2).hands;
+let order=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)order.push({id:a+"-"+b,a,b});
+let domino=g.createDominoState(2,order);
+assert.equal(domino.hands[0].length,7);assert.equal(domino.hands[1].length,7);assert.equal(domino.drawPile.length,14);
+assert.equal(domino.openingTileId,"6-6","highest double opens");
+assert.throws(()=>g.createDominoState(5),/от 2 до 4/);
+assert.throws(()=>g.applyDominoOpening(domino,"0-0",domino.currentPlayer),/старший дубль/);
+domino=g.applyDominoOpening(domino,"6-6",domino.currentPlayer);
+assert.equal(domino.chain.length,1);assert.equal(domino.chain[0].a,6);assert.equal(domino.currentPlayer,1);
+assert.deepEqual(g.dominoLegalMoves(domino).map(m=>m.tileId),["0-6","1-6","2-6","3-6","4-6","5-6"]);
+assert.throws(()=>g.applyDominoPlace(domino,"0-0","left",1),/не подходит/);
+domino=g.applyDominoPlace(domino,"0-6","right",1);
+assert.equal(domino.chain.at(-1).b,6,"right endpoint orientation is normalized");
+assert.equal(domino.hands[1].length,6);
+assert.throws(()=>g.applyDominoPlace(domino,"1-6","right",1),/другого игрока/);
+console.log("Family board games: Domino double-six dealing, opening double, legal placement and endpoint orientation: OK");

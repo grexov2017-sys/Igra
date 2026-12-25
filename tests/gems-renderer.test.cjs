@@ -20,7 +20,7 @@ const effects=html.slice(burstAt,armAt);
 assert.match(effects,/S\._fxProfile\.maxParticles/,"particle count must obey device quality budget");
 assert.match(effects,/S\._fxProfile\.reducedMotion/,"reduced-motion must suppress beam effects");
 
-const buildAt=html.lastIndexOf("function build(S){",start);
+const buildAt=html.indexOf("function build(S){\\nvar avail=Math.min(width()-8,560);");
 assert.ok(buildAt>=0,"Gems UI builder must exist");
 assert.match(html.slice(buildAt,buildAt+240),/S\._fxRenderer\.dispose\(\)/,"rebuild must dispose the previous canvas renderer");
 const stopAt=html.indexOf("stop:function(S){",armAt);

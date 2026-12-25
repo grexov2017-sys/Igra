@@ -24,7 +24,8 @@ jobs:
           mkdir -p vendor
           cp .server-build/node_modules/three-r128/build/three.min.js vendor/three-r128.min.js
           cp .server-build/node_modules/three/build/three.module.js vendor/three.module.js
-          .server-build/node_modules/.bin/esbuild scripts/supabase-client-entry.mjs --bundle --format=esm --platform=browser --legal-comments=external --outfile=vendor/supabase-js.mjs
+          cp scripts/supabase-client-entry.mjs .server-build/entry.mjs
+          .server-build/node_modules/.bin/esbuild .server-build/entry.mjs --bundle --format=esm --platform=browser --legal-comments=external --outfile=vendor/supabase-js.mjs
           cp .server-build/node_modules/three-r128/LICENSE vendor/THREE-r128-LICENSE.txt
           cp .server-build/node_modules/three/LICENSE vendor/THREE-r160-LICENSE.txt
           cp .server-build/node_modules/@supabase/supabase-js/LICENSE vendor/SUPABASE-JS-LICENSE.txt

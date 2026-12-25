@@ -1866,3 +1866,11 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Workflow опубликовал свежий dist/Igra-standalone.html коммитом 6803af154be45394871c529c5c0af7239375bbdf. Проверенный файл: 3 316 100 символов, blob SHA fa7a7b79c207c089b9ee25d8940a5e08eba3be93; содержит um18.nono.campaign.v1 и UMJigsawCommonsSeed. URL: https://raw.githubusercontent.com/grexov2017-sys/Igra/6803af154be45394871c529c5c0af7239375bbdf/dist/Igra-standalone.html
 - Ограничения: это автоматизированный Chromium smoke, не физическая Android Chrome/WebView-приёмка. Backend/Supabase и пользовательские данные не менялись. До backend этапа остаются физическая Android-приёмка и security gate.
 - Следующий кандидат: аудит «Спичек». Уже имеющиеся тесты подтверждают 3 000 уникальных уровней с проверенными решениями, подсветку исходной и целевой позиций, подъём спички и эффект огня, а также очистку отложенных callback. Визуальный экран победы пока использует общий Play.win, без отдельной анимации мозга с кубком; перед изменением защищённого блока требуется явная разблокировка matches.
+
+
+### Matchstick multi-step hint regression — 2026-12-25
+
+- Fixed `mtFixJS` hint rendering in `Hello World.html`. Multi-move campaign solutions are now previewed sequentially; each preview renders the intermediate board and highlights the current source/destination pair. Normal hints never mutate the live puzzle. Matching history prefixes resume at the remaining solution step; divergent history does not reuse a stale expected move.
+- The third hint still applies the full remaining verified path, one legal move at a time, and completes through the existing win handler. Preview timers are isolated and cleared on completion/stop; tapping during preview cancels it safely. No storage keys or generator rules changed.
+- Added `tests/matches-hints.test.cjs` for complete multi-step preview, no mutation during preview, and full auto-solve on the third hint.
+- Commits: source `0dc0cdfea0844782e6668d5f310e1c7cdaa92f17`; focused test `273cf699cf4ebd174d594942bd4f70f63ca87aed`; plan `5ab586e29250381727270a64d332f39ccd44180b`. Awaiting current CI workflow results; no runtime/Android acceptance claim is made.

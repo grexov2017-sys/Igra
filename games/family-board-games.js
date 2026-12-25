@@ -193,6 +193,66 @@ if(progress>=57)return[7,7];
 if(progress>=52)return LUDO_HOME[player][Math.min(5,progress-52)];
 return LUDO_PATH[(LUDO_STARTS[player]+progress)%52];
 }
+
+function mountDomino(){
+var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
+var stage=D.getElementById("stage");if(!stage)return false;
+var nav=D.getElementById("umPortalNav");if(nav)nav.hidden=true;D.body.classList.remove("um-portal-on");
+var playerCount=2,mode="draw",state=createDominoState(playerCount),selectedTileId=null;
+function reset(){state=createDominoState(playerCount);if(mode==="block")state.drawPile=[];selectedTileId=null;}
+function node(tag,cls,txt){var e=D.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function render(){
+stage.innerHTML="";
+var root=node("section","um-family-board-screen um-domino-screen");
+var top=node("div","um-fbg-top"),back=node("button","um-fbg-back","← Семейный клуб");back.type="button";back.addEventListener("click",function(){if(W.Screens&&W.Screens.family)W.Screens.family();});top.appendChild(back);top.appendChild(node("span","um-fbg-status","● ЛОКАЛЬНО · 2–4 ИГРОКА"));root.appendChild(top);
+root.appendChild(node("h1","um-fbg-title","Домино"));
+var status=state.outcome?(state.outcome.type==="draw"?"🤝 Ничья по очкам!":"🏆 Победил игрок "+(state.outcome.winner+1)+"!"):(state.chain.length?"Ход игрока "+(state.currentPlayer+1):"Начинает игрок "+(state.currentPlayer+1));
+root.appendChild(node("p","um-fbg-turn",status));
+var settings=node("div","um-domino-settings");
+var playersLabel=node("label","","Игроков: "),players=node("select","");
+for(var n=2;n<=4;n++){var po=node("option","",String(n));po.value=String(n);if(n===playerCount)po.selected=true;players.appendChild(po);}
+players.disabled=state.turns>0;players.addEventListener("change",function(){playerCount=Number(players.value);reset();render();});playersLabel.appendChild(players);settings.appendChild(playersLabel);
+var modeLabel=node("label","","Правила: "),modeSelect=node("select","");
+[["draw","Добор"],["block","Блок"].forEach?null:null].filter(Boolean);
+var modeOptions=[["draw","Добор"],["block","Блок"]];
+modeOptions.forEach(function(v){var o=node("option","",v[1]);o.value=v[0];if(mode===v[0])o.selected=true;modeSelect.appendChild(o);});
+modeSelect.disabled=state.turns>0;modeSelect.addEventListener("change",function(){mode=modeSelect.value;reset();render();});modeLabel.appendChild(modeSelect);settings.appendChild(modeLabel);root.appendChild(settings);
+var scores=node("div","um-domino-scores");
+for(var p=0;p<state.playerCount;p++){var score=node("div","um-domino-score"+(p===state.currentPlayer&&!state.outcome?" active":""));score.appendChild(node("b","","Игрок "+(p+1)));score.appendChild(node("small","",state.hands[p].length+" костяшек"));if(state.outcome&&state.outcome.pips)score.appendChild(node("small",""," · "+state.outcome.pips[p]+" очков"));scores.appendChild(score);}
+root.appendChild(scores);
+var chainBox=node("div","um-domino-chain-wrap");chainBox.setAttribute("aria-label","Цепочка домино");
+if(!state.chain.length){chainBox.appendChild(node("p","um-fbg-help","Цепочка пока пуста. Первым выставляется старший дубль или старшая костяшка."));}
+else{var chain=node("div","um-domino-chain");state.chain.forEach(function(t){var tile=node("div","um-domino-tile");tile.appendChild(node("span","",String(t.a)));tile.appendChild(node("i","",""));tile.appendChild(node("span","",String(t.b)));chain.appendChild(tile);});chainBox.appendChild(chain);var ends=node("div","um-domino-ends");ends.appendChild(node("span","","Левый край: "+state.chain[0].a));ends.appendChild(node("span","","Правый край: "+state.chain[state.chain.length-1].b));chainBox.appendChild(ends);}
+root.appendChild(chainBox);
+var handBox=node("div","um-domino-hand-wrap");
+handBox.appendChild(node("h2","um-domino-subtitle",state.outcome?"Партия завершена":"Рука игрока "+(state.currentPlayer+1)));
+var hand=node("div","um-domino-hand");
+var currentHand=state.hands[state.currentPlayer],legal=state.chain.length?dominoLegalMoves(state,state.currentPlayer):[];
+currentHand.forEach(function(t){
+var playable=state.chain.length?legal.some(function(m){return m.tileId===t.id;}):t.id===state.openingTileId;
+var tile=node("button","um-domino-hand-tile"+(playable?" playable":"")+(selectedTileId===t.id?" selected":""),t.a+" | "+t.b);tile.type="button";tile.disabled=!!state.outcome||!playable;tile.setAttribute("aria-label","Костяшка "+t.a+" и "+t.b+(playable?", можно сыграть":""));
+tile.addEventListener("click",function(){if(!state.chain.length){try{state=applyDominoOpening(state,t.id,state.currentPlayer);selectedTileId=null;render();}catch(e){if(W.toast)W.toast(e.message);}return;}var moves=legal.filter(function(m){return m.tileId===t.id;});if(moves.length===1){try{state=applyDominoPlace(state,t.id,moves[0].side,state.currentPlayer);selectedTileId=null;render();}catch(e){if(W.toast)W.toast(e.message);}}else{selectedTileId=selectedTileId===t.id?null:t.id;render();}});
+hand.appendChild(tile);
+});
+if(!currentHand.length)hand.appendChild(node("p","um-fbg-help","В руке нет костяшек."));
+handBox.appendChild(hand);
+if(selectedTileId){var moves=legal.filter(function(m){return m.tileId===selectedTileId;}),choose=node("div","um-domino-side-choice");choose.appendChild(node("span","","Куда поставить?"));moves.forEach(function(m){var b=node("button","um-portal-btn primary",m.side==="left"?"← Слева":"Справа →");b.type="button";b.addEventListener("click",function(){try{state=applyDominoPlace(state,selectedTileId,m.side,state.currentPlayer);selectedTileId=null;render();}catch(e){if(W.toast)W.toast(e.message);}});choose.appendChild(b);});handBox.appendChild(choose);}
+root.appendChild(handBox);
+var actions=node("div","um-fbg-actions");
+if(!state.outcome&&!state.chain.length){var open=node("button","um-portal-btn primary","Выложить начальную костяшку · "+state.openingTileId);open.type="button";open.addEventListener("click",function(){try{state=applyDominoOpening(state,state.openingTileId,state.currentPlayer);render();}catch(e){if(W.toast)W.toast(e.message);}});actions.appendChild(open);}
+else if(!state.outcome&&!legal.length){
+if(mode==="draw"&&state.drawPile.length){var draw=node("button","um-portal-btn primary","Взять костяшку · осталось "+state.drawPile.length);draw.type="button";draw.addEventListener("click",function(){try{state=applyDominoDraw(state,state.currentPlayer);selectedTileId=null;render();}catch(e){if(W.toast)W.toast(e.message);}});actions.appendChild(draw);}
+else{var pass=node("button","um-portal-btn primary","Пропустить ход");pass.type="button";pass.addEventListener("click",function(){try{state=applyDominoPass(state,state.currentPlayer);selectedTileId=null;render();}catch(e){if(W.toast)W.toast(e.message);}});actions.appendChild(pass);}
+}
+var restart=node("button","um-portal-btn","↻ Новая партия");restart.type="button";restart.addEventListener("click",function(){reset();render();});actions.appendChild(restart);root.appendChild(actions);
+var help=state.outcome?"Победитель определяется по пустой руке; если партия заблокирована — выигрывает игрок с наименьшей суммой очков.":!state.chain.length?"Найдите подсвеченную начальную костяшку и выставьте её.":legal.length?"Выберите подходящую костяшку. Если она подходит к обоим краям, выберите сторону.":mode==="draw"&&state.drawPile.length?"Подходящих костяшек нет — берите из запаса, пока не появится ход.":"Подходящих костяшек нет, запас пуст — пропустите ход.";
+root.appendChild(node("p","um-fbg-help",help));
+var counts=node("p","um-domino-stock","В запасе: "+state.drawPile.length+" · Ход сделан: "+state.turns);root.appendChild(counts);
+stage.appendChild(root);stage.scrollTop=0;
+}
+render();return true;
+}
+
 function mountLudo(){
 var W=typeof window!=="undefined"?window:null,D=W&&W.document;if(!W||!D)return false;
 var stage=D.getElementById("stage");if(!stage)return false;
@@ -307,6 +367,6 @@ snakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
 ludoInitial:ludoInitial,ludoSquare:ludoSquare,ludoLegalMoves:ludoLegalMoves,applyLudoRoll:applyLudoRoll,applyLudoMove:applyLudoMove,
 createDominoState:createDominoState,dominoLegalMoves:dominoLegalMoves,applyDominoOpening:applyDominoOpening,applyDominoPlace:applyDominoPlace,applyDominoDraw:applyDominoDraw,applyDominoPass:applyDominoPass,
 startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},
-startSnakesLadders:mountSnakesLadders,startLudo:mountLudo
+startSnakesLadders:mountSnakesLadders,startLudo:mountLudo,startDomino:mountDomino
 };
 });

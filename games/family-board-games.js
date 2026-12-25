@@ -80,7 +80,7 @@ var status=state.outcome?"🏆 Победил игрок "+(state.outcome.winner
 var settings=node("label","um-snakes-settings","Игроков: "),select=node("select","");for(var n=2;n<=4;n++){var opt=node("option","",String(n));opt.value=String(n);if(n===state.playerCount)opt.selected=true;select.appendChild(opt);}select.disabled=state.turns>0;select.addEventListener("change",function(){state=snakesInitial(Number(select.value));render();});settings.appendChild(select);root.appendChild(settings);
 var board=node("div","um-snakes-board");board.setAttribute("role","grid");board.setAttribute("aria-label","Игровое поле от 1 до 100");
 for(var row=0;row<10;row++)for(var col=0;col<10;col++){
-var num=row%2===0?100-row*10-col:91-row*10+col,cell=node("div","um-snakes-cell"+(SNAKES_LADDERS[num]?(SNAKES_LADDERS[num]>num?" ladder":" snake"):""));cell.setAttribute("role","gridcell");cell.appendChild(node("span","um-snakes-number",String(num)));
+var num=row%2===0?100-row*10-col:91-row*10+col,cell=node("div","um-snakes-cell"+(SNAKES_LADDERS[num]?(SNAKES_LADDERS[num]>num?" ladder":" snake"):""));cell.setAttribute("role","gridcell");cell.setAttribute("data-square",String(num));cell.appendChild(node("span","um-snakes-number",String(num)));
 var tokens=node("span","um-snakes-tokens");state.positions.forEach(function(pos,p){if(pos===num)tokens.appendChild(node("i","um-snakes-token",""+(p+1)));});cell.appendChild(tokens);
 if(SNAKES_LADDERS[num])cell.appendChild(node("small","um-snakes-jump",SNAKES_LADDERS[num]>num?"↗ "+SNAKES_LADDERS[num]:"↘ "+SNAKES_LADDERS[num]));board.appendChild(cell);
 }

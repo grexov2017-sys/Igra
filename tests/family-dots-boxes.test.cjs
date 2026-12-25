@@ -18,7 +18,7 @@ assert.equal(s.currentPlayer,2,"closing a box grants an extra turn");
 assert.equal(g.edgeCount(s),4);
 let m=g.createState(2);
 const seq=[["h",0,0,1],["v",0,0,2],["h",1,0,1],["v",0,1,2],["h",0,1,1],["v",0,2,2],["h",1,1,1],["v",1,1,2],["h",2,0,1],["v",1,0,2],["h",2,1,1],["v",1,2,2]];
-for(const [type,row,col,p] of seq)m=g.applyMove(m,{type,row,col},p);
+for(const [type,row,col] of seq)m=g.applyMove(m,{type,row,col},m.currentPlayer);
 assert.equal(m.moves,12);
 assert.ok(m.outcome&&m.outcome.type==="finished","filled 2x2 board ends the game");
 assert.equal(m.scores[1]+m.scores[2],4,"all boxes are scored exactly once");

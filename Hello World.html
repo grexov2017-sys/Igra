@@ -9531,9 +9531,7 @@ Three.js r128 UMD (CDN фолбэки), physicallyCorrectLights как r160.
 ============================================================ */
 var Chess3D=(function(){
 var T3=null,libS=0,libQ=[];
-var URLS=["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
-"https://unpkg.com/three@0.128.0/build/three.min.js"];
+var URLS=["https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/three-r128.min.js"];
 function flush(ok){var q=libQ;libQ=[];for(var i=0;i<q.length;i++){try{q[i](ok);}catch(e){}}}
 function need(cb){if(libS===2)return cb(true);if(libS===3)return cb(false);libQ.push(cb);if(libS===1)return;libS=1;tryAt(0);}
 function tryAt(i){if(i>=URLS.length){libS=3;flush(false);return;}

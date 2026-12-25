@@ -1974,3 +1974,12 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 
 ### Gems — первая миграция частиц на общий Canvas2D renderer
 В `Hello World.html` частицы и лучи Gems переведены на `UMAnimationEngine.createCanvas`; старый ручной RAF удалён, шаг симуляции использует delta time, число частиц ограничивается профилем качества, а reduced-motion отключает декоративные частицы. Renderer освобождается при пересборке UI и остановке игры. Добавлен отдельный регрессионный тест и CI шаг.
+
+
+### Общий процедурный realism engine и параллельный CI — 2026-12-25
+- Создан `engines/realism-engine.js` поверх существующих render/animation modules; не создавались дублирующие движки.
+- Реализованы детерминированные палитры 10 кораблей и общие примитивы Canvas2D: объёмный корабль, фасеточный кристалл, трава, горящая спичка, мозг/кубок и частицы огня/дыма.
+- `Hello World.html` подключает модуль; верфь использует новый рендер кораблей, а огонь попадания Морского боя передан в общий `createFire` с автоматической очисткой.
+- `scripts/build-standalone.cjs` встраивает новый движок; Portal Static workflow запускает `tests/realism-engine.test.cjs`.
+- Статус проверки: CI запущен новым коммитом; до завершения Actions и browser smoke интеграцию не считать принятой. Реальный Android/WebView тест не выполнялся.
+- Ограничение: примитивы процедурные Canvas2D, не фотореалистичные 3D assets; WebGL2 backend остаётся доступным для последующей миграции.

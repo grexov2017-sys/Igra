@@ -8,6 +8,7 @@ assert.ok(html.includes('data-um-bundle="games/family-games.js"'),"offline famil
 assert.ok(html.includes("startConnectFour")&&html.includes("applyConnectFourMove"),"standalone embeds Connect Four local rules and UI");
 assert.ok(html.includes('data-um-bundle="games/family-board-games.js"'),"standalone embeds the Reversi and Gomoku module");
 assert.ok(html.includes("startReversi")&&html.includes("applyReversiMove")&&html.includes("startGomoku")&&html.includes("applyGomokuMove"),"standalone embeds Reversi and Gomoku rules and UIs");
+assert.ok(html.includes("FamilyDotsBoxes")&&html.includes("applyMove"),"standalone embeds Dots and Boxes rules and UI");
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/jigsaw-commons-catalog.js"'),"the validated 1,000-image Commons seed is bundled");

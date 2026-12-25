@@ -53,10 +53,13 @@ async function fetchImage(item) {
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
       const sourceUrl = new URL(item.originalImageUrl);
-      const requestUrl = attempt === 0
-        ? item.originalImageUrl
-        : "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname);
-      process.stdout.write("Source " + (attempt === 0 ? "Wikimedia" : "image proxy") + " for " + item.id + "\n");
+      const proxyUrls = [
+        "https://images.weserv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname),
+        "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
+      ];
+      const requestUrl = attempt === 0 ? item.originalImageUrl : proxyUrls[(attempt - 1) % proxyUrls.length];
+      const sourceName = attempt === 0 ? "Wikimedia" : (attempt % 2 === 1 ? "weserv proxy" : "wsrv proxy");
+      process.stdout.write("Source " + sourceName + " for " + item.id + "\n");
       const response = await fetch(requestUrl, {
         signal: controller.signal, redirect: "follow",
         headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
@@ -65,9 +68,10 @@ async function fetchImage(item) {
         const retryAfter = response.headers.get("retry-after");
         const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
         const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
-        const waitMs = attempt === 0 ? 1000
-          : retrySeconds > 0 ? Math.min(30000, retrySeconds * 1000)
-          : Number.isFinite(retryDate) ? Math.min(30000, Math.max(1000, retryDate - Date.now()))
+        const isNotFound = response.status === 404;
+        const waitMs = isNotFound ? 0 : attempt === 0 ? 1000
+          : retrySeconds > 0 ? Math.min(15000, retrySeconds * 1000)
+          : Number.isFinite(retryDate) ? Math.min(15000, Math.max(1000, retryDate - Date.now()))
           : 0;
         const error = new Error("HTTP " + response.status);
         error.retryAfterMs = waitMs;

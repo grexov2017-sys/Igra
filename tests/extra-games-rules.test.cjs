@@ -117,9 +117,10 @@ assert.ok(source.includes("function tick(frame)")&&source.includes("var now=fram
 console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");
 
 (async function(){
- const catalogWindow={fetchCalls:0};
+ const store={},localStorage={getItem(k){return store[k]||null;},setItem(k,v){store[k]=v;},removeItem(k){delete store[k];}};
+ const catalogWindow={localStorage,fetchCalls:0};
  catalogWindow.fetch=function(){catalogWindow.fetchCalls++;return Promise.reject(new Error("Third-party image APIs are disabled in the game runtime"));};
- const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise,Math,String,Number,Object,Array};
+ const catalogContext={window:catalogWindow,URL,URLSearchParams,Promise,Error,Object,Number,String,Date,Math};
  vm.runInNewContext(fs.readFileSync("games/jigsaw-commons-catalog.js","utf8"),catalogContext,{timeout:10000});
  vm.runInNewContext(fs.readFileSync("games/jigsaw-catalog.js","utf8"),catalogContext,{timeout:10000});
  const collection=await catalogWindow.UMJigsawCatalog.collectTheme("nature");

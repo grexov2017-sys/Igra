@@ -5,7 +5,8 @@ const {chromium}=require("playwright");
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const origin="http://127.0.0.1:8765";
- await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith("data:")||url.startsWith("blob:")||new URL(url).origin===origin)return route.continue();return route.abort();});
+ const puzzlePixel=Buffer.from("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=","base64");
+ await page.route("**/*",route=>{const url=new URL(route.request().url());if(url.origin===origin&&url.pathname.includes("/assets/puzzles/"))return route.fulfill({status:200,contentType:"image/gif",body:puzzlePixel});if(url.protocol==="data:"||url.protocol==="blob:"||url.origin===origin)return route.continue();return route.abort();});
  try{
   await page.goto(origin+"/dist/Igra-standalone.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__UM_PRELOAD__&&(window.__UM_PRELOAD__.done||window.__UM_PRELOAD__.error),null,{timeout:35000});

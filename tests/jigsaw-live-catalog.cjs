@@ -14,7 +14,7 @@ assert.equal(seed.target,1000,"seed target is 1,000 images");
 assert.equal(catalog.themes.length,10,"runtime catalog exposes ten themes");
 assert.equal(catalog.targetTotal,1000,"runtime catalog target is 1,000 images");
 (async()=>{
- const expectedThemes=catalog.themes.map(t=>t.id);
+ const expectedThemes=Array.from(catalog.themes,t=>t.id);
  assert.deepEqual(Object.keys(seed.themes).sort(),expectedThemes.slice().sort(),"seed themes match the runtime catalog exactly");
  const allIds=new Set(),allUrls=new Set(),summary=[];
  for(const theme of catalog.themes){

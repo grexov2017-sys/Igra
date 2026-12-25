@@ -28,3 +28,5 @@
 - Статус: APPROVED / REJECTED / NEEDS_REVIEW
 
 **Правило:** если хотя бы один обязательный пункт неизвестен, ресурс не включается в публичную сборку.
+
+| BRAINCOIN-SVG | assets/images/braincoin.svg | оригинальная векторная монета | Igra project; оригинальная AI-сгенерированная графика | https://github.com/grexov2017-sys/Igra/blob/redesign/portal-foundation/assets/images/braincoin.svg | MIT | Да, по MIT | Указание MIT и сохранение уведомления | 74c23d25e9604043ea307c6125de9ebbb6a2444f7b2b246d156a5d813f3e9790 | Зарегистрировано; требуется финальная проверка владельцем проекта |

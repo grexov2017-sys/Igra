@@ -15,5 +15,8 @@ assert.ok(html.includes("@keyframes spSleighTravel") && html.includes("@keyframe
 assert.ok(html.includes("-webkit-text-stroke:1px #fff0c2"), "Title glyphs need a high-contrast outline");
 assert.ok(html.includes("-webkit-text-stroke:.22px #071326"), "Greeting glyphs need a readable dark edge");
 assert.ok(html.includes("prefers-reduced-motion:reduce"), "Splash animation must respect reduced-motion preferences");
+const realism = fs.readFileSync("engines/realism-engine.js", "utf8");
+assert.ok(realism.includes("mountWelcomeScene"), "Welcome splash must mount through UMRealismEngine");
+assert.ok(realism.includes("data-realism-engine"), "Realism engine must mark the mounted scene");
 assert.ok(html.includes('viewBox="0 0 400 800"'), "Vector art must remain resolution-independent for high-DPI and 4K displays");
 console.log("Welcome splash checks passed: original copy preserved, Santa sleigh and two animated reindeer present, high-contrast lettering and reduced-motion support verified.");

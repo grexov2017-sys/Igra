@@ -13,7 +13,7 @@ assert.equal(r.currentPlayer,2);
 assert.throws(()=>g.applyReversiMove(r,2,4,2),/Недопустимый ход/);
 let m=g.gomokuInitial();
 assert.equal(m.size,15);
-for(let c=3;c<7;c++){m=g.applyGomokuMove(m,7,c,1);if(c<6)m=g.applyGomokuMove(m,8,c,2);}
+for(let c=3;c<7;c++){m=g.applyGomokuMove(m,7,c,1);m=g.applyGomokuMove(m,8,c,2);}
 m=g.applyGomokuMove(m,7,7,1);
 assert.deepEqual(m.outcome,{type:"win",winner:1});
 assert.throws(()=>g.applyGomokuMove(m,0,0,2),/завершена/);

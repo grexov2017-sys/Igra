@@ -17,6 +17,7 @@ assert.match(shell,/\["backgammon","Нарды"/,"existing backgammon must be la
 assert.match(shell,/Четыре в ряд[\s\S]*?Реверси[\s\S]*?Гомоку[\s\S]*?Лудо[\s\S]*?Домино/,"family catalogue must include playable and planned board games");
 assert.match(shell,/readyGame\("🐍","Змеи и лестницы"[\s\S]*?startSnakesLadders/,"Snakes and Ladders must be launchable as a local family game");
 assert.match(shell,/readyGame\("🎲","Лудо"[\s\S]*?startLudo/,"Ludo must launch from the playable family games section");
+assert.match(shell,/readyGame\("🁫","Домино"[\s\S]*?startDomino/,"Domino must launch from the playable family games section");
 assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startReversi/,"Reversi local engine must be launchable");
 assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startGomoku/,"Gomoku local engine must be launchable");
 assert.match(shell,/FamilyDotsBoxes&&W\.FamilyDotsBoxes\.start/,"Dots and Boxes local engine must be launchable");

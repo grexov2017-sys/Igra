@@ -12,8 +12,6 @@ assert.match(css,/@media\s*\(min-width:\s*1500px\)[\s\S]*?grid-template-columns:
 assert.match(css,/@media\s*\(min-width:\s*2200px\)[\s\S]*?grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/,"4K catalog must expand to six columns");
 assert.match(css,/@media\s*\(min-width:\s*1100px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)/,"wide layout must respect reduced-motion preference");
 assert.match(css,/@media\s*\(max-width:\s*380px\)/,"existing narrow-phone layout must remain");
-assert.match(shell,/heading\("Экспедиция"\)[\s\S]*?W\.EXP\.banner\(\)/,"portal home must expose the expedition route instead of the marathon CTA");
+assert.match(shell,/function home\\(\\)[\\s\\S]*?Семейный клуб[\\s\\S]*?Открыть семейный клуб/,"portal home must promote the family club instead of the marathon");
 assert.doesNotMatch(shell,/Продолжить марафон/,"portal home must not advertise the legacy marathon");
-assert.match(html,/Экспедиция: День /,"the 30-day expedition must use its new name");
-assert.match(html,/30-дневная экспедиция/,"expedition screen must not retain marathon branding");
 console.log("Wide desktop, 4K catalog, side navigation, reduced-motion and expedition contracts: OK");

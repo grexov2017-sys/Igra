@@ -1231,6 +1231,7 @@ body[data-game="wordsearch"] #dock #btnRules{flex:0 0 auto!important;min-width:5
 </style>
 <link rel="stylesheet" href="portal/portal-shell.css">
 <link rel="stylesheet" href="engines/braincoin.css">
+<link rel="stylesheet" href="engines/rendering.css">
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
 <!-- /* ВНИМАНИЕ ИИ: Все блоки [LOCKED_GAME] и [LOCKED_VIEWPORT] закрыты замком. Запрещено изменять любой код внутри заблокированных секций, если пользователь прямо не дал команду разблокировать конкретную игру по имени. */ -->
@@ -32857,5 +32858,9 @@ body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px}
 }
 </style>
 <script src="engines/braincoin-engine.js"></script>
+<script src="engines/render-core.js"></script>
+<script src="engines/canvas2d-renderer.js"></script>
+<script src="engines/webgl2-renderer.js"></script>
+<script src="engines/animation-engine.js"></script>
 </body>
 </html>

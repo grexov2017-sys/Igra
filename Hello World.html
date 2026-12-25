@@ -962,6 +962,7 @@ body.sea-perf .sea-bob,body.sea-perf .sea-smoke,body.sea-perf .sea-flag,body.sea
 @keyframes gmland{0%{transform:scale(1.15,.82)}55%{transform:scale(.93,1.1)}100%{transform:scale(1,1)}}
 .gm-gem.boom{z-index:7}
 .gm-gem.boom svg{animation:gmboom .24s forwards}
+.gm-gem.boom.waapi svg{animation:none!important}
 @keyframes gmboom{0%{transform:scale(1.28);filter:brightness(2.4)}100%{transform:scale(.08);opacity:0}}
 .gm-gem.fly{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .gm-ice{position:absolute;inset:3%;border-radius:10px;background:linear-gradient(150deg,#bfe9ff59,#7dd3fc2e 55%,#e0f2fe4d);border:2px solid #bfe9ffcc;box-shadow:inset 0 0 12px #ffffff77;pointer-events:none;z-index:3}
@@ -11042,7 +11043,13 @@ if(cell.key){S.keysGot++;S.keysOnBoard=0;gain+=200;popText(S,i,"🔑 +200","#ffc
 if(cell.ice){cell.ice=false;}
 burst(S,i,8);
 n++;gain+=60;
-if(cell.el){cell.el.classList.add("boom");}
+if(cell.el){
+cell.el.classList.add("boom");
+var boomSvg=cell.el.querySelector&&cell.el.querySelector("svg");
+if(boomSvg&&window.UMAnimationEngine&&window.UMAnimationEngine.animateElement){
+var boomMotion=window.UMAnimationEngine.animateElement(boomSvg,[{transform:"scale(1.28)",filter:"brightness(2.4)"},{transform:"scale(.08)",opacity:0}],{duration:240,easing:"ease-in",fill:"forwards",onComplete:function(){if(S._motions){var mi=S._motions.indexOf(boomMotion);if(mi>=0)S._motions.splice(mi,1);}}});
+if(boomMotion){cell.el.classList.add("waapi");S._motions=S._motions||[];S._motions.push(boomMotion);}
+}}
 S.b[i]=null;}
 Object.keys(stoneBreak).forEach(function(j){
 var sc=S.b[+j];
@@ -11272,6 +11279,7 @@ stop:function(S){
 if(!S)return;
 clearHint(S);
 if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}S._fxProfile=null;
+if(S._motions){while(S._motions.length){var motion=S._motions.pop();if(motion&&motion.stop)motion.stop();}}
 S._parts=[];},
 key:function(S,e){
 var k=e.key;

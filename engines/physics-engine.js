@@ -7,11 +7,11 @@ function body(options){
  return {id:options.id||null,shape:shape,x:finite(options.x),y:finite(options.y),vx:finite(options.vx),vy:finite(options.vy),ax:finite(options.ax),ay:finite(options.ay),radius:Math.max(0,finite(options.radius,12)),width:Math.max(0,finite(options.width,24)),height:Math.max(0,finite(options.height,24)),mass:options.static?Infinity:Math.max(EPS,finite(options.mass,1)),invMass:options.static?0:1/Math.max(EPS,finite(options.mass,1)),restitution:Math.max(0,Math.min(1,finite(options.restitution,.25))),friction:Math.max(0,Math.min(1,finite(options.friction,.08))),gravityScale:finite(options.gravityScale,1),static:!!options.static,sensor:!!options.sensor,active:options.active!==false,userData:options.userData||null};
 }
 function integrate(b,dt,gx,gy){if(!b||!b.active||b.static)return;b.vx+=(gx+b.ax)*dt*b.gravityScale;b.vy+=(gy+b.ay)*dt*b.gravityScale;var damp=Math.max(0,1-b.friction*dt);b.vx*=damp;b.vy*=damp;b.x+=b.vx*dt;b.y+=b.vy*dt;}
-function bounds(b,box){if(!b||!b.active||!box||b.static)return;var l=finite(box.x),t=finite(box.y),r=l+Math.max(0,finite(box.width)),bt=t+Math.max(0,finite(box.height)),e=b.shape==="circle"?b.radius:0;
- if(b.x-e<l){b.x=l+e;if(b.vx<0)b.vx=-b.vx*b.restitution;}
- if(b.x+e>r){b.x=r-e;if(b.vx>0)b.vx=-b.vx*b.restitution;}
- if(b.y-e<t){b.y=t+e;if(b.vy<0)b.vy=-b.vy*b.restitution;}
- if(b.y+e>bt){b.y=bt-e;if(b.vy>0)b.vy=-b.vy*b.restitution;}
+function bounds(b,box){if(!b||!b.active||!box||b.static)return;var l=finite(box.x),t=finite(box.y),r=l+Math.max(0,finite(box.width)),bt=t+Math.max(0,finite(box.height)),ex=b.shape==="circle"?b.radius:b.width/2,ey=b.shape==="circle"?b.radius:b.height/2;
+ if(b.x-ex<l){b.x=l+ex;if(b.vx<0)b.vx=-b.vx*b.restitution;}
+ if(b.x+ex>r){b.x=r-ex;if(b.vx>0)b.vx=-b.vx*b.restitution;}
+ if(b.y-ey<t){b.y=t+ey;if(b.vy<0)b.vy=-b.vy*b.restitution;}
+ if(b.y+ey>bt){b.y=bt-ey;if(b.vy>0)b.vy=-b.vy*b.restitution;}
 }
 function circleHit(a,b){var dx=b.x-a.x,dy=b.y-a.y,rr=a.radius+b.radius,d2=dx*dx+dy*dy;if(d2>=rr*rr)return null;var d=Math.sqrt(d2)||EPS;return {normal:{x:dx/d,y:dy/d},penetration:rr-d,point:{x:a.x+dx*(a.radius/d),y:a.y+dy*(a.radius/d)}};}
 function boxHit(a,b){var dx=b.x-a.x,px=(a.width+b.width)/2-Math.abs(dx);if(px<=0)return null;var dy=b.y-a.y,py=(a.height+b.height)/2-Math.abs(dy);if(py<=0)return null;return px<py?{normal:{x:dx<0?-1:1,y:0},penetration:px}:{normal:{x:0,y:dy<0?-1:1},penetration:py};}

@@ -91,9 +91,9 @@ draw:function(S){
  var c=gameCard("🎲 Нарды","Цель — провести все 15 шашек в свой дом и вывести их с доски. Закрытый пункт соперника недоступен.");
  var bar=E("div","chips");bar.appendChild(E("span","chip gold","Ход: "+(S.turn===1?"Белые":"Синие")));bar.appendChild(E("span","chip","Кости: "+(S.dice.length?S.dice.join(" · "):"—")));bar.appendChild(E("span","chip","На баре: "+S.bar[S.turn]));bar.appendChild(E("span","chip","Снято: "+S.off[S.turn]+"/15"));c.appendChild(bar);c.appendChild(E("div","task",S.log));
  var board=E("div");board.className="um-bg-board";
- board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 18px 1fr;gap:0;max-width:680px;margin:14px auto;padding:8px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
- var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-bottom:5px;border-bottom:5px solid #241b28";
- var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-top:5px";
+ board.setAttribute("data-bg-board","true");board.style.cssText="display:grid;grid-template-rows:1fr 1fr;gap:0;max-width:680px;margin:14px auto;padding:8px;border:3px solid #8a6746;border-radius:18px;background:linear-gradient(135deg,#4b3027,#76513a 48%,#3b2930);box-shadow:0 12px 28px #0008,inset 0 0 0 2px #d5ad78;overflow:hidden";
+ var top=E("div");top.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) clamp(12px,3vw,24px) repeat(6,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-bottom:5px;border-bottom:5px solid #241b28";
+ var bottom=E("div");bottom.style.cssText="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) clamp(12px,3vw,24px) repeat(6,minmax(0,1fr));gap:3px;min-height:clamp(86px,22vw,132px);padding-top:5px";
  function point(i,row){
   var v=S.p[i],selected=S.sel&&S.sel.from==="point"&&S.sel.idx===i;
   var b=gameBtn("",function(){
@@ -118,12 +118,10 @@ draw:function(S){
   var num=E("span");num.textContent=String(i+1);num.style.cssText="position:absolute;z-index:2;"+(row==="top"?"bottom:2px":"top:2px")+";left:0;right:0;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;text-align:center;pointer-events:none";b.appendChild(num);
   (row==="top"?top:bottom).appendChild(b);
  }
- for(var ti=23;ti>=12;ti--)point(ti,"top");
- for(var bi=0;bi<12;bi++)point(bi,"bottom");
- board.appendChild(top);
- var centerBar=E("div");centerBar.setAttribute("data-bg-center-bar","true");centerBar.style.cssText="display:flex;align-items:center;justify-content:center;gap:18px;min-height:18px;padding:0 8px;background:linear-gradient(90deg,#241b28,#10182e 50%,#241b28);border-top:2px solid #d5ad78;border-bottom:2px solid #d5ad78;color:#f5eddf;font-size:10px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 3px #000";
- centerBar.appendChild(E("span","","БАР · "+S.bar[1]+" ♙"));centerBar.appendChild(E("span","","♟ "+S.bar[-1]));
- board.appendChild(centerBar);board.appendChild(bottom);
+ function barCell(label,side){var cell=E("div");cell.setAttribute("data-bg-center-bar","true");cell.setAttribute("aria-label",label);cell.style.cssText="display:flex;align-items:center;justify-content:center;min-width:0;padding:4px 1px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#211927,#10182e 52%,#211927);border-left:2px solid #d5ad78;border-right:2px solid #d5ad78;color:#f5eddf;font-size:clamp(8px,1.1vw,10px);font-weight:900;line-height:1.15;text-align:center;writing-mode:vertical-rl;text-shadow:0 1px 3px #000";cell.textContent=side;return cell;}
+ for(var ti=23;ti>=12;ti--){point(ti,"top");if(ti===18)top.appendChild(barCell("Бар белых: "+S.bar[1],"♙ "+S.bar[1]));}
+ for(var bi=0;bi<12;bi++){point(bi,"bottom");if(bi===5)bottom.appendChild(barCell("Бар синих: "+S.bar[-1],"♟ "+S.bar[-1]));}
+ board.appendChild(top);board.appendChild(bottom);
  var offTrays=E("div","chips");offTrays.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:680px;margin:8px auto";
  var whiteTray=E("div","chip","♙ Лоток белых · "+S.off[1]+"/15"),blueTray=E("div","chip","♟ Лоток синих · "+S.off[-1]+"/15");
  whiteTray.style.cssText="justify-content:center;min-width:0;padding:9px 6px;border:1px solid #d5ad78;background:linear-gradient(145deg,#293b55,#111c31);color:#f5eddf";

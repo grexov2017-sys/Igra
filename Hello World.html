@@ -25013,7 +25013,7 @@ setTimeout(poll,250);}
 try{w.topUp(false);}catch(e){complete(e);return;}
 poll();
 }};}
-function taskSlv(){return{label:"Проверка локального словаря для «Филворда»",fn:function(next){
+function taskSlv(){return{label:"Загрузка словаря для «Филворда» · проверка локального кэша",fn:function(next){
 var KM="slovolov_dict_meta_v2",m=null;
 try{m=JSON.parse(localStorage.getItem(KM)||"null");}catch(e){}
 if(m&&m.ts&&Date.now()-m.ts<6048e5&&(m.n||0)>500){next();return;}

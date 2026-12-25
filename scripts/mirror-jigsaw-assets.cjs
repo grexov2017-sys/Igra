@@ -9,7 +9,7 @@ const ROOT = process.cwd();
 const SOURCE = path.join(ROOT, "games/jigsaw-commons-catalog.js");
 const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
 const MAX_INPUT_BYTES = 64 * 1024 * 1024;
-const CONCURRENCY = 3;
+const CONCURRENCY = 1;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
 const sourceText = fs.readFileSync(SOURCE, "utf8");
 const sandbox = {};
@@ -47,7 +47,7 @@ if (items.length !== Number(seed.target) || items.length !== 1000) throw new Err
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchImage(item) {
   let last;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
@@ -55,7 +55,17 @@ async function fetchImage(item) {
         signal: controller.signal, redirect: "follow",
         headers: { "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (Wikimedia Commons image mirror)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
       });
-      if (!response.ok) throw new Error("HTTP " + response.status);
+      if (!response.ok) {
+        const retryAfter = response.headers.get("retry-after");
+        const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
+        const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
+        const waitMs = retrySeconds > 0 ? Math.min(120000, retrySeconds * 1000)
+          : Number.isFinite(retryDate) ? Math.min(120000, Math.max(1000, retryDate - Date.now()))
+          : 0;
+        const error = new Error("HTTP " + response.status);
+        error.retryAfterMs = waitMs;
+        throw error;
+      }
       const type = String(response.headers.get("content-type") || "").toLowerCase();
       const length = Number(response.headers.get("content-length") || 0);
       if (type && !type.startsWith("image/")) throw new Error("not an image (" + type + ")");
@@ -71,7 +81,10 @@ async function fetchImage(item) {
       return { buffer: output, width: metadata.width, height: metadata.height };
     } catch (error) {
       last = error;
-      if (attempt < 3) await sleep(600 * (attempt + 1));
+      if (attempt < 5) {
+        const backoff = Math.min(60000, 3000 * (2 ** attempt));
+        await sleep(Math.max(backoff, Number(last && last.retryAfterMs) || 0));
+      }
     } finally { clearTimeout(timer); }
   }
   throw new Error("Could not mirror " + item.id + ": " + (last && last.message || "unknown error"));
@@ -90,7 +103,7 @@ async function main() {
       if (fs.existsSync(out) && fs.statSync(out).size > 128) {
         result = { buffer: fs.readFileSync(out), width: item.width, height: item.height };
       } else {
-        await sleep(250);
+        await sleep(1000);
         result = await fetchImage(item);
         fs.writeFileSync(out, result.buffer);
       }

@@ -221,3 +221,8 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 @media(max-width:600px){.um-family-board-screen{padding:9px}.um-fbg-board{width:100%;gap:1px;padding:4px}.um-fbg-cell.p1:after,.um-fbg-cell.p2:after{inset:5%}.um-fbg-status{font-size:9px}}
 @media(min-width:1600px){.um-fbg-board{width:min(72vw,900px)}}
 @media(prefers-reduced-motion:reduce){.um-fbg-cell{transition:none!important}}
+
+.um-fbg-board.rev .um-fbg-cell.legal{box-shadow:inset 0 0 0 2px rgba(103,232,249,.95),0 0 9px rgba(34,211,238,.32)}
+.um-fbg-board.rev .um-fbg-cell.legal:before{content:"";position:absolute;inset:30%;border:2px dashed rgba(207,250,254,.8);border-radius:50%;pointer-events:none}
+.um-fbg-board.rev .um-fbg-cell.legal:disabled{opacity:1}
+.um-fbg-board.gom .um-fbg-cell{border-right:1px solid rgba(66,43,24,.75);border-bottom:1px solid rgba(66,43,24,.75)}

@@ -22,6 +22,8 @@ jobs:
         run: node tests/family-club-portal.test.cjs
       - name: Verify family game rules
         run: node tests/family-games-rules.test.cjs
+      - name: Verify Reversi and Gomoku rules
+        run: node tests/family-board-games.test.cjs
       - name: Verify local asset and audio manager
         run: node tests/resource-manager.test.cjs
       - name: Verify wide desktop and 4K portal layout

@@ -1384,6 +1384,7 @@ cache:new Map(),
 tint:{gold:'#e8c766',brass:'#c9a05e',silver:'#dde2e9',chrome:'#f0f5fa'},
 get(sk){
 if(this.cache.has(sk.id))return this.cache.get(sk.id);
+if(World.softwareRenderer){const wood=new THREE.MeshStandardMaterial({color:0x50301d,roughness:0.72}),top=new THREE.MeshStandardMaterial({color:sk.felt||0x174b38,roughness:0.98}),rail=new THREE.MeshStandardMaterial({color:sk.lea||0x3a2020,roughness:0.7}),met=new THREE.MeshStandardMaterial({color:0xc9a05e,metalness:0.45,roughness:0.55}),types=["chester","velvet","croc","velour"],ch=sk.ch.map(col=>new THREE.MeshStandardMaterial({color:col,roughness:0.78})),pack={wood,top,rail,met,ch,sk};this.cache.set(sk.id,pack);return pack;}
 const wood=Tex.wood(sk.wood),br=Tex.brushed(),fab=Tex.fabric();
 const woodMat=new THREE.MeshPhysicalMaterial({...wood,bumpScale:0.034,roughness:0.32,metalness:0,clearcoat:0.4,clearcoatRoughness:0.26,envMapIntensity:0.5});
 let topMat;
@@ -1647,11 +1648,11 @@ this.ray=new THREE.Mesh(geo,mat);
 this.ray.position.set(0,2.02-0.65,0);this.ray.renderOrder=3;this.sc.add(this.ray);
 },
 buildShell(){
-const p=Tex.wood('oak');
-this.wallMat=new THREE.MeshPhysicalMaterial({map:p.map.clone(),bumpMap:p.bumpMap,bumpScale:0.028,roughness:0.54,metalness:0,clearcoat:0.2,clearcoatRoughness:0.5,envMapIntensity:0.22,side:THREE.BackSide,color:0x4a301c});
-this.wallMat.map.repeat.set(6,2);this.wallMat.map.needsUpdate=true;
+const p=this.softwareRenderer?null:Tex.wood('oak');
+this.wallMat=new THREE.MeshPhysicalMaterial({...(p?{map:p.map.clone(),bumpMap:p.bumpMap,bumpScale:0.028}:{}),roughness:0.62,metalness:0,clearcoat:0.12,clearcoatRoughness:0.62,envMapIntensity:0.12,side:THREE.BackSide,color:0x4a301c});
+if(this.wallMat.map){this.wallMat.map.repeat.set(6,2);this.wallMat.map.needsUpdate=true;}
 const shell=new THREE.Mesh(new THREE.BoxGeometry(12,3.6,12),this.wallMat);shell.position.y=1.8;shell.receiveShadow=true;this.sc.add(shell);
-const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshPhysicalMaterial({...Tex.floor(),bumpScale:0.024,roughness:0.36,metalness:0,clearcoat:0.32,clearcoatRoughness:0.34,envMapIntensity:0.38}));
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshPhysicalMaterial({...(this.softwareRenderer?{color:0x35271c}:Tex.floor()),bumpScale:0.012,roughness:0.62,metalness:0,clearcoat:0.12,clearcoatRoughness:0.55,envMapIntensity:0.16}));
 fl.rotation.x=-Math.PI/2;fl.position.y=0.001;fl.receiveShadow=true;this.sc.add(fl);
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({color:0x0d0a07,roughness:0.95}));
 ceil.rotation.x=Math.PI/2;ceil.position.y=3.59;this.sc.add(ceil);
@@ -1664,7 +1665,7 @@ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,yy,z);th
 });
 });
 for(let i=-2;i<=2;i++){[[-5.95,i*2.2],[5.95,i*2.2]].forEach(([x,z])=>{const pil=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.0,0.16),dark);pil.position.set(x,2.0,z);this.sc.add(pil);});}
-this.rugMat=new THREE.MeshStandardMaterial({...Tex.rug(),color:new THREE.Color('#4a1a24'),roughness:0.98,metalness:0,envMapIntensity:0.12});
+this.rugMat=new THREE.MeshStandardMaterial({...(this.softwareRenderer?{}:Tex.rug()),color:new THREE.Color('#4a1a24'),roughness:0.98,metalness:0,envMapIntensity:0.12});
 const rug=new THREE.Mesh(new THREE.CircleGeometry(1,96),this.rugMat);
 rug.rotation.x=-Math.PI/2;rug.scale.set(2.78,2.12,1);rug.position.y=0.006;rug.receiveShadow=true;this.sc.add(rug);
 [[-2.35,0],[2.35,1]].forEach(([x,v])=>{

@@ -59,7 +59,8 @@ function validate(file){
  const artistHtml=String(meta.Artist?.value||""),creatorUrl=(artistHtml.match(/href=["'](https:\/\/[^"']+)["']/i)||[])[1]||"";
  const creator=plain(meta.Artist)||plain(meta.Credit);if(!creator)return null;
  const title=file.title.replace(/^File:/,"");
- return {id:String(file.title),theme:"",title,creator:creator.slice(0,180),creatorUrl,imageUrl,thumbnailUrl:imageUrl,sourceUrl,license:lic,licenseVersion:plain(meta.LicenseVersion),licenseUrl,width:Number(x.width),height:Number(x.height),provider:"Wikimedia Commons",attribution:plain(meta.Credit)||creator};
+ const licenseUrl=plain(meta.LicenseUrl),versionMatch=licenseUrl.match(/creativecommons\.org\/licenses\/(?:by-sa|by)\/(\d+(?:\.\d+)?)/i),licenseVersion=plain(meta.LicenseVersion)||(versionMatch?versionMatch[1]:"");
+ return {id:String(file.title),theme:"",title,creator:creator.slice(0,180),creatorUrl,imageUrl,thumbnailUrl:imageUrl,sourceUrl,license:lic,licenseVersion,licenseUrl,width:Number(x.width),height:Number(x.height),provider:"Wikimedia Commons",attribution:plain(meta.Credit)||creator};
 }
 (async()=>{
  const global=new Set(),results=[],catalog={version:1,provider:"Wikimedia Commons",generatedAt:new Date().toISOString(),target:1000,themes:{}};

@@ -4,6 +4,13 @@ const fs=require("node:fs");
 const html=fs.readFileSync("dist/Igra-standalone.html","utf8");
 assert.ok(html.includes('data-um-bundle="portal-shell.css"'),"portal CSS is bundled");
 assert.ok(html.includes('data-um-bundle="portal-shell.js"'),"portal JS is bundled");
+assert.ok(html.includes('data-um-bundle="engines/render-core.js"'),"render core is bundled");
+assert.ok(html.includes('data-um-bundle="engines/canvas2d-renderer.js"'),"Canvas2D renderer is bundled");
+assert.ok(html.includes('data-um-bundle="engines/webgl2-renderer.js"'),"WebGL2 renderer is bundled");
+assert.ok(html.includes('data-um-bundle="engines/animation-engine.js"'),"animation engine is bundled");
+assert.ok(html.includes('data-um-bundle="engines/rendering.css"'),"rendering CSS is bundled");
+assert.ok(html.includes("UMRenderCore")&&html.includes("Canvas2DRenderer")&&html.includes("WebGL2Renderer")&&html.includes("UMAnimationEngine"),"standalone embeds the complete rendering runtime");
+
 assert.ok(html.includes('data-um-bundle="games/family-games.js"'),"offline family games rules are bundled");
 assert.ok(html.includes("startConnectFour")&&html.includes("applyConnectFourMove"),"standalone embeds Connect Four local rules and UI");
 assert.ok(html.includes('data-um-bundle="games/family-board-games.js"'),"standalone embeds the Reversi and Gomoku module");

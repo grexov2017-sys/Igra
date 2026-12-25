@@ -974,6 +974,28 @@ const {chromium}=require("playwright");
      if(restored.used!==0||!restored.restored)failures.push("matches: undo did not restore the initial board: "+JSON.stringify(restored));
      await page.locator("#stage .acts button").filter({hasText:"Сброс"}).click();
      if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
+     await page.locator("#stage .acts button").filter({hasText:"Подсказка"}).click();
+     await page.waitForFunction(()=>Play.state?.hintBusy&&Play.state?.show,null,{timeout:3000});
+     const firstHint=await page.evaluate(()=>{
+      const st=Play.state,m=st.sol[0],rows=document.querySelectorAll("#stage .mchar");
+      const from=rows[m.f[0]]?.children[st.hintPreview[m.f[0]].slots.indexOf(m.f[1])];
+      const to=rows[m.t[0]]?.children[st.hintPreview[m.t[0]].slots.indexOf(m.t[1])];
+      return{step:st.show&&st.show.f[0]===m.f[0]&&st.show.f[1]===m.f[1]&&st.show.t[0]===m.t[0]&&st.show.t[1]===m.t[1],
+       source:!!from&&from.style.border.includes("dashed"),destination:!!to&&to.style.outline.includes("dashed")};
+     });
+     if(!firstHint.step||!firstHint.source||!firstHint.destination)failures.push("matches: first hint must highlight both the source stick and destination slot: "+JSON.stringify(firstHint));
+     await page.waitForFunction(()=>{const s=Play.state,m=s?.sol?.[1];return!!(m&&s.show&&s.show.f[0]===m.f[0]&&s.show.f[1]===m.f[1]&&s.show.t[0]===m.t[0]&&s.show.t[1]===m.t[1]);},null,{timeout:4000});
+     const secondHint=await page.evaluate(()=>{
+      const st=Play.state,m=st.sol[1],rows=document.querySelectorAll("#stage .mchar");
+      const from=rows[m.f[0]]?.children[st.hintPreview[m.f[0]].slots.indexOf(m.f[1])];
+      const to=rows[m.t[0]]?.children[st.hintPreview[m.t[0]].slots.indexOf(m.t[1])];
+      return{step:st.show&&st.show.f[0]===m.f[0]&&st.show.f[1]===m.f[1]&&st.show.t[0]===m.t[0]&&st.show.t[1]===m.t[1],
+       source:!!from&&from.style.border.includes("dashed"),destination:!!to&&to.style.outline.includes("dashed")};
+     });
+     if(!secondHint.step||!secondHint.source||!secondHint.destination)failures.push("matches: second solution hint must also highlight both endpoints: "+JSON.stringify(secondHint));
+     await page.waitForFunction(()=>!Play.state?.hintBusy,null,{timeout:4000});
+     const afterHints=await page.evaluate(()=>({used:Play.state?.used,preview:Play.state?.hintPreview,solved:Play.state?.solved}));
+     if(afterHints.used!==0||afterHints.preview!==null||afterHints.solved)failures.push("matches: viewing all hints must not change the live puzzle: "+JSON.stringify(afterHints));
      await page.evaluate(()=>{Play._won=false;Play.lock=false;Play.lose("Ходы закончились","Проверка экрана поражения");});
      await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),null,{timeout:3000});
      const defeat=await page.evaluate(()=>({title:document.getElementById("winT")?.innerText,theme:document.querySelector("#ovWin .sheet")?.classList.contains("mx-lose"),again:document.getElementById("winAgain")?.innerText,next:getComputedStyle(document.getElementById("winNext")).display}));

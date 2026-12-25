@@ -32519,7 +32519,7 @@ function resultMarkup(){return '<svg class="mx-result-art" viewBox="0 0 320 220"
 function clearResultSkin(){var sh=D.querySelector("#ovWin .sheet"),next=D.getElementById("winNext"),again=D.getElementById("winAgain");if(sh)sh.classList.remove("mx-result-sheet","mx-win","mx-lose");if(next)next.style.display="";if(again)again.textContent="🔄 Ещё раз";}
 function decorateResult(kind,detail){resultCSS();var sh=D.querySelector("#ovWin .sheet"),t=D.getElementById("winT"),sub=D.getElementById("winS"),x=D.getElementById("winX"),again=D.getElementById("winAgain"),next=D.getElementById("winNext");if(sh)sh.classList.add("mx-result-sheet",kind==="win"?"mx-win":"mx-lose");if(t)t.textContent=kind==="win"?"🏆 ПОБЕДА!":"ПОРАЖЕНИЕ";if(sub)sub.textContent=kind==="win"?"ПОЗДРАВЛЯЕМ! Ты справился!":"Не получилось с первого раза — это часть игры.";if(x){x.innerHTML=resultMarkup();var p=D.createElement("div");p.className="mx-result-copy";p.textContent=String(detail||(kind==="win"?"Ты нашёл верное равенство!":"Попробуй ещё раз — у тебя получится."));x.appendChild(p);}if(again)again.textContent=kind==="win"?"🔄 Ещё раз":"🔄 Повторить";if(next){next.textContent=kind==="win"?"Следующий уровень →":"🎲 Новое задание";next.style.display=kind==="win"?"":"none";}}
 function hookResultScreens(){if(!A||!A.Play||A.Play._matchesResultScreens)return;var baseWin=A.Play.win,baseLose=A.Play.lose,baseNext=A.Play.next;A.Play.win=function(detail){var match=this.type==="matches";baseWin.apply(this,arguments);if(match)decorateResult("win",detail);};A.Play.lose=function(title,detail){var match=this.type==="matches";baseLose.apply(this,arguments);if(match)decorateResult("lose",detail||title);};A.Play.next=function(){if(this.type!=="matches")return baseNext.apply(this,arguments);D.getElementById("ovWin").classList.remove("on");this.lock=false;this._won=false;if(S&&S.lv>=3000){tst("🏆 Все 3000 уровней Спичек пройдены!",3000);return;}this.set(make(P.cur));};A.Play._matchesResultScreens=true;}
-function build(st){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];
+function build(st){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];if(S)clearHint(S);
 ROOT=A.E("div","card rise");
 var ch=A.E("div","chips");
 var lvP=A.E("span","chip acc",""),mdP=A.E("span","chip",""),scP=A.E("span","chip gold","");
@@ -32549,7 +32549,7 @@ var ADAPTER={
 gen:function(c){var lv=(A&&A.Play&&A.Play.mode==="level"&&c&&c.level)?c.level:P.cur;return make(lv);},
 draw:function(st){if(!st||!st.mtFix)st=make(P.cur);S=st;
 if(!ROOT||!ROOT.parentNode||st.ui!==UI)build(st);else{scale(st);sync(st);}},
-stop:function(){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];clearResultSkin();
+stop:function(){TMR.forEach(clearTimeout);TMR=[];HTMR.forEach(clearTimeout);HTMR=[];clearHint(S);clearResultSkin();
 if(ROOT&&ROOT.parentNode)ROOT.parentNode.removeChild(ROOT);
 ROOT=null;UI=null;S=null;},
 resume:function(st){if(st&&st.mtFix){st.solved=false;sync(st);}},

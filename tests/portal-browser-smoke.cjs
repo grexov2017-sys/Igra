@@ -123,8 +123,11 @@ const {chromium}=require("playwright");
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
     await page.waitForTimeout(100);
+    /* Keep Snake alive while the generic visual-idle probe inspects overlays; an unattended snake correctly reaches the wall and ends its round. */
+    if(key==="snake")await page.evaluate(()=>G.snake.pause(Play.state));
     if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
     try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
+    if(key==="snake")await page.evaluate(()=>G.snake.resume(Play.state));
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
      const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root",coloring:".card.rise"};

@@ -2021,3 +2021,9 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Fixed builder to inline `engines/physics-engine.js` as `data-um-bundle="engines/physics-engine.js"` and expanded standalone test to require both bundle marker and `UMPhysicsEngine.createWorld`.
 - Correction commits: builder `cc013ce1e84c6f52176b7c2848b30d1d4ae275c7`; standalone assertion `b6104f4fa0ce532c94851e7b1c16f8d175c9471f`.
 - New CI run for these correction commits not yet confirmed at the time of this log. Earlier failures are not to be treated as passing; recheck current Actions status.
+
+
+### CI workflow syntax correction — 2026-12-25
+- После builder fix standalone build + standalone assertions прошли в run `51761744360`; ошибка сместилась на syntax step из-за буквальных символов `\\n` в YAML между командами `node --check`.
+- Workflow line corrected in commit `374b05190843ef4c2f5d11d49820f553359d11f8`: physics syntax check теперь отдельная команда в YAML block.
+- Intermediate run `51761854106` started on commit `70ac83c3...`, before this final correction. Await a new Actions run on the latest branch head before marking static CI green.

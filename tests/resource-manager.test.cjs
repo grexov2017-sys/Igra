@@ -38,7 +38,7 @@ vm.runInNewContext(source,{window,document:{},Promise,Object,Array,Number,Math,S
  assert.equal(assets.imageUrl("board"),"assets/images/games/board.svg");
  assert.equal(assets.imageUrl("unsafe"),null,"external image URLs are rejected");
  const loaded=await assets.preloadGame("chess");
- assert.equal(loaded.length,2,"per-game image and audio resources preload");
+ assert.equal(loaded.length,4,"per-game image, sound, music and victory resources preload");
  assert.equal(assets.status().imageCount,2);
  assert.equal(await assets.playGameMusic("chess"),true,"per-game background music starts");
  assert.equal(await assets.playGameVictory("chess"),true,"victory audio starts");

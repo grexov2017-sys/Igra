@@ -53,3 +53,5 @@ const dictCode = html.slice(dictStart, dictEnd);
 assert.ok(dictCode.includes('serverRead(function(){') && dictCode.includes('lastSrc="сервер игры / локальный кэш"'), "Wordle dictionary must sync from the project's Supabase server");
 assert.ok(!dictCode.includes('var OWN=[') && !dictCode.includes('var EXT=['), "Wordle dictionary must not use GitFlic, GitHub, CDN or public proxy fallbacks");
 console.log("Server-only startup checks passed: preload requests are same-origin, theme art is local, and Wordle dictionary sync uses the project server only.");
+
+assert.ok(html.includes("function pumpBackground()") && html.includes("backgroundQueue.push(taskTheme"), "Optional themes, music and dictionaries must continue in the background without blocking the mandatory game startup gate");

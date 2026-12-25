@@ -27,9 +27,25 @@ function frameLoop(onFrame,options){
  return api;
 }
 function createCanvas(canvas,draw,options){if(!root.Canvas2DRenderer)throw new Error("Canvas2DRenderer module is not loaded");var r=root.Canvas2DRenderer.create(canvas,draw,options);active.add(r);var stop=r.stop,dispose=r.dispose;r.stop=function(){stop();active.delete(r);};r.dispose=function(){dispose();active.delete(r);};return r;}
+function animateElement(element,keyframes,options){
+ if(!element||typeof element.animate!=="function")return null;
+ options=options||{};
+ var settings={duration:240,easing:"ease-out",fill:"both"};
+ Object.keys(options).forEach(function(k){if(k!=="onComplete")settings[k]=options[k];});
+ if(reduced)settings.duration=0;
+ var animation;
+ try{animation=element.animate(keyframes,settings);}catch(_){return null;}
+ var done=false,handle;
+ function release(){if(done)return;done=true;active.delete(handle);if(typeof options.onComplete==="function")options.onComplete();}
+ handle={animation:animation,stop:function(){if(done)return;try{animation.cancel();}catch(_){}release();},dispose:function(){this.stop();}};
+ if(animation.addEventListener){animation.addEventListener("finish",release,{once:true});animation.addEventListener("cancel",release,{once:true});}
+ else{animation.onfinish=release;animation.oncancel=release;}
+ active.add(handle);
+ return handle;
+}
 function createWebGL(canvas,options){if(!root.WebGL2Renderer)throw new Error("WebGL2Renderer module is not loaded");return root.WebGL2Renderer.create(canvas,options);}
 function disposeAll(){Array.from(active).forEach(function(x){if(x&&x.stop)x.stop();else if(x&&x.dispose)x.dispose();});active.clear();}
-var api={version:"1.0.0",quality:profileFor,capabilities:Core.capabilities,tween:tween,frameLoop:frameLoop,createCanvas:createCanvas,createWebGL:createWebGL,disposeAll:disposeAll,setReducedMotion:function(value){reduced=!!value;},get reducedMotion(){return reduced;},get activeCount(){return active.size;}};
+var api={version:"1.0.0",quality:profileFor,capabilities:Core.capabilities,tween:tween,frameLoop:frameLoop,animateElement:animateElement,createCanvas:createCanvas,createWebGL:createWebGL,disposeAll:disposeAll,setReducedMotion:function(value){reduced=!!value;},get reducedMotion(){return reduced;},get activeCount(){return active.size;}};
 root.UMAnimationEngine=api;
 
 })(typeof globalThis!=="undefined"?globalThis:this);

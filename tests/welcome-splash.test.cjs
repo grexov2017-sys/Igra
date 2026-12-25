@@ -9,7 +9,7 @@ assert.ok(html.includes(greeting), "Original greeting line must remain unchanged
 assert.ok(html.includes(wish), "Original wish paragraph must remain unchanged");
 assert.ok(html.includes('class="sp-sleigh-flight"'), "Santa sleigh vector scene is missing");
 assert.ok(html.includes('class="sp-santa"'), "Santa figure is missing");
-assert.ok(html.includes('class="sp-deer-front"') && html.includes('class="sp-deer-back"'), "Two reindeer must pull the sleigh");
+assert.ok(html.includes('class="sp-deer sp-deer-front"') && html.includes('class="sp-deer sp-deer-back"'), "Two reindeer must pull the sleigh");
 assert.ok(html.includes('id="spReindeerCoat"') && html.includes('id="spSleighGold"'), "Detailed warm material gradients are missing");
 assert.ok(html.includes("@keyframes spSleighTravel") && html.includes("@keyframes spDeerGallop"), "Sleigh and reindeer motion is missing");
 assert.ok(html.includes("-webkit-text-stroke:1px #fff0c2"), "Title glyphs need a high-contrast outline");

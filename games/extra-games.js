@@ -239,8 +239,11 @@ draw:function(S){
   });
  }
  function backgammonHasFartherChecker(pos,turn,from){
-  if(turn===1){for(var q=from+1;q<24;q++)if(pos.p[q]>0)return true;}
-  else{for(var q=0;q<from;q++)if(pos.p[q]<0)return true;}
+  /* Higher-numbered home points are farther from bearing off:
+     white moves toward 24 (indices decrease in point number),
+     blue moves toward 1 (indices increase in point number). */
+  if(turn===1){for(var q=0;q<from;q++)if(pos.p[q]>0)return true;}
+  else{for(var q=from+1;q<24;q++)if(pos.p[q]<0)return true;}
   return false;
  }
  function backgammonTurnSearch(position,dice){
@@ -308,7 +311,7 @@ draw:function(S){
   return best;
  }
  function backgammonSelfTest(){
-  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,oversizeBearOffDirections:false};
+  var checks={openingUsesBothDice:false,barEntryHasPriority:false,blotCanBeHit:false,higherDieIsUsedWhenOnlyOneMove:false,doublesUseFour:false,closedPointBlocks:false,exactBearOff:false,oversizeBearOffDirections:false,oversizeBearingOffUsesHighestPoint:false};
   try{
    var opening=backgammonTurnSearch({p:(function(){var p=Array(24).fill(0);[[0,2],[11,5],[16,3],[18,5]].forEach(function(a){p[a[0]]=a[1];});[[23,-2],[12,-5],[7,-3],[5,-5]].forEach(function(a){p[a[0]]=a[1];});return p;})(),bar:{1:0,"-1":0},off:{1:0,"-1":0}},[1,2]);
    checks.openingUsesBothDice=!!(opening&&opening.used===2&&opening.moves.length===2);
@@ -324,14 +327,33 @@ draw:function(S){
    highPos.p[0]=-1;highPos.p[23]=15;
    var highPlan=backgammonTurnSearch(highPos,[1,6]);
    checks.higherDieIsUsedWhenOnlyOneMove=!!(highPlan.used===1&&highPlan.moves.length&&highPlan.moves[0].die===6);
+   var doublesPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   doublesPos.p[20]=-1;
+   var doublesPlan=backgammonTurnSearch(doublesPos,[1,1,1,1]);
+   checks.doublesUseFour=!!(doublesPlan.used===4&&doublesPlan.moves.length===4&&doublesPlan.moves.every(function(m){return m.die===1;}));
+   var blockedPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   blockedPos.p[10]=-1;blockedPos.p[9]=2;
+   var blockedPlan=backgammonTurnSearch(blockedPos,[1]);
+   checks.closedPointBlocks=!!(blockedPlan.used===0&&blockedPlan.moves.length===0);
+   var exactPos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   exactPos.p[0]=-1;
+   var exactPlan=backgammonTurnSearch(exactPos,[1]);
+   checks.exactBearOff=!!(exactPlan.used===1&&exactPlan.moves[0].off&&exactPlan.moves[0].from===0);
    var plus={p:Array(24).fill(0)},minus={p:Array(24).fill(0)};
-   plus.p[18]=1;plus.p[20]=1;minus.p[3]=-1;
-   var plusAllowed=!backgammonHasFartherChecker(plus,1,20),minusAllowed=!backgammonHasFartherChecker(minus,-1,3);
-   plus.p[22]=1;minus.p[1]=-1;
-   checks.oversizeBearOffDirections=plusAllowed&&minusAllowed&&backgammonHasFartherChecker(plus,1,20)&&backgammonHasFartherChecker(minus,-1,3);
+   plus.p[20]=1;minus.p[3]=-1;
+   var plusClear=!backgammonHasFartherChecker(plus,1,20),minusClear=!backgammonHasFartherChecker(minus,-1,3);
+   plus.p[18]=1;minus.p[5]=-1;
+   checks.oversizeBearOffDirections=plusClear&&minusClear&&backgammonHasFartherChecker(plus,1,20)&&backgammonHasFartherChecker(minus,-1,3);
+   var oversizePos={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":14}};
+   oversizePos.p[2]=-1;
+   var oversizePlan=backgammonTurnSearch(oversizePos,[4]);
+   var blockedOversize={p:Array(24).fill(0),bar:{1:0,"-1":0},off:{1:0,"-1":13}};
+   blockedOversize.p[2]=-1;blockedOversize.p[4]=-1;
+   var blockedOversizePlan=backgammonTurnSearch(blockedOversize,[4]);
+   checks.oversizeBearingOffUsesHighestPoint=!!(oversizePlan.moves.some(function(m){return m.from===2&&m.off;})&&!blockedOversizePlan.moves.some(function(m){return m.from===2&&m.off;}));
   }catch(error){checks.error=String(error&&error.message||error);}
-  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.oversizeBearOffDirections;
-  checks.scope="backgammon search rules only; does not replace complete browser matches or online tests";
+  checks.passed=checks.openingUsesBothDice&&checks.barEntryHasPriority&&checks.blotCanBeHit&&checks.higherDieIsUsedWhenOnlyOneMove&&checks.doublesUseFour&&checks.closedPointBlocks&&checks.exactBearOff&&checks.oversizeBearOffDirections&&checks.oversizeBearingOffUsesHighestPoint;
+  checks.scope="backgammon move-search rules only; browser matches and Android acceptance are still required";
   return checks;
  }
  window.UMBackgammonRules={turnSearch:backgammonTurnSearch,evaluate:evaluateBackgammonPosition,hasFartherChecker:backgammonHasFartherChecker,selfTest:backgammonSelfTest};

@@ -10,6 +10,8 @@ on:
     paths:
       - Hello World.html
       - games/**
+      - engines/**
+      - tests/realism-engine.test.cjs
       - portal/**
       - projects/**
       - tests/portal-browser-smoke.cjs

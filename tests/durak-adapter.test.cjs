@@ -4,7 +4,7 @@ const src=fs.readFileSync("games/extra-games.js","utf8"),st=src.indexOf("G.durak
 assert.ok(st>=0&&en>st);const adapter=src.slice(st,en+3),html=fs.readFileSync("games/durak-vip.html","utf8");
 assert.ok(html.includes('<script src="durak-rules.js"></script>'));
 assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhysicalMaterial")&&html.includes("THREE.PCFSoftShadowMap"));
-assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'"));
+assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'")&&html.includes("4096/Math.max(1,innerWidth)")&&html.includes("3840*2160"),"4K render buffer must have a hard pixel and dimension cap");
 assert.ok(html.includes("UMDurakRules.legalAttack")&&html.includes("UMDurakRules.legalDefense")&&html.includes("UMDurakRules.legalTransfer"));
 assert.ok(html.includes("defenderStartHand")&&html.includes("UMDurakRules.defenderCap"));
 assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.ok(html.includes("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/three.module.js")&&html.includes("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/site/vendor/supabase-js.mjs"),"Durak runtime dependencies must load from the project Storage bucket");assert.doesNotMatch(html,/sb_publishable_|sb_secret_|service_role/i);

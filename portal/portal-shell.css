@@ -104,3 +104,49 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 #stage .um-game b{font-size:14px;line-height:1.32}
 #stage .um-game small{font-size:11px;line-height:1.4}
 @media(min-width:520px){#stage .um-game-wrap,#stage .um-game{min-height:150px}}
+
+
+/* Wide desktop / 4K portal layout. Keep the game stage responsive rather than stretching individual boards. */
+@media (min-width:1100px){
+  #app{width:calc(100vw - 156px);max-width:3600px;margin:0 20px 0 136px;padding-left:24px;padding-right:24px}
+  body.um-portal-on #stage{padding:18px 4px 28px!important;scroll-padding-bottom:28px}
+  #umPortalNav{left:18px;top:50%;bottom:auto;transform:translateY(-50%);width:100px;max-height:calc(100dvh - 36px);overflow-y:auto;grid-template-columns:1fr;gap:8px;padding:9px;border-radius:22px}
+  #umPortalNav button{min-height:68px;padding:8px 4px;font-size:11px;gap:5px}
+  #umPortalNav button span:first-child{font-size:23px}
+  #stage .um-game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  #stage .um-game-wrap,#stage .um-game{min-height:166px}
+  #stage .um-game{padding:18px 16px}
+  #stage .um-game .gico{font-size:34px}
+  #stage .um-game b{font-size:15px}
+  #stage .um-game small{font-size:12px}
+  #stage .um-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  #stage .um-home-hero{padding:30px 32px;border-radius:24px}
+  #stage .um-h1{font-size:clamp(30px,2.2vw,48px)}
+  #stage .um-section-head{margin-top:24px}
+}
+@media (min-width:1500px){
+  #stage .um-game-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  #stage .um-game-wrap,#stage .um-game{min-height:178px}
+  #stage .um-game{padding:20px}
+  #stage .um-game .gico{font-size:38px}
+  #stage .um-game b{font-size:16px}
+  #stage .um-game small{font-size:12px}
+  #stage .um-actions{gap:16px}
+  #stage .um-action{min-height:84px;padding:18px}
+}
+@media (min-width:2200px){
+  #app{padding-left:36px;padding-right:36px}
+  #umPortalNav{left:24px;width:108px;padding:11px}
+  #umPortalNav button{min-height:76px;font-size:12px}
+  #umPortalNav button span:first-child{font-size:26px}
+  #stage .um-game-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+  #stage .um-game-wrap,#stage .um-game{min-height:194px}
+  #stage .um-game{padding:22px}
+  #stage .um-game .gico{font-size:42px}
+  #stage .um-game b{font-size:17px}
+  #stage .um-game small{font-size:13px}
+  #stage .um-home-hero{padding:40px 46px}
+}
+@media (min-width:1100px) and (prefers-reduced-motion:reduce){
+  #umPortalNav,#stage .um-game,#stage .um-action{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

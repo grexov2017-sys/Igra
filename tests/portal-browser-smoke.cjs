@@ -1235,12 +1235,12 @@ const {chromium}=require("playwright");
   await page.waitForFunction(level=>window.Save&&Save.d.level===level+1,progressSetup.level,{timeout:5000});
   assert.equal(await page.evaluate(()=>Save.d.level),progressSetup.level+1,"winning a campaign level persists the next unlocked level after reload");
   await nav("Главная");
-  const continueButton=page.locator("#stage button").filter({hasText:"Продолжить марафон · уровень "+(progressSetup.level+1)});
-  assert.equal(await continueButton.count(),1,"home dashboard offers the persisted next campaign level");
-  await continueButton.click();
-  await page.waitForFunction(level=>Play.mode==="level"&&Play.level===level&&Play.type===levelPlan(level).t&&!!Play.state,progressSetup.level+1,{timeout:5000});
-  await page.locator("#btnHome").click();
-  await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden,{timeout:3000});
+  const familyCta=page.locator("#stage button").filter({hasText:"Открыть семейный клуб"});
+  assert.equal(await familyCta.count(),1,"home dashboard presents the Family Club as its primary action");
+  await familyCta.click();
+  await page.waitForFunction(()=>document.querySelector("#stage .um-family-hero")!==null,{timeout:3000});
+  assert.match(await page.locator("#stage").innerText(),/Один стол\. Вся семья\./,"Family Club opens from the home dashboard");
+  await nav("Главная");
   // Dedicated Nonogram campaign: catalog resume, stable retry, solve, unlock, and next level.
   await page.evaluate(()=>DB.del("um18.nono.campaign.v1"));
   await nav("Игры");

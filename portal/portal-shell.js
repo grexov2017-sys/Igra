@@ -94,7 +94,7 @@ p.c.skins=(+p.c.skins||0)+1;W.UM13.putProfile();return true;
 }
 
 var groups={
-tictactoe:"Настольные",lights:"Логика",rebus:"Слова",anagram:"Слова",riddles:"Слова",quiz:"Логика",pattern:"Память",matches:"Головоломки",wordsearch:"Слова",wordle:"Слова",sudoku:"Логика",cryptogram:"Слова",g2048:"Аркады",tetris:"Аркады",sea:"Настольные",mines:"Логика",p15:"Головоломки",memory:"Память",hanoi:"Головоломки",bulls:"Логика",nono:"Головоломки",snake:"Аркады",sokoban:"Головоломки",schulte:"Память",stroop:"Память",maze:"Головоломки",cross:"Слова",chain:"Логика",react:"Память",chess:"Настольные",checkers:"Настольные",block:"Головоломки",gems:"Аркады",backgammon:"Настольные",solitaire:"Настольные",jigsaw:"Головоломки",bubbles:"Аркады",coloring:"Головоломки"
+tictactoe:"Настольные",lights:"Логика",rebus:"Слова",anagram:"Слова",riddles:"Слова",quiz:"Логика",pattern:"Память",matches:"Головоломки",wordsearch:"Слова",wordle:"Слова",sudoku:"Логика",cryptogram:"Слова",g2048:"Аркады",tetris:"Аркады",sea:"Настольные",mines:"Логика",p15:"Головоломки",memory:"Память",hanoi:"Головоломки",bulls:"Логика",nono:"Головоломки",snake:"Аркады",sokoban:"Головоломки",schulte:"Память",stroop:"Память",maze:"Головоломки",cross:"Слова",chain:"Логика",react:"Память",chess:"Настольные",checkers:"Настольные",block:"Головоломки",gems:"Аркады",backgammon:"Настольные",solitaire:"Настольные",jigsaw:"Головоломки",bubbles:"Аркады",coloring:"Головоломки",durak:"Настольные"
 };
 function el(tag,cls,html){var n=D.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n;}
 function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]);});}
@@ -175,14 +175,15 @@ var note=card("um-family-note");note.innerHTML='<b>Как будет работ�
 }
 function games(){
 if(oldGames)oldGames();
+var catalogKeys=W.ORDER.slice();Object.keys(W.META).forEach(function(k){if(catalogKeys.indexOf(k)<0)catalogKeys.push(k);});
 var r=frame("games"),box=card();
-box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+W.ORDER.length+' игр</span>'));
+box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+catalogKeys.length+' игр</span>'));
 var inp=el("input","um-search");inp.type="search";inp.placeholder="Найти игру…";inp.value=query;inp.setAttribute("aria-label","Поиск игр");inp.addEventListener("input",function(){query=inp.value;drawList();});
 box.appendChild(inp);var filt=el("div","um-filter");filt.setAttribute("role","group");filt.setAttribute("aria-label","Фильтр игр по категориям");box.appendChild(filt);var resultStatus=el("div","um-muted");resultStatus.setAttribute("role","status");resultStatus.setAttribute("aria-live","polite");resultStatus.style.margin="2px 3px 9px";box.appendChild(resultStatus);var list=el("div","um-game-grid");box.appendChild(list);r.appendChild(box);
 function drawList(){filt.innerHTML="";categories.forEach(function(c){var b=button(c,function(){filter=c;drawList();},""+(filter===c?"on":""));b.className=filter===c?"on":"";b.setAttribute("aria-pressed",filter===c?"true":"false");filt.appendChild(b);});list.innerHTML="";var shown=0;
-var term=query.trim().toLowerCase();W.ORDER.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k+" "+(groups[k]||"")).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
+var term=query.trim().toLowerCase();catalogKeys.forEach(function(k){var m=W.META[k];if(!m)return;var hay=(m.n+" "+m.d+" "+k+" "+(groups[k]||"")).toLowerCase();if(term&&hay.indexOf(term)<0)return;if(filter!=="Все"&&groups[k]!==filter)return;
 list.appendChild(gameCard(k,drawList));shown++;});
-resultStatus.textContent="Показано игр: "+shown+" из "+W.ORDER.length;
+resultStatus.textContent="Показано игр: "+shown+" из "+catalogKeys.length;
 if(!list.children.length){var empty=el("div","um-empty","Ничего не найдено. Попробуй другое название или категорию.");empty.setAttribute("role","status");empty.setAttribute("aria-live","polite");list.appendChild(empty);}
 }
 drawList();

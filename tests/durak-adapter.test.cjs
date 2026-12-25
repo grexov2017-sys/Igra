@@ -1,0 +1,21 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const src=fs.readFileSync("games/extra-games.js","utf8"),st=src.indexOf("G.durak={"),en=src.indexOf("\n};",st);
+assert.ok(st>=0&&en>st);const adapter=src.slice(st,en+3),html=fs.readFileSync("games/durak-vip.html","utf8");
+assert.ok(html.includes('<script src="durak-rules.js"></script>'));
+assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhysicalMaterial")&&html.includes("THREE.PCFSoftShadowMap"));
+assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'"));
+assert.ok(html.includes("UMDurakRules.legalAttack")&&html.includes("UMDurakRules.legalDefense")&&html.includes("UMDurakRules.legalTransfer"));
+assert.ok(html.includes("defenderStartHand")&&html.includes("UMDurakRules.defenderCap"));
+assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.doesNotMatch(html,/imlhbhmnmitryhonbqhl|sb_publishable_/i);
+assert.ok(html.includes("document.addEventListener('touchmove',stopPinch")&&html.includes("gesturestart"));
+assert.ok(html.includes("window.parent.postMessage({type:'um-durak-exit'}")&&html.includes("$('#cOnline').disabled=true"));
+assert.ok(html.includes("внутриигровой счёт"));
+const G={},listeners={};function el(tag,cls,text){return{tagName:tag,className:cls||"",textContent:text||"",style:{},children:[],attrs:{},parentNode:null,src:"",srcdoc:"",contentWindow:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,f){(this.events||(this.events={}))[k]=f;},appendChild(n){n.parentNode=this;this.children.push(n);return n;},removeChild(n){this.children=this.children.filter(x=>x!==n);n.parentNode=null;return n;}};}
+const head=el("head"),stage=el("stage"),document={head,createElement:t=>el(t)},window={UMDurakHTML:"<html>"+"x".repeat(2000)+"</html>",UMRealismEngine:{stopWinterGameStage(){this.stopped=true;}},addEventListener(k,f){listeners[k]=f;},removeEventListener(k,f){if(listeners[k]===f)delete listeners[k];}};
+const Play={state:null,stateType:"durak",lock:false,_won:false};let returned=0,mounted=null;const Screens={games(){returned++;}};
+vm.runInNewContext(adapter,{G,E:el,document,window,Play,Screens,mount(x){mounted=x;stage.appendChild(x);}});
+const S=G.durak.gen();Play.state=S;G.durak.draw(S);assert.ok(mounted&&S._durakFrame&&S._durakStyle);assert.equal(S._durakFrame.srcdoc,window.UMDurakHTML);
+listeners.message({source:S._durakFrame.contentWindow,data:{type:"um-durak-exit"}});
+assert.equal(Play.state,null);assert.equal(returned,1);assert.equal(window.UMRealismEngine.stopped,true);assert.equal(listeners.message,undefined);assert.equal(S._durakFrame,null);assert.equal(head.children.length,0);
+console.log("Durak adapter tests: embed, host exit bridge, fullscreen style and cleanup — OK");

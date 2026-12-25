@@ -712,5 +712,31 @@ stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleAnimation)S
 help:"Шарики: целься и стреляй по траектории, отражай пузырьки от стен, собирай группы от трёх и освобождай поле."
 }
 
+
+/* Дурак 3D — изолированный Three.js-клиент, встраиваемый в общий игровой каталог. */
+G.durak={
+ gen:function(){return{_durakRoot:null,_durakFrame:null,_durakStyle:null,_durakMessage:null,_durakExit:null,_durakClosed:false};},
+ draw:function(S){
+  if(!S)return;
+  var root=E("div","um-durak-host");root.setAttribute("data-game-root","durak");
+  root.style.cssText="position:fixed;inset:0;z-index:5;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#07111f;";
+  var frame=document.createElement("iframe");
+  frame.setAttribute("title","Дурак 3D — Умный мозг");frame.setAttribute("allow","autoplay; fullscreen; gamepad; pointer-lock");
+  frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");frame.setAttribute("loading","eager");
+  frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#07111f;touch-action:pan-x pan-y;";
+  var style=document.createElement("style");
+  style.textContent='body[data-game="durak"] #top,body[data-game="durak"] #hud,body[data-game="durak"] #dock,body[data-game="durak"] #fsBar{display:none!important}body[data-game="durak"] #app{width:100vw!important;max-width:none!important;margin:0!important;min-height:100dvh!important}body[data-game="durak"] #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;touch-action:pan-x pan-y!important}body[data-game="durak"] .um-durak-host{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;overflow:hidden!important}body[data-game="durak"] .um-durak-back{position:absolute;z-index:1000;left:12px;top:calc(62px + env(safe-area-inset-top));min-height:42px;padding:0 15px;border:1px solid rgba(255,225,150,.75);border-radius:12px;background:linear-gradient(180deg,#fff0c1,#d9b451);color:#15233a;font:800 13px system-ui;box-shadow:0 6px 20px #0008;touch-action:manipulation}body[data-game="durak"] .um-durak-back:focus-visible{outline:3px solid #53c9ff;outline-offset:3px}';
+  document.head.appendChild(style);S._durakRoot=root;S._durakFrame=frame;S._durakStyle=style;S._durakClosed=false;
+  function exit(){if(S._durakClosed)return;S._durakClosed=true;G.durak.stop(S);if(Play&&Play.state===S){Play.state=null;Play.stateType=null;Play.lock=false;Play._won=false;}try{if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();}catch(e){}try{if(Screens&&Screens.games)Screens.games();}catch(e){try{Screens.menu();}catch(_){}}}
+  S._durakExit=exit;S._durakMessage=function(e){if(e&&e.source===frame.contentWindow&&e.data&&e.data.type==="um-durak-exit")exit();};
+  window.addEventListener("message",S._durakMessage);
+  var back=E("button","um-durak-back","← В каталог");back.type="button";back.setAttribute("aria-label","Закрыть Дурак 3D и вернуться в каталог");back.addEventListener("click",exit);
+  root.appendChild(frame);root.appendChild(back);
+  if(typeof window.UMDurakHTML==="string"&&window.UMDurakHTML.length>1000)frame.srcdoc=window.UMDurakHTML;else frame.src="games/durak-vip.html?embedded=1";
+  mount(root);
+ },
+ stop:function(S){if(!S)return;if(S._durakMessage)try{window.removeEventListener("message",S._durakMessage);}catch(e){}if(S._durakFrame){try{S._durakFrame.src="about:blank";}catch(e){}try{if(S._durakFrame.parentNode)S._durakFrame.parentNode.removeChild(S._durakFrame);}catch(e){}}if(S._durakStyle&&S._durakStyle.parentNode)S._durakStyle.parentNode.removeChild(S._durakStyle);if(S._durakRoot&&S._durakRoot.parentNode)S._durakRoot.parentNode.removeChild(S._durakRoot);S._durakFrame=null;S._durakStyle=null;S._durakRoot=null;S._durakMessage=null;S._durakExit=null;},
+ help:"Дурак 3D: подкидной и переводной режимы, колоды 24/36/52, игра против ботов, таймеры, оформление стола и карт. Встроенный онлайн отключён до серверной проверки."
+};
 })();
 })();

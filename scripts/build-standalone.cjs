@@ -12,7 +12,12 @@ const jigsawCommonsCatalog=read("games/jigsaw-commons-catalog.js").replace(/<\/s
 const jigsawCatalog=read("games/jigsaw-catalog.js").replace(/<\/script/gi,"<\\/script");
 const assetManifest=JSON.parse(read("assets/manifest.json"));
 const resourceManager=read("games/resource-manager.js").replace("var manifest = FALLBACK,","var manifest = "+JSON.stringify(assetManifest)+",").replace(/<\/script/gi,"<\\/script");
-const extraGames=(resourceManager+"\n"+read("games/extra-games.js")).replace(/\/\* UM_ASSET_BOOTSTRAP_BEGIN \*\/[\s\S]*?\/\* UM_ASSET_BOOTSTRAP_END \*\//,"").replace(/<\/script/gi,"<\\/script");
+const durakRules=read("games/durak-rules.js");
+let durakHtml=read("games/durak-vip.html");
+const durakRuleTag='<script src="durak-rules.js"></script>';
+if(!durakHtml.includes(durakRuleTag))throw new Error("Durak rules script reference is missing");
+durakHtml=durakHtml.replace(durakRuleTag,'<script data-um-bundle="games/durak-rules.js">\n'+durakRules+'\n</script>');
+const extraGames=("window.UMDurakHTML="+JSON.stringify(durakHtml)+";\n"+resourceManager+"\n"+read("games/extra-games.js")).replace(/\/\* UM_ASSET_BOOTSTRAP_BEGIN \*\/[\s\S]*?\/\* UM_ASSET_BOOTSTRAP_END \*\//,"").replace(/<\/script/gi,"<\\/script");
 const familyGames=read("games/family-games.js").replace(/<\/script/gi,"<\\/script");
 const familyBoardGames=read("games/family-board-games.js").replace(/<\/script/gi,"<\\/script");
 const familyDotsBoxes=read("games/family-dots-boxes.js").replace(/<\/script/gi,"<\\/script");
@@ -50,4 +55,4 @@ html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html,"utf8");
-console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 37 core games + coloring album; no Poker/Durak).");
+console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 37 core games + Durak 3D + coloring album; no legacy Mafia card-game project).");

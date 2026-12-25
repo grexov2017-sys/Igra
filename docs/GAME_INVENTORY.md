@@ -6,7 +6,7 @@ Source blob SHA: `719732af9cda6e3074062d75d1ccbf82b1ad784a`
 
 ## Scope
 
-This is an inventory of the 37 core entries registered in `ORDER`/`META`. The coloring album is a separate additional module. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
+This inventory retains the 37 original campaign entries in `ORDER`. The catalogue additionally contains the standalone `durak` game and the separate coloring album (39 catalogue entries total); Durak is intentionally excluded from the 3000-level campaign. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
 
 ## Existing catalog — 37 core games
 
@@ -52,7 +52,7 @@ This is an inventory of the 37 core entries registered in `ORDER`/`META`. The co
 
 ## Findings confirmed so far
 
-- The main menu and game center are generated from `META`; the game center iterates over `Object.keys(META)`.
+- The portal catalogue renders the union of campaign `ORDER` and additional `META` entries. Durak 3D is catalogued without entering campaign order.
 - The source includes profile, achievements, statistics, settings/themes, and local progress mechanisms. Their data migration and compatibility must be tested before redesigning screens.
 - The legacy `matches` adapter still contains staged wording, but it is disabled/replaced by the active `mtFixJS` adapter (`MATCHES_V1_DISABLED` / `G.matches` override). The active module generates 3,000 unique solvable campaign levels; `tests/matches-module.test.cjs` validates generation/solutions/undo-safe hints, `tests/matches-lifecycle.test.cjs` validates delayed callback cleanup, and the browser smoke now executes a legal move, undo and reset. This evidence supersedes the older staged-status note; full device/manual acceptance remains separate.
 - The code contains direct Supabase REST and Realtime integration. Do not remove or alter it during the HTML-first phase; map each dependency before any later migration.
@@ -137,10 +137,19 @@ Keep the current economy working until a replacement is implemented and tested. 
 
 ## Removal of card-game projects
 
-- Mafia Poker Club and Mafia Durak Society have been removed from the repository branch, including dealer models, animation clips, renderer assets, tests, scripts, shop items and embedded launchers.
-- The 37 core portal games and their shared portal infrastructure are retained; the coloring album is an additional module.
+- The legacy Mafia Poker Club and Mafia Durak Society projects remain removed, including their dealer assets, scripts and embedded launchers.
+- A new, independent Durak 3D game is added as a catalog-only entry; it does not restore the removed Mafia Durak project.
+- The 37 original campaign games and their shared portal infrastructure are retained; the coloring album remains a separate module.
 
 
-## Active scope — 37 games plus coloring album
+## Active scope — 37 campaign games + Durak 3D + coloring album
 
-The active catalogue contains 37 core games listed above and one separate coloring album (38 catalogue entries total). The five restored adapters in `games/extra-games.js` are `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, and `bubbles`. The standalone builder inlines this module; multi-file and standalone browser smoke iterate every active key. A catalogue entry, adapter registration, or generic render is not sufficient proof of rules correctness: each restored game needs focused interaction/rules regression, and physical Android acceptance remains a separate pending step. Poker and Durak remain excluded.
+The catalogue contains 37 original campaign games, one additional catalog-only Durak 3D game, and one separate coloring album (39 entries total). Durak is deliberately excluded from `ORDER` and the 3000-level campaign. The five existing restored adapters remain `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, and `bubbles`; `durak` is a sixth, isolated Three.js iframe adapter with a separate rules module. The standalone builder embeds its complete HTML and rules module. A catalogue entry, adapter registration, or generic render is not sufficient proof of rules correctness: focused tests and physical Android acceptance remain pending. Poker and the legacy Mafia Durak project remain excluded.
+
+
+## Additional catalogue game — Durak 3D
+
+- Key: `durak`; display name: `Дурак 3D`; category: `Настольные`.
+- Launched from the same catalogue but remains outside campaign `ORDER` so it cannot replace a puzzle/logic level.
+- Source and acceptance checklist: [game-audits/durak.md](game-audits/durak.md).
+- Initial engine uses Three.js/WebGL, high-density render buffer, adaptive quality and offline bots. Online mode is disabled pending authoritative server validation.

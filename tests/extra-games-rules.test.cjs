@@ -18,7 +18,7 @@ vm.runInNewContext(source,{
  clearTimeout:id=>cleared.push(id)
 },{timeout:10000});
 
-const keys=["tictactoe","backgammon","solitaire","jigsaw","bubbles"];
+const keys=["tictactoe","backgammon","solitaire","jigsaw","bubbles","durak"];
 for(const key of keys){
  assert.ok(G[key]&&typeof G[key].gen==="function"&&typeof G[key].draw==="function",key+": generator and renderer are registered");
 }

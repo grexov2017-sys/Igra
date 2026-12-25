@@ -2072,3 +2072,15 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Коммиты: `2c612d21001fa7e75affa2e3753fedbb0b82a064` (runtime/CSS + pinch test) и `203544c191b6841e714861fdecdd8a59a088a5d7` (all-games browser assertion).
 - Static Checks run `51768820332` на промежуточном commit `2c612d2` — SUCCESS. Static Checks run `51768907069` на актуальном commit `203544c` — IN_PROGRESS; Mobile Browser Smoke `51768907050` — PENDING на момент записи. Нужен свежий SUCCESS mobile smoke; синтетический Chromium touch-event test не заменяет физический телефон.
 - Ограничение: браузерный pinch отключён только в режиме игры; в каталоге/профиле/магазине штатное масштабирование браузера не блокируется. Настоящий OS/browser fullscreen по-прежнему требует пользовательского жеста.
+
+
+### Интеграция отдельной игры «Дурак 3D» — 2026-12-25
+- Добавлена новая каталожная игра `durak`, остающаяся вне `ORDER` и кампании уровней; существующие 37 основных игр не меняются.
+- Присланный клиент сохранён в `games/durak-vip.html`; адаптер `G.durak` монтирует его в полноэкранный iframe и очищает при выходе.
+- Добавлен `games/durak-rules.js`; Game delegates deck, beats, legal attack/defence/transfer and defender round cap to the tested module. Исправлен cap при взятии по руке защитника на начало раунда.
+- Визуальный движок: Three.js/WebGLRenderer, PBR materials, PCF soft shadows, post-processing, high-DPI scaling, Auto/Ultra/Economy, зимний VIP-зал и сине-cyan-violet-золотая палитра.
+- Встроенный клиент защищает iframe от pinch-zoom; host и child сохраняют single-touch и возвращают пользователя в общий каталог.
+- Старый Supabase URL и publishable key удалены; online checkbox и сетевой backend выключены. Внутриигровые жетоны не являются реальными деньгами и пока не связаны с Braincoin.
+- Standalone builder встраивает HTML и rules module через `srcdoc`; browser tests проверяют 4K drawing buffer на DPR 2, офлайн-партию с ботами, отсутствие Supabase-запросов и cleanup.
+- Ограничение: Three.js пока загружается с закреплённого CDN; первичная загрузка 3D-модуля требует сети. Автоматический smoke не заменяет физический Android/iOS и реальную 4K-приёмку.
+- Статус: интеграционный код и тесты добавлены; CI нового HEAD ещё ожидает. Полная игровая и серверная приёмка не объявляется.

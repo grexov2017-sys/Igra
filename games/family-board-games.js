@@ -124,7 +124,9 @@ render();return true;
 }
 return{
 reversiInitial:reversiInitial,reversiFlips:reversiFlips,reversiLegalMoves:reversiLegalMoves,applyReversiMove:applyReversiMove,reversiScore:reversiScore,
-gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,\nsnakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
-startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},\nstartSnakesLadders:mountSnakesLadders
+gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,
+snakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
+startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},
+startSnakesLadders:mountSnakesLadders
 };
 });

@@ -10,6 +10,7 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright");
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
   try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:20000});}
   catch(error){const diagnostic=await page.evaluate(()=>({title:document.title,readyState:document.readyState,debug:!!window.__UM_DEBUG__,portal:!!window.__UM_PORTAL_SHELL__,hasMeta:!!window.META,hasPlay:!!window.Play,preload:window.__UM_PRELOAD__?{pct:window.__UM_PRELOAD__.pct,label:window.__UM_PRELOAD__.label,done:window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__.error}:null,scripts:Array.from(document.scripts).map(x=>x.src).filter(Boolean),body:document.body.innerText.slice(0,1200)}));console.error("PORTAL BOOT DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests},null,2));throw error;}
+  await page.waitForFunction(()=>window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done&&!document.getElementById("splash"),null,{timeout:30000});
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
   await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===39,null,{timeout:10000});
   const search=page.locator('#stage input[aria-label="Поиск игр"]');await search.fill("Дурак 3D");

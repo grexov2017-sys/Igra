@@ -1,5 +1,20 @@
-music/menu.mp3      ← трек меню (бывший 327vy2.mp3)
-music/level.mp3     ← трек марафона (бывший 5732ty.mp3)
-music/logic.mp3     ← шахматы/шашки/логика (бывший l50ehk.mp3)
-music/words.mp3     ← словесные игры (бывший qsnr6m.mp3)
-music/arcade.mp3    ← аркады (бывший a5n6ut.mp3)
+# Legacy music index (deprecated)
+
+This repository path is a text file, not a folder and not an MP3 library. The old filenames listed below were historical references only; they are no longer used as remote fallbacks.
+
+Current local asset paths are defined in `assets/manifest.json`:
+- `assets/audio/music/menu/menu-loop.mp3`
+- `assets/audio/music/gameplay/level-loop.mp3`
+- `assets/audio/music/gameplay/logic-loop.mp3`
+- `assets/audio/music/gameplay/words-loop.mp3`
+- `assets/audio/music/gameplay/arcade-loop.mp3`
+- `assets/audio/music/victory/default-win.mp3`
+
+The binary files are not yet present. Add only original or explicitly redistributable recordings after completing `docs/ASSET_LICENSE_REGISTER.md`. The app uses a silent fallback until then.
+
+Historical labels (not active file paths):
+- menu.mp3
+- level.mp3
+- logic.mp3
+- words.mp3
+- arcade.mp3

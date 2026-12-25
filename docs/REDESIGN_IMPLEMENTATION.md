@@ -1934,3 +1934,14 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Первый static CI run `51746118045` выявил ошибку ожидания в тесте (тест просил выход по 5, тогда как правило — по 6); код движка не был причиной. Тест исправлен, свежий static run `51746193694` ожидает результата. Mobile Browser Smoke run `51746093760` на source commit `8417c02` требуется проверить до вывода о регрессиях портала.
 - **Не готово:** игровой экран Лудо, визуальная доска, настройки в UI, browser playtest, AI и сохранение партии. Лудо не показывается как готовая игра и не считается принятой.
 - Не менялись `main`, standalone release, backend/Supabase, production и пользовательские данные. Следующий шаг после зелёного CI — закончить UI Лудо в отдельном модуле или безопасно расширить семейный экран, затем пройти multi-player browser smoke.
+
+
+### Лудо — playable UI, интеграция и геометрия доски — 2026-12-25
+
+- Добавлен mountLudo() в games/family-board-games.js: 15×15 board, цветные базы, фишки с доступностью только для legal moves, кубик, отображение текущего игрока, выбор 2–4 игроков, два переключателя бонусных правил, новая партия, экран победы и back-to-family.
+- startLudo экспортирован из FamilyBoardGames; семейный каталог portal/portal-shell.js показывает Лудо в playable local games и убирает дублирующую planned-карточку.
+- portal/portal-shell.css получил адаптивные стили доски, индикаторы допустимых ходов, mobile sizing и prefers-reduced-motion.
+- Геометрия проверена скриптом: 52 уникальные клетки кольца; по пять home-lane клеток; каждая домашняя дорожка начинается рядом с входной клеткой и не перекрывает кольцевой маршрут. Исправлено смещение домашней дорожки и сдвинут маршрут так, чтобы входы в home lanes не дублировали клетки кольца.
+- tests/family-board-games.test.cjs проверяет экспорт startLudo; tests/family-club-portal.test.cjs проверяет карточку запуска и responsive CSS.
+- CI: прежний static run 51746526178 падал из-за старого тестового regex, который ожидал Лудо после Домино в planned list. Тест изменён: проверяет playable launch для Лудо и порядок каталога с planned Domino. Новый run для commit 473477d61b4eebd807e5d18269cd8bb4fbf66d3a и последующие commits нужно проверить; browser smoke на финальном HEAD ещё не подтверждён.
+- Не менялись main, backend/Supabase, production и пользовательские данные. Standalone Hello World.html ещё не пересобран после изменений; это отдельный acceptance step после зелёных тестов.

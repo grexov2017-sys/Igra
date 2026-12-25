@@ -45,3 +45,13 @@
 ## Automated legal/integrity gate
 
 `scripts/verify-assets.cjs` runs in CI. It rejects missing files, unregistered binaries, paths outside `assets/`, missing creator/source/license data, unconfirmed redistribution/commercial use, absent CC attribution, missing BY-SA acknowledgement, and SHA-256 mismatch. It checks MP3/PNG/JPEG/WebP file signatures. Empty folders and empty manifest slots are permitted; they are not reported as shipped content. `tests/asset-manifest.test.cjs` exercises the acceptance and rejection cases.
+
+
+## Server-only runtime and mandatory launch gate — 2026-12-25
+
+- Runtime fetch requests are restricted to the application origin and its own Supabase project. External CDNs, raw Git hosts, Openverse and public proxies must not be required for gameplay. The CSP is an additional browser-level boundary.
+- The 1,000 Commons puzzle records are metadata/attribution, not 1,000 already uploaded files. The manual server publication workflow mirrors and converts the images to WebP under assets/puzzles/{theme}/, then uploads them to Storage.
+- Before the portal unlocks, UMAssets.preloadGame("jigsaw") verifies the complete 1,000-record/10-theme seed and loads the one initially unlocked image from each theme. The remaining images load from the same project Storage paths as users unlock them.
+- The welcome progress displays the exact puzzle resource name and cannot report 100% or close until all critical tasks complete. Missing initial images leave the app inert and show a retryable error.
+- Browser smoke uses tiny local GIF fixtures solely to test preloader behavior; production requires the actual server WebP assets. These fixtures are not committed as production images.
+- Storage currently has 0 objects; the publish workflow still requires SUPABASE_SERVICE_ROLE_KEY. Therefore the server asset manifest and actual runtime hosting are not yet accepted. Offline standalone without the server is not certified for the 1,000 puzzle images.

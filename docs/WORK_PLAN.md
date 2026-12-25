@@ -2228,3 +2228,38 @@
 - `UMAssets.preloadGame` now waits for required files and images and rejects if any is missing, empty, cross-origin or unavailable. The welcome-screen gate treats these failures as blocking errors; the game remains inert and offers retry instead of showing a false 100%.
 - The publisher removes the old HTML entry point before replacing assets and uploads `Hello World.html` last. The Edge Function returns 503 while no complete entry point is published. This prevents users from opening a half-uploaded build.
 - The mirroring/upload workflow has not yet been run because it requires the private GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`. The Storage bucket remains empty until that secret is configured and the manual publish workflow succeeds.
+
+
+## Актуальная точка продолжения — 2026-12-25
+
+### Текущий состав и ограничения
+- Фактический каталог: 37 основных игр + отдельная «Дурак 3D» + альбом раскрасок = 39 карточек. «Дурак 3D» не входит в кампанию 37 основных игр. Mafia Poker Club и Mafia Durak Society остаются архивом и не возвращаются в каталог.
+- Серверную публикацию и hardening Edge Functions пользователь разрешил выполнять параллельно с доработкой HTML. Схему БД, пользовательские данные и RLS-политики без отдельного согласования не менять.
+- В браузере разрешены только same-origin и проектный Supabase; внешние CDN/API больше не должны быть обязательными для запуска игр.
+
+### Что реализовано в этой итерации
+- [x] Runtime fetch guard в Hello World.html: сторонние HTTP(S) origin отклоняются до сетевого запроса; разрешены origin приложения и imlhbhmnmitryhonbqhl.supabase.co.
+- [x] Клиентский публичный Web3Forms key удалён; отправка обращений направлена через серверный relay.
+- [x] Supabase Edge Function quick-endpoint обновлена: GET больше не раскрывает последние тикеты/email/player IDs; POST ограничен 12 KB, поля очищаются, добавлен best-effort rate limit 3 запроса/10 минут на IP.
+- [x] Edge Function mail закрыта от анонимного вызова: verify_jwt=true и дополнительная проверка точного service-role bearer; тело ограничено 10 KB, добавлен best-effort rate limit.
+- [x] Каталог пазлов отключён от Openverse/внешнего поиска; используются 1 000 подготовленных Commons записей с серверными путями и данными атрибуции.
+- [x] UMAssets.preloadGame("jigsaw") требует полный seed (1 000 записей/10 тем) и реально загружает 10 стартовых картинок — по одной на тему. Отсутствующий файл блокирует запуск.
+- [x] Заставка больше не форсирует 100% через 12,5 секунд. Она закрывается только при __UM_PRELOAD__.done && !error; при ошибке остаётся с retry. Для пазлов выводится точная надпись «Загрузка 10 стартовых изображений пазлов».
+- [x] В CI добавлены локальные тестовые image fixtures, чтобы браузерные тесты не зависели от наличия production Storage при проверке логики preloader.
+- [x] Статические проверки на коммите 80982f2f484a4cf7a45c0cdebd810bb21cd03a21 завершились SUCCESS (run 51783202467). Standalone browser run на том же коммите прошёл структуру сборки и обязательные адаптеры; multi-file mobile smoke ещё выполнялся на момент записи.
+- [x] Unit test менеджера ресурсов прошёл на коммите a4dcc8342149eab3b633afcf1e23fac109086b1d: обязательные puzzle seed/images и отказ при недоступном файле проверяются.
+
+### Сервер и security blockers
+- Supabase project ACTIVE_HEALTHY, регион eu-west-3. Bucket game-assets public-read, 50 MiB/object, allowlist MIME настроен; в Storage пока 0 объектов.
+- game-entry ACTIVE, публичный GET/HEAD read-only; возвращает 503, пока site/Hello World.html не опубликован. Это fail-closed поведение.
+- Workflow .github/workflows/publish-game-server.yml зеркалит 1 000 пазлов в WebP, собирает локальные Three.js/Supabase vendor bundles, загружает runtime-файлы и публикует HTML последним. Он требует Actions secret SUPABASE_SERVICE_ROLE_KEY; без него публикация не запускается.
+- Security audit обнаружил permissive RLS policies с true для anon/public на chesspro_*, leaderboard, reviews, rooms, um_rooms, um_scores; um_dict допускает публичные insert/update; um_inbox имеет публичный SELECT. Это потенциальная подмена рейтингов/комнат/словарей и утечка inbox-сообщений. Политики не менялись, чтобы не сломать существующий multiplayer; требуется отдельный ownership/auth дизайн. До этого online/leaderboard/inbox нельзя считать production-safe.
+- um_support имеет RLS enabled и не имеет публичных policies (fail closed). Security advisor сообщает один INFO по этой таблице.
+- Не объявлять проект безопасным/готовым, пока Storage не опубликован и RLS risks не решены или соответствующие online функции не выключены.
+
+### Следующие действия
+1. Дождаться CI на актуальном HEAD, разобрать browser smoke (multi-file + standalone + Durak), исправить только подтверждённые дефекты и повторить до зелёного результата.
+2. Обновить browser smoke так, чтобы проверялось отсутствие сторонних запросов и задержка старта при недоступном обязательном puzzle image.
+3. Подготовить решение по RLS: для um_inbox закрыть публичное чтение с заменой на безопасную адресную выдачу; для комнат/очков/шахмат — ownership/auth или отключение публичных write endpoints. Не выполнять разрушительную миграцию без проверки всех клиентских запросов.
+4. После добавления пользователем GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY запустить manual workflow, проверить 1 000 загруженных изображений и vendor bundles, затем проверить game-entry HTTP 200 и браузер без third-party network.
+5. Провести отдельную физическую Android Chrome/WebView-приёмку и ручную визуальную проверку Solitaire/Backgammon 4K canvas. Не объявлять релиз до всех этих шагов.

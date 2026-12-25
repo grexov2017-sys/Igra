@@ -1,0 +1,53 @@
+# Security review — Igra / Supabase
+
+Date: 2026-12-25  
+Repository branch: redesign/portal-foundation  
+Supabase project: imlhbhmnmitryhonbqhl (ACTIVE_HEALTHY, eu-west-3)
+
+## What was checked
+
+- Supabase project state, security advisor, Edge Function configuration and source.
+- Storage bucket configuration and object count.
+- RLS enablement and policies for public-schema tables.
+- Browser runtime network boundary and support relay behavior.
+
+## Improvements applied
+
+- The browser fetch wrapper rejects HTTP(S) requests to any origin other than the application origin and the project's Supabase origin. CSP is retained as a second boundary.
+- The public client-side Web3Forms key was removed. Support requests use the project server relay.
+- quick-endpoint GET no longer reads or returns recent support tickets, player IDs or email addresses from GET. POST enforces a 12 KB body cap, sanitizes fields and applies a best-effort in-memory limit of 3 requests per 10 minutes per IP.
+- mail Edge Function now has verify_jwt=true and additionally requires the exact service-role bearer token. It is not intended for direct browser use; request body is capped at 10 KB.
+- game-entry remains a read-only public GET/HEAD entry point. It serves only the fixed site/Hello World.html object, injects a same-origin base path and returns 503 while the entry object is absent.
+- Storage bucket game-assets is public-read for assets, has a 50 MiB per-object cap and a MIME allowlist. No anonymous upload policy or public object-listing policy was added.
+
+## Outstanding security risks — release blockers
+
+RLS is enabled on the inspected public tables, but several policies are permissive and grant anon or public access with USING (true) and/or WITH CHECK (true):
+
+- chesspro_friends, chesspro_games, chesspro_invites, chesspro_players: anonymous ALL.
+- leaderboard: public ALL.
+- reviews: public ALL, in addition to separate read/insert policies.
+- rooms: multiple overlapping public ALL policies and anonymous read/insert/update policies.
+- um_rooms, um_scores: anonymous ALL.
+- um_dict: public SELECT/INSERT/UPDATE.
+- um_inbox: anonymous SELECT with an unrestricted predicate. This can expose support inbox messages to other players.
+- um_reviews: anonymous SELECT/INSERT only.
+- um_support: RLS enabled with no public policies (fail closed); service-role relay is the intended writer.
+
+These policies can allow score/room/friend/invite tampering, dictionary poisoning, review modification/deletion and inbox data disclosure. RLS being enabled does not neutralize permissive policies.
+
+The policies were not changed in this pass because the existing clients use these tables for multiplayer, scores, dictionaries and support; changing them without mapping every read/write path could silently break the games. Before public release, implement authenticated ownership/server-side validation or disable the affected online features. At minimum, public inbox reads must be replaced with a per-player authenticated retrieval flow.
+
+## Server publication state
+
+- Bucket game-assets: 0 objects at the last check.
+- Manual publisher: .github/workflows/publish-game-server.yml.
+- Required GitHub Actions secret: SUPABASE_SERVICE_ROLE_KEY. It must be added in GitHub Settings → Secrets and variables → Actions; never paste its value into chat or client code.
+- Until the upload completes and the game-entry function returns HTTP 200, the app is not yet hosted from Supabase. The intentional 503 response is fail-closed.
+
+## Not verified
+
+- No destructive schema changes or RLS policy changes were made.
+- No real-device Android/iOS security testing was performed.
+- The in-memory rate limits in the support functions are best-effort per Edge Function isolate, not a durable distributed quota.
+- This review is not a security certification. The outstanding RLS issues must be resolved before claiming the multiplayer/support backend is production-safe.

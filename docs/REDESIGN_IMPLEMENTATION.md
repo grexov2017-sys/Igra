@@ -2114,3 +2114,16 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 
 - Обязательная очередь состоит из проверки ядра и адаптеров плюс manifest-ресурсов каждой игры. Темы, фоновая музыка, словари и текстуры продолжают догружаться после разблокировки портала в отдельной фоновой очереди.
 - Preloader выполняет только same-origin запросы; публичные зеркала/CDN для словаря Филворда отключены, используется встроенный набор и существующий локальный кэш.
+
+
+## Server-only runtime, mandatory puzzle preload and security hardening — 2026-12-25
+
+- Added a browser fetch allowlist: only the app origin and the project's Supabase origin are accepted. Third-party HTTP(S) requests reject before network access. The page CSP remains a second boundary.
+- Removed the public Web3Forms client key; support requests are routed through the project's server relay.
+- Hardened Supabase Edge Functions: quick-endpoint no longer returns recent support tickets or email addresses from GET; POST has a 12 KB cap, input sanitization and a best-effort 3/10-minute IP limit. mail now requires a valid JWT plus the exact service-role bearer and has a 10 KB body cap.
+- Puzzle startup now requires all 1,000 catalog records across ten themes and successful loading of the ten initially unlocked images. The welcome splash cannot force 100% or close on a timer; it remains visible on required-resource failure and offers retry.
+- Added deterministic placeholder images to browser tests only; they do not represent production assets and do not bypass the live server gate.
+- Static Checks run 51783202467 on commit 80982f2f484a4cf7a45c0cdebd810bb21cd03a21 — SUCCESS. The portal browser run 51783202454 was still executing its mobile multi-file step when this note was prepared. Physical Android acceptance is not done.
+- Supabase audit: game-assets is public-read with 50 MiB object cap and MIME allowlist, but contains 0 objects. game-entry is active and returns 503 until the entry HTML is uploaded. Publish workflow requires the GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY.
+- Security risk remains in existing RLS policies: anonymous/public ALL or write policies on chesspro, rooms, scores, reviews and dictionaries, plus public SELECT on um_inbox. These policies were not changed because they are coupled to current multiplayer/support behavior; design and test ownership-based policies before release.
+- This work is partial hardening, not a declaration that the project is secure or ready for release.

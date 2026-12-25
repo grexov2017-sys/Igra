@@ -1438,7 +1438,7 @@ enabled:true,ready:false,
 init(renderer){
 this.r=renderer;
 const gl=renderer.getContext(),debugInfo=gl&&gl.getExtension("WEBGL_debug_renderer_info"),rendererName=debugInfo?String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)||""):"";
-this.softwareRenderer=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
+this.softwareRenderer=!!window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__||/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
 if(this.softwareRenderer){this.enabled=false;this.ready=false;return;}
 const size=renderer.getDrawingBufferSize(new THREE.Vector2());
 const gl2=renderer.capabilities.isWebGL2;
@@ -1565,7 +1565,7 @@ this.cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.08,40);
 this.cam.position.copy(this.camPos);this.clock=new THREE.Clock();
 this.timerGeo=new THREE.PlaneGeometry(1,1);
 const gl=this.r.getContext(),debugInfo=gl&&gl.getExtension("WEBGL_debug_renderer_info"),rendererName=debugInfo?String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)||""):"";
-this.softwareRenderer=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
+this.softwareRenderer=!!window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__||/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
 this.buildEnv();this.buildLights();this.buildShell();this.buildProps();
 this.pack=MatLib.get(SKINS.find(s=>s.id===Store.d.eq.table)||SKINS[0]);
 this.buildTable();this.buildChairs(this.nSeats);

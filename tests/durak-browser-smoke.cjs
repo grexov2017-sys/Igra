@@ -9,7 +9,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  const threeModule=fs.readFileSync(threeModulePath,"utf8");
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
-  if(u.origin===origin&&u.pathname.includes("/assets/puzzles/"))return route.fulfill({status:200,contentType:"image/gif",body:Buffer.from("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=","base64")});
   if(u.origin===origin||u.protocol==="data:"||u.protocol==="blob:")return route.continue();
   if(u.hostname==="imlhbhmnmitryhonbqhl.supabase.co"){
    if(u.pathname==="/storage/v1/object/public/game-assets/site/vendor/three.module.js")
@@ -24,20 +23,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
  try{
   await page.addInitScript(()=>{
    window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__=true;
-   let seed;
-   Object.defineProperty(window,"UMJigsawCommonsSeed",{configurable:true,enumerable:true,get(){return seed;},set(value){
-    if(value&&value.themes){
-     Object.keys(value.themes).forEach(theme=>{
-      const rows=value.themes[theme];
-      if(Array.isArray(rows)&&rows[0]){
-       rows[0].imageUrl="assets/puzzles/"+theme+"/ci-placeholder.svg";
-       rows[0].thumbnailUrl=rows[0].imageUrl;
-      }
-     });
-     window.__UM_DURAK_TEST_PUZZLE_FIXTURE__=true;
-    }
-    seed=value;
-   }});
   });
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
   try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:30000});}
@@ -49,7 +34,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
    console.error("PRELOAD GATE DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests,badResponses},null,2));throw error;
   }
   const preloadGate=await page.evaluate(()=>{const p=window.__UM_PRELOAD__,s=document.getElementById("splash"),a=document.getElementById("app");return{ready:!!(p&&p.done&&!p.error&&(!s||s.classList.contains("off")||getComputedStyle(s).visibility==="hidden")&&(!a||!a.hasAttribute("inert"))),done:!!(p&&p.done),error:p&&p.error,pct:p&&p.pct,label:p&&p.label,doneN:p&&p.doneN,total:p&&p.total,coreReady:p&&p.coreReady,skippedN:p&&p.skippedN,puzzleFixture:!!window.__UM_DURAK_TEST_PUZZLE_FIXTURE__,splash:!!s,splashClass:s&&s.className,appInert:!!a?.hasAttribute("inert")};});
-  assert.equal(preloadGate.error,"","mandatory preload reported an error: "+JSON.stringify(preloadGate));assert.equal(preloadGate.puzzleFixture,true,"CI uses explicit local placeholder images for the ten initial puzzle slots; this does not represent live server assets");assert.equal(preloadGate.ready,true,"preload gate: "+JSON.stringify(preloadGate));assert.equal(preloadGate.pct,100);assert.equal(preloadGate.doneN,preloadGate.total);assert.match(preloadGate.label,/файлы загружены/i);
+  assert.equal(preloadGate.error,"","mandatory preload reported an error: "+JSON.stringify(preloadGate));assert.equal(preloadGate.puzzleFixture,false,"browser smoke must not inject placeholder puzzle images");assert.equal(preloadGate.ready,true,"preload gate: "+JSON.stringify(preloadGate));assert.equal(preloadGate.pct,100);assert.equal(preloadGate.doneN,preloadGate.total);assert.match(preloadGate.label,/файлы загружены/i);
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
    await page.evaluate(()=>{const n=document.getElementById("umPortalNav");if(n&&n.hidden&&!Play.state)Screens.menu();});
    assert.ok(await page.locator('#umPortalNav button').count()>=6,"portal navigation buttons are attached after boot");

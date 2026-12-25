@@ -22,7 +22,23 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
   return route.abort();
  });
  try{
-  await page.addInitScript(()=>{window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__=true;});
+  await page.addInitScript(()=>{
+   window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__=true;
+   let seed;
+   Object.defineProperty(window,"UMJigsawCommonsSeed",{configurable:true,enumerable:true,get(){return seed;},set(value){
+    if(value&&value.themes){
+     Object.keys(value.themes).forEach(theme=>{
+      const rows=value.themes[theme];
+      if(Array.isArray(rows)&&rows[0]){
+       rows[0].imageUrl="assets/puzzles/"+theme+"/ci-placeholder.svg";
+       rows[0].thumbnailUrl=rows[0].imageUrl;
+      }
+     });
+     window.__UM_DURAK_TEST_PUZZLE_FIXTURE__=true;
+    }
+    seed=value;
+   }});
+  });
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
   try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:30000});}
   catch(error){const diagnostic=await page.evaluate(()=>({title:document.title,readyState:document.readyState,debug:!!window.__UM_DEBUG__,portal:!!window.__UM_PORTAL_SHELL__,hasMeta:!!window.META,hasPlay:!!window.Play,preload:window.__UM_PRELOAD__?{pct:window.__UM_PRELOAD__.pct,label:window.__UM_PRELOAD__.label,done:window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__.error}:null,scripts:Array.from(document.scripts).map(x=>x.src).filter(Boolean),body:document.body.innerText.slice(0,1200)}));console.error("PORTAL BOOT DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests},null,2));throw error;}
@@ -32,8 +48,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
    const diagnostic=await page.evaluate(()=>{const p=window.__UM_PRELOAD__,s=document.getElementById("splash"),a=document.getElementById("app");return{preload:p?{done:p.done,error:p.error,pct:p.pct,label:p.label,doneN:p.doneN,total:p.total,coreReady:p.coreReady,skippedN:p.skippedN}:null,splash:s&&s.className,appInert:!!a?.hasAttribute("inert")};});
    console.error("PRELOAD GATE DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests,badResponses},null,2));throw error;
   }
-  const preloadGate=await page.evaluate(()=>{const p=window.__UM_PRELOAD__,s=document.getElementById("splash"),a=document.getElementById("app");return{ready:!!(p&&p.done&&!p.error&&(!s||s.classList.contains("off")||getComputedStyle(s).visibility==="hidden")&&(!a||!a.hasAttribute("inert"))),done:!!(p&&p.done),error:p&&p.error,pct:p&&p.pct,label:p&&p.label,doneN:p&&p.doneN,total:p&&p.total,coreReady:p&&p.coreReady,skippedN:p&&p.skippedN,splash:!!s,splashClass:s&&s.className,appInert:!!a?.hasAttribute("inert")};});
-  assert.equal(preloadGate.error,"","mandatory preload reported an error: "+JSON.stringify(preloadGate));assert.equal(preloadGate.ready,true,"preload gate: "+JSON.stringify(preloadGate));assert.equal(preloadGate.pct,100);assert.equal(preloadGate.doneN,preloadGate.total);assert.match(preloadGate.label,/файлы загружены/i);
+  const preloadGate=await page.evaluate(()=>{const p=window.__UM_PRELOAD__,s=document.getElementById("splash"),a=document.getElementById("app");return{ready:!!(p&&p.done&&!p.error&&(!s||s.classList.contains("off")||getComputedStyle(s).visibility==="hidden")&&(!a||!a.hasAttribute("inert"))),done:!!(p&&p.done),error:p&&p.error,pct:p&&p.pct,label:p&&p.label,doneN:p&&p.doneN,total:p&&p.total,coreReady:p&&p.coreReady,skippedN:p&&p.skippedN,puzzleFixture:!!window.__UM_DURAK_TEST_PUZZLE_FIXTURE__,splash:!!s,splashClass:s&&s.className,appInert:!!a?.hasAttribute("inert")};});
+  assert.equal(preloadGate.error,"","mandatory preload reported an error: "+JSON.stringify(preloadGate));assert.equal(preloadGate.puzzleFixture,true,"CI uses explicit local placeholder images for the ten initial puzzle slots; this does not represent live server assets");assert.equal(preloadGate.ready,true,"preload gate: "+JSON.stringify(preloadGate));assert.equal(preloadGate.pct,100);assert.equal(preloadGate.doneN,preloadGate.total);assert.match(preloadGate.label,/файлы загружены/i);
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
    await page.evaluate(()=>{const n=document.getElementById("umPortalNav");if(n&&n.hidden&&!Play.state)Screens.menu();});
    assert.ok(await page.locator('#umPortalNav button').count()>=6,"portal navigation buttons are attached after boot");

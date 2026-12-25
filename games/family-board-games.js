@@ -27,7 +27,7 @@ var p=player||s.currentPlayer,out=[];
 for(var r=0;r<8;r++)for(var c=0;c<8;c++)if(reversiFlips(s,r,c,p).length)out.push([r,c]);
 return out;
 }
-function reversiScore(b){var one=0,two=0;b.forEach(function(row){row.forEach(function(v){if(v===1)one++;else if(v===2)two++;});});return{1:one,2:two};}
+function reversiScore(b){if(b&&b.board)b=b.board;var one=0,two=0;b.forEach(function(row){row.forEach(function(v){if(v===1)one++;else if(v===2)two++;});});return{1:one,2:two};}
 function applyReversiMove(s,row,col,player){
 if(!s||s.outcome)throw new Error("Партия уже завершена");
 if(player!==s.currentPlayer)throw new Error("Сейчас ход другого игрока");

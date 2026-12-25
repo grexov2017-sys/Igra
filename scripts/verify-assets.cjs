@@ -3,7 +3,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const crypto=require("node:crypto");
 const ROOT="assets/";
-const SPDX=new Set(["CC0-1.0","CC-BY-4.0","CC-BY-SA-4.0","MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD"]);
+const SPDX=new Set(["CC0-1.0","CC-BY-2.0","CC-BY-2.5","CC-BY-3.0","CC-BY-4.0","CC-BY-SA-2.0","CC-BY-SA-2.5","CC-BY-SA-3.0","CC-BY-SA-4.0","MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD"]);
 function sha256(file){return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
 function walk(dir,out){if(!fs.existsSync(dir))return;for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full,out);else out.push(full);}}
 function collect(value,set){
@@ -24,6 +24,20 @@ function validate(root){
  let manifest;try{manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));}catch(e){return["manifest JSON is invalid: "+e.message];}
  if(manifest.version!==1)errors.push("unsupported manifest version");
  const declared=new Set();["images","audio","games"].forEach(k=>collect(manifest[k],declared));
+ const puzzleManifestPath="assets/puzzles/manifest.json";
+ if(declared.has(puzzleManifestPath)){
+  const puzzleManifestFile=insideAssets(root,puzzleManifestPath);
+  if(puzzleManifestFile&&fs.existsSync(puzzleManifestFile)){
+   try{
+    const puzzleManifest=JSON.parse(fs.readFileSync(puzzleManifestFile,"utf8"));
+    if(puzzleManifest.total!==1000||!Array.isArray(puzzleManifest.items)||puzzleManifest.items.length!==1000)errors.push("puzzle catalog must contain exactly 1,000 mirrored images");
+    (Array.isArray(puzzleManifest.items)?puzzleManifest.items:[]).forEach(item=>{
+     if(!item||typeof item.path!=="string"||!insideAssets(root,item.path))errors.push("unsafe or missing puzzle asset path");
+     else declared.add(item.path);
+    });
+   }catch(error){errors.push("puzzle asset manifest is invalid: "+error.message);}
+  }
+ }
  const licenses=Array.isArray(manifest.licenses)?manifest.licenses:[];
  const byPath=new Map();
  licenses.forEach((entry,index)=>{
@@ -46,8 +60,8 @@ function validate(root){
   if(typeof lic.commercialUse!=="boolean"||lic.commercialUse!==true)errors.push("commercial-use rights not confirmed: "+relative);
   if(!/^[a-f0-9]{64}$/i.test(String(lic.sha256||"")))errors.push("invalid SHA-256 metadata: "+relative);
   else if(sha256(full)!==String(lic.sha256).toLowerCase())errors.push("SHA-256 mismatch: "+relative);
-  if((lic.spdx==="CC-BY-4.0"||lic.spdx==="CC-BY-SA-4.0")&&!String(lic.attributionText||"").trim())errors.push("CC attribution text is required: "+relative);
-  if(lic.spdx==="CC-BY-SA-4.0"&&lic.shareAlike!==true)errors.push("CC BY-SA share-alike acknowledgement is required: "+relative);
+  if(/^CC-BY(?:-SA)?-/.test(lic.spdx)&&!String(lic.attributionText||"").trim())errors.push("CC attribution text is required: "+relative);
+  if(lic.spdx.startsWith("CC-BY-SA-")&&lic.shareAlike!==true)errors.push("CC BY-SA share-alike acknowledgement is required: "+relative);
  });
  licenses.forEach(lic=>{if(lic&&lic.path&&!declared.has(lic.path))errors.push("license record is not referenced by manifest: "+lic.path);});
  const actual=[];walk(path.join(root,"assets"),actual);

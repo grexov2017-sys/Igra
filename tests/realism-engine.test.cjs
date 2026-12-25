@@ -6,7 +6,7 @@ require("../engines/animation-engine.js");
 require("../engines/realism-engine.js");
 const R=globalThis.UMRealismEngine;
 assert.ok(R,"realism engine API is registered");
-assert.equal(R.version,"1.4.2");
+assert.equal(R.version,"1.4.3");
 assert.equal(typeof R.decorateSolitaire,"function","realism engine decorates Solitaire with its 4K tabletop renderer");
 assert.equal(typeof R.decorateBackgammon,"function","realism engine decorates Backgammon with its symmetric 24-point renderer");
 assert.equal(typeof R.stopTabletop,"function","tabletop renderer exposes deterministic cleanup");

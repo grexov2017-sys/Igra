@@ -1554,8 +1554,12 @@ try{
 r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
 }catch(e){throw new Error('WebGL недоступен на этом устройстве');}
 if(!r.getContext())throw new Error('WebGL-контекст пуст');
-this.r=r;this.gl2=r.capabilities.isWebGL2;
-this.r.shadowMap.enabled=true;this.r.shadowMap.type=THREE.PCFSoftShadowMap;
+this.r=r;
+const gl0=r.getContext(),info0=gl0&&gl0.getExtension("WEBGL_debug_renderer_info"),name0=info0?String(gl0.getParameter(info0.UNMASKED_RENDERER_WEBGL)||""):"";
+this.softwareRenderer=!!window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__||/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(name0);
+this.gl2=r.capabilities.isWebGL2;
+if(this.softwareRenderer)r.setPixelRatio(1);
+this.r.shadowMap.enabled=!this.softwareRenderer;this.r.shadowMap.type=THREE.PCFSoftShadowMap;
 this.r.outputColorSpace=THREE.SRGBColorSpace;this.r.toneMapping=THREE.NoToneMapping;
 this.aniso=Math.min(16,this.r.capabilities.getMaxAnisotropy());
 this.sc=new THREE.Scene();
@@ -1564,8 +1568,7 @@ this.sc.fog=new THREE.FogExp2(0x07111f,0.016);
 this.cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.08,40);
 this.cam.position.copy(this.camPos);this.clock=new THREE.Clock();
 this.timerGeo=new THREE.PlaneGeometry(1,1);
-const gl=this.r.getContext(),debugInfo=gl&&gl.getExtension("WEBGL_debug_renderer_info"),rendererName=debugInfo?String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)||""):"";
-this.softwareRenderer=!!window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__||/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(rendererName);
+
 this.buildEnv();this.buildLights();this.buildShell();this.buildProps();
 this.pack=MatLib.get(SKINS.find(s=>s.id===Store.d.eq.table)||SKINS[0]);
 this.buildTable();this.buildChairs(this.nSeats);
@@ -1607,8 +1610,8 @@ for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.TorusGeometry(0.021,0.0042
 const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,1.0,10),brass);rod.position.y=0.88;this.lamp.add(rod);this.lampMeshes.push(rod);
 this.lamp.position.set(0,2.02,0);this.sc.add(this.lamp);
 const spot=new THREE.SpotLight(0xffd6a8,11,0,1.10,0.5,2);
-spot.position.set(0,0.06,0);spot.castShadow=true;
-spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-0.00035;spot.shadow.normalBias=0.020;
+spot.position.set(0,0.06,0);spot.castShadow=!this.softwareRenderer;
+spot.shadow.mapSize.set(this.softwareRenderer?256:2048,this.softwareRenderer?256:2048);spot.shadow.bias=-0.00035;spot.shadow.normalBias=0.020;
 spot.shadow.camera.near=0.3;spot.shadow.camera.far=13;
 const tg=new THREE.Object3D();tg.position.set(0,-1.3,0);this.lamp.add(tg);spot.target=tg;this.lamp.add(spot);
 this.spot=spot;
@@ -1734,6 +1737,7 @@ const p=this.seat(i,n);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-p.x,-p
 this.chg=g;this.sc.add(g);
 },
 buildProps(){
+if(this.softwareRenderer){this.phys=[];this.mGold=new THREE.MeshStandardMaterial({color:0xe8c766,metalness:0.6,roughness:0.5});this.mGlass=new THREE.MeshStandardMaterial({color:0xddeeff,roughness:0.5});this.mWh=new THREE.MeshStandardMaterial({color:0x9a5420,roughness:0.65});this.mIce=new THREE.MeshStandardMaterial({color:0xddeeff,roughness:0.5});return;}
 const g=new THREE.Group(),y=CFG.T.y;
 const gold=new THREE.MeshStandardMaterial({color:0xe8c766,metalness:1,roughness:0.2,envMapIntensity:1.0});
 const bronze=new THREE.MeshStandardMaterial({color:0xa8763c,metalness:1,roughness:0.32,envMapIntensity:0.8});

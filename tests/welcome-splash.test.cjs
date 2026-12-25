@@ -45,7 +45,7 @@ const preloadStart = html.indexOf("/* UM_PRELOAD v3");
 const preloadEnd = html.indexOf("</script>", preloadStart);
 const preloadCode = html.slice(preloadStart, preloadEnd);
 assert.ok(preloadCode.includes("target.origin!==W.location.origin"), "Preloader must reject non-project origins");
-assert.ok(!/https?:\\/\\/(?:raw\\.githubusercontent\\.com|cdn\\.jsdelivr\\.net|allorigins\\.win|weserv\\.nl|wsrv\\.nl)/i.test(preloadCode), "Preloader must not request third-party mirrors or CDNs");
+assert.ok(!/https?:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net|allorigins\.win|weserv\.nl|wsrv\.nl)/i.test(preloadCode), "Preloader must not request third-party mirrors or CDNs");
 assert.ok(html.includes('/* All theme art is generated locally until verified files are present in the project server bucket. */'), "Theme image loading must not fall back to external image hosts");
 const dictStart = html.indexOf('<script id="w5SrvDictJS">');
 const dictEnd = html.indexOf("</script>", dictStart);

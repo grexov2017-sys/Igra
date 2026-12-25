@@ -7,11 +7,73 @@
   if (W.UMAssets) return;
   var ROOT = "assets/";
   var FALLBACK = {
-    version: 1,
-    images: {},
-    audio: { music: {}, victory: {}, sfx: {} },
-    games: {},
-    licenses: []
+    "version": 1,
+    "policy": "Local-first. Add only assets with documented redistribution rights and a verified checksum.",
+    "images": {
+      "waterCaustics": {
+        "path": "assets/images/games/water/caustics.png"
+      },
+      "waterNormal": {
+        "path": "assets/images/games/water/normal.png"
+      }
+    },
+    "audio": {
+      "music": {
+        "menu": {
+          "path": "assets/audio/music/menu/menu-loop.mp3"
+        },
+        "level": {
+          "path": "assets/audio/music/gameplay/level-loop.mp3"
+        },
+        "logic": {
+          "path": "assets/audio/music/gameplay/logic-loop.mp3"
+        },
+        "words": {
+          "path": "assets/audio/music/gameplay/words-loop.mp3"
+        },
+        "arcade": {
+          "path": "assets/audio/music/gameplay/arcade-loop.mp3"
+        }
+      },
+      "victory": {
+        "default": {
+          "path": "assets/audio/music/victory/default-win.mp3"
+        },
+        "level": {
+          "path": "assets/audio/music/victory/level-win.mp3"
+        }
+      },
+      "sfx": {
+        "click": {
+          "path": "assets/audio/sfx/click.mp3"
+        },
+        "correct": {
+          "path": "assets/audio/sfx/correct-answer.mp3"
+        },
+        "wrong": {
+          "path": "assets/audio/sfx/wrong-answer.mp3"
+        },
+        "move": {
+          "path": "assets/audio/sfx/board-move.mp3"
+        },
+        "levelUp": {
+          "path": "assets/audio/sfx/level-up.mp3"
+        },
+        "explosion": {
+          "path": "assets/audio/sfx/explosion.mp3"
+        }
+      }
+    },
+    "games": {
+      "sea": {
+        "images": [
+          "assets/images/games/water/caustics.png",
+          "assets/images/games/water/normal.png"
+        ]
+      }
+    },
+    "licenses": [],
+    "buildId": "um-assets-manifest-v1"
   };
   var manifest = FALLBACK, manifestPromise = null, audioCache = Object.create(null);
   var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
@@ -104,7 +166,8 @@
       audio.loop = kind === "music" && options.loop !== false;
       audio.volume = Math.max(0, Math.min(1, Number(options.volume == null ? 0.65 : options.volume)));
       if (kind === "music") activeMusic = audio; else activeSounds.push(audio);
-      return audio.play().then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
+      var playback; try { playback = audio.play(); } catch (_) { if (kind === "music" && activeMusic === audio) activeMusic = null; return Promise.resolve(false); }
+      return Promise.resolve(playback).then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
     });
   }
   function playGameMusic(gameKey) { var game = (manifest.games || {})[gameKey] || {}; return game.music ? play("music", game.music, { loop: true }) : Promise.resolve(false); }

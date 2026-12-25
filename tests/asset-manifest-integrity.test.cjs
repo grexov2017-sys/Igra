@@ -7,7 +7,7 @@ assert.ok(manifest.audio&&manifest.audio.music&&manifest.audio.victory&&manifest
 assert.ok(manifest.images&&manifest.games&&Array.isArray(manifest.licenses),"asset registry schema exists");
 const script=fs.readFileSync("scripts/verify-assets.cjs","utf8");
 assert.match(script,/SHA-256 mismatch/);
-assert.match(script,/Redistribution not explicitly permitted/);
+assert.match(script,/redistribution rights not confirmed/);
 assert.match(script,/Unregistered shipped asset file/);
 const dirs=["assets/audio/music/menu","assets/audio/music/gameplay","assets/audio/music/victory","assets/audio/sfx","assets/images/games","assets/3d/models","assets/3d/textures","assets/fonts","assets/licenses"];
 for(const dir of dirs)assert.ok(fs.existsSync(dir),"asset folder exists: "+dir);

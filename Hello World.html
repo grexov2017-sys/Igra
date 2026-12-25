@@ -327,6 +327,17 @@ body.no-fx .petal,body.no-fx #grain{display:none}
 #dock.on{display:flex}
 #dock .btn{flex:1;min-width:0}
 #dock>*+*{margin-left:8px}
+/* Unified holiday finish for the whole game shell */
+body{background-color:#07151b}
+#top{background:linear-gradient(180deg,#563a27,#2b211d);border-bottom:1px solid #bd8a4c;box-shadow:0 4px 14px #0008,inset 0 1px 0 #f4d18a55}
+#hud{background:linear-gradient(180deg,#203b32,#182a28);border:1px solid #a87a43;border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:inset 0 1px 0 #fff2}
+#dock{background:linear-gradient(180deg,#5b3a26,#2c201b);border:1px solid #c18a4a;border-radius:14px;box-shadow:0 -4px 16px #0007,inset 0 1px 0 #ffe0a055}
+body:not([data-game="menu"]) .btn{color:#fff3d4;background:linear-gradient(180deg,#986039,#744326 35%,#3e2a20);border:1px solid #d5a45d;box-shadow:0 3px 0 #21140e,0 5px 12px #0007,inset 0 1px 0 #ffe6aa66;text-shadow:0 1px 3px #1a0d08}
+body:not([data-game="menu"]) .btn-p,body:not([data-game="menu"]) .btn-gold{background:linear-gradient(180deg,#c38a43,#89572c 55%,#54341e)!important;border-color:#f0c66c!important;color:#fff8df!important}
+body:not([data-game="menu"]) .ico{background:linear-gradient(145deg,#8b5b36,#422c20);border:1px solid #d0a15e;color:#fff0c7;box-shadow:0 3px 8px #0008,inset 0 1px 0 #fff6}
+body:not([data-game="menu"]) .sheet{background:linear-gradient(145deg,#513827,#292522);border:2px solid #bd8a4a;box-shadow:0 20px 55px #000c,inset 0 1px 0 #ffe0a055}
+body:not([data-game="menu"]) .chip{border-color:#9c7948}
+
 #btnRules,#btnFS{flex:0 0 auto!important;min-width:52px}
 #fsBar{position:fixed;top:calc(var(--st) + 6px);right:calc(var(--sr) + 8px);z-index:70;display:none}
 #fsBar>*+*{margin-left:8px}

@@ -607,10 +607,10 @@ draw:function(S){
  var colors=["#24d26b","#f44355","#ffc928","#31a7ff"],labels=["зелёный","красный","жёлтый","синий"],emoji=["🟢","🔴","🟡","🔵"];
  var info=E("div","chips");info.appendChild(E("span","chip gold","Очки: "+S.score));info.appendChild(E("span","chip","Выстрелы: "+S.shots));info.appendChild(E("span","chip","До опускания: "+(5-S.missStreak)));info.appendChild(E("span","chip","Следующий: "+labels[S.next]+" "+emoji[S.next]));c.appendChild(info);
  var board=E("div");board.setAttribute("data-bubble-board","true");board.setAttribute("role","application");board.setAttribute("aria-label","Поле пузырькового шутера: перемещай указатель для прицеливания, отпусти для выстрела");
- board.style.cssText="position:relative;isolation:isolate;touch-action:none;user-select:none;box-sizing:border-box;width:min(100%,430px);height:clamp(260px,88vw,360px);margin:14px auto 8px;padding:0;border:1px solid #5d8bb8;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
+ board.style.cssText="position:relative;isolation:isolate;touch-action:none;user-select:none;box-sizing:border-box;width:min(100%,360px);aspect-ratio:1;height:auto;max-height:360px;margin:14px auto 8px;padding:0;border:1px solid #5d8bb8;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#244c75 0%,#102b49 58%,#081a30 100%);box-shadow:inset 0 0 24px #020b18,0 8px 22px #0005;overflow:hidden";
  function neighbors(r,col){var odd=r%2?1:0;return[[r,col-1],[r,col+1],[r-1,col-1+odd],[r-1,col+odd],[r+1,col-1+odd],[r+1,col+odd]];}
  function groupAt(r,col,color){var stack=[[r,col]],seen={},out=[];while(stack.length){var p=stack.pop(),key=p[0]+":"+p[1];if(seen[key])continue;seen[key]=1;if(p[0]<0||p[0]>=8||p[1]<0||p[1]>=9||S.rows[p[0]][p[1]]!==color)continue;out.push(p);neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});}return out;}
- function cell(r,col){return{x:62+col*100+(r%2?50:0),y:63+r*104};}
+ function cell(r,col){return{x:72+col*100+(r%2?50:0),y:63+r*87};}
  function validSlot(r,col){if(r<0||r>=8||col<0||col>=9||S.rows[r][col]!=null)return false;if(r===0)return true;return neighbors(r,col).some(function(n){return n[0]>=0&&n[0]<8&&n[1]>=0&&n[1]<9&&S.rows[n[0]][n[1]]!=null;});}
  function nearestSlot(x,y){var best=null,bestD=Infinity;for(var r=0;r<8;r++)for(var col=0;col<9;col++)if(validSlot(r,col)){var p=cell(r,col),d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bestD){bestD=d;best={r:r,c:col};}}if(!best){for(var rr=0;rr<8;rr++)for(var cc=0;cc<9;cc++)if(S.rows[rr][cc]==null){var q=cell(rr,cc),dd=(q.x-x)*(q.x-x)+(q.y-y)*(q.y-y);if(dd<bestD){bestD=dd;best={r:rr,c:cc};}}}return best;}
  function trace(angle){
@@ -621,7 +621,7 @@ draw:function(S){
    if(step%4===0)path.push({x:x,y:y});
    if(y<45){slot=nearestSlot(x,45);break;}
    var hit=false;
-   for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<88*88){slot=nearestSlot(x,y);hit=true;break;}}
+   for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<94*94){slot=nearestSlot(x,y);hit=true;break;}}
    if(hit)break;
   }
   if(!slot)slot=nearestSlot(x,y);
@@ -656,7 +656,7 @@ draw:function(S){
   var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if(instant||!window.requestAnimationFrame||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
-  projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:8.6%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
+  projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
   var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
   function removeProjectile(){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
@@ -670,7 +670,7 @@ draw:function(S){
     if(x<46){x=46;vx=Math.abs(vx);}else if(x>954){x=954;vx=-Math.abs(vx);}
     if(y<=45){impact={x:x,y:45};slot=nearestSlot(x,45);break;}
     var hit=false;
-    for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<88*88){impact={x:x,y:y};slot=nearestSlot(x,y);hit=true;break;}}
+    for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<94*94){impact={x:x,y:y};slot=nearestSlot(x,y);hit=true;break;}}
     if(hit)break;
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
@@ -684,13 +684,13 @@ draw:function(S){
  for(var r=0;r<8;r++)for(var col=0;col<9;col++){
   var v=S.rows[r][col];if(v==null)continue;
   var bubble=E("div");bubble.setAttribute("data-bubble-cell",r+":"+col);bubble.setAttribute("aria-label",labels[v]+" пузырёк");
-  bubble.style.cssText="position:absolute;left:"+(2.5+col*10+(r%2?5:0))+"%;top:"+(2+ r*10.4)+"%;width:9.4%;height:8.6%;box-sizing:border-box;border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 5px #0008";
+  bubble.style.cssText="position:absolute;left:"+(2.5+col*10+(r%2?5:0))+"%;top:"+(1.6+ r*8.7)+"%;width:9.4%;height:9.4%;box-sizing:border-box;border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0%,#fff 8%, "+colors[v]+" 32%, "+colors[v]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 5px #0008";
   field.appendChild(bubble);
  }
  board.appendChild(field);
  var fxStyle=E("style");fxStyle.textContent="@keyframes umBubbleImpact{0%{opacity:.95;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.75)}}@keyframes umBubbleFall{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(110px) scale(.72)}}@media(prefers-reduced-motion:reduce){[data-bubble-impact],[data-bubble-fall]{animation:none!important;opacity:.45}}";board.appendChild(fxStyle);
- if(S._bubbleImpact){var impactFx=E("div");impactFx.setAttribute("data-bubble-impact","true");impactFx.style.cssText="position:absolute;z-index:7;left:"+(S._bubbleImpact.x/10)+"%;top:"+(S._bubbleImpact.y/10)+"%;width:9.4%;height:8.6%;box-sizing:border-box;border:3px solid #baf7ff;border-radius:50%;box-shadow:0 0 16px #22d3ee;pointer-events:none;animation:umBubbleImpact 280ms ease-out forwards";board.appendChild(impactFx);}
- (S._bubbleDropped||[]).forEach(function(item){var fall=E("div");fall.setAttribute("data-bubble-fall",item.r+":"+item.c);fall.style.cssText="position:absolute;z-index:6;left:"+(2.5+item.c*10+(item.r%2?5:0))+"%;top:"+(2+item.r*10.4)+"%;width:9.4%;height:8.6%;box-sizing:border-box;border:2px solid #d8f3ff;border-radius:50%;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[item.color]+" 32%, "+colors[item.color]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 5px #0008;pointer-events:none;animation:umBubbleFall 440ms ease-in forwards";board.appendChild(fall);});
+ if(S._bubbleImpact){var impactFx=E("div");impactFx.setAttribute("data-bubble-impact","true");impactFx.style.cssText="position:absolute;z-index:7;left:"+(S._bubbleImpact.x/10)+"%;top:"+(S._bubbleImpact.y/10)+"%;width:9.4%;height:9.4%;box-sizing:border-box;border:3px solid #baf7ff;border-radius:50%;box-shadow:0 0 16px #22d3ee;pointer-events:none;animation:umBubbleImpact 280ms ease-out forwards";board.appendChild(impactFx);}
+ (S._bubbleDropped||[]).forEach(function(item){var fall=E("div");fall.setAttribute("data-bubble-fall",item.r+":"+item.c);fall.style.cssText="position:absolute;z-index:6;left:"+(2.5+item.c*10+(item.r%2?5:0))+"%;top:"+(1.6+item.r*8.7)+"%;width:9.4%;height:9.4%;box-sizing:border-box;border:2px solid #d8f3ff;border-radius:50%;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[item.color]+" 32%, "+colors[item.color]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 5px #0008;pointer-events:none;animation:umBubbleFall 440ms ease-in forwards";board.appendChild(fall);});
  var trajectory=E("div");trajectory.setAttribute("data-bubble-trajectory","true");trajectory.style.cssText="position:absolute;z-index:3;left:50%;bottom:8%;width:42%;height:3px;transform-origin:0 50%;transform:rotate("+(S.aimAngle||-90)+"deg);background:repeating-linear-gradient(90deg,#c7f5ff 0 5px,transparent 5px 12px);filter:drop-shadow(0 0 4px #22d3ee);pointer-events:none";
  board.appendChild(trajectory);
  var barrel=E("div");barrel.setAttribute("data-bubble-cannon","true");barrel.style.cssText="position:absolute;z-index:3;left:50%;top:75%;width:7%;height:17%;transform-origin:50% 88%;transform:translateX(-50%) rotate("+(S.aimAngle+90)+"deg);border:2px solid #c8e7ff;border-radius:16px;background:linear-gradient(90deg,#203e61,#9bc7e8 45%,#29486b);box-shadow:inset 0 0 8px #fff8,0 3px 8px #0009;pointer-events:none";board.appendChild(barrel);var cannon=E("div");cannon.style.cssText="position:absolute;z-index:4;left:50%;bottom:2%;transform:translateX(-50%);width:12%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,7vw,34px);background:radial-gradient(circle at 30% 22%,#fff 0 8%, "+colors[S.ball]+" 35%,#102b49 100%);border:2px solid #d8f3ff;box-shadow:inset -4px -5px 8px #001c3d88,0 3px 8px #0008;pointer-events:none";cannon.textContent=emoji[S.ball];board.appendChild(cannon);

@@ -17,6 +17,7 @@ assert.match(shell,/\["backgammon","Нарды"/,"existing backgammon must be la
 assert.match(shell,/Четыре в ряд[\s\S]*?Реверси[\s\S]*?Гомоку[\s\S]*?Домино[\s\S]*?Лудо/,"family catalogue must include playable and planned board games");
 assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startReversi/,"Reversi local engine must be launchable");
 assert.match(shell,/FamilyBoardGames&&W\.FamilyBoardGames\.startGomoku/,"Gomoku local engine must be launchable");
+assert.match(shell,/FamilyDotsBoxes&&W\.FamilyDotsBoxes\.start/,"Dots and Boxes local engine must be launchable");
 assert.doesNotMatch(shell,/Рисуй и угадывай/,"separate drawing game must not be reintroduced");
 assert.match(html,/games\/family-board-games\.js/,"family board games module must load before portal shell");
 assert.match(shell,/В разработке/,"not-yet-implemented games must be marked honestly");

@@ -68,7 +68,7 @@ console.log("Family board games: Domino double-six dealing, opening double, lega
 let l=g.ludoInitial(4);
 assert.equal(l.tokens.length,4);assert.deepEqual(l.tokens[0],[-1,-1,-1,-1]);
 assert.throws(()=>g.ludoInitial(5),/от 2 до 4/);
-assert.deepEqual(g.ludoLegalMoves(l,5),[0,1,2,3],"a six releases any one token from base");
+assert.deepEqual(g.ludoLegalMoves(l,6),[0,1,2,3],"a six releases any one token from base");
 assert.deepEqual(g.ludoLegalMoves(l,3),[],"tokens cannot leave base without a six");
 l=g.applyLudoRoll(l,3);assert.equal(l.currentPlayer,1);assert.equal(l.lastMove.skipped,true,"no legal move passes the turn");
 l=g.ludoInitial(2);l=g.applyLudoRoll(l,6);assert.deepEqual(g.ludoLegalMoves(l),[0,1,2,3]);

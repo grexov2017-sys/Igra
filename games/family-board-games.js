@@ -213,7 +213,6 @@ var playersLabel=node("label","","Игроков: "),players=node("select","");
 for(var n=2;n<=4;n++){var po=node("option","",String(n));po.value=String(n);if(n===playerCount)po.selected=true;players.appendChild(po);}
 players.disabled=state.turns>0;players.addEventListener("change",function(){playerCount=Number(players.value);reset();render();});playersLabel.appendChild(players);settings.appendChild(playersLabel);
 var modeLabel=node("label","","Правила: "),modeSelect=node("select","");
-[["draw","Добор"],["block","Блок"].forEach?null:null].filter(Boolean);
 var modeOptions=[["draw","Добор"],["block","Блок"]];
 modeOptions.forEach(function(v){var o=node("option","",v[1]);o.value=v[0];if(mode===v[0])o.selected=true;modeSelect.appendChild(o);});
 modeSelect.disabled=state.turns>0;modeSelect.addEventListener("change",function(){mode=modeSelect.value;reset();render();});modeLabel.appendChild(modeSelect);settings.appendChild(modeLabel);root.appendChild(settings);

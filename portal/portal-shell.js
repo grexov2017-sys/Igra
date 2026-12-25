@@ -131,6 +131,7 @@ try{var d=W.Achiev.daily(),done=0;d.tasks.forEach(function(x){if(x.cl)done++;});
 r.appendChild(daily);
 }
 function family(){
+if(oldMenu)oldMenu();
 var r=frame("family");
 var hero=card("um-family-hero");
 hero.innerHTML='<div class="um-eyebrow">УМНЫЙ МОЗГ · СЕМЕЙНЫЙ КЛУБ</div><div class="um-h1">Один стол. Вся семья.</div><p class="um-muted">Выбирайте игру, собирайте игроков и проводите время вместе — даже когда вы далеко друг от друга.</p><div class="um-family-modes"><div><b>📴 Без интернета</b><span>Локальные партии на одном устройстве, передача хода и игра против компьютера там, где она поддерживается.</span></div><div><b>🌐 По сети</b><span>Онлайн-комнаты и приглашения — следующий этап разработки. Сейчас сетевые партии не активированы.</span></div></div>';

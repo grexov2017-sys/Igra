@@ -24968,6 +24968,7 @@ var key=keys[i],g=a.G[key];
 if(!g)return "игра «"+key+"»";
 if(typeof g.gen!=="function"||typeof g.draw!=="function")return "игровой модуль «"+key+"»";
 }
+if(!W.UMAssets||typeof W.UMAssets.preloadGame!=="function")return "менеджер игровых ресурсов";
 if(!W.GameSlovolov)return "игровой файл «Филворд»";
 if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
 if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
@@ -25024,6 +25025,9 @@ try{t.fn(next);}catch(e){if(t.critical)showFailure("Ошибка обязате�
 })(task);
 }
 }
+function taskGameAsset(key,name){return{label:"Загрузка ресурсов игры «"+name+"»",fn:function(next){
+try{W.UMAssets.preloadGame(key).then(function(){next();})["catch"](function(e){next(e);});}catch(e){next(e);}
+}};}
 function taskCore(){return{critical:true,label:"Проверка обязательных игровых файлов",fn:function(next){
 var began=Date.now();
 function check(){
@@ -25078,6 +25082,7 @@ function build(){
 var a=api(),list=a.THM.list.slice(),cur=a.UM13.profile&&a.UM13.profile.theme,curT=null,i;
 for(i=0;i<list.length;i++)if(list[i].id===cur)curT=list[i];
 queue.push(taskCore());
+var gameKeys=Object.keys(a.META);for(i=0;i<gameKeys.length;i++)queue.push(taskGameAsset(gameKeys[i],a.META[gameKeys[i]].n||gameKeys[i]));
 if(curT){queue.push(taskTheme(curT,"bg"));queue.push(taskTheme(curT,"sw"));}
 for(i=0;i<list.length;i++)if(list[i]!==curT)queue.push(taskTheme(list[i],"sw"));
 for(i=0;i<list.length;i++){var t=list[i];if(t!==curT&&(!t.c||a.UM13.profile.unl["theme:"+t.id]))queue.push(taskTheme(t,"bg"));}

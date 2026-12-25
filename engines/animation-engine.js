@@ -15,5 +15,5 @@ function createWebGL(canvas,options){if(!root.WebGL2Renderer)throw new Error("We
 function disposeAll(){Array.from(active).forEach(function(x){if(x&&x.stop)x.stop();else if(x&&x.dispose)x.dispose();});active.clear();}
 var api={version:"1.0.0",quality:profileFor,capabilities:Core.capabilities,tween:tween,createCanvas:createCanvas,createWebGL:createWebGL,disposeAll:disposeAll,setReducedMotion:function(value){reduced=!!value;},get reducedMotion(){return reduced;},get activeCount(){return active.size;}};
 root.UMAnimationEngine=api;
-if(root.document){root.document.addEventListener("visibilitychange",function(){if(root.document.hidden)Array.from(active).forEach(function(x){if(x&&x.stop)x.stop();});});}
+
 })(typeof globalThis!=="undefined"?globalThis:this);

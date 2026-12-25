@@ -8153,6 +8153,7 @@ S.goals=[];
 for(var r=0;r<S.rows;r++)for(var c=0;c<S.cols;c++)
 if(S.base[r][c]===".")S.goals.push([r,c]);
 S._dead=deadMap(S);
+S.initial={boxes:S.boxes.map(function(b){return b.slice();}),pr:S.pr,pc:S.pc};
 return S;}
 var api={
 gen:function(c){
@@ -8266,6 +8267,7 @@ if(!h){toast("Отменять нечего");return;}
 S.boxes=h.b;S.pr=h.pr;S.pc=h.pc;S.pushes=h.pushes;
 S.moves=Math.max(0,S.moves-1);
 Snd.click();api.draw(S);},
+reset:function(S){if(!S||!S.initial)return false;S.boxes=S.initial.boxes.map(function(b){return b.slice();});S.pr=S.initial.pr;S.pc=S.initial.pc;S.moves=0;S.pushes=0;S.hist=[];S.t0=Date.now();this.draw(S);return true;},
 draw:function(S){view(S,function(){
 var px=UM13.boxPx(Math.max(S.cols,S.rows),60,2,80);
 var c=panel("Толкай ящики на зелёные цели. Тянуть ящики нельзя","Ходов: 0 · Толчков: 0/"+S.par);
@@ -8284,7 +8286,8 @@ if(ctr)ctr.onclick=function(){api.undo(S);};
 var a=E("div","acts");
 var un=E("button","btn btn-sm","↩️ Отменить ход");
 un.type="button";un.onclick=function(){if(live(S))api.undo(S);};
-a.appendChild(un);c.appendChild(a);
+var rs=E("button","btn btn-sm","↻ Заново");rs.type="button";rs.onclick=function(){if(live(S))api.reset(S);};
+a.appendChild(un);a.appendChild(rs);c.appendChild(a);
 c.appendChild(E("div","note","Свайп по полю, кнопки или стрелки/WASD; Z -- отмена, R -- сброс. Семь типов складов: колонны, коридоры, камеры, крест, кольцо, Г-образный и острова. Уровень проверен решателем: он точно решаем, известен минимум толчков."));
 swipe(g,function(dr,dc){api.move(S,dr,dc);});
 S.ui.root=c;S.ui.els=els;S.ui.chip=c._chip;S.ui.un=un;},
@@ -8312,8 +8315,8 @@ key:function(S,e){
 var k=e.key;
 if(k==="z"||k==="Z"||k==="я"||k==="Я"){api.undo(S);return true;}
 if(k==="r"||k==="R"||k==="к"||k==="К"){
-while(S.hist.length)api.undo(S);
-toast("Поле сброшено",1400);return true;}
+api.reset(S);
+toast("Уровень перезапущен",1400);return true;}
 var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],
 w:[-1,0],s:[1,0],a:[0,-1],d:[1,0],
 "ц":[-1,0],"ы":[1,0],"ф":[0,-1],"в":[0,1]}[k];
@@ -13037,7 +13040,7 @@ var sig=it?(kind==="chess"?(it.t+"|"+it.color):(it.color+"|"+(it.king?1:0))):"";
 if(sigs[i2]===sig)continue;
 sigs[i2]=sig;
 pcEls[i2].innerHTML=it?(kind==="chess"?pieceSVG2D(it.t,it.color):checkerSVG2D(it.color,it.king)):"";
-if(it){pcEls[i2].classList.remove("pop");void pcEls[i2].offsetWidth;pcEls[i2].classList.add("pop");}}}
+if(it&&kind!=="chess"){pcEls[i2].classList.remove("pop");void pcEls[i2].offsetWidth;pcEls[i2].classList.add("pop");}}}
 board.addEventListener("click",function(e){
 var t=e.target;
 while(t&&t!==board){
@@ -14027,6 +14030,7 @@ closeAll();setFS(false);Stat.begin();
 this.set(this.make(t,500,this.variant));},
 restart:function(){
 if(!this.state)return;
+if(this.type==="sokoban"&&G.sokoban&&G.sokoban.reset){Snd.click();if(G.sokoban.reset(this.state)){this.lock=false;this._won=false;Stat.begin();return;}}
 Snd.click();this.variant++;
 var lv=this.mode==="level"?this.level:this.mode==="flash"?500:1+Math.floor(Math.random()*MAXLV);
 this.set(this.make(this.type,lv,this.variant));Stat.begin();},
@@ -32568,6 +32572,7 @@ body[data-game="snake"] #stage{display:flex;min-height:0;overflow:hidden}
 body[data-game="snake"] #stage>.sn-card{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important}
 body[data-game="snake"] .sn-stage{flex:1 1 auto;min-height:240px}
 body[data-game="snake"] .sn-cv{max-width:100%;max-height:100%;object-fit:contain}
+body[data-game="chess"] .b2-pc.pop{animation:none!important}
 @media(max-height:650px){
  body[data-game="tetris"] .tz-g{height:min(60vh,520px)!important;min-height:210px}
  body[data-game="tetris"] .tz-ctl button{height:52px;min-height:52px}

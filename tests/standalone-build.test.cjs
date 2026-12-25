@@ -28,7 +28,7 @@ for(const key of ["tictactoe","backgammon","solitaire","jigsaw","bubbles"])asser
 assert.ok(html.includes('10 тем · 100 оригинальных рисунков'),"coloring album is included in standalone");
 assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is present");
 assert.doesNotMatch(html,/<div id="umMafiaLayer"|<template id="umMafiaTemplate-(?:poker|durak)"/,"Poker and Durak iframe/template markup is excluded from standalone");
-assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=151'),"standalone includes current Snake speed policy");
+assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=225'),"standalone includes current Snake speed policy");
 assert.ok(html.includes('id="stage"'),"portal game stage is present");
 const refs=[...html.matchAll(/(?:^|\s)(?:src|href)=["']([^"']+)["']/gi)].map(x=>x[1]).filter(x=>!/^https?:|^data:|^#|^javascript:|^mailto:/.test(x));
 assert.deepEqual(refs,[],"standalone has no required neighboring resource files");

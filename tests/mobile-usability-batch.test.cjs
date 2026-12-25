@@ -12,3 +12,8 @@ assert.match(html,/\.tz-ctl button\{height:64px;min-height:64px/);
 assert.match(html,/var base=225,step=3\+/);
 assert.match(html,/body\[data-game="snake"\] #stage>\.sn-card/);
 console.log("Mobile usability batch 1 contracts passed.");
+assert.match(html,/this.type==="sokoban"&&G.sokoban&&G.sokoban.reset/,"Sokoban restart must replay the same level");
+assert.match(html,/S.initial=\{boxes:S.boxes.map/,"Sokoban must preserve the initial board state");
+assert.match(html,/reset:function\(S\)\{if\(!S\|\|!S.initial\)return false/,"Sokoban reset restores its saved initial state");
+assert.match(html,/if\(it&&kind!=="chess"\)/,"Chess 2D renderer must not replay the piece pop animation on every tap");
+assert.match(html,/body\[data-game="chess"\] \.b2-pc\.pop\{animation:none!important\}/,"Chess 2D pop animation is disabled");

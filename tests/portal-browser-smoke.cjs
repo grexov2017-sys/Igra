@@ -51,6 +51,7 @@ const {chromium}=require("playwright");
  try{
   await page.goto(entryUrl,{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
+  await page.waitForFunction(()=>window.BraincoinEngine&&typeof window.BraincoinEngine.iconMarkup==="function",null,{timeout:5000});
   await waitForVisualIdle(20000);
   assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),6,"six portal destinations including Family Club");

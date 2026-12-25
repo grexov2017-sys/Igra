@@ -7,6 +7,9 @@ assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhy
 assert.ok(html.includes("setPixelRatio(dpr)")&&html.includes("q==='ultra'"));
 assert.ok(html.includes("UMDurakRules.legalAttack")&&html.includes("UMDurakRules.legalDefense")&&html.includes("UMDurakRules.legalTransfer"));
 assert.ok(html.includes("defenderStartHand")&&html.includes("UMDurakRules.defenderCap"));
+assert.ok(html.includes("UMDurakRules.canDeal")&&html.includes("const tr=dk[dk.length-1]||P[P.length-1].hand[P[P.length-1].hand.length-1]"));
+assert.ok(html.includes("const syncDeckSeats="));
+assert.ok(html.includes("antialias:!DEV.coarse")&&html.includes("4096"));
 assert.ok(html.includes("URL:''")&&html.includes("KEY:''"));assert.doesNotMatch(html,/imlhbhmnmitryhonbqhl|sb_publishable_/i);
 assert.ok(html.includes("document.addEventListener('touchmove',stopPinch")&&html.includes("gesturestart"));
 assert.ok(html.includes("window.parent.postMessage({type:'um-durak-exit'}")&&html.includes("$('#cOnline').disabled=true"));

@@ -978,6 +978,8 @@ if(b){e.preventDefault();b.click();}
 $('#btnTake').click();
 }
 });
+const syncDeckSeats=()=>{const max=Math.min(6,Math.floor(+$('#cDeck').value/6));$('#cSeats').max=String(max);if(+$('#cSeats').value>max)$('#cSeats').value=String(max);$('#cSeatsVal').textContent=$('#cSeats').value;};
+$('#cDeck').addEventListener('change',syncDeckSeats);syncDeckSeats();
 $('#cSeats').addEventListener('input',()=>$('#cSeatsVal').textContent=$('#cSeats').value);
 $('#cPrivate').addEventListener('change',()=>$('#cPassWrap').hidden=!$('#cPrivate').checked);
 let ja=false;
@@ -1543,7 +1545,7 @@ anchor(i,n){const p=this.seat(i,n),v=this.vs();return new THREE.Vector3((CFG.T.a
 async init(canvas){
 let r;
 try{
-r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
+r=new THREE.WebGLRenderer({canvas,antialias:!DEV.coarse,powerPreference:'high-performance',stencil:false});
 }catch(e){throw new Error('WebGL недоступен на этом устройстве');}
 if(!r.getContext())throw new Error('WebGL-контекст пуст');
 this.r=r;this.gl2=r.capabilities.isWebGL2;
@@ -1915,7 +1917,7 @@ FX.compMat.uniforms.soft.value=q==='ultra'?0.08:0.05;
 FX.compMat.uniforms.bloom.value=q==='ultra'?0.26:0.22;
 FX.compMat.uniforms.sat.value=q==='ultra'?1.10:q==='auto'?1.05:1.0;
 }
-const sh=q==='low'?1024:2048;
+const sh=q==='ultra'&&!DEV.coarse?4096:q==='low'?1024:2048;
 if(this.spot.shadow.mapSize.x!==sh){this.spot.shadow.mapSize.set(sh,sh);if(this.spot.shadow.map){this.spot.shadow.map.dispose();this.spot.shadow.map=null;}}
 this.phys.forEach(m=>{
 if(q==='low'){if(m.userData._t===undefined)m.userData._t=m.transmission;m.transmission=0;m.transparent=true;m.opacity=0.55;}
@@ -2426,6 +2428,7 @@ if(Econ.bal<room.stake){UI.toast('Не хватает капитала на ст
 this.gen++;clearTimeout(this.bt);this.remote=false;
 let D=[...Session.disp];
 while(D.length<2)D.push(bot(room.name.length,D.length+7));
+if(!UMDurakRules.canDeal(room.deck,D.length)){UI.toast('Для '+D.length+' игроков нужна колода минимум '+(D.length*6)+' карт. Выберите более крупную колоду или меньше игроков.','bad');Session.leave();return;}
 const y=D.findIndex(p=>p.id===Store.d.id);
 if(y>0)D=D.slice(y).concat(D.slice(0,y));
 Session.disp=D;World.plaques(D,room.seats);
@@ -2433,7 +2436,7 @@ Econ.spend(room.stake);
 const P=D.map((p,i)=>({idx:i,id:p.id||uid(),name:p.name,bot:!!p.bot,hand:[],out:false,place:0,bal:p.bal||10000}));
 const dk=this.deck(room.deck),order=[];
 for(let k=0;k<6;k++)for(let p=0;p<P.length;p++){const c=dk.shift();P[p].hand.push(c);order.push(c.id);}
-const tr=dk[dk.length-1];
+const tr=dk[dk.length-1]||P[P.length-1].hand[P[P.length-1].hand.length-1];
 let f=0,best=99;
 P.forEach((p,i)=>p.hand.forEach(c=>{if(c.s===tr.s&&c.r<best){best=c.r;f=i;}}));
 this.s={room:{id:room.id,name:room.name,stake:room.stake,mode:room.mode,deck:room.deck,seats:room.seats,speed:room.speed,nb:room.nb,online:!!room.online,hall:room.hall},players:P,deck:dk,trump:tr,table:[],disc:[],attacker:f,defender:0,phase:'attack',pass:[],first:true,cap:0,taken:false,pot:room.stake*P.length,outOrder:[],loser:null,seen:new Set(),weak:{},cheat:false,botCheat:{}};

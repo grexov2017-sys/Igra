@@ -4,6 +4,7 @@ for(const size of [24,36,52]){const d=R.createDeck(size,()=>0.5);assert.equal(d.
 assert.throws(()=>R.createDeck(40),RangeError);
 assert.equal(R.beats({s:0,r:9},{s:0,r:10},3),true);assert.equal(R.beats({s:0,r:14},{s:0,r:13},3),false);assert.equal(R.beats({s:0,r:14},{s:3,r:6},3),true);assert.equal(R.beats({s:3,r:14},{s:0,r:14},3),false);
 assert.equal(R.maxCards(true),5);assert.equal(R.maxCards(false),6);assert.equal(R.defenderCap(true,6),5);assert.equal(R.defenderCap(false,4),4);
+assert.equal(R.canDeal(24,4),true);assert.equal(R.canDeal(24,5),false);assert.equal(R.canDeal(36,6),true);assert.equal(R.canDeal(52,6),true);assert.equal(R.canDeal(36,7),false);
 const s={phase:"attack",attacker:1,defender:2,first:true,room:{mode:"throw"},trump:{s:3},pass:[],cap:0,table:[],players:[{hand:[{id:"6_0",r:6,s:0}]},{hand:[{id:"7_0",r:7,s:0}]},{hand:[{id:"8_0",r:8,s:0}]}]};
 assert.deepEqual(R.legalAttack(s,0,[0,1]),[]);assert.deepEqual(R.legalAttack(s,1,[0,1]).map(c=>c.id),["7_0"]);
 s.phase="defend";s.table=[{a:{c:{id:"9_0",r:9,s:0}},d:null}];s.players[2].hand=[{id:"8_0",r:8,s:0},{id:"10_0",r:10,s:0},{id:"6_3",r:6,s:3}];

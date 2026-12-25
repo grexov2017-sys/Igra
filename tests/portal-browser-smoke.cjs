@@ -295,8 +295,9 @@ const {chromium}=require("playwright");
      const projectile=board.locator("[data-bubble-projectile]");
      await projectile.waitFor({state:"visible",timeout:1000});
      const flightStart=await projectile.evaluate(el=>parseFloat(el.style.top));
-     await page.waitForTimeout(60);
-     const flightSample=await page.evaluate(()=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');return{count:el?1:0,top:el?parseFloat(el.style.top):null};});
+     /* Capture the first advancing animation frame; a fixed 60ms delay can miss a fast projectile after it has already hit. */
+     let flightSample={count:0,top:null};
+     try{const sample=await page.waitForFunction(start=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');if(!el)return false;const top=parseFloat(el.style.top);return top<start-0.05?{count:1,top}:false;},flightStart,{timeout:500});flightSample=await sample.jsonValue();}catch(e){}
      if(flightSample.count!==1)failures.push("bubbles: animated projectile did not remain visible during its initial flight sample: "+JSON.stringify({flightStart,flightSample}));
      if(!(flightSample.top<flightStart-0.05))failures.push("bubbles: projectile position did not advance during the initial animation frames: "+JSON.stringify({flightStart,flightSample}));
      await page.waitForFunction(()=>Play.state?.shots===1,null,{timeout:6000});

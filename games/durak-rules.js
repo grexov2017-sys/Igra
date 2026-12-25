@@ -41,6 +41,7 @@
     if(table.length+1>max||nextDefender===pid||!state.players[nextDefender]||(state.players[nextDefender].hand||[]).length<table.length+1)return[];
     return(state.players[pid].hand||[]).filter(function(c){return c.r===rank;});
   }
+  function canDeal(deckSize,playerCount){var size=Number(deckSize),players=Number(playerCount);return[24,36,52].indexOf(size)>=0&&Number.isInteger(players)&&players>=2&&players<=6&&players*6<=size;}
   function defenderCap(firstAttack,handAtStart){var n=Number.isFinite(handAtStart)?Math.max(0,handAtStart):0;return Math.min(maxCards(!!firstAttack),n);}
   function validateCardConservation(state,deckSize){
     if(!state||!Array.isArray(state.players))return{ok:false,reason:"invalid-state",count:0};
@@ -51,5 +52,5 @@
     var valid=ids.every(function(id){return typeof id==="string"&&id.length>0;}),unique=new Set(ids),expected=deckSize||ids.length;
     return{ok:valid&&unique.size===ids.length&&ids.length===expected,count:ids.length,unique:unique.size,expected:expected,reason:!valid?"invalid-card-id":unique.size!==ids.length?"duplicate-card":ids.length!==expected?"card-count-mismatch":null};
   }
-  return Object.freeze({createDeck:createDeck,beats:beats,maxCards:maxCards,legalAttack:legalAttack,legalDefense:legalDefense,legalTransfer:legalTransfer,defenderCap:defenderCap,validateCardConservation:validateCardConservation});
+  return Object.freeze({createDeck:createDeck,beats:beats,maxCards:maxCards,legalAttack:legalAttack,legalDefense:legalDefense,legalTransfer:legalTransfer,canDeal:canDeal,defenderCap:defenderCap,validateCardConservation:validateCardConservation});
 });

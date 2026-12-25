@@ -61,7 +61,7 @@ async function fetchImage(item) {
       ];
       if (attempt === 1 && !resolvedCommonsThumbnail && !commonsThumbnailAttempted) {
         commonsThumbnailAttempted = true;
-        const pageMatch = String(item.sourceUrl || "").match(/(?:page\\/|pageid=)(\\d+)/);
+        const pageMatch = String(item.sourceUrl || "").match(/(?:\/page\/|pageid=)(\d+)/);
         if (pageMatch) {
           const apiUrl = "https://commons.wikimedia.org/w/api.php?action=query&pageids=" + pageMatch[1] +
             "&prop=imageinfo&iiprop=url&iiurlwidth=3840&format=json";
@@ -94,7 +94,7 @@ async function fetchImage(item) {
       });
       if (!response.ok) {
         const retryAfter = response.headers.get("retry-after");
-        const retrySeconds = retryAfter && /^\\d+(?:\\.\\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
+        const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
         const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
         const waitMs = response.status === 404 ? 0 : attempt === 0 ? 1000
           : retrySeconds > 0 ? Math.min(15000, retrySeconds * 1000)

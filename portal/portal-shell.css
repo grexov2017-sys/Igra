@@ -295,3 +295,12 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 .um-domino-side-choice{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px auto;color:#dbeafe}
 .um-domino-stock{text-align:center;color:#8fa4c4;font-size:11px;margin:8px}
 @media(max-width:600px){.um-domino-screen{padding:8px}.um-domino-chain-wrap{padding:8px;border-radius:12px}.um-domino-hand-tile{min-width:43px;min-height:54px}.um-domino-scores{gap:5px}.um-domino-score{padding:6px 8px}}
+
+/* Universal immersive game viewport. Browser Fullscreen API remains user-gesture-only. */
+body.um-game-immersive{min-height:100dvh;min-height:100vh}
+body.um-game-immersive #app{width:100%;max-width:none;min-height:100dvh;min-height:100vh;margin:0;padding-left:max(8px,var(--sl));padding-right:max(8px,var(--sr))}
+body.um-game-immersive #stage{width:100%;min-height:calc(100dvh - 120px);min-height:calc(100vh - 120px);max-width:none;padding-left:4px;padding-right:4px;box-sizing:border-box}
+body.um-game-immersive #stage>.card,body.um-game-immersive #stage>.screen,body.um-game-immersive #stage>.game-screen{width:100%;max-width:none}
+body.um-game-immersive #umPortalNav{display:none!important}
+@media(min-width:1100px){body.um-game-immersive #app{width:100%;max-width:none;margin:0;padding-left:24px;padding-right:24px}body.um-game-immersive #stage{min-height:calc(100dvh - 120px)}}
+@media(max-width:600px){body.um-game-immersive #app{padding-left:max(5px,var(--sl));padding-right:max(5px,var(--sr))}body.um-game-immersive #stage{min-height:calc(100dvh - 112px);padding:6px 2px calc(12px + var(--sb))}}

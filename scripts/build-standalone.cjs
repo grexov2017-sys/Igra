@@ -14,6 +14,7 @@ const assetManifest=JSON.parse(read("assets/manifest.json"));
 const resourceManager=read("games/resource-manager.js").replace("var manifest = FALLBACK,","var manifest = "+JSON.stringify(assetManifest)+",").replace(/<\/script/gi,"<\\/script");
 const extraGames=(resourceManager+"\n"+read("games/extra-games.js")).replace(/\/\* UM_ASSET_BOOTSTRAP_BEGIN \*\/[\s\S]*?\/\* UM_ASSET_BOOTSTRAP_END \*\//,"").replace(/<\/script/gi,"<\\/script");
 const familyGames=read("games/family-games.js").replace(/<\/script/gi,"<\\/script");
+const familyBoardGames=read("games/family-board-games.js").replace(/<\/script/gi,"<\\/script");
 const portal=read("portal/portal-shell.js").replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
 replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/slovolov.js">\n'+slovolov+'\n</script>',"Slovolov script");
@@ -22,6 +23,7 @@ replaceOne(/<script\b[^>]*src=["']games\/jigsaw-catalog\.js["'][^>]*>\s*<\/scrip
 replaceOne(/<script\b[^>]*src=["\']games\/extra-games\.js["\'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/extra-games.js">\n'+extraGames+'\n</script>',"Extra games script");
 replaceOne(/<script\b[^>]*src=["']games\/coloring\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/coloring.js">\n'+coloring+'\n</script>',"Coloring script");
 replaceOne(/<script\b[^>]*src=["']games\/family-games\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-games.js">\n'+familyGames+'\n</script>',"Family games script");
+replaceOne(/<script\b[^>]*src=["']games\/family-board-games\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-board-games.js">\n'+familyBoardGames+'\n</script>',"Family board games script");
 replaceOne(/<script\b[^>]*src=["']portal\/portal-shell\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="portal-shell.js">\n'+portal+'\n</script>',"portal script");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");

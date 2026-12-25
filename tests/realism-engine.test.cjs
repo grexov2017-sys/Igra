@@ -6,7 +6,7 @@ require("../engines/animation-engine.js");
 require("../engines/realism-engine.js");
 const R=globalThis.UMRealismEngine;
 assert.ok(R,"realism engine API is registered");
-assert.equal(R.version,"1.4.1");
+assert.equal(R.version,"1.4.2");
 assert.equal(typeof R.decorateSolitaire,"function","realism engine decorates Solitaire with its 4K tabletop renderer");
 assert.equal(typeof R.decorateBackgammon,"function","realism engine decorates Backgammon with its symmetric 24-point renderer");
 assert.equal(typeof R.stopTabletop,"function","tabletop renderer exposes deterministic cleanup");
@@ -45,5 +45,5 @@ const profile=R.quality({width:3840,height:2160,dpr:2,hardwareConcurrency:8,devi
 assert.ok(profile.renderWidth*profile.renderHeight<=3840*2160,"4K framebuffer stays inside memory budget");
 assert.match(require("node:fs").readFileSync("games/extra-games.js","utf8"),/decorateSolitaire\(c,board\)/);
 assert.match(require("node:fs").readFileSync("games/extra-games.js","utf8"),/decorateBackgammon\(c,board\)/);
-assert.match(require("node:fs").readFileSync("engines/realism-engine.js","utf8"),/3840\*2160/);
+assert.match(require("node:fs").readFileSync("engines/realism-engine.js","utf8"),/3840\*2160/);\nassert.match(require("node:fs").readFileSync("engines/realism-engine.js","utf8"),/board\.children\[i\]!==r\.canvas/,"tabletop canvas must remain absolute and never create an extra grid row");
 console.log("Realism engine: deterministic materials, ship/crystal/grass/match/fire/victory, 4K Solitaire felt and symmetrical 24-point Backgammon tabletop renderers OK");

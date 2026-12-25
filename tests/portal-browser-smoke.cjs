@@ -122,6 +122,16 @@ const {chromium}=require("playwright");
     const story=await page.evaluate(()=>!!document.getElementById("umStoryIntro"));
     if(story){const skip=page.locator("#umStoryIntro button").last();if(await skip.count())await skip.click();}
     const start=await page.evaluate(()=>({type:Play.type,stateType:Play.stateType,hasState:!!Play.state,fullscreen:document.body.classList.contains("fs")}));
+    if(key===keys[0]){
+     const pinch=await page.evaluate(()=>{
+      const body=document.body,stage=document.getElementById("stage");
+      const multi=new Event("touchmove",{cancelable:true});Object.defineProperty(multi,"touches",{value:[{},{}]});document.dispatchEvent(multi);
+      const single=new Event("touchmove",{cancelable:true});Object.defineProperty(single,"touches",{value:[{}]});document.dispatchEvent(single);
+      const gesture=new Event("gesturestart",{cancelable:true});document.dispatchEvent(gesture);
+      return{immersive:body.classList.contains("um-game-immersive"),bodyTouch:getComputedStyle(body).touchAction,appTouch:getComputedStyle(document.getElementById("app")).touchAction,stageTouch:getComputedStyle(stage).touchAction,multiBlocked:multi.defaultPrevented,singleAllowed:!single.defaultPrevented,gestureBlocked:gesture.defaultPrevented};
+     });
+     if(!pinch.immersive||pinch.bodyTouch!=="pan-x pan-y"||pinch.appTouch!=="pan-x pan-y"||pinch.stageTouch!=="pan-x pan-y"||!pinch.multiBlocked||!pinch.singleAllowed||!pinch.gestureBlocked)failures.push("pinch zoom guard failed or single-finger interaction was blocked: "+JSON.stringify(pinch));
+    }
     await page.waitForTimeout(100);
     /* Keep Snake alive while the generic visual-idle probe inspects overlays; an unattended snake correctly reaches the wall and ends its round. */
     if(key==="snake")await page.evaluate(()=>G.snake.pause(Play.state));

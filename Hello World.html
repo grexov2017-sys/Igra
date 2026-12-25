@@ -24907,9 +24907,9 @@ if(!W.UMAssets||typeof W.UMAssets.preloadGame!=="function")return "менедж�
 if(!W.GameSlovolov)return "игровой файл «Филворд»";
 if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
 if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
-if(!D.querySelector('script[src="games/coloring.js"]'))return "файл альбома раскрасок";
-if(!D.querySelector('script[src="games/jigsaw-commons-catalog.js"]')||!D.querySelector('script[src="games/jigsaw-catalog.js"]'))return "файлы каталога пазлов";
-if(!D.querySelector('script[src="games/extra-games.js"]'))return "дополнительные игровые модули";
+if(!D.querySelector('script[src="games/coloring.js"],script[data-um-bundle="games/coloring.js"]'))return "файл альбома раскрасок";
+if(!D.querySelector('script[src="games/jigsaw-commons-catalog.js"],script[data-um-bundle="games/jigsaw-commons-catalog.js"]')||!D.querySelector('script[src="games/jigsaw-catalog.js"],script[data-um-bundle="games/jigsaw-catalog.js"]'))return "файлы каталога пазлов";
+if(!D.querySelector('script[src="games/extra-games.js"],script[data-um-bundle="games/extra-games.js"]'))return "дополнительные игровые модули";
 return "";
 }
 function release(){if(mo){try{mo.disconnect();}catch(e){}mo=null;}if(iv){clearInterval(iv);iv=0;}if(bootTimer){clearTimeout(bootTimer);bootTimer=0;}}

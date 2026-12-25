@@ -650,16 +650,16 @@ draw:function(S){
   S._bubbleEffectsTimer=setTimeout(function(){S._bubbleEffectsTimer=0;S._bubbleImpact=null;S._bubbleDropped=[];},520);
  }
  function shoot(angle,instant){
-  if(S.over||S._bubbleRaf)return false;
+  if(S.over||S._bubbleAnimation)return false;
   angle=Math.max(-150,Math.min(-30,+angle||-90));
   var preview=trace(angle),previewSlot=preview.slot;if(!previewSlot){toast("Нет свободного места для пузырька");return false;}
   var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if(instant||!window.requestAnimationFrame||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
+  if(instant||!window.UMAnimationEngine||typeof window.UMAnimationEngine.frameLoop!=="function"||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
   var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
-  function removeProjectile(){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
+  function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(now){
    if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return;}
    if(!start){start=now;last=now;}
@@ -674,10 +674,10 @@ draw:function(S){
     if(hit)break;
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
-   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return;}
-   S._bubbleRaf=window.requestAnimationFrame(tick);
+   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return false;}
+   return true;
   }
-  S._bubbleRaf=window.requestAnimationFrame(tick);return true;
+  S._bubbleAnimation=window.UMAnimationEngine.frameLoop(tick,{onError:function(){removeProjectile();}});return true;
  }
  S._bubbleShootAngle=function(angle){return shoot(angle,true);};
  var field=E("div");field.style.cssText="position:absolute;inset:0;pointer-events:none";
@@ -707,7 +707,7 @@ draw:function(S){
  c.appendChild(E("div","note","Перемещай указатель или палец, чтобы навести пунктирную траекторию. Отпусти, чтобы выстрелить. Столкновение определяет место прилипания, стены отражают траекторию, группы из трёх и более лопаются, отдельные группы падают."));
  mount(c);
 },
-stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleRaf&&window.cancelAnimationFrame)window.cancelAnimationFrame(S._bubbleRaf);if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleRaf=0;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
+stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleAnimation)S._bubbleAnimation.stop();if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleAnimation=null;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
 help:"Шарики: целься и стреляй по траектории, отражай пузырьки от стен, собирай группы от трёх и освобождай поле."
 }
 

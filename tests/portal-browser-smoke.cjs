@@ -50,6 +50,9 @@ const {chromium}=require("playwright");
  await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith("data:")||url.startsWith("blob:")||new URL(url).origin===origin)return route.continue();return route.abort();});
  try{
   await page.goto(entryUrl,{waitUntil:"domcontentloaded",timeout:30000});
+  await page.waitForFunction(()=>window.__UM_PRELOAD__&&(window.__UM_PRELOAD__.done||window.__UM_PRELOAD__.error),null,{timeout:35000});
+  const preloadState=await page.evaluate(()=>({done:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.error,label:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.label,pct:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.pct,coreReady:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.coreReady,assets:!!window.UMAssets,jigsaw:!!window.UMJigsawCatalog,slovolov:!!window.GameSlovolov}));
+  assert.ok(preloadState.done,"mandatory startup gate failed: "+JSON.stringify(preloadState));
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   await page.waitForFunction(()=>window.BraincoinEngine&&typeof window.BraincoinEngine.iconMarkup==="function",null,{timeout:5000});
   await waitForVisualIdle(20000);

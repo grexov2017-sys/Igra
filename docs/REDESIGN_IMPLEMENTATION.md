@@ -1945,3 +1945,12 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - tests/family-board-games.test.cjs проверяет экспорт startLudo; tests/family-club-portal.test.cjs проверяет карточку запуска и responsive CSS.
 - CI: прежний static run 51746526178 падал из-за старого тестового regex, который ожидал Лудо после Домино в planned list. Тест изменён: проверяет playable launch для Лудо и порядок каталога с planned Domino. Новый run для commit 473477d61b4eebd807e5d18269cd8bb4fbf66d3a и последующие commits нужно проверить; browser smoke на финальном HEAD ещё не подтверждён.
 - Не менялись main, backend/Supabase, production и пользовательские данные. Standalone Hello World.html ещё не пересобран после изменений; это отдельный acceptance step после зелёных тестов.
+
+
+### Домино — playable UI и семейный каталог — 2026-12-25
+
+- Добавлен mountDomino() в games/family-board-games.js и экспорт startDomino. Экран поддерживает 2–4 игроков, режим Draw/«Добор» и Block/«Блок», выбор стартовой старшей костяшки, визуальную цепочку с открытыми краями, руку текущего игрока, очки/количество костяшек, выбор стороны при двойном совпадении, добор по одной костяшке, пропуск хода и экран победы/ничьей.
+- portal/portal-shell.js перемещает Домино из planned списка в playable family games; запуск использует FamilyBoardGames.startDomino.
+- portal/portal-shell.css добавляет адаптивные стили цепочки, руки и счёта. Portal test проверяет карточку запуска и responsive style; unit test проверяет экспорт UI. Синтаксис двух JS-модулей успешно разобран.
+- До завершения CI и браузерного smoke Домино не считать окончательно принятым. Обязательные ручные сценарии: 2/3/4 игрока, Draw, Block, добор до хода, оба края, пустая рука и блокировка по сумме очков.
+- Сохранение партии, AI и online не реализованы; production/main не менялись.

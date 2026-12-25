@@ -962,6 +962,7 @@ body.sea-perf .sea-bob,body.sea-perf .sea-smoke,body.sea-perf .sea-flag,body.sea
 @keyframes gmland{0%{transform:scale(1.15,.82)}55%{transform:scale(.93,1.1)}100%{transform:scale(1,1)}}
 .gm-gem.boom{z-index:7}
 .gm-gem.boom svg{animation:gmboom .24s forwards}
+.gm-gem.boom.waapi svg{animation:none!important}
 @keyframes gmboom{0%{transform:scale(1.28);filter:brightness(2.4)}100%{transform:scale(.08);opacity:0}}
 .gm-gem.fly{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .gm-ice{position:absolute;inset:3%;border-radius:10px;background:linear-gradient(150deg,#bfe9ff59,#7dd3fc2e 55%,#e0f2fe4d);border:2px solid #bfe9ffcc;box-shadow:inset 0 0 12px #ffffff77;pointer-events:none;z-index:3}
@@ -1531,6 +1532,9 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 </style>
 <style data-um-bundle="engines/braincoin.css">
 .um-braincoin-inline{display:inline-block;width:1.16em;height:1.16em;min-width:16px;vertical-align:-.22em;object-fit:contain;filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 3px #fbbf2466);transform-origin:50% 50%;animation:um-braincoin-glint 5.8s ease-in-out infinite}.um-braincoin-inline:hover{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 7px #fbbf24cc)}@keyframes um-braincoin-glint{0%,100%{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 2px #fbbf2433)}48%{filter:drop-shadow(0 1px 2px #0009) drop-shadow(0 0 8px #fbbf24bb)}}@media(prefers-reduced-motion:reduce){.um-braincoin-inline{animation:none}}.um-braincoin-balance{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.um-braincoin-balance .um-braincoin-inline{width:1.35em;height:1.35em}
+</style>
+<style data-um-bundle="engines/rendering.css">
+.um-render-canvas{display:block;width:100%;height:100%;max-width:100%;touch-action:pan-y;image-rendering:auto;contain:strict}.um-render-surface{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#152b55 0%,#09152d 58%,#050914 100%);border:1px solid #2a4775;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff14,0 12px 32px #0007}.um-render-surface canvas{width:100%;height:100%;display:block}.um-render-glow{filter:drop-shadow(0 0 12px #22d3ee55)}@media(prefers-reduced-motion:reduce){.um-render-surface *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}@media(min-width:2560px){.um-render-surface{border-radius:24px;box-shadow:inset 0 1px 0 #ffffff20,0 18px 48px #0008}}
 </style>
 <meta name="um-standalone-build" content="1">
 </head>
@@ -11140,6 +11144,7 @@ cell.key=true;S.keysOnBoard=1;}
 function px(S){return S.ui?S.ui.px:40;}
 function pos(S,i){var r=(i/N)|0,c=i%N,p=px(S);return[c*p,r*p];}
 function build(S){
+if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}S._fxProfile=null;
 var avail=Math.min(width()-8,560);
 var p=clamp(Math.floor((avail-16)/N),26,56);
 var c=panel("Меняй соседние кристаллы, собирай 3+ в ряд. Каскады множат счёт.","Счёт: 0");
@@ -11257,41 +11262,45 @@ var u=S.ui;if(!u)return;
 u.wrap.classList.remove("shake");void u.wrap.offsetWidth;u.wrap.classList.add("shake");}
 function burst(S,i,n,col){
 var u=S.ui;if(!u||!Save.d.fx)return;
+var cap=S._fxProfile?S._fxProfile.maxParticles:320;
+if(cap<=0)return;n=Math.min(n,cap-S._parts.length);if(n<=0)return;
 var rc=pos(S,i),p=u.px,cx=rc[0]+p/2,cy=rc[1]+p/2;
 for(var k=0;k<n;k++){
 var a=Math.random()*6.283,sp=1+Math.random()*3;
 S._parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,g:.12,life:30+Math.random()*20,s:2+Math.random()*3,c:col||COL[Math.max(0,S.b[i]?S.b[i].t:0)].c});}
 if(S._parts.length>300)S._parts.splice(0,S._parts.length-300);}
 function beam(S,i,dir){
-var u=S.ui;if(!u)return;
+var u=S.ui;if(!u||!S._fxProfile||S._fxProfile.reducedMotion||S._fxProfile.maxParticles<=0)return;
+if(S._parts.length>=S._fxProfile.maxParticles)return;
 var p=u.px,r=(i/N)|0,c=i%N;
 S._parts.push({beam:true,dir:dir,r:r,c:c,life:14,p:p});}
 function startFx(S){
-if(S._raf)return;
-function loop(){
-if(Play.state!==S){S._raf=0;return;}
-S._raf=requestAnimationFrame(loop);
-var u=S.ui;if(!u||!u.ctx)return;
-var ctx=u.ctx,p=u.px;
-ctx.setTransform(u.dpr,0,0,u.dpr,0,0);
+if(S._fxRenderer)return;
+var u=S.ui;if(!u||!u.fx||!window.UMAnimationEngine)return;
+S._fxRenderer=window.UMAnimationEngine.createCanvas(u.fx,function(ctx,frame){
+if(Play.state!==S){if(S._fxRenderer){var old=S._fxRenderer;S._fxRenderer=null;old.dispose();}return;}
+var ui=S.ui;if(!ui)return;
+var p=ui.px,step=Math.max(.25,Math.min(3,frame.delta/16.67));
 ctx.clearRect(0,0,p*N,p*N);
 for(var i=S._parts.length-1;i>=0;i--){
 var q=S._parts[i];
 if(q.beam){
-q.life--;
+q.life-=step;
 if(q.life<=0){S._parts.splice(i,1);continue;}
-ctx.globalAlpha=q.life/14;
+ctx.globalAlpha=Math.min(1,q.life/14);
 ctx.fillStyle="#7dd3fc";
 if(q.dir==="h")ctx.fillRect(0,q.r*p+p*.3,p*N,p*.4);
 else ctx.fillRect(q.c*p+p*.3,0,p*.4,p*N);
 ctx.globalAlpha=1;continue;}
-q.vy+=q.g;q.x+=q.vx;q.y+=q.vy;q.life--;
+q.vy+=q.g*step;q.x+=q.vx*step;q.y+=q.vy*step;q.life-=step;
 if(q.life<=0){S._parts.splice(i,1);continue;}
 ctx.globalAlpha=Math.min(1,q.life/20);
 ctx.fillStyle=q.c;
 ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);
-ctx.globalAlpha=1;}}
-S._raf=requestAnimationFrame(loop);}
+ctx.globalAlpha=1;}
+},{onError:function(){if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}}});
+S._fxProfile=S._fxRenderer.getProfile();
+}
 function armHint(S){
 clearHint(S);
 S._hintT=wait(4000,function(){
@@ -11338,7 +11347,13 @@ if(cell.key){S.keysGot++;S.keysOnBoard=0;gain+=200;popText(S,i,"🔑 +200","#ffc
 if(cell.ice){cell.ice=false;}
 burst(S,i,8);
 n++;gain+=60;
-if(cell.el){cell.el.classList.add("boom");}
+if(cell.el){
+cell.el.classList.add("boom");
+var boomSvg=cell.el.querySelector&&cell.el.querySelector("svg");
+if(boomSvg&&window.UMAnimationEngine&&window.UMAnimationEngine.animateElement){
+var boomMotion=window.UMAnimationEngine.animateElement(boomSvg,[{transform:"scale(1.28)",filter:"brightness(2.4)"},{transform:"scale(.08)",opacity:0}],{duration:240,easing:"ease-in",fill:"forwards",onComplete:function(){if(S._motions){var mi=S._motions.indexOf(boomMotion);if(mi>=0)S._motions.splice(mi,1);}}});
+if(boomMotion){cell.el.classList.add("waapi");S._motions=S._motions||[];S._motions.push(boomMotion);}
+}}
 S.b[i]=null;}
 Object.keys(stoneBreak).forEach(function(j){
 var sc=S.b[+j];
@@ -11567,7 +11582,8 @@ reflow=function(){if(Play.state===S){S.ui.root=null;build(S);}};},
 stop:function(S){
 if(!S)return;
 clearHint(S);
-if(S._raf){cancelAnimationFrame(S._raf);S._raf=0;}
+if(S._fxRenderer){S._fxRenderer.dispose();S._fxRenderer=null;}S._fxProfile=null;
+if(S._motions){while(S._motions.length){var motion=S._motions.pop();if(motion&&motion.stop)motion.stop();}}
 S._parts=[];},
 key:function(S,e){
 var k=e.key;
@@ -34235,18 +34251,19 @@ draw:function(S){
   S._bubbleEffectsTimer=setTimeout(function(){S._bubbleEffectsTimer=0;S._bubbleImpact=null;S._bubbleDropped=[];},520);
  }
  function shoot(angle,instant){
-  if(S.over||S._bubbleRaf)return false;
+  if(S.over||S._bubbleAnimation)return false;
   angle=Math.max(-150,Math.min(-30,+angle||-90));
   var preview=trace(angle),previewSlot=preview.slot;if(!previewSlot){toast("Нет свободного места для пузырька");return false;}
   var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if(instant||!window.requestAnimationFrame||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
+  if(instant||!window.UMAnimationEngine||typeof window.UMAnimationEngine.frameLoop!=="function"||reduceMotion){applyShot(previewSlot,cell(previewSlot.r,previewSlot.c));return true;}
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
   var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
-  function removeProjectile(){S._bubbleRaf=0;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
-  function tick(now){
-   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return;}
+  function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
+  function tick(frame){
+   var now=frame.time;
+   if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return false;}
    if(!start){start=now;last=now;}
    var dt=Math.max(0,Math.min(32,now-last));last=now;
    var steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/12)),impact=null,slot=null;
@@ -34259,10 +34276,10 @@ draw:function(S){
     if(hit)break;
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
-   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return;}
-   S._bubbleRaf=window.requestAnimationFrame(tick);
+   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return false;}
+   return true;
   }
-  S._bubbleRaf=window.requestAnimationFrame(tick);return true;
+  S._bubbleAnimation=window.UMAnimationEngine.frameLoop(tick,{onError:function(){removeProjectile();}});return true;
  }
  S._bubbleShootAngle=function(angle){return shoot(angle,true);};
  var field=E("div");field.style.cssText="position:absolute;inset:0;pointer-events:none";
@@ -34292,7 +34309,7 @@ draw:function(S){
  c.appendChild(E("div","note","Перемещай указатель или палец, чтобы навести пунктирную траекторию. Отпусти, чтобы выстрелить. Столкновение определяет место прилипания, стены отражают траекторию, группы из трёх и более лопаются, отдельные группы падают."));
  mount(c);
 },
-stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleRaf&&window.cancelAnimationFrame)window.cancelAnimationFrame(S._bubbleRaf);if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleRaf=0;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
+stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleAnimation)S._bubbleAnimation.stop();if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleAnimation=null;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
 help:"Шарики: целься и стреляй по траектории, отражай пузырьки от стен, собирай группы от трёх и освобождай поле."
 }
 
@@ -35417,6 +35434,146 @@ var API={version:1,currency:"Мозгкоин",wallet:wallet,canAfford:canAfford
 root.BraincoinEngine=API;
 if(root.document){if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();}
 })(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script data-um-bundle="engines/render-core.js">
+(function(root){
+"use strict";
+var MAX_PIXELS=3840*2160,MAX_DIMENSION=4096;
+function qualityFor(input){
+ input=input||{};
+ var width=Math.max(1,Math.floor(+input.width||1280)),height=Math.max(1,Math.floor(+input.height||720));
+ var dpr=Math.max(1,Math.min(4,+input.dpr||1)),cores=Math.max(1,+input.hardwareConcurrency||4),memory=+input.deviceMemory||4;
+ var reduced=!!input.reducedMotion,save=!!input.saveData;
+ var pixelRatio=Math.min(dpr,2,MAX_DIMENSION/width,MAX_DIMENSION/height,Math.sqrt(MAX_PIXELS/(width*height)));
+ if(cores<=2||memory<=2||save)pixelRatio=Math.min(pixelRatio,1);
+ if(reduced)pixelRatio=Math.min(pixelRatio,1.25);
+ var pixels=width*height*pixelRatio*pixelRatio;
+ return {width:width,height:height,pixelRatio:Math.max(.5,pixelRatio),renderWidth:Math.max(1,Math.round(width*pixelRatio)),renderHeight:Math.max(1,Math.round(height*pixelRatio)),tier:pixels>=5000000?"ultra":pixels>=2000000?"high":pixels>=700000?"medium":"low",maxParticles:reduced?0:(save||cores<=2?48:cores>=8&&memory>=8?900:320),shadows:cores>=4&&!save&&!reduced,antialias:!save&&cores>=4,reducedMotion:reduced};
+}
+function configureCanvas(canvas,profile){
+ if(!canvas||!profile)throw new TypeError("canvas and profile are required");
+ canvas.width=profile.renderWidth;canvas.height=profile.renderHeight;
+ if(canvas.style){canvas.style.width=profile.width+"px";canvas.style.height=profile.height+"px";}
+ var ctx=canvas.getContext&&canvas.getContext("2d");
+ if(ctx&&ctx.setTransform)ctx.setTransform(profile.pixelRatio,0,0,profile.pixelRatio,0,0);
+ return {context:ctx,profile:profile};
+}
+function capabilities(){
+ var d=typeof document!=="undefined"?document:null,c2=d&&d.createElement?d.createElement("canvas"):null,cg=d&&d.createElement?d.createElement("canvas"):null;
+ var gl=null;if(cg&&cg.getContext)try{gl=cg.getContext("webgl2",{failIfMajorPerformanceCaveat:true});}catch(_){}
+ return {canvas2d:!!(c2&&c2.getContext&&c2.getContext("2d")),webgl2:!!gl,dpr:typeof devicePixelRatio==="number"?devicePixelRatio:1};
+}
+root.UMRenderCore={qualityFor:qualityFor,configureCanvas:configureCanvas,capabilities:capabilities,MAX_PIXELS:MAX_PIXELS,MAX_DIMENSION:MAX_DIMENSION};
+})(typeof globalThis!=="undefined"?globalThis:this);
+
+</script>
+<script data-um-bundle="engines/canvas2d-renderer.js">
+(function(root){
+"use strict";
+var Core=root.UMRenderCore;
+function create(canvas,draw,options){
+ if(!Core||!canvas||typeof draw!=="function")throw new TypeError("Canvas2DRenderer requires render core, canvas and draw callback");
+ options=options||{};var active=true,raf=0,last=0,observer=null,ctx=canvas.getContext("2d"),profile=null;
+ if(!ctx)throw new Error("Canvas 2D is unavailable");
+ function resize(){
+  var rect=canvas.getBoundingClientRect?canvas.getBoundingClientRect():{width:canvas.clientWidth||640,height:canvas.clientHeight||360};
+  profile=Core.qualityFor({width:rect.width||640,height:rect.height||360,dpr:root.devicePixelRatio||1,hardwareConcurrency:root.navigator&&root.navigator.hardwareConcurrency,deviceMemory:root.navigator&&root.navigator.deviceMemory,reducedMotion:root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches,saveData:root.navigator&&root.navigator.connection&&root.navigator.connection.saveData});
+  Core.configureCanvas(canvas,profile);
+ }
+ function frame(now){
+  if(!active)return;
+  if(root.document&&root.document.hidden){raf=0;return;}
+  var delta=last?Math.min(50,now-last):16.67;last=now;
+  try{draw(ctx,{time:now,delta:delta,width:profile.width,height:profile.height,quality:profile});}
+  catch(error){stop();if(options.onError)options.onError(error);return;}
+  raf=(root.requestAnimationFrame||function(fn){return root.setTimeout(function(){fn(Date.now());},16);})(frame);
+ }
+ function stop(){active=false;if(raf)(root.cancelAnimationFrame||root.clearTimeout)(raf);raf=0;}
+ function start(){if(active&& !raf){last=0;raf=(root.requestAnimationFrame||function(fn){return root.setTimeout(function(){fn(Date.now());},16);})(frame);}}
+ function visibility(){if(root.document&&root.document.hidden){if(raf)(root.cancelAnimationFrame||root.clearTimeout)(raf);raf=0;}else if(active)start();}
+ resize();
+ if(typeof root.ResizeObserver==="function"){observer=new root.ResizeObserver(resize);observer.observe(canvas);}
+ if(root.addEventListener)root.addEventListener("resize",resize,{passive:true});
+ if(root.document)root.document.addEventListener("visibilitychange",visibility);
+ if(options.autoStart!==false)start();
+ return {start:start,stop:stop,resize:resize,getProfile:function(){return profile;},dispose:function(){stop();if(observer)observer.disconnect();if(root.removeEventListener)root.removeEventListener("resize",resize);if(root.document)root.document.removeEventListener("visibilitychange",visibility);}};
+}
+root.Canvas2DRenderer={create:create};
+})(typeof globalThis!=="undefined"?globalThis:this);
+
+</script>
+<script data-um-bundle="engines/webgl2-renderer.js">
+(function(root){
+"use strict";
+function create(canvas,options){
+ if(!canvas||!canvas.getContext)throw new TypeError("WebGL2Renderer requires a canvas");
+ options=options||{};var gl=canvas.getContext("webgl2",{alpha:options.alpha!==false,antialias:options.antialias!==false,depth:true,stencil:false,powerPreference:"high-performance"});
+ if(!gl)return null;
+ var disposed=false,resources=[];
+ function resize(profile){if(disposed)return;canvas.width=profile.renderWidth;canvas.height=profile.renderHeight;gl.viewport(0,0,canvas.width,canvas.height);}
+ function clear(color){if(disposed)return;color=color||[0,0,0,1];gl.clearColor(+color[0]||0,+color[1]||0,+color[2]||0,color[3]===undefined?1:+color[3]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}
+ function compile(type,source){var shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){var message=gl.getShaderInfoLog(shader)||"Shader compilation failed";gl.deleteShader(shader);throw new Error(message);}resources.push({kind:"shader",value:shader});return shader;}
+ function program(vertexSource,fragmentSource){var p=gl.createProgram(),v=compile(gl.VERTEX_SHADER,vertexSource),f=compile(gl.FRAGMENT_SHADER,fragmentSource);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){var message=gl.getProgramInfoLog(p)||"Program link failed";gl.deleteProgram(p);throw new Error(message);}resources.push({kind:"program",value:p});return p;}
+ function dispose(){if(disposed)return;disposed=true;resources.forEach(function(r){if(r.kind==="program")gl.deleteProgram(r.value);else gl.deleteShader(r.value);});resources=[];}
+ return {gl:gl,resize:resize,clear:clear,compile:compile,program:program,dispose:dispose,get disposed(){return disposed;}};
+}
+root.WebGL2Renderer={create:create};
+})(typeof globalThis!=="undefined"?globalThis:this);
+
+</script>
+<script data-um-bundle="engines/animation-engine.js">
+(function(root){
+"use strict";
+var Core=root.UMRenderCore,active=new Set(),reduced=!!(root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function now(){return root.performance&&root.performance.now?root.performance.now():Date.now();}
+function raf(fn){return (root.requestAnimationFrame||function(cb){return root.setTimeout(function(){cb(now());},16);})(fn);}
+function caf(id){return (root.cancelAnimationFrame||root.clearTimeout)(id);}
+function profileFor(width,height){return Core.qualityFor({width:width,height:height,dpr:root.devicePixelRatio||1,hardwareConcurrency:root.navigator&&root.navigator.hardwareConcurrency,deviceMemory:root.navigator&&root.navigator.deviceMemory,reducedMotion:reduced,saveData:root.navigator&&root.navigator.connection&&root.navigator.connection.saveData});}
+function tween(options){
+ options=options||{};var duration=reduced?0:Math.max(0,+options.duration||300),from=+options.from||0,to=options.to===undefined?1:+options.to,ease=typeof options.ease==="function"?options.ease:function(t){return 1-Math.pow(1-t,3);},start=now(),id=0,stopped=false;
+ function tick(t){if(stopped)return;var p=duration?Math.min(1,(t-start)/duration):1; if(options.update)options.update(from+(to-from)*ease(p),p);if(p<1)id=raf(tick);else{active.delete(api);if(options.complete)options.complete();}}
+ var api={stop:function(){stopped=true;if(id)caf(id);active.delete(api);}};active.add(api);id=raf(tick);return api;
+}
+function frameLoop(onFrame,options){
+ if(typeof onFrame!=="function")throw new TypeError("frameLoop requires a callback");
+ options=options||{};var running=false,stopped=false,frameId=0,last=0;
+ function stop(){if(stopped)return;stopped=true;running=false;if(frameId)caf(frameId);frameId=0;active.delete(api);}
+ function tick(timestamp){
+  frameId=0;if(!running||stopped)return;
+  var current=typeof timestamp==="number"?timestamp:now(),delta=last?Math.max(0,Math.min(50,current-last)):16.67;last=current;
+  var keepGoing=true;
+  try{keepGoing=onFrame({time:current,delta:delta})!==false;}catch(error){stop();if(options.onError)options.onError(error);return;}
+  if(keepGoing&&running&&!stopped)frameId=raf(tick);else stop();
+ }
+ function start(){if(stopped||running)return api;running=true;last=0;active.add(api);frameId=raf(tick);return api;}
+ var api={start:start,stop:stop,dispose:stop,get running(){return running;},get stopped(){return stopped;}};
+ if(options.autoStart!==false)start();
+ return api;
+}
+function createCanvas(canvas,draw,options){if(!root.Canvas2DRenderer)throw new Error("Canvas2DRenderer module is not loaded");var r=root.Canvas2DRenderer.create(canvas,draw,options);active.add(r);var stop=r.stop,dispose=r.dispose;r.stop=function(){stop();active.delete(r);};r.dispose=function(){dispose();active.delete(r);};return r;}
+function animateElement(element,keyframes,options){
+ if(!element||typeof element.animate!=="function")return null;
+ options=options||{};
+ var settings={duration:240,easing:"ease-out",fill:"both"};
+ Object.keys(options).forEach(function(k){if(k!=="onComplete")settings[k]=options[k];});
+ if(reduced)settings.duration=0;
+ var animation;
+ try{animation=element.animate(keyframes,settings);}catch(_){return null;}
+ var done=false,handle;
+ function release(){if(done)return;done=true;active.delete(handle);if(typeof options.onComplete==="function")options.onComplete();}
+ handle={animation:animation,stop:function(){if(done)return;try{animation.cancel();}catch(_){}release();},dispose:function(){this.stop();}};
+ if(animation.addEventListener){animation.addEventListener("finish",release,{once:true});animation.addEventListener("cancel",release,{once:true});}
+ else{animation.onfinish=release;animation.oncancel=release;}
+ active.add(handle);
+ return handle;
+}
+function createWebGL(canvas,options){if(!root.WebGL2Renderer)throw new Error("WebGL2Renderer module is not loaded");return root.WebGL2Renderer.create(canvas,options);}
+function disposeAll(){Array.from(active).forEach(function(x){if(x&&x.stop)x.stop();else if(x&&x.dispose)x.dispose();});active.clear();}
+var api={version:"1.0.0",quality:profileFor,capabilities:Core.capabilities,tween:tween,frameLoop:frameLoop,animateElement:animateElement,createCanvas:createCanvas,createWebGL:createWebGL,disposeAll:disposeAll,setReducedMotion:function(value){reduced=!!value;},get reducedMotion(){return reduced;},get activeCount(){return active.size;}};
+root.UMAnimationEngine=api;
+
+})(typeof globalThis!=="undefined"?globalThis:this);
 
 </script>
 </body>

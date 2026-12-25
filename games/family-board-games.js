@@ -241,6 +241,7 @@ return{
 reversiInitial:reversiInitial,reversiFlips:reversiFlips,reversiLegalMoves:reversiLegalMoves,applyReversiMove:applyReversiMove,reversiScore:reversiScore,
 gomokuInitial:gomokuInitial,applyGomokuMove:applyGomokuMove,gomokuWinner:gomokuWinner,
 snakesInitial:snakesInitial,applySnakesRoll:applySnakesRoll,
+ludoInitial:ludoInitial,ludoSquare:ludoSquare,ludoLegalMoves:ludoLegalMoves,applyLudoRoll:applyLudoRoll,applyLudoMove:applyLudoMove,
 createDominoState:createDominoState,dominoLegalMoves:dominoLegalMoves,applyDominoOpening:applyDominoOpening,applyDominoPlace:applyDominoPlace,applyDominoDraw:applyDominoDraw,applyDominoPass:applyDominoPass,
 startReversi:function(){return mountBoardGame("reversi");},startGomoku:function(){return mountBoardGame("gomoku");},
 startSnakesLadders:mountSnakesLadders

@@ -14,7 +14,7 @@
     licenses: []
   };
   var manifest = FALLBACK, manifestPromise = null, audioCache = Object.create(null);
-  var imageCache = Object.create(null), activeMusic = null, muted = false;
+  var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
   function safePath(path) {
     return typeof path === "string" && path.indexOf(ROOT) === 0 &&
       path.indexOf("..") < 0 && !/^(?:https?:|data:|blob:|file:)/i.test(path);
@@ -101,7 +101,7 @@
       audio.preload = "auto";
       audio.loop = kind === "music" && options.loop !== false;
       audio.volume = Math.max(0, Math.min(1, Number(options.volume == null ? 0.65 : options.volume)));
-      if (kind === "music") activeMusic = audio;
+      if (kind === "music") activeMusic = audio; else activeSounds.push(audio);
       return audio.play().then(function () { return true; }).catch(function () { if (kind === "music" && activeMusic === audio) activeMusic = null; return false; });
     });
   }
@@ -123,7 +123,7 @@
     playGameMusic: playGameMusic,
     playGameVictory: playGameVictory,
     stopMusic: stopMusic,
-    setMuted: function (value) { muted = !!value; if (muted) stopMusic(); },
+    setMuted: function (value) { muted = !!value; if (muted) { stopMusic(); activeSounds.forEach(function (audio) { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }); activeSounds = []; } },
     status: status
   };
   loadManifest();

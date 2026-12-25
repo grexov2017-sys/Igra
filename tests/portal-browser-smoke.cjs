@@ -76,6 +76,8 @@ const {chromium}=require("playwright");
   assert.ok(favoriteStored.db.length>0,"favorite is written to the local DB before reload: "+JSON.stringify(favoriteStored));
   await nav("Магазин");
   await page.evaluate(()=>{window.UM13.profile.coins=1000;window.UM13.putProfile();});
+  await page.waitForSelector("#stage #umShopWallet img.um-braincoin-inline",{timeout:3000});
+  assert.equal(await page.locator("#stage #umShopWallet img.um-braincoin-inline").count(),1,"shop wallet renders the original gold Braincoin artwork");
   const shopTabs=await page.locator("#stage .um-filter button").allTextContents();
   assert.deepEqual(shopTabs,["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"],"only active cosmetic categories are listed");
   for(const category of shopTabs){

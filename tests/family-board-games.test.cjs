@@ -32,3 +32,13 @@ for(let i=0;i<4;i++){x=g.applyGomokuMove(x,i,i,1);x=g.applyGomokuMove(x,i,8-i,2)
 x=g.applyGomokuMove(x,4,4,1);
 assert.deepEqual(x.outcome,{type:"win",winner:1},"Gomoku diagonal five is detected");
 console.log("Family board games: Reversi legal moves/captures and Gomoku horizontal/vertical/diagonal wins: OK");
+
+let sl=g.snakesInitial(4);
+assert.equal(sl.positions.length,4);
+assert.throws(()=>g.snakesInitial(1),/от 2 до 4/);
+assert.throws(()=>g.applySnakesRoll(sl,0),/от 1 до 6/);
+sl=g.applySnakesRoll(sl,2);assert.equal(sl.positions[0],38,"square 2 climbs the standard ladder to 38");assert.equal(sl.currentPlayer,1);
+sl=g.applySnakesRoll(sl,6);assert.equal(sl.positions[1],6,"square 16 slides down the standard snake to 6");
+let bounce=g.snakesInitial(2);bounce.positions[0]=98;bounce=g.applySnakesRoll(bounce,3);assert.equal(bounce.positions[0],98,"overshooting 100 leaves the token in place");
+let win=g.snakesInitial(2);win.positions[0]=99;win=g.applySnakesRoll(win,1);assert.deepEqual(win.outcome,{type:"win",winner:0});assert.throws(()=>g.applySnakesRoll(win,1),/завершена/);
+console.log("Family board games: Reversi, Gomoku and Snakes and Ladders rules: OK");

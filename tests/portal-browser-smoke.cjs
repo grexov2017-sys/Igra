@@ -5,7 +5,7 @@ const path=require("node:path");
 const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
- const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:"no-preference"});
  const page=await context.newPage(),pageErrors=[],consoleWarnings=[];
  const touch=await context.newCDPSession(page);
  await touch.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
@@ -127,7 +127,7 @@ const {chromium}=require("playwright");
     if(key==="snake")await page.evaluate(()=>G.snake.pause(Play.state));
     if(key==="chess")await page.waitForFunction(()=>window.__portalIntervalTracker?.created.length>0,null,{timeout:5000});
     try{await waitForVisualIdle(7000);}catch(e){failures.push(key+": splash/toast/FX overlay did not clear before visual capture: "+e.message);}
-    if(key==="snake")await page.evaluate(()=>G.snake.resume(Play.state));
+    /* Snake stays paused until its focused lifecycle assertions; this prevents the visual-idle checks from consuming the round. */
     const rendered=await page.evaluate(()=>{
      const k=window.__smokeGameKey,stage=document.getElementById("stage"),spec=window.GAME_LOCKS&&GAME_LOCKS[k],tokens=spec?.classes||[];
      const special={rebus:"#game-rebus-root",riddles:"#game-riddles-root",gems:"#game-crystals-root",coloring:".card.rise"};
@@ -282,11 +282,12 @@ const {chromium}=require("playwright");
      if(aimMeta.touch!=="none"||!aimMeta.trajectory||!aimMeta.cannon||aimMeta.cells!==8)failures.push("bubbles: board aim, trajectory, or bubble layout missing: "+JSON.stringify(aimMeta));
      await board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.2;el.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,clientX:x,clientY:y}));});
      const projectile=board.locator("[data-bubble-projectile]");
+     await projectile.waitFor({state:"visible",timeout:1000});
      const flightStart=await projectile.evaluate(el=>parseFloat(el.style.top));
-     await page.waitForFunction(({startTop})=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');return !!el&&parseFloat(el.style.top)<startTop-0.05;},{startTop:flightStart},{timeout:1000});
-     const projectileCount=await projectile.count(),flightTop=projectileCount?await projectile.evaluate(el=>parseFloat(el.style.top)):flightStart;
-     if(projectileCount!==1)failures.push("bubbles: animated projectile was not rendered during the shot");
-     if(!(flightTop<flightStart))failures.push("bubbles: projectile position did not advance continuously between animation frames: "+JSON.stringify({flightStart,flightTop}));
+     await page.waitForTimeout(60);
+     const flightSample=await page.evaluate(()=>{const el=document.querySelector('#stage [data-game-root="bubbles"] [data-bubble-projectile]');return{count:el?1:0,top:el?parseFloat(el.style.top):null};});
+     if(flightSample.count!==1)failures.push("bubbles: animated projectile did not remain visible during its initial flight sample: "+JSON.stringify({flightStart,flightSample}));
+     if(!(flightSample.top<flightStart-0.05))failures.push("bubbles: projectile position did not advance during the initial animation frames: "+JSON.stringify({flightStart,flightSample}));
      await page.waitForFunction(()=>Play.state?.shots===1,null,{timeout:6000});
      const blocked=await page.evaluate(()=>({shots:Play.state?.shots,filled:Play.state?.rows?.flat().filter(v=>v!=null).length,column:Play.state?.rows?.map(row=>row[4])}));
      if(blocked.shots!==1||blocked.filled!==9||blocked.column?.filter(v=>v===2).length!==8)failures.push("bubbles: a straight shot did not attach beside the occupied cluster: "+JSON.stringify(blocked));
@@ -747,28 +748,36 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="snake"){
-     const initial=await page.evaluate(()=>({paused:Play.state?.sn?.paused,over:Play.state?.sn?.over}));
-     if(initial.over||initial.paused)failures.push("snake: expected a live unpaused game before pause test: "+JSON.stringify(initial));
-     else{
-      await page.locator("#stage .sn-b").first().click();
-      const paused=await page.evaluate(()=>({paused:Play.state?.sn?.paused,raf:Play.state?.sn?.raf||0}));
-      if(!paused.paused||paused.raf!==0)failures.push("snake: pause button must pause the game and cancel its RAF: "+JSON.stringify(paused));
-      else{
-       await page.locator("#stage .sn-b").first().click();
-       const resumed=await page.evaluate(()=>({paused:Play.state?.sn?.paused,over:Play.state?.sn?.over,raf:Play.state?.sn?.raf||0}));
-       if(resumed.paused||resumed.over||resumed.raf===0)failures.push("snake: second pause-button tap did not resume play and restart RAF: "+JSON.stringify(resumed));
-        await page.locator("#stage .sn-b").first().click();
-        const keyboard=await page.evaluate(()=>{const s=Play.state?.sn;if(!s)return null;const last=s.turns.length?s.turns[s.turns.length-1]:s.dir;for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]])if(!(dr===-last[0]&&dc===-last[1])&&!(dr===last[0]&&dc===last[1]))return{dr,dc,key,turns:s.turns.length,paused:s.paused,raf:s.raf||0};return null;});
-        if(!keyboard||!keyboard.paused||keyboard.raf!==0)failures.push("snake: could not prepare a paused keyboard direction test with RAF stopped: "+JSON.stringify(keyboard));
-        else{
-         await page.keyboard.press(keyboard.key);
-         const queued=await page.evaluate(()=>({turns:Play.state?.sn?.turns?.map(d=>d.slice()),paused:Play.state?.sn?.paused}));
-         if(!queued.paused||queued.turns?.length!==keyboard.turns+1||queued.turns?.[queued.turns.length-1]?.[0]!==keyboard.dr||queued.turns?.[queued.turns.length-1]?.[1]!==keyboard.dc)failures.push("snake: arrow key did not queue the requested turn while paused: "+JSON.stringify({keyboard,queued}));
-        }
-        await page.locator("#stage .sn-b").nth(1).click();
-        await page.waitForFunction(()=>Play.state?.sn&&!Play.state.sn.paused&&!Play.state.sn.over&&Play.state.sn.turns.length===0&&Play.state.sn.raf!==0,null,{timeout:3000});
+     /* Resume immediately before the focused test, then toggle synchronously so RAF cannot reach the wall between Playwright round-trips. */
+     const cycle=await page.evaluate(()=>{
+      G.snake.resume(Play.state);
+      const s=Play.state?.sn,button=document.querySelector("#stage .sn-b");
+      const initial={paused:s?.paused,over:s?.over};
+      if(!s||!button)return{initial,missingButton:true};
+      button.click();
+      const paused={paused:s.paused,raf:s.raf||0};
+      button.click();
+      const resumed={paused:s.paused,over:s.over,raf:s.raf||0};
+      button.click();
+      const last=s.turns.length?s.turns[s.turns.length-1]:s.dir;
+      let keyboard=null;
+      for(const [dr,dc,key] of [[0,1,"ArrowRight"],[1,0,"ArrowDown"],[0,-1,"ArrowLeft"],[-1,0,"ArrowUp"]]){
+       if(!(dr===-last[0]&&dc===-last[1])&&!(dr===last[0]&&dc===last[1])){keyboard={dr,dc,key,turns:s.turns.length,paused:s.paused,raf:s.raf||0};break;}
       }
+      return{initial,paused,resumed,keyboard};
+     });
+     if(cycle.initial.over||cycle.initial.paused)failures.push("snake: expected a live unpaused game before pause test: "+JSON.stringify(cycle.initial));
+     if(cycle.missingButton||!cycle.paused?.paused||cycle.paused.raf!==0)failures.push("snake: pause button must pause the game and cancel its RAF: "+JSON.stringify(cycle));
+     if(cycle.resumed?.paused||cycle.resumed?.over||cycle.resumed?.raf===0)failures.push("snake: second pause-button tap did not resume play and restart RAF: "+JSON.stringify(cycle.resumed));
+     const keyboard=cycle.keyboard;
+     if(!keyboard||!keyboard.paused||keyboard.raf!==0)failures.push("snake: could not prepare a paused keyboard direction test with RAF stopped: "+JSON.stringify(keyboard));
+     else{
+      await page.keyboard.press(keyboard.key);
+      const queued=await page.evaluate(()=>({turns:Play.state?.sn?.turns?.map(d=>d.slice()),paused:Play.state?.sn?.paused}));
+      if(!queued.paused||queued.turns?.length!==keyboard.turns+1||queued.turns?.[queued.turns.length-1]?.[0]!==keyboard.dr||queued.turns?.[queued.turns.length-1]?.[1]!==keyboard.dc)failures.push("snake: arrow key did not queue the requested turn while paused: "+JSON.stringify({keyboard,queued}));
      }
+     await page.locator("#stage .sn-b").nth(1).click({timeout:3000});
+     await page.waitForFunction(()=>Play.state?.sn&&!Play.state.sn.paused&&!Play.state.sn.over&&Play.state.sn.turns.length===0&&Play.state.sn.raf!==0,null,{timeout:3000});
     }
     if(key==="sokoban"){
      const move=await page.evaluate(()=>{

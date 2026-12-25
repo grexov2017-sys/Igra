@@ -490,6 +490,23 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.55;font-size:14.5p
 #splash.sp-day .sp-timer{background:rgba(255,255,255,.78);border-color:rgba(180,120,20,.4);color:#7a4a00}
 #splash.sp-day .sp-hint{color:#4a628c}
 .sp-v{font-size:11px;color:var(--dim2);letter-spacing:.6px}
+/* Winter greeting legibility and scalable 4K-ready vector scene */
+#splash .sp-t{font-size:clamp(30px,7vw,42px);letter-spacing:1.6px;-webkit-text-stroke:1px #fff0c2;text-shadow:0 2px 0 #74220e,0 5px 0 #4a1730,0 8px 18px #000,0 0 22px #ffc247aa;filter:drop-shadow(0 0 8px #ffc24788)}
+#splash .sp-wish{color:#fff!important;font-weight:900;-webkit-text-stroke:.22px #071326;text-shadow:0 1px 2px #000,0 2px 8px #000,0 0 1px #000;background:rgba(3,10,27,.88);border:2px solid #ffd36d;box-shadow:0 12px 32px #000b,0 0 0 2px #7c351e,0 0 22px #ffc24755,inset 0 1px 0 #fff8}
+#splash .sp-wish em{color:#fff2c9!important;font-weight:850;-webkit-text-stroke:.18px #071326;text-shadow:0 1px 3px #000,0 2px 7px #000}
+#splash .sp-s{color:#fff!important;font-weight:900;text-shadow:0 2px 5px #000,0 0 10px #000}
+#splash .sp-hint{color:#fff!important;text-shadow:0 2px 5px #000,0 0 8px #000}
+#splash .sp-sleigh-flight{transform-box:fill-box;transform-origin:center;animation:spSleighTravel 5.8s ease-in-out infinite}
+#splash .sp-santa{transform-box:fill-box;transform-origin:50% 100%;animation:spSantaRide 1.4s ease-in-out infinite}
+#splash .sp-deer-front{transform-box:fill-box;transform-origin:50% 100%;animation:spDeerGallop .72s ease-in-out infinite alternate}
+#splash .sp-deer-back{transform-box:fill-box;transform-origin:50% 100%;animation:spDeerGallop .8s ease-in-out infinite alternate-reverse}
+@keyframes spSleighTravel{0%,100%{translate:-3px 0}50%{translate:5px -5px}}
+@keyframes spSantaRide{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes spDeerGallop{from{translate:0 0}to{translate:0 -5px}}
+#splash.sp-day .sp-wish{background:rgba(3,10,27,.9);color:#fff!important;border-color:#ffd36d}
+#splash.sp-day .sp-wish em{color:#fff2c9!important}
+@media(prefers-reduced-motion:reduce){#splash .sp-sleigh-flight,#splash .sp-santa,#splash .sp-deer-front,#splash .sp-deer-back{animation:none!important}}
+
 .xpbar{height:9px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-top:7px}
 .xpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .4s var(--ease)}
 .day,.ach{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -1440,6 +1457,74 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",start);else st
 <use href="#spFir" transform="translate(28,672) scale(1.6)"/><use href="#spFir" transform="translate(112,684) scale(1.4)"/>
 <use href="#spFir" transform="translate(200,668) scale(1.75)"/><use href="#spFir" transform="translate(288,686) scale(1.45)"/>
 <use href="#spFir" transform="translate(372,672) scale(1.65)"/>
+</g>
+
+<g class="sp-sleigh-flight" aria-label="Дед Мороз в санях, запряжённых двумя оленями">
+<defs>
+ <linearGradient id="spReindeerCoat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d99a58"/><stop offset=".55" stop-color="#a95e32"/><stop offset="1" stop-color="#63351f"/></linearGradient>
+ <linearGradient id="spSleighGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#d99a35"/><stop offset=".7" stop-color="#8f3c1f"/><stop offset="1" stop-color="#f8c65c"/></linearGradient>
+ <linearGradient id="spSantaRed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6262"/><stop offset="1" stop-color="#a80f2a"/></linearGradient>
+ <filter id="spSleighGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- harness and reins -->
+<g fill="none" stroke="#d7a24f" stroke-width="3.2" stroke-linecap="round"><path d="M157 598 Q202 574 238 586 Q278 594 310 579"/><path d="M157 614 Q218 620 250 608 Q286 598 325 598"/></g>
+<g fill="none" stroke="#6b351d" stroke-width="2.2"><path d="M202 604 Q230 568 247 553"/><path d="M202 604 Q279 574 333 565"/></g>
+<!-- rear reindeer -->
+<g class="sp-deer sp-deer-back" transform="translate(324 572) scale(.83)">
+ <path d="M-25 -5 Q-42 -34 -35 -52 M-35 -52 Q-52 -66 -49 -82 M-35 -52 Q-19 -66 -20 -84 M-35 -52 Q-61 -54 -66 -68 M-35 -52 Q-10 -52 -5 -69" fill="none" stroke="#bd8a4c" stroke-width="5" stroke-linecap="round"/>
+ <path d="M-29 -6 Q-21 -31 -5 -32 Q12 -29 17 -8 L13 18 L-20 18Z" fill="url(#spReindeerCoat)" stroke="#62361f" stroke-width="2"/>
+ <path d="M7 -28 Q15 -48 27 -45 Q39 -43 38 -30 L30 -17 L13 -14Z" fill="url(#spReindeerCoat)" stroke="#62361f" stroke-width="2"/>
+ <path d="M27 -44 Q37 -56 47 -48 L43 -37 L31 -34Z" fill="#dba46c"/><ellipse cx="46" cy="-38" rx="4" ry="3" fill="#2a1720"/>
+ <path d="M22 -45 Q20 -62 12 -69 M22 -45 Q34 -61 37 -70" fill="none" stroke="#bd8a4c" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-17 12 L-21 43 M-2 12 L-1 44 M11 11 L16 42" stroke="#713e25" stroke-width="5" stroke-linecap="round"/>
+ <path d="M-26 -12 Q-8 -21 14 -11" fill="none" stroke="#c71e36" stroke-width="7"/><path d="M-10 -16 L-7 -8 M7 -17 L10 -9" stroke="#ffd46a" stroke-width="2"/>
+ <path d="M-31 -28 Q-43 -38 -48 -30" fill="none" stroke="#e9c18c" stroke-width="4" stroke-linecap="round"/>
+</g>
+<!-- lead reindeer -->
+<g class="sp-deer sp-deer-front" transform="translate(244 595)">
+ <path d="M-25 -8 Q-45 -34 -37 -55 M-37 -55 Q-56 -67 -54 -86 M-37 -55 Q-17 -69 -18 -88 M-37 -55 Q-65 -56 -71 -72 M-37 -55 Q-10 -54 -5 -73" fill="none" stroke="#c18a4a" stroke-width="5.5" stroke-linecap="round"/>
+ <path d="M-31 -9 Q-24 -37 -6 -37 Q16 -34 22 -7 L17 22 L-24 22Z" fill="url(#spReindeerCoat)" stroke="#63371f" stroke-width="2.4"/>
+ <path d="M12 -33 Q19 -54 34 -50 Q47 -46 47 -31 L35 -15 L17 -16Z" fill="url(#spReindeerCoat)" stroke="#63371f" stroke-width="2.2"/>
+ <path d="M37 -48 Q51 -60 59 -49 L55 -38 L42 -34Z" fill="#e1b17e"/><ellipse cx="57" cy="-39" rx="4" ry="3" fill="#24151a"/>
+ <circle cx="34" cy="-39" r="2.8" fill="#fff"/><circle cx="35" cy="-39" r="1.5" fill="#172033"/>
+ <path d="M17 -49 Q12 -67 4 -75 M17 -49 Q34 -67 38 -78" fill="none" stroke="#c18a4a" stroke-width="4.5" stroke-linecap="round"/>
+ <path d="M-22 15 L-26 48 M-4 16 L-2 48 M14 14 L19 46" stroke="#713e25" stroke-width="5.5" stroke-linecap="round"/>
+ <path d="M-31 -17 Q-8 -27 19 -15" fill="none" stroke="#bd1732" stroke-width="8"/><path d="M-12 -21 L-9 -12 M8 -21 L11 -12" stroke="#ffe08a" stroke-width="2.4"/>
+ <path d="M-33 -29 Q-48 -40 -54 -30" fill="none" stroke="#f0c995" stroke-width="4.5" stroke-linecap="round"/>
+ <path d="M48 -28 Q57 -22 62 -28" fill="none" stroke="#713e25" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- ornate sleigh -->
+<g class="sp-sleigh-body" transform="translate(80 625)" filter="url(#spSleighGlow)">
+ <path d="M-54 15 Q-41 47 11 47 Q56 47 83 20 Q91 11 86 5 Q76 24 47 25 L-29 25 Q-45 24 -54 15Z" fill="none" stroke="url(#spSleighGold)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M-53 -5 Q-41 -35 -15 -39 L40 -34 Q59 -30 74 -8 L67 21 Q15 37 -43 18Z" fill="url(#spSantaRed)" stroke="url(#spSleighGold)" stroke-width="5"/>
+ <path d="M-44 -5 Q-10 -18 23 -12 Q49 -9 68 2" fill="none" stroke="#ffd879" stroke-width="3"/>
+ <path d="M-35 -28 Q-13 -50 12 -47 Q39 -45 53 -27" fill="none" stroke="#f9d46c" stroke-width="5"/>
+ <path d="M-23 -37 L-19 -17 M0 -42 L4 -13 M24 -38 L28 -11 M47 -29 L49 -7" stroke="#ffdc83" stroke-width="2" opacity=".8"/>
+ <circle cx="-38" cy="5" r="5" fill="#ffe89a"/><circle cx="57" cy="8" r="5" fill="#ffe89a"/>
+ <path d="M-5 -18 l7 -10 7 10 -7 8Z" fill="#ffdf72"/><path d="M-2 -17 L2 -17" stroke="#8a261b" stroke-width="2"/>
+ <path d="M-42 -39 Q-57 -57 -40 -62 Q-25 -65 -18 -48 Q-34 -54 -42 -39Z" fill="#fff" stroke="#dbe9f5" stroke-width="2"/>
+</g>
+<!-- Santa -->
+<g class="sp-santa" transform="translate(83 555)">
+ <path d="M-10 17 Q-25 -2 -17 -28 Q-6 -47 17 -36 Q36 -22 30 14 L20 34 L-15 33Z" fill="url(#spSantaRed)" stroke="#8d1028" stroke-width="2.5"/>
+ <path d="M-15 -4 Q2 5 27 -2 L28 10 Q5 19 -17 8Z" fill="#fff1df" stroke="#d8dce8" stroke-width="2"/>
+ <circle cx="3" cy="-48" r="24" fill="#f0bd91" stroke="#a86648" stroke-width="2"/>
+ <path d="M-19 -51 Q-14 -81 13 -78 Q37 -73 30 -47 Q14 -59 -19 -51Z" fill="#c91e36" stroke="#7f1125" stroke-width="3"/>
+ <path d="M-19 -52 Q0 -64 28 -52" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="28" cy="-74" r="8" fill="#fff" stroke="#dce8f4" stroke-width="2"/>
+ <path d="M-14 -29 Q1 -12 23 -29 Q30 -13 14 0 Q-8 9 -20 -11Z" fill="#fff" stroke="#d9e3ed" stroke-width="2"/>
+ <ellipse cx="4" cy="-40" rx="4" ry="3" fill="#38252a"/><ellipse cx="18" cy="-39" rx="4" ry="3" fill="#38252a"/>
+ <path d="M3 -28 Q12 -23 20 -29" fill="none" stroke="#8f3c32" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M-14 -19 Q-32 -4 -39 -16" fill="none" stroke="#f0bd91" stroke-width="9" stroke-linecap="round"/>
+ <path d="M-42 -20 Q-49 -30 -42 -38 Q-30 -42 -25 -29" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+ <path d="M19 -19 Q39 -34 46 -20" fill="none" stroke="#f0bd91" stroke-width="9" stroke-linecap="round"/>
+ <path d="M40 -23 Q49 -33 55 -23" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+ <path d="M-13 30 L-20 51 M18 29 L26 49" stroke="#342033" stroke-width="9" stroke-linecap="round"/>
+ <path d="M-26 50 L-9 50 M20 49 L38 49" stroke="#141a2d" stroke-width="8" stroke-linecap="round"/>
+</g>
+<!-- bells, snow sparkles and motion trail -->
+<g fill="#ffe38b" filter="url(#spSleighGlow)"><circle cx="226" cy="554" r="3.2"/><circle cx="310" cy="535" r="3"/><circle cx="176" cy="614" r="2.5"/></g>
+<path d="M12 677 Q94 696 176 674" fill="none" stroke="#dff5ff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
 </g>
 <path d="M0 716 Q60 690 130 712 Q200 734 262 706 Q332 678 400 708 L400 800 L0 800 Z" fill="url(#spDrift)" opacity=".92"/>
 <path d="M0 756 Q92 730 182 754 Q272 778 400 748 L400 800 L0 800 Z" fill="#ffffff" opacity=".95"/>

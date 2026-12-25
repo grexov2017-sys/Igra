@@ -24966,6 +24966,7 @@ if(!g)return "игра «"+key+"»";
 if(typeof g.gen!=="function"||typeof g.draw!=="function")return "игровой модуль «"+key+"»";
 }
 if(!W.GameSlovolov)return "игровой файл «Филворд»";
+if(!W.UMJigsawCatalog)return "каталог изображений для «Пазлов»";
 if(!D.querySelector('script[src="games/coloring.js"]'))return "файл альбома раскрасок";
 if(!D.querySelector('script[src="games/jigsaw-commons-catalog.js"]')||!D.querySelector('script[src="games/jigsaw-catalog.js"]'))return "файлы каталога пазлов";
 if(!D.querySelector('script[src="games/extra-games.js"]'))return "дополнительные игровые модули";
@@ -25013,13 +25014,13 @@ while(running<MAXC&&queue.length&&!ST.error){
 var task=queue.shift();running++;
 ST.label=task.label||"Загрузка игровых ресурсов";
 (function(t){
-var called=false;
-function next(err){if(called)return;called=true;running--;if(err){ST.skippedN++;}bump();}
-try{t.fn(next);}catch(e){next(e);}
+var called=false,timer=setTimeout(function(){if(t.critical)showFailure("Обязательная проверка не завершилась: "+(t.label||"игровые файлы")+". Запуск заблокирован.");next(new Error("тайм-аут загрузки"));},t.critical?BOOT_WAIT+1500:20000);
+function next(err){if(called)return;called=true;clearTimeout(timer);running--;if(err){ST.skippedN++;}bump();}
+try{t.fn(next);}catch(e){if(t.critical)showFailure("Ошибка обязательного компонента: "+(e&&e.message||e));next(e);}
 })(task);
 }
 }
-function taskCore(){return{label:"Проверка обязательных игровых файлов",fn:function(next){
+function taskCore(){return{critical:true,label:"Проверка обязательных игровых файлов",fn:function(next){
 var began=Date.now();
 function check(){
 var missing=coreMissing();

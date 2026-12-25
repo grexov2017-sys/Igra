@@ -2216,3 +2216,5 @@
 - Added the manual workflow `.github/workflows/publish-game-server.yml`. It packages pinned Three.js builds and a bundled Supabase JS client, then uploads the app and game files to Storage. It requires the GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`. Never paste this key into chat or put it in browser code.
 - To complete the upload: add the project's service-role key as the repository Actions secret, then run **Actions → Publish game to Supabase server → Run workflow**. The workflow verifies that the uploaded main HTML is publicly readable. After that, verify the entry URL and run browser smoke tests with third-party network access disabled.
 - Storage is a public-read bucket for game assets only. No public object listing or anonymous upload policy was created. The Supabase security advisor currently reports one pre-existing INFO item on `public.um_support`; it is unrelated to the new bucket and was not changed.
+
+- [x] Устранён второй обход gate: `umBootWatch` больше не запускает меню и не удаляет заставку по таймеру; 10-секундный recovery watchdog также не перезагружает страницу, пока обязательные модули загружаются или отображается ошибка.

@@ -2263,3 +2263,11 @@
 3. Подготовить решение по RLS: для um_inbox закрыть публичное чтение с заменой на безопасную адресную выдачу; для комнат/очков/шахмат — ownership/auth или отключение публичных write endpoints. Не выполнять разрушительную миграцию без проверки всех клиентских запросов.
 4. После добавления пользователем GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY запустить manual workflow, проверить 1 000 загруженных изображений и vendor bundles, затем проверить game-entry HTTP 200 и браузер без third-party network.
 5. Провести отдельную физическую Android Chrome/WebView-приёмку и ручную визуальную проверку Solitaire/Backgammon 4K canvas. Не объявлять релиз до всех этих шагов.
+
+
+### Additional checkpoint — 2026-12-25 (mobile browser and server hardening)
+- Mobile multi-file and standalone portal browser tests passed on `5cbb268524b4c01f5c2e1067a71b9eb32b3001b1`: 39 catalog entries, 320px viewport, portal navigation, shop, profile, favorites, save/export/import round-trip, game launch/render/exit.
+- Durak browser test did not reach runtime: CI harness failed at `require("three")` because workflow installed Playwright only. Workflow now installs pinned `three@0.160.0`, matching the server vendor bundle pipeline; await rerun before acceptance.
+- Supabase review found an unused legacy SMTP endpoint `swift-responder` with anonymous invocation enabled. Active client references only `quick-endpoint`; retired `swift-responder` with JWT verification and a 410 response. Verified function version 6 and `verify_jwt=true`.
+- Supabase Storage `game-assets` still has zero objects. Publishing remains blocked on GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`.
+- RLS policies on multiplayer/leaderboard/reviews/dictionary/inbox remain unmodified pending a full client-access migration design; these remain production security blockers.

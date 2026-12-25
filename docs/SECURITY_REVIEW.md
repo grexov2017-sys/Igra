@@ -51,3 +51,18 @@ The policies were not changed in this pass because the existing clients use thes
 - No real-device Android/iOS security testing was performed.
 - The in-memory rate limits in the support functions are best-effort per Edge Function isolate, not a durable distributed quota.
 - This review is not a security certification. The outstanding RLS issues must be resolved before claiming the multiplayer/support backend is production-safe.
+
+
+## Additional legacy endpoint hardening — 2026-12-25
+
+- Audited all currently deployed Edge Functions. Found a second legacy mail sender under slug `swift-responder` (display name `mail`) with `verify_jwt=false`; it accepted anonymous POSTs and could send SMTP mail using project secrets.
+- Searched the active `Hello World.html` client: it references only `quick-endpoint`, not `swift-responder` or `functions/v1/mail`.
+- Retired `swift-responder` in place: deployed a no-mail 410 Gone response and enabled gateway JWT verification. Deployment is version 6; verified via Edge Function listing that `verify_jwt=true`.
+- No support data, user data, tables or RLS policies were changed by this action. Current client support continues through `quick-endpoint`.
+- Rechecked `storage.objects`: bucket `game-assets` still contains 0 objects. The game-entry endpoint therefore remains intentionally unavailable until the server publisher uploads the complete runtime.
+
+## CI update
+
+- On commit `5cbb268524b4c01f5c2e1067a71b9eb32b3001b1`, the mobile multi-file and standalone portal browser suites passed, including 39 catalogue entries, 320px layout, game launch/render/exit, shop/profile/favorites and persistence checks.
+- The Durak browser suite failed before launching the browser because the workflow installed Playwright but did not install the pinned Three.js dependency required by the test harness (`require("three")`). This is a CI dependency omission, not a game runtime assertion.
+- Fix: install the same pinned Three.js 0.160.0 used by the server vendor pipeline alongside Playwright. The rerun must confirm the Durak test itself.

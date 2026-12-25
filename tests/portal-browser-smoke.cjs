@@ -975,11 +975,11 @@ const {chromium}=require("playwright");
      await page.locator("#stage .acts button").filter({hasText:"Сброс"}).click();
      if(await page.evaluate(()=>Play.state?.used)!==0)failures.push("matches: reset did not return the move counter to zero");
      await page.evaluate(()=>{Play._won=false;Play.lock=false;Play.lose("Ходы закончились","Проверка экрана поражения");});
-     await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),{timeout:3000});
+     await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),null,{timeout:3000});
      const defeat=await page.evaluate(()=>({title:document.getElementById("winT")?.innerText,theme:document.querySelector("#ovWin .sheet")?.classList.contains("mx-lose"),again:document.getElementById("winAgain")?.innerText,next:getComputedStyle(document.getElementById("winNext")).display}));
      if(!/ПОРАЖЕНИЕ/.test(defeat.title)||!defeat.theme||!/Повторить/.test(defeat.again)||defeat.next!=="none")failures.push("matches: branded defeat screen or retry action is missing: "+JSON.stringify(defeat));
      await page.locator("#winAgain").click();
-     await page.waitForFunction(()=>!document.getElementById("ovWin")?.classList.contains("on")&&Play.type==="matches"&&!!Play.state,{timeout:4000});
+     await page.waitForFunction(()=>!document.getElementById("ovWin")?.classList.contains("on")&&Play.type==="matches"&&!!Play.state,null,{timeout:4000});
      const victory=await page.evaluate(()=>{
       const st=Play.state;
       for(const m of st.sol){
@@ -991,7 +991,7 @@ const {chromium}=require("playwright");
       return{error:"",solved:st.solved,used:st.used,limit:st.limit};
      });
      if(victory.error||!victory.solved||victory.used!==victory.limit)failures.push("matches: full verified solution did not win: "+JSON.stringify(victory));
-     await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),{timeout:3000});
+     await page.waitForFunction(()=>document.getElementById("ovWin")?.classList.contains("on"),null,{timeout:3000});
      const winScreen=await page.evaluate(()=>({title:document.getElementById("winT")?.innerText,subtitle:document.getElementById("winS")?.innerText,theme:document.querySelector("#ovWin .sheet")?.classList.contains("mx-win"),art:!!document.querySelector("#ovWin .mx-result-art"),next:getComputedStyle(document.getElementById("winNext")).display}));
      if(!/ПОБЕДА/.test(winScreen.title)||!/ПОЗДРАВЛЯЕМ/.test(winScreen.subtitle)||!winScreen.theme||!winScreen.art||winScreen.next==="none")failures.push("matches: branded victory artwork, copy or next-level action is missing: "+JSON.stringify(winScreen));
     }

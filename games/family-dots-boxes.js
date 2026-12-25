@@ -8,6 +8,7 @@ function legalMoves(s){if(!s||s.outcome)return[];var out=[];for(var r=0;r<=s.siz
 function boxComplete(s,r,c){return !!(s.h[r][c]&&s.h[r+1][c]&&s.v[r][c]&&s.v[r][c+1]);}
 function applyMove(s,move,player){
 if(!s||s.outcome)throw new Error("Партия уже завершена");
+if(player!==1&&player!==2)throw new Error("Неизвестный игрок");
 if(player!==s.currentPlayer)throw new Error("Сейчас ход другого игрока");
 if(!move||!["h","v"].includes(move.type)||!Number.isInteger(move.row)||!Number.isInteger(move.col))throw new Error("Некорректное ребро");
 var r=move.row,c=move.col,limit=move.type==="h"?(r>=0&&r<=s.size&&c>=0&&c<s.size):(r>=0&&r<s.size&&c>=0&&c<=s.size);

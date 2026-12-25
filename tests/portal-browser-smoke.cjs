@@ -148,7 +148,7 @@ const {chromium}=require("playwright");
      return{
       type:Play.type,stateType:Play.stateType,hasState:!!Play.state,ownUi,visibleOwnUi,visibleCanvases,
       fallback:stage.innerText.includes("Не удалось построить задание"),
-      navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,
+      navHidden:!document.getElementById("umPortalNav")||document.getElementById("umPortalNav").hidden,immersive:document.body.classList.contains("um-game-immersive"),touchAction:getComputedStyle(document.body).touchAction,
       fullscreen:document.body.classList.contains("fs"),
       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
       stageWidth:stage.getBoundingClientRect().width,stageText:stage.innerText.slice(0,160),stageClasses:Array.from(stage.querySelectorAll("[class]")).slice(0,18).map(el=>String(el.className))
@@ -163,6 +163,7 @@ const {chromium}=require("playwright");
     if(rendered.visibleCanvases.some(c=>c.width<1||c.height<1||c.cssWidth<1||c.cssHeight<1))failures.push(key+": visible canvas has invalid backing-store or CSS dimensions: "+JSON.stringify(rendered.visibleCanvases));
     if(rendered.fallback)failures.push(key+": fallback error shown");
     if(!rendered.navHidden)failures.push(key+": portal navigation visible during play");
+     if(!rendered.immersive||rendered.touchAction!=="pan-x pan-y")failures.push(key+": immersive mode or pinch-zoom prevention is missing: "+JSON.stringify({immersive:rendered.immersive,touchAction:rendered.touchAction}));
     if(start.fullscreen||rendered.fullscreen)failures.push(key+": fullscreen activated without user action");
     if(rendered.overflow>1)failures.push(key+": horizontal overflow "+rendered.overflow+"px at 320px");
     if(rendered.stageWidth<280)failures.push(key+": game stage is unexpectedly narrow");

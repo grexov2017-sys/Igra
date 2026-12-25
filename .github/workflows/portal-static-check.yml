@@ -30,6 +30,8 @@ jobs:
         run: node tests/resource-manager.test.cjs
       - name: Verify Braincoin wallet, idempotency and gold artwork
         run: node tests/braincoin-engine.test.cjs
+      - name: Verify adaptive 4K rendering and animation engines
+        run: node tests/render-engine.test.cjs
       - name: Verify asset manifest and legal rights gate
         run: node tests/asset-manifest-integrity.test.cjs && node scripts/verify-assets.cjs
       - name: Verify asset license and binary integrity
@@ -42,6 +44,10 @@ jobs:
         run: |
           node --check portal/portal-shell.js
           node --check engines/braincoin-engine.js
+          node --check engines/render-core.js
+          node --check engines/canvas2d-renderer.js
+          node --check engines/webgl2-renderer.js
+          node --check engines/animation-engine.js
           node --check games/slovolov.js
           node --check games/coloring.js
           node --check games/jigsaw-catalog.js
@@ -154,6 +160,9 @@ jobs:
           assert script in html, "Portal JS is not linked"
           assert 'href="engines/braincoin.css"' in html, "Braincoin visual styles are not linked"
           assert 'src="engines/braincoin-engine.js"' in html, "Braincoin engine is not linked"
+          for engine in ("render-core.js", "canvas2d-renderer.js", "webgl2-renderer.js", "animation-engine.js"):
+              assert f'src="engines/{engine}"' in html, f"Rendering engine is not linked: {engine}"
+          assert 'href="engines/rendering.css"' in html, "Rendering styles are not linked"
           coin_script = '<script src="engines/braincoin-engine.js"></script>'
           assert html.rfind(coin_script) > html.rfind("<!-- /* GAME_ARCHITECTURE_LOCK") and html.rfind(coin_script) < html.rfind("</body>"), "Braincoin engine must execute at the document end, outside comments"
           assert Path("assets/images/braincoin.svg").is_file(), "Original Braincoin SVG artwork is missing"

@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("Hello World.html","utf8");
+const engine=fs.readFileSync("engines/realism-engine.js","utf8");
+assert.ok(engine.includes("function mountWinterMenu()"),"winter menu renderer must exist in the shared realism engine");
+assert.ok(engine.includes("umWinterMenuFx"),"winter canvas overlay must be mounted");
+assert.ok(engine.includes("requestAnimationFrame"),"winter particles must animate");
+assert.ok(engine.includes("removeEventListener(\"resize\",resize)"),"winter renderer must clean up resize listener");
+assert.ok(html.includes("mountWinterMenu()"),"main menu and game catalog must start winter effects");
+assert.ok(html.includes("body[data-game=\"menu\"] .btn:after"),"menu buttons must have garland lights");
+assert.ok(html.includes("umGarlandGlow"),"garland bulbs must twinkle");
+assert.ok(html.includes("body:not([data-game=\"menu\"]) .btn"),"in-game controls must share the wooden holiday finish");
+assert.ok(html.includes("#dock{background:linear-gradient(180deg,#5b3a26,#2c201b)"),"game dock must use wooden styling");
+console.log("Winter theme checks passed: animated snow/sparkles, wooden signboards, garlands, in-game shell styling, cleanup.");

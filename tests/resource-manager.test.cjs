@@ -24,7 +24,7 @@ class FakeAudio {
 }
 const window={
  location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},
- AbortController,
+ URL,AbortController,
  setTimeout,clearTimeout,
  Image:FakeImage,Audio:FakeAudio,
  matchMedia:()=>({matches:false}),

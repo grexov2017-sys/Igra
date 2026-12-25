@@ -37,6 +37,8 @@ jobs:
         run: node tests/matches-lifecycle.test.cjs
       - name: Verify visible matchstick ignition animation
         run: node tests/matches-flame.test.cjs
+      - name: Verify branded Matches victory and defeat screens
+        run: node tests/matches-results.test.cjs
       - name: Verify Sea Battle water texture renderer
         run: node tests/sea-water-render.test.cjs
       - name: Verify fullscreen is opt-in for every game

@@ -26,7 +26,7 @@ function restoreCollections(){
   var saved=JSON.parse(raw);if(!saved||saved.version!==2||!saved.themes||Date.now()-Number(saved.savedAt||0)>STORAGE_TTL){root.localStorage.removeItem(STORAGE_KEY);return;}
   Object.keys(saved.themes).forEach(function(id){
    if(!THEMES.some(function(t){return t.id===id;}))return;var entry=saved.themes[id];if(!entry||!Array.isArray(entry.items)||entry.items.length>TARGET)return;
-   var seen=Object.create(null),valid=entry.items.filter(function(item){return item&&typeof item.id==="string"&&item.theme===id&&safeHttps(item.imageUrl)&&safeHttps(item.sourceUrl)&&safeHttps(item.licenseUrl)&&["CC0","PDM","BY","BY-SA"].indexOf(String(item.license).toUpperCase())>=0&&String(item.licenseVersion||"")===licenseVersionFromUrl(String(item.license).toUpperCase(),item.licenseUrl)&&Number(item.width)>=1200&&Number(item.height)>=800;});
+   var seen=Object.create(null),valid=entry.items.filter(function(item){return item&&typeof item.id==="string"&&item.theme===id&&safeImage(item.imageUrl)&&safeHttps(item.sourceUrl)&&safeHttps(item.licenseUrl)&&["CC0","PDM","BY","BY-SA"].indexOf(String(item.license).toUpperCase())>=0&&String(item.licenseVersion||"")===licenseVersionFromUrl(String(item.license).toUpperCase(),item.licenseUrl)&&Number(item.width)>=1200&&Number(item.height)>=800;});
    valid=valid.filter(function(item){if(seen[item.id]||globallyClaimed[item.id])return false;seen[item.id]=true;globallyClaimed[item.id]=id;return true;});
    if(valid.length)collected[id]={theme:id,name:String(entry.name||theme(id).name),target:TARGET,items:valid,uniqueCount:valid.length,complete:valid.length>=TARGET,queries:Array.isArray(entry.queries)?entry.queries:[],shortfall:Math.max(0,TARGET-valid.length)};
   });
@@ -35,6 +35,7 @@ function restoreCollections(){
 restoreCollections();
 function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0];}
 function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?u.href:null;}catch(e){return null;}}
+function safeImage(value){return typeof value==="string"&&new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value)?value:null;}
 function licenseVersionFromUrl(license,url){
  var value=String(url||"").toLowerCase(),pattern=null;
  if(license==="CC0")pattern=/creativecommons\.org\/publicdomain\/zero\/(\d+(?:\.\d+)?)/;
@@ -45,17 +46,17 @@ function licenseVersionFromUrl(license,url){
 }
 function normalize(x,t){
  if(!x||!x.id||!x.license||!x.license_url)return null;
- var imageUrl=safeHttps(x.url),sourceUrl=safeHttps(x.foreign_landing_url),licenseUrl=safeHttps(x.license_url);
+ var imageUrl=safeImage(x.url),sourceUrl=safeHttps(x.foreign_landing_url),licenseUrl=safeHttps(x.license_url);
  if(!imageUrl||!sourceUrl||!licenseUrl)return null;
  var license=String(x.license).toLowerCase();if(["cc0","pdm","by","by-sa"].indexOf(license)<0)return null;
  var licenseCode=license.toUpperCase(),licenseVersion=String(x.license_version||"").trim()||licenseVersionFromUrl(licenseCode,licenseUrl);
  if(!licenseVersion||licenseVersion!==licenseVersionFromUrl(licenseCode,licenseUrl))return null;
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:licenseCode,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
+ return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:licenseCode,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
 function normalizeCommons(x,t){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imageUrl=safeHttps(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
+ var imageUrl=safeImage(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
  if(!imageUrl||!sourceUrl||!licenseUrl)return null;
  var license=String(x.license||"").toUpperCase();
  if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;
@@ -64,7 +65,7 @@ function normalizeCommons(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;
  if(width<1200||height<800)return null;
  var creator=String(x.creator||"").trim();if(!creator)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeHttps(x.thumbnailUrl)||imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
+ return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnailUrl)||imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
 }
 function seedCommonsCollections(){
  var seed=root.UMJigsawCommonsSeed;

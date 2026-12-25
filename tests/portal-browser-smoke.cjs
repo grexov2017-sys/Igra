@@ -1308,6 +1308,23 @@ const {chromium}=require("playwright");
   assert.ok((await dotsBoard.locator(".um-dots-edge.horizontal").first().getAttribute("class")).includes("p1"),"edge belongs to player one after a legal move");
   await page.locator("#stage .um-fbg-back").click();
   await page.waitForSelector("#stage .um-family-hero");
+  // Snakes and Ladders: four-player local setup, square 100-cell board and real dice action.
+  const snakesCard=page.locator("#stage .um-family-game").filter({hasText:"Змеи и лестницы"});
+  assert.equal(await snakesCard.count(),1,"Snakes and Ladders is available as a local family game");
+  await snakesCard.locator("button").click();
+  await page.waitForSelector("#stage .um-snakes-board");
+  const snakesBoard=page.locator("#stage .um-snakes-board");
+  assert.equal(await snakesBoard.locator(".um-snakes-cell").count(),100,"Snakes and Ladders renders all 100 squares");
+  const snakesGeometry=await snakesBoard.evaluate(e=>{const r=e.getBoundingClientRect();return{w:r.width,h:r.height};});
+  assert.ok(Math.abs(snakesGeometry.w-snakesGeometry.h)<3,"Snakes and Ladders board preserves square geometry");
+  await page.locator("#stage .um-snakes-settings select").selectOption("4");
+  await page.evaluate(()=>{Math.random=()=>0;});
+  await page.locator("#stage button").filter({hasText:"Бросить кубик"}).click();
+  assert.match(await page.locator("#stage .um-fbg-turn").innerText(),/Ход игрока 2/,"Snakes and Ladders advances to the next player after a roll");
+  assert.equal(await snakesBoard.locator(".um-snakes-cell").filter({has:page.locator(".um-snakes-number").filter({hasText:"1"})}).count(),1,"board keeps the numbered start square visible");
+  assert.equal(await snakesBoard.locator(".um-snakes-token").count(),1,"a legal dice roll places exactly one player token");
+  await page.locator("#stage .um-fbg-back").click();
+  await page.waitForSelector("#stage .um-family-hero");
   await nav("Главная");
   // Dedicated Nonogram campaign: catalog resume, stable retry, solve, unlock, and next level.
   await page.evaluate(()=>DB.del("um18.nono.campaign.v1"));

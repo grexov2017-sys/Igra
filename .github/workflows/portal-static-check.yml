@@ -35,6 +35,8 @@ jobs:
         run: node tests/matches-module.test.cjs
       - name: Verify Matches delayed-callback lifecycle
         run: node tests/matches-lifecycle.test.cjs
+      - name: Verify complete multi-step Matches hints
+        run: node tests/matches-hints.test.cjs
       - name: Verify visible matchstick ignition animation
         run: node tests/matches-flame.test.cjs
       - name: Verify branded Matches victory and defeat screens

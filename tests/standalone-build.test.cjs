@@ -14,7 +14,7 @@ assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS
 assert.ok(html.includes('data-um-bundle="games/jigsaw-commons-catalog.js"'),"the validated 1,000-image Commons seed is bundled");
 assert.ok(html.includes("UMJigsawCommonsSeed")&&html.includes('"globalUnique":1000'),"standalone embeds the verified 1,000-image catalog manifest");
 assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"restored game modules are bundled");
-assert.ok(html.includes("UMAssets")&&html.includes('"buildId":"um-assets-manifest-v1"'),"standalone embeds the local asset manager and versioned manifest");
+assert.ok(html.includes("UMAssets")&&html.includes('"buildId":"um-assets-manifest-v2"'),"standalone embeds the local asset manager and versioned manifest");
 const shell=fs.readFileSync("portal/portal-shell.js","utf8");
 assert.doesNotMatch(shell,/\bdrawing\s*:/,"portal category map must not expose orphan game keys");
 const orderMatch=html.match(/var ORDER=\[([^\]]+)\]/);

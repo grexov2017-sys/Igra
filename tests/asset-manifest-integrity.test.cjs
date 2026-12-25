@@ -8,7 +8,7 @@ assert.ok(manifest.images&&manifest.games&&Array.isArray(manifest.licenses),"ass
 const script=fs.readFileSync("scripts/verify-assets.cjs","utf8");
 assert.match(script,/SHA-256 mismatch/);
 assert.match(script,/redistribution rights not confirmed/);
-assert.match(script,/Unregistered shipped asset file/);
+assert.match(script,/unregistered binary\/resource file/);
 const dirs=["assets/audio/music/menu","assets/audio/music/gameplay","assets/audio/music/victory","assets/audio/sfx","assets/images/games","assets/3d/models","assets/3d/textures","assets/fonts","assets/licenses"];
 for(const dir of dirs)assert.ok(fs.existsSync(dir),"asset folder exists: "+dir);
 console.log("Asset manifest schema and legal integrity gate: OK");

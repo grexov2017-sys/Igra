@@ -85,7 +85,7 @@ function createFire(canvas,options){
  ctx.restore();if(particles.length>limit)particles.splice(0,particles.length-limit);
  if(frame.time-started>=life&&particles.length===0)return false;
  },{onError:options.onError});
- var dispose=renderer.dispose;renderer.dispose=function(){particles.length=0;dispose.call(renderer);};return renderer;
+ var dispose=renderer.dispose,timer=root.setTimeout(function(){renderer.dispose();},life+1100);renderer.dispose=function(){root.clearTimeout(timer);particles.length=0;dispose.call(renderer);if(canvas&&canvas.parentNode)canvas.parentNode.removeChild(canvas);};return renderer;
 }
 var api={version:"1.0.0",palettes:PALETTES,quality:quality,seeded:rng,drawCrystal:drawCrystal,drawGrass:drawGrass,drawShip:drawShip,drawMatch:drawMatch,drawVictory:drawVictory,createFire:createFire};
 root.UMRealismEngine=api;

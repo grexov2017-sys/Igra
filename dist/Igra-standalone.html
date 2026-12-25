@@ -1540,7 +1540,142 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 </head>
 <body data-game="menu" data-theme="night" data-photo="1" data-glass="1">
 <!-- /* ВНИМАНИЕ ИИ: Все блоки [LOCKED_GAME] и [LOCKED_VIEWPORT] закрыты замком. Запрещено изменять любой код внутри заблокированных секций, если пользователь прямо не дал команду разблокировать конкретную игру по имени. */ -->
-<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock перед </body> */ -->
+<!-- /* GAME_ARCHITECTURE_LOCK v1 · реестр window.GAME_LOCKS (32 игры, locked:true) · страж enforceFullScreenLayout() · манифест границ в блоке #gameArchLock перед 
+<!-- UM_REALISTIC_GAME_FX_V1: local procedural effects, no remote assets -->
+<style id="umRealisticGameFxV1">
+.sea-cell.sea-hit::after,.sea-cell.sea-kill::after{content:"";display:none!important}
+.um-sea-fire{position:absolute;inset:-22%;width:144%;height:144%;z-index:8;pointer-events:none;overflow:visible}
+.um-sea-fire-glow{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,#ffb52e66 0%,#ff4b1f33 38%,transparent 72%);animation:umSeaGlow .72s ease-in-out infinite alternate;pointer-events:none}
+@keyframes umSeaGlow{to{transform:scale(1.22);opacity:.62}}
+.um-shipyard{position:fixed;inset:0;z-index:100050;background:#020611eF;display:flex;align-items:center;justify-content:center;padding:12px}
+.um-shipyard-panel{width:min(920px,100%);max-height:92dvh;overflow:auto;border:1px solid #49628f;border-radius:22px;background:linear-gradient(145deg,#172748,#080f20);box-shadow:0 24px 80px #000c;padding:16px;color:#eef6ff}
+.um-shipyard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-shipyard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.um-ship-card{border:1px solid #3c5279;border-radius:15px;background:linear-gradient(145deg,#1c2e50,#101a31);padding:10px;display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center}
+.um-ship-card canvas{width:112px;height:76px;border-radius:10px;background:radial-gradient(ellipse,#163f5d,#071426)}
+.um-ship-card b{display:block;font-size:13px}.um-ship-card small{display:block;color:#9eb4d8;margin:3px 0 7px}
+.um-ship-card button,.um-shipyard-close{border:1px solid #4d719b;border-radius:10px;background:linear-gradient(135deg,#164e72,#263d76);color:white;padding:8px 11px;font-weight:850}
+.um-ship-card button:disabled{opacity:.55}
+.um-victory-art{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 12px;min-height:110px;position:relative}
+.um-victory-brain{font-size:clamp(54px,12vw,82px);filter:drop-shadow(0 0 16px #22d3ee);animation:umBrainWin .85s ease-in-out infinite alternate}
+.um-victory-cup{font-size:clamp(48px,10vw,70px);filter:drop-shadow(0 0 14px #ffc247);animation:umCupWin 1.1s ease-in-out infinite}
+.um-victory-rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffc24722 0 7deg,transparent 7deg 22deg);mask-image:radial-gradient(circle,black,transparent 68%);animation:umRaySpin 12s linear infinite}
+.um-defeat-art .um-victory-brain{filter:grayscale(.7) drop-shadow(0 0 12px #ff5f6d);animation:umBrainLose .8s ease-in-out infinite alternate}
+@keyframes umBrainWin{to{transform:translateY(-9px) rotate(7deg) scale(1.12)}}@keyframes umCupWin{to{transform:translateY(-7px) rotate(-8deg) scale(1.08)}}@keyframes umRaySpin{to{transform:rotate(360deg)}}@keyframes umBrainLose{to{transform:translateY(3px) rotate(-8deg) scale(.94)}}
+@media(max-width:600px){.um-shipyard-grid{grid-template-columns:1fr}.um-ship-card{grid-template-columns:96px 1fr}.um-ship-card canvas{width:96px;height:70px}}
+@media(prefers-reduced-motion:reduce){.um-sea-fire-glow,.um-victory-brain,.um-victory-cup,.um-victory-rays{animation:none!important}}
+</style>
+<script id="umRealisticGameFxRuntimeV1">
+(function(){
+"use strict";
+var W=window,D=document,skins=[
+{id:"starter",name:"Морской дозор",price:0,filter:"saturate(.9) hue-rotate(0deg)"},
+{id:"copper",name:"Медный корсар",price:120,filter:"sepia(.55) saturate(1.7) hue-rotate(345deg)"},
+{id:"arctic",name:"Арктический страж",price:280,filter:"saturate(.7) hue-rotate(155deg) brightness(1.12)"},
+{id:"emerald",name:"Изумрудный рейдер",price:520,filter:"hue-rotate(75deg) saturate(1.5)"},
+{id:"crimson",name:"Багровый флот",price:900,filter:"hue-rotate(305deg) saturate(1.8)"},
+{id:"royal",name:"Королевский линкор",price:1450,filter:"sepia(.35) saturate(1.6) hue-rotate(10deg)"},
+{id:"abyss",name:"Повелитель бездны",price:2300,filter:"hue-rotate(205deg) saturate(1.8) brightness(.82)"},
+{id:"phantom",name:"Призрачный эсминец",price:3600,filter:"grayscale(.45) hue-rotate(190deg) brightness(1.25)"},
+{id:"solar",name:"Солнечный дредноут",price:5600,filter:"sepia(.8) saturate(2) brightness(1.12)"},
+{id:"legend",name:"Легенда океана",price:8500,filter:"hue-rotate(255deg) saturate(2) contrast(1.25)"}
+];
+var active="starter",owned={starter:true},fireNodes=new WeakMap(),fireObs=null;
+try{var saved=JSON.parse(localStorage.getItem("um.sea.shipyard.v1")||"{}");if(saved&&saved.owned)owned=saved.owned;if(saved&&saved.active)active=saved.active;}catch(e){}
+function persist(){try{localStorage.setItem("um.sea.shipyard.v1",JSON.stringify({owned:owned,active:active}));}catch(e){}}
+function money(){try{if(W.UM13&&typeof W.UM13.wallet==="function")return +W.UM13.wallet()||0;if(W.UM13&&W.UM13.profile)return +W.UM13.profile.coins||0;}catch(e){}return 0;}
+function spend(n,reason){if(!n)return true;try{if(W.UM13&&typeof W.UM13.spend==="function")return !!W.UM13.spend(n,reason);}catch(e){}return false;}
+function applySkin(){D.querySelectorAll(".sea-ship3d,.sea-dock-art svg").forEach(function(el){var s=skins.filter(function(x){return x.id===active;})[0]||skins[0];el.style.filter=s.filter;});}
+function drawShip(canvas,skin){
+var g=canvas.getContext("2d");if(!g)return;var dpr=Math.min(W.devicePixelRatio||1,3),w=canvas.clientWidth||112,h=canvas.clientHeight||76;
+canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+var palette={starter:["#526f83","#b2c4cb"],copper:["#8b4e2f","#e5aa65"],arctic:["#8aaebd","#e3f5ff"],emerald:["#1c745f","#8fe0b0"],crimson:["#842c42","#ff9c9c"],royal:["#8c7139","#f4d68a"],abyss:["#263b68","#8ba9f2"],phantom:["#596a7a","#d8e6ed"],solar:["#9b6824","#ffe3a0"],legend:["#3e2d71","#d5a9ff"]};
+var p=palette[skin.id]||palette.starter;
+g.save();g.translate(w/2,h/2);
+g.fillStyle="#07101b";g.beginPath();g.ellipse(0,21,48,7,0,0,Math.PI*2);g.fill();
+var hull=g.createLinearGradient(0,-8,0,22);hull.addColorStop(0,p[1]);hull.addColorStop(.28,p[0]);hull.addColorStop(1,"#091323");
+g.shadowColor=p[1];g.shadowBlur=10;g.fillStyle=hull;g.beginPath();g.moveTo(-49,1);g.lineTo(-37,-10);g.lineTo(31,-10);g.lineTo(47,-1);g.lineTo(34,12);g.lineTo(-34,12);g.closePath();g.fill();g.shadowBlur=0;
+g.strokeStyle=p[1];g.lineWidth=1.4;g.beginPath();g.moveTo(-35,-5);g.lineTo(31,-5);g.stroke();
+g.fillStyle="#b7c8d4";g.fillRect(-18,-18,28,8);g.fillRect(-5,-24,8,7);g.fillRect(22,-15,8,5);
+g.fillStyle=p[1];for(var i=0;i<5;i++){g.beginPath();g.arc(-27+i*13,5,1.3,0,Math.PI*2);g.fill();}
+g.strokeStyle=p[1];g.lineWidth=1;g.beginPath();g.moveTo(-48,16);g.quadraticCurveTo(0,24,49,15);g.stroke();g.restore();
+}
+function openYard(){
+var old=D.querySelector(".um-shipyard");if(old)old.remove();
+var overlay=D.createElement("div");overlay.className="um-shipyard";
+var panel=D.createElement("section");panel.className="um-shipyard-panel";
+var head=D.createElement("div");head.className="um-shipyard-head";
+var title=D.createElement("div");title.innerHTML="<h2 style='margin:0'>⚓ Верфь · флот из 10 кораблей</h2><small style='color:#9eb4d8'>Мозгкоины: "+money()+" · скин меняет окраску и отделку флота</small>";
+var close=D.createElement("button");close.className="um-shipyard-close";close.textContent="Закрыть";close.onclick=function(){overlay.remove();};
+head.appendChild(title);head.appendChild(close);panel.appendChild(head);
+var grid=D.createElement("div");grid.className="um-shipyard-grid";
+skins.forEach(function(s){
+var card=D.createElement("article");card.className="um-ship-card";
+var cv=D.createElement("canvas");card.appendChild(cv);drawShip(cv,s);
+var info=D.createElement("div"),name=D.createElement("b"),price=D.createElement("small"),btn=D.createElement("button");
+name.textContent=s.name;price.textContent=s.price?s.price+" 🧠 мозгкоинов":"Бесплатно";
+var has=!!owned[s.id];btn.textContent=active===s.id?"Выбран":has?"Применить":("Купить · "+s.price+" 🧠");
+btn.disabled=active===s.id;
+btn.onclick=function(){
+if(!owned[s.id]){if(money()<s.price){if(W.toast)W.toast("Недостаточно мозгкоинов");else alert("Недостаточно мозгкоинов");return;}if(!spend(s.price,"Корабль: "+s.name))return;owned[s.id]=true;}
+active=s.id;persist();applySkin();openYard();
+};
+info.appendChild(name);info.appendChild(price);info.appendChild(btn);card.appendChild(info);grid.appendChild(card);
+});
+panel.appendChild(grid);overlay.appendChild(panel);overlay.addEventListener("click",function(e){if(e.target===overlay)overlay.remove();});D.body.appendChild(overlay);
+}
+function addYardButton(){
+var ctrl=D.querySelector("body[data-game='sea'] .sea-ctrl")||D.querySelector(".sea-ctrl");if(!ctrl||ctrl.querySelector(".um-shipyard-open"))return;
+var b=D.createElement("button");b.type="button";b.className="um-shipyard-open gold";b.innerHTML="<i>⚓</i> Верфь";b.addEventListener("click",openYard);ctrl.appendChild(b);applySkin();
+}
+function ignite(cell){
+if(!cell||fireNodes.has(cell))return;
+var cv=D.createElement("canvas");cv.className="um-sea-fire";cell.appendChild(cv);fireNodes.set(cell,cv);
+var rect=cell.getBoundingClientRect(),dpr=Math.min(W.devicePixelRatio||1,3),w=Math.max(24,rect.width*1.5),h=Math.max(24,rect.height*1.5);
+cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width="150%";cv.style.height="150%";
+var g=cv.getContext("2d"),parts=[],start=performance.now(),duration=1900;
+function burst(){for(var i=0;i<4;i++)parts.push({x:w*.5+(Math.random()-.5)*w*.22,y:h*.76,vx:(Math.random()-.5)*.8,vy:-1.3-Math.random()*2.2,life:1,size:2+Math.random()*5,smoke:Math.random()<.22});}
+function tick(t){if(!g)return;var elapsed=t-start;if(elapsed>duration){cv.remove();fireNodes.delete(cell);return;}burst();g.clearRect(0,0,w,h);g.save();g.globalCompositeOperation="lighter";
+for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy*=.99;p.life-=.022+Math.random()*.018;if(p.life<=0){parts.splice(i,1);continue;}
+var radius=p.size*p.life*(p.smoke?1.7:1.2),grad=g.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);
+if(p.smoke){grad.addColorStop(0,"rgba(95,105,125,"+(p.life*.22)+")");grad.addColorStop(1,"rgba(30,40,55,0)");}
+else{grad.addColorStop(0,"rgba(255,248,190,"+p.life+")");grad.addColorStop(.35,"rgba(255,169,38,"+(p.life*.9)+")");grad.addColorStop(1,"rgba(235,48,12,0)");}
+g.fillStyle=grad;g.beginPath();g.arc(p.x,p.y,radius,0,Math.PI*2);g.fill();}
+g.restore();W.requestAnimationFrame(tick);}
+W.requestAnimationFrame(tick);
+}
+function watchFire(){
+if(fireObs)return;
+fireObs=new MutationObserver(function(records){records.forEach(function(rec){
+if(rec.type==="attributes"&&rec.target.classList&& (rec.target.classList.contains("sea-hit")||rec.target.classList.contains("sea-kill")))ignite(rec.target);
+});});
+fireObs.observe(D.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+D.querySelectorAll(".sea-cell.sea-hit,.sea-cell.sea-kill").forEach(ignite);
+}
+function installSea(){
+if(W.G&&W.G.sea&&!W.G.sea.__umFxWrapped){
+var old=W.G.sea.draw;W.G.sea.draw=function(st){var r=old.apply(this,arguments);W.setTimeout(function(){addYardButton();applySkin();watchFire();},40);return r;};W.G.sea.__umFxWrapped=true;
+}
+addYardButton();applySkin();watchFire();
+}
+function victoryArt(node,lose){
+if(!node||node.querySelector(".um-victory-art"))return;
+var art=D.createElement("div");art.className="um-victory-art"+(lose?" um-defeat-art":"");
+var rays=D.createElement("i");rays.className="um-victory-rays";
+var brain=D.createElement("span");brain.className="um-victory-brain";brain.textContent="🧠";
+var cup=D.createElement("span");cup.className="um-victory-cup";cup.textContent=lose?"💔":"🏆";
+art.appendChild(rays);art.appendChild(brain);art.appendChild(cup);node.insertBefore(art,node.firstChild);
+}
+function watchResults(){
+var mo=new MutationObserver(function(){var win=D.getElementById("ovWin");if(win&&win.classList.contains("on"))victoryArt(win.querySelector(".sheet")||win,false);
+D.querySelectorAll(".ov.on").forEach(function(el){if(el.id==="ovWin")return;var txt=(el.textContent||"").toLowerCase();if(/пораж|проиграл|не удалось|попробуй ещё/.test(txt))victoryArt(el.querySelector(".sheet")||el,true);});});
+mo.observe(D.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+}
+function start(){installSea();watchResults();var tries=0;var timer=W.setInterval(function(){installSea();if(++tries>30)W.clearInterval(timer);},500);}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+</body> */ -->
 <noscript>
 <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070b18;color:#eaf0ff;font:16px/1.6 sans-serif;text-align:center;padding:24px;z-index:999">
 Для игры «Умный мозг» нужен включённый JavaScript.
@@ -31073,7 +31208,7 @@ hist:[],sel:null,hint:0,t0:Date.now(),solved:false,ui:null};}},
 draw:function(st){if(!st||!st.mt)st=ADAPTER.gen({level:P.lv,variant:0});S=st;if(!ROOT||!ROOT.parentNode||st.ui!==UI)build(st);},
 stop:function(){destroy();},
 key:function(){return false;},
-hint:function(){SND.hint();toast("🔥 Подсказки огня подключаются на Этапе 5",1800);},
+hint:function(st){st=st||S;if(!st||st.solved||!st.sol||!st.sol.length)return;var m=st.sol[0];S=st;S.sel=m.f;TGT=m.t;HINT_FROM=m.f;HINT_TO=m.t;FLY={f:m.f,t:m.t,t0:(W.performance&&W.performance.now?W.performance.now():Date.now())};var hp=headPos(m.f[0],m.f[1]),tp=slotCenter(m.t[0],m.t[1]);flame(hp.x,hp.y-5,24,true);flame(tp.x,tp.y-2,14,true);SND.hint();syncBoard(st);toast("Подсказка: спичка перелетит из красной зоны в зелёную",2200);W.setTimeout(function(){if(HINT_FROM===m.f){HINT_FROM=null;HINT_TO=null;TGT=null;}},1900);},
 resume:function(st){if(st)st.solved=false;},
 reset:function(){},
 help:"<b>СпичКи</b> -- перекладывай, убирай и добавляй спички, чтобы получить верное равенство, нужную фигуру или римскую цифру. Кампания: 3000 уникальных уровней без повторов, босс каждый 10-й. Этап 1: каркас и изоляция установлены."};
@@ -31206,7 +31341,7 @@ return{str:s,ok:tr.ok,used:st.used,left:Math.max(0,st.limit-st.used),win:!!(tr.o
 API.engine={make:makeLevel,plan:planFor,truth:truth,read:readCells,cellsOf:cellsOf,clone:cloneCells,decode:decode,
 oneMove:oneMove,move:doMove,undo:undoMove,info:stateInfo,SEGPOS:SEGPOS,BITS:BITS,DMASK:DMASK,DIG:DIG_SLOTS,SIGN:SIGN_SLOTS};
 /* ---------- ЭТАП 3: canvas-доска, огонь, тап-тап и drag&drop ---------- */
-var CV=null,CX=null,SCALE=1,DPR=1,BW=0,BH=0,SPR={},PARTS=[],FLY=null,DRAG=null,TGT=null,WINFX=0;
+var CV=null,CX=null,SCALE=1,DPR=1,BW=0,BH=0,SPR={},PARTS=[],FLY=null,DRAG=null,TGT=null,WINFX=0,HINT_FROM=null,HINT_TO=null;
 var PADX=14,PADY=18,CW=46,CH=100,GAP=6;
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function slotRect(ci,k){var p=API.engine.SEGPOS[k];return{x:PADX+ci*(CW+GAP)+p[0],y:PADY+p[1],w:p[2],h:p[3],p:p};}
@@ -31229,7 +31364,7 @@ return{c:c,w:w,h:h};}
 function bakeAll(){SPR={};var L=[40,34,22,41,36,52];for(var i=0;i<L.length;i++)SPR[L[i]]=bakeStick(L[i]);}
 function layout(){if(!CV||!UI||!S)return;var bw=Math.max(120,UI.stage.clientWidth-8),bh=Math.max(120,UI.stage.clientHeight-8);
 var n=S.cells.length,rawW=n*CW+(n-1)*GAP+PADX*2,rawH=CH+PADY*2;
-SCALE=cl(Math.min(bw/rawW,bh/rawH),.25,3.2);DPR=Math.min(W.devicePixelRatio||1,2);
+SCALE=cl(Math.min(bw/rawW,bh/rawH),.25,3.2);DPR=Math.min(W.devicePixelRatio||1,3);
 BW=rawW*SCALE;BH=rawH*SCALE;CV.width=Math.round(BW*DPR);CV.height=Math.round(BH*DPR);
 CV.style.width=BW+"px";CV.style.height=BH+"px";CX.setTransform(DPR*SCALE,0,0,DPR*SCALE,0,0);bakeAll();}
 function flame(x,y,n,gold){if(!fxOn())return;for(var i=0;i<n;i++){var a=Math.random()*6.283;
@@ -31252,9 +31387,10 @@ for(ci=0;ci<cs.length;ci++)for(i=0;i<cs[ci].slots.length;i++){k=cs[ci].slots[i];
 if(cs[ci].on[k]){if(FLY&&FLY.t[0]===ci&&FLY.t[1]===k)continue;
 var sel=S.sel&&S.sel[0]===ci&&S.sel[1]===k&&!DRAG,wv=WINFX&&t-WINFX>ci*90;
 drawStick(ci,k,sel?5:0,sel||wv);
-if(sel){var hp=headPos(ci,k);flame(hp.x,hp.y-5,2);}
+if(sel){var hp=headPos(ci,k);flame(hp.x,hp.y-5,18,true);}
 if(wv&&t-WINFX<ci*90+700){var c2=slotCenter(ci,k);flame(c2.x,c2.y,3,true);}}
 else drawSlot(ci,k,TGT&&TGT[0]===ci&&TGT[1]===k);}
+if(HINT_FROM||HINT_TO){CX.save();CX.lineWidth=3;CX.setLineDash([5,4]);if(HINT_FROM){var hf=slotCenter(HINT_FROM[0],HINT_FROM[1]);CX.strokeStyle="#ff5f6d";CX.shadowColor="#ff5f6d";CX.shadowBlur=15;CX.beginPath();CX.arc(hf.x,hf.y,17+Math.sin(t/90)*2,0,6.2832);CX.stroke();}if(HINT_TO){var ht=slotCenter(HINT_TO[0],HINT_TO[1]);CX.strokeStyle="#3ddc97";CX.shadowColor="#3ddc97";CX.shadowBlur=18;CX.beginPath();CX.arc(ht.x,ht.y,18+Math.sin(t/90)*2,0,6.2832);CX.stroke();}CX.restore();}
 if(DRAG){var p=API.engine.SEGPOS[DRAG.k],spr=SPR[stickLen(p)];CX.save();CX.translate(DRAG.x,DRAG.y);
 if(p[4]==="v")CX.rotate(Math.PI/2);else if(p[4]==="x")CX.rotate(p[5]*Math.PI/180);
 CX.shadowColor="rgba(255,194,71,.9)";CX.shadowBlur=12;CX.drawImage(spr.c,-spr.w/2,-spr.h/2,spr.w,spr.h);CX.restore();flame(DRAG.x,DRAG.y-4,2);}

@@ -23,7 +23,7 @@ permissions:
 
 concurrency:
   group: durak-3d-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   durak-3d-smoke:

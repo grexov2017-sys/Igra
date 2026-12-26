@@ -60,6 +60,7 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
 if (items.length !== Number(seed.target) || items.length !== 1000) throw new Error("Expected exactly 1,000 unique licensed puzzle images; found " + items.length);
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 let wikimediaCooldownUntil = 0;
+let openverseCooldownUntil = 0;
 function noteWikimediaRateLimit(response, retry) {
   const retryAfter = response && response.headers && response.headers.get("retry-after");
   const seconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
@@ -73,12 +74,13 @@ async function getOpenversePool(theme) {
  if(openversePools.has(theme))return openversePools.get(theme);
  const task=(async()=>{
   const queries=OPENVERSE_THEMES[theme];if(!Array.isArray(queries))throw new Error("No Openverse queries for "+theme);
+  if(Date.now()<openverseCooldownUntil){process.stdout.write("Openverse skipped for "+theme+": global rate-limit cooldown active\\n");return [];}
   const found=[],seen=new Set();
   for(const query of queries){
    for(let page=1;page<=5&&found.length<100;page++){
     const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
     let response;
-    for(let attempt=0;attempt<4;attempt++){
+    for(let attempt=0;attempt<2;attempt++){
      const controller=new AbortController();
      const requestTimer=setTimeout(()=>controller.abort(),20000);
      try {
@@ -88,9 +90,14 @@ async function getOpenversePool(theme) {
      }
      if(response.ok)break;
      const status=response.status;
-     if(![429,500,502,503,504].includes(status)||attempt===3)throw new Error("Openverse API HTTP "+status+" for "+theme);
-     const retryAfter=Number(response.headers.get("retry-after")||0);
-     await sleep(Math.min(120000,Math.max(retryAfter*1000,10000*(2**attempt))));
+     if(status===429){
+      const retryAfter=Number(response.headers.get("retry-after")||0);
+      openverseCooldownUntil=Math.max(openverseCooldownUntil,Date.now()+Math.min(15*60*1000,Math.max(60000,retryAfter*1000)));
+      process.stdout.write("Openverse rate limited; defer remaining theme searches for "+Math.ceil((openverseCooldownUntil-Date.now())/1000)+"s and use licensed fallbacks.\\n");
+      return found;
+     }
+     if(![500,502,503,504].includes(status)||attempt===1)throw new Error("Openverse API HTTP "+status+" for "+theme);
+     await sleep(5000*(2**attempt));
     }
     const data=await response.json();
     for(const row of data.results||[]){

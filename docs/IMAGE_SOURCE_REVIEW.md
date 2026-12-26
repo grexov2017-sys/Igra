@@ -133,3 +133,38 @@ Probe policy:
 - The output is a review artifact only. No Supabase upload, no production manifest, and no automatic visual approval.
 
 Known limitation: taxonomic association still does not guarantee that the image is attractive, alive, well-framed, or appropriate as a puzzle. GBIF's image cache is limited to 1200×1200 and may be slow or unavailable for uncached images, so the probe downloads the publisher media URL rather than using the cache for full-resolution source assets. A successful workflow run must be followed by human contact-sheet review and item-level attribution/license checks.
+
+
+## GBIF probe run 51891139931 — first visual review
+
+Workflow: https://github.com/grexov2017-sys/Igra/actions/runs/51891139931
+
+- Probe commit: `06f7cff2`; artifact: `gbif-photo-probe-51891139931.zip` (19 JPEGs + report; artifact ID `17890275346`).
+- Workflow completed successfully. The report contains 19 downloaded candidates from 548 rejected/filtered candidates.
+- Accepted counts: plants 5, birds 4, mammals 5, amphibians 5; reptiles 0 and ray-finned fish 0.
+- Every accepted media item has its own explicit CC0, CC BY 4.0, or CC BY-SA 4.0 license recorded separately from the occurrence record license.
+
+Contact-sheet triage:
+
+| Group | Candidates | Clear subject candidates | Notes |
+|---|---:|---:|---|
+| Plants | 5 | 5 | Distinct plant/flower/foliage subjects; some are close-up or less decorative, so full-size composition review remains. |
+| Birds | 4 | 4 | All four show recognizable birds; several are strong colorful bird photographs. |
+| Mammals | 5 | 4 | Four recognizable animal photographs; one is a phone screenshot/gallery image and must be rejected. |
+| Amphibians | 5 | 5 | All show recognizable amphibian subjects; some are camouflaged/dark and need full-size review. |
+| Reptiles | 0 | 0 | No candidates passed the automated rights/technical filters in the first 100-record query. |
+| Ray-finned fish | 0 | 0 | No candidates passed the automated rights/technical filters in the first 100-record query. |
+| **Total** | **19** | **18** | **18 are candidates for full-size review, not production-approved assets.** |
+
+### Decision
+
+GBIF is currently the stronger candidate source than broad iNaturalist discovery for plants, birds, mammals, and amphibians. However, the first probe's search window was too shallow for reptiles and fish. The phone screenshot also demonstrates that automated license, dimension, and sharpness checks cannot approve an image by themselves.
+
+### Follow-up implementation
+
+Commit `55d33c2141451c96f4920c12dd351e7af7f2e029` updates `scripts/probe-gbif-photo-source.cjs` to:
+- include CC BY-SA 4.0 in the occurrence-level GBIF search filters, matching the already enforced media-level license allowlist;
+- paginate taxon searches in batches of 300, up to 1,500 occurrence records per group, until the requested candidate quota is met;
+- retain the existing per-media license validation, image checks, duplicate detection, and review-only artifact behavior.
+
+The pagination change has been committed but still requires a fresh GitHub Actions run to validate syntax and runtime behavior. Do not treat it as verified until that run passes. No probe image has been uploaded to Supabase or added to the production manifest.

@@ -186,7 +186,7 @@ async function main() {
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
       }
     }
-    process.stdout.write("Theme total " + search.theme + ": " + (acceptedByTheme.get(search.theme) || 0) + "/" + SAMPLE_PER_THEME + "\n");
+    process.stdout.write("Group total " + search.label + ": " + (acceptedByGroup.get(search.label) || 0) + "/" + SAMPLE_PER_GROUP + "\n");
   }
 
   const report = {
@@ -200,6 +200,7 @@ async function main() {
     samplePerGroup: SAMPLE_PER_GROUP,
     sharpnessPolicy: "512px grayscale Laplacian variance >= 220 as a preliminary technical filter only; human visual review is required to reject blur, overlays, watermarks, weak framing, and non-distinct subjects.",
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
+    acceptedByGroup: Object.fromEntries(acceptedByGroup),
     verifiedImages: results.length,
     rejectedCandidates: rejected.length,
     rejected,

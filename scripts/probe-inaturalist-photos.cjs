@@ -79,9 +79,9 @@ async function main() {
       page: "1",
       order_by: "votes",
       order: "desc",
-      photos: "true",
+      "has[]": "photos",
       photo_license: "cc0,cc-by,cc-by-sa",
-      iconic_taxa: search.iconicTaxon,
+      "iconic_taxa[]": search.iconicTaxon,
       q: search.query
     });
     process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.query + "\n");

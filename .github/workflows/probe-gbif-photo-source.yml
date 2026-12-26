@@ -1,0 +1,53 @@
+name: Probe GBIF photo source
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_per_group:
+        description: "Candidate photos per subject group (1-5)"
+        required: true
+        default: "5"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gbif-photo-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gbif-photo-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out this workflow branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check probe script syntax
+        run: node --check scripts/probe-gbif-photo-source.cjs
+      - name: Install image validation library
+        run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
+      - name: Probe licensed GBIF wildlife photos
+        env:
+          SAMPLE_PER_GROUP: ${{ inputs.sample_per_group }}
+        run: node scripts/probe-gbif-photo-source.cjs
+      - name: Upload GBIF source probe report and sample images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbif-photo-probe-${{ github.run_id }}
+          path: artifacts/gbif-photo-probe/
+          if-no-files-found: warn
+          retention-days: 14

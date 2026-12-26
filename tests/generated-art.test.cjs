@@ -30,9 +30,12 @@ for(const [type,item] of Object.entries(manifest.patterns.types)){
 const jigsaw=fs.readFileSync(path.join(root,"games/jigsaw-catalog.js"),"utf8");
 const pattern=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
 const cache=fs.readFileSync(path.join(root,"games/resource-manager.js"),"utf8");
+const worker=fs.readFileSync(path.join(root,"service-worker.js"),"utf8");
 assert.ok(jigsaw.includes("generatedPuzzlePath(themeId,index)"));
 assert.ok(jigsaw.includes('meta[name="um-standalone-build"]'));
 assert.ok(pattern.includes("assets/generated-art/patterns/"));
 assert.ok(cache.includes('caches.open("um-generated-art-v1")'));
 assert.ok(cache.includes("cacheGeneratedArt: cacheGeneratedArt"));
+assert.ok(cache.includes("navigator.serviceWorker.register"));
+assert.ok(worker.includes("um-generated-art-v1")&&worker.includes("caches.match")===false&&worker.includes("cache.match"),"service worker must serve generated artwork cache-first");
 console.log("Generated art server pack: 1,000 unique puzzle SVGs + 21 pattern templates, all SHA-256 verified; runtime cache and standalone fallback wired.");

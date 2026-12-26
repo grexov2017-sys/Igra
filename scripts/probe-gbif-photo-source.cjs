@@ -81,7 +81,6 @@ async function main() {
     });
     params.append("license", "CC0_1_0");
     params.append("license", "CC_BY_4_0");
-    params.append("license", "CC_BY_SA_4_0");
     process.stdout.write("GBIF search " + group.label + " (taxonKey " + group.taxonKey + ")\\n");
     for (let offset = 0; offset < 1500 && results.filter(x => x.group === group.label).length < SAMPLE_PER_GROUP; offset += 300) {
       params.set("offset", String(offset));

@@ -49,6 +49,7 @@ This inventory retains the 37 original campaign entries in `ORDER`. The catalogu
 | 35 | `solitaire` | Пасьянс | Классический пасьянс Косынка |
 | 36 | `jigsaw` | Пазлы | Собирай картинку из фрагментов |
 | 37 | `bubbles` | Шарики | Прицеливайся и собирай группы цветов |
+| 38 | `celted` | Кельтский узор | Поворачивай шестигранные плитки и собирай орнамент |
 
 ## Findings confirmed so far
 

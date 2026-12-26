@@ -499,6 +499,7 @@ G.jigsaw={
 gen:function(ctx){var set=jigsawSettings(),n=set.size||((ctx.level||1)<20?3:(ctx.level||1)<100?4:5),a=jigsawShuffle(n);return{scene:(Math.max(1,ctx.level||1)-1)%5,n:n,a:a,pieces:null,moves:0,sel:-1,drag:null,preview:false,image:null,imageIndex:-1,catalogTheme:set.theme,catalogPage:1,rotation:set.rotation,sound:set.sound,hints:set.hints,edgesOnly:set.edgesOnly,history:[],redo:[],hintsUsed:0,completed:false};},
 draw:function(S){
  var catalog=window.UMJigsawCatalog,settings=jigsawSettings(),c=gameCard("🧩 Собери картинку","Перетаскивай детали на поле. Правильно соединённые соседние фрагменты объединяются и двигаются вместе.");
+ c.setAttribute("data-game-root","jigsaw");
  if(!S.pieces||S.pieces.length!==S.n*S.n)S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);
  var uri="",imageReady=false;
  var workspace=E("div"),board=E("div"),tray=E("div"),pieceLayer=E("div"),cell=1,boardPx=1,moveLabel=E("span","chip","Перемещений: "+S.moves),groupLabel=E("span","chip","Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size);

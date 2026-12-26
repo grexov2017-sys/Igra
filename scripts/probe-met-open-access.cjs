@@ -107,7 +107,7 @@ async function main() {
         const object = await requestJson(OBJECT_API + "/" + objectID, "Met object " + objectID);
         if (object.isPublicDomain !== true) { rejected.push({ objectID, theme: search.theme, reason: "not-public-domain" }); continue; }
         const title = String(object.title || "");
-        if (/\\b(necklace|rifle|firearm|weapon|pistol|sword)\\b/i.test(title)) {
+        if (/\b(necklace|rifle|firearm|weapon|pistol|sword)\b/i.test(title)) {
           rejected.push({ objectID, theme: search.theme, title, reason: "irrelevant-object-title" });
           continue;
         }

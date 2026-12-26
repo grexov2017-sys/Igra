@@ -47,7 +47,7 @@ const {chromium}=require("playwright");
  const screenshotDir=process.env.PORTAL_SCREENSHOT_DIR||"/tmp/portal-game-visual-review";
  fs.mkdirSync(screenshotDir,{recursive:true});
  const entryUrl=origin+"/"+entry.split("/").map(encodeURIComponent).join("/");
- await page.route("**/*",route=>{const url=new URL(route.request().url());if(url.protocol==="data:"||url.protocol==="blob:"||url.origin===origin)return route.continue();return route.abort();});
+ await page.route("**/*",route=>{const url=new URL(route.request().url());if(url.protocol==="data:"||url.protocol==="blob:"||url.origin===origin||url.origin==="https://imlhbhmnmitryhonbqhl.supabase.co")return route.continue();return route.abort();});
  try{
   await page.goto(entryUrl,{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__UM_PRELOAD__&&(window.__UM_PRELOAD__.done||window.__UM_PRELOAD__.error),null,{timeout:35000});

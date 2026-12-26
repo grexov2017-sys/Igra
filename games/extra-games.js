@@ -669,7 +669,7 @@ draw:function(S){
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
-  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,elapsed=0,lastTime=null;
+  var x=500,y=920,rad=angle*Math.PI/180,speed=.38,vx=Math.cos(rad)*speed,vy=Math.sin(rad)*speed,elapsed=0,lastTime=null;
   function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(frame){
    if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return false;}

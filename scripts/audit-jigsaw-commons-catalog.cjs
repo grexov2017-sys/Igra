@@ -42,7 +42,7 @@ async function requestBatch(batch, batchNo, totalBatches) {
   const params = new URLSearchParams({
     action: "query",
     prop: "imageinfo",
-    iiprop: "url|extmetadata",
+    iiprop: "url|size|extmetadata",
     iiurlwidth: "2048",
     redirects: "1",
     format: "json",

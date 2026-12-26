@@ -45,6 +45,21 @@ function validate(root){
   if(byPath.has(entry.path))errors.push("duplicate license record: "+entry.path);
   byPath.set(entry.path,entry);
  });
+ const generatedManifestRel="assets/generated-art/manifest.json";
+ const generatedManifestFile=path.join(root,generatedManifestRel);
+ if(fs.existsSync(generatedManifestFile)){
+  try{
+   const generated=JSON.parse(fs.readFileSync(generatedManifestFile,"utf8"));
+   const shared={spdx:"MIT",creator:String(generated.creator||"Умный мозг — оригинальные процедурные SVG"),title:"Generated original SVG artwork",sourceUrl:"https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/assets/generated-art",licenseUrl:String(generated.licenseUrl||"https://opensource.org/license/mit"),redistribution:true,commercialUse:true};
+   function registerGenerated(item,title){
+    if(!item||typeof item.path!=="string")return;
+    declared.add(item.path);
+    byPath.set(item.path,Object.assign({},shared,{path:item.path,title:title||"Generated original SVG artwork",sha256:item.sha256}));
+   }
+   Object.values(generated.puzzles&&generated.puzzles.themes||{}).forEach(items=>(Array.isArray(items)?items:[]).forEach(item=>registerGenerated(item,"Puzzle illustration "+item.level)));
+   Object.entries(generated.patterns&&generated.patterns.types||{}).forEach(([type,item])=>registerGenerated(item,"Pattern object "+type));
+  }catch(error){errors.push("generated artwork manifest is invalid: "+error.message);}
+ }
  declared.forEach(relative=>{
   const full=insideAssets(root,relative);
   if(!full){errors.push("unsafe asset path: "+relative);return;}
@@ -67,7 +82,7 @@ function validate(root){
  const actual=[];walk(path.join(root,"assets"),actual);
  actual.forEach(full=>{
   const rel=path.relative(root,full).split(path.sep).join("/");
-  if(rel==="assets/manifest.json"||rel.endsWith(".md"))return;
+  if(rel==="assets/manifest.json"||rel==="assets/generated-art/manifest.json"||rel.endsWith(".md"))return;
   if(!declared.has(rel))errors.push("unregistered binary/resource file: "+rel);
   const ext=path.extname(rel).toLowerCase(),buf=fs.readFileSync(full);
   if(ext===".mp3"&&!(buf.length>3&&(buf.subarray(0,3).toString()==="ID3"||(buf[0]===0xff&&(buf[1]&0xe0)===0xe0))))errors.push("invalid MP3 signature: "+rel);

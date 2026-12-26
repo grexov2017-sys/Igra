@@ -20,6 +20,7 @@ for(let level=1;level<=3000;level++){
  assert(x.tiles.every(t=>Number.isInteger(t.mask)&&t.mask>=0&&t.mask<64),"six-direction connection mask at "+level);
  assert(x.tiles.some((t,i)=>t.id!==i),"level must start scrambled at "+level);
  const work=x.tiles.map(t=>t.id);for(let i=0;i<work.length;i++)if(work[i]!==i){const j=work.indexOf(i);[work[i],work[j]]=[work[j],work[i]];}assert(work.every((id,i)=>id===i),"every scramble is solvable by swaps at "+level);
+ const solvedTiles=x.tiles.map(t=>({...t}));for(let i=0;i<solvedTiles.length;i++){if(solvedTiles[i].id!==i){const j=solvedTiles.findIndex(t=>t.id===i);[solvedTiles[i],solvedTiles[j]]=[solvedTiles[j],solvedTiles[i]];}for(let turn=0;turn<6&&solvedTiles[i].mask!==x.target[i].mask;turn++)solvedTiles[i].mask=((solvedTiles[i].mask<<1)&63)|(solvedTiles[i].mask>>5);assert.equal(solvedTiles[i].mask,x.target[i].mask,"every tile orientation is reachable at "+level);}
  sizes.add(x.cells.length);boards.add(x.tiles.map(t=>t.id).join(","));patterns.add(x.target.map(t=>t.mask+":"+t.variant+":"+t.tone).join("."));
  const dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
  for(let i=0;i<x.cells.length;i++)for(let d=0;d<6;d++)if(x.target[i].mask&(1<<d)){

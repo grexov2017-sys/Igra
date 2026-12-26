@@ -171,6 +171,8 @@ jobs:
         run: node tests/memory-lifecycle.test.cjs
       - name: Verify 1,000-image licensed jigsaw catalog source and filters
         run: node tests/jigsaw-catalog.test.cjs && node tests/jigsaw-commons-catalog.test.cjs
+      - name: Verify jigsaw requires a real loaded photo before play
+        run: node tests/jigsaw-image-availability.test.cjs
       - name: Verify portal assets are linked from the HTML entry point
         run: |
           python - <<'PY'

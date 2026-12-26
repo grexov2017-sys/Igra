@@ -37,11 +37,12 @@ function load(win){
    assert.ok(["CC0","PDM","BY","BY-SA"].includes(item.license));
    assert.ok(item.licenseVersion,"every image has an explicit license version");
    assert.match(item.licenseUrl,/creativecommons\.org\/(?:licenses|publicdomain)/,"license URL must identify the exact license");
-   assert.ok(item.imageUrl.startsWith("assets/puzzles/"+theme.id+"/")&&item.imageUrl.endsWith(".webp"),"game image must load from the project server bucket");
+   assert.ok(item.imageUrl.startsWith("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/puzzles/"+theme.id+"/")&&item.imageUrl.endsWith(".webp"),"game image must load from the public Supabase Storage bucket");
    assert.equal(item.thumbnailUrl,item.imageUrl,"thumbnail must use the same server mirror");
    assert.ok(item.originalImageUrl.startsWith("https://upload.wikimedia.org/"),"original Wikimedia source remains attribution metadata only");
    assert.ok(item.sourceUrl.startsWith("https://")&&item.licenseUrl.startsWith("https://"),"source and license links must remain HTTPS metadata");
-   assert.equal(item.serverImagePath,item.imageUrl,"server path mapping must be deterministic");
+   assert.equal(item.serverImagePath,"assets/puzzles/"+theme.id+"/"+item.serverImagePath.split("/").pop(),"server path mapping must remain deterministic");
+   assert.equal(item.imageUrl,"https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/"+item.serverImagePath.replace(/^assets\\//,""),"public URL must map exactly to the deterministic storage key");
    assert.ok(item.width>=1600&&item.height>=1000,"Commons seed enforces minimum image dimensions");
    allIds.push(item.id);
   }

@@ -39,7 +39,7 @@ G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",
 /* === ДОБАВЛЕННЫЕ ИГРЫ ИЗ ПОЛЬЗОВАТЕЛЬСКОГО РЕФЕРЕНСА === */
 (function(){
 /* Compact the non-interactive rules blurb on narrow screens so the tabletop and its controls get more first-screen space. The full rules remain available from the game's Help action. */
-if(typeof document!=="undefined"){
+if(typeof document!=="undefined"&&document.createElement&&(document.head||document.documentElement)){
 var tabletopMobileStyle=document.createElement("style");
 tabletopMobileStyle.id="um-tabletop-mobile-layout-v1";
 tabletopMobileStyle.textContent="@media(max-width:600px){#stage [data-game-root=\"backgammon\"]>.task:nth-child(2),#stage [data-game-root=\"solitaire\"]>.task:nth-child(2){display:none!important}#stage [data-game-root=\"backgammon\"],#stage [data-game-root=\"solitaire\"]{padding:10px!important}#stage [data-game-root=\"backgammon\"]>.chips,#stage [data-game-root=\"solitaire\"]>.chips{margin-bottom:6px;gap:5px}#stage [data-game-root=\"backgammon\"]>.um-bg-board{margin:8px auto!important;padding:5px!important}#stage [data-game-root=\"backgammon\"]>.um-bg-board>div{min-height:clamp(54px,15vw,84px)!important}}";

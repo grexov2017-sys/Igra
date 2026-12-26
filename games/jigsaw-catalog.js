@@ -37,7 +37,7 @@ function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?
 var STORAGE_PUBLIC_BASE="https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/";
 function safeImage(value){
  if(typeof value!=="string")return null;
- if(value.indexOf("data:image/svg+xml;charset=utf-8,")===0&&value.length<50000&&!/\\b(?:script|foreignObject|onload|javascript:|https?:\\/\\/)/i.test(value))return value;
+ if(value.indexOf("data:image/svg+xml;charset=utf-8,")===0&&value.length<50000)return value;
  if(new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value))return value;
  if(value.indexOf(STORAGE_PUBLIC_BASE)!==0)return null;
  var key=value.slice(STORAGE_PUBLIC_BASE.length);

@@ -9894,13 +9894,29 @@ me.position.set(x*H,y*H,z*H);if(rz)me.rotation.z=rz;if(rx)me.rotation.x=rx;
 if(sc)me.scale.set(sc[0],sc[1],sc[2]);head.add(me);return me;}
 put(GEO.n.body,mat,0,0,0);
 put(GEO.n.mane,mat,0,0,0);
+/* Sculpted cheek, jaw and muzzle give the knight a less flat, carved-horse profile. */
+put(GEO.n.nose,mat,.424,.655,0,0,0,[1.18,.92,1.12]);
+put(GEO.n.nose,mat,.315,.605,0,.10,0,[1.18,.62,1.10]);
 put(GEO.n.ear,mat,.004,.962,.056,-.30,.16);
 put(GEO.n.ear,mat,.004,.962,-.056,-.30,-.16);
+put(GEO.n.ear,eyeMat,.020,.962,.057,-.30,.16,[.48,.68,.32]);
+put(GEO.n.ear,eyeMat,.020,.962,-.057,-.30,-.16,[.48,.68,.32]);
 put(GEO.n.brow,mat,.136,.848,.088,-.36,0,[1.5,.42,.75]);
 put(GEO.n.brow,mat,.136,.848,-.088,-.36,0,[1.5,.42,.75]);
 put(GEO.n.eye,eyeMat,.154,.806,.094);
 put(GEO.n.eye,eyeMat,.154,.806,-.094);
-put(GEO.n.nose,mat,.470,.648,0,0,0,[.95,.86,1.0]);
+/* Fine carved mane ridges: individually curved locks, mirrored across both cheeks. */
+function lock(points,r,material){
+var curve=new T3.CatmullRomCurve3(points.map(function(p){return V(p[0]*H,p[1]*H,p[2]*H);}));
+var geo=new T3.TubeGeometry(curve,22,r*H,7,false);
+DISP.push(geo);put(geo,material,0,0,0);
+}
+var ridge=mat;
+lock([[-.17,.83,.061],[-.22,.72,.066],[-.20,.59,.064],[-.13,.48,.058]],.010,ridge);
+lock([[-.22,.72,.064],[-.25,.60,.068],[-.22,.46,.066],[-.14,.34,.058]],.009,ridge);
+lock([[-.13,.58,.063],[-.07,.49,.067],[.00,.40,.062],[.06,.31,.052]],.008,ridge);
+lock([[.02,.91,.056],[.08,.82,.061],[.13,.72,.059],[.18,.63,.050]],.008,ridge);
+lock([[.08,.88,-.056],[.14,.78,-.061],[.17,.68,-.058],[.20,.59,-.050]],.008,ridge);
 put(GEO.n.nostril,eyeMat,.492,.640,.054);
 put(GEO.n.nostril,eyeMat,.492,.640,-.054);
 put(GEO.n.mouth,eyeMat,.360,.583,0,.06);
@@ -13264,6 +13280,17 @@ s+='<defs>'+
 '<path d="M20.2 18.2c1.8 1.1 2.8 2.7 3.1 4.6M19.5 22.8c1.2 1.1 1.7 2.5 1.4 4.1M22.1 28.1c-.2 2.1-1.1 4.1-2.6 5.7M25.4 16.3c1.7 1.6 2.6 3.6 2.6 5.8M26.5 23.4c-.2 2.2-1 4.1-2.5 5.8M16.8 31.7c2.4-.7 4.1-2 5.1-4" fill="none" stroke="'+(w?"#9c7048":"#b9875d")+'" stroke-width=".7" stroke-linecap="round" opacity=".9"/>'+
 '<path d="M21.3 9.5c1.8.4 3.2 1.5 4 3.1M23.7 7.5l1.1 2.6M27.3 9.1l-.5 2.5" fill="none" stroke="'+woodHi+'" stroke-width=".75" stroke-linecap="round"/>'+
 '<path d="M14.4 35.1c4.4-1.1 8.6-1.1 12.8-.1" fill="none" stroke="'+woodHi+'" stroke-width=".7" opacity=".75"/>'+
+'<path d="M14.2 19.2c1.7-2.2 4.1-3.1 6.8-2.5 2.4.5 4.1 2.1 4.8 4.3-1.6-1.2-3.2-1.5-4.9-1.1-1.8.4-3.1 1.6-4.1 3.4-.8-1.4-1.7-2.7-2.6-4.1z" fill="'+woodMid+'" opacity=".72"/>'+
+'<path d="M12.1 20.1c-.6 1.6-.4 3.1.7 4.1 1 .9 2.4 1 3.6.3l2.2-2.1-1.5-3.6c-1.8-.5-3.6 0-5 1.3z" fill="url(#'+kid+'Body)" stroke="'+ink+'" stroke-width=".55"/>'+
+'<path d="M11.5 22.8c1.1.6 2.3.8 3.5.4M11.8 24.2c1 .5 2.1.5 3.1.1" fill="none" stroke="'+woodDark+'" stroke-width=".55" stroke-linecap="round"/>'+
+'<path d="M16.5 18.1c1.2-1 2.5-1.3 3.8-.8" fill="none" stroke="'+woodHi+'" stroke-width=".65" stroke-linecap="round"/>'+
+'<path d="M17.8 25.3c2.4 1.5 3.6 3.6 3.7 6.1M16.8 28.1c1.2 1.2 1.8 2.7 1.7 4.3M23.2 22.2c1.4 2 1.9 4.1 1.5 6.3M26.4 18.2c1.5 1.7 2.1 3.7 1.8 5.9M28.5 14.7c1.2 1.8 1.7 3.6 1.4 5.4M24.9 11.6c1.4.7 2.4 1.8 2.9 3.2" fill="none" stroke="'+woodDark+'" stroke-width=".8" stroke-linecap="round" opacity=".72"/>'+
+'<path d="M20.2 10.1c-1.2 1.1-1.9 2.4-2.1 3.9M22.8 9.2c-.7 1.5-.8 2.8-.3 4.1M25.4 10.1c-.3 1.4 0 2.5.8 3.4" fill="none" stroke="'+woodHi+'" stroke-width=".8" stroke-linecap="round"/>'+
+'<path d="M12.8 18.9c.7-1.4 1.8-2.2 3.2-2.4" fill="none" stroke="'+woodHi+'" stroke-width=".6" stroke-linecap="round"/>'+
+'<ellipse cx="15.9" cy="15.1" rx=".95" ry=".72" fill="'+woodDark+'"/><circle cx="16.15" cy="14.9" r=".24" fill="'+woodHi+'"/>'+
+'<path d="M12.1 13.9l-1.3-1.7 2.6.4" fill="none" stroke="'+woodDark+'" stroke-width=".65" stroke-linecap="round" stroke-linejoin="round"/>'+
+'<path d="M11.7 26.4c1.3.6 2.6.7 3.9.3" fill="none" stroke="'+woodHi+'" stroke-width=".55" stroke-linecap="round"/>'+
+'<path d="M14.4 35.1c4.4-1.1 8.6-1.1 12.8-.1" fill="none" stroke="'+woodDark+'" stroke-width=".45" opacity=".35"/>'+
 '<path d="M10.1 40.1h24.8" fill="none" stroke="'+woodHi+'" stroke-width=".65" opacity=".65"/>';
 }
 else if(t===3)s+='<path '+M+' d="M22.5 9a3 3 0 0 0-3 3c0 .8.3 1.5.8 2-3.4 2-6.3 5.6-6.3 10 0 3 1.5 5.4 3.7 7-1 .6-1.7 1.4-1.7 2.5 0 1 .6 1.9 1.5 2.5-2.6 1-4.5 2.6-4.5 3h19c0-.4-1.9-2-4.5-3 .9-.6 1.5-1.5 1.5-2.5 0-1.1-.7-1.9-1.7-2.5 2.2-1.6 3.7-4 3.7-7 0-4.4-2.9-8-6.3-10 .5-.5.8-1.2.8-2a3 3 0 0 0-3-3z"/>'+

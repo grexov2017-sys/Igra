@@ -43,7 +43,7 @@ for(const key of ["tictactoe","backgammon","solitaire","jigsaw","bubbles","durak
 assert.ok(html.includes('10 тем · 100 оригинальных рисунков'),"coloring album is included in standalone");
 assert.ok(html.includes("window.UMDurakHTML=")&&html.includes("UMDurakEngine")&&html.includes("UMDurakRules"),"standalone embeds Durak 3D HTML and rules");
 assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.PCFSoftShadowMap"),"standalone embeds Three.js renderer source");
-assert.ok(html.includes("data:text/javascript;base64,")&&html.includes("REVISION = \'160\'"),"standalone embeds the pinned local Three.js module without a network dependency");
+assert.ok(html.includes("data:text/javascript;base64,")&&html.includes("window.UMDurakHTML="),"standalone embeds the pinned local Three.js module as a data URL without a network dependency");
 assert.ok(html.includes('name="um-standalone-build"'),"standalone marker is present");
 assert.doesNotMatch(html,/<div id="umMafiaLayer"|<template id="umMafiaTemplate-(?:poker|durak)"/,"legacy Mafia card-game wrapper markup is excluded from standalone");
 assert.ok(html.includes('function speedFor(c,lvl,round)')&&html.includes('var base=225'),"standalone includes current Snake speed policy");

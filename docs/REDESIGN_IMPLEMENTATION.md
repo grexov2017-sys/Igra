@@ -2,7 +2,7 @@
 
 ## Status
 
-Текущее решение пользователя от 2026-12-23: активный каталог — 37 основных игр плюс отдельный альбом раскрасок (38 карточек всего); Poker и Durak не входят в активный каталог. Приоритет — индивидуальная логика, правила и мобильная компоновка всех 37 основных игр.
+Актуальный scope на 2026-12-26: 37 основных кампаний + отдельная игра «Дурак 3D» + альбом раскрасок (39 карточек каталога). Архивные Mafia Poker Club и Mafia Durak Society исключены. Приоритет — индивидуальная логика, правила и мобильная компоновка всех 38 игровых модулей; альбом раскрасок проверяется отдельно.
 
 This document records the source-level audit and the first additive portal-shell implementation. The shell files are linked from the HTML entry point on the redesign branch. Browser/runtime validation on a real phone has not yet been completed.
 

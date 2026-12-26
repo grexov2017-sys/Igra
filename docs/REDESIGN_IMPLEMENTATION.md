@@ -2220,3 +2220,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Fixed the SlovoLov module API test to test the actual public adapter (`init`, `destroy`, `hint`, `reflow`, `key`) instead of an unexported `makeLevel` API. The full 3,000-level generator remains separately covered by `tests/slovolov-campaign.test.js`.
 - Updated `tests/quiz-pattern-campaign.test.js` to load the Pattern SVG generator as well as its theme array. Local deterministic campaign check passed 9,000 Pattern instances (3,000 levels × 3 difficulties), with 21 object types and level-specific variants.
 - The current Portal Static rerun #51939655084 began before the latest test-file follow-ups; a fresh run is expected after this note. Mobile smoke #51939245075 was cancelled by subsequent pushes, so a new mobile run must complete before calling browser acceptance green.
+
+
+## Celted visual/mechanics expansion — 2026-12-26
+- The hex tiles now rotate in six 60-degree steps; victory requires both the correct tile position and the correct connector orientation. Undo stores full tile state, including rotation. Hints address either position or orientation.
+- Twelve deterministic material themes are selected per level: lava, ocean, ice, forest, crystal, gold, aurora, amethyst, ruby, pearl, cosmos and amber. Each theme supplies a distinct backdrop, metallic gradients, neon palette and inner material markings. The canvas redraw loop animates the ambient glints.
+- Rotation challenges begin at level 20 and increase with level. The campaign test now validates all 3,000 level seeds and confirms the generated orientations can be restored using legal six-way rotations.
+- CI caught two issues during integration (a missing object-literal separator and a literal escaped newline); both were corrected in the latest branch commit. Do not mark the game ready until fresh static checks and mobile smoke pass.

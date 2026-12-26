@@ -32,5 +32,5 @@ assert.match(shell,/function home\(\)[\s\S]*?Семейный клуб[\s\S]*?О
 assert.doesNotMatch(shell,/Продолжить марафон/,"portal must not advertise legacy marathon");
 assert.match(css,/\.um-family-grid/,"family game catalogue must be styled");
 assert.match(css,/@media\(max-width:600px\)/,"family catalogue must adapt to mobile");
-assert.match(html,/37 игр, Дурак 3D и раскраски/,"current 37-game source catalogue remains intact");
+assert.match(html,/38 игр, Дурак 3D и раскраски/,"current 38-game source catalogue remains intact");
 console.log("Family Club navigation, local launch entries, honest online status and responsive UI: OK");

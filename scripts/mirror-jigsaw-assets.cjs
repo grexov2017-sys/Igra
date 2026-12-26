@@ -62,7 +62,9 @@ function isWikimediaUrl(url) {
 async function resolveCommonsThumbnail(item) {
   if (Date.now() < wikimediaCooldownUntil) throw new Error("Commons API skipped during global Wikimedia cooldown");
   const title = String(item.id || "").replace(/^File:/, "");
-  const pageMatch = String(item.sourceUrl || "").match(/(?:\/page\/|pageid=)(\d+)/);
+  // Page IDs embedded in old Commons Special:Redirect URLs can become stale.
+  // Resolve by the canonical File: title so MediaWiki can normalize and follow
+  // file-title redirects instead of repeatedly requesting an obsolete page ID.
   const params = new URLSearchParams({
     action: "query",
     prop: "imageinfo",
@@ -71,8 +73,7 @@ async function resolveCommonsThumbnail(item) {
     format: "json",
     origin: "*"
   });
-  if (pageMatch) params.set("pageids", pageMatch[1]);
-  else params.set("titles", "File:" + title);
+  params.set("titles", "File:" + title);
   const apiUrl = "https://commons.wikimedia.org/w/api.php?" + params.toString();
   process.stdout.write("Resolving official Commons thumbnail for " + item.id + "\n");
   const response = await fetch(apiUrl, {

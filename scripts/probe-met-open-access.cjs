@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp"));
 
-const API = "https://collectionapi.metmuseum.org/public/collection/v1.1";
+const SEARCH_API = "https://collectionapi.metmuseum.org/public/collection/v1.1/search";
+const OBJECT_API = "https://collectionapi.metmuseum.org/public/collection/v1/objects";
 const OUT = path.join(process.cwd(), "artifacts/met-open-access-probe");
 const SAMPLE_PER_THEME = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_THEME || 2)));
 const REQUEST_GAP_MS = 350;
@@ -87,11 +88,10 @@ async function main() {
     const params = new URLSearchParams({
       q: search.query,
       hasImages: "true",
-      isPublicDomain: "true",
       offset: "0",
       limit: "100"
     });
-    const listing = await requestJson(API + "/search?" + params, "Met search " + search.query);
+    const listing = await requestJson(SEARCH_API + "?" + params, "Met search " + search.query);
     const ids = Array.isArray(listing.objectIDs) ? listing.objectIDs : [];
     let accepted = 0;
 
@@ -100,7 +100,7 @@ async function main() {
       if (seen.has(objectID)) continue;
       seen.add(objectID);
       try {
-        const object = await requestJson(API + "/objects/" + objectID, "Met object " + objectID);
+        const object = await requestJson(OBJECT_API + "/" + objectID, "Met object " + objectID);
         if (object.isPublicDomain !== true) continue;
         const imageUrl = object.primaryImage || object.primaryImageSmall;
         if (!imageUrl) continue;
@@ -134,7 +134,8 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     provider: "The Metropolitan Museum of Art Open Access",
-    api: API,
+    searchApi: SEARCH_API,
+    objectApi: OBJECT_API,
     licensePolicy: "Only objects with isPublicDomain === true are accepted; image redistribution uses CC0-1.0.",
     samplePerTheme: SAMPLE_PER_THEME,
     verifiedImages: results.length,

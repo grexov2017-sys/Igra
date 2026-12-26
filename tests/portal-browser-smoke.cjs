@@ -58,7 +58,11 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.querySelector("#umPortalNav"),null,{timeout:20000});
   await page.waitForFunction(()=>window.BraincoinEngine&&typeof window.BraincoinEngine.iconMarkup==="function",null,{timeout:5000});
   await waitForVisualIdle(20000);
-  assert.deepEqual(pageErrors,[],"portal boot has no uncaught errors");
+  assert.equal(await page.locator("#um-global-friends").count(),1,"global Friends button is present in the portal header");
+  await page.locator("#um-global-friends").click();
+  await page.locator(".chesspro-ov").waitFor({state:"visible",timeout:7000});
+  await page.locator(".chesspro-ov [data-r=x]").click();
+  assert.deepEqual(pageErrors,[],"portal boot and Friends modal have no uncaught errors");
   assert.equal(await page.locator("#umPortalNav button").count(),6,"six portal destinations including Family Club");
   assert.equal(await page.evaluate(()=>Object.keys(META).length),40,"38 core games, Durak 3D and coloring are registered");
   async function nav(name){await page.locator("#umPortalNav button").filter({hasText:name}).click();}

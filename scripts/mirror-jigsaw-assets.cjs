@@ -95,7 +95,9 @@ async function fetchImage(item) {
     if (url && !candidates.some(candidate => candidate.url === url)) candidates.push({ url, name });
   };
   addCandidate(item.originalImageUrl, "Wikimedia original");
-  addCandidate(item.fallbackImageUrl, "catalogued Wikimedia thumbnail");
+  if (item.fallbackImageUrl && new URL(item.fallbackImageUrl).hostname !== sourceUrl.hostname) {
+    addCandidate(item.fallbackImageUrl, "catalogued Wikimedia thumbnail");
+  }
   let commonsResolved = false;
   try {
     const thumb = await resolveCommonsThumbnail(item);
@@ -109,8 +111,10 @@ async function fetchImage(item) {
 
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index];
-    for (let retry = 0; retry < 3; retry++) {
-      process.stdout.write("Downloading " + item.id + " (source " + (index + 1) + "/" + candidates.length + ", try " + (retry + 1) + "/3)\n");
+    const isWikimediaHost = ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(new URL(candidate.url).hostname);
+    const maxRetries = isWikimediaHost ? 5 : 2;
+    for (let retry = 0; retry < maxRetries; retry++) {
+      process.stdout.write("Downloading " + item.id + " (source " + (index + 1) + "/" + candidates.length + ", try " + (retry + 1) + "/" + maxRetries + ")\n");
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
       try {
@@ -128,9 +132,11 @@ async function fetchImage(item) {
           const retryAfter = response.headers.get("retry-after");
           const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
           const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
+          const serverWait = retrySeconds > 0 ? retrySeconds * 1000
+            : Number.isFinite(retryDate) ? Math.max(1000, retryDate - Date.now()) : 0;
+          const exponentialWait = Math.min(300000, 30000 * (2 ** retry));
           const waitMs = status === 429 || status === 503
-            ? Math.min(30000, retrySeconds > 0 ? retrySeconds * 1000
-              : Number.isFinite(retryDate) ? Math.max(1000, retryDate - Date.now()) : 5000 * (retry + 1))
+            ? Math.max(serverWait, exponentialWait)
             : 0;
           const error = new Error("HTTP " + status);
           error.retryable = status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
@@ -152,9 +158,9 @@ async function fetchImage(item) {
         return { buffer: output, width: metadata.width, height: metadata.height };
       } catch (error) {
         last = error;
-        const canRetry = error.retryable === true && retry < 2;
+        const canRetry = error.retryable === true && retry < maxRetries - 1;
         if (canRetry) {
-          const waitMs = Math.max(Number(error.retryAfterMs) || 0, 3000 * (retry + 1));
+          const waitMs = Math.max(Number(error.retryAfterMs) || 0, Math.min(300000, 30000 * (2 ** retry)));
           process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + error.message + "\n");
           await sleep(waitMs);
         } else {

@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Умный мозг -- тренажёр мышления: 3000 уровней, 37 основных игр, отдельная 3D-игра Дурак и альбом раскрасок. Логика, память, речь, счёт, реакция, шахматы, шашки и головоломки.">
-<title>Умный мозг -- 3000 уровней · 37 игр, Дурак 3D и раскраски</title>
+<title>Умный мозг -- 3000 уровней · 38 игр, Дурак 3D и раскраски</title>
 <script>
 window.addEventListener("error",function(e){
 try{
@@ -1599,7 +1599,7 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",start);else st
 <button class="ny-sound" id="nySound" type="button" aria-label="Выключить звук" aria-pressed="true">🔔</button>
 <div class="ny-ribbon">С НОВЫМ ГОДОМ!</div>
 <div class="sp-t">УМНЫЙ МОЗГ</div>
-<div class="sp-s" id="spName">3000 уровней · 37 игр</div>
+<div class="sp-s" id="spName">3000 уровней · 38 игр</div>
 <div class="ny-count" id="nyCount" role="timer"></div>
 <div class="sp-wish">🎄 С наступающим Новым годом! Пусть мысли будут ясными, реакции -- молниеносными, а победы -- лёгкими! ✨<em>Желаем крепкой памяти, спокойного внимания и удачи в каждом из 3000 уровней. Играйте всей семьёй -- и пусть каждый день приносит маленькую победу! 🎁</em></div>
 <div class="sp-b" id="spBar" role="progressbar" aria-label="Заставка приветствия" aria-valuetext="5 секунд"><i></i></div>
@@ -20221,7 +20221,7 @@ isUnlocked:isUnlocked,anyUnlocked:anyUnlocked,
 unlock:function(k,token){
 if(!OWN[k])return "Нет игры «"+k+"». Ключи: "+KEYS.join(", ");
 if(token!=="РАЗБЛОКИРОВАТЬ "+k)return "Нужна явная команда: GAME_LOCK.unlock('"+k+"','РАЗБЛОКИРОВАТЬ "+k+"')";
-unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 37 игр под замком.";},
+unlocked[k]=1;return "🔓 "+OWN[k].n+" разблокирована до перезагрузки. Остальные 38 игр под замком.";},
 relock:function(k){if(k)delete unlocked[k];else unlocked={};session=null;return "🔒 Замки восстановлены.";},
 where:function(k){if(!ANCH[k])return "Нет игры «"+k+"»";
 return OWN[k].n+"\n  НАЧАЛО: "+ANCH[k][0]+"\n  КОНЕЦ (не включая): "+ANCH[k][1]+

@@ -56,7 +56,7 @@ function normalize(x,t){
 }
 function normalizeCommons(x,t){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imageUrl=safeImage(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
+ var imageUrl=safeImage(x.serverImagePath)||safeImage(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
  if(!imageUrl||!sourceUrl||!licenseUrl)return null;
  var license=String(x.license||"").toUpperCase();
  if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;

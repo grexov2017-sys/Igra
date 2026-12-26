@@ -21,7 +21,7 @@ assert.ok(html.includes("FamilyDotsBoxes")&&html.includes("applyMove"),"standalo
 assert.ok(html.includes('data-um-bundle="games/slovolov.js"'),"Slovolov JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/coloring.js"'),"coloring album JS is bundled");
 assert.ok(html.includes('data-um-bundle="games/jigsaw-commons-catalog.js"'),"the validated 1,000-image Commons seed is bundled");
-assert.ok(html.includes("UMJigsawCommonsSeed")&&html.includes("\"target\":1000")&&html.includes("Умный мозг — оригинальная процедурная графика"),"standalone embeds the 1,000-image original art seed");
+assert.ok(html.includes("UMJigsawCommonsSeed")&&html.includes("target:1000")&&html.includes("Умный мозг — оригинальная процедурная графика"),"standalone embeds the 1,000-image original art seed");
 assert.ok(!html.includes("upload.wikimedia.org")&&!html.includes("api.openverse.org")&&!html.includes("commons.wikimedia.org"),"standalone puzzle catalog contains no internet image sources");
 assert.ok(html.includes('data-um-bundle="games/extra-games.js"'),"restored game modules are bundled");
 assert.ok(html.includes("G.celted="),"standalone registers the Celtic hex puzzle");

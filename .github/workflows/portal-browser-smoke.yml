@@ -114,7 +114,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Commit verified standalone distribution
-        if: github.event_name == 'push' && github.ref == 'refs/heads/redesign/portal-foundation'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/work/um-smart-brain-clean-2026-12-26'
         run: |
           git fetch origin redesign/portal-foundation
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/redesign/portal-foundation)" ]; then

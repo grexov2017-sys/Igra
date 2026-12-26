@@ -21458,7 +21458,7 @@ function pushDir(K,d){
  if(K.over)return;
  var last=K.turns.length?K.turns[K.turns.length-1]:K.dir;
  if(d[0]===-last[0]&&d[1]===-last[1])return;
- if(d[0]===last[0]&&d[1]===last[1])return;
+ if(d[0]===last[0]&&d[1]===last[1]){if(!K.paused&&!K.started){K.started=true;K.acc=0;K.last=0;}return;}
  if(K.turns.length<2)K.turns.push(d);
  if(!K.paused&&!K.started){K.started=true;K.acc=0;K.last=0;}
  K.hintDir=null;snd("tick");}

@@ -3,7 +3,7 @@ name: Probe iNaturalist photo source
 on:
   workflow_dispatch:
     inputs:
-      sample_per_theme:
+      sample_per_group:
         description: "Candidate photos per subject group (1-5); animals are split into five groups"
         required: true
         default: "3"
@@ -41,7 +41,7 @@ jobs:
         run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
       - name: Probe licensed nature and animal photos
         env:
-          SAMPLE_PER_GROUP: ${{ inputs.sample_per_theme }}
+          SAMPLE_PER_GROUP: ${{ inputs.sample_per_group }}
         run: node scripts/probe-inaturalist-photos.cjs
       - name: Upload source probe report and sample images
         if: always()

@@ -1,5 +1,5 @@
 /* Portal shell layer — additive styles; legacy game styles remain untouched. */
-body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 #umPortalNav{position:fixed;z-index:85;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(576px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(9,15,32,.92);box-shadow:0 12px 34px rgba(0,0,0,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #umPortalNav[hidden]{display:none!important}
 #umPortalNav button{min-width:0;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:14px;background:transparent;color:#9aa8ca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:inherit;font-size:10px;font-weight:700;line-height:1.1}
@@ -109,7 +109,7 @@ body.um-portal-on #stage{padding:8px 2px calc(110px + env(safe-area-inset-bottom
 /* Wide desktop / 4K portal layout. Keep the game stage responsive rather than stretching individual boards. */
 @media (min-width:1100px){
   #app{width:calc(100vw - 156px);max-width:3600px;margin:0 20px 0 136px;padding-left:24px;padding-right:24px}
-  body.um-portal-on #stage{padding:18px 4px 28px!important;scroll-padding-bottom:28px}
+  body #stage{padding:18px 4px 28px!important;scroll-padding-bottom:28px}
   #umPortalNav{left:18px;top:50%;bottom:auto;transform:translateY(-50%);width:100px;max-height:calc(100dvh - 36px);overflow-y:auto;grid-template-columns:1fr;gap:8px;padding:9px;border-radius:22px}
   #umPortalNav button{min-height:68px;padding:8px 4px;font-size:11px;gap:5px}
   #umPortalNav button span:first-child{font-size:23px}
@@ -457,7 +457,7 @@ body:not([data-game="menu"]) .btn:active,#dock .btn:active{transform:translateY(
  --um-deep-shadow:0 18px 42px rgba(0,0,0,.48);
 }
 html,body{min-height:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
-body.um-portal-on{
+body{
  background-color:#050d25!important;
  background-image:
   radial-gradient(ellipse at 50% -20%,rgba(62,157,255,.28),transparent 52%),
@@ -465,23 +465,23 @@ body.um-portal-on{
   radial-gradient(ellipse at 94% 82%,rgba(126,77,214,.12),transparent 36%),
   linear-gradient(155deg,#06112b 0%,#091b3d 48%,#040b20 100%)!important;
 }
-body.um-portal-on #stage{isolation:isolate}
-body.um-portal-on #stage .card,
-body.um-portal-on #stage .um-home-hero,
-body.um-portal-on #stage .um-game,
-body.um-portal-on #stage .um-action,
-body.um-portal-on #stage .um-portal-btn{
+body #stage{isolation:isolate}
+body #stage .card,
+body #stage .um-home-hero,
+body #stage .um-game,
+body #stage .um-action,
+body #stage .um-portal-btn{
  -webkit-backdrop-filter:blur(12px) saturate(1.18);
  backdrop-filter:blur(12px) saturate(1.18);
 }
-body.um-portal-on #stage .card{
+body #stage .card{
  background:
   linear-gradient(145deg,rgba(43,91,157,.42),transparent 46%),
   linear-gradient(160deg,rgba(20,53,105,.98),rgba(7,25,61,.99) 78%)!important;
  border:1px solid rgba(255,215,130,.42)!important;
  box-shadow:0 13px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,204,102,.14)!important;
 }
-body.um-portal-on #stage .um-home-hero{
+body #stage .um-home-hero{
  position:relative;overflow:hidden;
  background:
   radial-gradient(ellipse at 85% 4%,rgba(87,208,255,.28),transparent 48%),
@@ -489,60 +489,60 @@ body.um-portal-on #stage .um-home-hero{
   linear-gradient(145deg,#174a8b 0%,#102d65 55%,#211e61 100%)!important;
  box-shadow:0 18px 42px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(255,201,91,.18)!important;
 }
-body.um-portal-on #stage .um-home-hero:after{
+body #stage .um-home-hero:after{
  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
  background:linear-gradient(118deg,rgba(255,255,255,.14),transparent 25%,transparent 68%,rgba(255,216,135,.08));
 }
-body.um-portal-on #stage .um-game{
+body #stage .um-game{
  background:
   radial-gradient(ellipse at 18% 0%,rgba(116,213,255,.2),transparent 48%),
   linear-gradient(155deg,#225b9e 0%,#143b79 48%,#0a2351 100%)!important;
  border:1px solid rgba(255,216,128,.66)!important;
  box-shadow:0 5px 0 #071a40,0 13px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,205,100,.18)!important;
 }
-body.um-portal-on #stage .um-game:after{
+body #stage .um-game:after{
  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
  background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 32%,transparent 72%,rgba(255,220,145,.08));
 }
-body.um-portal-on #stage .um-game .gico{filter:drop-shadow(0 5px 5px rgba(0,0,0,.58));}
-body.um-portal-on #stage .um-game b{color:#fff3c9;text-shadow:0 2px 4px rgba(0,0,0,.65);}
-body.um-portal-on #stage button,
-body.um-portal-on #umPortalNav button{
+body #stage .um-game .gico{filter:drop-shadow(0 5px 5px rgba(0,0,0,.58));}
+body #stage .um-game b{color:#fff3c9;text-shadow:0 2px 4px rgba(0,0,0,.65);}
+body #stage button,
+body #umPortalNav button{
  -webkit-tap-highlight-color:transparent;
 }
-body.um-portal-on #stage .um-action,
-body.um-portal-on #stage .um-portal-btn{
+body #stage .um-action,
+body #stage .um-portal-btn{
  box-shadow:0 4px 0 #071a40,0 9px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.23)!important;
 }
-body.um-portal-on #stage .um-portal-btn.primary,
-body.um-portal-on #stage .um-filter button.on{
+body #stage .um-portal-btn.primary,
+body #stage .um-filter button.on{
  background:linear-gradient(180deg,#fff1ad 0%,#ffd66e 36%,#efaa3d 76%,#c77a25 100%)!important;
  border:1px solid #fff0b8!important;
  box-shadow:0 4px 0 #925019,0 10px 18px rgba(0,0,0,.35),inset 0 1px 0 #fff!important;
 }
-body.um-portal-on #top,body.um-portal-on #hud,body.um-portal-on #dock{
+body #top,body #hud,body #dock{
  -webkit-backdrop-filter:blur(16px) saturate(1.2);
  backdrop-filter:blur(16px) saturate(1.2);
 }
-body.um-portal-on #top{box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(255,190,65,.2)!important}
-body.um-portal-on #dock{box-shadow:0 -8px 26px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.26)!important}
-body.um-portal-on img,body.um-portal-on canvas,body.um-portal-on svg{
+body #top{box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(255,190,65,.2)!important}
+body #dock{box-shadow:0 -8px 26px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.26)!important}
+body img,body canvas,body svg{
  image-rendering:auto;
 }
-body.um-portal-on #stage img{max-width:100%;height:auto}
-body.um-portal-on #stage :focus-visible,
-body.um-portal-on #umPortalNav button:focus-visible{
+body #stage img{max-width:100%;height:auto}
+body #stage :focus-visible,
+body #umPortalNav button:focus-visible{
  outline:2px solid #ffe18a!important;outline-offset:3px;
 }
 @media(min-width:900px){
- body.um-portal-on #stage .um-home-hero{box-shadow:0 22px 54px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.28)!important}
- body.um-portal-on #stage .um-game:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 7px 0 #071a40,0 18px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.3)!important}
+ body #stage .um-home-hero{box-shadow:0 22px 54px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.28)!important}
+ body #stage .um-game:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 7px 0 #071a40,0 18px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.3)!important}
 }
 @media(max-width:520px){
- body.um-portal-on #stage{padding-left:8px;padding-right:8px}
- body.um-portal-on #stage .um-home-hero{border-radius:20px!important}
- body.um-portal-on #stage .um-game{border-radius:17px!important}
+ body #stage{padding-left:8px;padding-right:8px}
+ body #stage .um-home-hero{border-radius:20px!important}
+ body #stage .um-game{border-radius:17px!important}
 }
 @media(prefers-reduced-motion:reduce){
- body.um-portal-on #stage *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
+ body #stage *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
 }

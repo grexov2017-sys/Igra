@@ -127,7 +127,7 @@ console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backg
  assert.equal(collection.uniqueCount,100,"jigsaw catalog uses 100 curated server-mirrored images in a theme");
  assert.equal(collection.complete,true,"jigsaw catalog marks a theme complete only after 100 verified items");
  assert.equal(catalogWindow.UMJigsawCatalog.getCount(),1000,"jigsaw catalog count includes all ten 100-image server themes");
- assert.ok(collection.items.every(x=>x.width>=1200&&x.height>=800&&["BY","BY-SA"].includes(x.sourceLicense)&&x.sourceUrl.startsWith("https://")&&/^assets\/generated-art\/puzzles\/nature\/\d{3}\.svg$/.test(x.serverImagePath)&&x.imageUrl===x.serverImagePath&&x.thumbnailUrl===x.serverImagePath&&x.license==="MIT"),"jigsaw catalog retains source attribution while serving deterministic project-owned SVG paths with project license metadata");
+ assert.ok(collection.items.every(x=>x.width===1200&&x.height===800&&x.sourceLicense===undefined&&x.sourceUrl===""&&/^assets\\/generated-art\\/puzzles\\/nature\\/\\d{3}\\.svg$/.test(x.serverImagePath)&&x.imageUrl===x.serverImagePath&&x.thumbnailUrl===x.serverImagePath&&x.license==="MIT"),"jigsaw catalog serves original project-owned SVG illustrations without internet source attribution");
  assert.equal(catalogWindow.fetchCalls,0,"puzzle catalog must not contact external image APIs at runtime");
  console.log("Jigsaw catalog: 100 curated server-mirrored high-resolution images, attribution and no external API traffic verified.");
 })().catch(function(error){console.error(error);process.exitCode=1;});

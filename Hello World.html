@@ -9859,8 +9859,13 @@ s.bezierCurveTo(.140,.900,.060,.968,-.020,.986);
 s.closePath();
 var g=new T3.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:7,curveSegments:32});
 g.translate(0,0,-.0575);g.scale(H,H,H);g.computeVertexNormals();return g;}
-function knEar(H){var s=new T3.Shape();s.moveTo(-.026,0);s.lineTo(.028,.008);s.lineTo(.004,.118);s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:2});
+function knEar(H){var s=new T3.Shape();
+s.moveTo(-.026,.004);
+s.bezierCurveTo(-.050,.064,-.040,.164,.012,.218);
+s.bezierCurveTo(.042,.158,.036,.074,.028,.010);
+s.bezierCurveTo(.012,-.008,-.010,-.012,-.026,.004);
+s.closePath();
+var g=new T3.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:6,curveSegments:24});
 g.translate(0,0,-.015);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function buildGeo(){if(GEO)return GEO;
 GEO={1:[lathe(pawnP(),KH*REL[1])],

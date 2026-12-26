@@ -77,14 +77,19 @@ async function main() {
     const params = new URLSearchParams({
       taxonKey: String(group.taxonKey), mediaType: "StillImage",
       basisOfRecord: "HUMAN_OBSERVATION", hasCoordinate: "true",
-      limit: "100", offset: "0", facet: "false"
+      limit: "300", offset: "0", facet: "false"
     });
     params.append("license", "CC0_1_0");
     params.append("license", "CC_BY_4_0");
+    params.append("license", "CC_BY_SA_4_0");
     process.stdout.write("GBIF search " + group.label + " (taxonKey " + group.taxonKey + ")\\n");
-    const listing = await getJson(API + "?" + params.toString());
-    for (const occurrence of listing.results || []) {
-      if (results.filter(x => x.group === group.label).length >= SAMPLE_PER_GROUP) break;
+    for (let offset = 0; offset < 1500 && results.filter(x => x.group === group.label).length < SAMPLE_PER_GROUP; offset += 300) {
+      params.set("offset", String(offset));
+      const listing = await getJson(API + "?" + params.toString());
+      const occurrences = Array.isArray(listing.results) ? listing.results : [];
+      if (!occurrences.length) break;
+      for (const occurrence of occurrences) {
+        if (results.filter(x => x.group === group.label).length >= SAMPLE_PER_GROUP) break;
       const mediaItems = Array.isArray(occurrence.media) ? occurrence.media : [];
       for (let i = 0; i < mediaItems.length; i++) {
         if (results.filter(x => x.group === group.label).length >= SAMPLE_PER_GROUP) break;
@@ -122,6 +127,8 @@ async function main() {
           if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
         }
       }
+      }
+      if (occurrences.length < 300) break;
     }
     process.stdout.write("Group total " + group.label + ": " + results.filter(x => x.group === group.label).length + "/" + SAMPLE_PER_GROUP + "\\n");
   }

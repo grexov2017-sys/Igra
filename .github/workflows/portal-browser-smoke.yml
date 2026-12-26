@@ -116,8 +116,8 @@ jobs:
       - name: Commit verified standalone distribution
         if: github.event_name == 'push' && github.ref == 'refs/heads/work/um-smart-brain-clean-2026-12-26'
         run: |
-          git fetch origin redesign/portal-foundation
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/redesign/portal-foundation)" ]; then
+          git fetch origin "$GITHUB_REF_NAME"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$GITHUB_REF_NAME")" ]; then
             echo "Branch advanced during smoke tests; a later run will publish the current bundle."
             exit 0
           fi
@@ -129,4 +129,4 @@ jobs:
             exit 0
           fi
           git commit -m "build: publish verified standalone Igra distribution [skip ci]"
-          git push origin HEAD:refs/heads/redesign/portal-foundation
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

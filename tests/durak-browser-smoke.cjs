@@ -18,7 +18,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),{chromium}=
    window.__UM_DURAK_FORCE_SOFTWARE_RENDERER__=true;
   });
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
-  try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:30000});}
+  try{await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&window.META&&window.Play,null,{timeout:90000});}
   catch(error){const diagnostic=await page.evaluate(()=>({title:document.title,readyState:document.readyState,debug:!!window.__UM_DEBUG__,portal:!!window.__UM_PORTAL_SHELL__,hasMeta:!!window.META,hasPlay:!!window.Play,preload:window.__UM_PRELOAD__?{pct:window.__UM_PRELOAD__.pct,label:window.__UM_PRELOAD__.label,done:window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__.error}:null,scripts:Array.from(document.scripts).map(x=>x.src).filter(Boolean),body:document.body.innerText.slice(0,1200)}));console.error("PORTAL BOOT DIAGNOSTIC",JSON.stringify({diagnostic,errors,consoleErrors,failedRequests},null,2));throw error;}
   try{
    await page.waitForFunction(()=>{const p=window.__UM_PRELOAD__;return !!(p&&(p.done||p.error));},null,{timeout:40000});

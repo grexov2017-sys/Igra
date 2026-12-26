@@ -94,7 +94,7 @@ vm.runInNewContext(source,{window,document:{baseURI:"https://game.example/"},Pro
  const incompletePuzzleWindow={location:{protocol:"https:",origin:"https://game.example",href:"https://game.example/index.html"},URL,AbortController,setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,UMJigsawCommonsSeed:{target:1000,themes:{nature:puzzleSeed.themes.nature}},
   fetch:async(url)=>String(url).endsWith("manifest.json")?({ok:true,json:async()=>({version:1,images:{},audio:{music:{},victory:{},sfx:{}},games:{}})}):({ok:true,arrayBuffer:async()=>new ArrayBuffer(128)})};
  vm.runInNewContext(source,{window:incompletePuzzleWindow,document:{baseURI:"https://game.example/"},Promise,Object,Array,Number,Math,String,URL});
- await assert.rejects(incompletePuzzleWindow.UMAssets.preloadGame("jigsaw"),/complete 1,000-image server catalog/,"incomplete puzzle catalog blocks launch");
+ await assert.rejects(incompletePuzzleWindow.UMAssets.preloadGame("jigsaw"),/Каталог пазлов повреждён/,"incomplete puzzle catalog blocks launch");
 
  const fileWindow={location:{protocol:"file:"},setTimeout,clearTimeout,Image:FakeImage,Audio:FakeAudio,matchMedia:()=>({matches:false})};
  vm.runInNewContext(fs.readFileSync("games/resource-manager.js","utf8"),{window:fileWindow,document:{},Promise,Object,Array,Number,Math,String});

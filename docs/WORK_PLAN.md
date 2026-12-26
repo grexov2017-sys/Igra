@@ -2452,3 +2452,10 @@ Release gate remains closed: populate and verify the server bucket, design least
 - [x] Extend the 3,000-level campaign test to verify deterministic generation, reciprocal paths, unique layouts, material worlds, six-direction masks and reachability of each tile orientation.
 - [ ] Complete the current static CI and mobile browser smoke after the generator syntax correction; inspect screenshots and run a real touch-device playthrough before publishing the test build.
 - [ ] Finish animated material-specific motion and visual QA for large boards on mobile and desktop.
+
+### Generated art hosting and local cache (26.12.2026)
+- [x] Add a reproducible asset build that exports 1,000 original puzzle SVG illustrations (10 themes × 100) and 21 reusable object-art SVG templates for Pattern.
+- [x] Point the multi-file puzzle and Pattern renderers at same-origin hosted SVG files; keep the standalone build self-contained with generated SVG fallback.
+- [x] Add persistent Cache API warmup (`um-generated-art-v1`) when the user opens Jigsaw or Pattern; six concurrent downloads, deduplicated warmup per game session.
+- [ ] Run the asset generator in CI, verify every file and SHA-256, and publish the generated asset directory to the working branch.
+- [ ] Confirm browser offline replay after cache warmup and verify all puzzle images decode at runtime.

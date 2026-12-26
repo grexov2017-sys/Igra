@@ -2166,3 +2166,13 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Portal Static #51932080213 on commit 126b4a67 completed SUCCESS. Mobile Browser Smoke #51932080236 remained in progress at the 39-entry multi-file catalogue check.
 - Durak 3D isolated browser smoke #51932192215 on commit 56607188 passed rules/adapter and standalone structure checks; its real browser step for multi-file and standalone gameplay is still running, so gameplay acceptance is not yet confirmed.
 - Read-only Supabase Storage inventory for bucket game-assets returned total_objects=0, puzzle_objects=0, site_asset_objects=0, vendor_objects=0. Missing MP3, water textures, 3D asset images and puzzle images are therefore still unpublished. No Storage writes or production changes were made.
+
+
+## Full portal logic and visual pass — 2026-12-26
+
+- Portal Static #51932501074: SUCCESS, all 74 configured CI steps passed.
+- Portal Mobile Browser Smoke #51932501044: SUCCESS. All 38 launchable ORDER entries were checked in both multi-file and standalone builds; 76 screenshots were uploaded for visual review.
+- Durak 3D isolated browser smoke #51932501053: SUCCESS in both builds, including offline bot gameplay, card conservation, WebGL render budget, touch/pinch guards and host catalog exit.
+- Screenshot review found broken-image alt text on the jigsaw board when Storage has no real photo. Added a visible empty-state message and kept all pieces disabled until a real image loads.
+- Added previously unreferenced physics, winter-stage, visual-shell, chess-knight, Sea Battle ship-art, coloring, Snake speed, Tic Tac Toe, story-campaign and Slovolov API tests to the static workflow. The new CI rerun is pending.
+- See docs/PROJECT_TEST_MATRIX.md for exact coverage and remaining acceptance boundaries. Automated Chromium screenshots do not replace physical Android testing or human aesthetic review; puzzle photos remain unavailable until actual Storage objects exist.

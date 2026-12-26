@@ -505,18 +505,18 @@ draw:function(S){
  var workspace=E("div"),board=E("div"),tray=E("div"),pieceLayer=E("div"),cell=1,boardPx=1,moveLabel=E("span","chip","Перемещений: "+S.moves),groupLabel=E("span","chip","Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size);
  workspace.setAttribute("data-jigsaw-workspace","true");workspace.style.cssText="position:relative;width:min(100%,460px);aspect-ratio:5/3;margin:14px auto 10px;touch-action:pan-y;user-select:none";
  board.setAttribute("data-jigsaw-board","true");board.style.cssText="position:absolute;left:0;top:0;width:60%;height:100%;aspect-ratio:1;border:2px solid #22d3ee;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#10182e,#172344);box-shadow:0 8px 22px #0008";
- var ghost=E("img");ghost.alt="Образец изображения пазла";ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".18")+";pointer-events:none";var catalogStatus=null;
+ var ghost=E("img");ghost.alt="";ghost.setAttribute("aria-hidden","true");ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".18")+";pointer-events:none";var emptyState=E("div","note","Фото ещё не загружено");emptyState.setAttribute("data-jigsaw-empty-state","true");emptyState.setAttribute("role","status");emptyState.setAttribute("aria-live","polite");emptyState.style.cssText="position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:#93a1c9;font-weight:800;line-height:1.35;pointer-events:none";var catalogStatus=null;
  function setPuzzleImage(item){
-  S.image=item||null;imageReady=false;
-  if(!item){uri="";ghost.removeAttribute("src");showCredits(null);paintPieces();return;}
+  S.image=item||null;imageReady=false;emptyState.style.display="flex";
+  if(!item){uri="";ghost.removeAttribute("src");emptyState.textContent="Фото ещё не загружено. Уровень пока недоступен.";showCredits(null);paintPieces();return;}
   uri=item.imageUrl;
   var probe=new Image();
-  probe.onload=function(){if(S.image!==item)return;imageReady=true;ghost.src=uri;paintPieces();};
-  probe.onerror=function(){if(S.image!==item)return;S.image=null;S.imageIndex=-1;uri="";ghost.removeAttribute("src");showCredits(null);if(catalogStatus)catalogStatus.textContent="Фото ещё не загружено в игровой сервер. Этот уровень пока недоступен.";paintPieces();};
+  probe.onload=function(){if(S.image!==item)return;imageReady=true;ghost.src=uri;emptyState.style.display="none";paintPieces();};
+  probe.onerror=function(){if(S.image!==item)return;S.image=null;S.imageIndex=-1;uri="";ghost.removeAttribute("src");emptyState.style.display="flex";emptyState.textContent="Фото ещё не загружено. Уровень пока недоступен.";showCredits(null);if(catalogStatus)catalogStatus.textContent="Фото ещё не загружено в игровой сервер. Этот уровень пока недоступен.";paintPieces();};
   probe.src=uri;
  }
 board.appendChild(ghost);
- var boardGrid=E("div");boardGrid.style.cssText="position:absolute;inset:0;background-image:linear-gradient(#22d3ee33 1px,transparent 1px),linear-gradient(90deg,#22d3ee33 1px,transparent 1px);background-size:"+100/S.n+"% "+100/S.n+"%;pointer-events:none";board.appendChild(boardGrid);
+ var boardGrid=E("div");boardGrid.style.cssText="position:absolute;inset:0;background-image:linear-gradient(#22d3ee33 1px,transparent 1px),linear-gradient(90deg,#22d3ee33 1px,transparent 1px);background-size:"+100/S.n+"% "+100/S.n+"%;pointer-events:none";board.appendChild(boardGrid);board.appendChild(emptyState);
  tray.setAttribute("data-jigsaw-tray","true");tray.style.cssText="position:absolute;left:62%;top:0;width:38%;height:100%;border:1px dashed #53658e;border-radius:12px;background:radial-gradient(#26345e 1px,transparent 1px),linear-gradient(145deg,#10182e,#0a1021);background-size:12px 12px,auto";
  pieceLayer.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:visible";
  workspace.appendChild(board);workspace.appendChild(tray);workspace.appendChild(pieceLayer);

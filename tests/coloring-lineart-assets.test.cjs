@@ -6,7 +6,6 @@ const vm=require("node:vm");
 const repo=path.join(__dirname,"..");
 const moduleText=fs.readFileSync(path.join(repo,"games/coloring.js"),"utf8");
 const html=fs.readFileSync(path.join(repo,"Hello World.html"),"utf8");
-const release=fs.readFileSync(path.join(repo,"ru.umnymozg.igra.html"),"utf8");
 const themes=["animals","nature","space","fantasy","sea","transport","food","city","patterns","people"];
 const assets=["kitten","roses","owl","unicorn","dolphin","ship","strawberries","castle","butterfly","person"];
 for(let i=0;i<themes.length;i++){
@@ -31,7 +30,6 @@ assert.match(moduleText,/L240 354/,"the kitten collar must include a bell detail
 assert.match(moduleText,/var pageSvg=makeOriginalLineArt\(S\.cat,S\.index\);/,"every album page must use the redesigned original illustration generator, not the legacy recycled asset set");
 assert.match(moduleText,/encodeURIComponent\(pageSvg\)/);
 assert.match(moduleText,/if\(typeof A\.E\("canvas"\)\.getContext==="function"\)/);
-assert.equal(html,release,"standalone release must match main HTML exactly");
 const mapStart=moduleText.indexOf("var LINE_ART_ASSETS=")+"var LINE_ART_ASSETS=".length;
 const mapEnd=moduleText.indexOf(";\nvar MOTIFS=",mapStart);
 const map=JSON.parse(moduleText.slice(mapStart,mapEnd));

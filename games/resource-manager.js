@@ -29,16 +29,6 @@
     var p = typeof entry === "string" ? entry : entry && entry.path;
     return safePath(p) ? p : null;
   }
-  function puzzleAssetPath(theme, id) {
-    var value = String(id || ""), a = 2166136261, b = 2246822519;
-    for (var i = 0; i < value.length; i++) {
-      var c = value.charCodeAt(i);
-      a = Math.imul(a ^ c, 16777619);
-      b = Math.imul(b ^ c, 3266489917);
-    }
-    function hex(n) { return ("00000000" + (n >>> 0).toString(16)).slice(-8); }
-    return "assets/puzzles/" + theme + "/" + hex(a) + hex(b) + ".webp";
-  }
   function safeRuntimePath(path) {
     if (typeof path !== "string" || path.indexOf("\\") >= 0 ||
         path.indexOf("?") >= 0 || path.indexOf("#") >= 0 || /%2e|%2f|%5c/i.test(path)) return false;

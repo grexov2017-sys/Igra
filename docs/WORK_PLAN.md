@@ -2460,3 +2460,13 @@ Release gate remains closed: populate and verify the server bucket, design least
 - [x] Add generated-art build + SHA-256 verification to the server-publish workflow before upload; the workflow now creates all 1,000 puzzle SVGs and 21 Pattern SVGs before publishing the complete `assets/` tree.
 - [ ] Run the server-publish workflow with a valid Supabase service-role credential; verify public HTTP access to every generated SVG and the uploaded site entry point.
 - [ ] Confirm browser offline replay after cache warmup and verify all puzzle images decode at runtime.
+
+
+## 2026-12-26 — параллельный проход и исправление CI
+- [x] Параллельно запущены проверки статического проекта и мобильного браузерного сценария; не ждать завершения одного направления для анализа другого.
+- [x] Устранено несоответствие теста каталога пазлов: проверка теперь ожидает детерминированные относительные пути `assets/puzzles/<theme>/<hash>.webp`, которые создаёт текущий каталог Commons, вместо устаревшего жёстко заданного URL Supabase.
+- [ ] Подтвердить повторный проход `Verify five restored game engines and rules` после исправления теста.
+- [ ] Дождаться мобильного smoke-теста: запуск портала, каталог из 40 игр, переходы и мобильное отображение.
+- [ ] Завершить визуальную браузерную проверку 2D/3D шахматного коня и игровых сцен на узком экране.
+- [ ] Выполнить серверную публикацию ресурсов и проверить HTTP-доступность всех файлов; не считать генерацию равной публикации.
+- [ ] Продолжать независимые проверки механик, интерфейсов, ресурсов и уровней оставшихся игр параллельными наборами тестов.

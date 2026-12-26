@@ -252,6 +252,18 @@ async function main() {
   const startedAt = Date.now();
   process.stdout.write("Starting puzzle mirror: " + items.length + " images; resumable local files will be reused.\n");
   const manifestItems = new Array(items.length);
+  const previousManifestPath = path.join(ROOT, "assets/puzzles/manifest.partial.json");
+  const previousCompletePath = path.join(ROOT, "assets/puzzles/manifest.json");
+  const previousPath = fs.existsSync(previousManifestPath) ? previousManifestPath : previousCompletePath;
+  let previousItems = new Map();
+  if (fs.existsSync(previousPath)) {
+    try {
+      const previous = JSON.parse(fs.readFileSync(previousPath, "utf8"));
+      if (Array.isArray(previous.items)) previousItems = new Map(previous.items.map(entry => [entry.id, entry]));
+    } catch (error) {
+      process.stdout.write("Previous puzzle manifest could not be reused; files without verified records will be downloaded again.\\n");
+    }
+  }
   const failures = new Map();
   async function worker() {
     while (true) {
@@ -263,15 +275,30 @@ async function main() {
       fs.mkdirSync(path.dirname(out), { recursive: true });
       let result;
       if (fs.existsSync(out) && fs.statSync(out).size > 128) {
-        result = { buffer: fs.readFileSync(out), width: item.width, height: item.height };
-      } else {
+        const buffer = fs.readFileSync(out);
+        const prior = previousItems.get(item.id);
+        const verified = prior && Number(prior.bytes) === buffer.length &&
+          /^[a-f0-9]{64}$/.test(String(prior.sha256 || "")) &&
+          crypto.createHash("sha256").update(buffer).digest("hex") === prior.sha256;
+        if (verified) {
+          const sourceMeta = prior.provider && prior.provider !== "Wikimedia Commons" ? {
+            title: prior.title, creator: prior.creator, creatorUrl: prior.creatorUrl,
+            sourceUrl: prior.sourceUrl, license: prior.license, licenseVersion: prior.licenseVersion,
+            licenseUrl: prior.licenseUrl, provider: prior.provider, attribution: prior.attribution
+          } : null;
+          result = { buffer, width: Number(prior.width) || item.width, height: Number(prior.height) || item.height, sourceMeta };
+        } else {
+          fs.unlinkSync(out);
+        }
+      }
+      if (!result) {
         try {
           await sleep(1000);
           result = await fetchImage(item);
           fs.writeFileSync(out, result.buffer);
         } catch (error) {
           failures.set(item.id, { item, message: error.message || String(error), attempts: 1 });
-          process.stdout.write("QUEUED FOR RETRY " + item.id + ": " + (error.message || error) + "\n");
+          process.stdout.write("QUEUED FOR RETRY " + item.id + ": " + (error.message || error) + "\\n");
           continue;
         }
       }

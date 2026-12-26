@@ -9846,15 +9846,18 @@ if(x>.14)f=1-.40*Math.min(1,(x-.14)/.34);
 if(x>-.06&&x<.17&&y>.62)f*=1.10;
 pos.setZ(i,z*f);}
 pos.needsUpdate=true;g.scale(H,H,H);g.computeVertexNormals();return g;}
-function knMane(H){var crest=[[-.020,.986],[-.086,.916],[-.126,.812],[-.186,.700],[-.232,.560],[-.238,.430],[-.196,.320],[-.170,.252]];
-var s=new T3.Shape();s.moveTo(crest[0][0],crest[0][1]);
-for(var i=1;i<crest.length;i++)s.lineTo(crest[i][0],crest[i][1]);
-var teeth=9;
-for(var k=teeth;k>=0;k--){var t=k/teeth,idx=t*(crest.length-1),i0=Math.floor(idx),i1=Math.min(crest.length-1,i0+1),f=idx-i0;
-var x=crest[i0][0]+(crest[i1][0]-crest[i0][0])*f,y=crest[i0][1]+(crest[i1][1]-crest[i0][1])*f;
-var out=(k%2===0)?.078:.036;s.lineTo(x-out,y+(k%2===0?.016:-.016));}
+function knMane(H){var s=new T3.Shape();
+s.moveTo(-.020,.986);
+s.bezierCurveTo(-.112,.918,-.194,.790,-.238,.646);
+s.bezierCurveTo(-.282,.502,-.274,.368,-.198,.252);
+s.bezierCurveTo(-.132,.344,-.108,.446,-.124,.548);
+s.bezierCurveTo(-.052,.474,.006,.382,.036,.286);
+s.bezierCurveTo(.112,.410,.120,.548,.088,.662);
+s.bezierCurveTo(.174,.590,.226,.494,.246,.402);
+s.bezierCurveTo(.278,.548,.254,.682,.196,.794);
+s.bezierCurveTo(.140,.900,.060,.968,-.020,.986);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:2,curveSegments:8});
+var g=new T3.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:7,curveSegments:32});
 g.translate(0,0,-.0575);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function knEar(H){var s=new T3.Shape();s.moveTo(-.026,0);s.lineTo(.028,.008);s.lineTo(.004,.118);s.closePath();
 var g=new T3.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:2});

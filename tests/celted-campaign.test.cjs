@@ -15,6 +15,9 @@ for(let level=1;level<=3000;level++){
  assert.equal(x.tiles.length,x.cells.length,"tile count at "+level);
  assert.deepEqual(Array.from(x.tiles,t=>t.id),Array.from(y.tiles,t=>t.id),"seed determinism at "+level);
  assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
+ assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
+ assert(x.tiles.some((t,i)=>t.mask!==x.target[t.id].mask)||level<8,"higher-level tiles include rotational scrambles at "+level);
+ assert(x.tiles.every(t=>Number.isInteger(t.mask)&&t.mask>=0&&t.mask<64),"six-direction connection mask at "+level);
  assert(x.tiles.some((t,i)=>t.id!==i),"level must start scrambled at "+level);
  const work=x.tiles.map(t=>t.id);for(let i=0;i<work.length;i++)if(work[i]!==i){const j=work.indexOf(i);[work[i],work[j]]=[work[j],work[i]];}assert(work.every((id,i)=>id===i),"every scramble is solvable by swaps at "+level);
  sizes.add(x.cells.length);boards.add(x.tiles.map(t=>t.id).join(","));patterns.add(x.target.map(t=>t.mask+":"+t.variant+":"+t.tone).join("."));
@@ -28,4 +31,8 @@ for(let level=1;level<=3000;level++){
 assert.deepEqual(Array.from(sizes).sort((a,b)=>a-b),[7,19,37,61,91]);
 assert.equal(patterns.size,3000,"every level must have a unique visible target pattern");
 assert.equal(boards.size,3000,"every level must have a unique shuffled layout");
+assert(src.includes("function rotateTile(i,dir)"),"tiles support six-way rotation");
+assert(src.includes("⟳ Повернуть"),"rotation is available in the touch UI");
+assert(src.includes("var CT_THEMES=["),"procedural material theme library exists");
+for(const material of ["Лава","Океан","Лёд","Лес","Кристалл","Золото","Северное сияние","Аметист","Рубин","Жемчуг","Космос","Янтарь"])assert(src.includes('name:"'+material+'"'),"missing material world: "+material);
 console.log("Celted campaign passed: 3000 deterministic levels, 5 board sizes, reciprocal paths, 3000 unique target patterns and shuffles.");

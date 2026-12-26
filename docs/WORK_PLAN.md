@@ -2365,3 +2365,11 @@ Release gate remains closed: populate and verify the server bucket, design least
 - У uploader остаётся отдельный блокер: GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY ранее был проверен как publishable-ключ, а не service-role secret. Не публиковать секрет в чате и не обходить проверку.
 - Новые Portal Static/Mobile и Durak isolated browser smoke для коммитов aedd7719, 17e1240a и последующих документационных обновлений находятся в CI; фиксировать итог только после завершения всех нужных jobs.
 - Следующий шаг: получить итоговый Durak browser smoke; проверить последний mobile smoke; затем запустить обновлённый mirror workflow вручную с подтверждением DOWNLOAD-1000 после исправления Actions secret. Не ослаблять preload gate и не считать метаданные/локальные отчёты опубликованными изображениями.
+
+
+### Дополнение — CSP автономной версии Durak 3D (2026-12-26)
+
+- Повторный smoke после исправления Playwright ожидания показал точную причину отказа standalone: родительская CSP портала не разрешала data: в script-src. В multi-file режиме Three.js загружался с локального файла, а standalone использовал встроенный data:text/javascript;base64 модуль, который блокировался унаследованной политикой iframe.
+- В Hello World.html добавлен data: только в script-src родительской CSP; собственная CSP games/durak-vip.html и так расширялась builder-ом. Добавлена регрессия в tests/standalone-build.test.cjs, проверяющая CSP внешней страницы.
+- Первый запуск новой регрессии выявил ошибку в самом regex теста (лишнее экранирование \b), исправлено в commit 3929832fd20ba4825fd7021518028db7f2717f5e. Браузерное подтверждение CSP fix ещё ожидается.
+- Следующий шаг: получить зелёные Portal Static и Durak isolated browser smoke на commit 3929832f; проверить standalone iframe, локальный Three.js, offline-партию и выход обратно в каталог.

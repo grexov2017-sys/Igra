@@ -161,9 +161,14 @@ async function fetchImage(item) {
   // request per catalog item and avoids global Wikimedia rate-limit stalls.
   try {
     const alternatives = await getOpenversePool(item.theme);
-    const poolStart = openverseCursors.get(item.theme) || 0;
-    for (let i = poolStart; i < alternatives.length; i++) {
-      addCandidate(alternatives[i].originalImageUrl, "Openverse " + alternatives[i].provider, { ...alternatives[i], poolIndex: i });
+    // Reserve one distinct image synchronously per catalog entry. Workers
+    // share this cursor, so reserving a range before downloading prevents
+    // duplicate Openverse photos when CONCURRENCY > 1.
+    const poolIndex = openverseCursors.get(item.theme) || 0;
+    if (poolIndex < alternatives.length) {
+      const row = alternatives[poolIndex];
+      addCandidate(row.originalImageUrl, "Openverse " + row.provider, { ...row, poolIndex });
+      openverseCursors.set(item.theme, poolIndex + 1);
     }
   } catch (error) {
     process.stdout.write("Openverse alternatives unavailable for " + item.theme + ": " + error.message + "\\n");

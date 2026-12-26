@@ -3421,7 +3421,7 @@ if(!live(S))return;
 S.g=S.start.slice();S.moves=0;S.hist=[];S.cursor=0;
 G.lights.refresh(S);Snd.click();G.lights.draw(S);
 toast("Поле возвращено к началу");},
-draw:function(S){view(S,function(){
+draw:function(S){if(window.UMAssets&&window.UMAssets.cacheGeneratedArt&&!S._artCacheStarted){S._artCacheStarted=true;window.UMAssets.cacheGeneratedArt("patterns");}view(S,function(){
 var n=S.n,px=UM13.boxPx(n,94,8,150);
 var c=panel("Погаси все лампы: нажатие переключает клетку и её соседей","Ходов: 0");
 var g=E("div","grid");

@@ -2412,3 +2412,14 @@ Release gate remains closed: populate and verify the server bucket, design least
 
 - Portal Static run #51937211086 failed at tests/sea-ship-art.test.cjs:14 because the existing Sea Battle renderer does not emit the sculpted-hull class/gradient structure required by its test. This is unrelated to the portal CSS-only theme commit, but remains a genuine blocker to a green full static suite. Fix renderer and regression contract in a separate change; do not weaken the test.
 - Portal Mobile Browser Smoke #51937211131 was still running at the last check; wait for its final status before accepting the visual shell change.
+
+
+### New art and visual quality work — 2026-12-26
+
+- [x] Replace simplified Sea Battle ship SVG renderer with sculpted fleet artwork for all sizes/states/orientations; 16 local combinations verified.
+- [x] Replace Pattern emoji themes with 21 bespoke vector object illustrations and deterministic per-level colour variants; add CI test.
+- [x] Generate 1,000 unique offline puzzle illustrations (100 each in 10 categories), 1200×800 SVG, self-contained data URIs; local check verifies unique count and zero network requests.
+- [x] Refine global portal theme with dimensional surfaces, light reflections, gold-metal primary actions, readable typography, focus states, responsive mobile spacing and reduced-motion support.
+- [ ] Wait for latest Portal Static CI run #51938760477 and fix any remaining failures.
+- [ ] Complete mobile browser screenshots and visual acceptance for each game board, shop, profile, dialogs and settings. Do not equate global CSS completion with full-project visual completion.
+- [ ] Optional next stage: replace procedural puzzle illustrations with a verified 1,000-photo licensed set and upload it to Supabase Storage. Current `game-assets/puzzles/` object count was verified as zero; the runtime no longer depends on those missing objects.

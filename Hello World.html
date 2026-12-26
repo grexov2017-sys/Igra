@@ -4110,8 +4110,8 @@ var CROSS_BANK=[
 {w:"СУГРОБ",c:"Нанесло снега"},{w:"ВЬЮГА",c:"Снежный ветер"},{w:"СОСУЛЬКА",c:"Ледяная морковка"}];
 /* === 🎮 Узоры (Pattern) === */
 function patternObjectSvg(type,index){
-var palettes=[["#ffd66b","#c27b24","#fff0b0"],["#8ee5ff","#2876bd","#e5fbff"],["#d7a4ff","#7442bb","#f5e8ff"],["#ff9bb5","#b83261","#ffe5ee"],["#8ee0bb","#267b58","#e1fff1"]];
-var p=palettes[index%palettes.length],body="";
+var hue=((Number(index)||0)*47+37)%360;
+var p=["hsl("+hue+",84%,69%)","hsl("+((hue+200)%360)+",64%,34%)","hsl("+((hue+45)%360)+",100%,94%)"],body="";
 switch(type){
 case "crown":body='<path d="M14 54 L8 22 L27 37 L40 12 L53 37 L72 20 L66 54Z" fill="'+p[0]+'" stroke="'+p[1]+'" stroke-width="4" stroke-linejoin="round"/><rect x="17" y="58" width="48" height="9" rx="4" fill="'+p[1]+'"/><circle cx="40" cy="12" r="5" fill="'+p[2]+'"/>';break;
 case "compass":body='<circle cx="40" cy="40" r="31" fill="'+p[0]+'" stroke="'+p[1]+'" stroke-width="5"/><circle cx="40" cy="40" r="23" fill="none" stroke="'+p[2]+'" stroke-width="2"/><path d="M40 14 L47 40 L40 66 L33 40Z" fill="'+p[1]+'"/><path d="M40 14 L47 40 L40 40Z" fill="'+p[2]+'"/>';break;
@@ -4138,32 +4138,32 @@ case "trophy":body='<path d="M25 13 H55 V38 Q55 58 40 58 Q25 58 25 38Z" fill="'+
 return '<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false" style="width:82%;height:82%;overflow:visible;filter:drop-shadow(0 3px 3px #07152f88)">'+body+'</svg>';
 }
 var PAT_TH=[
-{name:"Корона",n:"Корона",i:patternObjectSvg("crown",0),bg:"linear-gradient(145deg,#fff0a5,#c47c22)"},
-{name:"Компас",n:"Компас",i:patternObjectSvg("compass",1),bg:"linear-gradient(145deg,#8ee5ff,#235f9e)"},
-{name:"Алмаз",n:"Алмаз",i:patternObjectSvg("diamond",2),bg:"linear-gradient(145deg,#d9f4ff,#6044ad)"},
-{name:"Часы",n:"Часы",i:patternObjectSvg("watch",3),bg:"linear-gradient(145deg,#ffd0a0,#a34a55)"},
-{name:"Бабочка",n:"Бабочка",i:patternObjectSvg("butterfly",4),bg:"linear-gradient(145deg,#e7c7ff,#6d36ad)"},
-{name:"Шахматный конь",n:"Шахматный конь",i:patternObjectSvg("knight",0),bg:"linear-gradient(145deg,#dce9ff,#344b82)"},
-{name:"Автомобиль",n:"Автомобиль",i:patternObjectSvg("car",1),bg:"linear-gradient(145deg,#ffcf78,#a43d46)"},
-{name:"Фотоаппарат",n:"Фотоаппарат",i:patternObjectSvg("camera",2),bg:"linear-gradient(145deg,#d3e6f4,#394e68)"},
-{name:"Парусник",n:"Парусник",i:patternObjectSvg("ship",3),bg:"linear-gradient(145deg,#9ce8ff,#1c5988)"},
-{name:"Фонарь",n:"Фонарь",i:patternObjectSvg("lantern",4),bg:"linear-gradient(145deg,#ffe8a0,#9a5a27)"},
-{name:"Воздушный шар",n:"Воздушный шар",i:patternObjectSvg("balloon",0),bg:"linear-gradient(145deg,#ffc6dc,#9b3c78)"},
-{name:"Чашка кофе",n:"Чашка кофе",i:patternObjectSvg("coffee",1),bg:"linear-gradient(145deg,#eac49c,#74462f)"},
-{name:"Подсолнух",n:"Подсолнух",i:patternObjectSvg("sunflower",2),bg:"linear-gradient(145deg,#ffe58b,#9d651b)"},
-{name:"Подарок",n:"Подарок",i:patternObjectSvg("gift",3),bg:"linear-gradient(145deg,#ffb4c8,#9c3156)"},
-{name:"Сова",n:"Сова",i:patternObjectSvg("owl",4),bg:"linear-gradient(145deg,#c8dcff,#4d568d)"},
-{name:"Ракушка",n:"Ракушка",i:patternObjectSvg("shell",0),bg:"linear-gradient(145deg,#b6f1e7,#2e797d)"},
-{name:"Гитара",n:"Гитара",i:patternObjectSvg("guitar",1),bg:"linear-gradient(145deg,#ffd09a,#86401f)"},
-{name:"Ракета",n:"Ракета",i:patternObjectSvg("rocket",2),bg:"linear-gradient(145deg,#c8d6ff,#42419b)"},
-{name:"Телескоп",n:"Телескоп",i:patternObjectSvg("telescope",3),bg:"linear-gradient(145deg,#d7eaff,#425b87)"},
-{name:"Ключ",n:"Ключ",i:patternObjectSvg("key",4),bg:"linear-gradient(145deg,#f9df9b,#9d6d25)"},
-{name:"Кубок",n:"Кубок",i:patternObjectSvg("trophy",0),bg:"linear-gradient(145deg,#ffe99a,#a66a1f)"}];
+{name:"Корона",n:"Корона",type:"crown",i:patternObjectSvg("crown",0),bg:"linear-gradient(145deg,#fff0a5,#c47c22)"},
+{name:"Компас",n:"Компас",type:"compass",i:patternObjectSvg("compass",1),bg:"linear-gradient(145deg,#8ee5ff,#235f9e)"},
+{name:"Алмаз",n:"Алмаз",type:"diamond",i:patternObjectSvg("diamond",2),bg:"linear-gradient(145deg,#d9f4ff,#6044ad)"},
+{name:"Часы",n:"Часы",type:"watch",i:patternObjectSvg("watch",3),bg:"linear-gradient(145deg,#ffd0a0,#a34a55)"},
+{name:"Бабочка",n:"Бабочка",type:"butterfly",i:patternObjectSvg("butterfly",4),bg:"linear-gradient(145deg,#e7c7ff,#6d36ad)"},
+{name:"Шахматный конь",n:"Шахматный конь",type:"knight",i:patternObjectSvg("knight",0),bg:"linear-gradient(145deg,#dce9ff,#344b82)"},
+{name:"Автомобиль",n:"Автомобиль",type:"car",i:patternObjectSvg("car",1),bg:"linear-gradient(145deg,#ffcf78,#a43d46)"},
+{name:"Фотоаппарат",n:"Фотоаппарат",type:"camera",i:patternObjectSvg("camera",2),bg:"linear-gradient(145deg,#d3e6f4,#394e68)"},
+{name:"Парусник",n:"Парусник",type:"ship",i:patternObjectSvg("ship",3),bg:"linear-gradient(145deg,#9ce8ff,#1c5988)"},
+{name:"Фонарь",n:"Фонарь",type:"lantern",i:patternObjectSvg("lantern",4),bg:"linear-gradient(145deg,#ffe8a0,#9a5a27)"},
+{name:"Воздушный шар",n:"Воздушный шар",type:"balloon",i:patternObjectSvg("balloon",0),bg:"linear-gradient(145deg,#ffc6dc,#9b3c78)"},
+{name:"Чашка кофе",n:"Чашка кофе",type:"coffee",i:patternObjectSvg("coffee",1),bg:"linear-gradient(145deg,#eac49c,#74462f)"},
+{name:"Подсолнух",n:"Подсолнух",type:"sunflower",i:patternObjectSvg("sunflower",2),bg:"linear-gradient(145deg,#ffe58b,#9d651b)"},
+{name:"Подарок",n:"Подарок",type:"gift",i:patternObjectSvg("gift",3),bg:"linear-gradient(145deg,#ffb4c8,#9c3156)"},
+{name:"Сова",n:"Сова",type:"owl",i:patternObjectSvg("owl",4),bg:"linear-gradient(145deg,#c8dcff,#4d568d)"},
+{name:"Ракушка",n:"Ракушка",type:"shell",i:patternObjectSvg("shell",0),bg:"linear-gradient(145deg,#b6f1e7,#2e797d)"},
+{name:"Гитара",n:"Гитара",type:"guitar",i:patternObjectSvg("guitar",1),bg:"linear-gradient(145deg,#ffd09a,#86401f)"},
+{name:"Ракета",n:"Ракета",type:"rocket",i:patternObjectSvg("rocket",2),bg:"linear-gradient(145deg,#c8d6ff,#42419b)"},
+{name:"Телескоп",n:"Телескоп",type:"telescope",i:patternObjectSvg("telescope",3),bg:"linear-gradient(145deg,#d7eaff,#425b87)"},
+{name:"Ключ",n:"Ключ",type:"key",i:patternObjectSvg("key",4),bg:"linear-gradient(145deg,#f9df9b,#9d6d25)"},
+{name:"Кубок",n:"Кубок",type:"trophy",i:patternObjectSvg("trophy",0),bg:"linear-gradient(145deg,#ffe99a,#a66a1f)"}];
 G.pattern={
 gen:function(c){
 var size=clamp(3+Math.floor(c.t*2)+(c.diff>=1?1:0)+(c.diff===2?1:0),3,6),total=size*size,
 count=clamp(3+Math.floor(c.t*5)+c.diff*2,2,Math.min(total-2,c.diff===0?5:c.diff===2?12:8)),
-seqMode=c.diff===2&&count>=4,th=PAT_TH[c.rng.int(0,PAT_TH.length-1)],last=null;
+seqMode=c.diff===2&&count>=4,base=PAT_TH[c.rng.int(0,PAT_TH.length-1)],artSeed=(Number(c.level)||1)+(Number(c.variant)||0)*3001,th={n:base.n,i:patternObjectSvg(base.type,artSeed),bg:"linear-gradient(145deg,hsl("+((artSeed*37)%360)+",88%,72%),hsl("+((artSeed*37+145)%360)+",72%,34%))"},last=null;
 for(var att=0;att<60;att++){
 var R=rngOf(seedOf(c.level,"pattern",c.variant+"|"+att)),cells=[];
 for(var i=0;i<total;i++)cells.push(i);

@@ -766,8 +766,8 @@ G.celted={
    var rnd=rng(level*7919+0xCE17ED),adj=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],tree=Array(cells.length).fill(0),seen={0:1},stack=[0];
    while(stack.length){var cur=stack[stack.length-1],opts=[];for(var d=0;d<6;d++){var c=cells[cur],ni=map[(c.q+adj[d][0])+","+(c.r+adj[d][1])];if(ni!==undefined&&!seen[ni])opts.push({i:ni,d:d});}if(!opts.length){stack.pop();continue;}var pick=opts[Math.floor(rnd()*opts.length)];seen[pick.i]=1;stack.push(pick.i);tree[cur]|=1<<pick.d;tree[pick.i]|=1<<((pick.d+3)%6);}
    var braid=level<20?0:Math.min(.28,level/3000*.28);for(var a=0;a<cells.length;a++)for(var d2=0;d2<3;d2++){var cc=cells[a],nb=map[(cc.q+adj[d2][0])+","+(cc.r+adj[d2][1])];if(nb!==undefined&&rnd()<braid){tree[a]|=1<<d2;tree[nb]|=1<<((d2+3)%6);}}
-   var target=cells.map(function(c,i){return{id:i,q:c.q,r:c.r,mask:tree[i],variant:Math.floor(rnd()*4),tone:Math.floor(rnd()*5)};}),tiles=target.map(function(t){return Object.assign({},t);}),steps=level<20?Math.min(4,level+1):Math.min(cells.length*5,Math.round(5+level*.085));
-   for(var s=0;s<steps;s++){var i=Math.floor(rnd()*tiles.length),j=Math.floor(rnd()*tiles.length);if(i===j)j=(j+1)%tiles.length;var tmp=tiles[i];tiles[i]=tiles[j];tiles[j]=tmp;}if(tiles.every(function(t,i){return t.id===i;})){var tmp2=tiles[0];tiles[0]=tiles[1];tiles[1]=tmp2;}
+   var target=cells.map(function(c,i){return{id:i,q:c.q,r:c.r,mask:tree[i],variant:Math.floor(rnd()*4),tone:Math.floor(rnd()*5)}),tiles=target.map(function(t){return Object.assign({},t);}),steps=level<20?Math.min(4,level+1):Math.min(cells.length*5,Math.round(5+level*.085));
+   for(var s=0;s<steps;s++){var i=Math.floor(rnd()*tiles.length),j=Math.floor(rnd()*tiles.length);if(i===j)j=(j+1)%tiles.length;var tmp=tiles[i];tiles[i]=tiles[j];tiles[j]=tmp;}for(var rt=0;rt<tiles.length;rt++){var turns=level<8?0:Math.floor(rnd()*(1+Math.min(5,Math.floor(level/120))));for(var rr=0;rr<turns;rr++)tiles[rt].mask=((tiles[rt].mask<<1)&63)|(tiles[rt].mask>>5);}if(tiles.every(function(t,i){return t.id===i&&t.mask===target[i].mask;})){var tmp2=tiles[0];tiles[0]=tiles[1];tiles[1]=tmp2;}
    return{cells:cells,target:target,tiles:tiles,radius:rad};
   }
   window.UMCeltedRules={levelCount:3000,generate:makeLevel};
@@ -789,7 +789,7 @@ G.celted={
 
   function loadLevel(level){if(S._modal&&S._modal.parentNode)S._modal.parentNode.removeChild(S._modal);S._modal=null;var x=makeLevel(level);S.level=level;S.cells=x.cells;S.target=x.target;S.tiles=x.tiles;S.radius=x.radius;S.selected=-1;S.moves=0;S.history=[];S.hints=level<15?5:3;S.showGuide=false;S.won=false;S.started=Date.now();save();draw();}
   function save(){try{DB.set("um.celted.level",S.level);DB.set("um.celted.best",Math.max(Number(DB.get("um.celted.best",0))||0,S.level-1));}catch(e){}}
-  function solved(){return S.tiles.every(function(t,i){return t.id===i;});}
+  function solved(){return S.tiles.every(function(t,i){return t.id===i&&t.mask===S.target[i].mask;});}
   function showVictory(){
    if(S._modal||!S.won)return;
    try{Stat.win("celted");}catch(e){}
@@ -802,7 +802,7 @@ G.celted={
    catalog.onclick=function(){G.celted.stop(S);if(Play.state===S){Play.state=null;Play.type=null;Play.lock=false;}try{Screens.games();}catch(e){Screens.menu();}};
    actions.appendChild(next);actions.appendChild(again);actions.appendChild(catalog);panel.appendChild(title);panel.appendChild(copy);panel.appendChild(actions);modal.appendChild(panel);root.appendChild(modal);S._modal=modal;
   }
-  function swap(a,b){if(S.won||a===b||a<0||b<0||a>=S.tiles.length||b>=S.tiles.length)return;S.history.push({tiles:S.tiles.map(function(t){return t.id;})});var t=S.tiles[a];S.tiles[a]=S.tiles[b];S.tiles[b]=t;S.moves++;S.selected=-1;if(solved()){S.won=true;var nextLevel=Math.min(3000,S.level+1);try{DB.set("um.celted.level",nextLevel);}catch(e){}try{if(window.UMX)UMX.add(5+Math.floor(S.level/100),"Кельтский узор · уровень "+S.level);}catch(e){}draw();setTimeout(showVictory,180);}else draw();}
+  function rotateTile(i,dir){if(S.won||i<0||i>=S.tiles.length)return;S.history.push({tiles:S.tiles.map(function(t){return Object.assign({},t);})});var m=S.tiles[i].mask,steps=(dir||1)>0?1:5;for(var k=0;k<steps;k++)m=((m<<1)&63)|(m>>5);S.tiles[i].mask=m;S.moves++;S.selected=i;if(solved()){S.won=true;try{DB.set("um.celted.level",Math.min(3000,S.level+1));}catch(e){}draw();setTimeout(showVictory,180);}else draw();}\n  function swap(a,b){if(S.won||a===b||a<0||b<0||a>=S.tiles.length||b>=S.tiles.length)return;S.history.push({tiles:S.tiles.map(function(t){return Object.assign({},t);})});var t=S.tiles[a];S.tiles[a]=S.tiles[b];S.tiles[b]=t;S.moves++;S.selected=-1;if(solved()){S.won=true;var nextLevel=Math.min(3000,S.level+1);try{DB.set("um.celted.level",nextLevel);}catch(e){}try{if(window.UMX)UMX.add(5+Math.floor(S.level/100),"Кельтский узор · уровень "+S.level);}catch(e){}draw();setTimeout(showVictory,180);}else draw();}
   function tilePoints(){var w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,rad=Math.min(w/(5.2*S.radius+2.2),h/(3.0*S.radius+2.2))*.94,step=rad*1.72,pts=[];S.cells.forEach(function(c){pts.push({x:cx+step*(c.q+c.r/2),y:cy+step*(Math.sqrt(3)/2*c.r),r:rad});});return pts;}
   function hexPath(ctx,x,y,r){ctx.beginPath();for(var i=0;i<6;i++){var a=Math.PI/3*i-Math.PI/6,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();}
   function draw(){
@@ -827,15 +827,15 @@ G.celted={
   function indexAt(x,y){var r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(x-r.left)*sx,py=(y-r.top)*sy,pts=tilePoints(),best=-1,dist=Infinity;pts.forEach(function(p,i){var d=Math.hypot(px-p.x,py-p.y);if(d<p.r*1.03&&d<dist){best=i;dist=d;}});return best;}
   canvas.addEventListener("pointerup",function(e){e.preventDefault();if(S.won)return;var i=indexAt(e.clientX,e.clientY);if(i<0)return;if(S.selected<0){S.selected=i;draw();}else if(S.selected===i){S.selected=-1;draw();}else swap(S.selected,i);});
   function btn(label,fn,cls){var b=E("button",cls||"",label);b.type="button";b.onclick=fn;controls.appendChild(b);return b;}
-  btn("↶ Отменить",function(){if(!S.history.length)return;var h=S.history.pop();S.tiles=h.tiles.map(function(id){return S.target[id];});S.moves=Math.max(0,S.moves-1);S.won=false;draw();});
-  btn("💡 Подсказка",function(){if(!S.hints){toast("Подсказки закончились");return;}var i=S.tiles.findIndex(function(t,j){return t.id!==j;});if(i<0)return;S.hints--;var j=S.tiles.findIndex(function(t){return t.id===i;});if(j>=0)swap(i,j);});
-  btn("◉ Эталон",function(){S.showGuide=!S.showGuide;draw();});btn("↻ Сначала",function(){loadLevel(S.level);});btn("⛶ На весь экран",function(){try{if(root.requestFullscreen)root.requestFullscreen();}catch(e){}});
+  btn("↶ Отменить",function(){if(!S.history.length)return;var h=S.history.pop();S.tiles=h.tiles.map(function(t){return Object.assign({},t);});S.moves=Math.max(0,S.moves-1);S.won=false;draw();});
+  btn("💡 Подсказка",function(){if(!S.hints){toast("Подсказки закончились");return;}var i=S.tiles.findIndex(function(t,j){return t.id!==j||t.mask!==S.target[j].mask;});if(i<0)return;S.hints--;var j=S.tiles.findIndex(function(t){return t.id===i;});if(j>=0&&j!==i)swap(i,j);else if(j===i)rotateTile(i,1);});
+  btn("⟳ Повернуть",function(){if(S.selected<0){toast("Сначала выбери шестигранник.");return;}rotateTile(S.selected,1);});btn("◉ Эталон",function(){S.showGuide=!S.showGuide;draw();});btn("↻ Сначала",function(){loadLevel(S.level);});btn("⛶ На весь экран",function(){try{if(root.requestFullscreen)root.requestFullscreen();}catch(e){}});
   btn("← В каталог",function(){G.celted.stop(S);if(Play.state===S){Play.state=null;Play.type=null;Play.lock=false;}try{Screens.games();}catch(e){Screens.menu();}});
   btn("Следующий уровень →",function(){if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(S.level>=3000){toast("Вы прошли все 3000 уровней!");return;}loadLevel(S.level+1);},"primary");
   var resize=function(){draw();};window.addEventListener("resize",resize);S.resize=resize;S._newLevel=loadLevel;root.addEventListener("contextmenu",function(e){e.preventDefault();});mount(root);loadLevel(S.level);function animate(ts){if(!S.root)return;if(ts-(S._lastFrame||0)>85){S.sparkPhase=ts;draw();S._lastFrame=ts;}S.raf=requestAnimationFrame(animate);}S.raf=requestAnimationFrame(animate);
  },
  stop:function(S){if(!S)return;if(S.resize)window.removeEventListener("resize",S.resize);if(S.raf)cancelAnimationFrame(S.raf);if(S.root&&S.root.parentNode)S.root.parentNode.removeChild(S.root);S.root=null;S.canvas=null;},
- help:"Кельтский узор: выбери одну металлическую шестигранную плитку, затем вторую, чтобы обменять их местами. Восстанови исходное расположение фрагментов узора. 3000 уровней с возрастающим размером поля и сложностью."
+ help:"Кельтские узоры: меняй шестигранные плитки местами и поворачивай их на 60°, чтобы восстановить непрерывную схему. Каждая кампания имеет собственный материал и палитру: лава, океан, лёд, лес, кристалл, золото, сияние, аметист, рубин, жемчуг, космос и янтарь. 3000 постепенно усложняющихся уровней."
 };
 
 

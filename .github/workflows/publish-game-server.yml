@@ -39,6 +39,8 @@ jobs:
           cp .server-build/node_modules/three-r128/LICENSE vendor/THREE-r128-LICENSE.txt
           cp .server-build/node_modules/three/LICENSE vendor/THREE-r160-LICENSE.txt
           cp .server-build/node_modules/@supabase/supabase-js/LICENSE vendor/SUPABASE-JS-LICENSE.txt
+      - name: Generate and verify all 1,000 puzzle and 21 Pattern SVG assets
+        run: node scripts/build-generated-art.cjs && node tests/generated-art.test.cjs
       - name: Upload app and game assets to Supabase Storage
         env:
           SUPABASE_URL: https://imlhbhmnmitryhonbqhl.supabase.co

@@ -27,7 +27,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let lastRequestAt = 0;
 
 function normalizeLicense(value) {
-  const s = String(value || "").toLowerCase().replace(/https?:\\/\\//, "").replace(/\\?.*$/, "");
+  const s = String(value || "").toLowerCase().split("?")[0];
   if (s.includes("creativecommons.org/publicdomain/zero") || s === "cc0" || s.includes("cc0_1_0")) return "cc0";
   if (s.includes("creativecommons.org/licenses/by-sa/4.0") || s === "cc-by-sa") return "cc-by-sa";
   if (s.includes("creativecommons.org/licenses/by/4.0") || s === "cc-by") return "cc-by";

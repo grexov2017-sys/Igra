@@ -67,9 +67,10 @@ function normalize(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:licenseCode,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
+function puzzleAssetPath(themeId,id){var value=String(id||""),a=2166136261,b=2246822519;for(var i=0;i<value.length;i++){var code=value.charCodeAt(i);a=Math.imul(a^code,16777619);b=Math.imul(b^code,3266489917);}function hex(n){return("00000000"+(n>>>0).toString(16)).slice(-8);}return"assets/puzzles/"+themeId+"/"+hex(a)+hex(b)+".webp";}
 function normalizeCommons(x,t){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imagePath=safeImage(x.serverImagePath)||safeImage(x.imageUrl),imageUrl=storageImage(imagePath),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
+ var imagePath=safeImage(x.serverImagePath)||puzzleAssetPath(t.id,x.id),imageUrl=storageImage(imagePath),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
  if(!imageUrl||!sourceUrl||!licenseUrl)return null;
  var license=String(x.license||"").toUpperCase();
  if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;

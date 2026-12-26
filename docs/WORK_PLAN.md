@@ -2373,3 +2373,11 @@ Release gate remains closed: populate and verify the server bucket, design least
 - Чтобы не ослаблять CSP исходного Hello World.html, data: добавляется только build-скриптом в script-src генерируемого standalone; в исходной странице остаётся более строгая политика. Добавлена регрессия в tests/standalone-build.test.cjs, проверяющая CSP внешней страницы.
 - Первый запуск новой регрессии выявил ошибку в самом regex теста (лишнее экранирование \b), исправлено в commit 3929832fd20ba4825fd7021518028db7f2717f5e. Браузерное подтверждение CSP fix ещё ожидается.
 - Следующий шаг: получить зелёные Portal Static и Durak isolated browser smoke на commit 3929832f; проверить standalone iframe, локальный Three.js, offline-партию и выход обратно в каталог.
+
+
+### Итог проверки CSP-кандидата и аудит Storage — 2026-12-26
+
+- Portal Static #51932052870 на commit 900588c25fa60770cee4650a5c039a8c2885a59c завершился SUCCESS. Шаг сборки standalone прошёл вместе с tests/standalone-build.test.cjs, включая новую проверку, что сгенерированный родительский CSP разрешает data:-модуль Three.js. Исходный Hello World.html при этом сохраняет более строгий CSP.
+- Portal Static #51932080213 на commit 126b4a67 также завершился SUCCESS. Mobile Browser Smoke #51932080236 на момент записи ещё выполняется на проверке multi-file каталога из 39 карточек.
+- Durak 3D isolated browser smoke #51932192215 на commit 56607188 прошёл правила/adapter и standalone structure; реальная браузерная проверка обеих версий всё ещё выполняется. Итог игры и offline-партии пока не подтверждён.
+- Повторный read-only аудит Storage bucket game-assets показал: total_objects=0, puzzle_objects=0, site_asset_objects=0, vendor_objects=0. Поэтому отсутствующие аудио/текстуры/картинки и 1000 пазлов не могут считаться опубликованными. Никаких записей в Supabase не делалось.

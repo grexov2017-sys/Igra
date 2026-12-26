@@ -5955,66 +5955,50 @@ var pick=top[Math.floor(Math.random()*top.length)];
 return[pick[0],pick[1]];}
 var _seaUid=0;
 function seaShipSVG(size,kind,vertical){
-var L=size*24,H=24,id="sg"+(++_seaUid);
-var K={
-own:{body:"#3f57a8",edge:"#22346e",deck:"#4d66c0",win:"#cfd9ff",wave:"#e6eefb",gun:"#3f57a8",tip:"#cfd9ff"},
-wreck:{body:"#5d6673",edge:"#374151",deck:"#6b7482",win:"#aeb6c2",wave:"#c3ccd6",gun:"#5d6673",tip:"#aeb6c2"},
-ok:{body:"#2f9e77",edge:"#14532d",deck:"#3cb98a",win:"#d9ffe9",wave:"#eafff5",gun:"#2f9e77",tip:"#d9ffe9"},
-bad:{body:"#c05561",edge:"#7f1d1d",deck:"#d16a76",win:"#ffd9de",wave:"#ffe4e8",gun:"#c05561",tip:"#ffd9de"}};var P=K[kind]||K.own;
-var s="",i;
-var sw=size>=2?Math.max(9,L*0.24):6, sx=L*0.34;
-/* силуэт корпуса с заострённым носом */
-s+='<path d="M2.4 12.6 L '+(L-7)+' 12.6 L '+(L-1.4)+' 15.1 L '+(L-5.2)+' 17.9 L 3.6 17.9 Q 1.7 17.9 1.7 16.3 L 1.7 14.1 Q 1.7 12.6 2.4 12.6 Z" fill="'+P.body+'" stroke="'+P.edge+'" stroke-width=".7"/>';
-/* текстура палубы и обшивки */
-s+='<line x1="3.4" y1="14.2" x2="'+(L-4.6)+'" y2="14.2" stroke="'+P.deck+'" stroke-width=".8" opacity=".8"/>';
-s+='<line x1="4.2" y1="16.4" x2="'+(L-5.6)+'" y2="16.4" stroke="'+P.edge+'" stroke-width=".5" opacity=".55"/>';
-/* надстройка с окнами */
-if(size>=2){
-s+='<rect x="'+sx+'" y="7.2" width="'+sw+'" height="5.6" rx="1" fill="'+P.body+'" stroke="'+P.edge+'" stroke-width=".6"/>';
-var bw=sw*0.62,bx=sx+(sw-bw)/2;
-s+='<rect x="'+bx+'" y="4.4" width="'+bw+'" height="3.2" rx=".8" fill="'+P.deck+'" stroke="'+P.edge+'" stroke-width=".5"/>';
-var wn=Math.max(2,Math.round(bw/3));
-for(i=0;i<wn;i++){var wx=bx+1.2+i*((bw-2.4)/Math.max(1,wn-1));
-s+='<rect x="'+(wx-0.7)+'" y="5.2" width="1.4" height="1.2" rx=".3" fill="'+P.win+'"/>';}
-var wn2=Math.max(2,Math.round(sw/3));
-for(i=0;i<wn2;i++){var wx2=sx+1.4+i*((sw-2.8)/Math.max(1,wn2-1));
-s+='<rect x="'+(wx2-0.7)+'" y="9" width="1.4" height="1.2" rx=".3" fill="'+P.win+'" opacity=".85"/>';}
-var fx=sx+sw*0.78;
-s+='<rect x="'+fx+'" y="5" width="2.6" height="3.4" rx=".7" fill="'+P.edge+'"/>';}
-else{
-s+='<rect x="'+sx+'" y="8.6" width="6" height="4.2" rx="1" fill="'+P.deck+'" stroke="'+P.edge+'" stroke-width=".5"/>';
-s+='<rect x="'+(sx+1.1)+'" y="9.6" width="1.3" height="1.1" rx=".3" fill="'+P.win+'"/>';
-s+='<rect x="'+(sx+3.2)+'" y="9.6" width="1.3" height="1.1" rx=".3" fill="'+P.win+'"/>';}
-/* носовые пушки с остриём ствола */
-var tn=size>=4?3:size===3?2:1;
-for(i=0;i<tn;i++){
-var tx=size===1?L*0.62:sx+sw+2+i*7;
-var ang=(i%2===0?-7:6);
-s+='<g transform="rotate('+ang+' '+tx+' 11.4)">';
-s+='<rect x="'+(tx-1.6)+'" y="10.2" width="3.2" height="2.4" rx=".7" fill="'+P.body+'" stroke="'+P.edge+'" stroke-width=".5"/>';
-s+='<rect x="'+tx+'" y="10.9" width="6.2" height="1" rx=".5" fill="'+P.gun+'"/>';
-s+='<path d="M '+(tx+6)+' 10.2 L '+(tx+8.6)+' 11.4 L '+(tx+6)+' 12.6 Z" fill="'+P.tip+'"/>';
-s+='</g>';}
-/* кормовая пушка с остриём */
-if(size>=3){
-var ax=L*0.18;
-s+='<g transform="rotate(5 '+ax+' 11.4)">';
-s+='<rect x="'+(ax-1.6)+'" y="10.2" width="3.2" height="2.4" rx=".7" fill="'+P.body+'" stroke="'+P.edge+'" stroke-width=".5"/>';
-s+='<rect x="'+(ax-7.6)+'" y="10.9" width="6.2" height="1" rx=".5" fill="'+P.gun+'"/>';
-s+='<path d="M '+(ax-7.4)+' 10.2 L '+(ax-10)+' 11.4 L '+(ax-7.4)+' 12.6 Z" fill="'+P.tip+'"/>';
-s+='</g>';}
-/* текстурированная волнистая ватерлиния */
-var wave=function(y,amp,op,w){
-var d="M0.9 "+y,x=0.9,up=true;
-while(x<L-1.5){var nx=Math.min(L-0.9,x+3);
-d+=" Q "+((x+nx)/2)+" "+(up?y-amp:y+amp)+" "+nx+" "+y;
-x=nx;up=!up;}
-return '<path d="'+d+'" fill="none" stroke="'+P.wave+'" stroke-width="'+w+'" stroke-linecap="round" opacity="'+op+'"/>';};
-s+=wave(20.2,1.3,.95,1.1);
-s+=wave(22.1,1.0,.4,.8);
-var inner=vertical?('<g transform="translate('+H+',0) rotate(90)">'+s+'</g>'):s;
-var vb=vertical?("0 0 "+H+" "+L):("0 0 "+L+" "+H);
-return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;left:0;top:0">'+inner+'</svg>';}
+size=Math.max(1,Math.min(4,Math.round(Number(size)||1)));
+var L=size*24,H=24,id="ship3d"+(++_seaUid);
+var palette={
+own:{h:"#3976b9",h2:"#9bc9ef",edge:"#153b69",deck:"#7eacd4",deck2:"#315e91",glass:"#c9f3ff",metal:"#dcecff",wave:"#d8f4ff"},
+wreck:{h:"#626d7a",h2:"#aeb8c2",edge:"#303b49",deck:"#8994a0",deck2:"#4a5663",glass:"#c0c8ce",metal:"#c8d0d8",wave:"#b8c5d2"},
+ok:{h:"#259b76",h2:"#a4f0cf",edge:"#07563e",deck:"#69d1a9",deck2:"#187b5a",glass:"#d8fff0",metal:"#e5fff5",wave:"#c8ffeb"},
+bad:{h:"#b84e62",h2:"#ffc0cb",edge:"#702238",deck:"#e28b9b",deck2:"#92384e",glass:"#ffe0e8",metal:"#ffe9ee",wave:"#ffd5df"}
+};
+var p=palette[kind]||palette.own;
+var out=[];
+out.push('<defs>');
+out.push('<linearGradient id="'+id+'h" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="'+p.h2+'"/><stop offset=".38" stop-color="'+p.h+'"/><stop offset="1" stop-color="'+p.edge+'"/></linearGradient>');
+out.push('<linearGradient id="'+id+'d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+p.deck+'"/><stop offset="1" stop-color="'+p.deck2+'"/></linearGradient>');
+out.push('<linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="'+p.metal+'"/><stop offset="1" stop-color="'+p.deck2+'"/></linearGradient>');
+out.push('<filter id="'+id+'s" x="-30%" y="-50%" width="160%" height="220%"><feGaussianBlur stdDeviation=".75"/></filter>');
+out.push('</defs>');
+out.push('<ellipse cx="'+(L*.5)+'" cy="21.1" rx="'+(L*.43)+'" ry="1.45" fill="#061a35" opacity=".36" filter="url(#'+id+'s)"/>');
+out.push('<path class="ship-hull" d="M1.3 12.5 L'+(L-7.5)+' 12.5 Q'+(L-3.1)+' 12.5 '+(L-1.1)+' 15.1 L'+(L-5.8)+' 18.1 L4.2 18.1 Q1.1 18.1 1.1 15.2 Z" fill="url(#'+id+'h)" stroke="'+p.edge+'" stroke-width=".65"/>');
+out.push('<path d="M3 13.2 L'+(L-7.8)+' 13.2 L'+(L-2.7)+' 15.2 L'+(L-6.2)+' 16.9 L4 16.9 Z" fill="url(#'+id+'d)" opacity=".8"/>');
+out.push('<path d="M3.5 17.4 L'+(L-6.2)+' 17.4" stroke="'+p.metal+'" stroke-width=".35" opacity=".8"/>');
+for(var seam=5;seam<L-7;seam+=4){out.push('<path class="ship-deck-seam" d="M'+seam+' 13.3 l1.1 3.2" stroke="'+p.edge+'" stroke-width=".28" opacity=".72"/>');}
+var sx=L*.34,sw=Math.max(6,L*.25);
+out.push('<path class="ship-superstructure" d="M'+sx+' 12.7 L'+(sx+1.2)+' 7.5 Q'+(sx+1.4)+' 6.8 '+(sx+2.2)+' 6.8 L'+(sx+sw-1)+' 6.8 Q'+(sx+sw)+' 6.8 '+(sx+sw)+' 8 L'+(sx+sw)+' 12.7 Z" fill="url(#'+id+'d)" stroke="'+p.edge+'" stroke-width=".45"/>');
+out.push('<path d="M'+(sx+sw*.25)+' 6.7 L'+(sx+sw*.3)+' 4.5 L'+(sx+sw*.72)+' 4.5 L'+(sx+sw*.76)+' 6.7 Z" fill="url(#'+id+'m)" stroke="'+p.edge+'" stroke-width=".35"/>');
+for(var w=0;w<Math.max(2,size+1);w++){var wx=sx+2+w*((sw-5)/Math.max(1,size));out.push('<rect x="'+wx+'" y="8.2" width="1.15" height="1.15" rx=".2" fill="'+p.glass+'" stroke="'+p.edge+'" stroke-width=".12"/>');}
+out.push('<path d="M'+(sx+sw*.52)+' 4.5 V2.8 M'+(sx+sw*.52)+' 3.2 l2 -1" stroke="'+p.metal+'" stroke-width=".45" fill="none"/>');
+var turretCount=size;
+for(var t=0;t<turretCount;t++){
+var tx=size===1?L*.62:(L*.2+t*((L*.62)/Math.max(1,turretCount-1)));
+var ty=t%2?11.2:10.8;
+out.push('<g class="ship-turret" transform="translate('+tx+' '+ty+')">');
+out.push('<ellipse cx="0" cy="0" rx="2.15" ry="1.45" fill="url(#'+id+'m)" stroke="'+p.edge+'" stroke-width=".35"/>');
+out.push('<rect class="ship-gun-barrel" x="-.45" y="-2.7" width=".9" height="3.1" rx=".3" fill="url(#'+id+'m)" stroke="'+p.edge+'" stroke-width=".2"/>');
+out.push('<path class="ship-gun-tip" d="M-.62 -2.7 L0 -3.55 L.62 -2.7 Z" fill="'+p.metal+'" stroke="'+p.edge+'" stroke-width=".16"/>');
+out.push('</g>');
+}
+for(var port=0;port<size+2;port++){var px=4+port*((L-10)/Math.max(1,size+1));out.push('<circle class="ship-porthole" cx="'+px+'" cy="15.3" r=".48" fill="'+p.glass+'" stroke="'+p.edge+'" stroke-width=".22"/>');}
+out.push('<path d="M1 19.5 Q3 18.6 5 19.5 T9 19.5 T13 19.5 T17 19.5 T21 19.5 T25 19.5" fill="none" stroke="'+p.wave+'" stroke-width=".55" opacity=".85"/>');
+out.push('<path d="M1 21 Q3 20.2 5 21 T9 21 T13 21 T17 21 T21 21 T25 21" fill="none" stroke="'+p.wave+'" stroke-width=".35" opacity=".5"/>');
+var inner=out.join("");
+if(vertical)inner='<g transform="translate(24,0) rotate(90)">'+inner+'</g>';
+var vb=vertical?"0 0 24 "+L:"0 0 "+L+" 24";
+return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Детализированный военный корабль" style="width:100%;height:100%;left:0;top:0">'+inner+'</svg>';
+}
 function seaShipArt(size,kind){return seaShipSVG(size,kind||"own",false);}
 function seaPlaceArt(layer,ship,px,kind,extra,idx){
 if(!layer||!ship||!ship.cells||!ship.cells.length)return;

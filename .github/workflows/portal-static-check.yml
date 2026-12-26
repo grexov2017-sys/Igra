@@ -304,14 +304,14 @@ jobs:
           assert order_match and groups_match, "Game catalogue metadata could not be inspected"
           order_keys = re.findall(r'"([a-z0-9]+)"', order_match.group(1))
           group_keys = re.findall(r'([a-z0-9]+)\s*:', groups_match.group(1))
-          assert len(order_keys) == 37, f"Expected 37 core games, found {len(order_keys)}"
+          assert len(order_keys) == 38, f"Expected 38 core games, found {len(order_keys)}"
           own_start = html.find("var OWN=")
           anch_start = html.find("var ANCH=", own_start)
           shared_start = html.find("var SHARED=", anch_start)
           own_keys = re.findall(r"^\s*([a-z0-9]+):\{", html[own_start:anch_start], re.M)
           anch_keys = re.findall(r"^\s*([a-z0-9]+):\[", html[anch_start:shared_start], re.M)
-          assert set(order_keys).issubset(set(own_keys)) and set(order_keys).issubset(set(anch_keys)), "GAME_LOCK must register ownership and source anchors for all 37 games"
-          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 37 core games plus coloring"
+          assert set(order_keys).issubset(set(own_keys)) and set(order_keys).issubset(set(anch_keys)), "GAME_LOCK must register ownership and source anchors for all 38 games"
+          assert set(order_keys).issubset(set(group_keys)) and "coloring" in group_keys, "Portal categories must cover all 38 core games plus coloring"
 
           # Check source-level return/cleanup contracts; these are not browser tests.
           assert 'function shellScreen(){' in html and 'Play.state=null' in html, "Legacy screen cleanup contract is missing"

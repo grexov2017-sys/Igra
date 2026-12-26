@@ -2,6 +2,8 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const src=fs.readFileSync(require("node:path").join(__dirname,"..","games","extra-games.js"),"utf8");
 assert(src.includes("G.celted={"),"Celted game module must be registered");
+assert(src.includes("function showVictory()")&&src.includes("Stat.win(\"celted\")"),"Celted has a dedicated victory result flow");
+assert(src.includes("next.onclick=function(){if(S.level>=3000)"),"Celted progression is sequential and stops at level 3000");
 assert(src.includes("levelCount:3000,generate:makeLevel"),"3000-level campaign generator must be exposed");
 const a=src.indexOf("function rng(seed)"),b=src.indexOf("window.UMCeltedRules",a);
 assert(a>=0&&b>a,"generator source must exist");
@@ -14,6 +16,7 @@ for(let level=1;level<=3000;level++){
  assert.deepEqual(Array.from(x.tiles,t=>t.id),Array.from(y.tiles,t=>t.id),"seed determinism at "+level);
  assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
  assert(x.tiles.some((t,i)=>t.id!==i),"level must start scrambled at "+level);
+ const work=x.tiles.map(t=>t.id);for(let i=0;i<work.length;i++)if(work[i]!==i){const j=work.indexOf(i);[work[i],work[j]]=[work[j],work[i]];}assert(work.every((id,i)=>id===i),"every scramble is solvable by swaps at "+level);
  sizes.add(x.cells.length);boards.add(x.tiles.map(t=>t.id).join(","));patterns.add(x.target.map(t=>t.mask+":"+t.variant+":"+t.tone).join("."));
  const dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
  for(let i=0;i<x.cells.length;i++)for(let d=0;d<6;d++)if(x.target[i].mask&(1<<d)){

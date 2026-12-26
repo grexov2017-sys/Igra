@@ -11,6 +11,8 @@ const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
 const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 const CONCURRENCY = 1;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
+const OPENVERSE_THEMES = {nature:"nature landscape forest mountains",animals:"wildlife animals mammals birds",sea:"underwater ocean coral reef marine life",space:"space astronomy nebula galaxy planets",cities:"cityscape skyline historic city",architecture:"architecture buildings landmarks",travel:"islands scenic travel landscape",art:"fine art painting public domain",transport:"bridges trains aircraft ships",plants:"plants flowers botanical garden"};
+const openversePools = new Map();
 const sourceText = fs.readFileSync(SOURCE, "utf8");
 const sandbox = {};
 sandbox.window = sandbox;
@@ -54,6 +56,27 @@ function noteWikimediaRateLimit(response, retry) {
   const delay = Math.min(15 * 60 * 1000, Math.max(serverMs, 60 * 1000 * (2 ** Math.min(retry || 0, 4))));
   wikimediaCooldownUntil = Math.max(wikimediaCooldownUntil, Date.now() + delay);
   process.stdout.write("Wikimedia global cooldown enabled for " + Math.ceil((wikimediaCooldownUntil - Date.now()) / 1000) + "s after rate limit\n");
+}
+async function getOpenversePool(theme) {
+ if(openversePools.has(theme))return openversePools.get(theme);
+ const task=(async()=>{
+  const query=OPENVERSE_THEMES[theme];if(!query)throw new Error("No Openverse query for "+theme);
+  const found=[],seen=new Set();
+  for(let page=1;page<=5&&found.length<100;page++){
+   const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
+   const response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+   if(!response.ok)throw new Error("Openverse API HTTP "+response.status+" for "+theme);
+   const data=await response.json();
+   for(const row of data.results||[]){
+    const license=String(row.license||"").toUpperCase(),width=Number(row.width),height=Number(row.height);let imageUrl;
+    try{imageUrl=new URL(row.url)}catch(_){continue}
+    if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||!["https:","http:"].includes(imageUrl.protocol)||width<1200||height<800||row.mature===true||!row.creator||!row.license_url||!row.license_version||!row.foreign_landing_url)continue;
+    seen.add(row.id);found.push({id:"Openverse:"+row.id,creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",attribution:row.attribution||""});
+   }
+   if(!data.page_count||page>=Number(data.page_count))break;
+  }
+  process.stdout.write("Openverse prepared "+found.length+" licensed alternatives for "+theme+"\\n");return found;
+ })();openversePools.set(theme,task);return task;
 }
 function isWikimediaUrl(url) {
   try { return ["upload.wikimedia.org", "thumb.wikimedia.org", "commons.wikimedia.org"].includes(new URL(url).hostname); }
@@ -110,9 +133,7 @@ async function fetchImage(item) {
     "https://wsrv.nl/?url=" + encodeURIComponent(sourceUrl.host + sourceUrl.pathname)
   ];
   const candidates = [];
-  const addCandidate = (url, name) => {
-    if (url && !candidates.some(candidate => candidate.url === url)) candidates.push({ url, name });
-  };
+  const addCandidate=(url,name,metadata)=>{if(url&&!candidates.some(candidate=>candidate.url===url))candidates.push({url,name,metadata});};
   addCandidate(item.originalImageUrl, "Wikimedia original");
   if (item.fallbackImageUrl && new URL(item.fallbackImageUrl).hostname !== sourceUrl.hostname) {
     addCandidate(item.fallbackImageUrl, "catalogued Wikimedia thumbnail");
@@ -127,7 +148,8 @@ async function fetchImage(item) {
   }
   addCandidate(proxyUrls[0], "weserv proxy");
   addCandidate(proxyUrls[1], "wsrv proxy");
-
+  try{const alternatives=await getOpenversePool(item.theme);for(const alternative of alternatives)addCandidate(alternative.originalImageUrl,"Openverse "+alternative.provider,alternative);}
+  catch(error){process.stdout.write("Openverse alternatives unavailable for "+item.theme+": "+error.message+"\\n");}
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index];
     const isWikimediaHost = isWikimediaUrl(candidate.url);
@@ -179,7 +201,7 @@ async function fetchImage(item) {
         const output = await pipeline.resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
           .webp({ quality: 84, effort: 4, smartSubsample: true }).toBuffer();
         if (!output.length || output.length > 50 * 1024 * 1024) throw new Error("processed file exceeds Storage object limit");
-        return { buffer: output, width: metadata.width, height: metadata.height };
+        return { buffer: output, width: metadata.width, height: metadata.height, sourceMeta: candidate.metadata || null };
       } catch (error) {
         last = error;
         const canRetry = error.retryable === true && retry < maxRetries - 1 && !(isWikimediaHost && Date.now() < wikimediaCooldownUntil);
@@ -228,10 +250,12 @@ async function main() {
       }
       totalBytes += result.buffer.length;
       if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
+      const source=result.sourceMeta||item;
       manifestItems[current] = {
-        id: item.id, theme: item.theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl,
-        sourceUrl: item.sourceUrl, license: item.license, licenseVersion: item.licenseVersion,
-        licenseUrl: item.licenseUrl, path: item.path, width: result.width, height: result.height,
+        id:item.id,theme:item.theme,title:item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
+        sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
+        licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
+        path:item.path,width:result.width,height:result.height,
         bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
       };
       completed++;
@@ -256,10 +280,12 @@ async function main() {
         totalBytes += result.buffer.length;
         if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
         const item = failure.item;
+        const source=result.sourceMeta||item;
         manifestItems[items.indexOf(item)] = {
-          id: item.id, theme: item.theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl,
-          sourceUrl: item.sourceUrl, license: item.license, licenseVersion: item.licenseVersion,
-          licenseUrl: item.licenseUrl, path: item.path, width: result.width, height: result.height,
+          id:item.id,theme:item.theme,title:item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
+          sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
+          licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
+          path:item.path,width:result.width,height:result.height,
           bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
         };
         failures.delete(item.id);
@@ -275,7 +301,7 @@ async function main() {
   if (failures.size) {
     const generatedAt = new Date().toISOString();
     const availableItems = manifestItems.filter(Boolean);
-    const partialManifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
+    const partialManifest = { version: 1, provider: "Wikimedia Commons + Openverse", format: "webp", maxDimension: 2048,
       quality: 84, total: items.length, mirrored: availableItems.length, complete: false,
       totalBytes, generatedAt, items: availableItems };
     const partialManifestPath = path.join(ROOT, "assets/puzzles/manifest.partial.json");
@@ -287,7 +313,7 @@ async function main() {
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
     throw new Error("Puzzle mirror incomplete: " + failures.size + "/" + items.length + " images unavailable after retry passes. A partial manifest was saved for safe resumable upload.");
   }
-  const manifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
+  const manifest = { version: 1, provider: "Wikimedia Commons + Openverse", format: "webp", maxDimension: 2048,
     quality: 84, total: manifestItems.length, mirrored: manifestItems.length, complete: true, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
   const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -309,8 +335,8 @@ async function main() {
   const existingLicenses = (Array.isArray(appManifest.licenses) ? appManifest.licenses : [])
     .filter(entry => !entry || typeof entry.path !== "string" || !entry.path.startsWith("assets/puzzles/"));
   const puzzleLicenses = manifestItems.map(item => {
-    const spdx = item.license === "BY" ? "CC-BY-" + item.licenseVersion : "CC-BY-SA-" + item.licenseVersion;
-    const attributionText = [item.creator, item.creatorUrl, item.title, item.sourceUrl, "Licensed under " + spdx].filter(Boolean).join(". ");
+    const spdx=item.license==="CC0"?"CC0-1.0":item.license==="PDM"?"LicenseRef-Public-Domain-Mark":item.license==="BY"?"CC-BY-"+item.licenseVersion:"CC-BY-SA-"+item.licenseVersion;
+    const attributionText=[item.creator,item.creatorUrl,item.title,item.sourceUrl,item.attribution,"Licensed under "+spdx].filter(Boolean).join(". ");
     return {
       path: item.path, spdx, creator: item.creator, title: item.title,
       sourceUrl: item.sourceUrl, licenseUrl: item.licenseUrl,
@@ -321,7 +347,7 @@ async function main() {
   const puzzleManifestSha = crypto.createHash("sha256").update(fs.readFileSync(manifestPath)).digest("hex");
   puzzleLicenses.push({
     path: "assets/puzzles/manifest.json", spdx: "MIT", creator: "Igra project",
-    title: "Wikimedia Commons puzzle asset manifest",
+    title: "Openly licensed puzzle asset manifest",
     sourceUrl: "https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/assets/puzzles",
     licenseUrl: "https://opensource.org/license/mit",
     redistribution: true, commercialUse: true, sha256: puzzleManifestSha

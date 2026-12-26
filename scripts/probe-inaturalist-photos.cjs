@@ -70,6 +70,7 @@ async function main() {
   const seenObservations = new Set();
   const seenUrls = new Set();
   const seenHashes = new Set();
+  const seenTaxaByTheme = new Map();
   const acceptedByTheme = new Map();
 
   for (const search of THEMES) {
@@ -90,6 +91,14 @@ async function main() {
       if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
       if (seenObservations.has(observation.id)) continue;
       seenObservations.add(observation.id);
+      const taxonName = String(observation.taxon?.name || "").trim().toLowerCase();
+      if (taxonName) {
+        const taxa = seenTaxaByTheme.get(search.theme) || new Set();
+        if (taxa.has(taxonName)) {
+          rejected.push({ observationId: observation.id, theme: search.theme, taxon: taxonName, reason: "duplicate-taxon-in-theme" });
+          continue;
+        }
+      }
       const photos = Array.isArray(observation.photos) ? observation.photos : [];
       let selected = null;
       for (const photo of photos) {
@@ -120,6 +129,11 @@ async function main() {
         }
         seenUrls.add(imageUrl);
         seenHashes.add(hash);
+        if (taxonName) {
+          const taxa = seenTaxaByTheme.get(search.theme) || new Set();
+          taxa.add(taxonName);
+          seenTaxaByTheme.set(search.theme, taxa);
+        }
         results.push({
           provider: "iNaturalist",
           theme: search.theme,
@@ -137,7 +151,7 @@ async function main() {
           ...image
         });
         acceptedByTheme.set(search.theme, (acceptedByTheme.get(search.theme) || 0) + 1);
-        process.stdout.write("Verified " + license + " photo " + observation.id + ": " + image.width + "x" + image.height + "\n");
+        process.stdout.write("Verified " + license + " photo " + observation.id + " (" + (taxonName || "unknown taxon") + "): " + image.width + "x" + image.height + "\n");
       } catch (error) {
         rejected.push({ observationId: observation.id, theme: search.theme, reason: error.message || String(error) });
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
@@ -152,6 +166,7 @@ async function main() {
     api: API,
     licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
     attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
+    diversityPolicy: "At most one accepted observation per taxon per theme.",
     samplePerTheme: SAMPLE_PER_THEME,
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,

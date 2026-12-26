@@ -179,7 +179,9 @@ jobs:
         run: node tests/chess-knight-geometry.test.cjs
       - name: Verify Tic Tac Toe AI and local two-player rules
         run: node tests/tictactoe-rules.test.cjs
-      - name: Verify all 3000 Celtic hex-tile puzzle levels and progression\n        run: node tests/celted-campaign.test.cjs\n      - name: Verify sequential coloring album, persistence and controls
+      - name: Verify all 3000 Celtic hex-tile puzzle levels and progression
+        run: node tests/celted-campaign.test.cjs
+      - name: Verify sequential coloring album, persistence and controls
         run: node tests/coloring-album.test.cjs
       - name: Verify all coloring vector scenes and region-fill engine
         run: node tests/coloring-lineart-assets.test.cjs && node tests/coloring-regions.test.cjs

@@ -24,15 +24,15 @@ assert.equal(hashes.size,1000,"all puzzle illustrations must be unique");
 for(const [type,item] of Object.entries(manifest.patterns.types)){
  const svg=fs.readFileSync(path.join(root,item.path),"utf8");
  assert.match(svg,/^<svg[^>]*viewBox="0 0 80 80"/);
- assert.match(svg,/<(?:path|circle|ellipse|rect)\\b/);
+ assert.ok(/<(?:path|circle|ellipse|rect)/.test(svg));
  assert.equal(crypto.createHash("sha256").update(svg).digest("hex"),item.sha256,"pattern SVG hash mismatch: "+type);
 }
 const jigsaw=fs.readFileSync(path.join(root,"games/jigsaw-catalog.js"),"utf8");
 const pattern=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
 const cache=fs.readFileSync(path.join(root,"games/resource-manager.js"),"utf8");
-assert.match(jigsaw,/generatedPuzzlePath\\(themeId,index\\)/);
-assert.match(jigsaw,/meta\\[name="um-standalone-build"\\]/);
-assert.match(pattern,/assets\\/generated-art\\/patterns\\//);
-assert.match(cache,/caches\\.open\\("um-generated-art-v1"\\)/);
-assert.match(cache,/cacheGeneratedArt: cacheGeneratedArt/);
+assert.ok(jigsaw.includes("generatedPuzzlePath(themeId,index)"));
+assert.ok(jigsaw.includes('meta[name="um-standalone-build"]'));
+assert.ok(pattern.includes("assets/generated-art/patterns/"));
+assert.ok(cache.includes('caches.open("um-generated-art-v1")'));
+assert.ok(cache.includes("cacheGeneratedArt: cacheGeneratedArt"));
 console.log("Generated art server pack: 1,000 unique puzzle SVGs + 21 pattern templates, all SHA-256 verified; runtime cache and standalone fallback wired.");

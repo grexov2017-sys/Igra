@@ -6,7 +6,7 @@ on:
       sample_per_group:
         description: "Candidate photos per subject group (1-5); animals are split into five groups"
         required: true
-        default: "3"
+        default: "5"
         type: choice
         options:
           - "1"

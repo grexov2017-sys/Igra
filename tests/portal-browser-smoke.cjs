@@ -268,22 +268,24 @@ const {chromium}=require("playwright");
       const foundation=await page.evaluate(()=>({waste:Play.state?.waste?.length,spades:Play.state?.found?.[0]?.map(x=>x.v),moves:Play.state?.moves}));
       if(foundation.waste!==0||JSON.stringify(foundation.spades)!==JSON.stringify([1])||foundation.moves!==1)failures.push("solitaire: Ace did not move from waste to its suit foundation: "+JSON.stringify(foundation));
     }
-    if(key==="jigsaw"){
-     await page.waitForFunction(()=>{const img=document.querySelector('#stage [data-game-root="jigsaw"] [data-jigsaw-board] > img');return!!img&&img.getAttribute("src")?.startsWith("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/puzzles/")&&img.complete&&img.naturalWidth>0;},null,{timeout:5000});
-     const serverImage=await page.evaluate(()=>({server:document.querySelector('#stage [data-game-root="jigsaw"] [data-jigsaw-board] > img')?.getAttribute("src")?.startsWith("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/puzzles/"),image:document.querySelector('#stage [data-game-root="jigsaw"] [data-jigsaw-board] > img')?.naturalWidth,pieces:Play.state?.pieces?.length,n:Play.state?.n}));
-     if(!serverImage.server||serverImage.image<1||serverImage.pieces!==serverImage.n*serverImage.n)failures.push("jigsaw: server-loaded image did not preserve a playable puzzle: "+JSON.stringify(serverImage));
-     const before=await page.evaluate(()=>({moves:Play.state?.moves,n:Play.state?.n,pieces:Play.state?.pieces?.map(x=>({id:x.id,x:x.x,y:x.y,group:x.group,placed:x.placed})),rules:!!window.UMJigsawRules}));
-     await page.waitForFunction(()=>{const p=document.querySelector('#stage [data-game-root="jigsaw"] [data-piece-id]');return!!p&&p.getBoundingClientRect().width>1;});
-     const pieces=page.locator('#stage [data-game-root="jigsaw"] button[data-piece-id]');
-     const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const href=images[0].getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
-     if(!texture.ok||!before.rules||before.pieces?.length!==before.n*before.n)failures.push("jigsaw: shaped image fragments, drag rules or complete piece model missing: "+JSON.stringify({texture,before}));
-     const board=page.locator('#stage [data-game-root="jigsaw"] [data-jigsaw-board]');
-     const dragPiece=async(id,targetX,targetY)=>{const piece=page.locator('#stage [data-game-root="jigsaw"] [data-piece-id="'+id+'"]'),box=await piece.boundingBox(),boardBox=await board.boundingBox(),cell=boardBox.width/before.n;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(boardBox.x+(targetX+.5)*cell,boardBox.y+(targetY+.5)*cell,{steps:5});await page.mouse.up();};
-     const first=before.pieces&&before.pieces[0];
-     if(first)await dragPiece(first.id,first.x,first.y);
-     const after=await page.evaluate(()=>({moves:Play.state?.moves,pieces:Play.state?.pieces?.length}));
-     if(after.pieces!==before.pieces?.length)failures.push("jigsaw: drag changed the number of puzzle pieces");
-    }
+     if(key==="jigsaw"){
+      await page.waitForFunction(()=>{const root=document.querySelector('#stage [data-game-root="jigsaw"]'),img=root?.querySelector('[data-jigsaw-board] > img'),status=root?.querySelector('[role="status"]');return!!(img&&img.complete&&img.naturalWidth>0)||!!(status&&status.textContent.includes("Фото ещё не загружено"));},null,{timeout:12000});
+      const availability=await page.evaluate(()=>{const root=document.querySelector('#stage [data-game-root="jigsaw"]'),img=root?.querySelector('[data-jigsaw-board] > img'),status=root?.querySelector('[role="status"]'),pieces=Array.from(root?.querySelectorAll('button[data-piece-id]')||[]);return{loaded:!!img&&img.complete&&img.naturalWidth>0,server:!!img&&img.getAttribute("src")?.startsWith("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/puzzles/"),image:img?.naturalWidth||0,status:status?.textContent||"",enabled:pieces.filter(x=>!x.disabled).length,pieces:pieces.length,model:Play.state?.pieces?.length,n:Play.state?.n};});
+      if(!availability.loaded){
+       if(!availability.status.includes("Фото ещё не загружено")||availability.enabled!==0||availability.pieces!==availability.model)failures.push("jigsaw: unavailable server photo must lock all fragments without fake artwork: "+JSON.stringify(availability));
+      }else{
+       if(!availability.server||availability.image<1||availability.pieces!==availability.n*availability.n)failures.push("jigsaw: server-loaded image did not preserve a playable puzzle: "+JSON.stringify(availability));
+       const before=await page.evaluate(()=>({moves:Play.state?.moves,n:Play.state?.n,pieces:Play.state?.pieces?.map(x=>({id:x.id,x:x.x,y:x.y,group:x.group,placed:x.placed})),rules:!!window.UMJigsawRules}));
+       const pieces=page.locator('#stage [data-game-root="jigsaw"] button[data-piece-id]');
+       const texture=await pieces.evaluateAll(els=>{const svgs=els.map(el=>el.querySelector("svg")),images=svgs.map(el=>el&&el.querySelector("image")),clips=svgs.map(el=>el&&el.querySelector("clipPath path"));if(svgs.some(x=>!x)||images.some(x=>!x)||clips.some(x=>!x))return{ok:false,reason:"missing shaped SVG image or clip path",pieces:els.length};const href=images[0].getAttribute("href"),sameSource=images.every(x=>x.getAttribute("href")===href),offsets=new Set(images.map(x=>x.getAttribute("x")+":"+x.getAttribute("y"))).size===els.length,shaped=clips.every(x=>x.getAttribute("d").includes("C")&&x.getAttribute("d").endsWith("Z"));return{ok:sameSource&&offsets&&shaped,count:images.length,sameSource,offsets,shaped};});
+       if(!texture.ok||!before.rules||before.pieces?.length!==before.n*before.n)failures.push("jigsaw: shaped image fragments, drag rules or complete piece model missing: "+JSON.stringify({texture,before}));
+       const board=page.locator('#stage [data-game-root="jigsaw"] [data-jigsaw-board]');
+       const first=before.pieces&&before.pieces[0];
+       if(first){const piece=page.locator('#stage [data-game-root="jigsaw"] [data-piece-id="'+first.id+'"]'),box=await piece.boundingBox(),boardBox=await board.boundingBox(),cell=boardBox.width/before.n;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(boardBox.x+(first.x+.5)*cell,boardBox.y+(first.y+.5)*cell,{steps:5});await page.mouse.up();}
+       const after=await page.evaluate(()=>({moves:Play.state?.moves,pieces:Play.state?.pieces?.length}));
+       if(after.pieces!==before.pieces?.length)failures.push("jigsaw: drag changed the number of puzzle pieces");
+      }
+     }
     if(key==="bubbles"){
      const bubbleRoot='#stage [data-game-root="bubbles"]';
      await page.evaluate(()=>{

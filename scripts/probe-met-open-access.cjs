@@ -86,6 +86,7 @@ async function main() {
   const seenImageUrls = new Set();
   const seenImageHashes = new Set();
   const rejected = [];
+  const acceptedByTheme = new Map();
 
   for (const search of THEMES) {
     process.stdout.write("Searching The Met Open Access: " + search.theme + " / " + search.query + "\n");
@@ -97,10 +98,10 @@ async function main() {
     });
     const listing = await requestJson(SEARCH_API + "?" + params, "Met search " + search.query);
     const ids = Array.isArray(listing.objectIDs) ? listing.objectIDs : [];
-    let accepted = 0;
+    const accepted = acceptedByTheme.get(search.theme) || 0;
 
     for (const objectID of ids) {
-      if (accepted >= SAMPLE_PER_THEME) break;
+      if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
       if (seen.has(objectID)) continue;
       seen.add(objectID);
       try {
@@ -159,6 +160,8 @@ async function main() {
     objectApi: OBJECT_API,
     licensePolicy: "Only objects with isPublicDomain === true are accepted; image redistribution uses CC0-1.0.",
     samplePerTheme: SAMPLE_PER_THEME,
+    sampleLimitMeaning: "Maximum accepted images per top-level theme across all queries in that theme.",
+    acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,
     rejectedCandidates: rejected.length,
     rejected,

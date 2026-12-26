@@ -35,7 +35,18 @@ function restoreCollections(){
 restoreCollections();
 function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0];}
 function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?u.href:null;}catch(e){return null;}}
-function safeImage(value){return typeof value==="string"&&new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value)?value:null;}
+var STORAGE_PUBLIC_BASE="https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/";
+function safeImage(value){
+ if(typeof value!=="string")return null;
+ if(new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value))return value;
+ if(value.indexOf(STORAGE_PUBLIC_BASE)!==0)return null;
+ var key=value.slice(STORAGE_PUBLIC_BASE.length);
+ return new RegExp("^puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(key)?value:null;
+}
+function storageImage(value){
+ var valid=safeImage(value);if(!valid)return null;
+ return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.replace(/^assets\\//,"");
+}
 function licenseVersionFromUrl(license,url){
  var value=String(url||"").toLowerCase(),pattern=null;
  if(license==="CC0")pattern=/creativecommons\.org\/publicdomain\/zero\/(\d+(?:\.\d+)?)/;
@@ -56,7 +67,7 @@ function normalize(x,t){
 }
 function normalizeCommons(x,t){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imageUrl=safeImage(x.serverImagePath)||safeImage(x.imageUrl),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
+ var imagePath=safeImage(x.serverImagePath)||safeImage(x.imageUrl),imageUrl=storageImage(imagePath),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
  if(!imageUrl||!sourceUrl||!licenseUrl)return null;
  var license=String(x.license||"").toUpperCase();
  if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;
@@ -65,7 +76,7 @@ function normalizeCommons(x,t){
  var width=Number(x.width)||0,height=Number(x.height)||0;
  if(width<1600||height<1000)return null;
  var creator=String(x.creator||"").trim();if(!creator)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnailUrl)||imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",serverImagePath:imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
+ return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:storageImage(safeImage(x.thumbnailUrl)||imagePath)||imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",serverImagePath:imageUrl,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
 }
 function seedCommonsCollections(){
  var seed=root.UMJigsawCommonsSeed;

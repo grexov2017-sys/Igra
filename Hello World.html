@@ -1840,7 +1840,7 @@ function seedOf(l,t,x){return hash("um16|"+l+"|"+t+"|"+(x||0));}
 function tierOf(l){return clamp((l-1)/MAXLV,0,1);}
 function diffFor(l){return l<400?0:l<1400?1:2;}
 var DIFF=["Лёгкий","Средний","Сложный"];
-var ORDER=["tictactoe","lights","rebus","anagram","riddles","quiz","pattern","matches","wordsearch","wordle","sudoku","cryptogram","g2048","tetris","sea","mines","p15","memory","hanoi","bulls","nono","snake","sokoban","schulte","stroop","maze","cross","chain","react","chess","checkers","block","gems","backgammon","solitaire","jigsaw","bubbles"];
+var ORDER=["tictactoe","lights","rebus","anagram","riddles","quiz","pattern","matches","wordsearch","wordle","sudoku","cryptogram","g2048","tetris","sea","mines","p15","memory","hanoi","bulls","nono","snake","sokoban","schulte","stroop","maze","cross","chain","react","chess","checkers","block","gems","backgammon","solitaire","jigsaw","bubbles","celted"];
 var UM_LONG={tetris:1,sea:1,chess:1,checkers:1,block:1,g2048:1,snake:1,gems:1};
 var META={
 tictactoe:{n:"Крестики-нолики",i:"❌",d:"Играй против ИИ или вдвоём"},
@@ -1865,6 +1865,7 @@ gems:{n:"КрисТаллы",i:"💎",d:"Три в ряд · бонусы и к�
 backgammon:{n:"Нарды",i:"🎲",d:"Кости, шашки и движение по кругу"},solitaire:{n:"Пасьянс",i:"🂡",d:"Классический пасьянс Косынка"},
 jigsaw:{n:"Пазлы",i:"🧩",d:"Собирай картинку из фрагментов"},
 bubbles:{n:"Шарики",i:"🫧",d:"Прицеливайся и собирай группы цветов"},
+celted:{n:"Кельтский узор",i:"⬡",d:"Собирай светящиеся узоры из шестигранников · 3000 уровней"},
 durak:{n:"Дурак 3D",i:"🂡",d:"Подкидной и переводной · 3D-стол, боты и реалистичные карты"}};
 var G={};
 // === [GAME_LOCK_INDEX] ГРАНИЦЫ ВСЕХ 32 ИГР · ЗАМОК: НЕ МЕНЯТЬ ЧУЖИЕ БЛОКИ ===
@@ -20103,7 +20104,8 @@ tictactoe:{n:"Крестики-нолики",cls:["um-ttt-"],scr:[],sty:[],ls:[]
 backgammon:{n:"Нарды",cls:[],scr:[],sty:[],ls:["um.backgammon.rewarded.v1"]},
 solitaire:{n:"Пасьянс",cls:[],scr:[],sty:[],ls:[]},
 jigsaw:{n:"Пазлы",cls:[],scr:[],sty:[],ls:[]},
-bubbles:{n:"Шарики",cls:[],scr:[],sty:[],ls:[]}
+bubbles:{n:"Шарики",cls:[],scr:[],sty:[],ls:[]},
+celted:{n:"Кельтский узор",cls:["um-celted","ct-"],scr:[],sty:[],ls:["um.celted.level","um.celted.best"]}
 };
 var ANCH={
 lights:["G.lights={","/* === 🎮 Игра: Ребус === */"],

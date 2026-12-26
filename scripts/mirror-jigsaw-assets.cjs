@@ -72,7 +72,7 @@ async function getOpenversePool(theme) {
     const license=String(row.license||"").toUpperCase(),width=Number(row.width),height=Number(row.height);let imageUrl;
     try{imageUrl=new URL(row.url)}catch(_){continue}
     if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||!["https:","http:"].includes(imageUrl.protocol)||width<1200||height<800||row.mature===true||!row.creator||!row.license_url||!row.license_version||!row.foreign_landing_url)continue;
-    seen.add(row.id);found.push({id:"Openverse:"+row.id,creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",attribution:row.attribution||""});
+    seen.add(row.id);found.push({id:"Openverse:"+row.id,title:row.title||"",creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",source:row.source||"",attribution:row.attribution||""});
    }
    if(!data.page_count||page>=Number(data.page_count))break;
   }
@@ -257,7 +257,7 @@ async function main() {
       if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
       const source=result.sourceMeta||item;
       manifestItems[current] = {
-        id:item.id,theme:item.theme,title:item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
+        id:item.id,theme:item.theme,title:source.title||item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
         sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
         licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
         path:item.path,width:result.width,height:result.height,

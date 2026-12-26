@@ -65,16 +65,23 @@ async function getOpenversePool(theme) {
   const found=[],seen=new Set();
   for(let page=1;page<=5&&found.length<100;page++){
    const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
-   const response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
-   if(!response.ok)throw new Error("Openverse API HTTP "+response.status+" for "+theme);
+   let response;
+   for(let attempt=0;attempt<4;attempt++){
+    response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+    if(response.ok)break;
+    const status=response.status;
+    if(![429,500,502,503,504].includes(status)||attempt===3)throw new Error("Openverse API HTTP "+status+" for "+theme);
+    const retryAfter=Number(response.headers.get("retry-after")||0);
+    await sleep(Math.min(120000,Math.max(retryAfter*1000,10000*(2**attempt))));
+   }
    const data=await response.json();
    for(const row of data.results||[]){
     const license=String(row.license||"").toUpperCase(),width=Number(row.width),height=Number(row.height);let imageUrl;
     try{imageUrl=new URL(row.url)}catch(_){continue}
-    if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||!["https:","http:"].includes(imageUrl.protocol)||width<1200||height<800||row.mature===true||!row.creator||!row.license_url||!row.license_version||!row.foreign_landing_url)continue;
+    if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||imageUrl.protocol!=="https:"||width<1200||height<800||row.mature===true||!row.creator||!row.license_url||!row.license_version||!row.foreign_landing_url)continue;
     seen.add(row.id);found.push({id:"Openverse:"+row.id,title:row.title||"",creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",source:row.source||"",attribution:row.attribution||""});
    }
-   if(!data.page_count||page>=Number(data.page_count))break;
+   if(!data.page_count||page>=Number(data.page_count))break;\n   await sleep(500);
   }
   process.stdout.write("Openverse prepared "+found.length+" licensed alternatives for "+theme+"\\n");return found;
  })();openversePools.set(theme,task);return task;

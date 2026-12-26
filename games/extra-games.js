@@ -573,7 +573,7 @@ board.appendChild(ghost);
  function showCredits(item){credits.innerHTML="";if(!item)return;var author=E("span");author.textContent="Автор: "+(item.creator||"не указан");credits.appendChild(author);if(item.creatorUrl){var profile=E("a");profile.href=item.creatorUrl;profile.target="_blank";profile.rel="noopener noreferrer";profile.textContent="Профиль автора";profile.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(profile);} [{label:"Источник",url:item.sourceUrl},{label:"Лицензия "+item.license,url:item.licenseUrl}].forEach(function(link){if(!link.url)return;var a=E("a");a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=link.label;a.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(a);});}
  gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";catalogBox.appendChild(gallery);c.appendChild(catalogBox);
  function loadCatalog(){
-  if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Открытая коллекция недоступна офлайн. Можно собрать встроенную иллюстрацию; каталог загрузится при подключении к интернету.";return;}
+  if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Каталог фотографий недоступен. Проверь подключение к игровому серверу; без реального изображения сборка не запускается.";return;}
   catalogStatus.textContent="Ищу качественные изображения в открытых коллекциях, проверяю размер и лицензию…";gallery.innerHTML="";
   catalog.collectTheme(S.catalogTheme||"nature").then(function(result){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;

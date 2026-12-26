@@ -770,6 +770,7 @@ G.celted={
    for(var s=0;s<steps;s++){var i=Math.floor(rnd()*tiles.length),j=Math.floor(rnd()*tiles.length);if(i===j)j=(j+1)%tiles.length;var tmp=tiles[i];tiles[i]=tiles[j];tiles[j]=tmp;}if(tiles.every(function(t,i){return t.id===i;})){var tmp2=tiles[0];tiles[0]=tiles[1];tiles[1]=tmp2;}
    return{cells:cells,target:target,tiles:tiles,radius:rad};
   }
+  window.UMCeltedRules={levelCount:3000,generate:makeLevel};
   function loadLevel(level){var x=makeLevel(level);S.level=level;S.cells=x.cells;S.target=x.target;S.tiles=x.tiles;S.radius=x.radius;S.selected=-1;S.moves=0;S.history=[];S.hints=level<15?5:3;S.showGuide=false;S.won=false;S.started=Date.now();save();draw();}
   function save(){try{DB.set("um.celted.level",S.level);DB.set("um.celted.best",Math.max(Number(DB.get("um.celted.best",0))||0,S.level-1));}catch(e){}}
   function solved(){return S.tiles.every(function(t,i){return t.id===i;});}
@@ -793,13 +794,13 @@ G.celted={
   btn("💡 Подсказка",function(){if(!S.hints){toast("Подсказки закончились");return;}var i=S.tiles.findIndex(function(t,j){return t.id!==j;});if(i<0)return;S.hints--;var j=S.tiles.findIndex(function(t){return t.id===i;});if(j>=0)swap(i,j);});
   btn("◉ Эталон",function(){S.showGuide=!S.showGuide;draw();});btn("⤨ Перемешать",function(){loadLevel(S.level);});btn("⛶ На весь экран",function(){try{if(root.requestFullscreen)root.requestFullscreen();}catch(e){}});
   btn("← В каталог",function(){G.celted.stop(S);if(Play.state===S){Play.state=null;Play.type=null;Play.lock=false;}try{Screens.games();}catch(e){Screens.menu();}});
-  btn("Следующий уровень →",function(){if(S.level>=3000){toast("Вы прошли все 3000 уровней!");return;}loadLevel(S.level+1);},"primary");
+  btn("Следующий уровень →",function(){if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(S.level>=3000){toast("Вы прошли все 3000 уровней!");return;}loadLevel(S.level+1);},"primary");
   var resize=function(){draw();};window.addEventListener("resize",resize);S.resize=resize;S._newLevel=loadLevel;loadLevel(S.level);root.addEventListener("contextmenu",function(e){e.preventDefault();});mount(root);
  },
  stop:function(S){if(!S)return;if(S.resize)window.removeEventListener("resize",S.resize);if(S.raf)cancelAnimationFrame(S.raf);if(S.root&&S.root.parentNode)S.root.parentNode.removeChild(S.root);S.root=null;S.canvas=null;},
  help:"Кельтский узор: выбери одну металлическую шестигранную плитку, затем вторую, чтобы обменять их местами. Восстанови исходное расположение фрагментов узора. 3000 уровней с возрастающим размером поля и сложностью."
 };
-window.UMCeltedRules={levelCount:3000};
+
 
 })();
 })();

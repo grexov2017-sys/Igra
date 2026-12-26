@@ -2138,3 +2138,16 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Это пока тест источника, не интеграция в production mirror. Нужны успешный workflow, просмотр скачанных образцов и проверка их пригодности/дубликатов, прежде чем добавлять новые записи в каталог.
 - Последний реальный browser smoke 51883188429 на 3907fc9 завершился блокером обязательной загрузки первого изображения темы Nature: Required initial puzzle image failed for theme: nature. Это не повод ослаблять preload gate; Supabase bucket всё ещё требует подтверждённых production assets. Standalone smoke прошёл, но multi-file portal не принят.
 - Workflow запускается вручную: Actions → Probe alternative puzzle image sources → Run workflow. Начальный размер — 2 образца на запрос/тему (ограничение 1–5).
+
+
+## Durak 3D browser smoke and puzzle mirror reliability — 2026-12-26
+
+- Fixed seven multi-element DOM selectors in games/durak-vip.html by switching from the single-element $d() helper to the collection $() helper. Portal Static #51930823657 passed after this correction.
+- The isolated Durak browser run #51930823584 reached the game iframe and diagnostic state showed window.__ready === true, a created WebGLRenderer, and #loader.hide already present. The failure was the Playwright wait using frameLocator(...).locator("#loader.hide"), not a confirmed game boot failure. Changed the smoke to wait for the same readiness condition through the owning page's iframe.contentWindow in commit aedd7719f11bf6ec01f877cd51a2aad025fcd567. Full gameplay/exit assertions remain pending.
+- Puzzle mirror commit 113d1bd21cba6ed33c9cc4e9073d28f26151fcff added hard timeouts for Wikimedia/Openverse API calls and parallelized retry passes to four workers. Portal Static #51930951366 passed.
+- Commit 17e1240ac3c8ec1b4e95ffa8b94664bbd9044ddf now defers Openverse after HTTP 429 using a global cooldown and immediately falls back to the remaining license-filtered sources, avoiding repeated long rate-limit backoffs.
+- Commit b429162096abe9bf82fc26b8a722af590e7d20a4 changes the mirror workflow concurrency group to cancel an older run when a replacement is dispatched.
+- Mirror run #51925486587 is still an untrusted, stale in-progress run from old SHA 529b05f7; Supabase SQL confirms zero objects under game-assets/puzzles/%. No real puzzle image has been verified as published to Storage.
+- The upload stage still depends on a valid GitHub Actions SUPABASE_SERVICE_ROLE_KEY; the previously inspected value was a publishable key. Do not expose secrets in chat or weaken the server-side publication gate.
+- The 404 audio/water files and 400 optional site images in the Durak browser log were observed but did not stop the procedural 3D renderer from reaching __ready; treat them as separate optional-asset completeness work, not the cause of the Playwright readiness timeout.
+- CI reruns for the new timeout/fallback and browser-wait changes are pending. Chromium smoke is not physical Android acceptance.

@@ -28,6 +28,8 @@ jobs:
         run: node tests/family-dots-boxes.test.cjs
       - name: Verify local asset and audio manager
         run: node tests/resource-manager.test.cjs
+      - name: Generate and verify server-hosted puzzle and pattern artwork
+        run: node scripts/build-generated-art.cjs && node tests/generated-art.test.cjs
       - name: Verify Braincoin wallet, idempotency and gold artwork
         run: node tests/braincoin-engine.test.cjs
       - name: Verify adaptive 4K rendering and animation engines

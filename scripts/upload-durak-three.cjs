@@ -15,6 +15,14 @@ async function main() {
   if (body.length < 500000 || body.length > 10 * 1024 * 1024) throw new Error("Unexpected Three.js module size: " + body.length);
   const source = body.toString("utf8");
   if (!source.includes("REVISION") || !source.includes("160")) throw new Error("Expected pinned Three.js r160 module; refusing upload.");
+  const credentialKind = SERVICE_KEY.startsWith("sb_secret_") ? "Supabase secret API key" :
+    SERVICE_KEY.startsWith("sb_publishable_") ? "publishable key (not allowed for uploads)" :
+    SERVICE_KEY.split(".").length === 3 ? "JWT role " + (() => { try { return JSON.parse(Buffer.from(SERVICE_KEY.split(".")[1], "base64url").toString("utf8")).role || "unknown"; } catch (_) { return "unknown"; } })() :
+    "unknown key format";
+  process.stdout.write("Supabase upload credential check: " + credentialKind + "\\n");
+  if (credentialKind.includes("publishable") || credentialKind.includes("JWT role anon") || credentialKind.includes("JWT role authenticated")) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not a service-role credential. Replace the GitHub Actions secret with the project's service_role JWT (never publishable/anon).");
+  }
   const headers = { apikey: SERVICE_KEY };
   // Legacy JWT service-role keys need Authorization; newer sb_secret_* API keys do not.
   if (SERVICE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SERVICE_KEY;

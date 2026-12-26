@@ -1,5 +1,6 @@
 "use strict";
 
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp"));
@@ -82,6 +83,9 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const results = [];
   const seen = new Set();
+  const seenImageUrls = new Set();
+  const seenImageHashes = new Set();
+  const rejected = [];
 
   for (const search of THEMES) {
     process.stdout.write("Searching The Met Open Access: " + search.theme + " / " + search.query + "\n");
@@ -101,11 +105,28 @@ async function main() {
       seen.add(objectID);
       try {
         const object = await requestJson(OBJECT_API + "/" + objectID, "Met object " + objectID);
-        if (object.isPublicDomain !== true) continue;
+        if (object.isPublicDomain !== true) { rejected.push({ objectID, theme: search.theme, reason: "not-public-domain" }); continue; }
+        const title = String(object.title || "");
+        if (/\b(necklace|rifle|firearm|weapon|pistol|sword)\b/i.test(title)) {
+          rejected.push({ objectID, theme: search.theme, title, reason: "irrelevant-object-title" });
+          continue;
+        }
         const imageUrl = object.primaryImage || object.primaryImageSmall;
-        if (!imageUrl) continue;
+        if (!imageUrl) { rejected.push({ objectID, theme: search.theme, title, reason: "no-image" }); continue; }
+        if (seenImageUrls.has(imageUrl)) {
+          rejected.push({ objectID, theme: search.theme, title, reason: "duplicate-image-url" });
+          continue;
+        }
         const fileName = search.theme + "-" + objectID + ".jpg";
         const image = await downloadImage(imageUrl, path.join(OUT, fileName));
+        const imageHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(OUT, fileName))).digest("hex");
+        if (seenImageHashes.has(imageHash)) {
+          fs.unlinkSync(path.join(OUT, fileName));
+          rejected.push({ objectID, theme: search.theme, title, reason: "duplicate-image-content" });
+          continue;
+        }
+        seenImageUrls.add(imageUrl);
+        seenImageHashes.add(imageHash);
         results.push({
           provider: "The Metropolitan Museum of Art",
           theme: search.theme,
@@ -139,6 +160,8 @@ async function main() {
     licensePolicy: "Only objects with isPublicDomain === true are accepted; image redistribution uses CC0-1.0.",
     samplePerTheme: SAMPLE_PER_THEME,
     verifiedImages: results.length,
+    rejectedCandidates: rejected.length,
+    rejected,
     themes: [...new Set(results.map(x => x.theme))],
     results
   };

@@ -2183,3 +2183,13 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - The 76-image browser artifact confirmed the jigsaw empty-state fix in the rendered UI: no broken-image icon or alt text, a clear in-board message, and pieces remain disabled until a real photo loads.
 - Portal Static #51934163213 exposed stale assertions in visual-shell.test.cjs: it expected an old shared-card width and CSS structure no longer present in the active Hello World.html. The product page itself was not failing; the test was rewritten to verify the current dynamic viewport, scroll stage, 46px touch target, shared card surface and winter wood shell.
 - The screenshot review also found the narrow-phone brand subtitle ellipsized. Updated .brand-t small to wrap and remain fully visible. New CI rerun is pending.
+
+
+## Cosmic blue-and-gold visual foundation — 2026-12-26
+
+- User approved the vivid illustrated direction shown in the generated puzzle/category concepts as the new visual target for the whole УМНЫЙ МОЗГ project.
+- Commit 1a9815939588d73ea20e0b32dcda16c1a0d28c06 adds an additive global theme layer to portal/portal-shell.css: deep cosmic-blue background, restrained starfield, gold-framed header/HUD/dock, glossy blue cards, raised game tiles, gold primary actions, and matching portal navigation states.
+- The stylesheet was already linked by Hello World.html, so no HTML/game-entry API or saved-data schema was changed. Main was not modified; no release was published.
+- This is the first shared-shell styling pass, not completion of the full visual conversion. Individual game boards, bespoke art, dialogs, shop/profile/settings and per-game screen states still require screenshot-based review and focused refinement. Respect reduced-motion preferences.
+- Image inventory verified in the working container: 9 category preview JPEGs (nature, space, animals, cities, art, food, cars, holidays, flowers) and 16 object JPEGs for the memory/pattern game. These are local preview assets only; they have not yet been uploaded to GitHub or Supabase Storage, and the 9 category thumbnails are not a 1000-image puzzle catalog. Do not mark the puzzle art pipeline as published/complete.
+- Static syntax/CI and visual screenshot checks for this theme commit are pending. Chromium screenshots will not count as physical Android acceptance.

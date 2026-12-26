@@ -50,7 +50,7 @@ async function main() {
   if (manifest.total !== 1000 || manifest.items.length < 1 || manifest.items.length > 1000) {
     throw new Error("Puzzle manifest does not describe a valid subset of the 1,000-item catalog.");
   }
-  const headers = { apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY };
+  const headers = { apikey: SERVICE_KEY };\n  // Supabase legacy JWT service-role keys need Authorization; newer sb_secret_*\n  // API keys are validated by the apikey gateway header and are not JWTs.\n  if (SERVICE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SERVICE_KEY;
   let next = 0, uploaded = 0, bytes = 0;
   const failures = [];
   async function worker() {

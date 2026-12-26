@@ -97,8 +97,13 @@ async function main() {
   const seenTaxaByTheme = new Map();
   const acceptedByTheme = new Map();
 
+  const animalGroups = THEMES.filter(item => item.theme === "animals").length;
+  const perAnimalGroup = Math.max(1, Math.floor(SAMPLE_PER_THEME / animalGroups));
+  const acceptedByGroup = new Map();
+
   for (const search of THEMES) {
-    if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) continue;
+    const groupLimit = search.theme === "animals" ? perAnimalGroup : SAMPLE_PER_THEME;
+    if ((acceptedByGroup.get(search.label) || 0) >= groupLimit) continue;
     const params = new URLSearchParams({
       per_page: "100",
       page: "1",
@@ -107,12 +112,13 @@ async function main() {
       "has[]": "photos",
       photo_license: "cc0,cc-by,cc-by-sa",
       "iconic_taxa[]": search.iconicTaxon,
-      q: search.query
+      q: search.label
     });
-    process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.query + "\n");
+    process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.label + " (" + search.iconicTaxon + ")\\n");
     const listing = await requestJson(API + "?" + params.toString());
     for (const observation of (listing.results || [])) {
       if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
+      if ((acceptedByGroup.get(search.label) || 0) >= groupLimit) break;
       if (seenObservations.has(observation.id)) continue;
       seenObservations.add(observation.id);
       const taxonName = String(observation.taxon?.name || "").trim().toLowerCase();
@@ -175,7 +181,8 @@ async function main() {
           ...image
         });
         acceptedByTheme.set(search.theme, (acceptedByTheme.get(search.theme) || 0) + 1);
-        process.stdout.write("Verified " + license + " photo " + observation.id + " (" + (taxonName || "unknown taxon") + "): " + image.width + "x" + image.height + "\n");
+        acceptedByGroup.set(search.label, (acceptedByGroup.get(search.label) || 0) + 1);
+        process.stdout.write("Verified " + license + " photo " + observation.id + " (" + search.label + "; " + (taxonName || "unknown taxon") + "): " + image.width + "x" + image.height + "\\n");
       } catch (error) {
         rejected.push({ observationId: observation.id, theme: search.theme, reason: error.message || String(error) });
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
@@ -190,9 +197,9 @@ async function main() {
     api: API,
     licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
     attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
-    diversityPolicy: "At most one accepted observation per taxon per theme; animal searches use separate iNaturalist iconic taxa (birds, mammals, reptiles, amphibians, and ray-finned fish).",
+    diversityPolicy: "Animal sample is split across separate iNaturalist iconic taxa (birds, mammals, reptiles, amphibians, and ray-finned fish), with at most one accepted photo per group in the default five-photo sample; at most one accepted observation per taxon per theme.",
     samplePerTheme: SAMPLE_PER_THEME,
-    sharpnessPolicy: "512px grayscale Laplacian variance >= 220; human visual review is still required to reject overlays, watermarks, weak framing, and non-distinct subjects.",
+    sharpnessPolicy: "512px grayscale Laplacian variance >= 220 as a preliminary technical filter only; human visual review is required to reject blur, overlays, watermarks, weak framing, and non-distinct subjects.",
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,
     rejectedCandidates: rejected.length,

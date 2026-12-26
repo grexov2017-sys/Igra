@@ -7,6 +7,7 @@ on:
     paths:
       - Hello World.html
       - games/durak-vip.html
+      - games/vendor/three.module.js
       - games/durak-rules.js
       - games/extra-games.js
       - portal/portal-shell.js

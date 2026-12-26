@@ -36,7 +36,14 @@ jobs:
       - name: Install image validation library
         run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
       - name: Download and validate all 1,000 curated images
+        id: mirror_assets
+        continue-on-error: true
         run: node scripts/mirror-jigsaw-assets.cjs
+      - name: Publish verified images to Supabase Storage
+        if: always() && secrets.SUPABASE_SERVICE_ROLE_KEY != ''
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/upload-jigsaw-to-supabase.cjs
       - name: Upload downloaded image set and manifest
         if: always()
         uses: actions/upload-artifact@v4

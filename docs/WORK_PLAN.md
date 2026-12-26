@@ -2442,3 +2442,13 @@ Release gate remains closed: populate and verify the server bucket, design least
 - Не заявлять полную готовность до проверки мобильного браузера, тестов генератора на всех 3000 seed и проверки standalone `Hello World.html`.
 
 - Победа больше не передаётся в общий блокирующий экран Play.win: используется собственный экран результата с командами «Следующий уровень», «Повторить» и «В каталог», а статистика/награды регистрируются отдельно. Это позволяет продолжать кампанию без сброса состояния игрового адаптера.
+
+
+### Celted — material and rotation upgrade (26.12.2026)
+- [x] Add 12 level-cycled material worlds: lava, ocean, ice, forest, crystal, gold, aurora, amethyst, ruby, pearl, cosmos and amber; each world changes the background, metallic base, neon palette and inner tile detail.
+- [x] Add six-way hex tile rotation (60° per action) alongside tile swapping; rotations participate in the win condition.
+- [x] Introduce rotation scrambles from level 20 and increase their frequency with campaign progression.
+- [x] Make undo snapshots preserve both tile identity and orientation; hints can resolve a misplaced tile or a misoriented tile.
+- [x] Extend the 3,000-level campaign test to verify deterministic generation, reciprocal paths, unique layouts, material worlds, six-direction masks and reachability of each tile orientation.
+- [ ] Complete the current static CI and mobile browser smoke after the generator syntax correction; inspect screenshots and run a real touch-device playthrough before publishing the test build.
+- [ ] Finish animated material-specific motion and visual QA for large boards on mobile and desktop.

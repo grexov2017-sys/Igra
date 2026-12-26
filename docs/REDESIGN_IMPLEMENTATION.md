@@ -2151,3 +2151,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - The upload stage still depends on a valid GitHub Actions SUPABASE_SERVICE_ROLE_KEY; the previously inspected value was a publishable key. Do not expose secrets in chat or weaken the server-side publication gate.
 - The 404 audio/water files and 400 optional site images in the Durak browser log were observed but did not stop the procedural 3D renderer from reaching __ready; treat them as separate optional-asset completeness work, not the cause of the Playwright readiness timeout.
 - CI reruns for the new timeout/fallback and browser-wait changes are pending. Chromium smoke is not physical Android acceptance.
+
+
+## Standalone Durak Three.js CSP inheritance — 2026-12-26
+
+- A second isolated smoke after correcting the Playwright readiness wait exposed the actual standalone blocker: the parent portal's CSP did not allow data: in script-src. Multi-file Durak loaded Three.js from the local vendor file, while standalone uses a bundled data:text/javascript;base64 module inside the iframe; the iframe inherited the stricter parent policy and blocked that module.
+- Added data: to script-src in Hello World.html and added a regression assertion in tests/standalone-build.test.cjs for the parent CSP. The first CI attempt exposed an over-escaped word-boundary in the new assertion; corrected in commit 3929832fd20ba4825fd7021518028db7f2717f5e.
+- The CSP change and corrected regression assertion are candidate fixes only until the new standalone browser smoke completes. Physical Android/WebView acceptance remains outstanding.

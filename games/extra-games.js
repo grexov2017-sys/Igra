@@ -39,10 +39,12 @@ G.tictactoe={gen:function(){return{board:Array(9).fill(null),turn:"X",mode:"ai",
 /* === ДОБАВЛЕННЫЕ ИГРЫ ИЗ ПОЛЬЗОВАТЕЛЬСКОГО РЕФЕРЕНСА === */
 (function(){
 /* Compact the non-interactive rules blurb on narrow screens so the tabletop and its controls get more first-screen space. The full rules remain available from the game's Help action. */
+if(typeof document!=="undefined"){
 var tabletopMobileStyle=document.createElement("style");
 tabletopMobileStyle.id="um-tabletop-mobile-layout-v1";
 tabletopMobileStyle.textContent="@media(max-width:600px){#stage [data-game-root=\"backgammon\"]>.task:nth-child(2),#stage [data-game-root=\"solitaire\"]>.task:nth-child(2){display:none!important}#stage [data-game-root=\"backgammon\"],#stage [data-game-root=\"solitaire\"]{padding:10px!important}#stage [data-game-root=\"backgammon\"]>.chips,#stage [data-game-root=\"solitaire\"]>.chips{margin-bottom:6px;gap:5px}#stage [data-game-root=\"backgammon\"]>.um-bg-board{margin:8px auto!important;padding:5px!important}#stage [data-game-root=\"backgammon\"]>.um-bg-board>div{min-height:clamp(54px,15vw,84px)!important}}";
 (document.head||document.documentElement).appendChild(tabletopMobileStyle);
+}
 function gameCard(title,desc){var c=panel(desc,title),keys={"🎲 Нарды":"backgammon","🂡 Пасьянс «Косынка»":"solitaire","🧩 Собери картинку":"jigsaw","🫧 Шарики":"bubbles"};c.setAttribute("data-game-root",keys[title]||"extra");c.style.maxWidth="680px";c.style.margin="0 auto";return c;}
 function gameBtn(label,fn,cls){var b=E("button",cls||"btn btn-sm",label);b.type="button";b.onclick=fn;return b;}
 function finishNew(key,msg){try{Play.win(msg||"Партия завершена.");}catch(e){toast("Отлично!");}}

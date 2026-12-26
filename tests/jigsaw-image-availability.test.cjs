@@ -1,24 +1,12 @@
 "use strict";
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-
-const source = fs.readFileSync("games/extra-games.js", "utf8");
-const start = source.indexOf("G.jigsaw={");
-const end = source.indexOf("G.bubbles={", start);
-assert.ok(start >= 0 && end > start, "Jigsaw adapter block must exist");
-const jigsaw = source.slice(start, end);
-
-assert.match(jigsaw, /var uri="",imageReady=false;/, "Jigsaw must start without pretending a photo is loaded");
-assert.match(jigsaw, /ghost\.alt="";ghost\.setAttribute\("aria-hidden","true"\)/, "A missing photo must not render broken-image alt text");
-assert.match(jigsaw, /data-jigsaw-empty-state/, "The empty board must show a deliberate in-board empty state");
-assert.match(jigsaw, /emptyState\.textContent="Фото ещё не загружено\. Уровень пока недоступен\."/ , "The player must see why the board has no photo");
-assert.match(jigsaw, /emptyState\.style\.display="none"/, "The empty state must disappear after the real photo loads");
-assert.match(jigsaw, /var probe=new Image\(\);/, "Selected photo must be preflighted by the browser");
-assert.match(jigsaw, /probe\.onload=function\(\)\{if\(S\.image!==item\)return;imageReady=true;/, "Photo becomes playable only after a successful image load");
-assert.match(jigsaw, /probe\.onerror=function\(\)\{if\(S\.image!==item\)return;S\.image=null;S\.imageIndex=-1;uri="";ghost\.removeAttribute\("src"\)/, "A missing photo must be rejected rather than replaced with fake artwork");
-assert.match(jigsaw, /b\.disabled=!imageReady;/, "Puzzle pieces must remain disabled until a real photo loads");
-assert.match(jigsaw, /if\(!imageReady\|\|!S\.image\)return;/, "A puzzle cannot be completed without a loaded photo");
-assert.ok(jigsaw.includes("(imageReady?'<image href="), "Piece artwork must omit its image layer while no photo is loaded");
-assert.doesNotMatch(jigsaw, /ghost\.alt="Образец изображения пазла"|fallbackUri|Встроенная иллюстрация остаётся доступной офлайн/, "Broken-image alt text and fake-image fallbacks must not return");
-
-console.log("Jigsaw image availability: real image required before pieces can be moved or a level can be completed.");
+const assert=require("node:assert/strict");const fs=require("node:fs");
+const source=fs.readFileSync("games/extra-games.js","utf8");const start=source.indexOf("G.jigsaw={"),end=source.indexOf("G.bubbles={",start);assert.ok(start>=0&&end>start,"Jigsaw adapter block must exist");const jigsaw=source.slice(start,end);
+assert.match(jigsaw,/uri=item\.imageUrl/,"selected artwork must come from the generated project catalog");
+assert.match(jigsaw,/probe\.src=uri/,"generated SVG must be preflighted before puzzle pieces become active");
+assert.match(jigsaw,/probe\.onload=function\(\)\{if\(S\.image!==item\)return;imageReady=true/,"puzzle is enabled only after its local generated illustration loads");
+assert.match(jigsaw,/b\.disabled=!imageReady/,"pieces remain disabled until local artwork is ready");
+assert.match(jigsaw,/data-jigsaw-empty-state/,"a failed local asset must show a deliberate empty state");
+assert.match(jigsaw,/assets\/generated-art\/puzzles|UMJigsawCatalog/,"puzzle gallery is backed by the project's generated-art catalog");
+assert.doesNotMatch(jigsaw,/upload\.wikimedia\.org|api\.openverse\.org|commons\.wikimedia\.org|fallbackUri|images\.weserv\.nl|wsrv\.nl/,"puzzle gameplay must not request or fall back to internet images");
+assert.match(jigsaw,/Иллюстрация ещё не загружена/,"empty state copy must refer to original illustrations rather than internet photos");
+console.log("Jigsaw image availability: original project SVG is required before pieces can be moved; no internet image fallback.");

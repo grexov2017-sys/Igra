@@ -24,4 +24,4 @@ for(let level=1;level<=3000;level++){
 }
 assert.deepEqual(Array.from(sizes).sort((a,b)=>a-b),[7,19,37,61,91]);
 assert.equal(patterns.size,3000,"every level must have a unique visible target pattern");\nassert.equal(boards.size,3000,"every level must have a unique shuffled layout");
-console.log("Celted campaign passed: 3000 deterministic levels, 5 board sizes, reciprocal paths, unique shuffled layouts.");
+console.log("Celted campaign passed: 3000 deterministic levels, 5 board sizes, reciprocal paths, 3000 unique target patterns and shuffles.");

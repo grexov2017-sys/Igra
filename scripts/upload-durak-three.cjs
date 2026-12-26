@@ -15,7 +15,7 @@ async function main() {
   if (body.length < 500000 || body.length > 10 * 1024 * 1024) throw new Error("Unexpected Three.js module size: " + body.length);
   const source = body.toString("utf8");
   if (!source.includes("REVISION") || !source.includes("160")) throw new Error("Expected pinned Three.js r160 module; refusing upload.");
-  const headers = { apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY };
+  const headers = { apikey: SERVICE_KEY };\n  // Supabase legacy JWT service-role keys need Authorization; newer sb_secret_*\n  // API keys are validated by the apikey gateway header and are not JWTs.\n  if (SERVICE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SERVICE_KEY;
   const upload = await fetch(TARGET, { method: "POST", headers: { ...headers, "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable", "x-upsert": "true" }, body });
   if (!upload.ok) throw new Error("Three.js upload failed: HTTP " + upload.status + " " + (await upload.text()).slice(0, 500));
   const verify = await fetch(PUBLIC, { method: "GET", headers: { Range: "bytes=0-2047" } });

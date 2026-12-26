@@ -1,74 +1,6 @@
-(function(root){
-"use strict";
-if(!root||root.UMJigsawCatalog)return;
-var API="https://api.openverse.org/v1/images/",TARGET=100,PAGE_SIZE=20,MAX_VARIANTS=3,REQUEST_INTERVAL_MS=3100;
-var THEMES=[
-{id:"nature",name:"Природа",query:"landscape nature mountains forest lake waterfall",variants:["mountain landscape forest lake waterfall","national park scenic nature landscape","sunrise sunset countryside valley"],icon:"🌄"},
-{id:"animals",name:"Животные",query:"wildlife animals mammals birds",variants:["wildlife animals mammals birds photography","wild animals safari fox deer bear","birds mammals reptiles wildlife nature"],icon:"🦊"},
-{id:"sea",name:"Море и океан",query:"ocean sea underwater coral reef",variants:["ocean sea coast waves island","underwater coral reef tropical fish","marine life sea turtle dolphin whale"],icon:"🌊"},
-{id:"space",name:"Космос",query:"space astronomy nebula planets galaxy",variants:["deep space nebula galaxy stars","planets solar system astronomy","moon earth night sky astrophotography"],icon:"🪐"},
-{id:"cities",name:"Города",query:"city skyline architecture streets",variants:["city skyline urban night photography","historic city street square panorama","modern city buildings aerial view"],icon:"🏙️"},
-{id:"architecture",name:"Архитектура",query:"architecture castles historic buildings",variants:["historic architecture castle palace","modern architecture building facade","cathedral bridge monument architecture"],icon:"🏛️"},
-{id:"travel",name:"Путешествия",query:"travel landmarks scenic places",variants:["travel landmark famous destination","scenic road mountain travel panorama","island village coast travel photography"],icon:"🧭"},
-{id:"art",name:"Искусство",query:"fine art painting still life",variants:["classical painting landscape still life","museum public domain fine art painting","artwork illustration still life flowers"],icon:"🎨"},
-{id:"transport",name:"Транспорт",query:"classic cars trains aircraft ships",variants:["classic vintage cars automobile","historic trains railway locomotive","aircraft airplane ship transport"],icon:"🚂"},
-{id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
-];
-var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null),requestTail=Promise.resolve(),lastRequestAt=0;
-var STORAGE_KEY="um.jigsaw.catalog.v3",STORAGE_TTL=30*24*60*60*1000;
-function persistCollections(){/* Generated SVG art is deterministic and rebuilt locally; do not copy 1,000 data-URI images into localStorage. */}
-function restoreCollections(){
- try{
-  if(!root.localStorage)return;var raw=root.localStorage.getItem(STORAGE_KEY);if(!raw)return;
-  var saved=JSON.parse(raw);if(!saved||saved.version!==3||!saved.themes||Date.now()-Number(saved.savedAt||0)>STORAGE_TTL){root.localStorage.removeItem(STORAGE_KEY);return;}
-  Object.keys(saved.themes).forEach(function(id){
-   if(!THEMES.some(function(t){return t.id===id;}))return;var entry=saved.themes[id];if(!entry||!Array.isArray(entry.items)||entry.items.length>TARGET)return;
-   var seen=Object.create(null),valid=entry.items.filter(function(item){return item&&typeof item.id==="string"&&item.theme===id&&safeImage(item.imageUrl)&&safeHttps(item.sourceUrl)&&safeHttps(item.licenseUrl)&&["CC0","PDM","BY","BY-SA","MIT"].indexOf(String(item.license).toUpperCase())>=0&&String(item.licenseVersion||"")===licenseVersionFromUrl(String(item.license).toUpperCase(),item.licenseUrl)&&Number(item.width)>=1200&&Number(item.height)>=800;});
-   valid=valid.filter(function(item){if(seen[item.id]||globallyClaimed[item.id])return false;seen[item.id]=true;globallyClaimed[item.id]=id;return true;});
-   valid.forEach(function(item){item.imageUrl=storageImage(item.imageUrl);item.thumbnailUrl=storageImage(item.thumbnailUrl)||item.imageUrl;});
-   valid=valid.filter(function(item){return !!item.imageUrl;});
-   if(valid.length)collected[id]={theme:id,name:String(entry.name||theme(id).name),target:TARGET,items:valid,uniqueCount:valid.length,complete:valid.length>=TARGET,queries:Array.isArray(entry.queries)?entry.queries:[],shortfall:Math.max(0,TARGET-valid.length)};
-  });
- }catch(e){try{root.localStorage.removeItem(STORAGE_KEY);}catch(ignore){}}
-}
-restoreCollections();
-function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0];}
-function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?u.href:null;}catch(e){return null;}}
-var STORAGE_PUBLIC_BASE="https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/";
-function safeImage(value){
- if(typeof value!=="string")return null;
- if(value.indexOf("data:image/svg+xml;charset=utf-8,")===0&&value.length<50000)return value;
- if(/^assets\/generated-art\/puzzles\/[a-z0-9_-]+\/[0-9]{3}\.svg$/.test(value))return value;
- if(new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value))return value;
- if(value.indexOf(STORAGE_PUBLIC_BASE)!==0)return null;
- var key=value.slice(STORAGE_PUBLIC_BASE.length);
- return new RegExp("^puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(key)?value:null;
-}
-function storageImage(value){
- var valid=safeImage(value);if(!valid)return null;
- if(valid.indexOf("data:image/svg+xml;charset=utf-8,")===0)return valid;
- if(valid.indexOf("assets/generated-art/")===0)return valid;
- return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.slice("assets/".length);
-}
-function licenseVersionFromUrl(license,url){
- var value=String(url||"").toLowerCase(),pattern=null;
- if(license==="CC0")pattern=/creativecommons\.org\/publicdomain\/zero\/(\d+(?:\.\d+)?)/;
- else if(license==="PDM")pattern=/creativecommons\.org\/publicdomain\/mark\/(\d+(?:\.\d+)?)/;
- else if(license==="BY-SA")pattern=/creativecommons\.org\/licenses\/by-sa\/(\d+(?:\.\d+)?)/;
- else if(license==="BY")pattern=/creativecommons\.org\/licenses\/by\/(\d+(?:\.\d+)?)/;
- var match=pattern&&value.match(pattern);return match?match[1]:"";
-}
-function normalize(x,t){
- if(!x||!x.id||!x.license||!x.license_url)return null;
- var imageUrl=safeImage(x.url),sourceUrl=safeHttps(x.foreign_landing_url),licenseUrl=safeHttps(x.license_url);
- if(!imageUrl||!sourceUrl||!licenseUrl)return null;
- var license=String(x.license).toLowerCase();if(["cc0","pdm","by","by-sa"].indexOf(license)<0)return null;
- var licenseCode=license.toUpperCase(),licenseVersion=String(x.license_version||"").trim()||licenseVersionFromUrl(licenseCode,licenseUrl);
- if(!licenseVersion||licenseVersion!==licenseVersionFromUrl(licenseCode,licenseUrl))return null;
- var width=Number(x.width)||0,height=Number(x.height)||0;if(width<1200||height<800)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:licenseCode,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
-}
-function puzzleAssetPath(themeId,id){var value=String(id||""),a=2166136261,b=2246822519;for(var i=0;i<value.length;i++){var code=value.charCodeAt(i);a=Math.imul(a^code,16777619);b=Math.imul(b^code,3266489917);}function hex(n){return("00000000"+(n>>>0).toString(16)).slice(-8);}return"assets/puzzles/"+themeId+"/"+hex(a)+hex(b)+".webp";}
+(function(root){"use strict";if(!root||root.UMJigsawCatalog)return;var TARGET=100,PAGE_SIZE=20;
+var THEMES=[{id:"nature",name:"Природа",icon:"🌄"},{id:"animals",name:"Животные",icon:"🦊"},{id:"sea",name:"Море и океан",icon:"🌊"},{id:"space",name:"Космос",icon:"🪐"},{id:"cities",name:"Города",icon:"🏙️"},{id:"architecture",name:"Архитектура",icon:"🏛️"},{id:"travel",name:"Путешествия",icon:"🧭"},{id:"art",name:"Искусство",icon:"🎨"},{id:"transport",name:"Транспорт",icon:"🚂"},{id:"plants",name:"Растения и цветы",icon:"🌺"}];
+var collected=Object.create(null);function theme(id){return THEMES.find(function(x){return x.id===id;})||THEMES[0];}
 function generatedPuzzleSvg(themeId,index){
  var seed=2166136261,raw=themeId+":"+index;for(var q=0;q<raw.length;q++)seed=Math.imul(seed^raw.charCodeAt(q),16777619);
  function rnd(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;}
@@ -98,71 +30,17 @@ function generatedPuzzleSvg(themeId,index){
   scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+(sr*.8)+'" fill="#ffe9ad"/><path d="M0 610 Q250 530 500 610 T1000 600 T1200 610 V800 H0Z" fill="'+deep+'"/>';
   for(z=0;z<9;z++){xx=70+z*135+Math.floor(rnd()*40);yy=450+Math.floor(rnd()*160);scene+='<path d="M'+xx+' 800 Q'+(xx-25)+' '+(yy+80)+' '+xx+' '+yy+' Q'+(xx+30)+' '+(yy+80)+' '+xx+' 800Z" fill="'+a+'"/><circle cx="'+xx+'" cy="'+yy+'" r="'+(20+rnd()*25)+'" fill="'+b+'"/><circle cx="'+(xx-22)+'" cy="'+(yy+10)+'" r="17" fill="'+a+'"/><circle cx="'+(xx+22)+'" cy="'+(yy+10)+'" r="17" fill="'+a+'"/>';}
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+deep+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><radialGradient id="p"><stop stop-color="#fff5c4"/><stop offset=".6" stop-color="'+a+'"/><stop offset="1" stop-color="'+deep+'"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .05 0"/></filter></defs><rect width="1200" height="800" fill="url(#sky)"/>'+stars+scene+'<rect width="1200" height="800" filter="url(#grain)" opacity=".14"/><path d="M18 18 H1182 V782 H18Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/></svg>';
+ var ornaments="";for(var oi=0;oi<54;oi++){var ox=Math.floor(rnd()*1200),oy=Math.floor(rnd()*800),orr=4+rnd()*24,oh=Math.floor(rnd()*360);ornaments+='<circle cx="'+ox+'" cy="'+oy+'" r="'+orr.toFixed(1)+'" fill="hsl('+oh+',96%,68%)" opacity="'+(.12+rnd()*.3).toFixed(2)+'"/>';}for(var oj=0;oj<12;oj++){var px=Math.floor(rnd()*1200),py=Math.floor(rnd()*800),ph=Math.floor(rnd()*360);ornaments+='<path d="M'+px+' '+py+' q'+(20+rnd()*70)+' '+(-40+rnd()*80)+' '+(50+rnd()*100)+' '+(rnd()*100-50)+'" fill="none" stroke="hsl('+ph+',100%,78%)" stroke-width="'+(3+rnd()*8)+'" stroke-linecap="round" opacity=".32"/>';}scene+=ornaments;
+ return '<svg xmlns=""http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+deep+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><radialGradient id="p"><stop stop-color="#fff5c4"/><stop offset=".6" stop-color="'+a+'"/><stop offset="1" stop-color="'+deep+'"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .05 0"/></filter></defs><rect width="1200" height="800" fill="url(#sky)"/>'+stars+scene+'<rect width="1200" height="800" filter="url(#grain)" opacity=".14"/><path d="M18 18 H1182 V782 H18Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/></svg>';
 }
 function generatedPuzzleData(themeId,index){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(generatedPuzzleSvg(themeId,index));}
 function generatedPuzzlePath(themeId,index){return "assets/generated-art/puzzles/"+themeId+"/"+String(index+1).padStart(3,"0")+".svg";}
-
-function normalizeCommons(x,t,index){
- if(!x||!x.id||x.theme!==t.id)return null;
- var standalone=!!(root.document&&root.document.querySelector&&root.document.querySelector('meta[name="um-standalone-build"]'));var imageUrl=standalone?generatedPuzzleData(t.id,index):generatedPuzzlePath(t.id,index),licenseUrl="https://opensource.org/license/mit",sourceUrl="https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/games/generated-art/puzzles";
- return{id:String(x.id),theme:t.id,title:t.name+" · Иллюстрация "+String(index+1).padStart(3,"0"),creator:"Команда проекта «Умный мозг»",creatorUrl:"",imageUrl:imageUrl,thumbnailUrl:imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",sourceCreator:String(x.creator||""),sourceCreatorUrl:safeHttps(x.creatorUrl)||"",sourceAttribution:String(x.attribution||""),sourceLicense:String(x.license||""),sourceLicenseVersion:String(x.licenseVersion||""),sourceLicenseUrl:safeHttps(x.licenseUrl)||"",originalSourceUrl:safeHttps(x.sourceUrl)||"",serverImagePath:generatedPuzzlePath(t.id,index),sourceUrl:sourceUrl,license:"MIT",licenseVersion:"1.0",licenseUrl:licenseUrl,width:1200,height:800,provider:"Умный мозг · процедурная векторная иллюстрация",attribution:"Оригинальная процедурная иллюстрация проекта"};
-}
-function seedCommonsCollections(){
- var seed=root.UMJigsawCommonsSeed;
- if(!seed||!seed.themes)return;
- THEMES.forEach(function(t){
-  var previous=collected[t.id],items=previous&&Array.isArray(previous.items)?previous.items.slice():[],seen=Object.create(null);
-  items.forEach(function(item){if(item&&item.id){seen[item.id]=true;globallyClaimed[item.id]=t.id;}});
-  (Array.isArray(seed.themes[t.id])?seed.themes[t.id]:[]).forEach(function(raw,index){
-   if(items.length>=TARGET)return;
-   var item=normalizeCommons(raw,t,index);
-   if(!item||seen[item.id]||globallyClaimed[item.id])return;
-   seen[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);
-  });
-  if(items.length)collected[t.id]={theme:t.id,name:t.name,target:TARGET,items:items,uniqueCount:items.length,complete:items.length>=TARGET,queries:previous&&Array.isArray(previous.queries)?previous.queries:[],shortfall:Math.max(0,TARGET-items.length)};
- });
- persistCollections();
-}
-seedCommonsCollections();
-function waitMs(ms){return new Promise(function(resolve){var timer=root.setTimeout||function(fn){fn();};timer(resolve,ms);});}
-function retryDelay(response,attempt){
- var header=response&&response.headers&&response.headers.get?response.headers.get("Retry-After"):null;
- var seconds=Number(header);
- if(Number.isFinite(seconds)&&seconds>0)return Math.min(300000,seconds*1000);
- var date=Date.parse(header||"");
- if(Number.isFinite(date))return Math.min(300000,Math.max(1000,date-Date.now()));
- return Math.min(120000,15000*Math.pow(2,attempt));
-}
-function fetchWithRetry(url,attempt){
- return root.fetch(url,{headers:{Accept:"application/json"}}).then(function(response){
-  if(response.status!==429||attempt>=2)return response;
-  return waitMs(retryDelay(response,attempt)).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,attempt+1);});
- });
-}
-function scheduledFetch(url){
- var job=requestTail.then(function(){
-  var wait=Math.max(0,REQUEST_INTERVAL_MS-(Date.now()-lastRequestAt));
-  return wait?waitMs(wait):null;
- }).then(function(){lastRequestAt=Date.now();return fetchWithRetry(url,0);});
- requestTail=job.then(function(){},function(){});
- return job;
-}
-function search(themeId,page,variant){
- var t=theme(themeId),previous=collected[t.id];
- if(previous&&previous.complete)return Promise.resolve({theme:t.id,query:"server-seed",variant:0,page:1,pageCount:1,resultCount:previous.uniqueCount,items:previous.items.slice(),requested:previous.uniqueCount,target:TARGET});
- return Promise.reject(new Error("Серверный каталог пазлов не загружен полностью. Внешний поиск отключён."));
-}
-function collectTheme(themeId){
- var t=theme(themeId),previous=collected[t.id];
- if(previous&&previous.complete)return Promise.resolve(previous);
- return Promise.reject(new Error("Серверный каталог «"+t.name+"» не готов: требуется 100 проверенных изображений."));
-}
-function collectAll(onProgress){
- var results=[],chain=Promise.resolve();
- THEMES.forEach(function(t,index){chain=chain.then(function(){return collectTheme(t.id).then(function(result){results.push(result);if(typeof onProgress==="function")onProgress({index:index+1,total:THEMES.length,theme:t.id,count:result.uniqueCount,complete:result.complete,loaded:results.reduce(function(n,x){return n+x.uniqueCount;},0)});});});});
- return chain.then(function(){return{themes:results,uniqueCount:results.reduce(function(n,x){return n+x.uniqueCount;},0),target:TARGET*THEMES.length,complete:results.every(function(x){return x.complete;})};});
-}
-function loadedCount(){var ids=Object.create(null);Object.keys(cache).forEach(function(k){cache[k].items.forEach(function(x){ids[x.id]=1;});});Object.keys(collected).forEach(function(k){collected[k].items.forEach(function(x){ids[x.id]=1;});});return Object.keys(ids).length;}
-root.UMJigsawCatalog={version:2,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:TARGET*THEMES.length,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return Object.keys(cache).sort().map(function(k){return cache[k];});},getCount:loadedCount,getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){cache=Object.create(null);inflight=Object.create(null);collected=Object.create(null);globallyClaimed=Object.create(null);collecting=Object.create(null);try{if(root.localStorage)root.localStorage.removeItem(STORAGE_KEY);}catch(e){}seedCommonsCollections();}};
+function makeItem(t,index){var standalone=!!(root.document&&root.document.querySelector&&root.document.querySelector('meta[name="um-standalone-build"]'));var imageUrl=standalone?generatedPuzzleData(t.id,index):generatedPuzzlePath(t.id,index);return{id:"um-art-"+t.id+"-"+String(index+1).padStart(3,"0"),theme:t.id,index:index,title:t.name+" · Иллюстрация "+String(index+1).padStart(3,"0"),creator:"Команда проекта «Умный мозг»",creatorUrl:"",imageUrl:imageUrl,thumbnailUrl:imageUrl,sourceUrl:"",license:"MIT",licenseVersion:"1.0",licenseUrl:"https://opensource.org/license/mit",width:1200,height:800,provider:"Умный мозг · оригинальная процедурная иллюстрация",attribution:"Создано генератором проекта «Умный мозг»",serverImagePath:generatedPuzzlePath(t.id,index)};}
+THEMES.forEach(function(t){var items=[];for(var i=0;i<TARGET;i++)items.push(makeItem(t,i));collected[t.id]={theme:t.id,name:t.name,target:TARGET,items:items,uniqueCount:items.length,complete:true,queries:[],shortfall:0};});
+function clearLegacyInternetCatalog(){try{if(root.localStorage)["um.jigsaw.catalog.v3","um.jigsaw.catalog.v2","um.jigsaw.catalog.v1"].forEach(function(k){root.localStorage.removeItem(k);});}catch(e){}}
+clearLegacyInternetCatalog();
+function collectTheme(id){var c=collected[id];return c?Promise.resolve(c):Promise.reject(new Error("Неизвестная тема пазлов: "+id));}
+function collectAll(onProgress){var result=THEMES.map(function(t,i){var c=collected[t.id];if(typeof onProgress==="function")onProgress({index:i+1,total:THEMES.length,theme:t.id,count:c.uniqueCount,complete:true,loaded:(i+1)*TARGET});return c;});return Promise.resolve({themes:result,uniqueCount:result.length*TARGET,target:result.length*TARGET,complete:true});}
+function search(id,page){var c=collected[id];if(!c)return Promise.reject(new Error("Неизвестная тема пазлов: "+id));return Promise.resolve({theme:id,query:"original-generated-art",variant:0,page:1,pageCount:1,resultCount:c.uniqueCount,items:c.items.slice(),requested:c.uniqueCount,target:TARGET});}
+root.UMJigsawCatalog={version:3,themes:THEMES.slice(),targetPerTheme:TARGET,targetTotal:THEMES.length*TARGET,pageSize:PAGE_SIZE,search:search,collectTheme:collectTheme,collectAll:collectAll,getLoaded:function(){return THEMES.map(function(t){return collected[t.id];});},getCount:function(){return THEMES.length*TARGET;},getThemeCount:function(id){return collected[id]?collected[id].uniqueCount:0;},getCollection:function(id){return collected[id]||null;},reset:function(){}};
 })(typeof window!=="undefined"?window:globalThis);

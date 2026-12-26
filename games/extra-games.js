@@ -506,14 +506,14 @@ draw:function(S){
  var workspace=E("div"),board=E("div"),tray=E("div"),pieceLayer=E("div"),cell=1,boardPx=1,moveLabel=E("span","chip","Перемещений: "+S.moves),groupLabel=E("span","chip","Групп: "+new Set(S.pieces.map(function(p){return p.group;})).size);
  workspace.setAttribute("data-jigsaw-workspace","true");workspace.style.cssText="position:relative;width:min(100%,460px);aspect-ratio:5/3;margin:14px auto 10px;touch-action:pan-y;user-select:none";
  board.setAttribute("data-jigsaw-board","true");board.style.cssText="position:absolute;left:0;top:0;width:60%;height:100%;aspect-ratio:1;border:2px solid #22d3ee;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#10182e,#172344);box-shadow:0 8px 22px #0008";
- var ghost=E("img");ghost.alt="";ghost.setAttribute("aria-hidden","true");ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".18")+";pointer-events:none";var emptyState=E("div","note","Фото ещё не загружено");emptyState.setAttribute("data-jigsaw-empty-state","true");emptyState.setAttribute("role","status");emptyState.setAttribute("aria-live","polite");emptyState.style.cssText="position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:#93a1c9;font-weight:800;line-height:1.35;pointer-events:none";var catalogStatus=null;
+ var ghost=E("img");ghost.alt="";ghost.setAttribute("aria-hidden","true");ghost.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:"+(S.preview?".55":".18")+";pointer-events:none";var emptyState=E("div","note","Иллюстрация ещё не загружена");emptyState.setAttribute("data-jigsaw-empty-state","true");emptyState.setAttribute("role","status");emptyState.setAttribute("aria-live","polite");emptyState.style.cssText="position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:#93a1c9;font-weight:800;line-height:1.35;pointer-events:none";var catalogStatus=null;
  function setPuzzleImage(item){
   S.image=item||null;imageReady=false;emptyState.style.display="flex";
-  if(!item){uri="";ghost.removeAttribute("src");emptyState.textContent="Фото ещё не загружено. Уровень пока недоступен.";showCredits(null);paintPieces();return;}
+  if(!item){uri="";ghost.removeAttribute("src");emptyState.textContent="Иллюстрация ещё не загружена. Уровень пока недоступен.";showCredits(null);paintPieces();return;}
   uri=item.imageUrl;
   var probe=new Image();
   probe.onload=function(){if(S.image!==item)return;imageReady=true;ghost.src=uri;emptyState.style.display="none";paintPieces();};
-  probe.onerror=function(){if(S.image!==item)return;S.image=null;S.imageIndex=-1;uri="";ghost.removeAttribute("src");emptyState.style.display="flex";emptyState.textContent="Фото ещё не загружено. Уровень пока недоступен.";showCredits(null);if(catalogStatus)catalogStatus.textContent="Фото ещё не загружено в игровой сервер. Этот уровень пока недоступен.";paintPieces();};
+  probe.onerror=function(){if(S.image!==item)return;S.image=null;S.imageIndex=-1;uri="";ghost.removeAttribute("src");emptyState.style.display="flex";emptyState.textContent="Иллюстрация ещё не загружена. Уровень пока недоступен.";showCredits(null);if(catalogStatus)catalogStatus.textContent="Иллюстрация ещё не загружена в игровой сервер. Этот уровень пока недоступен.";paintPieces();};
   probe.src=uri;
  }
 board.appendChild(ghost);
@@ -575,7 +575,7 @@ board.appendChild(ghost);
  function showCredits(item){credits.innerHTML="";if(!item)return;var author=E("span");author.textContent="Автор: "+(item.creator||"не указан");credits.appendChild(author);if(item.creatorUrl){var profile=E("a");profile.href=item.creatorUrl;profile.target="_blank";profile.rel="noopener noreferrer";profile.textContent="Профиль автора";profile.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(profile);} [{label:"Источник",url:item.sourceUrl},{label:"Лицензия "+item.license,url:item.licenseUrl}].forEach(function(link){if(!link.url)return;var a=E("a");a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=link.label;a.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(a);});}
  gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";catalogBox.appendChild(gallery);c.appendChild(catalogBox);
  function loadCatalog(){
-  if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Каталог фотографий недоступен. Проверь подключение к игровому серверу; без реального изображения сборка не запускается.";return;}
+  if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Каталог иллюстраций недоступен. Проверь подключение к игровому серверу; без реального изображения сборка не запускается.";return;}
   catalogStatus.textContent="Подготавливаю локальную коллекцию из 1 000 оригинальных иллюстраций…";gallery.innerHTML="";
   catalog.collectTheme(S.catalogTheme||"nature").then(function(result){
    if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;
@@ -595,7 +595,7 @@ board.appendChild(ghost);
    });
    progress=jigsawThemeProgress(activeTheme);var total=typeof catalog.getUniqueCount==="function"?catalog.getUniqueCount():catalog.getCount(),open=Math.min(progress.unlocked,items.length);
    catalogStatus.textContent=jigsawCatalogStatus(progress,result,total,missingSequenceIndex);
-  }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;catalogStatus.textContent=error.message+" Фотографии ещё не опубликованы на игровом сервере. Сборка уровней пока отключена.";});
+  }).catch(function(error){if(Play.state!==S||(Play.stateType||Play.type)!=="jigsaw")return;catalogStatus.textContent=error.message+" Иллюстрации ещё не собраны в игровой пакет. Сборка уровней пока отключена.";});
  }
  loadCatalog();
  mount(c);

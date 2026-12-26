@@ -254,7 +254,7 @@ async function main() {
   const manifestItems = new Array(items.length);
   const previousManifestPath = path.join(ROOT, "assets/puzzles/manifest.partial.json");
   const previousCompletePath = path.join(ROOT, "assets/puzzles/manifest.json");
-  const previousPath = fs.existsSync(previousManifestPath) ? previousManifestPath : previousCompletePath;
+  const previousPath = fs.existsSync(previousCompletePath) ? previousCompletePath : previousManifestPath;
   let previousItems = new Map();
   if (fs.existsSync(previousPath)) {
     try {
@@ -371,6 +371,10 @@ async function main() {
     quality: 84, total: manifestItems.length, mirrored: manifestItems.length, complete: true, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
   const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  const stalePartialPath = path.join(ROOT, "assets/puzzles/manifest.partial.json");
+  const staleFailuresPath = path.join(ROOT, "assets/puzzles/mirror-failures.json");
+  if (fs.existsSync(stalePartialPath)) fs.unlinkSync(stalePartialPath);
+  if (fs.existsSync(staleFailuresPath)) fs.unlinkSync(staleFailuresPath);
   const appManifestPath = path.join(ROOT, "assets/manifest.json");
   const appManifest = JSON.parse(fs.readFileSync(appManifestPath, "utf8"));
   appManifest.games = appManifest.games || {};

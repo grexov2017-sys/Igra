@@ -41,8 +41,8 @@ function load(win){
    assert.equal(item.thumbnailUrl,item.imageUrl,"thumbnail must use the same server mirror");
    assert.ok(item.originalImageUrl.startsWith("https://upload.wikimedia.org/"),"original Wikimedia source remains attribution metadata only");
    assert.ok(item.sourceUrl.startsWith("https://")&&item.licenseUrl.startsWith("https://"),"source and license links must remain HTTPS metadata");
-   assert.equal(item.serverImagePath,"assets/puzzles/"+theme.id+"/"+item.serverImagePath.split("/").pop(),"server path mapping must remain deterministic");
-   assert.equal(item.imageUrl,"https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/"+item.serverImagePath.replace(/^assets\\//,""),"public URL must map exactly to the deterministic storage key");
+   assert.match(item.serverImagePath,new RegExp("^assets/puzzles/"+theme.id+"/[a-f0-9]{16}\\\\.webp$"),"server path mapping must remain deterministic");
+   assert.equal(item.imageUrl,"https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/"+item.serverImagePath.slice("assets/".length),"public URL must map exactly to the deterministic storage key");
    assert.ok(item.width>=1600&&item.height>=1000,"Commons seed enforces minimum image dimensions");
    allIds.push(item.id);
   }

@@ -98,7 +98,6 @@ async function main() {
     });
     const listing = await requestJson(SEARCH_API + "?" + params, "Met search " + search.query);
     const ids = Array.isArray(listing.objectIDs) ? listing.objectIDs : [];
-    const accepted = acceptedByTheme.get(search.theme) || 0;
 
     for (const objectID of ids) {
       if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
@@ -144,13 +143,13 @@ async function main() {
           file: fileName,
           ...image
         });
-        accepted++;
+        acceptedByTheme.set(search.theme, (acceptedByTheme.get(search.theme) || 0) + 1);
         process.stdout.write("Verified CC0 image " + objectID + ": " + image.width + "x" + image.height + ", " + image.bytes + " bytes\n");
       } catch (error) {
         process.stdout.write("Skipped object " + objectID + ": " + (error.message || error) + "\n");
       }
     }
-    process.stdout.write("Theme query complete: " + search.query + "; accepted " + accepted + "/" + SAMPLE_PER_THEME + "\n");
+    process.stdout.write("Theme query complete: " + search.query + "; theme total " + (acceptedByTheme.get(search.theme) || 0) + "/" + SAMPLE_PER_THEME + "\n");
   }
 
   const report = {

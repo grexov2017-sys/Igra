@@ -32,11 +32,9 @@ console.log("Project-only loading checks passed: CSP allowlist, server-hosted ga
 
 const commons = fs.readFileSync("games/jigsaw-commons-catalog.js", "utf8");
 const puzzleCatalog = fs.readFileSync("games/jigsaw-catalog.js", "utf8");
-const mirror = fs.readFileSync("scripts/mirror-jigsaw-assets.cjs", "utf8");
 const publishWorkflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "utf8");
-assert.ok(commons.includes("UMJigsawCommonsSeed") && commons.includes('"provider":"Wikimedia Commons"') && puzzleCatalog.includes("function normalizeCommons(x,t,index)") && puzzleCatalog.includes("generatedPuzzleData(t.id,index)"), "Commons seed metadata must be retained while runtime builds deterministic original art for each catalog entry");
-assert.ok(puzzleCatalog.includes("function generatedPuzzleSvg(themeId,index)") && puzzleCatalog.includes("data:image/svg+xml;charset=utf-8,") && puzzleCatalog.includes("function safeImage(value)"), "Puzzle runtime must provide self-contained, offline SVG artwork and validate its data URLs");
-assert.ok(puzzleCatalog.includes("targetTotal:TARGET*THEMES.length") && puzzleCatalog.includes("complete:items.length>=TARGET") && puzzleCatalog.includes("Команда проекта"), "Puzzle catalog must expose 1,000 locally generated illustrations with project-owned attribution");
-assert.ok(mirror.includes("items.length !== 1000") && mirror.includes("upload.wikimedia.org") && mirror.includes("MAX_TOTAL_BYTES"), "Optional licensed photo mirror must retain its 1,000-image source validation and storage budget");
-assert.ok(publishWorkflow.includes("sharp@0.34.5") && publishWorkflow.includes("node scripts/mirror-jigsaw-assets.cjs"), "Optional server photo mirror workflow must remain available for future real-photo import");
-console.log("Puzzle image checks passed: 1,000 deterministic offline SVG illustrations plus a preserved optional licensed-photo mirror pipeline.");
+assert.ok(commons.includes("UMJigsawCommonsSeed") && commons.includes("Умный мозг") && !/upload\\.wikimedia\\.org|api\\.openverse\\.org|commons\\.wikimedia\\.org/.test(commons), "Puzzle seed must contain only project-owned generated artwork IDs and no internet image sources");
+assert.ok(puzzleCatalog.includes("function generatedPuzzleSvg(themeId,index)") && puzzleCatalog.includes("data:image/svg+xml;charset=utf-8,") && puzzleCatalog.includes("assets/generated-art/puzzles/"), "Puzzle runtime must provide self-contained offline SVG artwork from the generated-art library");
+assert.ok(puzzleCatalog.includes("targetTotal:THEMES.length*TARGET") && puzzleCatalog.includes("Команда проекта") && !puzzleCatalog.includes("api.openverse.org") && !puzzleCatalog.includes("upload.wikimedia.org"), "Puzzle catalog must expose 1,000 project-owned illustrations without external image endpoints");
+assert.ok(!publishWorkflow.includes("mirror-jigsaw-assets.cjs") && publishWorkflow.includes("scripts/build-generated-art.cjs"), "Server publishing must build and upload original SVG artwork without downloading external photographs");
+console.log("Puzzle image checks passed: 1,000 project-owned colorful offline SVG illustrations; internet image imports and mirror pipeline disabled.\\n");

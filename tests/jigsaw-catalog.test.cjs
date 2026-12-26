@@ -24,7 +24,7 @@ const catalog=window.UMJigsawCatalog;
   assert.equal(c.uniqueCount,100);
   assert.equal(c.complete,true);
   assert.equal(c.items.length,100);
-  assert.ok(c.items.every(x=>x.imageUrl.startsWith("assets/puzzles/"+theme.id+"/")&&x.thumbnailUrl===x.imageUrl));
+  assert.ok(c.items.every(x=>x.imageUrl.startsWith("https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/puzzles/"+theme.id+"/")&&x.thumbnailUrl===x.imageUrl));
  }
  const result=await catalog.search("nature",1);
  assert.equal(result.items.length,100);

@@ -36,7 +36,7 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
     try { url = new URL(original); } catch (_) { throw new Error("Invalid original image URL for " + item.id); }
     if (url.protocol !== "https:" || url.hostname !== "upload.wikimedia.org") throw new Error("Non-Wikimedia image source rejected for " + item.id);
     const expected = "assets/puzzles/" + theme + "/" + hashId(item.id) + ".webp";
-    if (item.serverImagePath !== expected) throw new Error("Runtime path hash mismatch for " + item.id);
+    if (item.serverImagePath && item.serverImagePath !== expected) throw new Error("Runtime path hash mismatch for " + item.id);
     ids.add(item.id);
     items.push({ id: item.id, theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl || "", sourceUrl: item.sourceUrl,
       license: item.license, licenseVersion: item.licenseVersion, licenseUrl: item.licenseUrl,
@@ -287,7 +287,7 @@ async function main() {
   appManifest.games = appManifest.games || {};
   const firstPerTheme = Object.keys(seed.themes).map(theme => {
     const first = seed.themes[theme][0];
-    return { path: first.serverImagePath, required: true, alt: first.title, theme };
+    return { path: first.serverImagePath || ("assets/puzzles/" + theme + "/" + hashId(first.id) + ".webp"), required: true, alt: first.title, theme };
   });
   appManifest.games.jigsaw = {
     images: firstPerTheme,

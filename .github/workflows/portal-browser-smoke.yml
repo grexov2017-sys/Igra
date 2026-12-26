@@ -76,6 +76,8 @@ jobs:
         run: node -e "const fs=require('node:fs');const p='games/vendor/three.module.js';const s=fs.readFileSync(p,'utf8');if(!s.includes(\"REVISION = '160'\"))throw Error('Three.js r160 bundle missing');console.log('Verified local Three.js r160:',fs.statSync(p).size,'bytes');"
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Generate and verify server-hosted puzzle and pattern artwork
+        run: node scripts/build-generated-art.cjs && node tests/generated-art.test.cjs
       - name: Build standalone distribution
         run: node scripts/build-standalone.cjs
       - name: Verify standalone distribution structure
@@ -106,6 +108,7 @@ jobs:
           name: portal-game-visual-review-${{ github.run_id }}
           path: |
             dist/Igra-standalone.html
+            assets/generated-art/
             /tmp/portal-game-visual-review/
           if-no-files-found: warn
           retention-days: 7
@@ -119,7 +122,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/Igra-standalone.html
+          git add dist/Igra-standalone.html assets/generated-art/
           if git diff --cached --quiet; then
             echo "Standalone distribution is already up to date."
             exit 0

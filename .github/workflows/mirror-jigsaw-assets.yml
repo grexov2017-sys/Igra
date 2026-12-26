@@ -33,7 +33,10 @@ jobs:
         run: |
           node --check scripts/mirror-jigsaw-assets.cjs
           node --check scripts/upload-jigsaw-to-supabase.cjs
+          node --check scripts/probe-openverse.cjs
           node tests/jigsaw-live-catalog.cjs
+      - name: Verify alternative image sources for all 10 themes
+        run: node scripts/probe-openverse.cjs
       - name: Install image validation library
         run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
       - name: Download and validate all 1,000 curated images

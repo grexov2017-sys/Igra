@@ -63,4 +63,4 @@ html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html,"utf8");
-console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 37 core games + Durak 3D + coloring album; no legacy Mafia card-game project).");
+console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 38 core games + Durak 3D + coloring album; no legacy Mafia card-game project).");

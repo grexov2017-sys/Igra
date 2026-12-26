@@ -273,14 +273,22 @@ async function main() {
     }
   }
   if (failures.size) {
-    const report = { generatedAt: new Date().toISOString(), total: items.length, mirrored: completed, failed: Array.from(failures.values()).map(x => ({ id: x.item.id, theme: x.item.theme, sourceUrl: x.item.sourceUrl, message: x.message, attempts: x.attempts })) };
+    const generatedAt = new Date().toISOString();
+    const availableItems = manifestItems.filter(Boolean);
+    const partialManifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
+      quality: 84, total: items.length, mirrored: availableItems.length, complete: false,
+      totalBytes, generatedAt, items: availableItems };
+    const partialManifestPath = path.join(ROOT, "assets/puzzles/manifest.partial.json");
+    fs.mkdirSync(path.dirname(partialManifestPath), { recursive: true });
+    fs.writeFileSync(partialManifestPath, JSON.stringify(partialManifest));
+    const report = { generatedAt, total: items.length, mirrored: availableItems.length,
+      failed: Array.from(failures.values()).map(x => ({ id: x.item.id, theme: x.item.theme, sourceUrl: x.item.sourceUrl, message: x.message, attempts: x.attempts })) };
     const reportPath = path.join(ROOT, "assets/puzzles/mirror-failures.json");
-    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
-    throw new Error("Puzzle mirror incomplete: " + failures.size + "/" + items.length + " images unavailable after retry passes. See assets/puzzles/mirror-failures.json. No publish manifest was generated.");
+    throw new Error("Puzzle mirror incomplete: " + failures.size + "/" + items.length + " images unavailable after retry passes. A partial manifest was saved for safe resumable upload.");
   }
   const manifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
-    quality: 84, total: manifestItems.length, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
+    quality: 84, total: manifestItems.length, mirrored: manifestItems.length, complete: true, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
   const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   const appManifestPath = path.join(ROOT, "assets/manifest.json");

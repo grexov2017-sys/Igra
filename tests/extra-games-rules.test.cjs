@@ -112,7 +112,7 @@ assert.ok(bubbles.rows.slice(5).every(row=>row.every(v=>v===null)),"lower rows a
 assert.ok(bubbles.ball>=0&&bubbles.ball<4&&bubbles.next>=0&&bubbles.next<4,"current and next bubbles use valid colors");
 assert.ok(source.includes("data-bubble-board")&&source.includes("function trace(angle)")&&source.includes("data-bubble-trajectory"),"Bubble Shooter includes pointer aiming, a predicted trajectory and collision-based landing");
 assert.ok(source.includes("window.UMAnimationEngine.frameLoop(tick")&&source.includes("S._bubbleAnimation.stop()"),"Bubble Shooter projectile uses the shared animation engine and releases its loop on exit");
-assert.ok(source.includes("function tick(frame)")&&source.includes("var now=frame.time"),"Bubble Shooter consumes the shared frame-loop time contract");
+assert.ok(source.includes("function tick(frame)")&&source.includes("Number(frame.delta)")&&source.includes("Number(frame.time)")&&source.includes("elapsed>2400"),"Bubble Shooter uses a resilient frame delta with an absolute-time fallback and bounded flight duration");
 
 console.log("Restored game engines: 5 adapters registered; Tic-Tac-Toe AI, Backgammon search, Solitaire deck, Jigsaw generator and Bubble Shooter board verified.");
 

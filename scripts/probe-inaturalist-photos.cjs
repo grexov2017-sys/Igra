@@ -7,7 +7,7 @@ const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp
 
 const API = "https://api.inaturalist.org/v1/observations";
 const OUT = path.join(process.cwd(), "artifacts/inaturalist-photo-probe");
-const SAMPLE_PER_THEME = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_THEME || 2)));
+const SAMPLE_PER_THEME = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_THEME || 5)));
 const GAP_MS = 1100;
 const MAX_BYTES = 24 * 1024 * 1024;
 const ALLOWED_LICENSES = new Set(["cc0", "cc-by", "cc-by-sa"]);
@@ -38,6 +38,21 @@ async function requestJson(url) {
   return response.json();
 }
 
+function laplacianVariance(data, width, height, channels) {
+  const values = [];
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = (y * width + x) * channels;
+      const center = data[i];
+      const lap = data[i - channels] + data[i + channels] +
+        data[i - width * channels] + data[i + width * channels] - 4 * center;
+      values.push(lap);
+    }
+  }
+  const mean = values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+  return values.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / Math.max(1, values.length);
+}
+
 async function downloadImage(url, file) {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || parsed.hostname !== "inaturalist-open-data.s3.amazonaws.com") {
@@ -61,8 +76,15 @@ async function downloadImage(url, file) {
   if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 1200 || Math.min(meta.width, meta.height) < 800) {
     throw new Error("Image dimensions below 1200x800 minimum: " + meta.width + "x" + meta.height);
   }
+  const sample = await sharp(buffer, { limitInputPixels: 100000000 })
+    .resize({ width: 512, height: 512, fit: "inside", withoutEnlargement: true })
+    .greyscale().raw().toBuffer({ resolveWithObject: true });
+  const sharpness = laplacianVariance(sample.data, sample.info.width, sample.info.height, sample.info.channels);
+  if (sharpness < 220) {
+    throw new Error("Image rejected as insufficiently sharp (Laplacian variance " + sharpness.toFixed(1) + "; minimum 220)");
+  }
   fs.writeFileSync(file, buffer);
-  return { bytes: buffer.length, width: meta.width, height: meta.height, format: meta.format };
+  return { bytes: buffer.length, width: meta.width, height: meta.height, format: meta.format, sharpnessScore: Number(sharpness.toFixed(1)) };
 }
 
 async function main() {
@@ -169,7 +191,7 @@ async function main() {
     licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
     attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
     diversityPolicy: "At most one accepted observation per taxon per theme; animal searches use separate iNaturalist iconic taxa (birds, mammals, reptiles, amphibians, and ray-finned fish).",
-    samplePerTheme: SAMPLE_PER_THEME,
+    samplePerTheme: SAMPLE_PER_THEME,\n    sharpnessPolicy: "512px grayscale Laplacian variance >= 220; human visual review is still required to reject overlays, watermarks, weak framing, and non-distinct subjects.",
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,
     rejectedCandidates: rejected.length,

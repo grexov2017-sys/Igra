@@ -2341,3 +2341,13 @@ Release gate remains closed: populate and verify the server bucket, design least
 - Improved the 1,000-image publishing pipeline: `mirror-jigsaw-assets.cjs` now writes per-image SPDX license identifiers, creator/source attribution, share-alike acknowledgements and SHA-256 records into the application manifest. `verify-assets.cjs` now discovers every image through the nested puzzle manifest, validates the exact 1,000-image count, and accepts the actual CC BY / CC BY-SA versions present in the curated catalog (2.0, 2.5, 3.0, 4.0). Added integrity tests for a complete 1,000-image set and rejection of an incomplete 999-image set. These changes are awaiting CI verification.
 - Added a publish-workflow secret preflight so the 1,000-image download does not begin unless `SUPABASE_SERVICE_ROLE_KEY` is configured. No Storage uploads or production changes have been made.
 - Current release blocker: Supabase Storage bucket `game-assets` was previously confirmed to contain zero objects. The publishing workflow needs the GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`; the user must add it before the workflow can mirror the 1,000 licensed images and pinned vendor modules. The mirrored puzzle catalog can consume up to 900 MiB, so available Storage quota must be checked before dispatch. Do not bypass the preload gate or reintroduce placeholders.
+
+
+### Следующий шаг: альтернативные CC0-источники пазлов (2026-12-26)
+
+- [x] Выделен отдельный тест The Met Open Access, не затрагивающий игровой каталог и production assets.
+- [x] Добавлен ручной GitHub Actions workflow с отчётом и образцами в artifact.
+- [ ] Запустить workflow и проверить, что API search/detail и загрузка JPEG реально работают из GitHub Actions runner.
+- [ ] Просмотреть образцы: тематическое соответствие, качество, композиция, отсутствие повторов; проверить авторство/источник и CC0 для каждой записи.
+- [ ] Только после успешного теста подготовить ограниченную смешанную подборку и адаптировать mirror manifest для нескольких провайдеров. Не менять текущие 1 000 Wikimedia-записей массово до этой проверки.
+- [ ] После появления подтверждённых файлов в Supabase повторить реальный multi-file browser smoke. Последний run 51883188429 остановился на обязательном ресурсе nature; preload gate оставлен строгим.

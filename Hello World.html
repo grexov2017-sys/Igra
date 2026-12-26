@@ -4216,7 +4216,7 @@ again.onclick=function(){if(S.replayed||!live(S))return;
 S.replayed=true;S.showing=true;S.user=[];S.flashIdx=-1;S.wrong=-1;S.playingSeq=false;
 Snd.click();G.pattern.draw(S);};
 a.appendChild(again);c.appendChild(a);
-c.appendChild(E("div","note",S.th.i+" Тема: "+esc(S.th.n)+" · Поле "+n+"×"+n+(S.seq?" · сложный: вспышки по одной -- повтори порядок":" · запомни все клетки сразу")+" · один повторный показ бесплатен"));
+c.appendChild(E("div","note","Тема: "+esc(S.th.n)+" · Поле "+n+"×"+n+(S.seq?" · сложный: вспышки по одной -- повтори порядок":" · запомни все клетки сразу")+" · один повторный показ бесплатен"));
 S.ui.root=c;S.ui.els=els;S.ui.chip=c._chip;S.ui.task=c._task;S.ui.again=again;S.ui.acts=a;},
 function(){
 txt(S.ui.task,S.showing?(S.seq?"Запомни порядок вспышек":"Запомни, где спрятались картинки"):(S.seq?"Повтори последовательность по порядку":"Найди все клетки с картинками"));

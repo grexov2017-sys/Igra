@@ -162,6 +162,7 @@
     });
   }
   function registerGeneratedArtWorker() {
+    if (D.querySelector && D.querySelector('meta[name="um-standalone-build"]')) return;
     if (!W.navigator || !W.navigator.serviceWorker || !/^https?:$/.test(W.location.protocol)) return;
     try { W.navigator.serviceWorker.register("service-worker.js").catch(function(){}); } catch (_) {}
   }

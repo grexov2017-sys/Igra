@@ -41,7 +41,7 @@ The legacy `ru.umnymozg.igra.html` file is not the active source of truth; these
 
 ## Visual audit finding
 
-The screenshot review exposed an empty-puzzle-board defect: when no server photo is available, the browser displayed broken-image alt text. The jigsaw board now uses a deliberate in-board empty-state message instead. It still refuses to enable pieces until a real server image loads; no synthetic replacement art is introduced.
+The screenshot review exposed an empty-puzzle-board defect: when no server photo is available, the browser displayed broken-image alt text. The jigsaw board now uses a deliberate in-board empty-state message instead. It still refuses to enable pieces until a real server image loads; no synthetic replacement art is introduced. The mobile screenshot also showed the brand subtitle being ellipsized; its CSS now wraps the full text on narrow phones, and the visual-shell regression checks the actual active HTML layout rather than an obsolete release-copy selector.
 
 ## Acceptance boundaries
 

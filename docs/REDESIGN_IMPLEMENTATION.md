@@ -2176,3 +2176,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Screenshot review found broken-image alt text on the jigsaw board when Storage has no real photo. Added a visible empty-state message and kept all pieces disabled until a real image loads.
 - Added previously unreferenced physics, winter-stage, visual-shell, chess-knight, Sea Battle ship-art, coloring, Snake speed, Tic Tac Toe, story-campaign and Slovolov API tests to the static workflow. The new CI rerun is pending.
 - See docs/PROJECT_TEST_MATRIX.md for exact coverage and remaining acceptance boundaries. Automated Chromium screenshots do not replace physical Android testing or human aesthetic review; puzzle photos remain unavailable until actual Storage objects exist.
+
+
+## Visual-shell regression and narrow-screen brand wrapping — 2026-12-26
+
+- The 76-image browser artifact confirmed the jigsaw empty-state fix in the rendered UI: no broken-image icon or alt text, a clear in-board message, and pieces remain disabled until a real photo loads.
+- Portal Static #51934163213 exposed stale assertions in visual-shell.test.cjs: it expected an old shared-card width and CSS structure no longer present in the active Hello World.html. The product page itself was not failing; the test was rewritten to verify the current dynamic viewport, scroll stage, 46px touch target, shared card surface and winter wood shell.
+- The screenshot review also found the narrow-phone brand subtitle ellipsized. Updated .brand-t small to wrap and remain fully visible. New CI rerun is pending.

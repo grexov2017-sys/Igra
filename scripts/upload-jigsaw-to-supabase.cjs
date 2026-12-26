@@ -58,8 +58,13 @@ async function main() {
       const index = next++;
       if (index >= manifest.items.length) return;
       const item = manifest.items[index];
-      if (!item || !safeKey(item.path) || !/^[a-f0-9]{64}$/.test(String(item.sha256 || ""))) {
-        failures.push({ id: item && item.id, reason: "invalid path or SHA-256 metadata" });
+      const allowedLicenses = new Set(["CC0", "PDM", "BY", "BY-SA"]);
+      const sourceIsSecure = value => { try { return new URL(value).protocol === "https:"; } catch (_) { return false; } };
+      if (!item || !safeKey(item.path) || !/^[a-f0-9]{64}$/.test(String(item.sha256 || "")) ||
+          !allowedLicenses.has(String(item.license || "").toUpperCase()) ||
+          !String(item.creator || "").trim() || !String(item.licenseVersion || "").trim() ||
+          !sourceIsSecure(item.sourceUrl) || !sourceIsSecure(item.licenseUrl)) {
+        failures.push({ id: item && item.id, reason: "invalid path, checksum, attribution or commercial-use license metadata" });
         continue;
       }
       const localPath = path.join(ROOT, item.path);

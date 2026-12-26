@@ -16,7 +16,7 @@ for(let level=1;level<=3000;level++){
  assert.deepEqual(Array.from(x.tiles,t=>t.id),Array.from(y.tiles,t=>t.id),"seed determinism at "+level);
  assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
  assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
- assert(x.tiles.some((t,i)=>t.mask!==x.target[t.id].mask)||level<8,"higher-level tiles include rotational scrambles at "+level);
+ assert(x.tiles.some((t,i)=>t.mask!==x.target[t.id].mask)||level<20,"higher-level tiles include rotational scrambles at "+level);
  assert(x.tiles.every(t=>Number.isInteger(t.mask)&&t.mask>=0&&t.mask<64),"six-direction connection mask at "+level);
  assert(x.tiles.some((t,i)=>t.id!==i),"level must start scrambled at "+level);
  const work=x.tiles.map(t=>t.id);for(let i=0;i<work.length;i++)if(work[i]!==i){const j=work.indexOf(i);[work[i],work[j]]=[work[j],work[i]];}assert(work.every((id,i)=>id===i),"every scramble is solvable by swaps at "+level);

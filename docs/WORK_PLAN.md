@@ -2370,6 +2370,6 @@ Release gate remains closed: populate and verify the server bucket, design least
 ### Дополнение — CSP автономной версии Durak 3D (2026-12-26)
 
 - Повторный smoke после исправления Playwright ожидания показал точную причину отказа standalone: родительская CSP портала не разрешала data: в script-src. В multi-file режиме Three.js загружался с локального файла, а standalone использовал встроенный data:text/javascript;base64 модуль, который блокировался унаследованной политикой iframe.
-- В Hello World.html добавлен data: только в script-src родительской CSP; собственная CSP games/durak-vip.html и так расширялась builder-ом. Добавлена регрессия в tests/standalone-build.test.cjs, проверяющая CSP внешней страницы.
+- Чтобы не ослаблять CSP исходного Hello World.html, data: добавляется только build-скриптом в script-src генерируемого standalone; в исходной странице остаётся более строгая политика. Добавлена регрессия в tests/standalone-build.test.cjs, проверяющая CSP внешней страницы.
 - Первый запуск новой регрессии выявил ошибку в самом regex теста (лишнее экранирование \b), исправлено в commit 3929832fd20ba4825fd7021518028db7f2717f5e. Браузерное подтверждение CSP fix ещё ожидается.
 - Следующий шаг: получить зелёные Portal Static и Durak isolated browser smoke на commit 3929832f; проверить standalone iframe, локальный Three.js, offline-партию и выход обратно в каталог.

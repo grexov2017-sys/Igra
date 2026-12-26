@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - redesign/portal-foundation
+      - work/um-smart-brain-clean-2026-12-26
   pull_request:
     branches:
       - main

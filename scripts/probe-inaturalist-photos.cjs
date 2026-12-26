@@ -1,0 +1,170 @@
+"use strict";
+
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp"));
+
+const API = "https://api.inaturalist.org/v1/observations";
+const OUT = path.join(process.cwd(), "artifacts/inaturalist-photo-probe");
+const SAMPLE_PER_THEME = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_THEME || 2)));
+const GAP_MS = 1100;
+const MAX_BYTES = 24 * 1024 * 1024;
+const ALLOWED_LICENSES = new Set(["cc0", "cc-by", "cc-by-sa"]);
+const THEMES = [
+  { theme: "nature", iconicTaxon: "Plantae", query: "wildflowers" },
+  { theme: "nature", iconicTaxon: "Plantae", query: "landscape plants" },
+  { theme: "animals", iconicTaxon: "Animalia", query: "wild animals" },
+  { theme: "animals", iconicTaxon: "Animalia", query: "birds" }
+];
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+let lastRequestAt = 0;
+
+async function requestJson(url) {
+  const wait = Math.max(0, GAP_MS - (Date.now() - lastRequestAt));
+  if (wait) await sleep(wait);
+  lastRequestAt = Date.now();
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "UmnyMozg-OpenAccessAssetProbe/1.0 (GitHub: grexov2017-sys/Igra)",
+      "Accept": "application/json"
+    },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error("iNaturalist API HTTP " + response.status);
+  return response.json();
+}
+
+async function downloadImage(url, file) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "https:" || parsed.hostname !== "inaturalist-open-data.s3.amazonaws.com") {
+    throw new Error("Untrusted iNaturalist image host: " + parsed.hostname);
+  }
+  const wait = Math.max(0, GAP_MS - (Date.now() - lastRequestAt));
+  if (wait) await sleep(wait);
+  lastRequestAt = Date.now();
+  const response = await fetch(url, {
+    headers: { "User-Agent": "UmnyMozg-OpenAccessAssetProbe/1.0 (GitHub: grexov2017-sys/Igra)" },
+    signal: AbortSignal.timeout(45000)
+  });
+  if (!response.ok) throw new Error("Image HTTP " + response.status);
+  const type = String(response.headers.get("content-type") || "").toLowerCase();
+  if (!type.startsWith("image/")) throw new Error("Unexpected image content type: " + type);
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > MAX_BYTES) throw new Error("Image exceeds 24 MiB");
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (!buffer.length || buffer.length > MAX_BYTES) throw new Error("Invalid image size: " + buffer.length);
+  const meta = await sharp(buffer, { limitInputPixels: 100000000 }).metadata();
+  if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 1200 || Math.min(meta.width, meta.height) < 800) {
+    throw new Error("Image dimensions below 1200x800 minimum: " + meta.width + "x" + meta.height);
+  }
+  fs.writeFileSync(file, buffer);
+  return { bytes: buffer.length, width: meta.width, height: meta.height, format: meta.format };
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  const results = [];
+  const rejected = [];
+  const seenObservations = new Set();
+  const seenUrls = new Set();
+  const seenHashes = new Set();
+  const acceptedByTheme = new Map();
+
+  for (const search of THEMES) {
+    if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) continue;
+    const params = new URLSearchParams({
+      per_page: "100",
+      page: "1",
+      order_by: "votes",
+      order: "desc",
+      photos: "true",
+      photo_license: "cc0,cc-by,cc-by-sa",
+      iconic_taxa: search.iconicTaxon,
+      q: search.query
+    });
+    process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.query + "\n");
+    const listing = await requestJson(API + "?" + params.toString());
+    for (const observation of (listing.results || [])) {
+      if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
+      if (seenObservations.has(observation.id)) continue;
+      seenObservations.add(observation.id);
+      const photos = Array.isArray(observation.photos) ? observation.photos : [];
+      let selected = null;
+      for (const photo of photos) {
+        if (ALLOWED_LICENSES.has(String(photo.license_code || "").toLowerCase()) && photo.url) {
+          selected = photo;
+          break;
+        }
+      }
+      if (!selected) {
+        rejected.push({ observationId: observation.id, theme: search.theme, reason: "no-explicitly-accepted-photo-license" });
+        continue;
+      }
+      const license = String(selected.license_code).toLowerCase();
+      const imageUrl = String(selected.url).replace("/square.", "/original.").replace("/small.", "/original.").replace("/medium.", "/original.");
+      if (seenUrls.has(imageUrl)) {
+        rejected.push({ observationId: observation.id, theme: search.theme, reason: "duplicate-image-url" });
+        continue;
+      }
+      const fileName = search.theme + "-" + observation.id + ".jpg";
+      const filePath = path.join(OUT, fileName);
+      try {
+        const image = await downloadImage(imageUrl, filePath);
+        const hash = crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+        if (seenHashes.has(hash)) {
+          fs.unlinkSync(filePath);
+          rejected.push({ observationId: observation.id, theme: search.theme, reason: "duplicate-image-content" });
+          continue;
+        }
+        seenUrls.add(imageUrl);
+        seenHashes.add(hash);
+        results.push({
+          provider: "iNaturalist",
+          theme: search.theme,
+          observationId: observation.id,
+          taxon: observation.taxon?.name || "",
+          observedOn: observation.observed_on || "",
+          photographer: selected.attribution || "",
+          photoLicense: license,
+          licenseUrl: license === "cc0" ? "https://creativecommons.org/publicdomain/zero/1.0/" :
+            license === "cc-by" ? "https://creativecommons.org/licenses/by/4.0/" :
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+          sourceUrl: "https://www.inaturalist.org/observations/" + observation.id,
+          imageUrl,
+          file: fileName,
+          ...image
+        });
+        acceptedByTheme.set(search.theme, (acceptedByTheme.get(search.theme) || 0) + 1);
+        process.stdout.write("Verified " + license + " photo " + observation.id + ": " + image.width + "x" + image.height + "\n");
+      } catch (error) {
+        rejected.push({ observationId: observation.id, theme: search.theme, reason: error.message || String(error) });
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+    }
+    process.stdout.write("Theme total " + search.theme + ": " + (acceptedByTheme.get(search.theme) || 0) + "/" + SAMPLE_PER_THEME + "\n");
+  }
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    provider: "iNaturalist API",
+    api: API,
+    licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
+    attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
+    samplePerTheme: SAMPLE_PER_THEME,
+    acceptedByTheme: Object.fromEntries(acceptedByTheme),
+    verifiedImages: results.length,
+    rejectedCandidates: rejected.length,
+    rejected,
+    results
+  };
+  fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
+  process.stdout.write("iNaturalist probe complete: " + results.length + " verified photos.\n");
+  if (results.length < 2) throw new Error("Probe rejected: fewer than two verified photos were downloaded.");
+}
+
+main().catch(error => {
+  console.error(error.stack || error.message || error);
+  process.exitCode = 1;
+});

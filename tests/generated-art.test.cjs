@@ -24,7 +24,7 @@ assert.equal(hashes.size,1000,"all puzzle illustrations must be unique");
 for(const [type,item] of Object.entries(manifest.patterns.types)){
  const svg=fs.readFileSync(path.join(root,item.path),"utf8");
  assert.match(svg,/^<svg[^>]*viewBox="0 0 80 80"/);
- assert.ok(/<(?:path|circle|ellipse|rect)/.test(svg));
+ assert.ok(/<(?:path|circle|ellipse|rect)/.test(svg),"pattern geometry missing for "+type+": "+svg.slice(0,260));
  assert.equal(crypto.createHash("sha256").update(svg).digest("hex"),item.sha256,"pattern SVG hash mismatch: "+type);
 }
 const jigsaw=fs.readFileSync(path.join(root,"games/jigsaw-catalog.js"),"utf8");

@@ -79,7 +79,13 @@ async function getOpenversePool(theme) {
     const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
     let response;
     for(let attempt=0;attempt<4;attempt++){
-     response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+     const controller=new AbortController();
+     const requestTimer=setTimeout(()=>controller.abort(),20000);
+     try {
+      response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{signal:controller.signal,headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+     } finally {
+      clearTimeout(requestTimer);
+     }
      if(response.ok)break;
      const status=response.status;
      if(![429,500,502,503,504].includes(status)||attempt===3)throw new Error("Openverse API HTTP "+status+" for "+theme);

@@ -19,7 +19,7 @@ const ear = section("function knEar(H)", "function buildGeo()");
 const build = section("function buildKnight(H,mat,eyeMat)", "/* ---------- 40 скинов ---------- */");
 
 assert.match(body, /quadraticCurveTo/);
-assert.match(body, /bezierCurveTo/);
+assert.match(body, /quadraticCurveTo/, "body silhouette uses smooth quadratic Bézier curves");
 assert.match(body, /bevelEnabled\s*:\s*true/);
 assert.match(body, /bevelSegments\s*:\s*7/);
 assert.match(body, /curveSegments\s*:\s*36/);

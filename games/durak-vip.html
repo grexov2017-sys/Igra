@@ -897,7 +897,7 @@ const UI={
 passRoom:null,armed:false,plTarget:null,
 show(n){
 document.body.dataset.screen=n;
-$d('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+n));
+$('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+n));
 World.mode(n==='table'?'table':'lobby');
 if(n==='lobby'){Rooms.render();World.startShowcase();}else World.stopShowcase();
 if(n==='shop')Shop.render();
@@ -968,12 +968,12 @@ if(j){const r=Rooms.byId(j.dataset.join);if(r)Rooms.join(r);}
 if(d)Rooms.del(d.dataset.del);
 if(a){const[rid,i]=a.dataset.pl.split('|');if(Session.cur&&Session.cur.id===rid)this.player(+i);else this.toast('Сядьте за этот стол, чтобы написать игроку.','');}
 });
-$d('[data-shoptab]').forEach(b=>b.onclick=()=>{$d('[data-shoptab]').forEach(x=>x.classList.toggle('on',x===b));Shop.tab=b.dataset.shoptab;SFX.click();Shop.render();});
+$('[data-shoptab]').forEach(b=>b.onclick=()=>{$('[data-shoptab]').forEach(x=>x.classList.toggle('on',x===b));Shop.tab=b.dataset.shoptab;SFX.click();Shop.render();});
 ['shSearch','shSort','shOwned'].forEach(i=>$d('#'+i).addEventListener('input',()=>Shop.render()));
 $d('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)Shop.act(b.dataset.buy,b.dataset.kind);});
-$d('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>m.classList.remove('open'));});
+$('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>m.classList.remove('open'));});
 window.addEventListener('keydown',e=>{
-if(e.key==='Escape'){$d('.modal.open').forEach(m=>m.classList.remove('open'));Chat.unlift();}
+if(e.key==='Escape'){$('.modal.open').forEach(m=>m.classList.remove('open'));Chat.unlift();}
 const tag=(document.activeElement&&document.activeElement.tagName)||'';
 if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
 if(e.code==='Space'){
@@ -986,7 +986,7 @@ $d('#btnTake').click();
 $d('#cSeats').addEventListener('input',()=>$d('#cSeatsVal').textContent=$d('#cSeats').value);
 $d('#cPrivate').addEventListener('change',()=>$d('#cPassWrap').hidden=!$d('#cPrivate').checked);
 let ja=false;
-$d('#createForm [data-join]').forEach(b=>b.onclick=()=>ja=b.dataset.join==='1');
+$('#createForm [data-join]').forEach(b=>b.onclick=()=>ja=b.dataset.join==='1');
 $d('#createForm').addEventListener('submit',e=>{
 e.preventDefault();
 const name=$d('#cName').value.trim()||`Стол ${Store.d.name}`,stake=+$d('#cStake').value,pr=$d('#cPrivate').checked,ps=$d('#cPass').value.trim(),on=$d('#cOnline').checked;
@@ -2801,11 +2801,11 @@ return `<div class="sc ${e?'eq':''}"><div class="sp"><canvas width="320" height=
 <div class="sb"><div class="sn">${esc(i.name)}</div><div class="sd">${esc(i.desc||'')}</div><div class="sf"><span class="sprice">${ow?'✓ Куплено':money(i.price)}</span>${btn}</div></div></div>`;
 }).join('');
 if(this.tab==='frames'){
-$d('#shopGrid canvas[data-f]').forEach(cv=>this.drawF(cv,cv.dataset.f));
+$('#shopGrid canvas[data-f]').forEach(cv=>this.drawF(cv,cv.dataset.f));
 return;
 }
 this.obs=new IntersectionObserver(es=>es.forEach(e=>{const p=this.prev.get(e.target.dataset.prev);if(p)p.vis=e.isIntersecting;}),{root:$d('#screen-shop'),threshold:0.05});
-$d('#shopGrid canvas[data-prev]').forEach(c=>{this.prev.set(c.dataset.prev,{c,x:c.getContext('2d'),kind:c.dataset.kind,vis:false});this.order.push(c.dataset.prev);this.obs.observe(c);});
+$('#shopGrid canvas[data-prev]').forEach(c=>{this.prev.set(c.dataset.prev,{c,x:c.getContext('2d'),kind:c.dataset.kind,vis:false});this.order.push(c.dataset.prev);this.obs.observe(c);});
 },
 act(id,kind){
 const arr=kind==='tables'?SKINS:kind==='backs'?BACKS:FRAMES;

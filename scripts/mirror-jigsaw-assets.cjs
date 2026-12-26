@@ -287,7 +287,7 @@ async function main() {
         const item = failure.item;
         const source=result.sourceMeta||item;
         manifestItems[items.indexOf(item)] = {
-          id:item.id,theme:item.theme,title:item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
+          id:item.id,theme:item.theme,title:source.title||item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
           sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
           licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
           path:item.path,width:result.width,height:result.height,

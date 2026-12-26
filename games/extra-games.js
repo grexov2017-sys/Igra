@@ -755,7 +755,7 @@ G.durak={
   window.addEventListener("message",S._durakMessage);
   var back=E("button","um-durak-back","← В каталог");back.type="button";back.setAttribute("aria-label","Закрыть Дурак 3D и вернуться в каталог");back.addEventListener("click",exit);
   root.appendChild(frame);root.appendChild(back);
-  if(typeof window.UMDurakHTML==="string"&&window.UMDurakHTML.length>1000)frame.srcdoc=window.UMDurakHTML;else frame.src="games/durak-vip.html?embedded=1";
+  if(typeof window.UMDurakHTML==="string"&&window.UMDurakHTML.length>1000){var embeddedHtml=window.UMDurakHTML;var threeUrl=new URL("games/vendor/three.module.js",document.baseURI||window.location.href).href;embeddedHtml=embeddedHtml.replace("./vendor/three.module.js",threeUrl);frame.srcdoc=embeddedHtml;}else frame.src="games/durak-vip.html?embedded=1";
   mount(root);
  },
  stop:function(S){if(!S)return;if(S._durakMessage)try{window.removeEventListener("message",S._durakMessage);}catch(e){}if(S._durakFrame){try{S._durakFrame.src="about:blank";}catch(e){}try{if(S._durakFrame.parentNode)S._durakFrame.parentNode.removeChild(S._durakFrame);}catch(e){}}if(S._durakStyle&&S._durakStyle.parentNode)S._durakStyle.parentNode.removeChild(S._durakStyle);if(S._durakRoot&&S._durakRoot.parentNode)S._durakRoot.parentNode.removeChild(S._durakRoot);S._durakFrame=null;S._durakStyle=null;S._durakRoot=null;S._durakMessage=null;S._durakExit=null;},

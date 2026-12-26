@@ -1,9 +1,9 @@
 # Igra
 
 > [!IMPORTANT]
-> **РАБОЧАЯ ВЕТКА ПРОЕКТА: `redesign/portal-foundation`**
+> **РАБОЧАЯ ВЕТКА ПРОЕКТА: `work/um-smart-brain-clean-2026-12-26`**
 >
-> Продолжать разработку и QA нужно именно в этой ветке. Не начинать работу с `main` и не выбирать другую ветку без явного решения. Полный план: [`docs/WORK_PLAN.md`](https://github.com/grexov2017-sys/Igra/blob/redesign/portal-foundation/docs/WORK_PLAN.md). Инструкция для нового чата: [`docs/START_HERE.md`](https://github.com/grexov2017-sys/Igra/blob/redesign/portal-foundation/docs/START_HERE.md).
+> Продолжать разработку и QA нужно именно в этой ветке. `main` оставить нетронутой; старые ветки не удалять до подтверждения переноса всех уникальных материалов. Полный план: [`docs/WORK_PLAN.md`](https://github.com/grexov2017-sys/Igra/blob/work/um-smart-brain-clean-2026-12-26/docs/WORK_PLAN.md). Инструкция для нового чата: [`docs/START_HERE.md`](https://github.com/grexov2017-sys/Igra/blob/work/um-smart-brain-clean-2026-12-26/docs/START_HERE.md).
 
 Особенности приложения: • 3 уровня сложности («Слабый», «Средний», «Сложный») — подойдёт и детям, и взрослым. • Подсказки на сложных этапах и голосовая озвучка похвалы. • Подробная личная статистика пройденных уровней и серий побед. • Работает даже без интернета (кроме онлайн-режима «Морского боя»).
 

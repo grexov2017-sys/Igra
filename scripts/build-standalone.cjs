@@ -4,6 +4,9 @@ const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 let html=read("Hello World.html");
+const standaloneScriptCsp = "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+if(!html.includes(standaloneScriptCsp))throw new Error('Standalone parent CSP script-src directive is missing');
+html=html.replace(standaloneScriptCsp,standaloneScriptCsp+' data:');
 function replaceOne(re,replacement,label){const hits=html.match(re)||[];if(hits.length!==1)throw new Error(label+": expected exactly one reference, found "+hits.length);html=html.replace(re,replacement);}
 const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");

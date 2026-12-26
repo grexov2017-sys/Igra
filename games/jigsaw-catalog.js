@@ -38,6 +38,7 @@ var STORAGE_PUBLIC_BASE="https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/obj
 function safeImage(value){
  if(typeof value!=="string")return null;
  if(value.indexOf("data:image/svg+xml;charset=utf-8,")===0&&value.length<50000)return value;
+ if(/^assets\/generated-art\/puzzles\/[a-z0-9_-]+\/[0-9]{3}\.svg$/.test(value))return value;
  if(new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value))return value;
  if(value.indexOf(STORAGE_PUBLIC_BASE)!==0)return null;
  var key=value.slice(STORAGE_PUBLIC_BASE.length);
@@ -99,11 +100,12 @@ function generatedPuzzleSvg(themeId,index){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+deep+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><radialGradient id="p"><stop stop-color="#fff5c4"/><stop offset=".6" stop-color="'+a+'"/><stop offset="1" stop-color="'+deep+'"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .05 0"/></filter></defs><rect width="1200" height="800" fill="url(#sky)"/>'+stars+scene+'<rect width="1200" height="800" filter="url(#grain)" opacity=".14"/><path d="M18 18 H1182 V782 H18Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/></svg>';
 }
 function generatedPuzzleData(themeId,index){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(generatedPuzzleSvg(themeId,index));}
+function generatedPuzzlePath(themeId,index){return "assets/generated-art/puzzles/"+themeId+"/"+String(index+1).padStart(3,"0")+".svg";}
 
 function normalizeCommons(x,t,index){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imageUrl=generatedPuzzleData(t.id,index),licenseUrl="https://opensource.org/license/mit",sourceUrl="https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/games/generated-art/puzzles";
- return{id:String(x.id),theme:t.id,title:t.name+" · Иллюстрация "+String(index+1).padStart(3,"0"),creator:"Команда проекта «Умный мозг»",creatorUrl:"",imageUrl:imageUrl,thumbnailUrl:imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",sourceCreator:String(x.creator||""),sourceCreatorUrl:safeHttps(x.creatorUrl)||"",sourceAttribution:String(x.attribution||""),sourceLicense:String(x.license||""),sourceLicenseVersion:String(x.licenseVersion||""),sourceLicenseUrl:safeHttps(x.licenseUrl)||"",originalSourceUrl:safeHttps(x.sourceUrl)||"",serverImagePath:"generated:"+t.id+":"+index,sourceUrl:sourceUrl,license:"MIT",licenseVersion:"1.0",licenseUrl:licenseUrl,width:1200,height:800,provider:"Умный мозг · процедурная векторная иллюстрация",attribution:"Оригинальная процедурная иллюстрация проекта"};
+ var standalone=!!(root.document&&root.document.querySelector&&root.document.querySelector('meta[name="um-standalone-build"]'));var imageUrl=standalone?generatedPuzzleData(t.id,index):generatedPuzzlePath(t.id,index),licenseUrl="https://opensource.org/license/mit",sourceUrl="https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/games/generated-art/puzzles";
+ return{id:String(x.id),theme:t.id,title:t.name+" · Иллюстрация "+String(index+1).padStart(3,"0"),creator:"Команда проекта «Умный мозг»",creatorUrl:"",imageUrl:imageUrl,thumbnailUrl:imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",sourceCreator:String(x.creator||""),sourceCreatorUrl:safeHttps(x.creatorUrl)||"",sourceAttribution:String(x.attribution||""),sourceLicense:String(x.license||""),sourceLicenseVersion:String(x.licenseVersion||""),sourceLicenseUrl:safeHttps(x.licenseUrl)||"",originalSourceUrl:safeHttps(x.sourceUrl)||"",serverImagePath:generatedPuzzlePath(t.id,index),sourceUrl:sourceUrl,license:"MIT",licenseVersion:"1.0",licenseUrl:licenseUrl,width:1200,height:800,provider:"Умный мозг · процедурная векторная иллюстрация",attribution:"Оригинальная процедурная иллюстрация проекта"};
 }
 function seedCommonsCollections(){
  var seed=root.UMJigsawCommonsSeed;

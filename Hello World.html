@@ -4137,7 +4137,7 @@ case "key":body='<circle cx="25" cy="35" r="15" fill="none" stroke="'+p[0]+'" st
 case "trophy":body='<path d="M25 13 H55 V38 Q55 58 40 58 Q25 58 25 38Z" fill="'+p[0]+'" stroke="'+p[1]+'" stroke-width="4"/><path d="M25 22 H10 Q8 45 30 46 M55 22 H70 Q72 45 50 46 M40 58 V70 M25 72 H55" fill="none" stroke="'+p[2]+'" stroke-width="5" stroke-linecap="round"/>';break;
 }
 var standalone=!!(typeof document!=="undefined"&&document.querySelector&&document.querySelector('meta[name="um-standalone-build"]'));
-if(!standalone&&["crown","compass","diamond","watch","butterfly","knight","car","camera","ship","lantern","balloon","coffee","sunflower","gift","owl","shell","guitar","rocket","telescope","key","trophy"].indexOf(type)>=0){
+if(typeof document!=="undefined"&&!standalone&&["crown","compass","diamond","watch","butterfly","knight","car","camera","ship","lantern","balloon","coffee","sunflower","gift","owl","shell","guitar","rocket","telescope","key","trophy"].indexOf(type)>=0){
  return '<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false" style="width:82%;height:82%;overflow:visible;filter:drop-shadow(0 3px 3px #07152f88)"><image href="assets/generated-art/patterns/'+type+'.svg" width="80" height="80" style="filter:hue-rotate('+hue+'deg)"/></svg>';
 }
 return '<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false" style="width:82%;height:82%;overflow:visible;filter:drop-shadow(0 3px 3px #07152f88)">'+body+'</svg>';

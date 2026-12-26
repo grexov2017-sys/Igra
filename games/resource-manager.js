@@ -144,23 +144,14 @@
         });
       });
       if (gameKey === "jigsaw") {
+        // Puzzle media is a game-level dependency, not a portal boot dependency.
+        // Missing puzzle files must not prevent the rest of the game hub from starting.
+        // The jigsaw screen performs its own availability check before a deal begins.
         var seed = W.UMJigsawCommonsSeed;
         var themeKeys = seed && seed.themes ? Object.keys(seed.themes) : [];
         if (!seed || seed.target !== 1000 || themeKeys.length !== 10) {
-          throw new Error("Puzzle game requires the complete 1,000-image server catalog across ten themes.");
+          throw new Error("Каталог пазлов повреждён: ожидаются 1000 записей в 10 темах.");
         }
-        themeKeys.forEach(function (themeKey) {
-          var rows = seed.themes[themeKey];
-          var first = Array.isArray(rows) ? rows[0] : null;
-          var imagePath = first && (first.serverImagePath || puzzleAssetPath(themeKey, first.id));
-          if (!safePath(imagePath) || imagePath.indexOf("assets/puzzles/" + themeKey + "/") !== 0) {
-            throw new Error("Required initial puzzle image is missing for theme: " + themeKey);
-          }
-          jobs.push(preloadImage(imagePath).then(function (image) {
-            if (!image) throw new Error("Required initial puzzle image failed for theme: " + themeKey);
-            return image;
-          }));
-        });
       }
 
       sounds.forEach(function (item) { jobs.push(preloadAudio(entryPath(item))); });

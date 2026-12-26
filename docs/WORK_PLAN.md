@@ -2457,5 +2457,6 @@ Release gate remains closed: populate and verify the server bucket, design least
 - [x] Add a reproducible asset build that exports 1,000 original puzzle SVG illustrations (10 themes × 100) and 21 reusable object-art SVG templates for Pattern.
 - [x] Point the multi-file puzzle and Pattern renderers at same-origin hosted SVG files; keep the standalone build self-contained with generated SVG fallback.
 - [x] Add persistent Cache API warmup (`um-generated-art-v1`) when the user opens Jigsaw or Pattern; six concurrent downloads, deduplicated warmup per game session.
-- [ ] Run the asset generator in CI, verify every file and SHA-256, and publish the generated asset directory to the working branch.
+- [x] Add generated-art build + SHA-256 verification to the server-publish workflow before upload; the workflow now creates all 1,000 puzzle SVGs and 21 Pattern SVGs before publishing the complete `assets/` tree.
+- [ ] Run the server-publish workflow with a valid Supabase service-role credential; verify public HTTP access to every generated SVG and the uploaded site entry point.
 - [ ] Confirm browser offline replay after cache warmup and verify all puzzle images decode at runtime.

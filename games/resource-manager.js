@@ -248,5 +248,6 @@
     setMuted: function (value) { muted = !!value; if (muted) { stopMusic(); activeSounds.forEach(function (audio) { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }); activeSounds = []; } },
     status: status
   };
-  registerGeneratedArtWorker();\n  loadManifest();
+  registerGeneratedArtWorker();
+  loadManifest();
 })(window, document);

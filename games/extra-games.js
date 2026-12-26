@@ -761,7 +761,7 @@ G.celted={
   S.root=root;S.canvas=canvas;S.ctx=canvas.getContext("2d",{alpha:false});S.style=style;
   function rng(seed){var x=seed>>>0;return function(){x=(x+0x6D2B79F5)|0;var t=Math.imul(x^x>>>15,1|x);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
   function makeLevel(level){
-   var rad=level<31?1:level<161?2:level<501?3:level<1201?4:level<2201?5:6,cells=[],map={};
+   var rad=level<31?1:level<161?2:level<501?3:level<1201?4:level<2201?5:5,cells=[],map={};
    for(var q=-rad;q<=rad;q++)for(var r=-rad;r<=rad;r++)if(Math.abs(q+r)<=rad){var id=cells.length;cells.push({q:q,r:r,id:id});map[q+","+r]=id;}
    var rnd=rng(level*7919+0xCE17ED),adj=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],tree=Array(cells.length).fill(0),seen={0:1},stack=[0];
    while(stack.length){var cur=stack[stack.length-1],opts=[];for(var d=0;d<6;d++){var c=cells[cur],ni=map[(c.q+adj[d][0])+","+(c.r+adj[d][1])];if(ni!==undefined&&!seen[ni])opts.push({i:ni,d:d});}if(!opts.length){stack.pop();continue;}var pick=opts[Math.floor(rnd()*opts.length)];seen[pick.i]=1;stack.push(pick.i);tree[cur]|=1<<pick.d;tree[pick.i]|=1<<((pick.d+3)%6);}
@@ -775,7 +775,7 @@ G.celted={
   function save(){try{DB.set("um.celted.level",S.level);DB.set("um.celted.best",Math.max(Number(DB.get("um.celted.best",0))||0,S.level-1));}catch(e){}}
   function solved(){return S.tiles.every(function(t,i){return t.id===i;});}
   function swap(a,b){if(a===b||a<0||b<0||a>=S.tiles.length||b>=S.tiles.length)return;S.history.push({tiles:S.tiles.map(function(t){return t.id;})});var t=S.tiles[a];S.tiles[a]=S.tiles[b];S.tiles[b]=t;S.moves++;S.selected=-1;if(solved()){S.won=true;var next=Math.min(3000,S.level+1);try{DB.set("um.celted.level",next);}catch(e){}try{if(window.UMX)UMX.add(5+Math.floor(S.level/100),"Кельтский узор · уровень "+S.level);}catch(e){}draw();setTimeout(function(){if(Play.state===S)Play.win("Узор восстановлен! Уровень "+S.level+" пройден.");},220);}else draw();}
-  function tilePoints(){var w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,rad=Math.min(w/(3.45*S.radius+2.2),h/(3.0*S.radius+2.2))*.94,step=rad*1.72,pts=[];S.cells.forEach(function(c){pts.push({x:cx+step*(c.q+c.r/2),y:cy+step*(Math.sqrt(3)/2*c.r),r:rad});});return pts;}
+  function tilePoints(){var w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,rad=Math.min(w/(5.2*S.radius+2.2),h/(3.0*S.radius+2.2))*.94,step=rad*1.72,pts=[];S.cells.forEach(function(c){pts.push({x:cx+step*(c.q+c.r/2),y:cy+step*(Math.sqrt(3)/2*c.r),r:rad});});return pts;}
   function hexPath(ctx,x,y,r){ctx.beginPath();for(var i=0;i<6;i++){var a=Math.PI/3*i-Math.PI/6,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();}
   function draw(){
    if(!S.ctx)return;var rect=wrap.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1),w=Math.max(320,Math.floor(rect.width*dpr)),h=Math.max(320,Math.floor(rect.height*dpr));if(canvas.width!==w||canvas.height!==h) {canvas.width=w;canvas.height=h;}
@@ -794,7 +794,7 @@ G.celted={
   btn("💡 Подсказка",function(){if(!S.hints){toast("Подсказки закончились");return;}var i=S.tiles.findIndex(function(t,j){return t.id!==j;});if(i<0)return;S.hints--;var j=S.tiles.findIndex(function(t){return t.id===i;});if(j>=0)swap(i,j);});
   btn("◉ Эталон",function(){S.showGuide=!S.showGuide;draw();});btn("⤨ Перемешать",function(){loadLevel(S.level);});btn("⛶ На весь экран",function(){try{if(root.requestFullscreen)root.requestFullscreen();}catch(e){}});
   btn("← В каталог",function(){G.celted.stop(S);if(Play.state===S){Play.state=null;Play.type=null;Play.lock=false;}try{Screens.games();}catch(e){Screens.menu();}});
-  btn("Следующий уровень →",function(){if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(S.level>=3000){toast("Вы прошли все 3000 уровней!");return;}loadLevel(S.level+1);},"primary");
+  btn("Следующий уровень →",function(){if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(!S.won){toast("Сначала восстанови текущий узор.");return;}if(S.level>=3000){toast("Вы прошли все 3000 уровней!");return;}loadLevel(S.level+1);},"primary");
   var resize=function(){draw();};window.addEventListener("resize",resize);S.resize=resize;S._newLevel=loadLevel;loadLevel(S.level);root.addEventListener("contextmenu",function(e){e.preventDefault();});mount(root);
  },
  stop:function(S){if(!S)return;if(S.resize)window.removeEventListener("resize",S.resize);if(S.raf)cancelAnimationFrame(S.raf);if(S.root&&S.root.parentNode)S.root.parentNode.removeChild(S.root);S.root=null;S.canvas=null;},

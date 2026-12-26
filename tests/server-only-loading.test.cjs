@@ -30,7 +30,7 @@ const commons = fs.readFileSync("games/jigsaw-commons-catalog.js", "utf8");
 const puzzleCatalog = fs.readFileSync("games/jigsaw-catalog.js", "utf8");
 const mirror = fs.readFileSync("scripts/mirror-jigsaw-assets.cjs", "utf8");
 const publishWorkflow = fs.readFileSync(".github/workflows/publish-game-server.yml", "utf8");
-assert.ok(commons.includes("UMJigsawCommonsSeed") && commons.includes('"provider":"Wikimedia Commons"') && puzzleCatalog.includes("function normalizeCommons(x,t)") && puzzleCatalog.includes('item.serverImagePath'), "Commons seed must retain source metadata and runtime must normalize records to server-owned paths");
+assert.ok(commons.includes("UMJigsawCommonsSeed") && commons.includes('"provider":"Wikimedia Commons"') && puzzleCatalog.includes("function normalizeCommons(x,t)") && puzzleCatalog.includes("serverImagePath:imagePath"), "Commons seed must retain source metadata and runtime must normalize records to server-owned paths");
 assert.ok(puzzleCatalog.includes("function safeImage(value)") && puzzleCatalog.includes("safeImage(x.serverImagePath)||puzzleAssetPath(t.id,x.id)") && puzzleCatalog.includes("function puzzleAssetPath(themeId,id)"), "Puzzle runtime must derive deterministic mirrored paths and reject third-party image URLs");
 assert.ok(mirror.includes("items.length !== 1000") && mirror.includes("upload.wikimedia.org") && mirror.includes("MAX_TOTAL_BYTES"), "Server mirror must verify all 1,000 licensed images and enforce storage budget");
 assert.ok(publishWorkflow.includes("sharp@0.34.5") && publishWorkflow.includes("node scripts/mirror-jigsaw-assets.cjs"), "Server publish workflow must generate optimized local puzzle images before upload");

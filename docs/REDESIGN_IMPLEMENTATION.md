@@ -2158,3 +2158,11 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - A second isolated smoke after correcting the Playwright readiness wait exposed the actual standalone blocker: the parent portal's CSP did not allow data: in script-src. Multi-file Durak loaded Three.js from the local vendor file, while standalone uses a bundled data:text/javascript;base64 module inside the iframe; the iframe inherited the stricter parent policy and blocked that module.
 - Updated scripts/build-standalone.cjs to add data: only to the generated standalone parent's script-src; the development Hello World.html retains its stricter CSP. Added a regression assertion in tests/standalone-build.test.cjs for the generated parent CSP. The first CI attempt exposed an over-escaped word-boundary in the new assertion; corrected in commit 3929832fd20ba4825fd7021518028db7f2717f5e. The builder-only CSP refinement is in commit 900588c25fa60770cee4650a5c039a8c2885a59c.
 - The CSP change and corrected regression assertion are candidate fixes only until the new standalone browser smoke completes. Physical Android/WebView acceptance remains outstanding.
+
+
+## CSP regression verification and Storage inventory — 2026-12-26
+
+- Portal Static #51932052870 on commit 900588c25fa60770cee4650a5c039a8c2885a59c completed SUCCESS. Its standalone build step passed, including tests/standalone-build.test.cjs verifying that the generated standalone parent CSP permits the bundled Three.js data module. The development Hello World.html retains its stricter CSP.
+- Portal Static #51932080213 on commit 126b4a67 completed SUCCESS. Mobile Browser Smoke #51932080236 remained in progress at the 39-entry multi-file catalogue check.
+- Durak 3D isolated browser smoke #51932192215 on commit 56607188 passed rules/adapter and standalone structure checks; its real browser step for multi-file and standalone gameplay is still running, so gameplay acceptance is not yet confirmed.
+- Read-only Supabase Storage inventory for bucket game-assets returned total_objects=0, puzzle_objects=0, site_asset_objects=0, vendor_objects=0. Missing MP3, water textures, 3D asset images and puzzle images are therefore still unpublished. No Storage writes or production changes were made.

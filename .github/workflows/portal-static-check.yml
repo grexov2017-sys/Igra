@@ -83,9 +83,6 @@ jobs:
           node --check games/family-dots-boxes.js
           node --check games/resource-manager.js
           node --check scripts/publish-server-assets.cjs
-          node --check scripts/mirror-jigsaw-assets.cjs
-          node --check scripts/upload-jigsaw-to-supabase.cjs
-          node --check scripts/probe-openverse.cjs
           node --check scripts/supabase-client-entry.mjs
       - name: Verify Rebus 3000-level campaign generation
         run: node tests/rebus-campaign.test.js

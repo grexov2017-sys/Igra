@@ -17645,7 +17645,7 @@ document.body.appendChild(ov);
 var pg=$("[data-r=pgn]",ov),fn=$("[data-r=fen]",ov),msg=$("[data-r=msg]",ov);
 pg.value=pgnOf(S);fn.value=CH.fen(S.pos);
 function say(k,t){msg.className="msgbox mt10 "+k;msg.textContent=t;msg.classList.remove("hide");}
-ov.onclick=function(e){if(e.target===ov){closeFriends();return;}
+ov.onclick=function(e){if(e.target===ov){ov.remove();return;}
 var b=e.target.closest?e.target.closest("button[data-r]"):null;if(!b)return;var a=b.getAttribute("data-r");Snd.click();
 if(a==="x")ov.remove();
 else if(a==="cp")navigator.clipboard&&navigator.clipboard.writeText(pg.value).then(function(){say("ok","PGN скопирован");},function(){say("warn","Выделите текст вручную");});
@@ -17880,7 +17880,7 @@ return '<div class="chesspro-frow"><span class="chesspro-dot'+(on?" on":"")+'"><
 $$("[data-ch]",body).forEach(function(b){b.onclick=function(){challengeModal(b.getAttribute("data-ch"),b.getAttribute("data-nick"),ov);};});
 $$("[data-del]",body).forEach(function(b){b.onclick=function(){rq("DELETE","chesspro_friends?id=eq."+b.getAttribute("data-del")).then(function(){Snd.click();toast("Друг удалён");load();});};});
 });}).catch(function(e){body.innerHTML='<div class="msgbox err">'+esc(e.message)+'</div>';});}
-ov.onclick=function(e){if(e.target===ov){ov.remove();return;}
+ov.onclick=function(e){if(e.target===ov){closeFriends();return;}
 var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
 if(b.getAttribute("data-r")==="x"){Snd.click();closeFriends();}
 else if(b.getAttribute("data-r")==="cpid"){Snd.click();copyMyId();}

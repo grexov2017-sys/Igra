@@ -2127,3 +2127,14 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - Supabase audit: game-assets is public-read with 50 MiB object cap and MIME allowlist, but contains 0 objects. game-entry is active and returns 503 until the entry HTML is uploaded. Publish workflow requires the GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY.
 - Security risk remains in existing RLS policies: anonymous/public ALL or write policies on chesspro, rooms, scores, reviews and dictionaries, plus public SELECT on um_inbox. These policies were not changed because they are coupled to current multiplayer/support behavior; design and test ownership-based policies before release.
 - This work is partial hardening, not a declaration that the project is secure or ready for release.
+
+
+## Альтернативный источник изображений пазлов: The Met Open Access — 2026-12-26
+
+- Добавлен отдельный безопасный пробник scripts/probe-met-open-access.cjs; он не меняет игровой каталог, Hello World.html, Supabase и существующие 1 000 записей.
+- Добавлен ручной workflow .github/workflows/probe-alternative-image-sources.yml: скачивает небольшой набор образцов из The Met, проверяет isPublicDomain === true, HTTPS-хост images.metmuseum.org, MIME, размер и минимальные размеры изображения, затем сохраняет отчёт и оригиналы как GitHub Actions artifact.
+- Используется актуальный paginated Search API /public/collection/v1.1/search; карточки объектов читаются через стабильный /public/collection/v1/objects/{id}. Принимаются только изображения объектов с isPublicDomain: true и лицензией CC0-1.0. В workflow нет API-ключа и секретов.
+- Подготовлены темы Nature, Animals, Cities/Architecture и Art. Met не заменяет источники для Cosmos и не считается автоматически подходящим для каждой темы.
+- Это пока тест источника, не интеграция в production mirror. Нужны успешный workflow, просмотр скачанных образцов и проверка их пригодности/дубликатов, прежде чем добавлять новые записи в каталог.
+- Последний реальный browser smoke 51883188429 на 3907fc9 завершился блокером обязательной загрузки первого изображения темы Nature: Required initial puzzle image failed for theme: nature. Это не повод ослаблять preload gate; Supabase bucket всё ещё требует подтверждённых production assets. Standalone smoke прошёл, но multi-file portal не принят.
+- Workflow запускается вручную: Actions → Probe alternative puzzle image sources → Run workflow. Начальный размер — 2 образца на запрос/тему (ограничение 1–5).

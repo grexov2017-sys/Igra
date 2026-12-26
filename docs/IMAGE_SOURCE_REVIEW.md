@@ -140,7 +140,7 @@ Known limitation: taxonomic association still does not guarantee that the image 
 Workflow: https://github.com/grexov2017-sys/Igra/actions/runs/51891139931
 
 - Probe commit: `06f7cff2`; artifact: `gbif-photo-probe-51891139931.zip` (19 JPEGs + report; artifact ID `17890275346`).
-- Workflow completed successfully. The report contains 19 downloaded candidates from 548 rejected/filtered candidates.
+- Workflow completed successfully. The report contains 19 downloaded candidates; the report records 524 rejected/filtered candidates.
 - Accepted counts: plants 5, birds 4, mammals 5, amphibians 5; reptiles 0 and ray-finned fish 0.
 - Every accepted media item has its own explicit CC0, CC BY 4.0, or CC BY-SA 4.0 license recorded separately from the occurrence record license.
 

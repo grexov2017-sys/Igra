@@ -2193,3 +2193,10 @@ This confirms automated mobile Chromium and offline standalone coverage only. Ph
 - This is the first shared-shell styling pass, not completion of the full visual conversion. Individual game boards, bespoke art, dialogs, shop/profile/settings and per-game screen states still require screenshot-based review and focused refinement. Respect reduced-motion preferences.
 - Image inventory verified in the working container: 9 category preview JPEGs (nature, space, animals, cities, art, food, cars, holidays, flowers) and 16 object JPEGs for the memory/pattern game. These are local preview assets only; they have not yet been uploaded to GitHub or Supabase Storage, and the 9 category thumbnails are not a 1000-image puzzle catalog. Do not mark the puzzle art pipeline as published/complete.
 - Static syntax/CI and visual screenshot checks for this theme commit are pending. Chromium screenshots will not count as physical Android acceptance.
+
+
+## First CI result for the visual foundation — 2026-12-26
+
+- Portal Static run #51937211086 on the theme commit completed with FAILURE in the pre-existing Sea Battle art contract test (tests/sea-ship-art.test.cjs:14): the current seaShipSVG() output lacks the expected class="ship-hull" and dimensional SVG structure. The failure is in Hello World.html Sea Battle renderer, not in portal/portal-shell.css; no Sea Battle/game source was changed in the visual-theme commit. This is a real project blocker and must be fixed in a separate focused change rather than hidden or weakening the test.
+- Portal Mobile Browser Smoke run #51937211131 on the documentation follow-up commit was still IN_PROGRESS at the last check (10/18 steps; Chromium install complete; multi-file 39-entry portal check running). Do not report browser smoke as passed until a final conclusion is available.
+- The CSS is linked from the existing HTML entry point and the additive theme does not modify game rules, storage keys or launch adapters. Human visual review and physical Android acceptance remain outstanding.

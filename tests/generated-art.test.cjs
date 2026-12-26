@@ -13,7 +13,7 @@ for(const [theme,items] of Object.entries(manifest.puzzles.themes)){
  assert.equal(items.length,100,theme+" must have 100 puzzle pictures");
  for(const item of items){
   const file=path.join(root,item.path),svg=fs.readFileSync(file,"utf8");
-  assert.match(svg,/^<svg[^>]*viewBox="0 0 1200 800"/);
+  assert.match(svg,/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*viewBox="0 0 1200 800"/,"generated puzzle SVG must have a valid XML namespace: "+item.path);
   const hash=crypto.createHash("sha256").update(svg).digest("hex");
   assert.equal(hash,item.sha256,"puzzle image hash mismatch: "+item.path);
   hashes.add(hash);puzzleCount++;

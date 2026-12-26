@@ -55,3 +55,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           compression-level: 1
+      - name: Preserve incomplete mirror status
+        if: always() && steps.mirror_assets.outcome == 'failure'
+        run: |
+          echo "Mirror is incomplete. Any verified subset may have been uploaded, but the 1,000-image catalog is not ready."
+          exit 1

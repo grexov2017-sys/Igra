@@ -12,10 +12,12 @@ const GAP_MS = 1100;
 const MAX_BYTES = 24 * 1024 * 1024;
 const ALLOWED_LICENSES = new Set(["cc0", "cc-by", "cc-by-sa"]);
 const THEMES = [
-  { theme: "nature", iconicTaxon: "Plantae", query: "wildflowers" },
-  { theme: "nature", iconicTaxon: "Plantae", query: "landscape plants" },
-  { theme: "animals", iconicTaxon: "Animalia", query: "wild animals" },
-  { theme: "animals", iconicTaxon: "Animalia", query: "birds" }
+  { theme: "nature", iconicTaxon: "Plantae", label: "plants" },
+  { theme: "animals", iconicTaxon: "Aves", label: "birds" },
+  { theme: "animals", iconicTaxon: "Mammalia", label: "mammals" },
+  { theme: "animals", iconicTaxon: "Reptilia", label: "reptiles" },
+  { theme: "animals", iconicTaxon: "Amphibia", label: "amphibians" },
+  { theme: "animals", iconicTaxon: "Actinopterygii", label: "ray-finned fish" }
 ];
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -166,7 +168,7 @@ async function main() {
     api: API,
     licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
     attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
-    diversityPolicy: "At most one accepted observation per taxon per theme.",
+    diversityPolicy: "At most one accepted observation per taxon per theme; animal searches use separate iNaturalist iconic taxa (birds, mammals, reptiles, amphibians, and ray-finned fish).",
     samplePerTheme: SAMPLE_PER_THEME,
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,

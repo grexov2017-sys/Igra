@@ -19,20 +19,20 @@ const {chromium}=require("playwright");
    extraInline:Array.from(document.scripts).some(s=>s.getAttribute("data-um-bundle")==="games/extra-games.js"&&!s.src),
    extraExternal:Array.from(document.scripts).filter(s=>/games\/extra-games\.js(?:$|\?)/.test(s.src)).length
   }));
-  assert.equal(bundle.order.length,37,"standalone preserves all 37 core game keys");
-  assert.equal(new Set(bundle.order).size,37,"standalone core game keys are unique");
-  assert.equal(bundle.allOrder.length,38,"standalone launch order includes 37 games plus coloring");
+  assert.equal(bundle.order.length,38,"standalone preserves all 38 core game keys");
+  assert.equal(new Set(bundle.order).size,38,"standalone core game keys are unique");
+  assert.equal(bundle.allOrder.length,39,"standalone launch order includes 38 games plus coloring");
   assert.ok(bundle.allOrder.includes("coloring"),"coloring album remains an additional catalogue entry");
-  assert.equal(bundle.catalog.length,39,"standalone catalog includes 37 core games, Durak 3D and coloring");
+  assert.equal(bundle.catalog.length,40,"standalone catalog includes 38 core games, Durak 3D and coloring");
   assert.ok(bundle.durak&&bundle.durakHtml,"standalone embeds Durak adapter and 3D source");
-  assert.deepEqual(bundle.missing,[],"all 37 game adapters are present in the standalone bundle");
+  assert.deepEqual(bundle.missing,[],"all 38 game adapters are present in the standalone bundle");
   assert.ok(bundle.extraInline,"the shared adapter module is inlined in the standalone HTML");
   assert.equal(bundle.extraExternal,0,"standalone does not depend on games/extra-games.js as a neighboring file");
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
-  assert.equal(await page.locator("#stage .um-game").count(),39,"standalone exposes 37 core games, Durak 3D and coloring");
+  assert.equal(await page.locator("#stage .um-game").count(),40,"standalone exposes 38 core games, Durak 3D and coloring");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Poker|Mafia/,"standalone does not expose removed card games");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.ok(overflow<=1,"standalone has no horizontal overflow on a 390px mobile viewport");
-  console.log("Standalone browser smoke: 37 campaign adapters plus Durak 3D inlined; 39 catalogue entries incl. coloring; no external extra-games file or Poker project, mobile viewport fits.");
+  console.log("Standalone browser smoke: 38 campaign adapters plus Durak 3D inlined; 40 catalogue entries incl. coloring; no external extra-games file or Poker project, mobile viewport fits.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

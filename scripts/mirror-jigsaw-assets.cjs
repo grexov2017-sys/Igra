@@ -11,7 +11,18 @@ const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
 const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 const CONCURRENCY = 1;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
-const OPENVERSE_THEMES = {nature:"nature landscape forest mountains",animals:"wildlife animals mammals birds",sea:"underwater ocean coral reef marine life",space:"space astronomy nebula galaxy planets",cities:"cityscape skyline historic city",architecture:"architecture buildings landmarks",travel:"islands scenic travel landscape",art:"fine art painting public domain",transport:"bridges trains aircraft ships",plants:"plants flowers botanical garden"};
+const OPENVERSE_THEMES = {
+  nature:["nature landscape","forest mountains lake","wildflowers waterfall coast"],
+  animals:["wildlife animals","birds mammals reptiles","wild animals close up"],
+  sea:["underwater ocean coral reef","marine life fish sea turtle","coastal seascape waves"],
+  space:["space nebula galaxy","astronomy planets moon","milky way night sky"],
+  cities:["cityscape skyline","historic city street","urban aerial city"],
+  architecture:["architecture buildings","historic architecture monument","bridges cathedrals"],
+  travel:["islands scenic landscape","mountain lake national park","waterfall canyon travel"],
+  art:["fine art painting","public domain painting","museum artwork sculpture"],
+  transport:["bridges trains aircraft","ships boats railway","historic transportation"],
+  plants:["plants flowers botanical","trees forest garden","macro flowers leaves"]
+};
 const openversePools = new Map();
 const openverseCursors = new Map();
 const sourceText = fs.readFileSync(SOURCE, "utf8");
@@ -61,27 +72,31 @@ function noteWikimediaRateLimit(response, retry) {
 async function getOpenversePool(theme) {
  if(openversePools.has(theme))return openversePools.get(theme);
  const task=(async()=>{
-  const query=OPENVERSE_THEMES[theme];if(!query)throw new Error("No Openverse query for "+theme);
+  const queries=OPENVERSE_THEMES[theme];if(!Array.isArray(queries))throw new Error("No Openverse queries for "+theme);
   const found=[],seen=new Set();
-  for(let page=1;page<=5&&found.length<100;page++){
-   const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
-   let response;
-   for(let attempt=0;attempt<4;attempt++){
-    response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
-    if(response.ok)break;
-    const status=response.status;
-    if(![429,500,502,503,504].includes(status)||attempt===3)throw new Error("Openverse API HTTP "+status+" for "+theme);
-    const retryAfter=Number(response.headers.get("retry-after")||0);
-    await sleep(Math.min(120000,Math.max(retryAfter*1000,10000*(2**attempt))));
+  for(const query of queries){
+   for(let page=1;page<=5&&found.length<100;page++){
+    const params=new URLSearchParams({q:query,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page:String(page),page_size:"20"});
+    let response;
+    for(let attempt=0;attempt<4;attempt++){
+     response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+     if(response.ok)break;
+     const status=response.status;
+     if(![429,500,502,503,504].includes(status)||attempt===3)throw new Error("Openverse API HTTP "+status+" for "+theme);
+     const retryAfter=Number(response.headers.get("retry-after")||0);
+     await sleep(Math.min(120000,Math.max(retryAfter*1000,10000*(2**attempt))));
+    }
+    const data=await response.json();
+    for(const row of data.results||[]){
+     const license=String(row.license||"").toUpperCase(),width=Number(row.width),height=Number(row.height);let imageUrl,landingUrl,licenseUrl;
+     try{imageUrl=new URL(row.url);landingUrl=new URL(row.foreign_landing_url);licenseUrl=new URL(row.license_url)}catch(_){continue}
+     if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||imageUrl.protocol!=="https:"||landingUrl.protocol!=="https:"||licenseUrl.protocol!=="https:"||width<1200||height<800||row.mature===true||!row.creator||!row.license_version)continue;
+     seen.add(row.id);found.push({id:"Openverse:"+row.id,title:row.title||"",creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",source:row.source||"",attribution:row.attribution||""});
+    }
+    if(!data.page_count||page>=Number(data.page_count))break;
+    await sleep(600);
    }
-   const data=await response.json();
-   for(const row of data.results||[]){
-    const license=String(row.license||"").toUpperCase(),width=Number(row.width),height=Number(row.height);let imageUrl;
-    try{imageUrl=new URL(row.url)}catch(_){continue}
-    if(!row.id||seen.has(row.id)||!ALLOWED_LICENSES.has(license)||imageUrl.protocol!=="https:"||width<1200||height<800||row.mature===true||!row.creator||!row.license_url||!row.license_version||!row.foreign_landing_url)continue;
-    seen.add(row.id);found.push({id:"Openverse:"+row.id,title:row.title||"",creator:row.creator,creatorUrl:row.creator_url||"",sourceUrl:row.foreign_landing_url,license,licenseVersion:String(row.license_version),licenseUrl:row.license_url,originalImageUrl:row.url,width,height,provider:row.provider||"Openverse",source:row.source||"",attribution:row.attribution||""});
-   }
-   if(!data.page_count||page>=Number(data.page_count))break;\n   await sleep(500);
+   if(found.length>=100)break;
   }
   process.stdout.write("Openverse prepared "+found.length+" licensed alternatives for "+theme+"\\n");return found;
  })();openversePools.set(theme,task);return task;

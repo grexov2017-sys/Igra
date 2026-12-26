@@ -7,7 +7,7 @@ const sharp = require(path.join(process.cwd(), ".server-build/node_modules/sharp
 
 const API = "https://api.inaturalist.org/v1/observations";
 const OUT = path.join(process.cwd(), "artifacts/inaturalist-photo-probe");
-const SAMPLE_PER_THEME = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_THEME || 5)));
+const SAMPLE_PER_GROUP = Math.max(1, Math.min(5, Number(process.env.SAMPLE_PER_GROUP || 3)));
 const GAP_MS = 1100;
 const MAX_BYTES = 24 * 1024 * 1024;
 const ALLOWED_LICENSES = new Set(["cc0", "cc-by", "cc-by-sa"]);
@@ -97,18 +97,17 @@ async function main() {
   const seenTaxaByTheme = new Map();
   const acceptedByTheme = new Map();
 
-  const animalGroups = THEMES.filter(item => item.theme === "animals").length;
-  const perAnimalGroup = Math.max(1, Math.floor(SAMPLE_PER_THEME / animalGroups));
   const acceptedByGroup = new Map();
 
   for (const search of THEMES) {
-    const groupLimit = search.theme === "animals" ? perAnimalGroup : SAMPLE_PER_THEME;
+    const groupLimit = SAMPLE_PER_GROUP;
     if ((acceptedByGroup.get(search.label) || 0) >= groupLimit) continue;
     const params = new URLSearchParams({
       per_page: "100",
       page: "1",
       order_by: "votes",
       order: "desc",
+      quality_grade: "research",
       "has[]": "photos",
       photo_license: "cc0,cc-by,cc-by-sa",
       "iconic_taxa[]": search.iconicTaxon,
@@ -117,7 +116,6 @@ async function main() {
     process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.label + " (" + search.iconicTaxon + ")\n");
     const listing = await requestJson(API + "?" + params.toString());
     for (const observation of (listing.results || [])) {
-      if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
       if ((acceptedByGroup.get(search.label) || 0) >= groupLimit) break;
       if (seenObservations.has(observation.id)) continue;
       seenObservations.add(observation.id);
@@ -197,8 +195,9 @@ async function main() {
     api: API,
     licensePolicy: "Only individual photo licenses cc0, cc-by, and cc-by-sa are accepted. Observation license alone is not used as a substitute for photo license.",
     attributionPolicy: "Keep photographer attribution, source observation URL, and exact photo license with every asset.",
-    diversityPolicy: "Animal sample is split across separate iNaturalist iconic taxa (birds, mammals, reptiles, amphibians, and ray-finned fish), with at most one accepted photo per group in the default five-photo sample; at most one accepted observation per taxon per theme.",
-    samplePerTheme: SAMPLE_PER_THEME,
+    diversityPolicy: "Collect up to SAMPLE_PER_GROUP candidates for each explicit group (plants, birds, mammals, reptiles, amphibians, and ray-finned fish); animal groups are sampled independently so birds cannot consume the mammal/reptile/amphibian/fish quota. At most one accepted observation per taxon per theme.",
+    searchPolicy: "Only research-grade observations with licensed photos are considered; results are candidates for human visual curation, not automatically approved production assets.",
+    samplePerGroup: SAMPLE_PER_GROUP,
     sharpnessPolicy: "512px grayscale Laplacian variance >= 220 as a preliminary technical filter only; human visual review is required to reject blur, overlays, watermarks, weak framing, and non-distinct subjects.",
     acceptedByTheme: Object.fromEntries(acceptedByTheme),
     verifiedImages: results.length,
@@ -208,7 +207,8 @@ async function main() {
   };
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
   process.stdout.write("iNaturalist probe complete: " + results.length + " verified photos.\n");
-  if (results.length < 2) throw new Error("Probe rejected: fewer than two verified photos were downloaded.");
+  const expectedGroups = THEMES.length;
+  if (results.length < expectedGroups) throw new Error("Probe rejected: fewer than one verified photo per requested group were downloaded.");
 }
 
 main().catch(error => {

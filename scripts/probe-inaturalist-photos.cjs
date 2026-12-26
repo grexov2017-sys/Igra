@@ -128,27 +128,46 @@ async function main() {
         }
       }
       const photos = Array.isArray(observation.photos) ? observation.photos : [];
-      let selected = null;
-      for (const photo of photos) {
-        if (ALLOWED_LICENSES.has(String(photo.license_code || "").toLowerCase()) && photo.url) {
-          selected = photo;
-          break;
-        }
-      }
-      if (!selected) {
+      const licensedPhotos = photos.filter(photo =>
+        ALLOWED_LICENSES.has(String(photo.license_code || "").toLowerCase()) && photo.url
+      );
+      if (!licensedPhotos.length) {
         rejected.push({ observationId: observation.id, theme: search.theme, reason: "no-explicitly-accepted-photo-license" });
         continue;
       }
-      const license = String(selected.license_code).toLowerCase();
-      const imageUrl = String(selected.url).replace("/square.", "/original.").replace("/small.", "/original.").replace("/medium.", "/original.");
-      if (seenUrls.has(imageUrl)) {
-        rejected.push({ observationId: observation.id, theme: search.theme, reason: "duplicate-image-url" });
-        continue;
+
+      let best = null;
+      for (let index = 0; index < licensedPhotos.length; index++) {
+        const photo = licensedPhotos[index];
+        const candidateUrl = String(photo.url)
+          .replace("/square.", "/original.")
+          .replace("/small.", "/original.")
+          .replace("/medium.", "/original.");
+        if (seenUrls.has(candidateUrl)) continue;
+        const candidatePath = path.join(OUT, "." + search.theme + "-" + observation.id + "-" + index + ".candidate.jpg");
+        try {
+          const candidateImage = await downloadImage(candidateUrl, candidatePath);
+          if (!best || candidateImage.sharpnessScore > best.image.sharpnessScore) {
+            if (best && fs.existsSync(best.filePath)) fs.unlinkSync(best.filePath);
+            best = { photo, imageUrl: candidateUrl, image: candidateImage, filePath: candidatePath };
+          } else {
+            fs.unlinkSync(candidatePath);
+          }
+        } catch (error) {
+          rejected.push({ observationId: observation.id, theme: search.theme, photoId: photo.id || null, reason: error.message || String(error) });
+          if (fs.existsSync(candidatePath)) fs.unlinkSync(candidatePath);
+        }
       }
+      if (!best) continue;
+
+      const selected = best.photo;
+      const license = String(selected.license_code).toLowerCase();
+      const imageUrl = best.imageUrl;
+      const image = best.image;
       const fileName = search.theme + "-" + observation.id + ".jpg";
       const filePath = path.join(OUT, fileName);
       try {
-        const image = await downloadImage(imageUrl, filePath);
+        fs.renameSync(best.filePath, filePath);
         const hash = crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
         if (seenHashes.has(hash)) {
           fs.unlinkSync(filePath);

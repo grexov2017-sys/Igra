@@ -9,7 +9,7 @@ The fallback searches each of the ten game themes with several subject-specific 
 
 ## Acceptance rules
 
-A replacement is accepted only when:
+Openverse is a discovery index, not a legal certifier. Its own guidance warns that individual license and attribution records may be inaccurate; therefore the source landing page and license page must still be independently reviewed before release. The automated checks below are an intake filter, not a substitute for that final review.\n\nA replacement enters the automated candidate set only when:
 - the API marks it CC0, Public Domain Mark, CC BY, or CC BY-SA;
 - commercial use and modification are allowed by the API license filter;
 - the image and source/license landing pages use HTTPS;

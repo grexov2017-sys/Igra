@@ -36,7 +36,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),{chromium}=
   assert.deepEqual(requests.filter(value=>{const u=new URL(value);return u.origin!==origin&&u.hostname!=="imlhbhmnmitryhonbqhl.supabase.co";}),[],"the portal must not request third-party runtime resources");
 
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===39,null,{timeout:10000});
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===40,null,{timeout:10000});
   const search=page.locator('#stage input[aria-label="Поиск игр"]');await search.fill("Дурак 3D");
   const card=page.locator("#stage .um-game").filter({hasText:"Дурак 3D"});await card.waitFor({timeout:5000});assert.equal(await card.count(),1);await card.click();
   const nameOverlay=page.locator("#ovName");if(await nameOverlay.evaluate(e=>e.classList.contains("on"))){await page.locator("#nameIn").fill("Тест");await page.locator("#nameOk").click();}

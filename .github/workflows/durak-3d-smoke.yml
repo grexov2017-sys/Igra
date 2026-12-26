@@ -3,7 +3,7 @@ name: Durak 3D isolated browser smoke
 on:
   push:
     branches:
-      - redesign/portal-foundation
+      - work/um-smart-brain-clean-2026-12-26
     paths:
       - Hello World.html
       - games/durak-vip.html

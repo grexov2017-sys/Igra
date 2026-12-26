@@ -3,7 +3,7 @@ name: Coloring Album Checks
 on:
   push:
     branches:
-      - redesign/portal-foundation
+      - work/um-smart-brain-clean-2026-12-26
     paths:
       - "games/coloring.js"
       - "Hello World.html"
@@ -15,7 +15,7 @@ on:
       - ".github/workflows/coloring-album.yml"
   pull_request:
     branches:
-      - redesign/portal-foundation
+      - work/um-smart-brain-clean-2026-12-26
     paths:
       - "games/coloring.js"
       - "Hello World.html"

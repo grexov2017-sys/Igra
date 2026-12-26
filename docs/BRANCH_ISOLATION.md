@@ -9,9 +9,9 @@ Effective: 2026-12-26
 
 ## Legacy branch quarantine
 - Historical branches are preserved under `archive/legacy-2026-12-26/*` at their exact pre-quarantine commit tips.
-- Archived branches are read-only reference snapshots. Never merge, cherry-pick, copy whole directories, or sync them into the active branch.
+- These archive refs are preserved snapshots, not GitHub-enforced read-only protections. Never merge, cherry-pick, copy whole directories, or sync them into the active branch.
 - A legacy file may be recovered only after a focused review of its diff, licensing/source, dependencies, and tests. Port only the minimal required change, then run the relevant tests on the active branch.
-- The original legacy branch names are retained for now because this integration does not have a safe GitHub branch-delete operation. The archive refs are the durable quarantine snapshots; no automatic workflow targets them.
+- The original legacy branch names are retained because the available GitHub connection does not expose a branch-delete operation or branch-protection administration. The archive refs are durable quarantine snapshots; automated checks and publishing are scoped to the active branch.
 
 ## Automation
 - The portal browser workflow runs on pushes to the active work branch only.

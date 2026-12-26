@@ -2,7 +2,7 @@ name: Jigsaw curated catalog integration
 on:
   push:
     branches:
-      - redesign/portal-foundation
+      - work/um-smart-brain-clean-2026-12-26
     paths:
       - games/jigsaw-catalog.js
       - games/jigsaw-commons-catalog.js

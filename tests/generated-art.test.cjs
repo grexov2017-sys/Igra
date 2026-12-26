@@ -1,0 +1,38 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const crypto=require("node:crypto");
+const root=path.join(__dirname,"..");
+const manifest=JSON.parse(fs.readFileSync(path.join(root,"assets/generated-art/manifest.json"),"utf8"));
+assert.equal(manifest.license,"MIT");
+assert.equal(manifest.puzzles.count,1000);
+assert.equal(manifest.patterns.count,21);
+let puzzleCount=0;const hashes=new Set();
+for(const [theme,items] of Object.entries(manifest.puzzles.themes)){
+ assert.equal(items.length,100,theme+" must have 100 puzzle pictures");
+ for(const item of items){
+  const file=path.join(root,item.path),svg=fs.readFileSync(file,"utf8");
+  assert.match(svg,/^<svg[^>]*viewBox="0 0 1200 800"/);
+  const hash=crypto.createHash("sha256").update(svg).digest("hex");
+  assert.equal(hash,item.sha256,"puzzle image hash mismatch: "+item.path);
+  hashes.add(hash);puzzleCount++;
+ }
+}
+assert.equal(puzzleCount,1000);
+assert.equal(hashes.size,1000,"all puzzle illustrations must be unique");
+for(const [type,item] of Object.entries(manifest.patterns.types)){
+ const svg=fs.readFileSync(path.join(root,item.path),"utf8");
+ assert.match(svg,/^<svg[^>]*viewBox="0 0 80 80"/);
+ assert.match(svg,/<(?:path|circle|ellipse|rect)\\b/);
+ assert.equal(crypto.createHash("sha256").update(svg).digest("hex"),item.sha256,"pattern SVG hash mismatch: "+type);
+}
+const jigsaw=fs.readFileSync(path.join(root,"games/jigsaw-catalog.js"),"utf8");
+const pattern=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
+const cache=fs.readFileSync(path.join(root,"games/resource-manager.js"),"utf8");
+assert.match(jigsaw,/generatedPuzzlePath\\(themeId,index\\)/);
+assert.match(jigsaw,/meta\\[name="um-standalone-build"\\]/);
+assert.match(pattern,/assets\\/generated-art\\/patterns\\//);
+assert.match(cache,/caches\\.open\\("um-generated-art-v1"\\)/);
+assert.match(cache,/cacheGeneratedArt: cacheGeneratedArt/);
+console.log("Generated art server pack: 1,000 unique puzzle SVGs + 21 pattern templates, all SHA-256 verified; runtime cache and standalone fallback wired.");

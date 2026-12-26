@@ -71,7 +71,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Playwright
-        run: npm install --no-save --no-audit --no-fund --package-lock=false playwright@1.58.2 three@0.160.0
+        run: npm install --no-save --no-audit --no-fund --package-lock=false playwright@1.58.2
       - name: Verify bundled local Three.js runtime
         run: node -e "const fs=require('node:fs');const p='games/vendor/three.module.js';const s=fs.readFileSync(p,'utf8');if(!s.includes(\"REVISION = '160'\"))throw Error('Three.js r160 bundle missing');console.log('Verified local Three.js r160:',fs.statSync(p).size,'bytes');"
       - name: Install Chromium

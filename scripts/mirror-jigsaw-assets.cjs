@@ -45,7 +45,22 @@ for (const [theme, rows] of Object.entries(seed.themes)) {
 }
 if (items.length !== Number(seed.target) || items.length !== 1000) throw new Error("Expected exactly 1,000 unique licensed puzzle images; found " + items.length);
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+let wikimediaCooldownUntil = 0;
+function noteWikimediaRateLimit(response, retry) {
+  const retryAfter = response && response.headers && response.headers.get("retry-after");
+  const seconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
+  const date = retryAfter && !seconds ? Date.parse(retryAfter) : NaN;
+  const serverMs = seconds > 0 ? seconds * 1000 : Number.isFinite(date) ? Math.max(1000, date - Date.now()) : 0;
+  const delay = Math.min(15 * 60 * 1000, Math.max(serverMs, 60 * 1000 * (2 ** Math.min(retry || 0, 4))));
+  wikimediaCooldownUntil = Math.max(wikimediaCooldownUntil, Date.now() + delay);
+  process.stdout.write("Wikimedia global cooldown enabled for " + Math.ceil((wikimediaCooldownUntil - Date.now()) / 1000) + "s after rate limit\n");
+}
+function isWikimediaUrl(url) {
+  try { return ["upload.wikimedia.org", "thumb.wikimedia.org", "commons.wikimedia.org"].includes(new URL(url).hostname); }
+  catch (_) { return false; }
+}
 async function resolveCommonsThumbnail(item) {
+  if (Date.now() < wikimediaCooldownUntil) throw new Error("Commons API skipped during global Wikimedia cooldown");
   const title = String(item.id || "").replace(/^File:/, "");
   const pageMatch = String(item.sourceUrl || "").match(/(?:\/page\/|pageid=)(\d+)/);
   const params = new URLSearchParams({
@@ -67,7 +82,10 @@ async function resolveCommonsThumbnail(item) {
       "Accept": "application/json"
     }
   });
-  if (!response.ok) throw new Error("Commons API HTTP " + response.status);
+  if (!response.ok) {
+    if (response.status === 429 || response.status === 503) noteWikimediaRateLimit(response, 0);
+    throw new Error("Commons API HTTP " + response.status);
+  }
   const data = await response.json();
   const pages = data && data.query && data.query.pages;
   const page = pages && Object.values(pages)[0];
@@ -111,7 +129,11 @@ async function fetchImage(item) {
 
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index];
-    const isWikimediaHost = ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(new URL(candidate.url).hostname);
+    const isWikimediaHost = isWikimediaUrl(candidate.url);
+    if (isWikimediaHost && Date.now() < wikimediaCooldownUntil) {
+      process.stdout.write("Skip " + candidate.name + " for " + item.id + ": global Wikimedia cooldown active\n");
+      continue;
+    }
     const maxRetries = isWikimediaHost ? 5 : 2;
     for (let retry = 0; retry < maxRetries; retry++) {
       process.stdout.write("Downloading " + item.id + " (source " + (index + 1) + "/" + candidates.length + ", try " + (retry + 1) + "/" + maxRetries + ")\n");
@@ -129,6 +151,7 @@ async function fetchImage(item) {
         });
         if (!response.ok) {
           const status = response.status;
+          if (isWikimediaHost && (status === 429 || status === 503)) noteWikimediaRateLimit(response, retry);
           const retryAfter = response.headers.get("retry-after");
           const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : 0;
           const retryDate = retryAfter && !retrySeconds ? Date.parse(retryAfter) : NaN;
@@ -158,7 +181,7 @@ async function fetchImage(item) {
         return { buffer: output, width: metadata.width, height: metadata.height };
       } catch (error) {
         last = error;
-        const canRetry = error.retryable === true && retry < maxRetries - 1;
+        const canRetry = error.retryable === true && retry < maxRetries - 1 && !(isWikimediaHost && Date.now() < wikimediaCooldownUntil);
         if (canRetry) {
           const waitMs = Math.max(Number(error.retryAfterMs) || 0, Math.min(300000, 30000 * (2 ** retry)));
           process.stdout.write("Retry " + item.id + " after " + Math.ceil(waitMs / 1000) + "s: " + error.message + "\n");
@@ -179,6 +202,7 @@ async function main() {
   const startedAt = Date.now();
   process.stdout.write("Starting puzzle mirror: " + items.length + " images; resumable local files will be reused.\n");
   const manifestItems = new Array(items.length);
+  const failures = new Map();
   async function worker() {
     while (true) {
       const current = index++;
@@ -191,9 +215,15 @@ async function main() {
       if (fs.existsSync(out) && fs.statSync(out).size > 128) {
         result = { buffer: fs.readFileSync(out), width: item.width, height: item.height };
       } else {
-        await sleep(1000);
-        result = await fetchImage(item);
-        fs.writeFileSync(out, result.buffer);
+        try {
+          await sleep(1000);
+          result = await fetchImage(item);
+          fs.writeFileSync(out, result.buffer);
+        } catch (error) {
+          failures.set(item.id, { item, message: error.message || String(error), attempts: 1 });
+          process.stdout.write("QUEUED FOR RETRY " + item.id + ": " + (error.message || error) + "\n");
+          continue;
+        }
       }
       totalBytes += result.buffer.length;
       if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
@@ -208,6 +238,46 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  for (let round = 1; round <= 2 && failures.size; round++) {
+    const waitMs = Math.max(0, wikimediaCooldownUntil - Date.now());
+    if (waitMs > 0) {
+      process.stdout.write("Retry pass " + round + ": waiting " + Math.ceil(waitMs / 1000) + "s for Wikimedia cooldown; " + failures.size + " images queued.\n");
+      await sleep(waitMs);
+    }
+    const pending = Array.from(failures.values());
+    process.stdout.write("Retry pass " + round + ": retrying " + pending.length + " failed images.\n");
+    for (const failure of pending) {
+      try {
+        const result = await fetchImage(failure.item);
+        const out = path.join(ROOT, failure.item.path);
+        fs.mkdirSync(path.dirname(out), { recursive: true });
+        fs.writeFileSync(out, result.buffer);
+        totalBytes += result.buffer.length;
+        if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
+        const item = failure.item;
+        manifestItems[items.indexOf(item)] = {
+          id: item.id, theme: item.theme, title: item.title, creator: item.creator, creatorUrl: item.creatorUrl,
+          sourceUrl: item.sourceUrl, license: item.license, licenseVersion: item.licenseVersion,
+          licenseUrl: item.licenseUrl, path: item.path, width: result.width, height: result.height,
+          bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
+        };
+        failures.delete(item.id);
+        completed++;
+        process.stdout.write("Recovered " + item.id + " (" + completed + "/" + items.length + ")\n");
+      } catch (error) {
+        const prior = failures.get(failure.item.id);
+        if (prior) { prior.message = error.message || String(error); prior.attempts++; }
+        process.stdout.write("Still unavailable " + failure.item.id + ": " + (error.message || error) + "\n");
+      }
+    }
+  }
+  if (failures.size) {
+    const report = { generatedAt: new Date().toISOString(), total: items.length, mirrored: completed, failed: Array.from(failures.values()).map(x => ({ id: x.item.id, theme: x.item.theme, sourceUrl: x.item.sourceUrl, message: x.message, attempts: x.attempts })) };
+    const reportPath = path.join(ROOT, "assets/puzzles/mirror-failures.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+    throw new Error("Puzzle mirror incomplete: " + failures.size + "/" + items.length + " images unavailable after retry passes. See assets/puzzles/mirror-failures.json. No publish manifest was generated.");
+  }
   const manifest = { version: 1, provider: "Wikimedia Commons", format: "webp", maxDimension: 2048,
     quality: 84, total: manifestItems.length, totalBytes, generatedAt: new Date().toISOString(), items: manifestItems };
   const manifestPath = path.join(ROOT, "assets/puzzles/manifest.json");

@@ -306,3 +306,145 @@ body.um-game-immersive #stage>.card,body.um-game-immersive #stage>.screen,body.u
 body.um-game-immersive #umPortalNav{display:none!important}
 @media(min-width:1100px){body.um-game-immersive #app{width:100%;max-width:none;margin:0;padding-left:24px;padding-right:24px}body.um-game-immersive #stage{min-height:calc(100dvh - 120px)}}
 @media(max-width:600px){body.um-game-immersive #app{padding-left:max(5px,var(--sl));padding-right:max(5px,var(--sr))}body.um-game-immersive #stage{min-height:calc(100dvh - 112px);padding:6px 2px calc(12px + var(--sb))}}
+
+
+/* === UMNY MOZG · COSMIC GOLD ART DIRECTION (global additive layer) === */
+:root{
+  --void:#03091e;--ink:#07142f;--card:#10234a;--card2:#173464;--card3:#204782;--card4:#285895;
+  --line:rgba(125,190,255,.25);--line2:rgba(255,205,96,.48);--line3:rgba(255,230,160,.72);
+  --txt:#f4f8ff;--dim:#b3c9ed;--dim2:#8ca8d5;--dim3:#647fae;
+  --a1:#49c7ff;--a2:#8b7bff;--gold:#ffd45e;--amber:#ff9e38;--mint:#55e2b0;--rose:#ff6d9c;--blue:#45aaff;
+  --sh-1:0 3px 10px rgba(0,0,0,.32);--sh-2:0 14px 34px rgba(0,0,0,.42);--sh-3:0 26px 62px rgba(0,0,0,.52);
+  --r-s:13px;--r-m:17px;--r-l:22px;--r-xl:28px;
+}
+html{background:#03091e}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(28,111,219,.48),transparent 56%),
+    radial-gradient(ellipse at 0% 68%,rgba(47,94,199,.20),transparent 42%),
+    radial-gradient(ellipse at 100% 88%,rgba(115,66,201,.18),transparent 40%),
+    linear-gradient(160deg,#06112d 0%,#091b3c 48%,#050d25 100%)!important;
+  color:#f4f8ff;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;
+  background-image:
+    radial-gradient(2px 2px at 7% 13%,#fff 45%,transparent 70%),
+    radial-gradient(1.5px 1.5px at 18% 72%,#ffe8a6 45%,transparent 70%),
+    radial-gradient(2px 2px at 31% 29%,#bceaff 45%,transparent 70%),
+    radial-gradient(1px 1px at 48% 83%,#fff 45%,transparent 70%),
+    radial-gradient(2px 2px at 62% 18%,#ffe8a6 45%,transparent 70%),
+    radial-gradient(1.5px 1.5px at 77% 54%,#bceaff 45%,transparent 70%),
+    radial-gradient(2px 2px at 91% 24%,#fff 45%,transparent 70%),
+    radial-gradient(1px 1px at 86% 89%,#ffe8a6 45%,transparent 70%);
+}
+#app,#stage,#top,#hud,#dock{position:relative;z-index:1}
+#top{
+  background:linear-gradient(180deg,rgba(18,55,111,.98),rgba(8,28,67,.96))!important;
+  border:1px solid rgba(255,211,103,.62)!important;border-bottom-width:2px!important;
+  border-radius:17px!important;padding:10px 12px!important;margin:5px 0 8px!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -2px 0 rgba(255,190,65,.16)!important;
+}
+.brand-i{
+  border:2px solid rgba(255,225,145,.88)!important;
+  background:linear-gradient(145deg,#42caff,#2761d7 55%,#5a3bc5)!important;
+  box-shadow:0 4px 0 #16346c,0 8px 18px rgba(0,0,0,.38),inset 0 2px 4px #fff8!important;
+}
+.brand-t b{
+  background:linear-gradient(180deg,#fff8d5 0%,#ffd45e 48%,#ff9f35 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));
+}
+.brand-t small{color:#c6dcff!important}
+#hud{
+  background:linear-gradient(180deg,rgba(21,62,119,.96),rgba(9,34,79,.98))!important;
+  border:1px solid rgba(255,210,105,.52)!important;border-radius:15px!important;
+  box-shadow:0 6px 16px #0005,inset 0 1px 0 #fff3!important;
+}
+#dock{
+  background:linear-gradient(180deg,#174b91,#0a2454 58%,#071a40)!important;
+  border:1px solid rgba(255,211,103,.7)!important;border-radius:18px!important;
+  box-shadow:0 -5px 20px #0007,inset 0 1px 0 #fff4!important;padding:9px!important;
+}
+#stage .card,#stage .screen>.card,#stage .game-screen>.card{
+  background:linear-gradient(155deg,rgba(24,62,119,.97),rgba(10,30,72,.98) 72%)!important;
+  border:1px solid rgba(255,205,96,.43)!important;border-radius:20px!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+#stage .um-home-hero{
+  background:radial-gradient(ellipse at 86% 0%,rgba(77,202,255,.32),transparent 52%),linear-gradient(145deg,#174b91,#102c66 58%,#251e68)!important;
+  border:1px solid rgba(255,211,103,.68)!important;border-radius:24px!important;
+  box-shadow:0 16px 34px #0006,inset 0 1px 0 #fff4!important;
+}
+#stage .um-h1,#stage .um-section-head b{color:#fff3c4;text-shadow:0 2px 4px #0007}
+#stage .um-eyebrow{color:#8de3ff}
+#stage .um-game{
+  position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#1d579d 0%,#123b7a 48%,#0b2454 100%)!important;
+  border:1px solid rgba(255,205,96,.62)!important;border-radius:19px!important;
+  box-shadow:0 7px 0 #071a40,0 11px 20px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.25)!important;
+}
+#stage .um-game:before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 35%,transparent 72%,rgba(255,209,94,.10));
+}
+#stage .um-game .gico{filter:drop-shadow(0 4px 4px #0008)}
+#stage .um-game b{color:#fff1b8;text-shadow:0 2px 3px #0008}
+#stage .um-game small{color:#c4d9fb}
+#stage .um-game:active,#stage .um-action:active{transform:translateY(2px) scale(.99);box-shadow:0 4px 0 #071a40,0 7px 12px #0005!important}
+#stage .um-action,#stage .um-portal-btn{
+  background:linear-gradient(155deg,#20599b,#12366f 62%,#0b2452)!important;
+  border:1px solid rgba(255,211,103,.5)!important;border-radius:16px!important;
+  box-shadow:0 4px 0 #071a40,0 8px 16px #0004,inset 0 1px 0 #fff3!important;color:#fff4d2!important;
+}
+#stage .um-portal-btn.primary,#stage .um-filter button.on{
+  background:linear-gradient(180deg,#ffe68b,#ffbf43 52%,#e88b22)!important;
+  border:1px solid #fff0b0!important;color:#35200a!important;
+  box-shadow:0 4px 0 #9c5017,0 8px 15px #0005,inset 0 1px 0 #fff!important;
+  text-shadow:0 1px 0 #fff8;
+}
+#stage .um-filter button{
+  background:linear-gradient(160deg,#173e78,#0d2858)!important;
+  border:1px solid rgba(129,192,255,.34)!important;color:#d4e5ff!important;
+}
+#stage .um-search{
+  background:rgba(5,20,51,.88)!important;border:1px solid rgba(255,207,100,.42)!important;
+  color:#fff!important;box-shadow:inset 0 2px 8px #0005;
+}
+#umPortalNav{
+  background:linear-gradient(180deg,rgba(18,61,123,.97),rgba(6,25,62,.98))!important;
+  border:1px solid rgba(255,210,105,.68)!important;
+  box-shadow:0 14px 36px #0008,inset 0 1px 0 #fff4!important;
+}
+#umPortalNav button{color:#b9d4fa!important}
+#umPortalNav button[aria-current="page"]{
+  color:#fff4c8!important;background:linear-gradient(145deg,rgba(46,173,255,.34),rgba(255,190,64,.2))!important;
+  border-color:rgba(255,214,119,.72)!important;box-shadow:inset 0 1px 0 #fff5,0 0 14px #55bfff33;
+}
+body:not([data-game="menu"]) .btn{
+  color:#eef7ff!important;background:linear-gradient(180deg,#2875bf,#15539c 54%,#0d3476)!important;
+  border:1px solid rgba(255,211,103,.72)!important;border-radius:13px!important;
+  box-shadow:0 4px 0 #061c48,0 7px 13px #0006,inset 0 1px 0 #fff5!important;
+  text-shadow:0 1px 2px #00112f;
+}
+body:not([data-game="menu"]) .btn-p,body:not([data-game="menu"]) .btn-gold,
+#dock .btn-p,#dock .btn-gold{
+  color:#382009!important;background:linear-gradient(180deg,#fff0a5,#ffd15a 48%,#ed982b)!important;
+  border-color:#fff0b4!important;box-shadow:0 4px 0 #965015,0 7px 14px #0006,inset 0 1px 0 #fff!important;
+  text-shadow:0 1px 0 #fff8;
+}
+body:not([data-game="menu"]) .btn:active,#dock .btn:active{transform:translateY(2px);filter:brightness(1.08)}
+#stage .um-metric,.um-daily-task,.um-profile-row .um-avatar{
+  border-color:rgba(255,210,105,.36)!important;background:linear-gradient(145deg,rgba(44,91,157,.68),rgba(10,34,78,.78))!important;
+}
+#stage .um-avatar{box-shadow:0 5px 0 #071b43,0 10px 18px #0005,inset 0 1px 0 #fff5!important}
+#stage .um-empty{border-color:rgba(255,210,105,.4)!important;color:#c4d9fb!important}
+#stage .dim,#stage .dim2{color:#b6cbed}
+@media(prefers-reduced-motion:no-preference){
+  #stage .um-game,#stage .um-action,#stage .um-portal-btn,#umPortalNav button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease}
+  #stage .um-game:hover{filter:brightness(1.08);border-color:#ffe08b!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before{display:none!important}
+  #stage .um-game,#stage .um-action,#stage .um-portal-btn,#umPortalNav button{transition:none!important;animation:none!important}
+}

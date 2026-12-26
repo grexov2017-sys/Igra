@@ -42,5 +42,5 @@ assert.match(moduleText,/function regionsFor\(cat,index\)/);
 assert.match(moduleText,/b\.onclick=function\(\)\{paintRegion\(i\);\}/);
 assert.match(moduleText,/function savePaint\(S\)/);
 assert.match(moduleText,/function check\(S,status\)/);
-assert.match(moduleText,/Следующая картина в этой теме открыта/);
+assert.match(moduleText,/Следующая раскраска в этой теме открыта/);
 console.log("Coloring vector scenes: 100 unique pages across 10 themes; region geometry, SVG outlines, 12x12 hit maps and campaign adapter passed.");

@@ -18,7 +18,7 @@ function extractFunction(source,name){
   if(quote){if(escape){escape=false;continue;}if(c==="\\"){escape=true;continue;}if(c===quote)quote="";continue;}
   if(c==="/"&&n==="/"){line=true;i++;continue;}
   if(c==="/"&&n==="*"){block=true;i++;continue;}
-  if(c==="'"||c==='"'||c="`"){quote=c;continue;}
+  if(c===String.fromCharCode(39)||c===String.fromCharCode(34)||c===String.fromCharCode(96)){quote=c;continue;}
   if(c==="{")depth++;
   else if(c==="}"&&--depth===0)return source.slice(start,i+1);
  }

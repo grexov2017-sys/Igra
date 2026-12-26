@@ -2432,3 +2432,11 @@ Release gate remains closed: populate and verify the server bucket, design least
 - [x] Pattern campaign test evaluates the inline SVG object renderer and its level-seeded variations; local check covered 9,000 patterns.
 - [x] SlovoLov module test now matches its real exported API; exhaustive level generation remains in the dedicated 3,000-level test.
 - [ ] Complete fresh Portal Static and Mobile Browser Smoke runs after these test updates.
+
+
+## Кельтский узор (Celted) — добавление 26.12.2026
+- Найден первоисточник по подписи пользовательских кадров: Celted от Metalmastery. Вдохновляющая механика описана как обмен шестигранных плиток для восстановления кельтских узлов; исходный проект использует procedural generation / Wave Function Collapse. Реализация в Умном мозге самостоятельная: свой генератор, геометрия, код, визуальные материалы и прогрессия; оригинальные файлы/уровни не копируются.
+- Добавлена отдельная игра `celted` с Canvas 2D high-DPI renderer, процедурными металлическими шестигранниками, светящимися линиями, обменом плиток, отменой, подсказками, эталонной схемой, перемешиванием, сохранением уровня и полноэкранным режимом.
+- Кампания рассчитана на 3000 детерминированных уровней: радиус поля растёт от 1 до 6 (7–127 плиток), количество перемешиваний и плотность связей увеличиваются по мере прохождения. Генератор создаёт решаемую конфигурацию из связного остова, затем перемешивает плитки.
+- Кнопка «Друзья» уже присутствует в проектном модуле социальных шахмат; проверка и добавление глобального пункта каталога остаются отдельным пунктом аудита.
+- Не заявлять полную готовность до проверки мобильного браузера, тестов генератора на всех 3000 seed и проверки standalone `Hello World.html`.

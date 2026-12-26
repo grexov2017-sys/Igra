@@ -45,7 +45,7 @@ function safeImage(value){
 }
 function storageImage(value){
  var valid=safeImage(value);if(!valid)return null;
- return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.replace(/^assets\\//,"");
+ return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.slice("assets/".length);
 }
 function licenseVersionFromUrl(license,url){
  var value=String(url||"").toLowerCase(),pattern=null;

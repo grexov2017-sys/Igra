@@ -47,6 +47,7 @@ function safeImage(value){
 function storageImage(value){
  var valid=safeImage(value);if(!valid)return null;
  if(valid.indexOf("data:image/svg+xml;charset=utf-8,")===0)return valid;
+ if(valid.indexOf("assets/generated-art/")===0)return valid;
  return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.slice("assets/".length);
 }
 function licenseVersionFromUrl(license,url){

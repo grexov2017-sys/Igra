@@ -104,7 +104,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: portal-game-visual-review-${{ github.run_id }}
-          path: /tmp/portal-game-visual-review/
+          path: |
+            dist/Igra-standalone.html
+            /tmp/portal-game-visual-review/
           if-no-files-found: warn
           retention-days: 7
       - name: Commit verified standalone distribution

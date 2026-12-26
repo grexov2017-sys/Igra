@@ -82,3 +82,34 @@ The earlier run's visual review counts should not be carried forward as approval
 - Next probe should focus on a larger candidate pool and a review contact sheet; it must not upload to production.
 
 Artifact: `inaturalist-photo-probe-51890128312.zip` (18 JPEGs + report.json; run artifact ID `17889850584`).
+
+
+## iNaturalist probe run 51890524978 — five candidates per group
+
+Workflow: https://github.com/grexov2017-sys/Igra/actions/runs/51890524978
+
+- Workflow and Node syntax checks: passed.
+- Script commit: `3f76e9ac901c0ab368554fbad59fae81f5793dde`.
+- Artifact: `inaturalist-photo-probe-51890524978.zip` (30 JPEGs + report; artifact ID `17888939751`).
+- The requested quota was met: 5 candidates for each of 6 groups (30 total); 50 candidate photos failed technical/license/duplicate checks.
+- Visual contact-sheet review confirms that the larger sample improves choice but does not eliminate semantic or composition problems.
+
+Conservative manual screening of the 30-image contact sheet:
+
+| Group | Candidates | Clear puzzle candidates | Main issues |
+|---|---:|---:|---|
+| Plants | 5 | 1 | Animal in a burrow, car, and weak/ambiguous plant framing; one clear flower. |
+| Birds | 5 | 2 | Bird next to a book, scanned book page, and an unrelated flame-like image; two recognizable bird photos. |
+| Mammals | 5 | 3 | One dead animal and one distant/small subject; tamarin, rodent, and whale are recognizable. |
+| Reptiles | 5 | 3 | One worm-like/ambiguous subject and one weak leaf-litter composition; several recognizable snake/lizard photos. |
+| Amphibians | 5 | 2 | Two mesh/net contexts and hand-held subjects; two clearer salamander/frog candidates. |
+| Ray-finned fish | 5 | 2 | Ice-like image, dead fish, and isolated tail on equipment; two fish-in-water candidates. |
+| **Total** | **30** | **13** | **Candidates only; none approved for production yet.** |
+
+The counts above are conservative contact-sheet triage, not a final per-image rights or full-resolution approval. Open each original at full size and verify source attribution/license before approving.
+
+### Decision
+
+iNaturalist is useful for discovering some strong wildlife photographs, but its broad text/taxon search is too noisy to serve as an unattended 1,000-image source pipeline. Keep it as a supplementary candidate source only. Do not solve low precision by lowering visual standards or automatically uploading the 30 downloaded files.
+
+Next work should prioritize category-specific, curated open collections with stable item-level rights metadata and clear subject photography. Any future automated ingestion must first produce a review queue/contact sheet and an explicit allowlist; production mirroring remains blocked until human approval.

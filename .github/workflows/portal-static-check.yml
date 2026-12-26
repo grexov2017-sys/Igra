@@ -35,7 +35,7 @@ jobs:
       - name: Verify adaptive 4K rendering and animation engines
         run: node tests/render-engine.test.cjs
       - name: Test procedural realism engine
-        run: node tests/realism-engine.test.cjs
+        run: node tests/realism-engine.test.cjs && node tests/unified-scene-engine.test.cjs
       - name: Verify physics collisions, bounds and deterministic lifecycle
         run: node tests/physics-engine.test.cjs
       - name: Verify winter menu realism and wooden holiday controls

@@ -35,6 +35,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check probe script syntax
+        run: node --check scripts/probe-met-open-access.cjs
       - name: Install image validation library
         run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
       - name: Probe The Met Open Access API and download verified CC0 samples

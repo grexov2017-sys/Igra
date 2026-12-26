@@ -9,7 +9,7 @@ const ROOT = process.cwd();
 const SOURCE = path.join(ROOT, "games/jigsaw-commons-catalog.js");
 const MAX_TOTAL_BYTES = 900 * 1024 * 1024;
 const MAX_INPUT_BYTES = 64 * 1024 * 1024;
-const CONCURRENCY = 1;
+const CONCURRENCY = 4;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
 const OPENVERSE_THEMES = {
   nature:["nature landscape","forest mountains lake","wildflowers waterfall coast"],
@@ -157,25 +157,32 @@ async function fetchImage(item) {
   ];
   const candidates = [];
   const addCandidate=(url,name,metadata)=>{if(url&&!candidates.some(candidate=>candidate.url===url))candidates.push({url,name,metadata});};
+  // Prefer openly licensed alternatives first. This removes one Commons API
+  // request per catalog item and avoids global Wikimedia rate-limit stalls.
+  try {
+    const alternatives = await getOpenversePool(item.theme);
+    const poolStart = openverseCursors.get(item.theme) || 0;
+    for (let i = poolStart; i < alternatives.length; i++) {
+      addCandidate(alternatives[i].originalImageUrl, "Openverse " + alternatives[i].provider, { ...alternatives[i], poolIndex: i });
+    }
+  } catch (error) {
+    process.stdout.write("Openverse alternatives unavailable for " + item.theme + ": " + error.message + "\\n");
+  }
+  // Wikimedia is the fallback when the curated Openverse pool is unavailable.
   addCandidate(item.originalImageUrl, "Wikimedia original");
   if (item.fallbackImageUrl && new URL(item.fallbackImageUrl).hostname !== sourceUrl.hostname) {
     addCandidate(item.fallbackImageUrl, "catalogued Wikimedia thumbnail");
   }
-  let commonsResolved = false;
-  try {
-    const thumb = await resolveCommonsThumbnail(item);
-    addCandidate(thumb, "official Commons thumbnail");
-    commonsResolved = true;
-  } catch (error) {
-    process.stdout.write("Commons thumbnail lookup unavailable for " + item.id + ": " + error.message + "\n");
+  if (!candidates.some(candidate => candidate.metadata && candidate.metadata.provider === "Openverse")) {
+    try {
+      const thumb = await resolveCommonsThumbnail(item);
+      addCandidate(thumb, "official Commons thumbnail");
+    } catch (error) {
+      process.stdout.write("Commons thumbnail lookup unavailable for " + item.id + ": " + error.message + "\\n");
+    }
   }
   addCandidate(proxyUrls[0], "weserv proxy");
   addCandidate(proxyUrls[1], "wsrv proxy");
-  try{const alternatives=await getOpenversePool(item.theme);
-    const start=openverseCursors.get(item.theme)||0;
-    for(let i=start;i<alternatives.length;i++)addCandidate(alternatives[i].originalImageUrl,"Openverse "+alternatives[i].provider,{...alternatives[i],poolIndex:i});
-}
-  catch(error){process.stdout.write("Openverse alternatives unavailable for "+item.theme+": "+error.message+"\\n");}
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index];
     if(candidate.metadata&&Number.isInteger(candidate.metadata.poolIndex))openverseCursors.set(item.theme,candidate.metadata.poolIndex+1);

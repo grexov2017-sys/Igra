@@ -6,7 +6,7 @@ on:
       sample_per_theme:
         description: "Number of verified sample photos per theme (1-5)"
         required: true
-        default: "2"
+        default: "5"
         type: choice
         options:
           - "1"

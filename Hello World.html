@@ -3882,7 +3882,7 @@ help:"Устный счёт: сложение, вычитание, умноже�
 /* === UI-хелперы === */
 var reflow=null;
 function toast(msg,dur){var t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=wait(dur||2200,function(){t.classList.remove("on");});}
-function mount(el){if(!el)return;if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();stage.innerHTML="";stage.appendChild(el);stage.scrollTop=0;if(Play.state&&window.UMRealismEngine&&window.UMRealismEngine.mountWinterGameStage)window.UMRealismEngine.mountWinterGameStage(stage,{game:Play.stateType||Play.type});}
+function mount(el){if(!el)return;try{if(typeof FX!=="undefined"&&FX&&FX.clear)FX.clear();var staleToast=$("#toast");if(staleToast){clearTimeout(staleToast._t);staleToast._t=0;staleToast.classList.remove("on");}}catch(cleanErr){}try{if(typeof killSplash==="function")killSplash();}catch(splashErr){}if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();stage.innerHTML="";stage.appendChild(el);stage.scrollTop=0;if(Play.state&&window.UMRealismEngine&&window.UMRealismEngine.mountWinterGameStage)window.UMRealismEngine.mountWinterGameStage(stage,{game:Play.stateType||Play.type});}
 function lockStage(v){stage.setAttribute("data-lock",v?"1":"0");}
 function width(){return stage.clientWidth||win.innerWidth-24;}
 function stageH(){return stage.clientHeight||win.innerHeight-160;}
@@ -14444,6 +14444,8 @@ $$('input[name="rate"]').forEach(function(i){i.checked=false;i.onchange=null;});
 var self=this,gameState=this.state;
 wait(520,function(){if(Play.state!==gameState)return;$("#ovWin").classList.add("on");self.lock=false;});}};
 on($("#winNext"),"click",function(){Play.next();});
+/* Close the shared result layer before the action runs so it cannot retain pointer capture across game transitions. */
+["winNext","winAgain","winMenu"].forEach(function(id){var el=$("#"+id);if(!el||el.__umResultUnlockBound)return;el.__umResultUnlockBound=true;el.addEventListener("click",function(){var ov=$("#ovWin");if(ov)ov.classList.remove("on");Play.lock=false;Play._won=false;},true);});
 on($("#winAgain"),"click",function(){$("#ovWin").classList.remove("on");Play.restart();});
 on($("#winMenu"),"click",function(){$("#ovWin").classList.remove("on");Screens.menu();});
 on($("#btnHint"),"click",function(){Play.hint();});
@@ -21275,7 +21277,8 @@ function genLevel(lv){
  var variant=Math.floor(lv/4)%6,m=Math.floor(n/2),i,r,c;
  var K={lv:lv,n:n,variant:variant,walls:{},bombs:[],portals:[],haz:null,
   goal:cl(5+Math.floor(lv/10),5,30),got:0,score:0,over:false,paused:false,
-  speed:cl(160-Math.floor(lv*0.5),70,160),
+  speed:cl(260-Math.floor(lv*0.35),110,260),
+  started:false,
   theme:Math.floor(lv/6)%THEMES.length,
   keyMode:lv%5===0,keyGot:false,keyAt:null,exitAt:null,
   snake:[[m,m],[m,m-1],[m,m-2]],dir:[0,1],turns:[],
@@ -21440,7 +21443,7 @@ function loop(K,ts){
  if(!K.last)K.last=ts;
  var dt=ts-K.last;K.last=ts;
  K.acc+=dt;var guard=0;
- while(K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);if(K.over)break;}
+ while(K.started&&K.acc>=K.speed&&guard++<4){K.acc-=K.speed;step(K);if(K.over)break;}
  if(A.Play.state&&A.Play.state.sn===K&&!K.paused&&!K.over&&!D.hidden)K.raf=requestAnimationFrame(function(t2){loop(K,t2);});
  else K.raf=0;}
 function onVisibility(){var K=A.Play.state&&A.Play.state.sn;if(!K)return;if(D.hidden){if(K.raf)W.cancelAnimationFrame(K.raf);K.raf=0;K.last=0;K.acc=0;}else if(!K.paused&&!K.over&&!K.raf){K.last=0;K.raf=W.requestAnimationFrame(function(ts){loop(K,ts);});}}
@@ -21457,6 +21460,7 @@ function pushDir(K,d){
  if(d[0]===-last[0]&&d[1]===-last[1])return;
  if(d[0]===last[0]&&d[1]===last[1])return;
  if(K.turns.length<2)K.turns.push(d);
+ if(!K.paused&&!K.started){K.started=true;K.acc=0;K.last=0;}
  K.hintDir=null;snd("tick");}
 function hint(K){
  if(K.over)return;
@@ -21494,7 +21498,7 @@ function build(K,S){
  bP.type="button";bR.type="button";bH.type="button";bI.type="button";
  ctrl.appendChild(bP);ctrl.appendChild(bR);ctrl.appendChild(bH);ctrl.appendChild(bI);
  root.appendChild(ctrl);
- root.appendChild(E("div","sn-note","Свайп или стрелки -- направление · пробел -- пауза · берегись мин и патруля"));
+ root.appendChild(E("div","sn-note","Первый свайп или стрелка запускает движение · пробел -- пауза · берегись мин и патруля"));
  K.ui={root:root,stage:stage,cv:cv,ctx:cv.getContext("2d"),vr:vr,sc:sc.querySelector("b"),gl:gl,pb:bP};
  bP.onclick=function(){if(K.over)return;togglePause(K);snd("click");};
  bR.onclick=function(){snd("click");start(K.lv);};

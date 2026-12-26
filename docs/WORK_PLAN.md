@@ -2423,3 +2423,12 @@ Release gate remains closed: populate and verify the server bucket, design least
 - [ ] Wait for latest Portal Static CI run #51938760477 and fix any remaining failures.
 - [ ] Complete mobile browser screenshots and visual acceptance for each game board, shop, profile, dialogs and settings. Do not equate global CSS completion with full-project visual completion.
 - [ ] Optional next stage: replace procedural puzzle illustrations with a verified 1,000-photo licensed set and upload it to Supabase Storage. Current `game-assets/puzzles/` object count was verified as zero; the runtime no longer depends on those missing objects.
+
+
+### Regression follow-up — 2026-12-26
+
+- [x] Browser smoke accepts offline generated SVG puzzle artwork as well as server-hosted image URLs; still requires a decoded image and playable pieces.
+- [x] Puzzle Commons test verifies generated MIT artwork separately from preserved Commons attribution/source metadata; no giant data-URI catalog is persisted to localStorage.
+- [x] Pattern campaign test evaluates the inline SVG object renderer and its level-seeded variations; local check covered 9,000 patterns.
+- [x] SlovoLov module test now matches its real exported API; exhaustive level generation remains in the dedicated 3,000-level test.
+- [ ] Complete fresh Portal Static and Mobile Browser Smoke runs after these test updates.

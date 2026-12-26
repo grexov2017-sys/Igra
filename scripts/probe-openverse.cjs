@@ -1,29 +1,28 @@
 "use strict";
 const THEMES = {
-  nature:"nature landscape forest mountains",
-  animals:"wildlife animals mammals birds",
-  sea:"underwater ocean coral reef marine life",
-  space:"space astronomy nebula galaxy planets",
-  cities:"cityscape skyline historic city",
-  architecture:"architecture buildings landmarks",
-  travel:"islands scenic travel landscape",
-  art:"fine art painting public domain",
-  transport:"bridges trains aircraft ships",
-  plants:"plants flowers botanical garden"
+ nature:["nature landscape","forest mountains lake"],animals:["wildlife animals","birds mammals reptiles"],
+ sea:["underwater ocean coral reef","marine life fish sea turtle"],space:["space nebula galaxy","astronomy planets moon"],
+ cities:["cityscape skyline","historic city street"],architecture:["architecture buildings","historic architecture monument"],
+ travel:["islands scenic landscape","mountain lake national park"],art:["fine art painting","public domain painting"],
+ transport:["bridges trains aircraft","ships boats railway"],plants:["plants flowers botanical","trees forest garden"]
 };
 const ALLOWED = new Set(["cc0","pdm","by","by-sa"]);
 async function main(){
-  const report=[];
-  for(const [theme,q] of Object.entries(THEMES)){
-    const params=new URLSearchParams({q,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page_size:"20"});
-    const response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
-    if(!response.ok)throw new Error("Openverse preflight "+theme+" failed: HTTP "+response.status);
-    const data=await response.json();
-    const usable=(data.results||[]).filter(x=>ALLOWED.has(String(x.license||"").toLowerCase())&&Number(x.width)>=1200&&Number(x.height)>=800&&x.mature!==true&&x.creator&&x.license_version&&x.license_url&&x.foreign_landing_url&&String(x.url||"").startsWith("https://"));
-    report.push({theme,usable:usable.length,pageCount:data.page_count||0});
-    process.stdout.write(theme+": "+usable.length+" usable candidates on first page; "+(data.page_count||0)+" pages\\n");
-    if(!usable.length)throw new Error("Openverse returned no sufficiently large, attributable commercial-use images for theme "+theme);
+ const report=[];
+ for(const [theme,queries] of Object.entries(THEMES)){
+  let usable=0,pages=0;
+  for(const q of queries){
+   const params=new URLSearchParams({q,license:"cc0,pdm,by,by-sa",license_type:"commercial,modification",size:"large",aspect_ratio:"wide",extension:"jpg,jpeg,png,webp",filter_dead:"true",mature:"false",page_size:"20"});
+   const response=await fetch("https://api.openverse.org/v1/images/?"+params.toString(),{headers:{"User-Agent":"UmnyMozg-GameAssetMirror/1.0 (https://github.com/grexov2017-sys/Igra)","Accept":"application/json"}});
+   if(!response.ok)throw new Error("Openverse preflight "+theme+" failed: HTTP "+response.status);
+   const data=await response.json();pages+=Number(data.page_count||0);
+   usable+=(data.results||[]).filter(x=>ALLOWED.has(String(x.license||"").toLowerCase())&&Number(x.width)>=1200&&Number(x.height)>=800&&x.mature!==true&&x.creator&&x.license_version&&String(x.license_url||"").startsWith("https://")&&String(x.foreign_landing_url||"").startsWith("https://")&&String(x.url||"").startsWith("https://")).length;
+   if(usable>=1)break;
   }
-  process.stdout.write("Openverse preflight passed for "+report.length+" themes\\n");
+  report.push({theme,usable,pages});
+  process.stdout.write(theme+": "+usable+" attributable high-resolution candidates; "+pages+" pages checked\\n");
+  if(!usable)throw new Error("No suitable Openverse image found for theme "+theme);
+ }
+ process.stdout.write("Openverse preflight passed for "+report.length+" themes\\n");
 }
 main().catch(error=>{console.error(error.message||error);process.exitCode=1;});

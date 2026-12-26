@@ -26,11 +26,12 @@ async function requestWithRetry(url, options, label) {
       if (response.ok) return response;
       const body = await response.text().catch(() => "");
       const error = new Error(label + " HTTP " + response.status + (body ? ": " + body.slice(0, 300) : ""));
-      if (![408, 429, 500, 502, 503, 504].includes(response.status)) throw error;
+      error.retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
+      if (!error.retryable) throw error;
       last = error;
     } catch (error) {
       last = error;
-      if (attempt === 3) break;
+      if (error.retryable !== true || attempt === 3) break;
     }
     await sleep(Math.min(30000, 1000 * (2 ** attempt)));
   }

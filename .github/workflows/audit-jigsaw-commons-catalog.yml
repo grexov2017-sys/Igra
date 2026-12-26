@@ -1,0 +1,35 @@
+name: Audit 1,000 puzzle image sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jigsaw-catalog-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: redesign/portal-foundation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit Commons file titles, licenses and image metadata
+        run: node scripts/audit-jigsaw-commons-catalog.cjs
+      - name: Upload full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jigsaw-commons-catalog-audit-${{ github.run_id }}
+          path: assets/puzzles/commons-catalog-audit.json
+          if-no-files-found: warn
+          retention-days: 14

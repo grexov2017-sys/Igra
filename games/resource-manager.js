@@ -16,7 +16,7 @@
     licenses: []
   };
   var manifest = FALLBACK, manifestPromise = null, manifestError = null, audioCache = Object.create(null);
-  var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false;
+  var imageCache = Object.create(null), activeMusic = null, activeSounds = [], muted = false, generatedCacheJobs = Object.create(null);
   function safePath(path) {
     if (typeof path !== "string" || path.indexOf(ROOT) !== 0 || path.indexOf("\\") >= 0 ||
         /[?#\u0000-\u001f]/.test(path) || /%2e|%2f|%5c/i.test(path)) return false;
@@ -167,7 +167,7 @@
     if (kind === "puzzles") { ["nature","animals","sea","space","cities","architecture","travel","art","transport","plants"].forEach(function(theme){for(var i=1;i<=100;i++)paths.push("assets/generated-art/puzzles/"+theme+"/"+String(i).padStart(3,"0")+".svg");}); }
     else if (kind === "patterns") { ["crown","compass","diamond","watch","butterfly","knight","car","camera","ship","lantern","balloon","coffee","sunflower","gift","owl","shell","guitar","rocket","telescope","key","trophy"].forEach(function(type){paths.push("assets/generated-art/patterns/"+type+".svg");}); }
     else return Promise.resolve({cached:0,total:0,available:false});
-    return W.caches.open("um-generated-art-v1").then(function(cache){var next=0,done=0;function worker(){if(next>=paths.length)return Promise.resolve();var path=paths[next++],url=new W.URL(path,D.baseURI).href;return cache.match(url).then(function(hit){if(hit){done++;return;}return W.fetch(url,{cache:"force-cache"}).then(function(response){if(!response.ok)throw new Error("Generated art unavailable: "+path);return cache.put(url,response.clone()).then(function(){done++;});}).catch(function(){});}).then(worker);}var jobs=[];for(var n=0;n<6;n++)jobs.push(worker());return Promise.all(jobs).then(function(){return{cached:done,total:paths.length,available:true};});});
+    generatedCacheJobs[kind] = W.caches.open("um-generated-art-v1").then(function(cache){var next=0,done=0;function worker(){if(next>=paths.length)return Promise.resolve();var path=paths[next++],url=new W.URL(path,D.baseURI).href;return cache.match(url).then(function(hit){if(hit){done++;return;}return W.fetch(url,{cache:"force-cache"}).then(function(response){if(!response.ok)throw new Error("Generated art unavailable: "+path);return cache.put(url,response.clone()).then(function(){done++;});}).catch(function(){});}).then(worker);}var jobs=[];for(var n=0;n<6;n++)jobs.push(worker());return Promise.all(jobs).then(function(){return{cached:done,total:paths.length,available:true};});}).catch(function(error){delete generatedCacheJobs[kind];return{cached:0,total:paths.length,available:false,error:error.message};});
   }
   function forgetSound(audio) {
     var index = activeSounds.indexOf(audio);

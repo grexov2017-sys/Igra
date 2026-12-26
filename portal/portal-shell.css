@@ -466,13 +466,14 @@ body{
   linear-gradient(155deg,#06112b 0%,#091b3d 48%,#040b20 100%)!important;
 }
 body #stage{isolation:isolate}
-body #stage .card,
 body #stage .um-home-hero,
-body #stage .um-game,
-body #stage .um-action,
-body #stage .um-portal-btn{
+body #umPortalNav{
  -webkit-backdrop-filter:blur(12px) saturate(1.18);
  backdrop-filter:blur(12px) saturate(1.18);
+}
+/* Avoid per-card blur on mobile GPUs; depth comes from layered gradients and inset highlights. */
+body #stage .card,body #stage .um-game,body #stage .um-action,body #stage .um-portal-btn{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 body #stage .card{
  background:

@@ -498,7 +498,7 @@ window.UMJigsawRules={createPieces:jigsawCreatePieces,copyPieces:jigsawCopyPiece
 G.jigsaw={
 gen:function(ctx){var set=jigsawSettings(),n=set.size||((ctx.level||1)<20?3:(ctx.level||1)<100?4:5),a=jigsawShuffle(n);return{scene:(Math.max(1,ctx.level||1)-1)%5,n:n,a:a,pieces:null,moves:0,sel:-1,drag:null,preview:false,image:null,imageIndex:-1,catalogTheme:set.theme,catalogPage:1,rotation:set.rotation,sound:set.sound,hints:set.hints,edgesOnly:set.edgesOnly,history:[],redo:[],hintsUsed:0,completed:false};},
 draw:function(S){
- var catalog=window.UMJigsawCatalog,settings=jigsawSettings(),c=gameCard("🧩 Собери картинку","Перетаскивай детали на поле. Правильно соединённые соседние фрагменты объединяются и двигаются вместе.");
+ var catalog=window.UMJigsawCatalog,settings=jigsawSettings(),c=gameCard("🧩 Собери картинку","Перетаскивай детали на поле. Правильно соединённые соседние фрагменты объединяются и двигаются вместе.");\n if(window.UMAssets&&window.UMAssets.cacheGeneratedArt&&!S._artCacheStarted){S._artCacheStarted=true;window.UMAssets.cacheGeneratedArt("puzzles");}
  c.setAttribute("data-game-root","jigsaw");
  if(!S.pieces||S.pieces.length!==S.n*S.n)S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);
  var uri="",imageReady=false;

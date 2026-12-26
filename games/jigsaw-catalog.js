@@ -15,15 +15,12 @@ var THEMES=[
 {id:"plants",name:"Растения и цветы",query:"botanical flowers plants gardens",variants:["botanical flowers garden macro photography","wildflowers plants leaves botanical","orchid rose tulip sunflower flower"],icon:"🌺"}
 ];
 var cache=Object.create(null),inflight=Object.create(null),collected=Object.create(null),globallyClaimed=Object.create(null),collecting=Object.create(null),requestTail=Promise.resolve(),lastRequestAt=0;
-var STORAGE_KEY="um.jigsaw.catalog.v2",STORAGE_TTL=30*24*60*60*1000;
-function persistCollections(){
- try{if(!root.localStorage)return;var themes={};Object.keys(collected).forEach(function(id){var c=collected[id];themes[id]={name:c.name,items:c.items,queries:c.queries};});root.localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,savedAt:Date.now(),themes:themes}));}
- catch(e){/* Storage quota and private-mode errors never block gameplay. */}
-}
+var STORAGE_KEY="um.jigsaw.catalog.v3",STORAGE_TTL=30*24*60*60*1000;
+function persistCollections(){/* Generated SVG art is deterministic and rebuilt locally; do not copy 1,000 data-URI images into localStorage. */}
 function restoreCollections(){
  try{
   if(!root.localStorage)return;var raw=root.localStorage.getItem(STORAGE_KEY);if(!raw)return;
-  var saved=JSON.parse(raw);if(!saved||saved.version!==2||!saved.themes||Date.now()-Number(saved.savedAt||0)>STORAGE_TTL){root.localStorage.removeItem(STORAGE_KEY);return;}
+  var saved=JSON.parse(raw);if(!saved||saved.version!==3||!saved.themes||Date.now()-Number(saved.savedAt||0)>STORAGE_TTL){root.localStorage.removeItem(STORAGE_KEY);return;}
   Object.keys(saved.themes).forEach(function(id){
    if(!THEMES.some(function(t){return t.id===id;}))return;var entry=saved.themes[id];if(!entry||!Array.isArray(entry.items)||entry.items.length>TARGET)return;
    var seen=Object.create(null),valid=entry.items.filter(function(item){return item&&typeof item.id==="string"&&item.theme===id&&safeImage(item.imageUrl)&&safeHttps(item.sourceUrl)&&safeHttps(item.licenseUrl)&&["CC0","PDM","BY","BY-SA"].indexOf(String(item.license).toUpperCase())>=0&&String(item.licenseVersion||"")===licenseVersionFromUrl(String(item.license).toUpperCase(),item.licenseUrl)&&Number(item.width)>=1200&&Number(item.height)>=800;});
@@ -40,6 +37,7 @@ function safeHttps(value){try{var u=new URL(value);return u.protocol==="https:"?
 var STORAGE_PUBLIC_BASE="https://imlhbhmnmitryhonbqhl.supabase.co/storage/v1/object/public/game-assets/";
 function safeImage(value){
  if(typeof value!=="string")return null;
+ if(value.indexOf("data:image/svg+xml;charset=utf-8,")===0&&value.length<50000&&!/\\b(?:script|foreignObject|onload|javascript:|https?:\\/\\/)/i.test(value))return value;
  if(new RegExp("^assets/puzzles/[a-z0-9_-]+/[a-f0-9]{16}\\.webp$").test(value))return value;
  if(value.indexOf(STORAGE_PUBLIC_BASE)!==0)return null;
  var key=value.slice(STORAGE_PUBLIC_BASE.length);
@@ -47,6 +45,7 @@ function safeImage(value){
 }
 function storageImage(value){
  var valid=safeImage(value);if(!valid)return null;
+ if(valid.indexOf("data:image/svg+xml;charset=utf-8,")===0)return valid;
  return valid.indexOf(STORAGE_PUBLIC_BASE)===0?valid:STORAGE_PUBLIC_BASE+valid.slice("assets/".length);
 }
 function licenseVersionFromUrl(license,url){
@@ -68,18 +67,43 @@ function normalize(x,t){
  return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:String(x.creator||"Автор не указан").slice(0,120),creatorUrl:safeHttps(x.creator_url)||"",imageUrl:imageUrl,thumbnailUrl:safeImage(x.thumbnail)||imageUrl,sourceUrl:sourceUrl,license:licenseCode,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:String(x.provider||x.source||"Openverse"),attribution:String(x.attribution||"")};
 }
 function puzzleAssetPath(themeId,id){var value=String(id||""),a=2166136261,b=2246822519;for(var i=0;i<value.length;i++){var code=value.charCodeAt(i);a=Math.imul(a^code,16777619);b=Math.imul(b^code,3266489917);}function hex(n){return("00000000"+(n>>>0).toString(16)).slice(-8);}return"assets/puzzles/"+themeId+"/"+hex(a)+hex(b)+".webp";}
-function normalizeCommons(x,t){
+function generatedPuzzleSvg(themeId,index){
+ var seed=2166136261,raw=themeId+":"+index;for(var q=0;q<raw.length;q++)seed=Math.imul(seed^raw.charCodeAt(q),16777619);
+ function rnd(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;}
+ var hue=Math.floor(rnd()*360),h2=(hue+70+Math.floor(rnd()*90))%360;
+ var a="hsl("+hue+",78%,58%)",b="hsl("+h2+",78%,54%)",deep="hsl("+((hue+195)%360)+",68%,28%)";
+ var sx=120+Math.floor(rnd()*960),sy=90+Math.floor(rnd()*210),sr=45+Math.floor(rnd()*80),scene="",stars="";
+ for(var z=0;z<30;z++){var xx=Math.floor(rnd()*1200),yy=Math.floor(rnd()*360);stars+='<circle cx="'+xx+'" cy="'+yy+'" r="'+(1+rnd()*2.5).toFixed(1)+'" fill="#fff" opacity="'+(.25+rnd()*.65).toFixed(2)+'"/>';}
+ if(themeId==="nature"||themeId==="travel"){
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#fff0b0"/><path d="M0 520 L'+(150+rnd()*150)+' 240 L'+(430+rnd()*120)+' 520 L'+(690+rnd()*120)+' 190 L1200 520 V800 H0Z" fill="'+deep+'"/><path d="M0 590 Q260 480 520 590 T1040 580 T1200 590 V800 H0Z" fill="'+b+'"/><path d="M0 680 Q300 620 600 680 T1200 675 V800 H0Z" fill="#087e9d"/>';
+  for(z=0;z<12;z++){xx=Math.floor(rnd()*1200);scene+='<path d="M'+xx+' 800 l-22 -100 l44 0Z" fill="#0c513d"/><circle cx="'+xx+'" cy="'+(590+rnd()*150)+'" r="'+(18+rnd()*22)+'" fill="#16885d"/>';}
+ }else if(themeId==="animals"){
+  var ax=340+Math.floor(rnd()*500),ay=440+Math.floor(rnd()*100),br=110+Math.floor(rnd()*80);
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#ffe4a0"/><path d="M0 520 Q300 380 600 520 T1200 510 V800 H0Z" fill="'+deep+'"/><ellipse cx="'+ax+'" cy="'+ay+'" rx="'+br+'" ry="'+(br*.58)+'" fill="'+a+'"/><circle cx="'+(ax+br*.78)+'" cy="'+(ay-br*.28)+'" r="'+(br*.34)+'" fill="'+a+'"/><path d="M'+(ax+br*.6)+' '+(ay-br*.5)+' l-28 -72 l65 45 M'+(ax+br*.9)+' '+(ay-br*.5)+' l42 -68 l10 82" fill="'+a+'" stroke="'+deep+'" stroke-width="12"/><circle cx="'+(ax+br*.95)+'" cy="'+(ay-br*.35)+'" r="8" fill="#14233c"/><path d="M'+(ax-br*.5)+' '+(ay+br*.35)+' l-20 150 M'+(ax+br*.45)+' '+(ay+br*.35)+' l30 150" stroke="'+deep+'" stroke-width="28" stroke-linecap="round"/>';
+ }else if(themeId==="sea"){
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#fff0b8"/><path d="M0 420 Q160 360 320 420 T640 420 T960 420 T1200 420 V800 H0Z" fill="#0e7490"/><path d="M0 550 Q160 480 320 550 T640 550 T960 550 T1200 550 V800 H0Z" fill="#075985"/><path d="M'+(350+rnd()*180)+' 450 L'+(350+rnd()*180)+' 170 L'+(620+rnd()*140)+' 450Z" fill="#fff4d8"/><path d="M0 720 Q180 660 360 720 T720 720 T1200 720" stroke="#9deaff" stroke-width="10" fill="none"/>';
+ }else if(themeId==="space"){
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+(sr+24)+'" fill="'+b+'" opacity=".2"/><circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="url(#p)"/><circle cx="'+sx+'" cy="'+sy+'" r="'+(sr+20)+'" fill="none" stroke="#ffe8b0" stroke-width="13" transform="rotate(-18 '+sx+' '+sy+')"/><circle cx="'+(250+rnd()*700)+'" cy="'+(420+rnd()*230)+'" r="'+(35+rnd()*65)+'" fill="'+a+'"/><path d="M0 670 Q300 440 600 670 T1200 650 V800 H0Z" fill="#30216b" opacity=".7"/>';
+ }else if(themeId==="cities"||themeId==="architecture"){
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+(sr*.8)+'" fill="#ffd58b"/><path d="M0 560 H1200 V800 H0Z" fill="'+deep+'"';
+  var x=0;while(x<1200){var w=55+Math.floor(rnd()*95),hh=145+Math.floor(rnd()*350),y=560-hh;scene+='/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+(rnd()>.5?a:b)+'" stroke="#162b55" stroke-width="5"/>';for(var wy=y+24;wy<540;wy+=42)for(var wx=x+12;wx<x+w-9;wx+=27)scene+='<rect x="'+wx+'" y="'+wy+'" width="12" height="18" rx="3" fill="#ffe9a8"/>';if(themeId==="architecture"&&rnd()>.4)scene+='<path d="M'+x+' '+y+' Q'+(x+w/2)+' '+(y-90)+' '+(x+w)+' '+y+'Z" fill="#f3c76c"/>';x+=w+5;}
+ }else if(themeId==="transport"){
+  var cx=250+Math.floor(rnd()*350),cy=480+Math.floor(rnd()*60);
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+(sr*.8)+'" fill="#ffe8a8"/><path d="M0 560 Q300 490 600 560 T1200 550 V800 H0Z" fill="#1d365b"/><path d="M'+cx+' '+cy+' l90 -125 h260 l110 125 v95 H'+cx+'Z" fill="'+a+'" stroke="#0c2343" stroke-width="12"/><path d="M'+(cx+110)+' '+(cy-20)+' l55 -80 h145 l75 80Z" fill="#b9e8ff"/><circle cx="'+(cx+110)+'" cy="'+(cy+95)+'" r="55" fill="#101a30" stroke="#b8d5e8" stroke-width="15"/><circle cx="'+(cx+390)+'" cy="'+(cy+95)+'" r="55" fill="#101a30" stroke="#b8d5e8" stroke-width="15"/>';
+ }else if(themeId==="art"){
+  scene='<rect x="110" y="80" width="980" height="640" rx="36" fill="#f4d9a6" opacity=".18" stroke="#ffe7bc" stroke-width="16"/><circle cx="'+sx+'" cy="'+(sy+120)+'" r="'+(sr*1.1)+'" fill="'+a+'"/><path d="M0 580 Q300 470 600 580 T1200 570 V800 H0Z" fill="'+deep+'"/><path d="M250 650 Q250 410 380 370 Q520 390 500 650Z" fill="'+b+'"/><path d="M350 390 Q350 270 420 230 Q490 275 470 390Z" fill="#f6c56f"/><path d="M750 650 L820 320 900 650Z" fill="'+a+'"/>';
+ }else{
+  scene='<circle cx="'+sx+'" cy="'+sy+'" r="'+(sr*.8)+'" fill="#ffe9ad"/><path d="M0 610 Q250 530 500 610 T1000 600 T1200 610 V800 H0Z" fill="'+deep+'"/>';
+  for(z=0;z<9;z++){xx=70+z*135+Math.floor(rnd()*40);yy=450+Math.floor(rnd()*160);scene+='<path d="M'+xx+' 800 Q'+(xx-25)+' '+(yy+80)+' '+xx+' '+yy+' Q'+(xx+30)+' '+(yy+80)+' '+xx+' 800Z" fill="'+a+'"/><circle cx="'+xx+'" cy="'+yy+'" r="'+(20+rnd()*25)+'" fill="'+b+'"/><circle cx="'+(xx-22)+'" cy="'+(yy+10)+'" r="17" fill="'+a+'"/><circle cx="'+(xx+22)+'" cy="'+(yy+10)+'" r="17" fill="'+a+'"/>';}
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+deep+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient><radialGradient id="p"><stop stop-color="#fff5c4"/><stop offset=".6" stop-color="'+a+'"/><stop offset="1" stop-color="'+deep+'"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .05 0"/></filter></defs><rect width="1200" height="800" fill="url(#sky)"/>'+stars+scene+'<rect width="1200" height="800" filter="url(#grain)" opacity=".14"/><path d="M18 18 H1182 V782 H18Z" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/></svg>';
+}
+function generatedPuzzleData(themeId,index){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(generatedPuzzleSvg(themeId,index));}
+
+function normalizeCommons(x,t,index){
  if(!x||!x.id||x.theme!==t.id)return null;
- var imagePath=safeImage(x.serverImagePath)||puzzleAssetPath(t.id,x.id),imageUrl=storageImage(imagePath),sourceUrl=safeHttps(x.sourceUrl),licenseUrl=safeHttps(x.licenseUrl);
- if(!imageUrl||!sourceUrl||!licenseUrl)return null;
- var license=String(x.license||"").toUpperCase();
- if(["CC0","PDM","BY","BY-SA"].indexOf(license)<0)return null;
- var licenseVersion=String(x.licenseVersion||"").trim()||licenseVersionFromUrl(license,licenseUrl);
- if(!licenseVersion||licenseVersion!==licenseVersionFromUrl(license,licenseUrl))return null;
- var width=Number(x.width)||0,height=Number(x.height)||0;
- if(width<1600||height<1000)return null;
- var creator=String(x.creator||"").trim();if(!creator)return null;
- return{id:String(x.id),theme:t.id,title:String(x.title||"Без названия").slice(0,180),creator:creator.slice(0,180),creatorUrl:safeHttps(x.creatorUrl)||"",imageUrl:imageUrl,thumbnailUrl:storageImage(safeImage(x.thumbnailUrl)||imagePath)||imageUrl,originalImageUrl:safeHttps(x.originalImageUrl)||"",serverImagePath:imagePath,sourceUrl:sourceUrl,license:license,licenseVersion:licenseVersion,licenseUrl:licenseUrl,width:width,height:height,provider:"Wikimedia Commons",attribution:String(x.attribution||creator)};
+ var imageUrl=generatedPuzzleData(t.id,index),licenseUrl="https://opensource.org/license/mit",sourceUrl="https://github.com/grexov2017-sys/Igra/tree/redesign/portal-foundation/games/generated-art/puzzles";
+ return{id:String(x.id),theme:t.id,title:t.name+" · Иллюстрация "+String(index+1).padStart(3,"0"),creator:"Команда проекта «Умный мозг»",creatorUrl:"",imageUrl:imageUrl,thumbnailUrl:imageUrl,originalImageUrl:"",serverImagePath:"generated:"+t.id+":"+index,sourceUrl:sourceUrl,license:"MIT",licenseVersion:"1.0",licenseUrl:licenseUrl,width:1200,height:800,provider:"Умный мозг · процедурная векторная иллюстрация",attribution:"Оригинальная процедурная иллюстрация проекта"};
 }
 function seedCommonsCollections(){
  var seed=root.UMJigsawCommonsSeed;
@@ -87,9 +111,9 @@ function seedCommonsCollections(){
  THEMES.forEach(function(t){
   var previous=collected[t.id],items=previous&&Array.isArray(previous.items)?previous.items.slice():[],seen=Object.create(null);
   items.forEach(function(item){if(item&&item.id){seen[item.id]=true;globallyClaimed[item.id]=t.id;}});
-  (Array.isArray(seed.themes[t.id])?seed.themes[t.id]:[]).forEach(function(raw){
+  (Array.isArray(seed.themes[t.id])?seed.themes[t.id]:[]).forEach(function(raw,index){
    if(items.length>=TARGET)return;
-   var item=normalizeCommons(raw,t);
+   var item=normalizeCommons(raw,t,index);
    if(!item||seen[item.id]||globallyClaimed[item.id])return;
    seen[item.id]=true;globallyClaimed[item.id]=t.id;items.push(item);
   });

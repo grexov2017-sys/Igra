@@ -2398,3 +2398,11 @@ Release gate remains closed: populate and verify the server bucket, design least
 - Скриншотный аудит на 76 кадрах подтвердил исправление пустой доски пазла: в multi-file и standalone теперь отображается сообщение «Фото ещё не загружено. Уровень пока недоступен.», битый alt-текст исчез, реальные фрагменты остаются заблокированы.
 - Portal Static #51934163213 обнаружил устаревшие ожидания в visual-shell тесте (он проверял старую ширину карточки и старый формат CSS, которого больше нет в активном Hello World.html). Сам продуктовый HTML не падал. Тест переписан под реальные текущие правила оболочки.
 - На мобильном скриншоте также обнаружено обрезание подзаголовка бренда; включён перенос строк вместо ellipsis. Повторный Static и browser CI после этих правок ожидается.
+
+
+### New visual direction requested by user — 2026-12-26
+
+- Adopt the bright, premium illustrated direction from the approved puzzle/category concept across the entire project: cosmic blue atmosphere, luminous gold edging, glossy dimensional surfaces, richly colored original illustrations, readable controls and consistent game cards.
+- First shared-shell implementation is committed in 1a9815939588d73ea20e0b32dcda16c1a0d28c06 (portal/portal-shell.css). This affects the portal shell, catalog cards, shared buttons, header/HUD/dock and navigation without changing game rules or save formats.
+- Remaining work: review every portal/game screen from CI screenshots; refine individual game surfaces and responsive states; then add actual licensed/generated standalone art files for puzzles and memory patterns. Current local preview set is 9 category images + 16 object images; not yet published to GitHub/Storage, not a 1000-image library.
+- Do not claim whole-project visual completion until all launchable screens and key states have been visually reviewed and regression checks pass. Physical Android/WebView review remains separate.

@@ -161,6 +161,10 @@
       return Promise.all(jobs);
     });
   }
+  function registerGeneratedArtWorker() {
+    if (!W.navigator || !W.navigator.serviceWorker || !/^https?:$/.test(W.location.protocol)) return;
+    try { W.navigator.serviceWorker.register("service-worker.js").catch(function(){}); } catch (_) {}
+  }
   function cacheGeneratedArt(kind) {
     if (generatedCacheJobs[kind]) return generatedCacheJobs[kind];
     if (!W.caches || !W.fetch || W.location.protocol === "file:") return Promise.resolve({cached:0,total:0,available:false});
@@ -244,5 +248,5 @@
     setMuted: function (value) { muted = !!value; if (muted) { stopMusic(); activeSounds.forEach(function (audio) { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }); activeSounds = []; } },
     status: status
   };
-  loadManifest();
+  registerGeneratedArtWorker();\n  loadManifest();
 })(window, document);

@@ -128,13 +128,21 @@ async function resolveCommonsThumbnail(item) {
   params.set("titles", "File:" + title);
   const apiUrl = "https://commons.wikimedia.org/w/api.php?" + params.toString();
   process.stdout.write("Resolving official Commons thumbnail for " + item.id + "\n");
-  const response = await fetch(apiUrl, {
-    redirect: "follow",
-    headers: {
-      "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation; contact via GitHub repository)",
-      "Accept": "application/json"
-    }
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  let response;
+  try {
+    response = await fetch(apiUrl, {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent": "UmnyMozg-GameAssetMirror/1.0 (licensed image asset preparation; contact via GitHub repository)",
+        "Accept": "application/json"
+      }
+    });
+  } finally {
+    clearTimeout(timer);
+  }
   if (!response.ok) {
     if (response.status === 429 || response.status === 503) noteWikimediaRateLimit(response, 0);
     throw new Error("Commons API HTTP " + response.status);
@@ -342,33 +350,40 @@ async function main() {
       await sleep(waitMs);
     }
     const pending = Array.from(failures.values());
-    process.stdout.write("Retry pass " + round + ": retrying " + pending.length + " failed images.\n");
-    for (const failure of pending) {
-      try {
-        const result = await fetchImage(failure.item);
-        const out = path.join(ROOT, failure.item.path);
-        fs.mkdirSync(path.dirname(out), { recursive: true });
-        fs.writeFileSync(out, result.buffer);
-        totalBytes += result.buffer.length;
-        if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
-        const item = failure.item;
-        const source=result.sourceMeta||item;
-        manifestItems[items.indexOf(item)] = {
-          id:item.id,theme:item.theme,title:source.title||item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
-          sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
-          licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
-          path:item.path,width:result.width,height:result.height,
-          bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
-        };
-        failures.delete(item.id);
-        completed++;
-        process.stdout.write("Recovered " + item.id + " (" + completed + "/" + items.length + ")\n");
-      } catch (error) {
-        const prior = failures.get(failure.item.id);
-        if (prior) { prior.message = error.message || String(error); prior.attempts++; }
-        process.stdout.write("Still unavailable " + failure.item.id + ": " + (error.message || error) + "\n");
+    process.stdout.write("Retry pass " + round + ": retrying " + pending.length + " failed images with " + Math.min(CONCURRENCY, pending.length) + " workers.\n");
+    let retryIndex = 0;
+    async function retryWorker() {
+      while (true) {
+        const next = retryIndex++;
+        if (next >= pending.length) return;
+        const failure = pending[next];
+        try {
+          const result = await fetchImage(failure.item);
+          const out = path.join(ROOT, failure.item.path);
+          fs.mkdirSync(path.dirname(out), { recursive: true });
+          fs.writeFileSync(out, result.buffer);
+          totalBytes += result.buffer.length;
+          if (totalBytes > MAX_TOTAL_BYTES) throw new Error("Puzzle image mirror exceeds 900 MiB Storage budget.");
+          const item = failure.item;
+          const source=result.sourceMeta||item;
+          manifestItems[items.indexOf(item)] = {
+            id:item.id,theme:item.theme,title:source.title||item.title,creator:source.creator,creatorUrl:source.creatorUrl||item.creatorUrl,
+            sourceUrl:source.sourceUrl,license:source.license,licenseVersion:source.licenseVersion,
+            licenseUrl:source.licenseUrl,provider:source.provider||"Wikimedia Commons",attribution:source.attribution||"",
+            path:item.path,width:result.width,height:result.height,
+            bytes: result.buffer.length, sha256: crypto.createHash("sha256").update(result.buffer).digest("hex")
+          };
+          failures.delete(item.id);
+          completed++;
+          process.stdout.write("Recovered " + item.id + " (" + completed + "/" + items.length + ")\\n");
+        } catch (error) {
+          const prior = failures.get(failure.item.id);
+          if (prior) { prior.message = error.message || String(error); prior.attempts++; }
+          process.stdout.write("Still unavailable " + failure.item.id + ": " + (error.message || error) + "\\n");
+        }
       }
     }
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, pending.length) }, retryWorker));
   }
   if (failures.size) {
     const generatedAt = new Date().toISOString();

@@ -17,11 +17,15 @@ function tierOf(l){return clamp((l-1)/3000,0,1);}
 const quizAt=html.indexOf("G.quiz={",200000),patternAt=html.indexOf("G.pattern={",200000);
 const quizGen=method(quizAt,"gen","next"),quizNext=method(quizAt,"next","answer");
 const patternGen=method(patternAt,"gen","playSeq");
-const PAT_TH=extractArray("PAT_TH");
+const artStart=html.indexOf("function patternObjectSvg("),artEnd=html.indexOf("G.pattern={",artStart);
+assert.ok(artStart>=0&&artEnd>artStart,"pattern object artwork generator exists");
+const artSource=html.slice(artStart,artEnd);
+const art=new Function(artSource+";return {themes:PAT_TH,render:patternObjectSvg};")();
+const PAT_TH=art.themes;
 const Ledger={used:new Set(),has(k,v){return this.used.has(k+"|"+v);},add(k,v){this.used.add(k+"|"+v);}};
 const Save={d:{diff:0}},Play={level:1};
 const source="var G={quiz:{gen:function(c){"+quizGen+"},next:function(S){"+quizNext+"}},pattern:{gen:function(c){"+patternGen+"}}};return G;";
-const G=new Function("PAT_TH","Ledger","Save","Play","rngOf","clamp","seedOf","tierOf",source)(PAT_TH,Ledger,Save,Play,rngOf,clamp,seedOf,tierOf);
+const G=new Function("PAT_TH","patternObjectSvg","Ledger","Save","Play","rngOf","clamp","seedOf","tierOf",source)(PAT_TH,art.render,Ledger,Save,Play,rngOf,clamp,seedOf,tierOf);
 let quizCount=0,patternCount=0,ops={},seqCount=0;
 for(let level=1;level<=3000;level++)for(let diff=0;diff<3;diff++){
  const c={level,diff,t:(level-1)/2999,variant:0,rng:rngOf(level*31+diff+1)};

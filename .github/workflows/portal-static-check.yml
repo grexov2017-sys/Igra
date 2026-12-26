@@ -119,6 +119,8 @@ jobs:
         run: node tests/cryptogram-schulte-stroop-campaign.test.js
       - name: Verify Quiz and Pattern campaign generators
         run: node tests/quiz-pattern-campaign.test.js
+      - name: Verify illustrated Pattern object art
+        run: node tests/pattern-object-art.test.cjs
       - name: Verify all Sudoku campaign levels and difficulty settings
         run: node tests/sudoku-campaign.test.js
       - name: Verify all 3000 Nonogram levels at all difficulties

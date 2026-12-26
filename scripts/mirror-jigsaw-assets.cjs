@@ -13,6 +13,7 @@ const CONCURRENCY = 1;
 const ALLOWED_LICENSES = new Set(["CC0", "PDM", "BY", "BY-SA"]);
 const OPENVERSE_THEMES = {nature:"nature landscape forest mountains",animals:"wildlife animals mammals birds",sea:"underwater ocean coral reef marine life",space:"space astronomy nebula galaxy planets",cities:"cityscape skyline historic city",architecture:"architecture buildings landmarks",travel:"islands scenic travel landscape",art:"fine art painting public domain",transport:"bridges trains aircraft ships",plants:"plants flowers botanical garden"};
 const openversePools = new Map();
+const openverseCursors = new Map();
 const sourceText = fs.readFileSync(SOURCE, "utf8");
 const sandbox = {};
 sandbox.window = sandbox;
@@ -148,10 +149,14 @@ async function fetchImage(item) {
   }
   addCandidate(proxyUrls[0], "weserv proxy");
   addCandidate(proxyUrls[1], "wsrv proxy");
-  try{const alternatives=await getOpenversePool(item.theme);for(const alternative of alternatives)addCandidate(alternative.originalImageUrl,"Openverse "+alternative.provider,alternative);}
+  try{const alternatives=await getOpenversePool(item.theme);
+    const start=openverseCursors.get(item.theme)||0;
+    for(let i=start;i<alternatives.length;i++)addCandidate(alternatives[i].originalImageUrl,"Openverse "+alternatives[i].provider,{...alternatives[i],poolIndex:i});
+}
   catch(error){process.stdout.write("Openverse alternatives unavailable for "+item.theme+": "+error.message+"\\n");}
   for (let index = 0; index < candidates.length; index++) {
     const candidate = candidates[index];
+    if(candidate.metadata&&Number.isInteger(candidate.metadata.poolIndex))openverseCursors.set(item.theme,candidate.metadata.poolIndex+1);
     const isWikimediaHost = isWikimediaUrl(candidate.url);
     if (isWikimediaHost && Date.now() < wikimediaCooldownUntil) {
       process.stdout.write("Skip " + candidate.name + " for " + item.id + ": global Wikimedia cooldown active\n");

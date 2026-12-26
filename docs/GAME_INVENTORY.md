@@ -6,9 +6,9 @@ Source blob SHA: `719732af9cda6e3074062d75d1ccbf82b1ad784a`
 
 ## Scope
 
-This inventory retains the 37 original campaign entries in `ORDER`. The catalogue additionally contains the standalone `durak` game and the separate coloring album (39 catalogue entries total); Durak is intentionally excluded from the 3000-level campaign. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
+This inventory retains the 38 original campaign entries in `ORDER`. The catalogue additionally contains the standalone `durak` game and the separate coloring album (40 catalogue entries total); Durak is intentionally excluded from the 3000-level campaign. Presence in the catalog is **not** proof that a game is complete or that every mode/level has been tested. Each entry remains pending a runtime and source audit.
 
-## Existing catalog — 37 core games
+## Existing catalog — 38 core games
 
 | # | Key | Display name | Description in source |
 |---:|---|---|---|
@@ -62,8 +62,8 @@ This inventory retains the 37 original campaign entries in `ORDER`. The catalogu
 
 ## Shared architecture confirmed
 
-- `ORDER` contains the same 37 core keys as `META`; this is the intended catalog order.
-- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 37 core games independently contains 3,000 authored levels**.
+- `ORDER` contains the same 38 core keys as `META`; this is the intended catalog order.
+- The shared campaign constant is `MAXLV = 3000`. This is a campaign framework limit, **not evidence that every one of the 38 core games independently contains 3,000 authored levels**.
 - The common game registry is `G`; game implementations/adapters are registered against these keys. A separate `Play` controller generates and starts games through `G[type]`.
 - Main profile settings are loaded from `um11.save`; aggregate statistics use `um11.stat`. The shared `DB` wrapper reads/writes localStorage and also initializes IndexedDB. This means a redesign must preserve existing storage keys and migration compatibility.
 - The source has a shared `UMX` module described in its own header as economy, shop, skins and appearance settings. Its actual purchase, ownership, equip and reward flows need a separate audit before redesign.
@@ -140,12 +140,12 @@ Keep the current economy working until a replacement is implemented and tested. 
 
 - The legacy Mafia Poker Club and Mafia Durak Society projects remain removed, including their dealer assets, scripts and embedded launchers.
 - A new, independent Durak 3D game is added as a catalog-only entry; it does not restore the removed Mafia Durak project.
-- The 37 original campaign games and their shared portal infrastructure are retained; the coloring album remains a separate module.
+- The 38 original campaign games and their shared portal infrastructure are retained; the coloring album remains a separate module.
 
 
-## Active scope — 37 campaign games + Durak 3D + coloring album
+## Active scope — 38 campaign games + Durak 3D + coloring album
 
-The catalogue contains 37 original campaign games, one additional catalog-only Durak 3D game, and one separate coloring album (39 entries total). Durak is deliberately excluded from `ORDER` and the 3000-level campaign. The five existing restored adapters remain `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, and `bubbles`; `durak` is a sixth, isolated Three.js iframe adapter with a separate rules module. The standalone builder embeds its complete HTML and rules module. A catalogue entry, adapter registration, or generic render is not sufficient proof of rules correctness: focused tests and physical Android acceptance remain pending. Poker and the legacy Mafia Durak project remain excluded.
+The catalogue contains 38 original campaign games, one additional catalog-only Durak 3D game, and one separate coloring album (40 entries total). Durak is deliberately excluded from `ORDER` and the 3000-level campaign. The five existing restored adapters remain `tictactoe`, `backgammon`, `solitaire`, `jigsaw`, and `bubbles`; `durak` is a sixth, isolated Three.js iframe adapter with a separate rules module. The standalone builder embeds its complete HTML and rules module. A catalogue entry, adapter registration, or generic render is not sufficient proof of rules correctness: focused tests and physical Android acceptance remain pending. Poker and the legacy Mafia Durak project remain excluded.
 
 
 ## Additional catalogue game — Durak 3D

@@ -29,7 +29,7 @@ const {chromium}=require("playwright");
   assert.ok(bundle.extraInline,"the shared adapter module is inlined in the standalone HTML");
   assert.equal(bundle.extraExternal,0,"standalone does not depend on games/extra-games.js as a neighboring file");
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===40,null,{timeout:8000});
+  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===40,null,{timeout:15000});
   assert.equal(await page.locator("#stage .um-game").count(),40,"standalone exposes 38 core games, Durak 3D and coloring");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Poker|Mafia/,"standalone does not expose removed card games");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

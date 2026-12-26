@@ -29,6 +29,16 @@
     var p = typeof entry === "string" ? entry : entry && entry.path;
     return safePath(p) ? p : null;
   }
+  function puzzleAssetPath(theme, id) {
+    var value = String(id || ""), a = 2166136261, b = 2246822519;
+    for (var i = 0; i < value.length; i++) {
+      var c = value.charCodeAt(i);
+      a = Math.imul(a ^ c, 16777619);
+      b = Math.imul(b ^ c, 3266489917);
+    }
+    function hex(n) { return ("00000000" + (n >>> 0).toString(16)).slice(-8); }
+    return "assets/puzzles/" + theme + "/" + hex(a) + hex(b) + ".webp";
+  }
   function safeRuntimePath(path) {
     if (typeof path !== "string" || path.indexOf("\\") >= 0 ||
         path.indexOf("?") >= 0 || path.indexOf("#") >= 0 || /%2e|%2f|%5c/i.test(path)) return false;
@@ -142,7 +152,7 @@
         themeKeys.forEach(function (themeKey) {
           var rows = seed.themes[themeKey];
           var first = Array.isArray(rows) ? rows[0] : null;
-          var imagePath = first && first.imageUrl;
+          var imagePath = first && (first.serverImagePath || puzzleAssetPath(themeKey, first.id));
           if (!safePath(imagePath) || imagePath.indexOf("assets/puzzles/" + themeKey + "/") !== 0) {
             throw new Error("Required initial puzzle image is missing for theme: " + themeKey);
           }

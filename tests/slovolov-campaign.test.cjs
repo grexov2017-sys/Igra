@@ -5,7 +5,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 
 const source=fs.readFileSync(path.join(__dirname,'..','games','slovolov.js'),'utf8');
-const context={};
+const context={document:{}};
+context.window=context;
 context.win=context;
 vm.createContext(context);
 vm.runInContext(source,context);

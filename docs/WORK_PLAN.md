@@ -2406,3 +2406,9 @@ Release gate remains closed: populate and verify the server bucket, design least
 - First shared-shell implementation is committed in 1a9815939588d73ea20e0b32dcda16c1a0d28c06 (portal/portal-shell.css). This affects the portal shell, catalog cards, shared buttons, header/HUD/dock and navigation without changing game rules or save formats.
 - Remaining work: review every portal/game screen from CI screenshots; refine individual game surfaces and responsive states; then add actual licensed/generated standalone art files for puzzles and memory patterns. Current local preview set is 9 category images + 16 object images; not yet published to GitHub/Storage, not a 1000-image library.
 - Do not claim whole-project visual completion until all launchable screens and key states have been visually reviewed and regression checks pass. Physical Android/WebView review remains separate.
+
+
+### Visual foundation CI finding — 2026-12-26
+
+- Portal Static run #51937211086 failed at tests/sea-ship-art.test.cjs:14 because the existing Sea Battle renderer does not emit the sculpted-hull class/gradient structure required by its test. This is unrelated to the portal CSS-only theme commit, but remains a genuine blocker to a green full static suite. Fix renderer and regression contract in a separate change; do not weaken the test.
+- Portal Mobile Browser Smoke #51937211131 was still running at the last check; wait for its final status before accepting the visual shell change.

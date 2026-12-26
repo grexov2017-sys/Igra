@@ -1,0 +1,53 @@
+name: Probe iNaturalist photo source
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_per_theme:
+        description: "Number of verified sample photos per theme (1-5)"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inaturalist-photo-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inaturalist-photo-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out this workflow branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check probe script syntax
+        run: node --check scripts/probe-inaturalist-photos.cjs
+      - name: Install image validation library
+        run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
+      - name: Probe licensed nature and animal photos
+        env:
+          SAMPLE_PER_THEME: ${{ inputs.sample_per_theme }}
+        run: node scripts/probe-inaturalist-photos.cjs
+      - name: Upload source probe report and sample images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inaturalist-photo-probe-${{ github.run_id }}
+          path: artifacts/inaturalist-photo-probe/
+          if-no-files-found: warn
+          retention-days: 14

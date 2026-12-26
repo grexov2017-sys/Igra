@@ -1,0 +1,27 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const src=fs.readFileSync(require("node:path").join(__dirname,"..","games","extra-games.js"),"utf8");
+assert(src.includes("G.celted={"),"Celted game module must be registered");
+assert(src.includes("levelCount:3000,generate:makeLevel"),"3000-level campaign generator must be exposed");
+const a=src.indexOf("function rng(seed)"),b=src.indexOf("window.UMCeltedRules",a);
+assert(a>=0&&b>a,"generator source must exist");
+const code=src.slice(a,b)+";this.generate=makeLevel;";
+const ctx={};vm.runInNewContext(code,ctx);
+const sizes=new Set(),boards=new Set();
+for(let level=1;level<=3000;level++){
+ const x=ctx.generate(level),y=ctx.generate(level);
+ assert.equal(x.tiles.length,x.cells.length,"tile count at "+level);
+ assert.deepEqual(Array.from(x.tiles,t=>t.id),Array.from(y.tiles,t=>t.id),"seed determinism at "+level);
+ assert.equal(new Set(x.tiles.map(t=>t.id)).size,x.tiles.length,"tile permutation at "+level);
+ assert(x.tiles.some((t,i)=>t.id!==i),"level must start scrambled at "+level);
+ sizes.add(x.cells.length);boards.add(x.tiles.map(t=>t.id).join(","));
+ const dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+ for(let i=0;i<x.cells.length;i++)for(let d=0;d<6;d++)if(x.target[i].mask&(1<<d)){
+  const c=x.cells[i],j=x.cells.findIndex(z=>z.q===c.q+dirs[d][0]&&z.r===c.r+dirs[d][1]);
+  assert(j>=0,"connection remains inside board at "+level);
+  assert(x.target[j].mask&(1<<((d+3)%6)),"connection is reciprocal at "+level);
+ }
+}
+assert.deepEqual(Array.from(sizes).sort((a,b)=>a-b),[7,19,37,61,91]);
+assert(boards.size>2800,"most campaign boards must have distinct shuffles");
+console.log("Celted campaign passed: 3000 deterministic levels, 5 board sizes, reciprocal paths, unique shuffled layouts.");

@@ -114,7 +114,7 @@ async function main() {
       "iconic_taxa[]": search.iconicTaxon,
       q: search.label
     });
-    process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.label + " (" + search.iconicTaxon + ")\\n");
+    process.stdout.write("Searching iNaturalist: " + search.theme + " / " + search.label + " (" + search.iconicTaxon + ")\n");
     const listing = await requestJson(API + "?" + params.toString());
     for (const observation of (listing.results || [])) {
       if ((acceptedByTheme.get(search.theme) || 0) >= SAMPLE_PER_THEME) break;
@@ -182,7 +182,7 @@ async function main() {
         });
         acceptedByTheme.set(search.theme, (acceptedByTheme.get(search.theme) || 0) + 1);
         acceptedByGroup.set(search.label, (acceptedByGroup.get(search.label) || 0) + 1);
-        process.stdout.write("Verified " + license + " photo " + observation.id + " (" + search.label + "; " + (taxonName || "unknown taxon") + "): " + image.width + "x" + image.height + "\\n");
+        process.stdout.write("Verified " + license + " photo " + observation.id + " (" + search.label + "; " + (taxonName || "unknown taxon") + "): " + image.width + "x" + image.height + "\n");
       } catch (error) {
         rejected.push({ observationId: observation.id, theme: search.theme, reason: error.message || String(error) });
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);

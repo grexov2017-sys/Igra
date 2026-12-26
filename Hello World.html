@@ -18053,6 +18053,7 @@ ov.onclick=function(e){if(e.target===ov){ov.remove();return;}
 var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
 if(b.getAttribute("data-r")==="x"){Snd.click();ov.remove();return;}
 var v=b.getAttribute("data-v");if(v==null)return;Snd.ok();ov.remove();pick(v);};}
+window.UMFriendsOpen=friendsModal;
 function moreSheet(S){
 var c=S._cp,root=S.ui.root,levels=(Brain&&Brain.LEVELS)||[];
 var lvH=levels.map(function(L,i){return '<button type="button" class="chesspro-chip'+(S.level===i?" on":"")+'" data-lv="'+i+'">'+esc(L.n)+'</button>';}).join("");
@@ -33166,5 +33167,21 @@ body[data-game="tetris"] .tz-ctl button{height:64px;min-height:64px}
 <script src="engines/webgl2-renderer.js"></script>
 <script src="engines/animation-engine.js"></script>
 <script src="engines/realism-engine.js"></script>
+<script id="umGlobalFriendsButton">
+(function(){
+ var css=document.createElement("style");
+ css.textContent="#um-global-friends{min-width:42px!important;min-height:42px!important;border:1px solid #65cfff88!important;border-radius:13px!important;background:linear-gradient(180deg,#2c8fbe,#164466)!important;color:#fff!important;font-weight:800!important;box-shadow:0 3px 12px #0006,inset 0 1px #fff5!important}body[data-game]:not([data-game=\"menu\"]):not([data-game=\"games\"]) #um-global-friends{display:none!important}";
+ document.head.appendChild(css);
+ function attach(){
+  var top=document.getElementById("top");
+  if(!top||document.getElementById("um-global-friends"))return;
+  var b=document.createElement("button");b.type="button";b.id="um-global-friends";b.className="ico live";b.textContent="👥";b.title="Друзья";b.setAttribute("aria-label","Открыть список друзей");
+  b.addEventListener("click",function(){if(typeof window.UMFriendsOpen==="function")window.UMFriendsOpen();else if(window.toast)toast("Социальный модуль загружается. Открой шахматы, чтобы управлять друзьями.");});
+  top.appendChild(b);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",attach,{once:true});else attach();
+ window.addEventListener("load",attach,{once:true});
+})();
+</script>
 </body>
 </html>

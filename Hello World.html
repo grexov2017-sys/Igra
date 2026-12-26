@@ -17645,7 +17645,7 @@ document.body.appendChild(ov);
 var pg=$("[data-r=pgn]",ov),fn=$("[data-r=fen]",ov),msg=$("[data-r=msg]",ov);
 pg.value=pgnOf(S);fn.value=CH.fen(S.pos);
 function say(k,t){msg.className="msgbox mt10 "+k;msg.textContent=t;msg.classList.remove("hide");}
-ov.onclick=function(e){if(e.target===ov){ov.remove();return;}
+ov.onclick=function(e){if(e.target===ov){closeFriends();return;}
 var b=e.target.closest?e.target.closest("button[data-r]"):null;if(!b)return;var a=b.getAttribute("data-r");Snd.click();
 if(a==="x")ov.remove();
 else if(a==="cp")navigator.clipboard&&navigator.clipboard.writeText(pg.value).then(function(){say("ok","PGN скопирован");},function(){say("warn","Выделите текст вручную");});
@@ -17826,7 +17826,9 @@ RT.subs.push(s);
 if(RT.ok)rtJoin(s);}
 function friendsModal(){
 presence();
+var portalNav=document.getElementById("umPortalNav"),portalNavDisplay=portalNav?portalNav.style.display:"";if(portalNav)portalNav.style.display="none";
 var ov=E("div","chesspro-ov"),tab="friends";
+function closeFriends(){if(ov.parentNode)ov.parentNode.removeChild(ov);if(portalNav)portalNav.style.display=portalNavDisplay;}
 ov.innerHTML='<div class="chesspro-sheet"><h2>👥 Друзья</h2>'+
 '<div class="chesspro-banner">Мой ID: <b class="mono">'+esc(pid())+'</b> · '+esc(nick())+' <button type="button" class="chesspro-btn gold" data-r="cpid" style="margin-left:6px">📋 Скопировать мой ID</button></div>'+
 '<div class="chesspro-tabs"><button type="button" data-t="friends" class="on">Друзья</button><button type="button" data-t="req">Заявки</button><button type="button" data-t="find">Поиск</button></div>'+
@@ -17880,7 +17882,7 @@ $$("[data-del]",body).forEach(function(b){b.onclick=function(){rq("DELETE","ches
 });}).catch(function(e){body.innerHTML='<div class="msgbox err">'+esc(e.message)+'</div>';});}
 ov.onclick=function(e){if(e.target===ov){ov.remove();return;}
 var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
-if(b.getAttribute("data-r")==="x"){Snd.click();ov.remove();}
+if(b.getAttribute("data-r")==="x"){Snd.click();closeFriends();}
 else if(b.getAttribute("data-r")==="cpid"){Snd.click();copyMyId();}
 else if(b.getAttribute("data-t")){tab=b.getAttribute("data-t");Snd.click();load();}};
 load();

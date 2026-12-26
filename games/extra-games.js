@@ -669,13 +669,18 @@ draw:function(S){
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
-  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,start=0,last=0;
+  var x=500,y=920,rad=angle*Math.PI/180,vx=Math.cos(rad)*.72,vy=Math.sin(rad)*.72,elapsed=0,lastTime=null;
   function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(frame){
-   var now=frame.time;
    if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return false;}
-   if(!start){start=now;last=now;}
-   var dt=Math.max(0,Math.min(32,now-last));last=now;
+   /* frameLoop guarantees delta; older engine builds may expose only time. Never let a missing time field turn motion into NaN. */
+   var rawDelta=frame&&Number(frame.delta),now=frame&&Number(frame.time),dt;
+   if(Number.isFinite(rawDelta)&&rawDelta>0)dt=rawDelta;
+   else if(Number.isFinite(now)&&lastTime!==null)dt=now-lastTime;
+   else dt=16.67;
+   dt=Math.max(1,Math.min(32,dt));
+   if(Number.isFinite(now))lastTime=now;
+   elapsed+=dt;
    var steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/12)),impact=null,slot=null;
    for(var step=0;step<steps;step++){
     x+=vx*dt/steps;y+=vy*dt/steps;
@@ -686,7 +691,7 @@ draw:function(S){
     if(hit)break;
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
-   if(impact||now-start>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return false;}
+   if(impact||elapsed>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return false;}
    return true;
   }
   S._bubbleAnimation=window.UMAnimationEngine.frameLoop(tick,{onError:function(){removeProjectile();}});return true;

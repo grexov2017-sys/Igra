@@ -50,12 +50,16 @@ async function main() {
   if (manifest.total !== 1000 || manifest.items.length < 1 || manifest.items.length > 1000) {
     throw new Error("Puzzle manifest does not describe a valid subset of the 1,000-item catalog.");
   }
-  const credentialKind = SERVICE_KEY.startsWith("sb_secret_") ? "Supabase secret API key" :
-    SERVICE_KEY.startsWith("sb_publishable_") ? "publishable key (not allowed for uploads)" :
-    SERVICE_KEY.split(".").length === 3 ? "JWT role " + (() => { try { return JSON.parse(Buffer.from(SERVICE_KEY.split(".")[1], "base64url").toString("utf8")).role || "unknown"; } catch (_) { return "unknown"; } })() :
-    "unknown key format";
-  process.stdout.write("Supabase upload credential check: " + credentialKind + "\\n");
-  if (credentialKind.includes("publishable") || credentialKind.includes("JWT role anon") || credentialKind.includes("JWT role authenticated")) {
+  let credentialRole = "unknown";
+  if (SERVICE_KEY.startsWith("sb_secret_")) credentialRole = "secret-api-key";
+  else if (SERVICE_KEY.startsWith("sb_publishable_")) credentialRole = "publishable";
+  else if (SERVICE_KEY.split(".").length === 3) {
+    try {
+      credentialRole = JSON.parse(Buffer.from(SERVICE_KEY.split(".")[1], "base64url").toString("utf8")).role || "unknown";
+    } catch (_) {}
+  }
+  process.stdout.write("Supabase upload credential role: " + credentialRole + "\n");
+  if (credentialRole === "publishable" || credentialRole === "anon" || credentialRole === "authenticated") {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY is not a service-role credential. Replace the GitHub Actions secret with the project's service_role JWT (never publishable/anon).");
   }
   const headers = { apikey: SERVICE_KEY };

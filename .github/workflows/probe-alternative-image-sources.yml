@@ -1,0 +1,51 @@
+name: Probe alternative puzzle image sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_per_theme:
+        description: "Number of CC0 sample images to verify per theme (1-5)"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-source-probe-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  met-open-access-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: redesign/portal-foundation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install image validation library
+        run: npm install --prefix .server-build --no-save --no-audit --no-fund sharp@0.34.5
+      - name: Probe The Met Open Access API and download verified CC0 samples
+        env:
+          SAMPLE_PER_THEME: \${{ inputs.sample_per_theme }}
+        run: node scripts/probe-met-open-access.cjs
+      - name: Upload source probe report and sample images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: met-open-access-probe-\${{ github.run_id }}
+          path: artifacts/met-open-access-probe/
+          if-no-files-found: warn
+          retention-days: 14

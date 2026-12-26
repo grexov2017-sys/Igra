@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "https://imlhbhmnmitryhonbqhl.supabase.co").replace(/\/$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -35,6 +36,21 @@ const unique = [...new Set(files)].sort();
 const entryFile = path.join(ROOT, "Hello World.html");
 if (!unique.includes(entryFile)) throw new Error("Main HTML entry point is missing.");
 const runtimeFiles = unique.filter(file => file !== entryFile);
+const artManifestFile = path.join(ROOT, "assets/generated-art/manifest.json");
+if (!fs.existsSync(artManifestFile)) throw new Error("Generated-art manifest is missing. Build and verify original artwork before publishing.");
+const artManifest = JSON.parse(fs.readFileSync(artManifestFile, "utf8"));
+if (artManifest.puzzles?.count !== 1000 || artManifest.patterns?.count !== 21) throw new Error("Generated-art manifest must contain exactly 1,000 puzzle illustrations and 21 pattern templates.");
+const artEntries = [
+  ...Object.values(artManifest.puzzles.themes).flat(),
+  ...Object.values(artManifest.patterns.types)
+];
+if (artEntries.length !== 1021) throw new Error("Generated-art manifest entry count is inconsistent.");
+for (const item of artEntries) {
+  const file = path.join(ROOT, item.path);
+  if (!unique.includes(file)) throw new Error("Generated artwork is missing from the upload set: " + item.path);
+  const digest = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  if (digest !== item.sha256) throw new Error("Generated artwork SHA-256 mismatch before upload: " + item.path);
+}
 function encodedPath(p) { return p.split(path.sep).map(encodeURIComponent).join("/"); }
 async function upload(file) {
   const rel = path.relative(ROOT, file).split(path.sep).join("/");
@@ -59,6 +75,22 @@ async function upload(file) {
   }
   return { path: rel, bytes: body.length };
 }
+async function verifyGeneratedArtPublicly() {
+  let index = 0, verified = 0;
+  async function worker() {
+    while (index < artEntries.length) {
+      const item = artEntries[index++];
+      const publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + encodeURIComponent(BUCKET) + "/" + encodedPath("site/" + item.path);
+      const response = await fetch(publicUrl, { method: "HEAD", cache: "no-store" });
+      if (!response.ok) throw new Error("Generated artwork is not publicly reachable: " + item.path + " (HTTP " + response.status + ")");
+      const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.includes("image/svg+xml")) throw new Error("Generated artwork has an unexpected public content type: " + item.path + " (" + contentType + ")");
+      verified++;
+      if (verified % 100 === 0 || verified === artEntries.length) process.stdout.write("Verified public original artwork " + verified + "/" + artEntries.length + "\\n");
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker));
+}
 async function main() {
   let index = 0, completed = 0, bytes = 0;
   const results = [];
@@ -71,6 +103,7 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  await verifyGeneratedArtPublicly();
   const entryResult = await upload(entryFile);
   completed++; bytes += entryResult.bytes; results.push(entryResult);
   process.stdout.write("Published entry point last: " + entryResult.path + "\n");

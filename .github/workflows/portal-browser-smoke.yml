@@ -72,7 +72,7 @@ jobs:
           node-version: 22
       - name: Install Playwright
         run: npm install --no-save --no-audit --no-fund --package-lock=false playwright@1.58.2 three@0.160.0
-      - name: Install Chromium
+      - name: Install pinned Durak runtime in isolated build cache\n        run: npm install --prefix .server-build --no-save --no-audit --no-fund three@0.160.0\n      - name: Upload and verify Durak Three.js runtime\n        env:\n          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n        run: node scripts/upload-durak-three.cjs\n      - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Build standalone distribution
         run: node scripts/build-standalone.cjs

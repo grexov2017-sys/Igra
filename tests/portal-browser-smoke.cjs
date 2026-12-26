@@ -803,6 +803,10 @@ const {chromium}=require("playwright");
      }
      await page.locator("#stage .sn-b").nth(1).click({timeout:3000});
      await page.waitForFunction(()=>Play.state?.sn&&!Play.state.sn.paused&&!Play.state.sn.over&&Play.state.sn.turns.length===0&&Play.state.sn.raf!==0,null,{timeout:3000});
+     const ready=await page.evaluate(()=>({started:Play.state?.sn?.started,over:Play.state?.sn?.over,tickN:Play.state?.sn?.tickN}));
+     if(ready.started!==false||ready.over)failures.push("snake: a fresh round must wait for the first direction input instead of losing while unattended: "+JSON.stringify(ready));
+     await page.keyboard.press("ArrowDown");
+     await page.waitForFunction(()=>Play.state?.sn?.started===true&&Play.state.sn.tickN>0,null,{timeout:2500});
     }
     if(key==="sokoban"){
      const move=await page.evaluate(()=>{

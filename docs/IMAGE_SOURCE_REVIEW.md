@@ -113,3 +113,23 @@ The counts above are conservative contact-sheet triage, not a final per-image ri
 iNaturalist is useful for discovering some strong wildlife photographs, but its broad text/taxon search is too noisy to serve as an unattended 1,000-image source pipeline. Keep it as a supplementary candidate source only. Do not solve low precision by lowering visual standards or automatically uploading the 30 downloaded files.
 
 Next work should prioritize category-specific, curated open collections with stable item-level rights metadata and clear subject photography. Any future automated ingestion must first produce a review queue/contact sheet and an explicit allowlist; production mirroring remains blocked until human approval.
+
+
+## GBIF source evaluation and probe
+
+GBIF is the next supplementary candidate source. The official Occurrence API supports taxon-filtered searches with `mediaType=StillImage`, and the multimedia records carry their own rights metadata. Critically, GBIF explicitly warns that an occurrence image can have more restrictive rights than the occurrence record itself; the probe therefore requires an individually accepted license on each media item and records the occurrence license separately. References: [GBIF multimedia publishing guidance](https://techdocs.gbif.org/en/data-publishing/multimedia-publishing), [Occurrence API](https://techdocs.gbif.org/en/openapi/v1/occurrence), [Occurrence image API](https://techdocs.gbif.org/en/openapi/images).
+
+Implemented on `main`:
+
+- `scripts/probe-gbif-photo-source.cjs`
+- `.github/workflows/probe-gbif-photo-source.yml`
+- Commits: `d259a352` (probe), `edf1cbe4` (license URL normalization), `06f7cff2` (manual workflow).
+
+Probe policy:
+- Six taxonomic groups: Plantae, Aves, Mammalia, Reptilia, Amphibia, Actinopterygii.
+- Only occurrence records returned with `StillImage`, `HUMAN_OBSERVATION`, coordinates, and occurrence-level CC0/CC BY filters.
+- Additionally require an explicit accepted license on each media item (CC0, CC BY 4.0, or CC BY-SA 4.0); never infer image permission from the occurrence record's license.
+- One HTTP request at a time with throttling; maximum 24 MiB per image; minimum 1200×800; preliminary sharpness filter.
+- The output is a review artifact only. No Supabase upload, no production manifest, and no automatic visual approval.
+
+Known limitation: taxonomic association still does not guarantee that the image is attractive, alive, well-framed, or appropriate as a puzzle. GBIF's image cache is limited to 1200×1200 and may be slow or unavailable for uncached images, so the probe downloads the publisher media URL rather than using the cache for full-resolution source assets. A successful workflow run must be followed by human contact-sheet review and item-level attribution/license checks.

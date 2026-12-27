@@ -730,6 +730,8 @@ draw:function(S){
  var actions=E("div","acts");actions.appendChild(gameBtn("🎯 Выстрелить прямо",function(){shoot(-90);},"btn btn-sm btn-gold"));actions.appendChild(gameBtn("🔄 Новая игра",function(){Play.restart();},"btn btn-sm"));c.appendChild(actions);
  c.appendChild(E("div","note","Перемещай указатель или палец, чтобы навести пунктирную траекторию. Отпусти, чтобы выстрелить. Столкновение определяет место прилипания, стены отражают траекторию, группы из трёх и более лопаются, отдельные группы падают."));
  mount(c);
+ /* mount() replaces #stage contents; publish only the new connected board, then rebind its 3D scene immediately. */
+ if(board.isConnected){S.ui.root=c;S.ui.board=board;var p2=window.UMParty2Scene;if(p2&&typeof p2.sync==="function")p2.sync("bubbles",S);}
 },
 stop:function(S){if(!S)return;S._bubblePointerDown=false;if(S._bubbleAnimation)S._bubbleAnimation.stop();if(S._bubbleEffectsTimer)clearTimeout(S._bubbleEffectsTimer);S._bubbleEffectsTimer=0;S._bubbleAnimation=null;if(S._bubbleProjectile&&S._bubbleProjectile.parentNode)S._bubbleProjectile.parentNode.removeChild(S._bubbleProjectile);S._bubbleProjectile=null;S._bubbleImpact=null;S._bubbleDropped=[];},
 help:"Шарики: целься и стреляй по траектории, отражай пузырьки от стен, собирай группы от трёх и освобождай поле."

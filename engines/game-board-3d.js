@@ -70,7 +70,7 @@ function createScene(T,host,kind,onCell,options){
   else if(kind==="p15"){addBoard(gridCols*1.1+.3,gridRows*1.1+.3,mats.wood);makeGrid(gridRows,gridCols,1.05,kind);}
   else if(kind==="backgammon"){
    addBoard(12,7,mats.wood);
-   for(var i=0;i<24;i++){var pos=bgPosition(i),shape=new T.Shape();shape.moveTo(-.42,0);shape.lineTo(.42,0);shape.lineTo(0,2.45);shape.closePath();var geo=new T.ShapeGeometry(shape);geo.rotateX(i<12?Math.PI/2:-Math.PI/2);var tri=new T.Mesh(geo,i%2?mats.ivory:mats.metal);tri.position.set(pos.x,.02,pos.z);tri.castShadow=true;rootGroup.add(tri);cells.push(tri);tri.userData.cell=i;}
+   for(var i=0;i<24;i++){var pos=bgPosition(i),shape=new T.Shape();shape.moveTo(-.42,0);shape.lineTo(.42,0);shape.lineTo(0,2.45);shape.closePath();var geo=new T.ShapeGeometry(shape);geo.rotateX(i<12?Math.PI/2:-Math.PI/2);var tri=new T.Mesh(geo,i%2?mats.ivory:mats.metal);tri.material.side=T.DoubleSide;tri.position.set(pos.x,.02,pos.z);tri.castShadow=true;rootGroup.add(tri);cells.push(tri);tri.userData.cell=i;}
   }else if(kind==="solitaire"){
    addBoard(6.6,10.4,mats.felt);
    var cell=.75,ox=-3*cell,oz=-6*cell;

@@ -26,7 +26,7 @@ const {chromium}=require("playwright");
    if(!S.__umP2Scene)throw new Error("live 3D adapter did not attach to "+kind);
    let instance=S.__umP2Scene;await instance.ready;
    let stats=instance.stats();
-   for(let i=0;i<60&&(!stats.renderer||!stats.frames);i++){await sleep(50);stats=instance.stats();}
+   for(let i=0;i<60&&(!stats.renderer||!stats.frames||stats.models<1);i++){await sleep(50);const latest=S.__umP2Scene;if(latest&&latest!==instance){instance=latest;await instance.ready;}stats=instance.stats();}
    if(!stats.renderer||!stats.frames||stats.models<1){const chain=[];for(let n=S.ui&&S.ui.root;n&&chain.length<10;n=n.parentElement){const r=n.getBoundingClientRect(),cs=getComputedStyle(n);chain.push({tag:n.tagName,id:n.id,cls:String(n.className||"").slice(0,90),display:cs.display,visibility:cs.visibility,width:Math.round(r.width),height:Math.round(r.height)});if(n.id==="stage")break;}throw new Error("3D renderer did not produce live models for "+kind+": "+JSON.stringify({stats,root:S.ui&&S.ui.root&&S.ui.root.getBoundingClientRect().toJSON(),host:instance.host&&instance.host.getBoundingClientRect().toJSON(),hostParent:instance.host&&instance.host.parentElement&&instance.host.parentElement.getBoundingClientRect().toJSON(),hostStyle:instance.host&&{inline:instance.host.getAttribute("style"),computed:(function(c){return{display:c.display,position:c.position,width:c.width,height:c.height,visibility:c.visibility,transform:c.transform};})(getComputedStyle(instance.host))},chain}));}
    const normalized=window.UMParty2Scene.normalize(kind,S);
    if(!normalized||!(normalized.rows>0&&normalized.cols>0)&&!(normalized.items&&normalized.items.length))throw new Error("live state adapter returned no board data for "+kind);

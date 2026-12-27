@@ -20,7 +20,7 @@ function getBoard(kind,S){
  if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
  if(kind==="snake")return ui&&(ui.cv&&ui.cv.parentNode||ui.root||ui.wrap)||document.querySelector("#stage .sn-stage")||document.querySelector("#stage .sn-card");
- if(kind==="tetris")return ui&&(ui.grid||ui.wrap);
+ if(kind==="tetris")return ui&&(ui.wrap||ui.grid);
  if(kind==="block")return ui&&(ui.wrap||ui.grid);
  if(kind==="bubbles")return document.querySelector('[data-bubble-board]')||ui&&ui.board;
  if(kind==="sokoban"||kind==="maze"){var el=ui&&ui.els&&ui.els[0];return el&&el.parentNode;}

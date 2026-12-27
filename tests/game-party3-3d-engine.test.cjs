@@ -13,7 +13,7 @@ assert.match(engine,/st\.querySelector\("#game-"\+k\+"-root"\)/,"Party 3 must di
 assert.match(engine,/return soft&&soft\.isConnected&&st\.contains\(soft\)\?soft:st;/,"all 19 adapters must fall back to the live stage when a game-specific target is unavailable");
 assert.match(engine,/targetStyles\[k\].*isolation/);
 assert.match(engine,/revision:"160-party3"/);
-for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)","targetStyles:targetStyles","Math.max(280,Math.min(w.innerWidth||360,480))","rec.ro.observe(host)","style.display!==\"none\"&&style.visibility!==\"hidden\"&&r.width>=100&&r.height>=120"])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
+for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)","targetStyles:targetStyles","Math.max(280,Math.min(w.innerWidth||360,480))","rec.ro.observe(host)","style.display!==\"none\"&&style.visibility!==\"hidden\"&&style.opacity!==\"0\""])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
 for(const kind of kinds)assert.ok(engine.includes('"'+kind+'"'),"missing adapter "+kind);
 assert.match(html,/<script src="engines\/game-party3-3d\.js"><\/script>/);
 assert.match(builder,/const gameParty3Three=read\("engines\/game-party3-3d\.js"\)/);

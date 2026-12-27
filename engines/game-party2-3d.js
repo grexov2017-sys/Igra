@@ -14,6 +14,7 @@ function tex(T,key){
 function mat(T,key,color,rough,metal){return new T.MeshStandardMaterial({map:tex(T,key),color:color||0xffffff,roughness:rough==null?.48:rough,metalness:metal||0});}
 function rowsOf(a){if(!Array.isArray(a)||!a.length)return null;if(Array.isArray(a[0]))return a;return null;}
 function normalize(kind,S){
+ if(kind==="maze"&&S&&S.mz)S=S.mz;
  var rows=[],cols=0,items=[],extra={};
  if(!S)return{rows:0,cols:0,items:items};
  if(kind==="gems"){
@@ -118,6 +119,6 @@ function wrap(kind){
  G.stop=function(S){if(S){var rec=instances.get(S);if(rec){rec.destroy();instances.delete(S);}}if(stop)return stop.apply(this,arguments);};
 }
 function install(){KINDS.forEach(wrap);}\nvar installAttempts=0,installTimer=setInterval(function(){install();installAttempts++;if(installAttempts>=250||KINDS.every(function(k){var g=root.G&&root.G[k];return !!(g&&g.__party2ThreeWrapped);}))clearInterval(installTimer);},120);
-root.UMParty2Three={revision:"160",kinds:KINDS.slice(),normalize:normalize,mount:mount,install:install,textureCache:textureCache};
+root.UMParty2Three={revision:"160",kinds:KINDS.slice(),normalize:normalize,mount:mount,install:install,inspect:function(S){var r=S&&instances.get(S);return r?{connected:!!r.host.isConnected,canvas:!!(r.host&&r.host.querySelector("canvas")),stats:r.instance&&r.instance.stats?r.instance.stats():null}:null;},textureCache:textureCache};
 install();
 })(typeof window!=="undefined"?window:globalThis);

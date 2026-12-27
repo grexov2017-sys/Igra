@@ -11,7 +11,7 @@ assert.match(engine,/requestAnimationFrame/);
 assert.match(engine,/Raycaster/);
 assert.match(engine,/REVISION!==\"160\"/);
 assert.match(engine,/__UM_THREE_MODULE_URL__/);
-assert.doesNotMatch(engine,/https?:\\/\\//,"3D game engine must not load remote dependencies");
+assert.doesNotMatch(engine,/https?:\/\//,"3D game engine must not load remote dependencies");
 assert.match(html,/engines\\/game-board-3d\\.js/,"main HTML must load the 3D game engine");
 assert.match(build,/game-board-3d\\.js/,"standalone builder must inline the 3D game engine");
 assert.match(build,/threeModuleDataUrl/,"standalone builder must bind the local Three.js r160 module as a data URL");

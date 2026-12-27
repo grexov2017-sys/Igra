@@ -1,10 +1,10 @@
 "use strict";
-assert.match(engine,/target\.style\.setProperty\("position","relative","important"\)/,"all Party 3 panels must establish a positioned host containing block");
-assert.match(engine,/parentRect\.width>=100&&parentRect\.height>=120/,"Party 3 host must recover dimensions from its live panel");
-assert.match(engine,/targetStyles\[k\].*isolation/);
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),root=path.resolve(__dirname,"..");
 const engine=fs.readFileSync(path.join(root,"engines/game-party3-3d.js"),"utf8"),html=fs.readFileSync(path.join(root,"Hello World.html"),"utf8"),builder=fs.readFileSync(path.join(root,"scripts/build-standalone.cjs"),"utf8"),party2=fs.readFileSync(path.join(root,"engines/game-party2-3d.js"),"utf8"),extra=fs.readFileSync(path.join(root,"games/extra-games.js"),"utf8");
 const kinds=["rebus","anagram","riddles","quiz","pattern","wordsearch","wordle","sudoku","cryptogram","g2048","hanoi","bulls","nono","schulte","stroop","cross","chain","react","coloring"];
+assert.match(engine,/target\.style\.setProperty\("position","relative","important"\)/,"all Party 3 panels must establish a positioned host containing block");
+assert.match(engine,/parentRect\.width>=100&&parentRect\.height>=120/,"Party 3 host must recover dimensions from its live panel");
+assert.match(engine,/targetStyles\[k\].*isolation/);
 assert.match(engine,/revision:"160-party3"/);
 for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)","targetStyles:targetStyles","Math.max(280,Math.min(w.innerWidth||360,480))","rec.ro.observe(host)","style.display!==\"none\"&&style.visibility!==\"hidden\"&&r.width>=100&&r.height>=120"])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
 for(const kind of kinds)assert.ok(engine.includes('"'+kind+'"'),"missing adapter "+kind);

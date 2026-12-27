@@ -49,7 +49,7 @@ assert.match(engine,/if\(kind==="sokoban"\|\|kind==="maze"\)\{var flowWidth=Math
 assert.match(engine,/function mount\(host,kind,target\)/,"Three.js mount retains its live DOM target for recovery after native game redraws");
 assert.ok(engine.includes('if(!host.isConnected&&stateRef){var liveTarget=getBoard(kind,stateRef);if(liveTarget&&liveTarget.isConnected){target=liveTarget;target.appendChild(host);resize();if(dataRef&&models===0)draw(dataRef);}}'),"animation loop resolves the current native game root after a full root replacement");
 assert.match(engine,/api=createScene\(T,host,kind,target\)/);
-assert.match(engine,/if\(!host\.isConnected&&target&&target\.isConnected\)\{target\.appendChild\(host\);resize\(\);if\(dataRef&&models===0\)draw\(dataRef\);\}/,"Party 2 animation loop reattaches a host removed by a native game redraw and rebuilds missing models");
+assert.ok(engine.includes('if(!host.isConnected&&stateRef){var liveTarget=getBoard(kind,stateRef);if(liveTarget&&liveTarget.isConnected){target=liveTarget;target.appendChild(host);resize();if(dataRef&&models===0)draw(dataRef);}}'),"Party 2 animation loop resolves and reattaches to the current native game root after a redraw");
 assert.match(engine,/return\{host:host,ready:ready/,"scene instance exposes its host for browser diagnostics");
 assert.match(engine,/active\.delete\(rec\);if\(S&&records\.get\(S\)===rec\)records\.delete\(S\);/,"destroyed scene records are removed so a later native redraw cannot reattach a dead renderer host");
 assert.ok(engine.includes('(kind==="bubbles"||kind==="sokoban"||kind==="maze"||kind==="tetris")&&attempt===0'),"Tetris, Bubbles, Sokoban and Maze must retry live target binding while replaceable roots settle");

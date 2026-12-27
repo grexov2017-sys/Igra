@@ -29,7 +29,7 @@ const {chromium}=require("playwright");
    const normalized=window.UMParty2Scene.normalize(kind,S);
    if(!normalized||!(normalized.rows>0&&normalized.cols>0)&&!(normalized.items&&normalized.items.length))throw new Error("live state adapter returned no board data for "+kind);
    const host=document.querySelector('[data-um-p2-host="'+kind+'"]'),canvas=host&&host.querySelector("canvas.um-p2-3d-canvas");
-   if(!host||!canvas||canvas.width<100||canvas.height<80)throw new Error("invalid 3D canvas for "+kind);
+   if(!host||!canvas||canvas.width<100||canvas.height<80)throw new Error("invalid 3D canvas for "+kind+": "+JSON.stringify({host:!!host,canvas:!!canvas,width:canvas&&canvas.width,height:canvas&&canvas.height,rect:host&&host.getBoundingClientRect().toJSON(),parent:host&&host.parentElement&&host.parentElement.getBoundingClientRect().toJSON(),stats:stats}));
    if(kind==="tetris"){const r=host.parentElement&&host.parentElement.getBoundingClientRect();if(!r||r.width<100||r.height<180)throw new Error("Tetris 3D host must attach to a measurable mobile game container: "+JSON.stringify({rect:r&&{width:r.width,height:r.height},root:S.ui.root&&S.ui.root.getBoundingClientRect().toJSON(),wrap:S.ui.wrap&&S.ui.wrap.getBoundingClientRect().toJSON(),grid:S.ui.grid&&S.ui.grid.getBoundingClientRect().toJSON()}));}
    if(getComputedStyle(canvas).pointerEvents!=="none")throw new Error("3D canvas intercepts native touch input for "+kind);
    const target=host.parentElement;

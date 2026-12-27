@@ -118,7 +118,7 @@ function createScene(T,host,kind,onCell,options){
   }
   paintMarks();
  }
- function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();var extent=Math.max(gridRows,gridCols);camera.position.y=kind==="solitaire"?Math.max(14,extent*1.05):kind==="backgammon"?18:Math.max(7,w/55,extent*.92);camera.position.z=kind==="solitaire"?extent*.95:kind==="backgammon"?13.5:Math.max(8,extent*.9);camera.lookAt(0,0,0);}
+ function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();var extent=Math.max(gridRows,gridCols);camera.position.y=kind==="solitaire"?Math.max(14,extent*1.05):kind==="backgammon"?18:Math.max(7,w/55,extent*1.15);camera.position.z=kind==="solitaire"?extent*.95:kind==="backgammon"?13.5:Math.max(8,extent*1.1);camera.lookAt(0,0,0);}
  function pick(e){var r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);var hit=ray.intersectObjects(cells,false)[0];if(hit&&onCell)onCell(hit.object.userData.cell,e);}
  function frame(t){if(disposed)return;raf=requestAnimationFrame(frame);var sec=t*.001;animated.forEach(function(a){a.obj.position.y=a.base+Math.sin(sec*1.6+a.phase)*.025;a.obj.rotation.y=Math.sin(sec*.5+a.phase)*.025;});renderer.render(scene,camera);}
  build();resize();renderer.domElement.addEventListener("pointerup",pick);ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;if(ro)ro.observe(host);else window.addEventListener("resize",resize);raf=requestAnimationFrame(frame);

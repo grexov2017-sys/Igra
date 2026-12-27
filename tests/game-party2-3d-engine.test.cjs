@@ -31,6 +31,8 @@ assert.match(engine,/G\.draw=function\(S\)/);
 assert.match(engine,/G\.sync=function\(S\)/);
 assert.match(engine,/pointer-events:none/);
 assert.match(engine,/function getBoard\(kind,S\)/);
+assert.match(engine,/var gameState=kind==="maze"&&S&&S\.mz\?S\.mz:S,ui=gameState&&gameState\.ui/,"Maze resolves its nested S.mz UI root when the game API receives the outer Play state");
+assert.match(engine,/var mazeState=S&&S\.mz\?S\.mz:S,mg=arr\(mazeState\.g\)/,"Maze normalization reads its nested generated grid, trail, player and exit from S.mz");
 assert.match(engine,/starts=\[rootTarget,ui&&ui\.wrap,ui&&ui\.board,ui&&ui\.stage,el&&el\.parentElement\]/,"Sokoban and Maze must search visible, measurable panel ancestors instead of mounting on a zero-sized root");
 assert.match(engine,/cs\.display!=="none"&&cs\.visibility!=="hidden"&&nr\.width>=100&&nr\.height>=180/);
 assert.doesNotMatch(engine,/if\(rootTarget&&rootTarget\.nodeType===1&&rootTarget\.isConnected[^;]*return rootTarget/);

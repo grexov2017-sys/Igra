@@ -15,7 +15,7 @@ var records=new WeakMap(),active=new Set(),THREE_READY=null,installAttempts=0;
 function num(v,d){v=Number(v);return Number.isFinite(v)?v:(d||0);}
 function arr(v){return Array.isArray(v)?v:[];}
 function getBoard(kind,S){
- var ui=S&&S.ui;
+ var gameState=kind==="maze"&&S&&S.mz?S.mz:S,ui=gameState&&gameState.ui;
  if(kind==="gems")return ui&&(ui.stage||ui.board||ui.wrap||ui.root)||document.getElementById("game-crystals-root");
  if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
@@ -68,11 +68,11 @@ function normalize(kind,S){
   d.items.push({type:"player",r:num(S.pr),c:num(S.pc)});
   d.extra={moves:num(S.moves),pushes:num(S.pushes),solved:!!S.won};
  }else if(kind==="maze"){
-  var mg=arr(S.g);d.rows=num(S.n,mg.length);d.cols=num(S.n,mg.length);
+  var mazeState=S&&S.mz?S.mz:S,mg=arr(mazeState.g);d.rows=num(mazeState.n,mg.length);d.cols=num(mazeState.n,mg.length);
   for(r=0;r<d.rows;r++)for(c=0;c<d.cols;c++){if(mg[r]&&mg[r][c]===1)d.items.push({type:"wall",r:r,c:c});}
-  Object.keys(S.trail||{}).forEach(function(k){var a=k.split(",").map(Number);d.items.push({type:"trail",r:a[0],c:a[1]});});
-  d.items.push({type:"exit",r:num(S.er),c:num(S.ec)});d.items.push({type:"player",r:num(S.pr),c:num(S.pc)});
-  d.extra={moves:num(S.moves),fog:!!S.fog,visited:Object.keys(S.visited||{}).length,hints:arr(S.hintCells).length};
+  Object.keys(mazeState.trail||{}).forEach(function(k){var a=k.split(",").map(Number);d.items.push({type:"trail",r:a[0],c:a[1]});});
+  d.items.push({type:"exit",r:num(mazeState.er),c:num(mazeState.ec)});d.items.push({type:"player",r:num(mazeState.pr),c:num(mazeState.pc)});
+  d.extra={moves:num(mazeState.moves),fog:!!mazeState.fog,visited:Object.keys(mazeState.visited||{}).length,hints:arr(mazeState.hintCells).length};
  }else if(kind==="celted"){
   var hex=arr(S.cells),tiles=arr(S.tiles);d.rows=d.cols=Math.max(3,Math.ceil(Math.sqrt(hex.length)));
   hex.forEach(function(cell,i){var tile=tiles[i]||{};d.items.push({type:"hex",id:num(cell.id,i),q:num(cell.q),r:num(cell.r),mask:num(tile.mask),rotation:num(tile.rotation),selected:S.selected===i,target:!!(S.showGuide&&S.target&&S.target[i])});});

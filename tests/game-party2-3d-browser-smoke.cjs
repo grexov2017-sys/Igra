@@ -22,6 +22,7 @@ const {chromium}=require("playwright");
    const S=A.Play.state;
    /* The bubble board is created by the game's draw handler; startFree may publish state before its first DOM mount. Mount it explicitly before asserting the live board/host contract. */
    if(kind==="bubbles"&&typeof A.G[kind].draw==="function")A.G[kind].draw(S);
+   if(kind==="maze"&&typeof A.G[kind].draw==="function")A.G[kind].draw(S);
    for(let i=0;i<100;i++){window.UMParty2Scene.refresh();if(S.__umP2Scene)break;await sleep(50);}
    if(!S.__umP2Scene)throw new Error("live 3D adapter did not attach to "+kind);
    let instance=S.__umP2Scene;await instance.ready;

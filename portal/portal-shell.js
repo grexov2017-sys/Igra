@@ -174,8 +174,8 @@ planned.forEach(function(g){var item=el("article","um-family-game planned");item
 r.appendChild(pg);
 var note=card("um-family-note");note.innerHTML='<b>Как будет работать игра на расстоянии</b><p>Комнаты по коду или ссылке, приглашения, восстановление партии после обрыва связи и проверка каждого хода сервером. Пока серверная версия не подключена, мы честно показываем только локальные запуски.</p>';r.appendChild(note);
 }
-function games(){
-if(oldGames)oldGames();
+function games(skipLegacy){
+if(!skipLegacy&&oldGames)oldGames();
 var catalogKeys=W.ORDER.slice();Object.keys(W.META).forEach(function(k){if(catalogKeys.indexOf(k)<0)catalogKeys.push(k);});
 var r=frame("games"),box=card();
 box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+catalogKeys.length+' игр</span>'));
@@ -189,6 +189,16 @@ if(!list.children.length){var empty=el("div","um-empty","Ничего не на�
 }
 drawList();
 }
+W.UMPortalShell.openCatalog=function(){
+try{if(W.UMRealismEngine&&W.UMRealismEngine.stopWinterGameStage)W.UMRealismEngine.stopWinterGameStage();}catch(e){}
+try{P.state=null;P.stateType=null;P.lock=false;P._won=false;}catch(e){}
+try{D.body.classList.remove("fs","um-game-immersive");D.body.classList.add("um-portal-on");D.body.setAttribute("data-game","menu");}catch(e){}
+try{var stage=D.getElementById("stage");if(stage){stage.setAttribute("data-lock","0");stage.innerHTML="";stage.scrollTop=0;}}catch(e){}
+try{var hud=D.getElementById("hud"),dock=D.getElementById("dock");if(hud)hud.classList.remove("on");if(dock)dock.classList.remove("on");D.querySelectorAll(".ov.on").forEach(function(o){o.classList.remove("on");});}catch(e){}
+try{if(D.fullscreenElement&&D.exitFullscreen)D.exitFullscreen().catch(function(){});}catch(e){}
+try{if(W.FX&&W.FX.clear)W.FX.clear();if(W.Music&&W.Music.forKey)W.Music.forKey("menu");}catch(e){}
+W.UMPortalShell.resetCatalog();games(true);
+};
 function shop(){
 var r=frame("shop"),c=card(),tab="Темы";
 var cats=["Темы","Шахматные доски","Фигуры","Аватары","Рамки","Победы"];

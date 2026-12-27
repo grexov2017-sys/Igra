@@ -191,7 +191,6 @@ if(!list.children.length){var empty=el("div","um-empty","Ничего не на�
 drawList();
 }
 W.UMPortalShell.openCatalog=function(){
-try{if(W.UMRealismEngine&&W.UMRealismEngine.stopWinterGameStage)W.UMRealismEngine.stopWinterGameStage();}catch(e){}
 try{P.state=null;P.stateType=null;P.lock=false;P._won=false;}catch(e){}
 try{D.body.classList.remove("fs","um-game-immersive");D.body.classList.add("um-portal-on");D.body.setAttribute("data-game","menu");}catch(e){}
 try{var stage=D.getElementById("stage");if(stage){stage.setAttribute("data-lock","0");stage.innerHTML="";stage.scrollTop=0;}}catch(e){}

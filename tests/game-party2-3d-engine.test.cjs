@@ -31,6 +31,9 @@ assert.match(engine,/cs\.display!=="none"&&cs\.visibility!=="hidden"&&nr\.width>
 assert.doesNotMatch(engine,/if\(rootTarget&&rootTarget\.nodeType===1&&rootTarget\.isConnected[^;]*return rootTarget/);
 assert.match(engine,/if\(stage&&candidate&&candidate\.nodeType===1\).*stage\.appendChild\(candidate\)/);
 assert.match(engine,/measured\.width<100\|\|measured\.height<180/);
+assert.match(engine,/target\.style\.setProperty\("position","relative","important"\)/,"all Party 2 panels must establish a positioned host containing block");
+assert.match(engine,/parentRect\.width>=100&&parentRect\.height>=180/,"Party 2 host must recover dimensions from its live panel");
+assert.match(engine,/host\.style\.setProperty\("width","100%","important"\)/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);
 assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui.root&&ui.root\.parentElement,ui&&ui.root,ui&&ui\.wrap,ui&&ui\.grid\]/);
 assert.match(engine,/if\(kind==="tetris"\).*setProperty\("width","100%","important"\).*setProperty\("min-width","280px","important"\).*setProperty\("min-height","360px","important"\)/);

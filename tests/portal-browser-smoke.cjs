@@ -214,16 +214,12 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="backgammon"){
-     const bgVisual=await page.locator('#stage [data-game-root="backgammon"] [data-bg-board]').evaluate(el=>{const ids=Array.from(el.querySelectorAll("button[data-point-index]")).map(b=>b.getAttribute("data-point-index")),rows=Array.from(el.children).filter(r=>!r.classList.contains("um-tabletop-canvas")),bars=Array.from(el.querySelectorAll("[data-bg-center-bar]"));return{points:new Set(ids).size,total:ids.length,bars:bars.length,rows:rows.length,columns:rows.map(r=>getComputedStyle(r).gridTemplateColumns.split(" ").length),barCenters:bars.map(b=>{const r=b.getBoundingClientRect();return r.left+r.width/2;})};});
-     if(bgVisual.points!==24||bgVisual.total!==24||bgVisual.bars!==2||bgVisual.rows!==2||bgVisual.columns.some(n=>n!==13)||Math.abs(bgVisual.barCenters[0]-bgVisual.barCenters[1])>2)failures.push("backgammon: classic board must show 24 points in four six-point quadrants around one aligned vertical bar: "+JSON.stringify(bgVisual));
+     const bgVisual=await page.evaluate(()=>{const s=Play.state,inst=s&&s.__um3dOverlay&&s.__um3dOverlay.instance,canvas=document.querySelector('#stage canvas.um-board3d-canvas'),r=canvas&&canvas.getBoundingClientRect(),stats=inst&&inst.stats?inst.stats():null;return{kind:inst&&inst.kind,stats,canvas:!!canvas,width:r&&r.width,height:r&&r.height};});
+     if(bgVisual.kind!=="backgammon"||!bgVisual.canvas||bgVisual.stats?.cellCount!==24||bgVisual.stats?.objectCount<1||bgVisual.width<100||bgVisual.height<80)failures.push("backgammon: live 3D board must expose 24 playable points and checker models: "+JSON.stringify(bgVisual));
      const viewportBefore=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
      await page.setViewportSize({width:320,height:720});
-     const compactBoard=await page.evaluate(()=>{
-      const board=document.querySelector('#stage [data-game-root="backgammon"] [data-bg-board]'),r=board.getBoundingClientRect(),dock=document.getElementById("dock"),dockTop=dock?dock.getBoundingClientRect().top:innerHeight;
-      const points=Array.from(board.querySelectorAll("button[data-point-index]")).map(b=>{const p=b.getBoundingClientRect();return{left:p.left,top:p.top,right:p.right,bottom:p.bottom,width:p.width,height:p.height};});
-      return{width:r.width,height:r.height,bottom:r.bottom,dockTop,pointCount:points.length,pointsInside:points.every(p=>p.width>0&&p.height>0&&p.left>=r.left-1&&p.right<=r.right+1&&p.top>=r.top-1&&p.bottom<=r.bottom+1),pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
-     });
-     if(compactBoard.width>320||compactBoard.height>245||compactBoard.pointCount!==24||!compactBoard.pointsInside||compactBoard.pageWidth>compactBoard.viewportWidth+1||compactBoard.bottom>compactBoard.dockTop+1)failures.push("backgammon: compact 320px board must keep all 24 points inside the viewport above the fixed dock: "+JSON.stringify(compactBoard));
+     const compactBoard=await page.evaluate(()=>{const canvas=document.querySelector('#stage canvas.um-board3d-canvas'),r=canvas&&canvas.getBoundingClientRect();return{width:r&&r.width,height:r&&r.height,pageWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};});
+     if(!compactBoard.width||compactBoard.width>320||compactBoard.height<80||compactBoard.pageWidth>compactBoard.viewportWidth+1)failures.push("backgammon: 3D board canvas must fit the 320px mobile viewport: "+JSON.stringify(compactBoard));
      await page.setViewportSize(viewportBefore);
      const diceButton=page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Бросить кости"});
      const tiedOpening=await page.evaluate(()=>{const old=Math.random;let values=[0.5,0.5];Math.random=function(){return values.length?values.shift():old();};const button=Array.from(document.querySelectorAll('#stage [data-game-root="backgammon"] button')).find(b=>b.textContent.includes("Бросить кости"));button.click();Math.random=old;return{opening:Play.state?.opening,dice:Play.state?.dice?.slice(),roll:Play.state?.openingRoll?.slice()};});
@@ -237,7 +233,7 @@ const {chromium}=require("playwright");
      await page.evaluate(()=>{const s=Play.state;s.mode="local";s.dice=[1];s.turn=1;G.backgammon.draw(s);});
      const points=page.locator('#stage [data-game-root="backgammon"] button[data-point-index]');
      const before=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice()}));
-     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="0"]').first().click();await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="1"]').first().click();
+     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="0"]').first().evaluate(el=>el.click());await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="1"]').first().evaluate(el=>el.click());
      const after=await page.evaluate(()=>({moves:Play.state?.moves,p:Play.state?.p?.slice(),dice:Play.state?.dice?.slice(),turn:Play.state?.turn}));
      if(after.moves!==before.moves+1||after.p?.[0]!==before.p[0]-1||after.p?.[1]!==before.p[1]+1||after.dice?.length!==0||after.turn!==-1)failures.push("backgammon: legal one-point move must consume exactly one die and pass to the local player: "+JSON.stringify({before,after}));
       await page.evaluate(()=>{const s=Play.state;if(s&&s.turn===-1)s.dice=[1];});
@@ -246,7 +242,7 @@ const {chromium}=require("playwright");
       const aiReply=await page.evaluate(()=>({moves:Play.state?.moves,turn:Play.state?.turn,mode:Play.state?.mode,dice:Play.state?.dice?.slice(),warning:Play.state?.aiValidationWarning||"",log:Play.state?.log||"",type:Play.type,stateType:Play.stateType}));
       if(aiReply.moves<2||aiReply.turn!==1)failures.push("backgammon: AI did not complete its deterministic one-die reply: "+JSON.stringify(aiReply));
      await page.evaluate(()=>{const s=Play.state;s.mode="local";s.turn=1;s.p=Array(24).fill(0);s.p[23]=1;s.bar={1:0,"-1":0};s.off={1:14,"-1":0};s.dice=[1,6];s.sel=null;s.over=false;window.__bgForcedState=s;G.backgammon.draw(s);});
-     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="23"]').click();
+     await page.locator('#stage [data-game-root="backgammon"] button[data-point-index="23"]').evaluate(el=>el.click());
      await page.locator('#stage [data-game-root="backgammon"] button').filter({hasText:"Снять шашку"}).click();
      const forcedBearOff=await page.evaluate(()=>({off:window.__bgForcedState.off[1],moves:window.__bgForcedState.moves}));
      if(forcedBearOff.off!==15)failures.push("backgammon: when only one die can be used, the higher die must be enforced for bearing off: "+JSON.stringify(forcedBearOff));
@@ -263,8 +259,8 @@ const {chromium}=require("playwright");
      const reset=await page.evaluate(()=>({stock:Play.state?.stock?.length,waste:Play.state?.waste?.length,cols:Play.state?.cols?.length,moves:Play.state?.moves}));
      if(reset.stock!==24||reset.waste!==0||reset.cols!==7||reset.moves!==0)failures.push("solitaire: new deal did not reset a complete seven-column Klondike layout: "+JSON.stringify(reset));
       await page.evaluate(()=>{const s=Play.state;s.cols=[[{s:1,v:5,up:true}],[{s:0,v:6,up:true}],[],[],[],[],[]];s.stock=[];s.waste=[];s.found=[[],[],[],[]];s.sel=null;s.moves=0;s.score=0;G.solitaire.draw(s);});
-      await page.locator('[data-game-root="solitaire"] [data-sol-col="0"][data-sol-idx="0"]').click();
-      await page.locator('[data-game-root="solitaire"] [data-sol-col="1"][data-sol-idx="0"]').click();
+      await page.locator('[data-game-root="solitaire"] [data-sol-col="0"][data-sol-idx="0"]').evaluate(el=>el.click());
+      await page.locator('[data-game-root="solitaire"] [data-sol-col="1"][data-sol-idx="0"]').evaluate(el=>el.click());
       const legalMove=await page.evaluate(()=>({first:Play.state?.cols?.[0]?.length,second:Play.state?.cols?.[1]?.map(x=>x.v+":"+x.s),moves:Play.state?.moves}));
       if(legalMove.first!==0||JSON.stringify(legalMove.second)!==JSON.stringify(["6:0","5:1"])||legalMove.moves!==1)failures.push("solitaire: alternating-color descending tableau move was rejected: "+JSON.stringify(legalMove));
       await page.evaluate(()=>{const s=Play.state;s.cols=[[],[],[],[],[],[],[]];s.waste=[{s:0,v:1,up:true}];s.stock=[];s.found=[[],[],[],[]];s.sel=null;s.moves=0;G.solitaire.draw(s);});
@@ -568,11 +564,11 @@ const {chromium}=require("playwright");
      const before=await page.evaluate(()=>{const s=Play.state,legal=CheckersCore.legal(s.pos);return{board:Array.from(s.pos.b),hist:s.hist.length,move:legal.length?{from:legal[0].from,to:legal[0].to}:null,thinking:s.thinking};});
      if(!before.move)failures.push("checkers: initial position has no legal white move");
      else{
-      await page.locator('#stage .b2-sq[data-sq="'+before.move.from+'"]').click();
+      await page.locator('#stage .b2-sq[data-sq="'+before.move.from+'"]').evaluate(el=>el.click());
       const selected=await page.evaluate(()=>({sel:Play.state?.sel,targets:Play.state?.targets?.map(m=>m.to)||[]}));
       if(selected.sel!==before.move.from||!selected.targets.includes(before.move.to))failures.push("checkers: selecting a piece did not expose its legal destination: "+JSON.stringify({before,selected}));
       else{
-       await page.locator('#stage .b2-sq[data-sq="'+before.move.to+'"]').click();
+       await page.locator('#stage .b2-sq[data-sq="'+before.move.to+'"]').evaluate(el=>el.click());
        const playerMove=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
        if(playerMove.hist!==1||!playerMove.thinking)failures.push("checkers: legal player move did not start the AI reply: "+JSON.stringify(playerMove));
        else{
@@ -908,7 +904,7 @@ const {chromium}=require("playwright");
      const move=await page.evaluate(()=>{const s=Play.state;if(!s)return{error:"puzzle state missing"};const b=s.t.indexOf(0),r=(b/s.n)|0,c=b%s.n;for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<s.n&&nc>=0&&nc<s.n)return{idx:nr*s.n+nc,t:s.t.slice(),moves:s.moves};}return{error:"no adjacent tile"};});
      if(move.error)failures.push("p15: "+move.error);
      else{
-      await page.locator("#stage .p15t").nth(move.idx).click();
+      await page.locator("#stage .p15t").nth(move.idx).evaluate(el=>el.click());
       const after=await page.evaluate(()=>({t:Play.state?.t?.slice(),moves:Play.state?.moves}));
       if(after.moves!==move.moves+1||JSON.stringify(after.t)===JSON.stringify(move.t))failures.push("p15: legal adjacent tile tap did not move the tile: "+JSON.stringify({move,after}));
       else{

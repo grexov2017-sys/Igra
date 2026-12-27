@@ -71,7 +71,7 @@ function mount(host,kind){
    if(dead)return;clear();var R=Math.max(1,state.rows||8),C=Math.max(1,state.cols||8),sx=Math.min(1.05,9/C),sz=Math.min(1.05,6/R);
    var base=new T.Mesh(new T.BoxGeometry(C*sx+.45,.32,R*sz+.45),wood);base.position.y=-.2;add(base,0,0,0);
    for(var r=0;r<R;r++)for(var c=0;c<C;c++){var v=state.grid&&state.grid[r]?state.grid[r][c]:0,cell=new T.Mesh(new T.BoxGeometry(sx*.94,.08,sz*.94),((r+c)%2)?felt:wood);cell.position.set((c-(C-1)/2)*sx,.02,(r-(R-1)/2)*sz);group.add(cell);
-    if(v!==0&&v!==null&&v!==undefined&&v!==false&&v!==" "){var color=kind==="gems"?gems[Math.abs(Number(v)||0)%gems.length]:kind==="bubbles"?gems[Math.abs(Number(v)||0)%gems.length]:kind==="tetris"||kind==="block"?gems[(Math.abs(Number(v)||1)-1)%gems.length]:metal;
+    var empty=kind==="gems"||kind==="bubbles"?(v===null||v===undefined||v===false||v===" "||v===-1):(v===0||v===null||v===undefined||v===false||v===" ");if(!empty){var color=kind==="gems"||kind==="bubbles"?gems[Math.abs(Number(v)||0)%gems.length]:kind==="tetris"||kind==="block"?gems[(Math.abs(Number(v)||1)-1)%gems.length]:metal;
      var geo=kind==="gems"?new T.OctahedronGeometry(.34,1):kind==="bubbles"?new T.SphereGeometry(.31,18,14):new T.BoxGeometry(sx*.72,.22,sz*.72);
      var token=new T.Mesh(geo,color);token.position.set(cell.position.x,.2,cell.position.z);add(token,token.position.x,token.position.y,token.position.z);
     }

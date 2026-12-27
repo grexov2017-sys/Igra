@@ -37,7 +37,7 @@ assert.match(engine,/host\.style\.setProperty\("width","100%","important"\)/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);
 assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui.root&&ui.root\.parentElement,ui&&ui.root,ui&&ui\.wrap,ui&&ui\.grid\]/);
 assert.match(engine,/if\(kind==="tetris"\).*setProperty\("width","100%","important"\).*setProperty\("min-width","280px","important"\).*setProperty\("min-height","360px","important"\)/);
-assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\);if\(kind==="block"&&\(w<100\|\|h<180\)\)/);
+assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\),parent=host\.parentElement,parentRect=parent&&parent\.getBoundingClientRect\(\);if\(\(w<100\|\|h<180\)&&parentRect&&parentRect\.width>=100&&parentRect\.height>=180\)/);
 assert.match(engine,/requestAnimationFrame\(settle\);requestAnimationFrame\(function\(\)\{requestAnimationFrame\(settle\);\}\)/);
 assert.match(engine,/kind==="block"&&dataRef&&models===0\)draw\(dataRef\)/);
 assert.match(engine,/if\(kind==="tetris"\)return S&&S\.ui&&S\.ui\.grid&&target===S\.ui\.grid\?Array\.prototype\.slice\.call\(S\.ui\.grid\.children\)/);

@@ -16,8 +16,8 @@ function num(v,d){v=Number(v);return Number.isFinite(v)?v:(d||0);}
 function arr(v){return Array.isArray(v)?v:[];}
 function getBoard(kind,S){
  var ui=S&&S.ui;
- if(kind==="gems")return ui&&(ui.board||ui.wrap);
- if(kind==="matches")return ui&&(ui.board||ui.root&&ui.root.querySelector(".mboard"));
+ if(kind==="gems")return ui&&(ui.stage||ui.board||ui.wrap||ui.root)||document.getElementById("game-crystals-root");
+ if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
  if(kind==="snake")return ui&&ui.cv&&ui.cv.parentNode;
  if(kind==="tetris")return ui&&(ui.grid||ui.wrap);

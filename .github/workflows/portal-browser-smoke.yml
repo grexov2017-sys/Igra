@@ -21,6 +21,7 @@ on:
       - tests/matches-results.test.cjs
       - tests/standalone-build.test.cjs
       - tests/standalone-browser-smoke.cjs
+      - tests/game-board-3d-browser-smoke.cjs
       - tests/memory-lifecycle.test.cjs
       - tests/memory-rules.test.js
       - scripts/**

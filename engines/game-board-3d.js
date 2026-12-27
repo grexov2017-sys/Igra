@@ -151,16 +151,20 @@ function wrapDraw(kind,findBoard,mapState,onCell,options){
  G.draw=function(S){var out=draw.apply(this,arguments);try{var board=findBoard(S);if(board)makeOverlay(kind,S,board,mapState(S),idx=>onCell(S,idx),typeof options==="function"?options(S):options||{});}catch(e){if(root.console)console.warn("3D adapter",kind,e);}return out;};
  G.stop=function(S){if(S&&S.__um3dOverlay)S.__um3dOverlay.destroy();if(stop)return stop.apply(this,arguments);};
 }
+function wrapSync(kind,findBoard,mapState,onCell,options){
+ var G=root.G&&root.G[kind];if(!G||typeof G.sync!=="function"||G.__um3dSyncWrapped)return;
+ G.__um3dSyncWrapped=true;var sync=G.sync;
+ G.sync=function(S){var out=sync.apply(this,arguments);try{var board=findBoard(S);if(board)makeOverlay(kind,S,board,mapState(S),idx=>onCell(S,idx),typeof options==="function"?options(S):options||{});}catch(e){if(root.console)root.console.warn("3D sync adapter",kind,e);}return out;};
+}
 function installAdapters(){
  wrapDraw("backgammon",S=>document.querySelector("#stage .um-bg-board"),S=>({points:S.p||[]}),function(S,i){var b=document.querySelector('#stage .um-bg-board [data-point-index="'+i+'"]');if(b)b.click();});
  wrapDraw("mines",S=>document.querySelector("#stage .mn"),S=>({n:S.n,cells:(S.g||[]).flat().map(c=>({open:!!c.o,flag:!!c.f,mine:!!c.m&&!!c.o,number:c.n}))}),function(S,i){var r=Math.floor(i/S.n),c=i%S.n;if(S.flagMode)root.G.mines.flag(S,r,c);else root.G.mines.open(S,r,c);},S=>({rows:S.n,cols:S.n}));
  wrapDraw("p15",S=>document.querySelector("#stage .p15"),S=>({n:S.n,tiles:S.t||[]}),function(S,i){root.G.p15.move(S,i);},S=>({rows:S.n,cols:S.n}));
- wrapDraw("sea",S=>S.ui&&(S.phase==="setup"?S.ui.my&&S.ui.my.grid:S.ui.en&&S.ui.en.grid),S=>{
-  var side=S.phase==="setup"?S.my:S.en,ships=[];
-  if(S.phase==="setup")(side.ships||[]).forEach(function(sh,i){var cells=sh.cells||[],r=0,c=0;cells.forEach(p=>{r+=p[0];c+=p[1];});if(cells.length){r/=cells.length;c/=cells.length;}ships.push({index:i,length:sh.size,x:c-4.5,z:r-4.5,rotation:sh.hor?0:Math.PI/2});});
-  var shots=[];for(var r=0;r<10;r++)for(var c=0;c<10;c++){var v=side.shots&&side.shots[r]?side.shots[r][c]:0;if(v)shots.push({index:r*10+c,hit:v===2});}
-  return{ships:ships,shots:shots};
- },function(S,i){root.G.sea.tap(S,S.phase==="setup"?"my":"en",Math.floor(i/10),i%10);},{rows:10,cols:10});
+ var seaBoard=function(S){return S.ui&&(S.phase==="setup"?S.ui.my&&S.ui.my.grid:S.ui.en&&S.ui.en.grid);};
+ var seaState=function(S){var side=S.phase==="setup"?S.my:S.en,ships=[];if(S.phase==="setup")(side.ships||[]).forEach(function(sh,i){var cells=sh.cells||[],r=0,c=0;cells.forEach(p=>{r+=p[0];c+=p[1];});if(cells.length){r/=cells.length;c/=cells.length;}ships.push({index:i,length:sh.size,x:c-4.5,z:r-4.5,rotation:sh.hor?0:Math.PI/2});});var shots=[];for(var r=0;r<10;r++)for(var c=0;c<10;c++){var v=side.shots&&side.shots[r]?side.shots[r][c]:0;if(v)shots.push({index:r*10+c,hit:v===2});}return{ships:ships,shots:shots};};
+ var seaCell=function(S,i){root.G.sea.tap(S,S.phase==="setup"?"my":"en",Math.floor(i/10),i%10);};
+ wrapDraw("sea",seaBoard,seaState,seaCell,{rows:10,cols:10});
+ wrapSync("sea",seaBoard,seaState,seaCell,{rows:10,cols:10});
  wrapDraw("solitaire",S=>{var b=document.querySelector("#stage [data-sol-col]");return b&&b.parentNode&&b.parentNode.parentNode;},S=>{
   var cards=[];(S.cols||[]).forEach((col,c)=>col.forEach((card,row)=>cards.push({col:c,row:row,stack:row,face:!!card.up,suit:["♠","♥","♣","♦"][card.s],value:card.v===1?"A":card.v===11?"J":card.v===12?"Q":card.v===13?"K":String(card.v),cell:row*7+c})));
   return{cards:cards};

@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const src=fs.readFileSync("games/extra-games.js","utf8"),portalShell=fs.readFileSync("portal/portal-shell.js","utf8"),st=src.indexOf("G.durak={"),en=src.indexOf("\n};",st);
-assert.ok(portalShell.includes("function games(skipLegacy){\\nif(skipLegacy!==true&&oldGames)oldGames();"),"click event objects must not bypass normal legacy cleanup");assert.ok(portalShell.includes("W.UMPortalShell.openCatalog=function(){")&&portalShell.includes("W.UMPortalShell.resetCatalog();games(true);"),"direct Durak return must bypass only the duplicate legacy render");
+assert.ok(portalShell.includes("function games(skipLegacy){\nif(skipLegacy!==true&&oldGames)oldGames();"),"click event objects must not bypass normal legacy cleanup");assert.ok(portalShell.includes("W.UMPortalShell.openCatalog=function(){")&&portalShell.includes("W.UMPortalShell.resetCatalog();games(true);"),"direct Durak return must bypass only the duplicate legacy render");
 assert.ok(st>=0&&en>st);const adapter=src.slice(st,en+3),html=fs.readFileSync("games/durak-vip.html","utf8");
 assert.ok(html.includes('<script src="durak-rules.js"></script>'));
 assert.ok(html.includes("new THREE.WebGLRenderer")&&html.includes("THREE.MeshPhysicalMaterial")&&html.includes("THREE.PCFSoftShadowMap"));

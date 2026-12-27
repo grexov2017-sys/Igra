@@ -28,6 +28,7 @@ assert.doesNotMatch(engine,/function blockHostSize\(target\)\{var cell=target&&t
 assert.match(engine,/function attach\(kind,S\)/);
 const browserSmoke=fs.readFileSync(path.join(root,"tests/game-party2-3d-browser-smoke.cjs"),"utf8");
 assert.match(browserSmoke,/let liveHost=instance\.host\|\|document\.querySelector/,"Party 2 browser smoke must validate the exact host exposed by the active scene instance and wait for it to be reattached");
+assert.match(browserSmoke,/!liveStage\.contains\(liveHost\.parentElement\)/,"Party 2 smoke retries rebinding when a connected host belongs to a stale game root");
 assert.match(browserSmoke,/adapter published a scene without a live DOM host/,"Party 2 browser smoke must report the affected game and DOM diagnostics instead of throwing on a null host parent");
 assert.match(engine,/S\.__umP2Scene=instance/);
 assert.match(engine,/G\.draw=function\(S\)/);

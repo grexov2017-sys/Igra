@@ -1,6 +1,6 @@
 (function(root){
 "use strict";
-var THREE_URL="__UM_THREE_MODULE_URL__";
+var THREE_URL="__UM_THREE_MODULE_URL__";root.UM_THREE_MODULE_URL=THREE_URL;
 var kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"];
 var textureCache=new Map();
 function canvasTexture(T,kind){

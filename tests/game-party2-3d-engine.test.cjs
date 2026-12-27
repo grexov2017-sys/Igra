@@ -46,6 +46,7 @@ assert.match(engine,/if\(stage&&candidate&&candidate\.nodeType===1\).*stage\.app
 assert.match(engine,/measured\.width<100\|\|measured\.height<180/);
 assert.match(engine,/target\.style\.setProperty\("position","relative","important"\)/,"all Party 2 panels must establish a positioned host containing block");
 assert.match(engine,/parentRect\.width>=100&&parentRect\.height>=180/,"Party 2 host must recover dimensions from its live panel");
+assert.match(browserSmoke,/targetRect\.height<179\.9/,"Browser smoke tolerates subpixel layout rounding at the 180px minimum height boundary");
 assert.match(engine,/host\.style\.setProperty\("width","100%","important"\)/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);
 assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui\.root,ui&&ui\.wrap,ui&&ui\.grid,ui&&ui\.root&&ui\.root\.parentElement\]/,"Tetris mounts inside its replaceable game root, not as a sibling in #stage");

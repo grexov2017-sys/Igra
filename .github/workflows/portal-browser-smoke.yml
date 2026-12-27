@@ -96,6 +96,10 @@ jobs:
         run: PORTAL_FILE="Hello World.html" node tests/game-board-3d-browser-smoke.cjs
       - name: Verify seven Three.js r160 scenes in standalone offline HTML
         run: PORTAL_FILE="dist/Igra-standalone.html" node tests/game-board-3d-browser-smoke.cjs
+      - name: Verify ten Party 2 Three.js r160 scenes in the multi-file portal
+        run: PORTAL_FILE="Hello World.html" node tests/game-party2-3d-browser-smoke.cjs
+      - name: Verify ten Party 2 Three.js r160 scenes in standalone offline HTML
+        run: PORTAL_FILE="dist/Igra-standalone.html" node tests/game-party2-3d-browser-smoke.cjs
       - name: Verify standalone offline bundle and 38 campaign adapters plus Durak 3D
         run: node tests/standalone-browser-smoke.cjs
       - name: Verify mobile multi-file portal and 40 catalogue entries

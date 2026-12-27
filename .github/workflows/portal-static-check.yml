@@ -40,6 +40,8 @@ jobs:
         run: node tests/game-board-3d-engine.test.cjs
       - name: Verify ten Party 2 offline Three.js r160 game scenes
         run: node tests/game-party2-3d-engine.test.cjs
+      - name: Verify nineteen Party 3 offline Three.js r160 game scenes
+        run: node tests/game-party3-3d-engine.test.cjs
       - name: Verify physics collisions, bounds and deterministic lifecycle
         run: node tests/physics-engine.test.cjs
       - name: Verify winter menu realism and wooden holiday controls
@@ -77,6 +79,9 @@ jobs:
           node --check engines/animation-engine.js
           node --check engines/game-board-3d.js
           node --check engines/game-party2-3d.js
+          node --check engines/game-party3-3d.js
+          node --check tests/game-party3-3d-engine.test.cjs
+          node --check tests/game-party3-3d-browser-smoke.cjs
           node --check tests/game-party2-3d-engine.test.cjs
           node --check tests/game-party2-3d-browser-smoke.cjs
           node --check tests/game-board-3d-engine.test.cjs

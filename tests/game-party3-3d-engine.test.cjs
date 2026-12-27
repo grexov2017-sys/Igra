@@ -1,0 +1,14 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),root=path.resolve(__dirname,"..");
+const engine=fs.readFileSync(path.join(root,"engines/game-party3-3d.js"),"utf8"),html=fs.readFileSync(path.join(root,"Hello World.html"),"utf8"),builder=fs.readFileSync(path.join(root,"scripts/build-standalone.cjs"),"utf8"),party2=fs.readFileSync(path.join(root,"engines/game-party2-3d.js"),"utf8"),extra=fs.readFileSync(path.join(root,"games/extra-games.js"),"utf8");
+const kinds=["rebus","anagram","riddles","quiz","pattern","wordsearch","wordle","sudoku","cryptogram","g2048","hanoi","bulls","nono","schulte","stroop","cross","chain","react","coloring"];
+assert.match(engine,/revision:"160-party3"/);
+for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)"])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
+for(const kind of kinds)assert.ok(engine.includes('"'+kind+'"'),"missing adapter "+kind);
+assert.match(html,/<script src="engines\/game-party3-3d\.js"><\/script>/);
+assert.match(builder,/const gameParty3Three=read\("engines\/game-party3-3d\.js"\)/);
+assert.match(builder,/Party 3 Three\.js r160 engine/);
+assert.match(party2,/aria-label\*=пузырькового/);
+assert.match(extra,/liveBoard\.setAttribute\("data-bubble-board","true"\)/);
+assert.match(extra,/p2\.sync\("bubbles",S\)/);
+console.log("Party 3 contract passed: 19 adapters, Three.js r160, PBR/pergamеnt, crystals, particles, teardown and standalone wiring.");

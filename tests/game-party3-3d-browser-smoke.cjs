@@ -1,0 +1,36 @@
+"use strict";
+const {chromium}=require("playwright");
+(async()=>{
+ const file=process.env.PORTAL_FILE||"Hello World.html";
+ const browser=await chromium.launch({headless:true,args:["--enable-webgl","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true}),errors=[];
+ page.on("pageerror",e=>errors.push(String(e)));
+ page.on("requestfailed",r=>{if(/game-party3-3d\.js|three\.module\.js/.test(r.url()))errors.push("Party 3 request failed: "+r.url());});
+ await page.route("**/*",route=>{const u=route.request().url();if(u.startsWith("http://127.0.0.1:8765/")||u.startsWith("data:")||u.startsWith("blob:")||u.startsWith("about:"))return route.continue();return route.abort();});
+ await page.goto("http://127.0.0.1:8765/"+encodeURIComponent(file),{waitUntil:"domcontentloaded",timeout:60000});
+ await page.waitForFunction(()=>window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done&&window.UMParty3Scene&&window.UMParty3Scene.revision==="160-party3",{timeout:45000});
+ await page.evaluate(async()=>await window.UMParty3Scene.ready);
+ const kinds=["rebus","anagram","riddles","quiz","pattern","wordsearch","wordle","sudoku","cryptogram","g2048","hanoi","bulls","nono","schulte","stroop","cross","chain","react","coloring"];
+ const result=await page.evaluate(async kinds=>{
+  const A=window.__UM_DEBUG__,sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+  if(!A||!A.Play||!A.G)throw Error("debug game API unavailable");
+  for(const kind of kinds){
+   A.Play.startFree(kind);
+   for(let i=0;i<100&&(!A.Play.state||(A.Play.stateType||A.Play.type)!==kind);i++)await sleep(50);
+   if(!A.Play.state||(A.Play.stateType||A.Play.type)!==kind)throw Error("game did not start: "+kind);
+   const S=A.Play.state;
+   for(let i=0;i<100;i++){window.UMParty3Scene.refresh();if(S.__umP3Scene)break;await sleep(50);}
+   if(!S.__umP3Scene)throw Error("Party 3 adapter did not attach: "+kind);
+   const scene=S.__umP3Scene;for(let i=0;i<80&&scene.stats().frames<2;i++)await sleep(50);
+   const st=scene.stats(),rect=scene.host.getBoundingClientRect();
+   if(!st.renderer||st.frames<1||st.models<1||st.width<1||st.height<1||rect.width<1||rect.height<1)throw Error("zero-size/empty Party 3 scene: "+kind+" "+JSON.stringify({stats:st,w:rect.width,h:rect.height}));
+   if(getComputedStyle(scene.canvas).pointerEvents!=="none")throw Error("3D layer blocks touch: "+kind);
+   out.push({kind,width:st.width,height:st.height,models:st.models,frames:st.frames});
+  }
+  return out;
+ },kinds);
+ if(result.length!==19)throw Error("Expected 19 Party 3 scenes; got "+result.length);
+ if(errors.length)throw Error("Browser errors: "+errors.join(" | "));
+ console.log("Party 3 mobile browser smoke passed:",JSON.stringify(result));
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

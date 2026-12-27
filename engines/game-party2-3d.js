@@ -109,7 +109,7 @@ function texture(T,kind,seed){
  var t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
 }
 function mount(host,kind){
- var latest=null,api=null,dead=false,ready=import(THREE_URL).then(function(T){if(dead)return null;api=createScene(T,host,kind);if(latest)api.setState(latest);return api;});
+ var latest=null,api=null,dead=false,ready=import(THREE_URL).then(function(T){if(dead)return null;api=createScene(T,host,kind);if(latest)api.setState(latest);if(kind==="block"){var settle=function(){if(dead||!api)return;api.resize();if(latest)api.setState(latest);api.resize();};requestAnimationFrame(settle);requestAnimationFrame(function(){requestAnimationFrame(settle);});}return api;});
  return{ready:ready,setState:function(S){latest=S;if(api)api.setState(S);},resize:function(){if(api)api.resize();},destroy:function(){dead=true;if(api)api.destroy();},stats:function(){return api?api.stats():{kind:kind,models:0,animated:0,particles:0,renderer:false};},get canvas(){return api&&api.canvas||null;}};
 }
 function createScene(T,host,kind){
@@ -267,7 +267,7 @@ function createScene(T,host,kind){
   if(kind==="bubbles"&&dataRef)updateBubbles(stateRef,dataRef);
   if(kind==="jigsaw"&&dataRef)updateJigsaw(stateRef,dataRef);
  }
- function resize(){var rect=host.getBoundingClientRect(),w=Math.floor(rect.width),h=Math.floor(rect.height);if(w<100||h<180)return;renderer.setSize(w,h,false);camera.aspect=w/h;if(kind==="tetris"){camera.position.set(0,0,34);camera.lookAt(0,0,0);}else setCamera(dataRef||{rows:8,cols:8,extra:{}});camera.updateProjectionMatrix();}
+ function resize(){var rect=host.getBoundingClientRect(),w=Math.floor(rect.width),h=Math.floor(rect.height);if(kind==="block"&&(w<100||h<180)){var side=Math.max(120,Math.min((window.innerWidth||352)-32,320));host.style.setProperty("display","block","important");host.style.setProperty("position","absolute","important");host.style.setProperty("width",side+"px","important");host.style.setProperty("height",side+"px","important");host.style.setProperty("min-width",side+"px","important");host.style.setProperty("min-height",side+"px","important");rect=host.getBoundingClientRect();w=Math.max(side,Math.floor(rect.width));h=Math.max(side,Math.floor(rect.height));}if(w<100||h<180)return;renderer.setSize(w,h,false);camera.aspect=w/h;if(kind==="tetris"){camera.position.set(0,0,34);camera.lookAt(0,0,0);}else setCamera(dataRef||{rows:8,cols:8,extra:{}});camera.updateProjectionMatrix();if(kind==="block"&&dataRef&&models===0)draw(dataRef);}
  function frame(ts){if(dead)return;raf=requestAnimationFrame(frame);frames++;if(ts-lastPoll>45&&stateRef){lastPoll=ts;setState(stateRef);}var dt=Math.min(.05,(ts-(frame.last||ts))/1000);frame.last=ts;animated.forEach(function(a){if(!a.obj||!a.obj.parent)return;a.obj.position.y=a.base+Math.sin(ts*.001*a.speed+a.phase)*a.amp;if(a.rot)a.obj.rotation.y+=a.rot*dt;});updateLive();for(var pi=particles.length-1;pi>=0;pi--){var p=particles[pi];p.life-=dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.vy-=1.8*dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);if(p.life<=0){group.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(pi,1);models=Math.max(0,models-1);}}renderer.render(scene,camera);}
  raf=requestAnimationFrame(frame);
  if(typeof ResizeObserver!=="undefined"){resizeObs=new ResizeObserver(resize);resizeObs.observe(host);}else window.addEventListener("resize",resize);

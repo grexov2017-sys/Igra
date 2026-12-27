@@ -1,0 +1,18 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const engine=fs.readFileSync(path.join(__dirname,"..","engines","game-board-3d.js"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"..","Hello World.html"),"utf8");
+const build=fs.readFileSync(path.join(__dirname,"..","scripts","build-standalone.cjs"),"utf8");
+for(const kind of ["chess","checkers","backgammon","solitaire","mines","sea","p15"])assert.ok(engine.includes('"'+kind+'"'),"missing 3D game adapter: "+kind);
+for(const family of ["wood","felt","ivory","metal","water"])assert.ok(engine.includes('"'+family+'"'),"missing procedural PBR texture family: "+family);
+assert.match(engine,/CanvasTexture/);
+assert.match(engine,/MeshStandardMaterial/);
+assert.match(engine,/requestAnimationFrame/);
+assert.match(engine,/Raycaster/);
+assert.match(engine,/REVISION!==\"160\"/);
+assert.match(engine,/__UM_THREE_MODULE_URL__/);
+assert.doesNotMatch(engine,/https?:\\/\\//,"3D game engine must not load remote dependencies");
+assert.match(html,/engines\\/game-board-3d\\.js/,"main HTML must load the 3D game engine");
+assert.match(build,/game-board-3d\\.js/,"standalone builder must inline the 3D game engine");
+assert.match(build,/threeModuleDataUrl/,"standalone builder must bind the local Three.js r160 module as a data URL");
+console.log("Game board 3D engine contracts passed: seven subject scenes, five procedural materials, animated raycast input and offline Three.js r160.");

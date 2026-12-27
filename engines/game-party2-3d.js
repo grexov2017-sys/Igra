@@ -279,7 +279,7 @@ function attach(kind,S){
  if(old)destroyRecord(S,old);
  var targetPosition=target.style.position,targetMinWidth=target.style.minWidth,targetMinHeight=target.style.minHeight;if(!targetPosition||targetPosition==="static")target.style.position="relative";
  if(kind==="tetris"){var tr=target.getBoundingClientRect();if(tr.width<280)target.style.minWidth="280px";if(tr.height<360)target.style.minHeight="360px";}
- var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText="position:absolute;inset:0;width:100%;height:100%;min-height:"+(kind==="tetris"?"360px":"180px")+";min-width:"+(kind==="tetris"?"280px":"0")+";overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
+ var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText=kind==="tetris"?"position:relative;display:block;flex:0 0 360px;width:100%;min-width:280px;height:360px;min-height:360px;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit":"position:absolute;inset:0;width:100%;height:100%;min-height:180px;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
  var hidden=hideNodes(kind,S,target),saved=hidden.map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});
  saved.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});
  target.appendChild(host);var instance=mount(host,kind),rec={target:target,targetPosition:targetPosition,targetMinWidth:targetMinWidth,targetMinHeight:targetMinHeight,host:host,hidden:saved,instance:instance,state:S};records.set(S,rec);active.add(rec);S.__umP2Scene=instance;instance.setState(S);return instance;

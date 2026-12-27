@@ -30,6 +30,7 @@ const {chromium}=require("playwright");
    if(!normalized||!(normalized.rows>0&&normalized.cols>0)&&!(normalized.items&&normalized.items.length))throw new Error("live state adapter returned no board data for "+kind);
    const host=document.querySelector('[data-um-p2-host="'+kind+'"]'),canvas=host&&host.querySelector("canvas.um-p2-3d-canvas");
    if(!host||!canvas||canvas.width<100||canvas.height<80)throw new Error("invalid 3D canvas for "+kind);
+   if(kind==="tetris"&&host.parentElement!==S.ui.root)throw new Error("Tetris 3D host must use the dimensioned game root, not the zero-sized inner board wrapper");
    if(getComputedStyle(canvas).pointerEvents!=="none")throw new Error("3D canvas intercepts native touch input for "+kind);
    const target=host.parentElement;
    if(!target||!target.isConnected)throw new Error("native board host was detached for "+kind);

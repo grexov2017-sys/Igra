@@ -7,7 +7,7 @@ const projectOrigin = "https://imlhbhmnmitryhonbqhl.supabase.co";
 assert.ok(html.includes('http-equiv="Content-Security-Policy"'), "Main game must enforce a resource policy");
 assert.ok(html.includes("connect-src 'self' " + projectOrigin), "Main game must allow only its own origin and the project server for network connections");
 assert.ok(html.includes("img-src 'self' data: blob: " + projectOrigin), "Images must come from the app or the project server");
-assert.ok(html.includes(projectOrigin + "/storage/v1/object/public/game-assets/site/vendor/three-r128.min.js"), "Chess Three.js must load from the project server bucket");
+assert.ok(html.includes("games/vendor/three.module.js") && html.includes("REVISION===\"160\"") && !html.includes("three-r128.min.js"), "Chess Three.js must use the pinned local r160 vendor module without a remote fallback");
 assert.ok(html.includes('function hdURLs(w){var p=hdPath(w);return p?["' + projectOrigin + '/storage/v1/object/public/game-assets/site/"+p]:[];}'), "Rebus 3D images must use the project server bucket only");
 const preStart = html.indexOf("/* UM_PRELOAD v3");
 const preEnd = html.indexOf("</script>", preStart);

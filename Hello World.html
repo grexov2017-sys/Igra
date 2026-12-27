@@ -3929,7 +3929,7 @@ if(this._loading[id]){this._loading[id].push(cb);return;}
 var self=this;this._loading[id]=[cb];
 function done(u){var q=self._loading[id]||[];delete self._loading[id];q.forEach(function(f){try{f(u);}catch(e){}});}
 function tryAt(i){if(i>=URLS.length){libS=3;flush(false);return;}
-import(URLS[i]).then(function(mod){if(mod&&mod.REVISION==="160"&&mod.WebGLRenderer){T3=mod;libS=2;flush(true);}else tryAt(i+1);}).catch(function(){tryAt(i+1);});}
+import(win.UM_THREE_MODULE_URL||URLS[i]).then(function(mod){if(mod&&mod.REVISION==="160"&&mod.WebGLRenderer){T3=mod;libS=2;flush(true);}else tryAt(i+1);}).catch(function(){tryAt(i+1);});}
 /* ---------- текстуры ---------- */
 var TC={};
 var ENV=null;

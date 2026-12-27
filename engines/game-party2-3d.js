@@ -105,9 +105,9 @@ function attach(kind,S){
  if(!rec){
   var host=document.createElement("div");host.className="um-party2-3d-stage";host.setAttribute("data-party2-scene",kind);host.setAttribute("aria-label",kind+" live 3D game scene");host.style.cssText="position:relative;width:min(100%,760px);height:clamp(112px,22vh,190px);margin:0 auto 8px;overflow:hidden;border:1px solid #b68b4c66;border-radius:16px;background:radial-gradient(ellipse at 50% 25%,#243c58aa,#07111dcc);box-shadow:inset 0 1px 0 #fff2,0 8px 22px #0005;pointer-events:none";
   target.insertBefore(host,target.firstChild);
-  rec={root:target,host:host,instance:null,destroy:function(){if(rec.instance)rec.instance.destroy();if(host.parentNode)host.parentNode.removeChild(host);}};
+  rec={root:target,host:host,instance:null,timer:0,destroy:function(){if(rec.timer)clearInterval(rec.timer);rec.timer=0;if(rec.instance)rec.instance.destroy();if(host.parentNode)host.parentNode.removeChild(host);}};
   instances.set(S,rec);
-  mount(host,kind).then(function(instance){if(!host.isConnected||root.Play&&root.Play.state!==S){instance.destroy();return;}rec.instance=instance;instance.setState(S);}).catch(function(e){rec.destroy();instances.delete(S);if(root.console)root.console.warn("Party 2 3D fallback",kind,e);});
+  mount(host,kind).then(function(instance){if(!host.isConnected||root.Play&&root.Play.state!==S){instance.destroy();return;}rec.instance=instance;instance.setState(S);rec.timer=setInterval(function(){if(root.Play&&root.Play.state!==S){rec.destroy();instances.delete(S);return;}instance.setState(S);},120);}).catch(function(e){rec.destroy();instances.delete(S);if(root.console)root.console.warn("Party 2 3D fallback",kind,e);});
  }else if(rec.instance)rec.instance.setState(S);
 }
 function wrap(kind){
@@ -117,7 +117,7 @@ function wrap(kind){
  if(typeof G.sync==="function"){var sync=G.sync;G.sync=function(S){var out=sync.apply(this,arguments);try{attach(kind,S);}catch(e){}return out;};}
  G.stop=function(S){if(S){var rec=instances.get(S);if(rec){rec.destroy();instances.delete(S);}}if(stop)return stop.apply(this,arguments);};
 }
-function install(){KINDS.forEach(wrap);}
+function install(){KINDS.forEach(wrap);}\nvar installAttempts=0,installTimer=setInterval(function(){install();installAttempts++;if(installAttempts>=250||KINDS.every(function(k){var g=root.G&&root.G[k];return !!(g&&g.__party2ThreeWrapped);}))clearInterval(installTimer);},120);
 root.UMParty2Three={revision:"160",kinds:KINDS.slice(),normalize:normalize,mount:mount,install:install,textureCache:textureCache};
 install();
 })(typeof window!=="undefined"?window:globalThis);

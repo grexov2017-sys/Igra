@@ -1,0 +1,31 @@
+"use strict";
+const fs=require("node:fs");
+const path=require("node:path");
+const assert=require("node:assert/strict");
+const root=path.resolve(__dirname,"..");
+const engine=fs.readFileSync(path.join(root,"engines/game-party2-3d.js"),"utf8");
+const builder=fs.readFileSync(path.join(root,"scripts/build-standalone.cjs"),"utf8");
+const html=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
+const kinds=["gems","matches","jigsaw","snake","tetris","block","bubbles","sokoban","maze","celted"];
+assert.match(engine,/THREE_URL="__UM_THREE_MODULE_URL__"/);
+assert.match(engine,/T\.REVISION!=="160"/);
+assert.match(engine,/MeshStandardMaterial|MeshPhysicalMaterial/);
+assert.match(engine,/CanvasTexture/);
+assert.match(engine,/requestAnimationFrame/);
+assert.match(engine,/ResizeObserver/);
+assert.match(engine,/renderer\.dispose\(\)/);
+assert.match(engine,/renderer\.forceContextLoss\(\)/);
+for(const kind of kinds){
+ assert.ok(engine.includes('"'+kind+'"'),"missing Party 2 scene: "+kind);
+ assert.ok(engine.includes('kind==="'+kind+'"'),"missing live state adapter: "+kind);
+ assert.ok(engine.includes('wrap(kind)'),"missing draw/sync wrapper installer");
+}
+assert.match(engine,/G\.draw=function\(S\)/);
+assert.match(engine,/G\.sync=function\(S\)/);
+assert.match(engine,/G\.stop=function\(S\)/);
+assert.match(engine,/pointer-events:none/);
+assert.match(builder,/const gameParty2Three=read\("engines\/game-party2-3d\.js"\)/);
+assert.match(builder,/Party 2 Three\.js r160 engine/);
+assert.match(html,/<script src="engines\/game-party2-3d\.js"><\/script>/);
+assert.equal((html.match(/engines\/game-party2-3d\.js/g)||[]).length,1);
+console.log("Party 2 Three.js contract: 10/10 scenes, live draw/sync adapters, teardown, offline builder wiring.");

@@ -108,3 +108,5 @@
 - Добавлен прямой `UMPortalShell.openCatalog()`: очищает fullscreen/overlays/HUD/dock/FX, снимает lock со stage, сбрасывает поиск/фильтр и строит портал-каталог один раз без промежуточного legacy render.
 - Регрессионный тест проверяет реальный click, 120 мс безопасного завершения click dispatch, немедленное удаление iframe/WebGL-контекста и возврат видимого каталога со всеми 40 карточками.
 - Последние статические проверки предыдущего набора изменений прошли 87/87; после текущей оптимизации ожидаются новые mobile + Durak browser runs. Шаги 2 и 3 пока заблокированы.
+
+- Unit coverage for the direct return path now asserts that `UMPortalShell.openCatalog()` is preferred (no redundant legacy `Screens.games()` render), while preserving and testing the legacy fallback when the portal shell API is absent. Browser acceptance still must confirm both multi-file and standalone HTML after this change.

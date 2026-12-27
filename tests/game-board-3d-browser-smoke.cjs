@@ -39,9 +39,41 @@ const path=require("node:path");
   }
   return out;
  });
+ const gameplay=await page.evaluate(async()=>{
+  const A=window.__UM_DEBUG__,out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function assert(ok,msg){if(!ok)throw new Error(msg);}
+  async function wait3d(S){for(let i=0;i<100&&!S.__um3dOverlay?.instance;i++)await sleep(50);assert(S.__um3dOverlay?.instance,"3D overlay did not mount for "+A.Play.type);return S.__um3dOverlay.instance;}
+  function touch(instance,index){const p=instance.projectCell(index),canvas=instance&&instance.kind&&document.querySelector("#stage canvas.um-board3d-canvas");assert(canvas,"3D canvas missing");canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:7,pointerType:"touch"}));}
+  A.DB.set("um16.chess3d",1);A.Play.startFree("chess");await sleep(350);
+  let S=A.Play.state;assert(A.Play.type==="chess"&&S.ui.board,"chess scene not initialized");
+  assert(document.querySelector("#stage .chess-board-host canvas"),"chess 3D board canvas missing");
+  const e4=A.CH.findUci(S.pos,"e2e4");assert(e4!=null,"e2-e4 legal move missing");A.G.chess.tap(S,52);A.G.chess.tap(S,36);await sleep(900);
+  assert(S.hist.length>=1,"chess move did not reach game state");out.push({game:"chess",move:S.hist.length,canvas:true});
+  A.Play.startFree("checkers");await sleep(250);S=A.Play.state;let inst=await wait3d(S);
+  const ck=A.CK.legal(S.pos)[0];assert(ck,"checkers has no legal opening move");touch(inst,ck.from);await sleep(80);touch(inst,ck.to);await sleep(180);
+  assert(S.hist.length>=1,"checkers touch did not apply a legal move");out.push({game:"checkers",move:S.hist.length,touch:true});
+  A.Play.startFree("backgammon");await sleep(250);S=A.Play.state;inst=await wait3d(S);
+  const roll=Array.from(document.querySelectorAll("#stage button")).find(b=>b.textContent.includes("Бросить кости"));assert(roll,"backgammon dice control missing");roll.click();await sleep(100);
+  if(!S.dice.length){roll.click();await sleep(100);}assert(S.dice.length>0,"backgammon dice did not roll");
+  let from=S.p.findIndex(v=>v*S.turn>0);assert(from>=0,"backgammon current side has no checker");touch(inst,from);await sleep(100);
+  assert(S.sel&&S.sel.from==="point","backgammon touch did not select a checker");out.push({game:"backgammon",dice:S.dice.length,selected:S.sel.idx});
+  A.Play.startFree("solitaire");await sleep(250);S=A.Play.state;inst=await wait3d(S);
+  touch(inst,0);await sleep(100);assert(S.sel&&S.sel.from==="col","solitaire touch did not select a face-up tableau card");out.push({game:"solitaire",selected:S.sel.idx});
+  A.Play.startFree("mines");await sleep(250);S=A.Play.state;inst=await wait3d(S);
+  touch(inst,0);await sleep(120);assert(S.placed&&S.opened>0,"mines first touch did not open a safe cell");assert(!S.g[0][0].m,"mines first 3x3 must be safe");out.push({game:"mines",opened:S.opened});
+  A.Play.startFree("sea");await sleep(250);S=A.Play.state;A.G.sea.hint(S);A.G.sea.begin(S);await sleep(250);S=A.Play.state;inst=await wait3d(S);
+  assert(S.phase==="battle","sea battle did not enter battle phase");touch(inst,0);await sleep(100);assert(S.shots>=1,"sea touch did not fire at opponent grid");out.push({game:"sea",shots:S.shots});
+  A.Play.startFree("p15");await sleep(250);S=A.Play.state;inst=await wait3d(S);
+  const blank=S.t.indexOf(0),n=S.n,br=Math.floor(blank/n),bc=blank%n,adj=[[br-1,bc],[br+1,bc],[br,bc-1],[br,bc+1]].find(([r,c])=>r>=0&&r<n&&c>=0&&c<n),idx=adj[0]*n+adj[1];
+  touch(inst,idx);await sleep(100);assert(S.moves===1,"fifteen puzzle touch did not move an adjacent tile");out.push({game:"p15",moves:S.moves});
+  A.DB.set("um16.acceptance.lastBatch1",out.map(x=>x.game));A.DB.flushLocal();
+  assert(JSON.parse(localStorage.getItem("um16.acceptance.lastBatch1")||"[]").length===7,"browser local persistence did not flush all seven gameplay records");
+  return out;
+ });
+ if(gameplay.length!==7)throw new Error("Gameplay acceptance incomplete: "+JSON.stringify(gameplay));
  const bad=result.filter(x=>!x.canvas||x.width<100||x.height<100);
  if(bad.length)throw new Error("3D scenes failed to render: "+JSON.stringify(bad));
  if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
- console.log("Three.js r160 game-scene browser smoke passed:",result.map(x=>x.kind+" "+x.width+"x"+x.height).join(", "));
+ console.log("Three.js r160 gameplay browser smoke passed:",JSON.stringify(gameplay),"; scene render:",result.map(x=>x.kind+" "+x.width+"x"+x.height).join(", "));
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

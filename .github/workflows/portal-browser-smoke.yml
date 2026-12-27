@@ -82,6 +82,10 @@ jobs:
         run: node scripts/build-standalone.cjs
       - name: Verify standalone distribution structure
         run: node tests/standalone-build.test.cjs
+      - name: Verify seven Three.js r160 scenes in the multi-file portal
+        run: PORTAL_FILE="Hello World.html" node tests/game-board-3d-browser-smoke.cjs
+      - name: Verify seven Three.js r160 scenes in standalone offline HTML
+        run: PORTAL_FILE="dist/Igra-standalone.html" node tests/game-board-3d-browser-smoke.cjs
       - name: Serve the local portal
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/portal-http.log 2>&1 &

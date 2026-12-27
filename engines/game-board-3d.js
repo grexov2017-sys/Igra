@@ -116,6 +116,7 @@ function createScene(T,host,kind,onCell,options){
   }else if(kind==="solitaire"){
    (state.cards||[]).forEach(function(c,i){var card=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.64,.08,.82),c.face?mats.ivory:mats.metal);card.add(body);var key=c.face?"card-"+c.suit+"-"+c.value:"card-back",label=c.face?String(c.value)+(c.suit||""):"✦",fg=c.suit==="♥"||c.suit==="♦"?"#c3263c":"#17243a",bg=c.face?"#fff4dd":"#173e65",tex=labelTexture(T,key,label,fg,bg),face=new T.Mesh(new T.PlaneGeometry(.58,.76),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));face.rotation.x=-Math.PI/2;face.position.y=.045;card.add(face);var x=c.x!=null?c.x:(c.col-3)*.75,z=c.z!=null?c.z:(c.row-6)*.75;put(card,x,z,c.cell==null?i:c.cell,.18+(c.stack||0)*.025);});
   }
+  if(kind==="sea")cells.forEach(function(obj,i){animated.push({obj:obj,phase:i*.31,base:obj.position.y});});
   paintMarks();
  }
  function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();var extent=Math.max(gridRows,gridCols);camera.position.y=kind==="solitaire"?Math.max(14,extent*1.05):kind==="backgammon"?18:Math.max(7,w/55,extent*1.15);camera.position.z=kind==="solitaire"?extent*.95:kind==="backgammon"?13.5:Math.max(8,extent*1.1);camera.lookAt(0,0,0);}

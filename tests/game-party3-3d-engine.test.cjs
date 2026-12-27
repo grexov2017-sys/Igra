@@ -10,6 +10,7 @@ assert.match(engine,/if\(!target\|\|!target\.isConnected\|\|!st\|\|!st\.contains
 assert.match(engine,/active=!!\(p&&p\.state&&\(p\.state===S\|\|\(p\.stateType\|\|p\.type\)===k\)\)/,"all 19 Party 3 adapters must resolve against the active Play state even when the state wrapper is replaced");
 assert.match(engine,/st\.appendChild\(u\.root\)/,"Party 3 must restore the active game root into the current #stage before resolving its scene target");
 assert.match(engine,/st\.querySelector\("#game-"\+k\+"-root"\)/,"Party 3 must discover game-owned roots by adapter key when S.ui references are stale");
+assert.match(engine,/preferred=k==="coloring"&&f\?f\.closest\("\[data-coloring-pan\]"\):null/,"coloring 3D must attach to its compact scrollable drawing surface instead of the entire long album card");
 assert.match(engine,/return soft&&soft\.isConnected&&st\.contains\(soft\)\?soft:\(st\.firstElementChild&&st\.firstElementChild\.isConnected\?st\.firstElementChild:null\);/,"all 19 adapters must prefer a live game panel and never attach directly to #stage");
 assert.doesNotMatch(engine,/style\.opacity!=="0"/,"live game panels must remain eligible during opacity-zero entrance animations");
 assert.match(engine,/targetStyles\[k\].*isolation/);

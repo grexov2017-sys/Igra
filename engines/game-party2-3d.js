@@ -17,8 +17,8 @@ function normalize(kind,S){
  var rows=[],cols=0,items=[],extra={};
  if(!S)return{rows:0,cols:0,items:items};
  if(kind==="gems"){
-  var b=rowsOf(S.b)||rowsOf(S.board)||rowsOf(S.g)||rowsOf(S.cells);
-  if(b){rows=b.map(r=>r.map(v=>v&&typeof v==="object"?(v.t!=null?v.t:v.type!=null?v.type:v.v):v));cols=rows[0]?rows[0].length:0;}
+  var b=S.b||S.board||S.g||S.cells;
+  if(Array.isArray(b)&&b.length){if(Array.isArray(b[0]))rows=b.map(r=>r.map(v=>v&&typeof v==="object"?(v.t!=null?v.t:v.type!=null?v.type:v.v):v));else{var n=Number(S.n)||8;cols=n;rows=Array.from({length:Math.ceil(b.length/n)},(_,r)=>b.slice(r*n,(r+1)*n).map(v=>v&&typeof v==="object"?(v.t!=null?v.t:v.type!=null?v.type:v.v):v));}cols=rows[0]?rows[0].length:cols;}
  }else if(kind==="matches"){
   var cs=S.cells||[];rows=[cs.map((v)=>v&&v.on?Object.keys(v.on).length:0)];cols=rows[0].length;extra.moves=S.used||0;
  }else if(kind==="jigsaw"){

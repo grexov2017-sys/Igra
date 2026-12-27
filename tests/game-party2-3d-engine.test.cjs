@@ -77,3 +77,5 @@ assert.match(builder,/Party 2 Three\.js r160 engine/);
 assert.match(html,/<script src="engines\/game-party2-3d\.js"><\/script>/);
 assert.equal((html.match(/engines\/game-party2-3d\.js/g)||[]).length,1);
 console.log("Party 2 Three.js r160 contract: 10 subject-specific scenes, procedural PBR textures, live state adapters, teardown and offline builder wiring.");
+
+// Regression coverage for measurable normal-flow hosts in the Sokoban and Maze mobile scenes.

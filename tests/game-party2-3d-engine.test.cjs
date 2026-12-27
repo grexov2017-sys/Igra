@@ -84,6 +84,7 @@ assert.match(builder,/const gameParty2Three=read\("engines\/game-party2-3d\.js"\
 assert.match(builder,/Party 2 Three\.js r160 engine/);
 assert.match(html,/<script src="engines\/game-party2-3d\.js"><\/script>/);
 assert.equal((html.match(/engines\/game-party2-3d\.js/g)||[]).length,1);
+assert.match(engine,/if\(old&&old\.target===target\)\{if\(kind==="block"\)\{ensureBlockHost\(old,S\);\}else if\(!old\.host\.isConnected\|\|old\.host\.parentNode!==target\)\{destroyRecord\(S,old\);old=null;\}else\{old\.state=S;old\.instance\.setState\(S\);old\.instance\.resize\(\);return old\.instance;\}\}/,"a detached Party 2 host must dispose its stale renderer and remount a fresh scene instead of reusing a dead canvas host");
 console.log("Party 2 Three.js r160 contract: 10 subject-specific scenes, procedural PBR textures, live state adapters, teardown and offline builder wiring.");
 
 // Regression coverage for measurable normal-flow hosts in the Sokoban and Maze mobile scenes.

@@ -20,7 +20,7 @@ assert.match(engine,/requestAnimationFrame/);
 assert.match(engine,/ResizeObserver/);
 assert.match(engine,/renderer\.dispose\(\)/);
 assert.match(engine,/renderer\.forceContextLoss\(\)/);
-assert.match(engine,/function attach\(kind,S\)/);
+assert.match(engine,/function blockHostSize\(target\)\{var parent=target&&target\.parentElement,targetRect=target&&target\.getBoundingClientRect\(\),parentRect=parent&&parent\.getBoundingClientRect\(\),viewport=Math\.max\(152,window\.innerWidth\|\|352\),available=Math\.min\(viewport-32,parentRect&&parentRect\.width>=120\?parentRect\.width:viewport-32,targetRect&&targetRect\.width>=120\?targetRect\.width:viewport-32\)/,"BlockPuzzle host dimensions must come from the live panel and be bounded by viewport width, never from a descendant whose layout can expand recursively");\nassert.doesNotMatch(engine,/function blockHostSize\(target\)\{var cell=target&&target\.firstElementChild/,"BlockPuzzle host sizing must not multiply a child container width by ten");\nassert.match(engine,/function attach\(kind,S\)/);
 assert.match(engine,/S\.__umP2Scene=instance/);
 assert.match(engine,/G\.draw=function\(S\)/);
 assert.match(engine,/G\.sync=function\(S\)/);

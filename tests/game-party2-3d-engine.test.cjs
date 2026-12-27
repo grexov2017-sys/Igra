@@ -35,7 +35,7 @@ assert.match(engine,/target\.style\.setProperty\("position","relative","importan
 assert.match(engine,/parentRect\.width>=100&&parentRect\.height>=180/,"Party 2 host must recover dimensions from its live panel");
 assert.match(engine,/host\.style\.setProperty\("width","100%","important"\)/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);
-assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui.root&&ui.root\.parentElement,ui&&ui.root,ui&&ui\.wrap,ui&&ui\.grid\]/);
+assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui\.root,ui&&ui\.wrap,ui&&ui\.grid,ui&&ui\.root&&ui\.root\.parentElement\]/,"Tetris mounts inside its replaceable game root, not as a sibling in #stage");
 assert.match(engine,/if\(kind==="tetris"\).*setProperty\("width","100%","important"\).*setProperty\("min-width","280px","important"\).*setProperty\("min-height","360px","important"\)/);
 assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\),parent=host\.parentElement,parentRect=parent&&parent\.getBoundingClientRect\(\);if\(kind==="sokoban"\|\|kind==="maze"\)/,"Sokoban and Maze must size their normal-flow host before generic absolute-host recovery");
 assert.match(engine,/requestAnimationFrame\(settle\);requestAnimationFrame\(function\(\)\{requestAnimationFrame\(settle\);\}\)/);

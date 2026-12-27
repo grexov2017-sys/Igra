@@ -10,10 +10,11 @@ assert.match(engine,/if\(!target\|\|!target\.isConnected\|\|!st\|\|!st\.contains
 assert.match(engine,/active=!!\(p&&p\.state&&\(p\.state===S\|\|\(p\.stateType\|\|p\.type\)===k\)\)/,"all 19 Party 3 adapters must resolve against the active Play state even when the state wrapper is replaced");
 assert.match(engine,/st\.appendChild\(u\.root\)/,"Party 3 must restore the active game root into the current #stage before resolving its scene target");
 assert.match(engine,/st\.querySelector\("#game-"\+k\+"-root"\)/,"Party 3 must discover game-owned roots by adapter key when S.ui references are stale");
-assert.match(engine,/return soft&&soft\.isConnected&&st\.contains\(soft\)\?soft:st;/,"all 19 adapters must fall back to the live stage when a game-specific target is unavailable");
+assert.match(engine,/return soft&&soft\.isConnected&&st\.contains\(soft\)\?soft:\(st\.firstElementChild&&st\.firstElementChild\.isConnected\?st\.firstElementChild:null\);/,"all 19 adapters must prefer a live game panel and never attach directly to #stage");
+assert.doesNotMatch(engine,/style\.opacity!=="0"/,"live game panels must remain eligible during opacity-zero entrance animations");
 assert.match(engine,/targetStyles\[k\].*isolation/);
 assert.match(engine,/revision:"160-party3"/);
-for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)","targetStyles:targetStyles","Math.max(280,Math.min(w.innerWidth||360,480))","rec.ro.observe(host)","style.display!==\"none\"&&style.visibility!==\"hidden\"&&style.opacity!==\"0\""])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
+for(const token of ["new T.WebGLRenderer","new T.MeshStandardMaterial","new T.MeshPhysicalMaterial","new T.CanvasTexture","new T.OctahedronGeometry","new T.Points","new MutationObserver","pointer-events:none","forceContextLoss","function targetFor(k,S)","function kill(r)","targetStyles:targetStyles","Math.max(280,Math.min(w.innerWidth||360,480))","rec.ro.observe(host)","style.display!==\"none\"&&style.visibility!==\"hidden\""])assert.ok(engine.includes(token),"missing Party 3 feature: "+token);
 for(const kind of kinds)assert.ok(engine.includes('"'+kind+'"'),"missing adapter "+kind);
 assert.match(html,/<script src="engines\/game-party3-3d\.js"><\/script>/);
 assert.match(builder,/const gameParty3Three=read\("engines\/game-party3-3d\.js"\)/);

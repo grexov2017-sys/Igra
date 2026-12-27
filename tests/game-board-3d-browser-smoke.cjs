@@ -54,7 +54,7 @@ const path=require("node:path");
   assert(S.hist.length>=1,"checkers touch did not apply a legal move");out.push({game:"checkers",move:S.hist.length,touch:true});
   A.Play.startFree("backgammon");await sleep(250);S=A.Play.state;inst=await wait3d(S);
   const roll=Array.from(document.querySelectorAll("#stage button")).find(b=>b.textContent.includes("Бросить кости"));assert(roll,"backgammon dice control missing");for(let tries=0;tries<8&&!S.dice.length;tries++){roll.click();await sleep(80);}assert(S.dice.length>0,"backgammon dice did not roll");
-  if(S.turn!==1){S.turn=1;S.opening=false;}let from=S.p.findIndex(v=>v*S.turn>0);assert(from>=0,"backgammon current side has no checker");touch(inst,from);await sleep(100);
+  if(S.turn!==1){S.turn=1;S.opening=false;}inst=await wait3d(S);let from=S.p.findIndex(v=>v*S.turn>0);assert(from>=0,"backgammon current side has no checker");touch(inst,from);await sleep(100);
   assert(S.sel&&S.sel.from==="point","backgammon touch did not select a checker");out.push({game:"backgammon",dice:S.dice.length,selected:S.sel.idx});
   A.Play.startFree("solitaire");await sleep(250);S=A.Play.state;inst=await wait3d(S);
   touch(inst,0);await sleep(100);assert(S.sel&&S.sel.from==="col","solitaire touch did not select a face-up tableau card");out.push({game:"solitaire",selected:S.sel.idx});

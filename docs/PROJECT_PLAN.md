@@ -112,3 +112,5 @@
 - Unit coverage for the direct return path now asserts that `UMPortalShell.openCatalog()` is preferred (no redundant legacy `Screens.games()` render), while preserving and testing the legacy fallback when the portal shell API is absent. Browser acceptance still must confirm both multi-file and standalone HTML after this change.
 
 - Статический lifecycle-контракт обновлён под новый прямой возврат: проверяет, что обычный вход в каталог сохраняет legacy cleanup, а `openCatalog()` явно очищает Play state, снимает `data-lock`, сбрасывает фильтр и монтирует каталог без повторной legacy-отрисовки. Предыдущий static failure был устаревшим ожиданием старого маршрута `Screens.games()`, не runtime-дефектом; повторный статический и браузерный прогоны обязательны.
+
+- Уточнён порядок Durak browser gate: сначала проверяется фактическая видимость и hit-test активной карточки каталога, доступность поиска и 40 карточек; отдельно после этого проверяется teardown iframe/host/кнопки и потеря WebGL-контекста. Это разделяет готовность каталога и завершение очистки, не снимая ни одной из обязательных проверок.

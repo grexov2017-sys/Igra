@@ -17,28 +17,6 @@ const path=require("node:path");
  await page.waitForFunction(()=>window.UMBoard3D&&window.UMBoard3D.revision==="160",{timeout:30000});
  const adapters=await page.evaluate(()=>["checkers","backgammon","solitaire","mines","sea","p15"].map(k=>({kind:k,installed:!!(window.G&&window.G[k]&&window.G[k].__um3dWrapped)})));
  const missing=adapters.filter(x=>!x.installed);if(missing.length)throw new Error("Live 3D gameplay adapters missing: "+JSON.stringify(missing));
- const result=await page.evaluate(async()=>{
-  const kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"],out=[];
-  for(const kind of kinds){
-   const host=document.createElement("div");host.style.cssText="position:fixed;left:8px;top:8px;width:340px;height:340px;z-index:999999;background:#10182e";document.body.appendChild(host);
-   let selected=-1;
-   const board=await window.UMBoard3D.mount(host,kind,index=>{selected=index;});
-   const pieces=Array.from({length:8},(_,i)=>({square:i+8,type:i===4?"king":"pawn",side:i%2?"dark":"light"}));
-   board.setState(kind==="chess"||kind==="checkers"?{pieces}:
-    kind==="backgammon"?{points:[2,0,0,0,0,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}:
-    kind==="solitaire"?{cards:[{face:true,x:0,z:0,stack:0},{face:false,x:1,z:0,stack:1}]}:
-    kind==="mines"?{cells:[{open:true,mine:false},{flag:true,mine:true}]}:
-    kind==="sea"?{ships:[{length:3,x:0,z:0,index:0,rotation:0}],shots:[44]}:
-    {tiles:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0]});
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const canvas=host.querySelector("canvas"),rect=canvas.getBoundingClientRect();
-   canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,pointerId:1,pointerType:"mouse"}));
-   await new Promise(resolve=>setTimeout(resolve,30));
-   out.push({kind,canvas:!!canvas,width:canvas&&canvas.width,height:canvas&&canvas.height,selected});
-   board.destroy();host.remove();
-  }
-  return out;
- });
  const gameplay=await page.evaluate(async()=>{
   const A=window.__UM_DEBUG__,out=[],saved=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
   function assert(ok,msg){if(!ok)throw new Error(msg);}
@@ -90,6 +68,28 @@ const path=require("node:path");
   const persisted={save:!!localStorage.getItem("um11.save"),stat:!!localStorage.getItem("um11.stat"),profile:!!localStorage.getItem("um13.profile"),perGame:saved.slice()};
   assert(persisted.save&&persisted.stat&&persisted.profile&&saved.length===7,"application or per-game progress records were not flushed to local storage");
   return {games:out,persisted};
+ });
+ const result=await page.evaluate(async()=>{
+  const kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"],out=[];
+  for(const kind of kinds){
+   const host=document.createElement("div");host.style.cssText="position:fixed;left:8px;top:8px;width:340px;height:340px;z-index:999999;background:#10182e";document.body.appendChild(host);
+   let selected=-1;
+   const board=await window.UMBoard3D.mount(host,kind,index=>{selected=index;});
+   const pieces=Array.from({length:8},(_,i)=>({square:i+8,type:i===4?"king":"pawn",side:i%2?"dark":"light"}));
+   board.setState(kind==="chess"||kind==="checkers"?{pieces}:
+    kind==="backgammon"?{points:[2,0,0,0,0,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}:
+    kind==="solitaire"?{cards:[{face:true,x:0,z:0,stack:0},{face:false,x:1,z:0,stack:1}]}:
+    kind==="mines"?{cells:[{open:true,mine:false},{flag:true,mine:true}]}:
+    kind==="sea"?{ships:[{length:3,x:0,z:0,index:0,rotation:0}],shots:[44]}:
+    {tiles:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0]});
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const canvas=host.querySelector("canvas"),rect=canvas.getBoundingClientRect();
+   canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,pointerId:1,pointerType:"mouse"}));
+   await new Promise(resolve=>setTimeout(resolve,30));
+   out.push({kind,canvas:!!canvas,width:canvas&&canvas.width,height:canvas&&canvas.height,selected});
+   board.destroy();host.remove();
+  }
+  return out;
  });
  if(gameplay.games.length!==7)throw new Error("Gameplay acceptance incomplete: "+JSON.stringify(gameplay));
  await page.reload({waitUntil:"domcontentloaded",timeout:60000});

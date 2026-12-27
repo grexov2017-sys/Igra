@@ -13,6 +13,7 @@ for(const kind of ["checkers","backgammon","solitaire","mines","sea","p15"])asse
 assert.ok(engine.includes("installAdapters()"),"game adapters must install automatically at startup");
 assert.ok(engine.includes('REVISION!=="160"'));
 assert.ok(engine.includes("__UM_THREE_MODULE_URL__"));
+assert.ok(engine.includes('new URL("../games/vendor/three.module.js",document.currentScript.src)'),"multi-file runtime must resolve the local Three.js module relative to its own script");
 assert.ok(!engine.includes("https://")&&!engine.includes("http://"),"3D game engine must not load remote dependencies");
 assert.ok(html.includes('src="engines/game-board-3d.js"'),"main HTML must load the 3D game engine");
 assert.ok(html.includes("import(win.UM_THREE_MODULE_URL||URLS[i])"),"sculpted chess renderer must import local r160 at game start");

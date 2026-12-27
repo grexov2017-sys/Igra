@@ -22382,6 +22382,9 @@ function build(K,S){
   draw(K);});
  cv.addEventListener("pointercancel",function(){down=false;});
  A.mount(root);
+ /* The cached application stage can be replaced while a game is being redrawn. Re-home this game root into the current live #stage rather than leaving its UI (and 3D host) inside a detached stage reference. */
+ var liveGameStage=D.getElementById("stage");
+ if(liveGameStage&&root.parentNode!==liveGameStage){liveGameStage.innerHTML="";liveGameStage.appendChild(root);if(W.UMRealismEngine&&W.UMRealismEngine.mountWinterGameStage)W.UMRealismEngine.mountWinterGameStage(liveGameStage,{game:"maze"});}
  layout(K);sync(K);draw(K);
  if(W.ResizeObserver){K.ro=new ResizeObserver(function(){layout(K);draw(K);});K.ro.observe(stage);}
  K.rz=function(){layout(K);draw(K);};

@@ -37,7 +37,7 @@ assert.match(engine,/host\.style\.setProperty\("width","100%","important"\)/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);
 assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui.root&&ui.root\.parentElement,ui&&ui.root,ui&&ui\.wrap,ui&&ui\.grid\]/);
 assert.match(engine,/if\(kind==="tetris"\).*setProperty\("width","100%","important"\).*setProperty\("min-width","280px","important"\).*setProperty\("min-height","360px","important"\)/);
-assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\),parent=host\.parentElement,parentRect=parent&&parent\.getBoundingClientRect\(\);if\(\(w<100\|\|h<180\)&&parentRect&&parentRect\.width>=100&&parentRect\.height>=180\)/);
+assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\),parent=host\.parentElement,parentRect=parent&&parent\.getBoundingClientRect\(\);if\(kind==="sokoban"\|\|kind==="maze"\)/,"Sokoban and Maze must size their normal-flow host before generic absolute-host recovery");
 assert.match(engine,/requestAnimationFrame\(settle\);requestAnimationFrame\(function\(\)\{requestAnimationFrame\(settle\);\}\)/);
 assert.match(engine,/resizeObs\.observe\(host\);if\(host\.parentElement\)resizeObs\.observe\(host\.parentElement\)/,"Party 2 must observe the live panel as well as its initially zero-sized host");
 assert.match(engine,/host\.style\.setProperty\("display","block","important"\);host\.style\.setProperty\("box-sizing","border-box","important"\)/,"Party 2 host must force a measurable block formatting box");

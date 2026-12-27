@@ -33,8 +33,7 @@ const {chromium}=require("playwright");
    const nativeControls=Array.from(document.querySelectorAll("#stage button,#stage canvas,#stage [role=button],#stage [data-piece-id]")).filter(x=>!x.closest(".um-party2-3d-stage")).length;
    if(!nativeControls)throw new Error("native game controls disappeared under the 3D layer: "+kind);
    if(typeof A.G[kind].draw==="function")A.G[kind].draw(S);
-   await sleep(180);
-   const after=window.UMParty2Three.inspect(S);
+   let after=null;for(let i=0;i<60;i++){await sleep(50);after=window.UMParty2Three.inspect(S);if(after&&after.connected&&after.canvas&&after.stats)break;}
    if(!after||!after.connected||!after.canvas)throw new Error("scene was lost after the real game's draw handler: "+kind);
    out.push({kind,rows:n.rows,cols:n.cols,items:n.items.length,meshes:after.stats.children,controls:nativeControls});
   }

@@ -15,6 +15,8 @@ const path=require("node:path");
  });
  await page.goto("http://127.0.0.1:8765/"+encodeURIComponent(file),{waitUntil:"domcontentloaded",timeout:60000});
  await page.waitForFunction(()=>window.UMBoard3D&&window.UMBoard3D.revision==="160",{timeout:30000});
+ const adapters=await page.evaluate(()=>["checkers","backgammon","solitaire","mines","sea","p15"].map(k=>({kind:k,installed:!!(window.G&&window.G[k]&&window.G[k].__um3dWrapped)})));
+ const missing=adapters.filter(x=>!x.installed);if(missing.length)throw new Error("Live 3D gameplay adapters missing: "+JSON.stringify(missing));
  const result=await page.evaluate(async()=>{
   const kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"],out=[];
   for(const kind of kinds){

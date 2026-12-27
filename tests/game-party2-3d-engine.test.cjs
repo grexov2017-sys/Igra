@@ -25,6 +25,25 @@ assert.match(engine,/S\.__umP2Scene=instance/);
 assert.match(engine,/G\.draw=function\(S\)/);
 assert.match(engine,/G\.sync=function\(S\)/);
 assert.match(engine,/pointer-events:none/);
+assert.match(engine,/function getBoard\(kind,S\)/);
+assert.match(engine,/function particleBurst\(/);
+assert.match(engine,/function updateSnake\(/);
+assert.match(engine,/function updateBubbles\(/);
+assert.match(engine,/function jigsawShape\(/);
+assert.match(engine,/function celticTexture\(/);
+assert.match(engine,/function matchStick\(/);
+assert.match(engine,/function crateModel\(/);
+assert.match(engine,/function playerModel\(/);
+assert.match(engine,/new T\.OctahedronGeometry/);
+assert.match(engine,/new T\.IcosahedronGeometry/);
+assert.match(engine,/new T\.ExtrudeGeometry\(jigsawShape/);
+assert.match(engine,/new T\.CylinderGeometry\(\.48,\.48,\.18,6\)/);
+assert.match(engine,/ownedMaterials\.push\(material\)/);
+assert.match(engine,/target\.appendChild\(host\)/);
+assert.match(engine,/el\.style\.opacity="0"/);
+assert.doesNotMatch(engine,/setInterval\(/,"Party 2 rendering must use the shared animation frame loop, not a polling interval");
+assert.match(engine,/requestAnimationFrame\(frame\)/);
+
 for(const kind of kinds){
  assert.ok(engine.includes('"'+kind+'"'),"missing Party 2 scene: "+kind);
  assert.ok(engine.includes('kind==="'+kind+'"'),"missing live state adapter: "+kind);

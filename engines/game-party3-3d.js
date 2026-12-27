@@ -1,4 +1,4 @@
-/* Party 3 · 19 игровых адаптеров · Three.js r160 · offline-first */
+/* Party 3 · 19 игровых адаптеров · Three.js r160 · offline-first · live-stage/nonzero-layout fallback */
 (function(w){"use strict";var K=["rebus","anagram","riddles","quiz","pattern","wordsearch","wordle","sudoku","cryptogram","g2048","hanoi","bulls","nono","schulte","stroop","cross","chain","react","coloring"],U=w.UM_THREE_MODULE_URL||"__UM_THREE_MODULE_URL__";if(U==="__UM_THREE_MODULE_URL__"||!U){try{U=new URL("../games/vendor/three.module.js",document.currentScript.src).href;}catch(e){U="games/vendor/three.module.js";}}
 var live=new Map(),T=null,obs=null,queued=false,C=[0x234a70,0x356b91,0x4d83a4,0x9b7548,0xc49b59,0x5b8d82,0x7867a5,0xb47c65];
 function stage(){return document.getElementById("stage");}function current(){var p=w.Play;return p&&(p.stateType||p.type);}

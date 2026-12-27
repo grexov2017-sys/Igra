@@ -39,6 +39,8 @@ assert.match(engine,/if\(kind==="tetris"\)\{var candidates=\[ui&&ui.root&&ui.roo
 assert.match(engine,/if\(kind==="tetris"\).*setProperty\("width","100%","important"\).*setProperty\("min-width","280px","important"\).*setProperty\("min-height","360px","important"\)/);
 assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(\),w=Math\.floor\(rect\.width\),h=Math\.floor\(rect\.height\),parent=host\.parentElement,parentRect=parent&&parent\.getBoundingClientRect\(\);if\(\(w<100\|\|h<180\)&&parentRect&&parentRect\.width>=100&&parentRect\.height>=180\)/);
 assert.match(engine,/requestAnimationFrame\(settle\);requestAnimationFrame\(function\(\)\{requestAnimationFrame\(settle\);\}\)/);
+assert.match(engine,/resizeObs\.observe\(host\);if\(host\.parentElement\)resizeObs\.observe\(host\.parentElement\)/,"Party 2 must observe the live panel as well as its initially zero-sized host");
+assert.match(engine,/host\.style\.setProperty\("display","block","important"\);host\.style\.setProperty\("box-sizing","border-box","important"\)/,"Party 2 host must force a measurable block formatting box");
 assert.match(engine,/kind==="block"&&dataRef&&models===0\)draw\(dataRef\)/);
 assert.match(engine,/if\(kind==="tetris"\)return S&&S\.ui&&S\.ui\.grid&&target===S\.ui\.grid\?Array\.prototype\.slice\.call\(S\.ui\.grid\.children\)/);
 assert.match(engine,/styleSnapshot:styleSnapshot/);

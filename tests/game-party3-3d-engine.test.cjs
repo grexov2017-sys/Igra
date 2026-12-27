@@ -12,6 +12,8 @@ assert.match(engine,/st\.appendChild\(u\.root\)/,"Party 3 must restore the activ
 assert.match(engine,/st\.querySelector\("#game-"\+k\+"-root"\)/,"Party 3 must discover game-owned roots by adapter key when S.ui references are stale");
 assert.match(engine,/coloring:"\[data-coloring-pan\]"/,"coloring 3D must resolve the dedicated drawing viewport directly");
 assert.match(engine,/if\(k==="coloring"&&!preferred\)return null/,"coloring 3D must wait for its drawing viewport instead of falling back to the full album card");
+assert.match(engine,/limit=k==="coloring"\?8:14/,"coloring 3D caps its mesh grid for reliable mobile frame pacing");
+assert.match(engine,/count=k==="coloring"\?48:140/,"coloring 3D uses a lighter particle budget on mobile");
 assert.match(engine,/return soft&&soft\.isConnected&&st\.contains\(soft\)\?soft:\(st\.firstElementChild&&st\.firstElementChild\.isConnected\?st\.firstElementChild:null\);/,"all 19 adapters must prefer a live game panel and never attach directly to #stage");
 assert.doesNotMatch(engine,/style\.opacity!=="0"/,"live game panels must remain eligible during opacity-zero entrance animations");
 assert.match(engine,/targetStyles\[k\].*isolation/);

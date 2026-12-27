@@ -268,7 +268,7 @@ function createScene(T,host,kind){
  raf=requestAnimationFrame(frame);
  if(typeof ResizeObserver!=="undefined"){resizeObs=new ResizeObserver(resize);resizeObs.observe(host);}else window.addEventListener("resize",resize);
  resize();
- return{canvas:renderer.domElement,setState:setState,resize:resize,destroy:function(){dead=true;if(raf)cancelAnimationFrame(raf);if(resizeObs)resizeObs.disconnect();else window.removeEventListener("resize",resize);clear();Object.keys(mats).forEach(function(k){try{mats[k].dispose();}catch(e){}});Object.keys(M).forEach(function(k){try{M[k].dispose();}catch(e){}});Object.keys(tex).forEach(function(k){try{tex[k].dispose();}catch(e){}});renderer.dispose();renderer.forceContextLoss();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);Object.keys(tex).forEach(function(k){tex[k].dispose();});},stats:function(){return{kind:kind,models:models,animated:animated.length,particles:particles.length,frames:frames,renderer:!!renderer,width:host.clientWidth,height:host.clientHeight};}};
+ return{canvas:renderer.domElement,setState:setState,resize:resize,destroy:function(){dead=true;if(raf)cancelAnimationFrame(raf);if(resizeObs)resizeObs.disconnect();else window.removeEventListener("resize",resize);clear();Object.keys(mats).forEach(function(k){try{mats[k].dispose();}catch(e){}});Object.keys(M).forEach(function(k){try{M[k].dispose();}catch(e){}});Object.keys(tex).forEach(function(k){try{tex[k].dispose();}catch(e){}});renderer.dispose();renderer.forceContextLoss();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);},stats:function(){return{kind:kind,models:models,animated:animated.length,particles:particles.length,frames:frames,renderer:!!renderer,width:host.clientWidth,height:host.clientHeight};}};
 }
 function attach(kind,S){
  if(!S)return null;var target=getBoard(kind,S);if(!target||!target.isConnected)return null;
@@ -276,7 +276,7 @@ function attach(kind,S){
  if(old)destroyRecord(S,old);
  if(!target.style.position||target.style.position==="static")target.style.position="relative";
  var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText="position:absolute;inset:0;width:100%;height:100%;min-height:180px;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
- var targetPosition=target.style.position;var hidden=hideNodes(kind,S,target),saved=hidden.map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});
+ var hidden=hideNodes(kind,S,target),saved=hidden.map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});
  saved.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});
  target.appendChild(host);var instance=mount(host,kind),rec={target:target,targetPosition:targetPosition,host:host,hidden:saved,instance:instance,state:S};records.set(S,rec);active.add(rec);S.__umP2Scene=instance;instance.setState(S);return instance;
 }

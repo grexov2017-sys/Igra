@@ -26,6 +26,7 @@ assert.match(engine,/G\.draw=function\(S\)/);
 assert.match(engine,/G\.sync=function\(S\)/);
 assert.match(engine,/pointer-events:none/);
 assert.match(engine,/function getBoard\(kind,S\)/);
+assert.match(engine,/if\(kind==="sokoban"\|\|kind==="maze"\)\{var stageRoot=document\.getElementById\("stage"\),rootTarget=ui&&ui\.root/,"Sokoban and Maze must mount on their live game panel, not the zero-sized cell grid");
 assert.match(engine,/if\(stage&&candidate&&candidate\.nodeType===1\).*stage\.appendChild\(candidate\)/);
 assert.match(engine,/measured\.width<100\|\|measured\.height<180/);
 assert.match(engine,/var fw=Math\.max\(280,Math\.min\(window\.innerWidth\|\|352,420\)\)/);

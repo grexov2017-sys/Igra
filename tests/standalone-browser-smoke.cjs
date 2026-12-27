@@ -4,6 +4,7 @@ const {chromium}=require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));page.on("console",m=>{if(m.type()==="error")pageErrors.push(m.text());});
  const origin="http://127.0.0.1:8765";
  const puzzlePixel=Buffer.from("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=","base64");
  await page.route("**/*",route=>{const url=new URL(route.request().url());if(url.origin===origin&&url.pathname.includes("/assets/puzzles/"))return route.fulfill({status:200,contentType:"image/gif",body:puzzlePixel});if(url.protocol==="data:"||url.protocol==="blob:"||url.origin===origin)return route.continue();return route.abort();});
@@ -31,7 +32,7 @@ const {chromium}=require("playwright");
   assert.ok(bundle.extraInline,"the shared adapter module is inlined in the standalone HTML");
   assert.equal(bundle.extraExternal,0,"standalone does not depend on games/extra-games.js as a neighboring file");
   await page.locator("#umPortalNav button").filter({hasText:"Игры"}).click();
-  await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===40,null,{timeout:15000});
+  try{await await page.waitForFunction(()=>document.querySelectorAll("#stage .um-game").length===40,null,{timeout:15000});}catch(error){const diagnostic=await page.evaluate(()=>({bodyGame:document.body.dataset.game,bodyClass:document.body.className,state:!!Play.state,stateType:Play.stateType,navHidden:document.getElementById("umPortalNav")?.hidden,nav:Array.from(document.querySelectorAll("#umPortalNav button")).map(b=>({label:b.getAttribute("aria-label"),current:b.getAttribute("aria-current")})),stageText:document.getElementById("stage")?.innerText.slice(0,800),stageHtml:document.getElementById("stage")?.innerHTML.slice(0,1200),cardCount:document.querySelectorAll("#stage .um-game").length,portalShell:window.__UM_PORTAL_SHELL__,gamesType:typeof Screens.games,preloadDone:window.__UM_PRELOAD__?.done}));throw new Error("Standalone catalog did not mount: "+JSON.stringify(diagnostic)+"; pageErrors="+JSON.stringify(pageErrors)+"; "+error.message);}
   assert.equal(await page.locator("#stage .um-game").count(),40,"standalone exposes 38 core games, Durak 3D and coloring");
   assert.doesNotMatch(await page.locator("#stage").innerText(),/Poker|Mafia/,"standalone does not expose removed card games");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

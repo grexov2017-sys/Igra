@@ -78,6 +78,7 @@ assert.match(engine,/function updateSnake\(/);
 assert.match(engine,/function updateBubbles\(/);
 assert.match(engine,/function jigsawShape\(/);
 assert.match(engine,/function celticTexture\(/);
+assert.match(engine,/celtedStage&&celtedRoot&&celtedRoot\.nodeType===1&&!celtedRoot\.isConnected&&celtedCanvas&&celtedRoot\.contains\(celtedCanvas\)\)celtedStage\.appendChild\(celtedRoot\)/,"Celtic Patterns restores its detached game root into the current #stage before resolving the canvas wrapper");
 assert.match(engine,/function matchStick\(/);
 assert.match(engine,/function crateModel\(/);
 assert.match(engine,/function playerModel\(/);

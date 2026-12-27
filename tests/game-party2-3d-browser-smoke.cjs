@@ -41,6 +41,7 @@ const {chromium}=require("playwright");
    if(typeof A.G[kind].draw==="function")A.G[kind].draw(S);
    for(let i=0;i<60;i++){await sleep(50);instance=S.__umP2Scene;stats=instance&&instance.stats();if(instance&&instance.canvas&&stats&&stats.renderer&&stats.frames>0)break;}
    if(!instance||!instance.canvas||!stats||!stats.renderer)throw new Error("scene did not survive the game's real draw handler: "+kind);
+   if(kind==="bubbles"){const liveStage=document.querySelector("#stage"),liveBoard=liveStage&&liveStage.querySelector("[data-bubble-board]"),liveHost=liveBoard&&liveBoard.querySelector('[data-um-p2-host="bubbles"]');if(!liveBoard||S.ui.board!==liveBoard||!liveHost||!liveHost.isConnected||liveHost.parentElement!==liveBoard)throw new Error("Bubbles 3D host was not rebound after a full board redraw: "+JSON.stringify({liveBoard:!!liveBoard,stateBoardConnected:!!(S.ui&&S.ui.board&&S.ui.board.isConnected),stateBoardMatches:!!(liveBoard&&S.ui&&S.ui.board===liveBoard),hostParent:liveHost&&liveHost.parentElement&&liveHost.parentElement.getAttribute("data-bubble-board")}));}
    out.push({kind,rows:normalized.rows,cols:normalized.cols,items:normalized.items.length,models:stats.models,frames:stats.frames,canvas:!!instance.canvas,nativeNodes:nativeNodes.length});
   }
   return out;

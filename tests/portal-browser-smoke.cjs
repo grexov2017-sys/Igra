@@ -363,6 +363,9 @@ const {chromium}=require("playwright");
       else{
        const seaTouch=await page.evaluate(()=>{const S=Play.state,inst=S&&S.__um3dOverlay&&S.__um3dOverlay.instance,canvas=document.querySelector("#stage canvas.um-board3d-canvas");if(!inst||inst.kind!=="sea"||!canvas)return{missing:true};const p=inst.projectCell(44),hit=inst.hitCellAt(p.x,p.y);canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:11,pointerType:"touch"}));return{kind:inst.kind,hit,point:p};});
        if(seaTouch.missing||seaTouch.hit!==44)failures.push("sea: 3D touch did not hit the selected fleet-placement cell: "+JSON.stringify(seaTouch));
+       await page.waitForFunction(()=>!!Play.state?.place,null,{timeout:3000});
+       const seaConfirm=await page.evaluate(()=>{const S=Play.state,inst=S&&S.__um3dOverlay&&S.__um3dOverlay.instance,canvas=document.querySelector("#stage canvas.um-board3d-canvas");if(!inst||!canvas)return{missing:true};const p=inst.projectCell(44),hit=inst.hitCellAt(p.x,p.y);canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:12,pointerType:"touch"}));return{kind:inst.kind,hit,point:p};});
+       if(seaConfirm.missing||seaConfirm.hit!==44)failures.push("sea: second 3D touch did not confirm the fleet placement: "+JSON.stringify(seaConfirm));
        await page.waitForFunction(n=>Play.state?.my?.ships?.length===n+1,before.ships,{timeout:3000});
        const after=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length||0,phase:Play.state?.phase}));
        if(after.ships!==before.ships+1||after.phase!=="setup")failures.push("sea: tapping an empty board cell did not place the selected ship: "+JSON.stringify({before,after}));

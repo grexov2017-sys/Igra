@@ -1242,6 +1242,8 @@ const {chromium}=require("playwright");
    await page.waitForTimeout(120);
    const afterFocus=await page.evaluate(()=>({type:Play.type,state:!!Play.state,navHidden:document.getElementById("umPortalNav").hidden}));
    assert.deepEqual(afterFocus,beforeFocus,"focus changes do not destroy or duplicate the active game session");
+   const telemetryPointerEvents=await page.locator("#stage .ct-stat").first().evaluate(el=>getComputedStyle(el).pointerEvents).catch(()=>"none");
+   assert.equal(telemetryPointerEvents,"none","read-only game telemetry cannot block portal header controls");
    await page.locator("#btnHome").click();
    await page.waitForFunction(()=>Play.state===null&&Play.stateType===null&&!document.getElementById("umPortalNav").hidden,{timeout:3000});
   }

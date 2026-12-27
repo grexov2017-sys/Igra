@@ -1,3 +1,4 @@
+/* Rebind a connected Party 2 host when its native game root is replaced. */
 "use strict";
 const {chromium}=require("playwright");
 (async()=>{

@@ -175,7 +175,7 @@ r.appendChild(pg);
 var note=card("um-family-note");note.innerHTML='<b>Как будет работать игра на расстоянии</b><p>Комнаты по коду или ссылке, приглашения, восстановление партии после обрыва связи и проверка каждого хода сервером. Пока серверная версия не подключена, мы честно показываем только локальные запуски.</p>';r.appendChild(note);
 }
 function games(skipLegacy){
-if(!skipLegacy&&oldGames)oldGames();
+if(skipLegacy!==true&&oldGames)oldGames();
 var catalogKeys=W.ORDER.slice();Object.keys(W.META).forEach(function(k){if(catalogKeys.indexOf(k)<0)catalogKeys.push(k);});
 var r=frame("games"),box=card();
 box.appendChild(el("div","chips",'<span class="chip acc">Каталог игр</span><span class="chip">'+catalogKeys.length+' игр</span>'));

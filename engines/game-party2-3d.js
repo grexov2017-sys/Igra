@@ -275,7 +275,7 @@ function createScene(T,host,kind){
 }
 function attach(kind,S){
  if(!S)return null;var target=getBoard(kind,S);if(!target||!target.isConnected)return null;
- var old=records.get(S);if(old&&old.target===target){old.state=S;old.instance.setState(S);return old.instance;}
+ var old=records.get(S);if(old&&old.target===target){if(!old.host.isConnected){old.hidden=hideNodes(kind,S,target).map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});old.hidden.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});target.appendChild(old.host);}old.state=S;old.instance.setState(S);old.instance.resize();return old.instance;}
  if(old)destroyRecord(S,old);
  var styleSnapshot={};["position","width","height","min-width","min-height"].forEach(function(k){styleSnapshot[k]={value:target.style.getPropertyValue(k),priority:target.style.getPropertyPriority(k)};});if(!target.style.position||target.style.position==="static")target.style.position="relative";
  if(kind==="tetris"){target.style.setProperty("width","100%","important");target.style.setProperty("min-width","280px","important");target.style.setProperty("min-height","360px","important");}

@@ -25,7 +25,8 @@ const {chromium}=require("playwright");
    const st=scene.stats(),rect=scene.host.getBoundingClientRect();
    const stage=document.getElementById("stage"),target=scene.host.parentElement,targetRect=target&&target.getBoundingClientRect();if(!stage||!target||!stage.contains(target))throw Error("Party 3 target is not a live element inside #stage: "+kind);if(!st.renderer||st.frames<1||st.models<1||st.width<100||st.height<120||rect.width<100||rect.height<120||!targetRect||targetRect.width<100||targetRect.height<120)throw Error("zero-size/undersized Party 3 scene: "+kind+" "+JSON.stringify({stats:st,w:rect.width,h:rect.height,target:targetRect&&{w:targetRect.width,h:targetRect.height}}));
    if(getComputedStyle(scene.canvas).pointerEvents!=="none")throw Error("3D layer blocks touch: "+kind);
-   out.push({kind,width:st.width,height:st.height,models:st.models,frames:st.frames});
+   const uiRoot=S.ui&&S.ui.root;if(uiRoot&&uiRoot!==stage){const fragment=document.createDocumentFragment();fragment.appendChild(uiRoot);window.UMParty3Scene.refresh();await sleep(80);if(!stage.contains(uiRoot))throw Error("Party 3 failed to restore detached game root after DOM rerender: "+kind);if(!scene.host.isConnected||!stage.contains(scene.host))throw Error("Party 3 scene host was not recovered after DOM rerender: "+kind);const recovered=scene.host.getBoundingClientRect();if(recovered.width<100||recovered.height<120)throw Error("Party 3 recovered host has invalid dimensions: "+kind+" "+recovered.width+"x"+recovered.height);}
+   out.push({kind,width:st.width,height:st.height,models:st.models,frames:st.frames,recovered:!!uiRoot});
   }
   return out;
  },kinds);

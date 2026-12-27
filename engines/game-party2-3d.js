@@ -297,8 +297,11 @@ function wrap(kind){
  return true;
 }
 function install(){var missing=false;KINDS.forEach(function(k){if(!wrap(k))missing=true;});if(missing&&installAttempts++<300)setTimeout(install,120);}
-function refresh(){var p=root.Play;if(p&&p.state&&KINDS.indexOf(p.type)>=0)attach(p.type,p.state);}
+var layoutObserver=null,layoutQueued=false;
+function refresh(){var p=root.Play;if(p&&p.state&&KINDS.indexOf(p.type)>=0){var rec=records.get(p.state),target=getBoard(p.type,p.state);if(p.type==="block"&&rec&&target&&target!==rec.target){attach(p.type,p.state);return;}var instance=attach(p.type,p.state);if(p.type==="block"&&instance){var current=records.get(p.state);if(current)ensureBlockHost(current,p.state);instance.resize();}}}
+function queueLayoutRefresh(){if(layoutQueued)return;layoutQueued=true;requestAnimationFrame(function(){layoutQueued=false;refresh();requestAnimationFrame(refresh);});}
+function watchLayout(){if(layoutObserver||typeof MutationObserver==="undefined")return;var rootNode=document.body||document.documentElement;if(!rootNode)return;layoutObserver=new MutationObserver(function(){var p=root.Play;if(p&&p.state&&p.type==="block")queueLayoutRefresh();});layoutObserver.observe(rootNode,{childList:true,subtree:true});window.addEventListener("resize",queueLayoutRefresh,{passive:true});if(window.visualViewport){window.visualViewport.addEventListener("resize",queueLayoutRefresh,{passive:true});window.visualViewport.addEventListener("scroll",queueLayoutRefresh,{passive:true});}}
 function stats(){var out=[];active.forEach(function(r){out.push(r.instance.stats());});return out;}
-root.UMParty2Scene={revision:"160-party2",kinds:KINDS,normalize:normalize,attach:attach,refresh:refresh,stats:stats,ready:import(THREE_URL).then(function(){install();return true;})};
-setTimeout(install,0);
+root.UMParty2Scene={revision:"160-party2",kinds:KINDS,normalize:normalize,attach:attach,refresh:refresh,stats:stats,ready:import(THREE_URL).then(function(){install();watchLayout();return true;})};
+setTimeout(function(){install();watchLayout();},0);
 })(window);

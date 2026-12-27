@@ -197,8 +197,8 @@ function createScene(T,host,kind){
  }
  function updateSnake(S,d){
   if(!S||!d||!snakeMeshes.length)return;var n=snakeMeshes.length,path=arr(S._path),A=520;
-  for(var i=0;i<n;i++){var p=i===0?{x:num(S._hx),y:num(S._hy)}:path[Math.min((i-1)*2,path.length-1)]||{x:0,y:0};var x=num(p.x),z=num(p.y),dx=Math.cos(num(S._ang)),dz=Math.sin(num(S._ang));if(i>0){var next=path[Math.min(i*2,path.length-1)]||p;dx=num(next.x)-x;dz=num(next.y)-z;var len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;}var env=Math.min(1,i/3)*(1-.3*(i/n)),ph=num(S._wave)-i*.09,lat=20*env*Math.sin(ph),r=16*(.4+.6*Math.sqrt(Math.max(0,1-i/n)));var m=d._snakeMeshes[i];m.position.set((x-dz*lat)/100,.19+14*env*Math.cos(ph)/100,(z+dx*lat)/100);m.scale.setScalar(r/16);m.scale.y*=.82;}
-  if(d._snakeHead){d._snakeHead.position.copy(d._snakeMeshes[0].position);d._snakeHead.rotation.y=-num(S._ang);}
+  for(var i=0;i<n;i++){var p=i===0?{x:num(S._hx),y:num(S._hy)}:path[Math.min((i-1)*2,path.length-1)]||{x:0,y:0};var x=num(p.x),z=num(p.y),dx=Math.cos(num(S._ang)),dz=Math.sin(num(S._ang));if(i>0){var next=path[Math.min(i*2,path.length-1)]||p;dx=num(next.x)-x;dz=num(next.y)-z;var len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;}var env=Math.min(1,i/3)*(1-.3*(i/n)),ph=num(S._wave)-i*.09,lat=20*env*Math.sin(ph),r=16*(.4+.6*Math.sqrt(Math.max(0,1-i/n)));var m=snakeMeshes[i];m.position.set((x-dz*lat)/100,.19+14*env*Math.cos(ph)/100,(z+dx*lat)/100);m.scale.setScalar(r/16);m.scale.y*=.82;}
+  if(snakeHead){snakeHead.position.copy(snakeMeshes[0].position);snakeHead.rotation.y=-num(S._ang);}
  }
  function tetCells(cur){if(!cur)return[];var src=TETRO[cur.k]||TETRO.T,out=src.map(function(p){var x=p[0],y=p[1];for(var i=0;i<(num(cur.r)%4);i++){var nx=3-y;y=x;x=nx;}return[x+num(cur.x),y+num(cur.y)];});var minX=Math.min.apply(null,out.map(p=>p[0])),minY=Math.min.apply(null,out.map(p=>p[1]));return out.map(p=>[p[0]-minX,p[1]-minY]);}
  function tetCan(board,cur,y){var cells=tetCells(Object.assign({},cur,{y:y}));for(var i=0;i<cells.length;i++){var x=cells[i][0]+num(cur.x),yy=cells[i][1]+y;if(x<0||x>=10||yy>=22||yy>=0&&board[yy]&&board[yy][x])return false;}return true;}
@@ -274,7 +274,7 @@ function attach(kind,S){
  if(!S)return null;var target=getBoard(kind,S);if(!target||!target.isConnected)return null;
  var old=records.get(S);if(old&&old.target===target){old.state=S;old.instance.setState(S);return old.instance;}
  if(old)destroyRecord(S,old);
- if(!target.style.position||target.style.position==="static")target.style.position="relative";
+ var targetPosition=target.style.position;if(!targetPosition||targetPosition==="static")target.style.position="relative";
  var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText="position:absolute;inset:0;width:100%;height:100%;min-height:180px;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
  var hidden=hideNodes(kind,S,target),saved=hidden.map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});
  saved.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});

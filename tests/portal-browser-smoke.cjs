@@ -808,6 +808,8 @@ const {chromium}=require("playwright");
      if(ready.started!==false||ready.over)failures.push("snake: a fresh round must wait for the first direction input instead of losing while unattended: "+JSON.stringify(ready));
      await page.keyboard.press("ArrowDown");
      await page.waitForFunction(()=>Play.state?.sn?.started===true&&Play.state.sn.tickN>0,null,{timeout:2500});
+     /* Freeze the verified round during the remaining visual/viewport checks; it must not legitimately hit a wall before the lifecycle probe. */
+     await page.evaluate(()=>G.snake.pause(Play.state));
     }
     if(key==="sokoban"){
      const move=await page.evaluate(()=>{
@@ -1140,6 +1142,7 @@ const {chromium}=require("playwright");
      const timerValue=()=>timerField?(Play.state?.[timerField]||0):null;
      const cpTracker=window.__portalIntervalTracker,cpClockBefore=Play.type==="chess"&&cpTracker?cpTracker.created[cpTracker.created.length-1]||null:null;
      const slTracker=window.__portalIntervalTracker,slClockBefore=Play.type==="wordsearch"&&slTracker?slTracker.created500[slTracker.created500.length-1]||null:null;
+     if(Play.type==="snake")G.snake.resume(Play.state);
      const before={type:Play.type,hasState:!!Play.state,raf:Play.type==="tetris"?(Play.state?.raf||0):Play.type==="snake"?(Play.state?.sn?.raf||0):null,paused:Play.type==="snake"?!!Play.state?.sn?.paused:null,timer:timerValue(),seaWaterLive:Play.type==="sea"&&document.body.classList.contains("sea-water-live")};
      simulatedHidden=true;
      document.dispatchEvent(new Event("visibilitychange"));

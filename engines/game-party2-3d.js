@@ -21,7 +21,7 @@ function getBoard(kind,S){
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
  if(kind==="snake")return ui&&(ui.cv&&ui.cv.parentNode||ui.root||ui.wrap)||document.querySelector("#stage .sn-stage")||document.querySelector("#stage .sn-card");
  if(kind==="tetris"){var candidates=[ui&&ui.root&&ui.root.parentElement,ui&&ui.root,ui&&ui.wrap,ui&&ui.grid].filter(function(el){return el&&el.isConnected;});for(var ci=0;ci<candidates.length;ci++){var cr=candidates[ci].getBoundingClientRect();if(cr.width>=100&&cr.height>=180)return candidates[ci];}for(var ai=0;ai<candidates.length;ai++){var ancestor=candidates[ai].parentElement;while(ancestor&&ancestor!==document.body){var ar=ancestor.getBoundingClientRect();if(ar.width>=100&&ar.height>=180)return ancestor;ancestor=ancestor.parentElement;}}return candidates[0]||null;}
- if(kind==="block")return ui&&(ui.wrap||ui.grid);
+ if(kind==="block"){var liveWrap=ui&&ui.wrap&&ui.wrap.isConnected?ui.wrap:null,liveGrid=ui&&ui.grid&&ui.grid.isConnected?ui.grid:null;return liveWrap||liveGrid||document.querySelector("#stage .bp-wrap")||document.querySelector(".bp-wrap");}
  if(kind==="bubbles")return document.querySelector('[data-bubble-board]')||ui&&ui.board;
  if(kind==="sokoban"||kind==="maze"){var el=ui&&ui.els&&ui.els[0];return el&&el.parentNode;}
  if(kind==="celted")return S&&S.canvas&&S.canvas.parentNode;

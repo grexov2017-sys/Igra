@@ -37,7 +37,7 @@ assert.match(engine,/pointer-events:none/);
 assert.match(engine,/function getBoard\(kind,S\)/);
 assert.match(engine,/var gameState=kind==="maze"&&S&&S\.mz\?S\.mz:S,ui=gameState&&gameState\.ui/,"Maze resolves its nested S.mz UI root when the game API receives the outer Play state");
 assert.match(engine,/var mazeState=S&&S\.mz\?S\.mz:S,mg=arr\(mazeState\.g\)/,"Maze normalization reads its nested generated grid, trail, player and exit from S.mz");
-assert.match(mazeSource,/A\.mount\(root\);[\s\S]*?var liveGameStage=D\.getElementById\("stage"\);[\s\S]*?liveGameStage\.appendChild\(root\)/,"Maze rehomes its rebuilt UI into the current live #stage when the cached application stage was replaced");
+assert.match(html,/A\.mount\(root\);[\s\S]*?var liveGameStage=D\.getElementById\("stage"\);[\s\S]*?liveGameStage\.appendChild\(root\)/,"Maze rehomes its rebuilt UI into the current live #stage when the cached application stage was replaced");
 assert.match(engine,/mazeRoot\.querySelector\("\.mz2-stage"\)\|\|document\.querySelector\("#stage \.mz2-stage"\)\|\|document\.querySelector\("\.mz2-stage"\)/,"Maze resolves a connected replacement stage even when its root is temporarily outside the expected subtree");
 assert.match(engine,/if\(kind==="maze"\)\{var mazeRoot=document\.getElementById\("stage"\),liveMazeStage=mazeRoot&&mazeRoot\.querySelector\("\.mz2-stage"\)\|\|document\.querySelector\("#stage \.mz2-stage"\)\|\|document\.querySelector\("\.mz2-stage"\)/,"Maze resolves its current native canvas stage from the live game root after redraw");
 assert.match(engine,/starts=\[rootTarget,ui&&ui\.wrap,ui&&ui\.board,ui&&ui\.stage,el&&el\.parentElement\]/,"Sokoban and Maze must search visible, measurable panel ancestors instead of mounting on a zero-sized root");

@@ -23,7 +23,7 @@ const {chromium}=require("playwright");
    if(!S.__umP3Scene)throw Error("Party 3 adapter did not attach: "+kind);
    const scene=S.__umP3Scene;for(let i=0;i<80&&scene.stats().frames<2;i++)await sleep(50);
    const st=scene.stats(),rect=scene.host.getBoundingClientRect();
-   if(!st.renderer||st.frames<1||st.models<1||st.width<1||st.height<1||rect.width<1||rect.height<1)throw Error("zero-size/empty Party 3 scene: "+kind+" "+JSON.stringify({stats:st,w:rect.width,h:rect.height}));
+   const stage=document.getElementById("stage"),target=scene.host.parentElement,targetRect=target&&target.getBoundingClientRect();if(!stage||!target||!stage.contains(target))throw Error("Party 3 target is not a live element inside #stage: "+kind);if(!st.renderer||st.frames<1||st.models<1||st.width<100||st.height<120||rect.width<100||rect.height<120||!targetRect||targetRect.width<100||targetRect.height<120)throw Error("zero-size/undersized Party 3 scene: "+kind+" "+JSON.stringify({stats:st,w:rect.width,h:rect.height,target:targetRect&&{w:targetRect.width,h:targetRect.height}}));
    if(getComputedStyle(scene.canvas).pointerEvents!=="none")throw Error("3D layer blocks touch: "+kind);
    out.push({kind,width:st.width,height:st.height,models:st.models,frames:st.frames});
   }

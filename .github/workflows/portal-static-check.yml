@@ -349,7 +349,8 @@ jobs:
           assert 'Screens.games=function(){\nshellScreen();' in html, "Legacy game catalogue must clean up the active game before mounting"
           assert 'on($("#btnHome"),"click",function(){Snd.click();Screens.games();});' in html, "The in-game catalogue button must use the shared screen-exit path"
           assert 'on($("#winMenu"),"click",function(){$("#ovWin").classList.remove("on");Screens.menu();});' in html, "The victory menu button must use the shared portal-home route"
-          assert 'function games(){' in shell and 'if(oldGames)oldGames();' in shell, "Portal catalogue entry must invoke legacy cleanup before mounting the portal catalogue"
+          assert 'function games(skipLegacy){' in shell and 'if(!skipLegacy&&oldGames)oldGames();' in shell, "Portal catalogue keeps legacy cleanup for normal entry and skips duplicate legacy rendering for direct return"
+          assert 'W.UMPortalShell.openCatalog=function(){' in shell and 'P.state=null;P.stateType=null;P.lock=false;P._won=false;' in shell and 'stage.setAttribute("data-lock","0")' in shell and 'W.UMPortalShell.resetCatalog();games(true);' in shell, "Direct catalog return must clear game state, unlock stage, reset filters and render without legacy double pass"
           assert 'function home(){' in shell and 'if(oldMenu)oldMenu();' in shell, "Portal home entry must invoke legacy cleanup before mounting the portal home"
           assert 'P.startFree=function(){hideNav();var result=startFree.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};' in shell and 'P.startLevel=function(){hideNav();var result=startLevel.apply(this,arguments);if(P.state)D.body.classList.add("um-game-immersive");return result;};' in shell, "Starting either game mode must hide portal navigation only after the launch adapter is called"
           lifecycle = html

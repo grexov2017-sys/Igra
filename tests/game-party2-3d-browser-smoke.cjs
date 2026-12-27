@@ -9,7 +9,8 @@ const {chromium}=require("playwright");
  page.on("requestfailed",r=>{if(/game-party2-3d\.js|three\.module\.js/.test(r.url()))errors.push("Party 2 runtime request failed: "+r.url());});
  await page.route("**/*",route=>{const u=route.request().url();if(u.startsWith("http://127.0.0.1:8765/")||u.startsWith("data:")||u.startsWith("blob:")||u.startsWith("about:"))return route.continue();return route.abort();});
  await page.goto("http://127.0.0.1:8765/"+encodeURIComponent(file),{waitUntil:"domcontentloaded",timeout:60000});
- await page.waitForFunction(()=>window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done&&window.UMParty2Three&&window.UMParty2Three.revision==="160",{timeout:45000});
+ await page.waitForFunction(()=>window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done&&window.UMParty2Scene&&window.UMParty2Scene.revision==="160-party2",{timeout:45000});
+ await page.evaluate(async()=>await window.UMParty2Scene.ready);
  const kinds=["gems","matches","jigsaw","snake","tetris","block","bubbles","sokoban","maze","celted"];
  const result=await page.evaluate(async(kinds)=>{
   const A=window.__UM_DEBUG__,sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
@@ -19,23 +20,25 @@ const {chromium}=require("playwright");
    for(let i=0;i<100&&(!A.Play.state||A.Play.type!==kind);i++)await sleep(50);
    if(!A.Play.state||A.Play.type!==kind)throw new Error("game did not start: "+kind);
    const S=A.Play.state;
-   for(let i=0;i<120;i++){
-    const d=window.UMParty2Three.inspect(S);
-    if(d&&d.connected&&d.canvas&&d.stats)break;
-    await sleep(50);
-   }
-   const d=window.UMParty2Three.inspect(S),n=window.UMParty2Three.normalize(kind,S);
-   if(!d||!d.connected||!d.canvas||!d.stats)throw new Error("3D stage/canvas did not mount: "+kind+" "+JSON.stringify(d));
-   if(!(n.rows>0&&n.cols>0)&&!(n.items&&n.items.length))throw new Error("live game state adapter returned no board data: "+kind+" "+JSON.stringify({rows:n.rows,cols:n.cols,items:n.items&&n.items.length}));
-   const host=document.querySelector('[data-party2-scene="'+kind+'"]'),canvas=host&&host.querySelector("canvas");
-   if(!host||!canvas||canvas.width<100||canvas.height<60)throw new Error("scene has invalid canvas dimensions: "+kind);
-   if(getComputedStyle(canvas).pointerEvents!=="none")throw new Error("3D scene is intercepting the native game input: "+kind);
-   const nativeControls=Array.from(document.querySelectorAll("#stage button,#stage canvas,#stage [role=button],#stage [data-piece-id]")).filter(x=>!x.closest(".um-party2-3d-stage")).length;
-   if(!nativeControls)throw new Error("native game controls disappeared under the 3D layer: "+kind);
+   for(let i=0;i<100;i++){window.UMParty2Scene.refresh();if(S.__umP2Scene)break;await sleep(50);}
+   if(!S.__umP2Scene)throw new Error("live 3D adapter did not attach to "+kind);
+   let instance=S.__umP2Scene;await instance.ready;
+   let stats=instance.stats();
+   for(let i=0;i<60&&(!stats.renderer||!stats.frames);i++){await sleep(50);stats=instance.stats();}
+   if(!stats.renderer||!stats.frames||stats.models<1)throw new Error("3D renderer did not produce live models for "+kind+": "+JSON.stringify(stats));
+   const normalized=window.UMParty2Scene.normalize(kind,S);
+   if(!normalized||!(normalized.rows>0&&normalized.cols>0)&&!(normalized.items&&normalized.items.length))throw new Error("live state adapter returned no board data for "+kind);
+   const host=document.querySelector('[data-um-p2-host="'+kind+'"]'),canvas=host&&host.querySelector("canvas.um-p2-3d-canvas");
+   if(!host||!canvas||canvas.width<100||canvas.height<80)throw new Error("invalid 3D canvas for "+kind);
+   if(getComputedStyle(canvas).pointerEvents!=="none")throw new Error("3D canvas intercepts native touch input for "+kind);
+   const target=host.parentElement;
+   if(!target||!target.isConnected)throw new Error("native board host was detached for "+kind);
+   const nativeNodes=Array.from(target.children).filter(n=>n!==host);
+   if(!nativeNodes.length)throw new Error("native game controls/board were removed for "+kind);
    if(typeof A.G[kind].draw==="function")A.G[kind].draw(S);
-   let after=null;for(let i=0;i<60;i++){await sleep(50);after=window.UMParty2Three.inspect(S);if(after&&after.connected&&after.canvas&&after.stats)break;}
-   if(!after||!after.connected||!after.canvas)throw new Error("scene was lost after the real game's draw handler: "+kind);
-   out.push({kind,rows:n.rows,cols:n.cols,items:n.items.length,meshes:after.stats.children,controls:nativeControls});
+   for(let i=0;i<60;i++){await sleep(50);instance=S.__umP2Scene;stats=instance&&instance.stats();if(instance&&instance.canvas&&stats&&stats.renderer&&stats.frames>0)break;}
+   if(!instance||!instance.canvas||!stats||!stats.renderer)throw new Error("scene did not survive the game's real draw handler: "+kind);
+   out.push({kind,rows:normalized.rows,cols:normalized.cols,items:normalized.items.length,models:stats.models,frames:stats.frames,canvas:!!instance.canvas,nativeNodes:nativeNodes.length});
   }
   return out;
  },kinds);

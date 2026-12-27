@@ -361,7 +361,8 @@ const {chromium}=require("playwright");
       const before=await page.evaluate(()=>({phase:Play.state?.phase,ships:Play.state?.my?.ships?.length||0,cells:document.querySelectorAll("#stage .sea-grid .sea-cell").length}));
       if(before.phase!=="setup"||before.cells!==100)failures.push("sea: initial fleet placement board is missing: "+JSON.stringify(before));
       else{
-       await page.locator("#stage .sea-grid .sea-cell").nth(44).evaluate(el=>el.click());
+       const seaTouch=await page.evaluate(()=>{const S=Play.state,inst=S&&S.__um3dOverlay&&S.__um3dOverlay.instance,canvas=document.querySelector("#stage canvas.um-board3d-canvas");if(!inst||inst.kind!=="sea"||!canvas)return{missing:true};const p=inst.projectCell(44),hit=inst.hitCellAt(p.x,p.y);canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:11,pointerType:"touch"}));return{kind:inst.kind,hit,point:p};});
+       if(seaTouch.missing||seaTouch.hit!==44)failures.push("sea: 3D touch did not hit the selected fleet-placement cell: "+JSON.stringify(seaTouch));
        await page.waitForFunction(n=>Play.state?.my?.ships?.length===n+1,before.ships,{timeout:3000});
        const after=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length||0,phase:Play.state?.phase}));
        if(after.ships!==before.ships+1||after.phase!=="setup")failures.push("sea: tapping an empty board cell did not place the selected ship: "+JSON.stringify({before,after}));

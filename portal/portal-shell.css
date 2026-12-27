@@ -547,3 +547,39 @@ body #umPortalNav button:focus-visible{
 @media(prefers-reduced-motion:reduce){
  body #stage *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
 }
+
+
+/* Fairy-tale tactile portal: carved timber, brass and smoked glass. */
+#umPortalNav{background:linear-gradient(180deg,rgba(43,29,24,.96),rgba(12,20,34,.96));border:1px solid #d5ad62;box-shadow:0 12px 30px #030712b8,inset 0 1px #fff4,inset 0 -3px 0 #090e1b;backdrop-filter:blur(18px) saturate(1.25)}
+#umPortalNav button{color:#d8c6a0;text-shadow:0 1px 2px #000}
+#umPortalNav button[aria-current="page"]{color:#fff1c8;background:linear-gradient(180deg,#9b6b32,#50351f 58%,#2b211c);border:1px solid #f5d78c;box-shadow:inset 0 1px #fff7,0 3px 0 #1a120d,0 5px 12px #0008}
+.um-home-hero,.um-game-grid,.um-action,.um-portal-btn{isolation:isolate}
+.um-home-hero{position:relative;overflow:hidden;border:1px solid #d6ad66;background:linear-gradient(145deg,#694326 0%,#33251f 38%,#101b31 100%);box-shadow:0 12px 26px #0008,inset 0 1px #fff5,inset 0 -5px 0 #120e0b}
+.um-home-hero:before{content:"";position:absolute;inset:5px;border:1px solid #f2d18a88;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 18px,#e6bd6420 19px,#e6bd6410 21px,transparent 22px 40px);mix-blend-mode:screen;opacity:.5}
+.um-h1{color:#ffe8b1;text-shadow:0 2px 0 #5c371c,0 4px 10px #000b}
+.um-game-grid{gap:12px}
+.um-game-wrap{perspective:900px;min-height:148px}
+.um-game{position:relative;overflow:hidden;min-height:148px;padding:12px 10px 13px;border:1px solid #c99b52;border-radius:17px;background:linear-gradient(145deg,#68452b 0%,#3b2b25 38%,#172337 100%);box-shadow:0 6px 0 #160f0c,0 10px 18px #0008,inset 0 1px #fff7,inset 0 -3px 0 #0b111c;color:#fff0d0;transform:translateZ(0);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
+.um-game:before{content:"";position:absolute;inset:4px;border:1px solid #e8c77a77;border-radius:12px;pointer-events:none;box-shadow:inset 0 0 18px #0005}
+.um-game:after{content:"";position:absolute;inset:-50% auto -50% -70%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff4,transparent);transition:left .45s;pointer-events:none}
+.um-game:hover{transform:translateY(-3px) rotateX(2deg);filter:brightness(1.08);box-shadow:0 9px 0 #160f0c,0 16px 25px #0009,inset 0 1px #fff8}
+.um-game:hover:after{left:130%}
+.um-game:active{transform:translateY(4px) scale(.975);box-shadow:0 2px 0 #160f0c,0 4px 9px #0008,inset 0 2px 8px #0008}
+.um-game .gico{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;border:1px solid #e5c27b;border-radius:19px;background:radial-gradient(circle at 30% 18%,#fff5d5aa,transparent 40%),linear-gradient(145deg,#182b40,#0a1221);box-shadow:0 5px 0 #080e18,0 8px 13px #0009,inset 0 1px #fff6,inset 0 -5px 10px #0008;transform:translateZ(12px)}
+.um-game-art{display:block;width:72px;height:70px;overflow:visible;filter:drop-shadow(0 5px 3px #0009)}
+.um-game b{color:#ffebbd;text-shadow:0 2px 2px #000b;font-size:13px;letter-spacing:.1px}
+.um-game small{color:#d9c9ad;text-shadow:0 1px 2px #000}
+.um-fav-toggle{border-color:#e2bb70;background:linear-gradient(145deg,#704b2c,#30251e);box-shadow:0 3px 0 #150f0b,0 5px 10px #0008,inset 0 1px #fff5;color:#ffdf91}
+.um-action,.um-portal-btn{position:relative;border:1px solid #d2a85d;border-radius:14px;background:linear-gradient(145deg,#79502c,#3d2b20 52%,#1b273a);color:#fff0cf;box-shadow:0 5px 0 #160f0b,0 8px 14px #0007,inset 0 1px #fff6,inset 0 -3px #0005;transition:transform .16s,box-shadow .16s,filter .16s}
+.um-action:active,.um-portal-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #160f0b,0 4px 8px #0007,inset 0 2px 8px #0008}
+.um-portal-btn.primary{background:linear-gradient(145deg,#f4d98d,#a86a2b 55%,#623d22);color:#26180d;border:1px solid #fff0bd;text-shadow:0 1px #fff8}
+.um-search{background:linear-gradient(145deg,#111a2b,#080e19);border:1px solid #d3aa61;box-shadow:inset 0 3px 9px #000a,0 2px 0 #0008;color:#fff0d0}
+.um-filter button{background:linear-gradient(145deg,#493222,#1d2736);border:1px solid #9d7745;color:#e8d7b5;box-shadow:inset 0 1px #fff3,0 3px 0 #0b1019}
+.um-filter button.on{background:linear-gradient(145deg,#f3d88e,#98622b);color:#26180d;border:1px solid #fff0b9;box-shadow:inset 0 1px #fff8,0 3px 0 #442816}
+#bg{background:radial-gradient(ellipse at 18% 12%,#286b8755,transparent 42%),radial-gradient(ellipse at 82% 22%,#7951a744,transparent 45%),radial-gradient(ellipse at 48% 85%,#a56b2c33,transparent 48%),linear-gradient(155deg,#071326,#101b36 48%,#171328)!important;background-size:140% 140%!important;animation:umPortalAurora 24s ease-in-out infinite alternate}
+#grain{opacity:.13;mix-blend-mode:soft-light}
+@keyframes umPortalAurora{0%{background-position:0 0,100% 0,50% 100%,0 0}100%{background-position:100% 30%,0 80%,70% 0,0 0}}
+.um-game-wrap:has(.um-game:active):after{content:"✦  ✧  ✦";position:absolute;z-index:4;left:50%;top:30%;transform:translate(-50%,-50%);color:#ffe6a1;font-size:22px;letter-spacing:8px;pointer-events:none;animation:umPortalSpark .42s ease-out both;text-shadow:0 0 12px #ffd36b}
+@keyframes umPortalSpark{0%{opacity:0;transform:translate(-50%,0) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px) scale(1.5)}}
+@media(max-width:390px){.um-game-wrap,.um-game{min-height:138px}.um-game .gico{width:68px;height:68px}.um-game-art{width:65px;height:64px}}
+@media(prefers-reduced-motion:reduce){#bg{animation:none!important}.um-game,.um-action,.um-portal-btn{transition:none!important}}

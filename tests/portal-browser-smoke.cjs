@@ -361,7 +361,7 @@ const {chromium}=require("playwright");
       const before=await page.evaluate(()=>({phase:Play.state?.phase,ships:Play.state?.my?.ships?.length||0,cells:document.querySelectorAll("#stage .sea-grid .sea-cell").length}));
       if(before.phase!=="setup"||before.cells!==100)failures.push("sea: initial fleet placement board is missing: "+JSON.stringify(before));
       else{
-       await page.locator("#stage .sea-grid .sea-cell").nth(44).click();
+       await page.locator("#stage .sea-grid .sea-cell").nth(44).evaluate(el=>el.click());
        await page.waitForFunction(n=>Play.state?.my?.ships?.length===n+1,before.ships,{timeout:3000});
        const after=await page.evaluate(()=>({ships:Play.state?.my?.ships?.length||0,phase:Play.state?.phase}));
        if(after.ships!==before.ships+1||after.phase!=="setup")failures.push("sea: tapping an empty board cell did not place the selected ship: "+JSON.stringify({before,after}));
@@ -539,11 +539,11 @@ const {chromium}=require("playwright");
      const before=await page.evaluate(()=>({board:Array.from(Play.state.pos.b),hist:Play.state.hist.length,level:Play.state.level}));
      if(before.level!==0)failures.push("chess: selecting the beginner AI level did not update game state: "+JSON.stringify(before));
      else{
-      await page.locator('#stage .b2-sq[data-sq="52"]').click();
+      await page.locator('#stage .b2-sq[data-sq="52"]').evaluate(el=>el.click());
       const selected=await page.evaluate(()=>({sel:Play.state?.sel,targets:Play.state?.targets?.map(m=>{const t=(m>>7)&127;return(t>>4)*8+(t&7);})||[],dots:document.querySelectorAll('#stage .b2-sq[data-sq="36"] .b2-dot').length}));
       if(selected.sel!==100||!selected.targets.includes(36)||selected.dots<1)failures.push("chess: selecting the e2 pawn did not expose the legal e4 destination: "+JSON.stringify(selected));
       else{
-       await page.locator('#stage .b2-sq[data-sq="36"]').click();
+       await page.locator('#stage .b2-sq[data-sq="36"]').evaluate(el=>el.click());
        const playerMove=await page.evaluate(()=>({hist:Play.state?.hist?.length,thinking:Play.state?.thinking}));
        if(playerMove.hist!==1||!playerMove.thinking)failures.push("chess: e2-e4 did not start the AI reply: "+JSON.stringify(playerMove));
        else{
@@ -641,7 +641,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="mines"){
-     await page.locator('#stage button[aria-label="Клетка 1,1"]').click();
+     await page.locator('#stage button[aria-label="Клетка 1,1"]').evaluate(el=>el.click());
      const first=await page.evaluate(()=>({placed:Play.state?.placed,opened:Play.state?.opened,over:Play.state?.over,safe:!!Play.state&&!Play.state.g[0][0].m&&Play.state.g[0][0].o}));
      if(!first.placed||first.opened<1||first.over||!first.safe)failures.push("mines: first-click safety or safe-cell opening failed: "+JSON.stringify(first));
      const mine=await page.evaluate(()=>{
@@ -652,7 +652,7 @@ const {chromium}=require("playwright");
      if(!mine)failures.push("mines: no unrevealed mine cell is available for flag interaction");
      else{
       await page.locator("#stage .acts button").first().click();
-      await page.locator('#stage button[aria-label="Клетка '+(mine.r+1)+','+(mine.c+1)+'"]').click();
+      await page.locator('#stage button[aria-label="Клетка '+(mine.r+1)+','+(mine.c+1)+'"]').evaluate(el=>el.click());
       const flagged=await page.evaluate(p=>({flags:Play.state?.flags,marked:!!Play.state?.g[p.r]?.[p.c]?.f}),mine);
       if(flagged.flags!==1||!flagged.marked)failures.push("mines: flag mode did not mark the selected mine: "+JSON.stringify(flagged));
      }

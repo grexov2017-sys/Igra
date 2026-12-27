@@ -23,6 +23,7 @@ if(W.UMAssets&&typeof P.win==="function"&&!P.__umAssetVictoryHook){var originalW
 W.__UM_PORTAL_SHELL__=true;
 var oldMenu=S.menu,oldGames=S.games;
 var nav=null,active="home",filter="Все",query="",returnToMore=false;
+W.UMPortalShell=W.UMPortalShell||{};W.UMPortalShell.resetCatalog=function(){query="";filter="Все";};
 var categories=["Все","Логика","Слова","Память","Головоломки","Аркады","Настольные"];
 
 var PORTAL_COSMETICS={

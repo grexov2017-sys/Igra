@@ -41,6 +41,7 @@ assert.match(engine,/function resize\(\)\{var rect=host\.getBoundingClientRect\(
 assert.match(engine,/requestAnimationFrame\(settle\);requestAnimationFrame\(function\(\)\{requestAnimationFrame\(settle\);\}\)/);
 assert.match(engine,/resizeObs\.observe\(host\);if\(host\.parentElement\)resizeObs\.observe\(host\.parentElement\)/,"Party 2 must observe the live panel as well as its initially zero-sized host");
 assert.match(engine,/host\.style\.setProperty\("display","block","important"\);host\.style\.setProperty\("box-sizing","border-box","important"\)/,"Party 2 host must force a measurable block formatting box");
+assert.match(engine,/host\.style\.setProperty\("position","relative","important"\);host\.style\.setProperty\("inset","auto","important"\);host\.style\.setProperty\("display","block","important"\);host\.style\.setProperty\("width","100%","important"\);host\.style\.setProperty\("height","auto","important"\)/,"Party 2 must fall back to normal-flow sizing when the positioned host remains zero-sized");
 assert.match(engine,/kind==="block"&&dataRef&&models===0\)draw\(dataRef\)/);
 assert.match(engine,/if\(kind==="tetris"\)return S&&S\.ui&&S\.ui\.grid&&target===S\.ui\.grid\?Array\.prototype\.slice\.call\(S\.ui\.grid\.children\)/);
 assert.match(engine,/styleSnapshot:styleSnapshot/);

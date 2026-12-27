@@ -19,7 +19,7 @@ function getBoard(kind,S){
  if(kind==="gems")return ui&&(ui.stage||ui.board||ui.wrap||ui.root)||document.getElementById("game-crystals-root");
  if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
- if(kind==="snake")return ui&&(ui.root||ui.cv&&ui.cv.parentNode||ui.wrap);
+ if(kind==="snake")return ui&&(ui.cv&&ui.cv.parentNode||ui.root||ui.wrap)||document.querySelector("#stage .sn-stage")||document.querySelector("#stage .sn-card");
  if(kind==="tetris")return ui&&(ui.grid||ui.wrap);
  if(kind==="block")return ui&&(ui.wrap||ui.grid);
  if(kind==="bubbles")return document.querySelector('[data-bubble-board]')||ui&&ui.board;
@@ -282,10 +282,11 @@ function attach(kind,S){
  saved.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});
  target.appendChild(host);var instance=mount(host,kind),rec={target:target,targetPosition:targetPosition,host:host,hidden:saved,instance:instance,state:S};records.set(S,rec);active.add(rec);S.__umP2Scene=instance;instance.setState(S);return instance;
 }
+function attachAfterMount(S,attempt){if(!S||S._over||attempt>8)return;var rec=records.get(S);if(rec&&rec.target&&rec.target.isConnected)return;var target=getBoard("snake",S);if(target&&target.isConnected){attach("snake",S);return;}requestAnimationFrame(function(){attachAfterMount(S,attempt+1);});}
 function destroyRecord(S,rec){try{rec.instance.destroy();}catch(e){}rec.hidden.forEach(function(x){if(x.el&&x.el.style){x.el.style.opacity=x.opacity;x.el.style.visibility=x.visibility;}});if(rec.host&&rec.host.parentNode)rec.host.parentNode.removeChild(rec.host);if(rec.target&&rec.target.style&&rec.targetPosition!==undefined)rec.target.style.position=rec.targetPosition;active.delete(rec);if(S&&S.__umP2Scene===rec.instance)try{delete S.__umP2Scene;}catch(e){S.__umP2Scene=null;}}
 function wrap(kind){
  var G=root.G&&root.G[kind];if(!G||G.__umP2Wrapped||typeof G.draw!=="function")return false;G.__umP2Wrapped=true;
- var draw=G.draw;G.draw=function(S){var out=draw.apply(this,arguments);try{attach(kind,S);}catch(e){if(root.console)root.console.warn("Party2 scene",kind,e);}return out;};
+ var draw=G.draw;G.draw=function(S){var out=draw.apply(this,arguments);try{attach(kind,S);if(kind==="snake")attachAfterMount(S,0);}catch(e){if(root.console)root.console.warn("Party2 scene",kind,e);}return out;};
  if(typeof G.sync==="function"){var sync=G.sync;G.sync=function(S){var out=sync.apply(this,arguments);try{attach(kind,S);}catch(e){}return out;};}
  if(typeof G.stop==="function"){var stop=G.stop;G.stop=function(S){var rec=S&&records.get(S);if(rec)destroyRecord(S,rec);return stop.apply(this,arguments);};}
  return true;

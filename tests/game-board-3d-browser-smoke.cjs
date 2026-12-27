@@ -43,7 +43,7 @@ const path=require("node:path");
   const A=window.__UM_DEBUG__,out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
   function assert(ok,msg){if(!ok)throw new Error(msg);}
   async function wait3d(S){for(let i=0;i<100&&!S.__um3dOverlay?.instance;i++)await sleep(50);assert(S.__um3dOverlay?.instance,"3D overlay did not mount for "+A.Play.type);return S.__um3dOverlay.instance;}
-  function touch(instance,index){const p=instance.projectCell(index),canvas=instance&&instance.kind&&document.querySelector("#stage canvas.um-board3d-canvas");assert(canvas,"3D canvas missing");canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:7,pointerType:"touch"}));}
+  function touch(instance,index){const p=instance.projectCell(index),canvas=instance&&instance.kind&&document.querySelector("#stage canvas.um-board3d-canvas");assert(canvas,"3D canvas missing");const hit=instance.hitCellAt(p.x,p.y);assert(hit===index,"projected touch target missed: "+JSON.stringify({kind:instance.kind,index,hit,point:p,rect:(()=>{const r=canvas.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};})()}));canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:7,pointerType:"touch"}));}
   A.DB.set("um16.chess3d",1);A.Play.startFree("chess");await sleep(1200);
   let S=A.Play.state;assert(A.Play.type==="chess"&&S.ui.board,"chess scene not initialized");
   assert(document.querySelector("#stage .chess-board-host canvas"),"chess 3D board canvas missing");

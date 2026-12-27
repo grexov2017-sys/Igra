@@ -7,28 +7,33 @@ const engine=fs.readFileSync(path.join(root,"engines/game-party2-3d.js"),"utf8")
 const builder=fs.readFileSync(path.join(root,"scripts/build-standalone.cjs"),"utf8");
 const html=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
 const kinds=["gems","matches","jigsaw","snake","tetris","block","bubbles","sokoban","maze","celted"];
-assert.match(engine,/THREE_URL="__UM_THREE_MODULE_URL__"/);
-assert.match(engine,/T\.REVISION!=="160"/);
-assert.match(engine,/MeshStandardMaterial|MeshPhysicalMaterial/);
-assert.match(engine,/CanvasTexture/);
+assert.match(engine,/root\.UMParty2Scene=\{/);
+assert.match(engine,/revision:"160-party2"/);
+assert.match(engine,/THREE_URL=root\.UM_THREE_MODULE_URL/);
+assert.match(engine,/new T\.MeshPhysicalMaterial/);
+assert.match(engine,/new T\.CanvasTexture|new T\.CanvasTexture/);
+assert.match(engine,/new T\.ExtrudeGeometry/);
+assert.match(engine,/new T\.CapsuleGeometry/);
+assert.match(engine,/new T\.SphereGeometry/);
+assert.match(engine,/new T\.CylinderGeometry/);
 assert.match(engine,/requestAnimationFrame/);
 assert.match(engine,/ResizeObserver/);
 assert.match(engine,/renderer\.dispose\(\)/);
 assert.match(engine,/renderer\.forceContextLoss\(\)/);
+assert.match(engine,/function attach\(kind,S\)/);
+assert.match(engine,/S\.__umP2Scene=instance/);
+assert.match(engine,/G\.draw=function\(S\)/);
+assert.match(engine,/G\.sync=function\(S\)/);
+assert.match(engine,/pointer-events:none/);
 for(const kind of kinds){
  assert.ok(engine.includes('"'+kind+'"'),"missing Party 2 scene: "+kind);
  assert.ok(engine.includes('kind==="'+kind+'"'),"missing live state adapter: "+kind);
- assert.ok(engine.includes('wrap(kind)'),"missing draw/sync wrapper installer");
 }
-assert.match(engine,/wrappedDraw=function\(S\)/);
-assert.match(engine,/wrappedSync=function\(S\)/);
-assert.match(engine,/wrappedStop=function\(S\)/);
-assert.match(engine,/pointer-events:none/);
-assert.match(engine,/setInterval\(function\(\)\{if\(root\.Play&&root\.Play\.state!==S\)/);
-assert.match(engine,/installAttempts/);
-assert.match(engine,/var n=Number\(S\.n\)\|\|8/);
+for(const model of ["drawGems","drawMatches","drawJigsaw","drawSnake","drawTetris","drawBlock","drawBubbles","drawSokoban","drawMaze","drawCelted"]){
+ assert.ok(engine.includes("function "+model+"("),"missing subject-specific model: "+model);
+}
 assert.match(builder,/const gameParty2Three=read\("engines\/game-party2-3d\.js"\)/);
 assert.match(builder,/Party 2 Three\.js r160 engine/);
 assert.match(html,/<script src="engines\/game-party2-3d\.js"><\/script>/);
 assert.equal((html.match(/engines\/game-party2-3d\.js/g)||[]).length,1);
-console.log("Party 2 Three.js contract: 10/10 scenes, live draw/sync adapters, teardown, offline builder wiring.");
+console.log("Party 2 Three.js r160 contract: 10 subject-specific scenes, procedural PBR textures, live state adapters, teardown and offline builder wiring.");

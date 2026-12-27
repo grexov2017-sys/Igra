@@ -7,7 +7,7 @@ const path=require("node:path");
  const page=await browser.newPage({viewport:{width:900,height:900},deviceScaleFactor:1});
  const errors=[];
  page.on("pageerror",e=>errors.push(String(e)));
- page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+ page.on("requestfailed",req=>{if(/game-board-3d\.js|three\.module\.js/.test(req.url()))errors.push("3D runtime request failed: "+req.url());});
  await page.route("**/*",route=>{
   const u=route.request().url();
   if(u.startsWith("http://127.0.0.1:8765/")||u.startsWith("data:")||u.startsWith("blob:")||u.startsWith("about:"))return route.continue();

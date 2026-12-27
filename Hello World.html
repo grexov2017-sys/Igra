@@ -3882,7 +3882,7 @@ help:"Устный счёт: сложение, вычитание, умноже�
 /* === UI-хелперы === */
 var reflow=null;
 function toast(msg,dur){var t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=wait(dur||2200,function(){t.classList.remove("on");});}
-function mount(el){if(!el)return;try{if(typeof FX!=="undefined"&&FX&&FX.clear)FX.clear();var staleToast=$("#toast");if(staleToast){clearTimeout(staleToast._t);staleToast._t=0;staleToast.classList.remove("on");}}catch(cleanErr){}try{if(typeof killSplash==="function")killSplash();}catch(splashErr){}if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();stage.innerHTML="";stage.appendChild(el);stage.scrollTop=0;if(Play.state&&window.UMRealismEngine&&window.UMRealismEngine.mountWinterGameStage)window.UMRealismEngine.mountWinterGameStage(stage,{game:Play.stateType||Play.type});}
+function mount(el){if(!el)return;var liveStage=document.getElementById("stage");if(liveStage&&liveStage!==stage)stage=liveStage;try{if(typeof FX!=="undefined"&&FX&&FX.clear)FX.clear();var staleToast=$("#toast");if(staleToast){clearTimeout(staleToast._t);staleToast._t=0;staleToast.classList.remove("on");}}catch(cleanErr){}try{if(typeof killSplash==="function")killSplash();}catch(splashErr){}if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();stage.innerHTML="";stage.appendChild(el);stage.scrollTop=0;if(Play.state&&window.UMRealismEngine&&window.UMRealismEngine.mountWinterGameStage)window.UMRealismEngine.mountWinterGameStage(stage,{game:Play.stateType||Play.type});}
 function lockStage(v){stage.setAttribute("data-lock",v?"1":"0");}
 function width(){return stage.clientWidth||win.innerWidth-24;}
 function stageH(){return stage.clientHeight||win.innerHeight-160;}
@@ -22382,9 +22382,7 @@ function build(K,S){
   draw(K);});
  cv.addEventListener("pointercancel",function(){down=false;});
  A.mount(root);
- /* The cached application stage can be replaced while a game is being redrawn. Re-home this game root into the current live #stage rather than leaving its UI (and 3D host) inside a detached stage reference. */
- var liveGameStage=D.getElementById("stage");
- if(liveGameStage&&root.parentNode!==liveGameStage){liveGameStage.innerHTML="";liveGameStage.appendChild(root);if(W.UMRealismEngine&&W.UMRealismEngine.mountWinterGameStage)W.UMRealismEngine.mountWinterGameStage(liveGameStage,{game:"maze"});}
+ /* Shared mount() resolves the current #stage before attaching this root and mounting the winter layer. */
  layout(K);sync(K);draw(K);
  if(W.ResizeObserver){K.ro=new ResizeObserver(function(){layout(K);draw(K);});K.ro.observe(stage);}
  K.rz=function(){layout(K);draw(K);};

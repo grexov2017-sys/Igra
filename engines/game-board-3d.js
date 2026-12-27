@@ -19,6 +19,16 @@ function canvasTexture(T,kind){
  x.globalAlpha=1;
  var tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;textureCache.set(kind,tex);return tex;
 }
+
+function labelTexture(T,key,text,foreground,background){
+ var cacheKey="label:"+key;if(textureCache.has(cacheKey))return textureCache.get(cacheKey);
+ var cv=document.createElement("canvas");cv.width=256;cv.height=320;var x=cv.getContext("2d");
+ var grad=x.createLinearGradient(0,0,256,320);grad.addColorStop(0,background||"#fff3d8");grad.addColorStop(1,"#d7c39f");
+ x.fillStyle=grad;x.fillRect(0,0,256,320);x.strokeStyle="#b18b58";x.lineWidth=8;x.strokeRect(8,8,240,304);
+ x.fillStyle=foreground||"#1e293b";x.textAlign="center";x.textBaseline="middle";x.font="900 112px Georgia,serif";x.fillText(String(text),128,158);
+ var tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;textureCache.set(cacheKey,tex);return tex;
+}
+function bgPosition(i){var col=i>=12?23-i:i,half=col<6?0:1,slot=col%6;return{x:half?5.1-slot*.78:-5.1+slot*.78,z:i<12?-2.35:2.35};}
 function makeMaterial(T,kind,color,roughness,metalness){
  return new T.MeshStandardMaterial({color:color||0xffffff,map:canvasTexture(T,kind),roughness:roughness==null?0.58:roughness,metalness:metalness||0});
 }
@@ -60,7 +70,7 @@ function createScene(T,host,kind,onCell,options){
   else if(kind==="p15"){addBoard(gridCols*1.1+.3,gridRows*1.1+.3,mats.wood);makeGrid(gridRows,gridCols,1.05,kind);}
   else if(kind==="backgammon"){
    addBoard(12,7,mats.wood);
-   for(var i=0;i<24;i++){var side=i<12?1:-1,col=i%12,half=col<6?0:1,slot=col%6,x=(half?1:-1)*(1.2+slot*.78),z=side*2.35;var tri=new T.Mesh(new T.ConeGeometry(.42,2.6,3),i%2?mats.ivory:mats.metal);tri.rotation.x=Math.PI;tri.position.set(x,.04,z);tri.castShadow=true;rootGroup.add(tri);cells.push(tri);tri.userData.cell=i;}
+   for(var i=0;i<24;i++){var pos=bgPosition(i),shape=new T.Shape();shape.moveTo(-.42,0);shape.lineTo(.42,0);shape.lineTo(0,2.45);shape.closePath();var geo=new T.ShapeGeometry(shape);geo.rotateX(i<12?Math.PI/2:-Math.PI/2);var tri=new T.Mesh(geo,i%2?mats.ivory:mats.metal);tri.position.set(pos.x,.02,pos.z);tri.castShadow=true;rootGroup.add(tri);cells.push(tri);tri.userData.cell=i;}
   }else if(kind==="solitaire"){
    addBoard(6.6,10.4,mats.felt);
    var cell=.75,ox=-3*cell,oz=-6*cell;
@@ -71,7 +81,7 @@ function createScene(T,host,kind,onCell,options){
   markMeshes.forEach(o=>{rootGroup.remove(o);disposeTree(o);});markMeshes=[];
   function ring(index,color,y){
    var rows=gridRows,cols=gridCols,x,z;
-   if(kind==="backgammon"){var side=index<12?1:-1,col=index%12,half=col<6?0:1,slot=col%6;x=(half?1:-1)*(1.2+slot*.78);z=side*2.35;}
+   if(kind==="backgammon"){var pos=bgPosition(index);x=pos.x;z=pos.z;}
    else if(kind==="solitaire"){x=(index%7-3)*.75;z=(Math.floor(index/7)-6)*.75;}
    else{x=index%cols-(cols-1)/2;z=Math.floor(index/cols)-(rows-1)/2;}
    var mesh=new T.Mesh(new T.RingGeometry(.28,.39,28),new T.MeshBasicMaterial({color:color,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));
@@ -95,20 +105,20 @@ function createScene(T,host,kind,onCell,options){
   if(kind==="chess"||kind==="checkers"){
    (state.pieces||[]).forEach(function(p){var sq=p.square!=null?p.square:(p.row*8+p.col),x=(p.col!=null?p.col:sq%8)-3.5,z=(p.row!=null?p.row:Math.floor(sq/8))-3.5;var type=kind==="checkers"?(p.king?"king":"checker"):p.type||"pawn";put(piece(T,type,p.side||p.color,mats),x,z,sq,.16);});
   }else if(kind==="backgammon"){
-   (state.points||[]).forEach(function(n,i){var side=i<12?1:-1,col=i%12,half=col<6?0:1,slot=col%6,x=(half?1:-1)*(1.2+slot*.78),z=side*2.35;for(var k=0;k<Math.abs(n);k++){var chip=new T.Mesh(new T.CylinderGeometry(.34,.34,.15,32),n>0?mats.ivory:mats.metal);put(chip,x,z+(n>0?1:-1)*k*.23,i,.14+k*.15);}});
+   (state.points||[]).forEach(function(n,i){var pos=bgPosition(i);for(var k=0;k<Math.abs(n);k++){var chip=new T.Mesh(new T.CylinderGeometry(.34,.34,.15,32),n>0?mats.ivory:mats.metal);put(chip,pos.x,pos.z+(i<12?1:-1)*k*.23,i,.14+k*.15);}});
   }else if(kind==="mines"){
-   (state.cells||[]).forEach(function(c,i){if(!c.open&&!c.flag)return;var obj=c.mine?new T.Mesh(new T.SphereGeometry(.24,18,14),mats.metal):c.flag?new T.Mesh(new T.ConeGeometry(.22,.48,3),mats.ivory):new T.Mesh(new T.BoxGeometry(.52,.12,.52),mats.ivory);put(obj,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.2);});
+   (state.cells||[]).forEach(function(c,i){if(!c.open&&!c.flag)return;var obj=new T.Group(),body=c.mine?new T.Mesh(new T.SphereGeometry(.24,18,14),mats.metal):c.flag?new T.Mesh(new T.ConeGeometry(.22,.48,3),mats.ivory):new T.Mesh(new T.BoxGeometry(.52,.12,.52),mats.ivory);obj.add(body);if(c.open&&!c.mine&&c.number){var tex=labelTexture(T,"mine-"+c.number,String(c.number),["#2563eb","#16a34a","#dc2626","#7c3aed","#b45309","#0891b2","#334155","#111827"][Math.min(7,c.number-1)],"#f5ecd8");var face=new T.Mesh(new T.PlaneGeometry(.48,.48),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));face.rotation.x=-Math.PI/2;face.position.y=.075;obj.add(face);}put(obj,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.2);});
   }else if(kind==="sea"){
    (state.ships||[]).forEach(function(s){var hull=new T.Mesh(new T.BoxGeometry(s.length||2,.28,.62),mats.wood);hull.rotation.y=s.rotation||0;put(hull,s.x||0,s.z||0,s.index||0,.25);});
    (state.shots||[]).forEach(function(s){var idx=typeof s==="number"?s:s.index,hit=typeof s==="number"?false:!!s.hit;var marker=new T.Mesh(new T.SphereGeometry(hit ? 0.2 : 0.12,14,10),hit?mats.ivory:mats.metal);put(marker,idx%10-4.5,Math.floor(idx/10)-4.5,idx,.24);});
   }else if(kind==="p15"){
-   (state.tiles||[]).forEach(function(v,i){if(!v)return;var tile=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.9,.28,.9),mats.ivory);tile.add(body);var badge=new T.Mesh(new T.CylinderGeometry(.25,.25,.04,24),mats.metal);badge.position.y=.17;tile.add(badge);put(tile,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.24);});
+   (state.tiles||[]).forEach(function(v,i){if(!v)return;var tile=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.9,.28,.9),mats.ivory);tile.add(body);var badge=new T.Mesh(new T.PlaneGeometry(.72,.72),new T.MeshBasicMaterial({map:labelTexture(T,"p15-"+v,String(v),"#233047","#f5e8ca"),side:T.DoubleSide}));badge.rotation.x=-Math.PI/2;badge.position.y=.15;tile.add(badge);put(tile,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.24);});
   }else if(kind==="solitaire"){
-   (state.cards||[]).forEach(function(c,i){var card=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.64,.08,.82),c.face?mats.ivory:mats.metal);card.add(body);var x=c.x!=null?c.x:(c.col-3)*.75,z=c.z!=null?c.z:(c.row-6)*.75;put(card,x,z,c.cell==null?i:c.cell,.18+(c.stack||0)*.025);});
+   (state.cards||[]).forEach(function(c,i){var card=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.64,.08,.82),c.face?mats.ivory:mats.metal);card.add(body);var key=c.face?"card-"+c.suit+"-"+c.value:"card-back",label=c.face?String(c.value)+(c.suit||""):"✦",fg=c.suit==="♥"||c.suit==="♦"?"#c3263c":"#17243a",bg=c.face?"#fff4dd":"#173e65",tex=labelTexture(T,key,label,fg,bg),face=new T.Mesh(new T.PlaneGeometry(.58,.76),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));face.rotation.x=-Math.PI/2;face.position.y=.045;card.add(face);var x=c.x!=null?c.x:(c.col-3)*.75,z=c.z!=null?c.z:(c.row-6)*.75;put(card,x,z,c.cell==null?i:c.cell,.18+(c.stack||0)*.025);});
   }
   paintMarks();
  }
- function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.y=kind==="mines"||kind==="sea"||kind==="p15"?Math.max(7,w/55):kind==="solitaire"?Math.max(13,h/34):9;camera.lookAt(0,0,0);}
+ function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();var extent=Math.max(gridRows,gridCols);camera.position.y=kind==="solitaire"?Math.max(14,extent*1.05):kind==="backgammon"?12:Math.max(7,w/55,extent*.92);camera.position.z=kind==="solitaire"?extent*.95:kind==="backgammon"?9:Math.max(8,extent*.9);camera.lookAt(0,0,0);}
  function pick(e){var r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);var hit=ray.intersectObjects(cells,false)[0];if(hit&&onCell)onCell(hit.object.userData.cell,e);}
  function frame(t){if(disposed)return;raf=requestAnimationFrame(frame);var sec=t*.001;animated.forEach(function(a){a.obj.position.y=a.base+Math.sin(sec*1.6+a.phase)*.025;a.obj.rotation.y=Math.sin(sec*.5+a.phase)*.025;});renderer.render(scene,camera);}
  build();resize();renderer.domElement.addEventListener("pointerup",pick);ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;if(ro)ro.observe(host);else window.addEventListener("resize",resize);raf=requestAnimationFrame(frame);
@@ -151,7 +161,7 @@ function installAdapters(){
   return{ships:ships,shots:shots};
  },function(S,i){root.G.sea.tap(S,S.phase==="setup"?"my":"en",Math.floor(i/10),i%10);},{rows:10,cols:10});
  wrapDraw("solitaire",S=>{var b=document.querySelector("#stage [data-sol-col]");return b&&b.parentNode&&b.parentNode.parentNode;},S=>{
-  var cards=[];(S.cols||[]).forEach((col,c)=>col.forEach((card,row)=>cards.push({col:c,row:row,stack:row,face:!!card.up,cell:row*7+c})));
+  var cards=[];(S.cols||[]).forEach((col,c)=>col.forEach((card,row)=>cards.push({col:c,row:row,stack:row,face:!!card.up,suit:["♠","♥","♣","♦"][card.s],value:card.v===1?"A":card.v===11?"J":card.v===12?"Q":card.v===13?"K":String(card.v),cell:row*7+c})));
   return{cards:cards};
  },function(S,i){var col=i%7,row=Math.floor(i/7),b=document.querySelector('#stage [data-sol-col="'+col+'"][data-sol-idx="'+row+'"]');if(b)b.click();},{rows:13,cols:7});
  wrapDraw("checkers",S=>S.ui&&S.ui.board&&S.ui.board.root&&S.ui.board.root.querySelector(".b2-board"),S=>{

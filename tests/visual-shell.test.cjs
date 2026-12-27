@@ -4,6 +4,8 @@ const fs=require("node:fs");
 const path=require("node:path");
 const root=path.join(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"Hello World.html"),"utf8");
+const portalCss=fs.readFileSync(path.join(root,"portal/portal-shell.css"),"utf8");
+const portalJs=fs.readFileSync(path.join(root,"portal/portal-shell.js"),"utf8");
 
 assert.match(html,/--tap:46px;/,"shared touch target must stay at least 44px");
 assert.match(html,/#app\{position:relative;z-index:2;display:flex;flex-direction:column;height:100vh;height:100dvh/,"portal shell must size itself to the dynamic mobile viewport");
@@ -17,4 +19,14 @@ assert.match(html,/background:linear-gradient\(180deg,#5b3a26,#2c201b\)/,"the fi
 assert.match(html,/body\.fs #top,body\.fs #hud,body\.fs #dock\{display:none!important\}/,"true fullscreen mode must hide the portal chrome");
 assert.match(html,/УМНЫЙ МОЗГ/,"brand identity remains present");
 
-console.log("Shared responsive game shell, wrap-safe brand, 46px touch controls and winter wood finish: OK");
+assert.match(portalCss,/carved timber, brass and smoked glass/);
+assert.match(portalCss,/perspective:900px/);
+assert.match(portalCss,/umPortalAurora/);
+assert.match(portalCss,/umPortalSpark/);
+assert.match(portalJs,/function gameIconSvg\(key\)/);
+assert.match(portalJs,/data-game-icon=/);
+const scene=fs.readFileSync(path.join(root,"engines/unified-scene-engine.js"),"utf8");
+assert.match(scene,/UM_CROWNED_BRAIN/);
+assert.match(scene,/UM_CARVED_WOOD_BRAND/);
+assert.match(scene,/proceduralTextures/);
+console.log("Responsive carved-wood portal, 3D tactile cards, semantic SVG icon renderer and procedural PBR winter scene: OK");

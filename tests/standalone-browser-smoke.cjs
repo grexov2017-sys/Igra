@@ -12,7 +12,9 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>window.__UM_PRELOAD__&&(window.__UM_PRELOAD__.done||window.__UM_PRELOAD__.error),null,{timeout:35000});
   const preloadState=await page.evaluate(()=>({done:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done,error:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.error,label:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.label,pct:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.pct,coreReady:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.coreReady,skipped:window.__UM_PRELOAD__&&window.__UM_PRELOAD__.skippedN,missing:(()=>{const A=window.__UM_DEBUG__;if(!A)return "no core";const keys=Object.keys(A.META||{});return keys.filter(k=>!A.G[k]||typeof A.G[k].gen!=="function"||typeof A.G[k].draw!=="function");})(),assets:!!window.UMAssets,jigsaw:!!window.UMJigsawCatalog,slovolov:!!window.GameSlovolov}));
   assert.ok(preloadState.done,"mandatory startup gate failed: "+JSON.stringify(preloadState));
-  await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"));
+  await page.waitForFunction(()=>window.__UM_PORTAL_SHELL__&&document.getElementById("umPortalNav"),null,{timeout:20000});
+  await page.waitForFunction(()=>window.BraincoinEngine&&typeof window.BraincoinEngine.iconMarkup==="function",null,{timeout:15000});
+  await page.waitForFunction(()=>{const p=window.__UM_PRELOAD__,s=document.getElementById("splash"),a=document.getElementById("app");return !!(p&&p.done&&!p.error&&(!s||s.classList.contains("off")||getComputedStyle(s).visibility==="hidden")&&(!a||!a.hasAttribute("inert")));},null,{timeout:35000});
   const bundle=await page.evaluate(()=>({
    order:ORDER.filter(k=>k!=="coloring"),allOrder:ORDER.slice(),catalog:Object.keys(META),durak:!!(G.durak&&typeof G.durak.gen==="function"&&typeof G.durak.draw==="function"),durakHtml:typeof window.UMDurakHTML==="string"&&window.UMDurakHTML.includes("UMDurakRules")&&window.UMDurakHTML.includes("new THREE.WebGLRenderer"),
    missing:ORDER.filter(k=>k!=="coloring"&&(!G[k]||typeof G[k].gen!=="function"||typeof G[k].draw!=="function")),

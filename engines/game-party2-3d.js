@@ -20,7 +20,7 @@ function getBoard(kind,S){
  if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
  if(kind==="snake")return ui&&(ui.cv&&ui.cv.parentNode||ui.root||ui.wrap)||document.querySelector("#stage .sn-stage")||document.querySelector("#stage .sn-card");
- if(kind==="tetris"){if(ui&&ui.root&&ui.root.isConnected)return ui.root;var candidates=[ui&&ui.wrap,ui&&ui.grid].filter(Boolean);for(var ci=0;ci<candidates.length;ci++){var cr=candidates[ci].getBoundingClientRect();if(cr.width>=100&&cr.height>=180)return candidates[ci];}for(var ai=0;ai<candidates.length;ai++){var ancestor=candidates[ai].parentElement;while(ancestor&&ancestor!==document.body){var ar=ancestor.getBoundingClientRect();if(ar.width>=100&&ar.height>=180)return ancestor;ancestor=ancestor.parentElement;}}return candidates[0]||null;}
+ if(kind==="tetris"){var candidates=[ui&&ui.grid,ui&&ui.wrap,ui&&ui.root].filter(function(el){return el&&el.isConnected;});for(var ci=0;ci<candidates.length;ci++){var cr=candidates[ci].getBoundingClientRect();if(cr.width>=100&&cr.height>=180)return candidates[ci];}for(var ai=0;ai<candidates.length;ai++){var ancestor=candidates[ai].parentElement;while(ancestor&&ancestor!==document.body){var ar=ancestor.getBoundingClientRect();if(ar.width>=100&&ar.height>=180)return ancestor;ancestor=ancestor.parentElement;}}return candidates[0]||null;}
  if(kind==="block")return ui&&(ui.wrap||ui.grid);
  if(kind==="bubbles")return document.querySelector('[data-bubble-board]')||ui&&ui.board;
  if(kind==="sokoban"||kind==="maze"){var el=ui&&ui.els&&ui.els[0];return el&&el.parentNode;}
@@ -29,7 +29,7 @@ function getBoard(kind,S){
 }
 function hideNodes(kind,S,target){
  if(kind==="snake")return S&&S.ui&&S.ui.cv?[S.ui.cv]:[];
- if(kind==="tetris")return S&&S.ui&&S.ui.grid?[S.ui.grid]:[];
+ if(kind==="tetris")return S&&S.ui&&S.ui.grid&&target===S.ui.grid?Array.prototype.slice.call(S.ui.grid.children):S&&S.ui.grid?[S.ui.grid]:[];
  if(kind==="celted")return S&&S.canvas?[S.canvas]:[];
  return target?Array.prototype.slice.call(target.children).filter(function(n){return !n.hasAttribute("data-um-p2-host");}):[];
 }

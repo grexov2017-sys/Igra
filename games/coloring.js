@@ -158,7 +158,7 @@ var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],bar=A.E("div"
 var grid=A.E("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
 var first=S.page*24+1,last=Math.min(10,first+23);for(var i=first;i<=last;i++){(function(n){
 var unlocked=n<=S.progress[cat.id],b=A.E("button","btn");b.type="button";b.disabled=!unlocked;b.style.cssText="min-height:76px;white-space:normal;text-align:left;display:flex;gap:8px;align-items:center;opacity:"+(unlocked?"1":".48");
-var art=makeArt(cat,n),preview="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgMarkup(art,null));
+var art=makeArt(cat,n),preview="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgMarkup(art,null));b.setAttribute("data-coloring-picture",String(n));
 b.innerHTML='<span style="width:64px;height:64px;flex:0 0 64px;border-radius:10px;background:#fffdf4;overflow:hidden"><img alt="" src="'+preview+'" style="width:100%;height:100%;object-fit:contain"></span><span style="min-width:0"><b>'+title(cat,n)+'</b><br><small>'+(unlocked?"Открыта":"Сначала заверши предыдущую")+'</small></span>';
 b.onclick=function(){if(!unlocked)return;S.index=n;S.art=makeArt(cat,n);S.grid=S.art.grid;S.paint=loadPaint(cat.id,n,S.grid);S.undo=[];S.redo=[];S.done=false;draw(S);};grid.appendChild(b);
 })(i);}

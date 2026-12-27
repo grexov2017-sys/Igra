@@ -11,13 +11,14 @@ const {chromium}=require("playwright");
  await page.waitForFunction(()=>window.__UM_PRELOAD__&&window.__UM_PRELOAD__.done&&window.UMParty3Scene&&window.UMParty3Scene.revision==="160-party3",{timeout:45000});
  await page.evaluate(async()=>await window.UMParty3Scene.ready);
  const kinds=["rebus","anagram","riddles","quiz","pattern","wordsearch","wordle","sudoku","cryptogram","g2048","hanoi","bulls","nono","schulte","stroop","cross","chain","react","coloring"];
- const result=await page.evaluate(async kinds=>{
+ let result;try{result=await page.evaluate(async kinds=>{
   const A=window.__UM_DEBUG__,sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
   if(!A||!A.Play||!A.G)throw Error("debug game API unavailable");
   for(const kind of kinds){
    A.Play.startFree(kind);
    for(let i=0;i<100&&(!A.Play.state||(A.Play.stateType||A.Play.type)!==kind);i++)await sleep(50);
    if(!A.Play.state||(A.Play.stateType||A.Play.type)!==kind)throw Error("game did not start: "+kind);
+   if(kind==="coloring"){for(let i=0;i<100&&!document.querySelector("#stage [data-coloring-picture]");i++)await sleep(50);const picture=document.querySelector("#stage [data-coloring-picture=\"1\"]");if(!picture)throw Error("Coloring album did not expose its first unlocked picture");picture.click();for(let i=0;i<100&&!document.querySelector("#stage [data-coloring-pan]");i++)await sleep(50);if(!document.querySelector("#stage [data-coloring-pan]"))throw Error("Coloring picture did not open its drawing viewport");}
    const S=A.Play.state;
    for(let i=0;i<100;i++){window.UMParty3Scene.refresh();if(S.__umP3Scene)break;await sleep(50);}
    if(!S.__umP3Scene)throw Error("Party 3 adapter did not attach: "+kind);
@@ -28,7 +29,7 @@ const {chromium}=require("playwright");
    out.push({kind,width:st.width,height:st.height,models:st.models,frames:st.frames,recovered:!!uiRoot});
   }
   return out;
- },kinds);
+ },kinds);}catch(e){throw new Error(String(e&&e.message||e)+" Browser errors: "+errors.join(" | "));}
  if(result.length!==19)throw Error("Expected 19 Party 3 scenes; got "+result.length);
  if(errors.length)throw Error("Browser errors: "+errors.join(" | "));
  console.log("Party 3 mobile browser smoke passed:",JSON.stringify(result));

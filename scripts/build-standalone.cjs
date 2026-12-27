@@ -39,6 +39,7 @@ const webglRenderer=read("engines/webgl2-renderer.js").replace(/<\/script/gi,"<\
 const animationEngine=read("engines/animation-engine.js").replace(/<\/script/gi,"<\\/script");
 const realismEngine=read("engines/realism-engine.js").replace(/<\/script/gi,"<\\/script");
 const threeModuleDataUrl="data:text/javascript;base64,"+fs.readFileSync(path.join(root,"games/vendor/three.module.js")).toString("base64");
+const gameBoard3d=read("engines/game-board-3d.js").replace("__UM_THREE_MODULE_URL__",threeModuleDataUrl);
 const unifiedSceneEngine=read("engines/unified-scene-engine.js").replace("threeModuleUrl:null","threeModuleUrl:"+JSON.stringify(threeModuleDataUrl)).replace(/<\/script/gi,"<\\/script");
 const braincoinSvg="data:image/svg+xml;base64,"+Buffer.from(read("assets/images/braincoin.svg"),"utf8").toString("base64");
 const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,braincoinSvg).replace(/<\/script/gi,"<\\/script");
@@ -62,6 +63,7 @@ replaceOne(/<script\b[^>]*src=["\']engines\/webgl2-renderer\.js["\'][^>]*>\s*<\/
 replaceOne(/<script\b[^>]*src=["\']engines\/animation-engine\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/animation-engine.js\">\n"+animationEngine+"\n</script>","Animation engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/realism-engine\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/realism-engine.js\">\n"+realismEngine+"\n</script>","Realism engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/unified-scene-engine\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/unified-scene-engine.js\">\n"+unifiedSceneEngine+"\n</script>","Unified Three.js scene engine");
+replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-board-3d.js\">\n"+gameBoard3d+"\n</script>","Game board Three.js r160 engine");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

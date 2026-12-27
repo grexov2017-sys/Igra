@@ -277,14 +277,15 @@ function attach(kind,S){
  if(!S)return null;var target=getBoard(kind,S);if(!target||!target.isConnected)return null;
  var old=records.get(S);if(old&&old.target===target){old.state=S;old.instance.setState(S);return old.instance;}
  if(old)destroyRecord(S,old);
- var targetPosition=target.style.position;if(!targetPosition||targetPosition==="static")target.style.position="relative";
- var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText="position:absolute;inset:0;width:100%;height:100%;min-height:180px;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
+ var targetPosition=target.style.position,targetMinWidth=target.style.minWidth,targetMinHeight=target.style.minHeight;if(!targetPosition||targetPosition==="static")target.style.position="relative";
+ if(kind==="tetris"){var tr=target.getBoundingClientRect();if(tr.width<280)target.style.minWidth="280px";if(tr.height<360)target.style.minHeight="360px";}
+ var host=document.createElement("div");host.className="um-p2-3d-host";host.setAttribute("data-um-p2-host",kind);host.style.cssText="position:absolute;inset:0;width:100%;height:100%;min-height:"+(kind==="tetris"?"360px":"180px")+";min-width:"+(kind==="tetris"?"280px":"0")+";overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit";
  var hidden=hideNodes(kind,S,target),saved=hidden.map(function(el){return{el:el,opacity:el.style.opacity,visibility:el.style.visibility};});
  saved.forEach(function(x){x.el.style.opacity="0";x.el.style.visibility="visible";});
- target.appendChild(host);var instance=mount(host,kind),rec={target:target,targetPosition:targetPosition,host:host,hidden:saved,instance:instance,state:S};records.set(S,rec);active.add(rec);S.__umP2Scene=instance;instance.setState(S);return instance;
+ target.appendChild(host);var instance=mount(host,kind),rec={target:target,targetPosition:targetPosition,targetMinWidth:targetMinWidth,targetMinHeight:targetMinHeight,host:host,hidden:saved,instance:instance,state:S};records.set(S,rec);active.add(rec);S.__umP2Scene=instance;instance.setState(S);return instance;
 }
 function attachAfterMount(S,attempt){if(!S||S._over||attempt>8)return;var rec=records.get(S);if(rec&&rec.target&&rec.target.isConnected)return;var target=getBoard("snake",S);if(target&&target.isConnected){attach("snake",S);return;}requestAnimationFrame(function(){attachAfterMount(S,attempt+1);});}
-function destroyRecord(S,rec){try{rec.instance.destroy();}catch(e){}rec.hidden.forEach(function(x){if(x.el&&x.el.style){x.el.style.opacity=x.opacity;x.el.style.visibility=x.visibility;}});if(rec.host&&rec.host.parentNode)rec.host.parentNode.removeChild(rec.host);if(rec.target&&rec.target.style&&rec.targetPosition!==undefined)rec.target.style.position=rec.targetPosition;active.delete(rec);if(S&&S.__umP2Scene===rec.instance)try{delete S.__umP2Scene;}catch(e){S.__umP2Scene=null;}}
+function destroyRecord(S,rec){try{rec.instance.destroy();}catch(e){}rec.hidden.forEach(function(x){if(x.el&&x.el.style){x.el.style.opacity=x.opacity;x.el.style.visibility=x.visibility;}});if(rec.host&&rec.host.parentNode)rec.host.parentNode.removeChild(rec.host);if(rec.target&&rec.target.style){if(rec.targetPosition!==undefined)rec.target.style.position=rec.targetPosition;if(rec.targetMinWidth!==undefined)rec.target.style.minWidth=rec.targetMinWidth;if(rec.targetMinHeight!==undefined)rec.target.style.minHeight=rec.targetMinHeight;}active.delete(rec);if(S&&S.__umP2Scene===rec.instance)try{delete S.__umP2Scene;}catch(e){S.__umP2Scene=null;}}
 function wrap(kind){
  var G=root.G&&root.G[kind];if(!G||G.__umP2Wrapped||typeof G.draw!=="function")return false;G.__umP2Wrapped=true;
  var draw=G.draw;G.draw=function(S){var out=draw.apply(this,arguments);try{attach(kind,S);if(kind==="snake")attachAfterMount(S,0);}catch(e){if(root.console)root.console.warn("Party2 scene",kind,e);}return out;};

@@ -115,10 +115,10 @@ function mount(host,kind,target){
 function createScene(T,host,kind,target){
  var scene=new T.Scene(),group=new T.Group();scene.add(group);
  var camera=new T.PerspectiveCamera(36,1,.1,100);camera.position.set(0,10,12);camera.lookAt(0,0,0);
- var renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setClearColor(0x000000,0);renderer.domElement.className="um-p2-3d-canvas";renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2";
+ var renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=kind!=="block";renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setClearColor(0x000000,0);renderer.domElement.className="um-p2-3d-canvas";renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2";
  host.appendChild(renderer.domElement);
  scene.add(new T.HemisphereLight(0xc9f3ff,0x263044,1.65));
- var keyLight=new T.DirectionalLight(0xffe6b5,2.4);keyLight.position.set(-5,9,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);scene.add(keyLight);
+ var keyLight=new T.DirectionalLight(0xffe6b5,2.4);keyLight.position.set(-5,9,7);keyLight.castShadow=kind!=="block";keyLight.shadow.mapSize.set(1024,1024);scene.add(keyLight);
  var fill=new T.DirectionalLight(0x55caff,1.15);fill.position.set(6,5,-5);scene.add(fill);
  var rim=new T.PointLight(0x7d8cff,1.4,24);rim.position.set(0,5,-7);scene.add(rim);
  var tex={},mats={},ownedMaterials=[],ownedTextures=[],animated=[],particles=[],models=0,frames=0,raf=0,dead=false,lastPoll=0,lastHash="",stateRef=null,dataRef=null,resizeObs=null,prevData=null,snakeMeshes=[],snakeHead=null,bubbleBall=null,bubbleLine=null,lastBubbleAngle=null,jigsawMeshes=[];
@@ -272,6 +272,7 @@ function createScene(T,host,kind,target){
  raf=requestAnimationFrame(frame);
  if(typeof ResizeObserver!=="undefined"){resizeObs=new ResizeObserver(resize);resizeObs.observe(host);if(host.parentElement)resizeObs.observe(host.parentElement);}else window.addEventListener("resize",resize);
  resize();
+ if(renderer.domElement.width>0&&renderer.domElement.height>0){renderer.render(scene,camera);frames++;}
  return{canvas:renderer.domElement,setState:setState,resize:resize,destroy:function(){dead=true;if(raf)cancelAnimationFrame(raf);if(resizeObs)resizeObs.disconnect();else window.removeEventListener("resize",resize);clear();Object.keys(mats).forEach(function(k){try{mats[k].dispose();}catch(e){}});Object.keys(M).forEach(function(k){try{M[k].dispose();}catch(e){}});Object.keys(tex).forEach(function(k){try{tex[k].dispose();}catch(e){}});renderer.dispose();renderer.forceContextLoss();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);},stats:function(){return{kind:kind,models:models,animated:animated.length,particles:particles.length,frames:frames,renderer:!!renderer,width:host.clientWidth,height:host.clientHeight,ancestorChain:kind==="block"?blockAncestorChain(host):undefined};}};
 }
 function blockHostSize(target){var parent=target&&target.parentElement,targetRect=target&&target.getBoundingClientRect(),parentRect=parent&&parent.getBoundingClientRect(),viewport=Math.max(152,window.innerWidth||352),available=Math.min(viewport-32,parentRect&&parentRect.width>=120?parentRect.width:viewport-32,targetRect&&targetRect.width>=120?targetRect.width:viewport-32);if(!Number.isFinite(available)||available<120)available=Math.min(viewport-32,320);return Math.round(Math.max(120,Math.min(available,520)));}

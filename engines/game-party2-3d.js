@@ -64,7 +64,7 @@ function mount(host,kind){
   var rim=new T.PointLight(0x55cfff,24,20);rim.position.set(4,4,-4);scene.add(rim);
   var wood=mat(T,"wood",0xffffff,.52),felt=mat(T,"felt",0xffffff,.86),metal=mat(T,"metal",0xffffff,.28,.62),gems=["#ff5f6d","#4d9dff","#3ddc97","#ffc247","#a78bfa","#22d3ee"].map(c=>new T.MeshPhysicalMaterial({color:c,roughness:.18,metalness:.18,clearcoat:1,clearcoatRoughness:.12}));
   var group=new T.Group();scene.add(group);var raf=0,dead=false,resizeObserver=null,phase=0,lastHash="";
-  function clear(){while(group.children.length){var o=group.children.pop();if(o.parent)group.remove(o);o.traverse&&o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}}
+  function clear(){while(group.children.length){var o=group.children[group.children.length-1];group.remove(o);o.traverse&&o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}}
   function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;}
   function draw(state){
    if(dead)return;clear();var R=Math.max(1,state.rows||8),C=Math.max(1,state.cols||8),sx=Math.min(1.05,9/C),sz=Math.min(1.05,6/R);

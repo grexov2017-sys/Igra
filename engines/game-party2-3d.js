@@ -113,14 +113,22 @@ function attach(kind,S){
  }else if(rec.instance&&Date.now()-rec.lastUpdate>=100){rec.lastUpdate=Date.now();rec.instance.setState(S);}
 }
 function wrap(kind){
- var G=root.G&&root.G[kind];if(!G||typeof G.draw!=="function"||G.__party2ThreeWrapped)return;
- G.__party2ThreeWrapped=true;var draw=G.draw,stop=G.stop;
- G.draw=function(S){var out=draw.apply(this,arguments);try{attach(kind,S);}catch(e){if(root.console)root.console.warn("Party 2 scene attach",kind,e);}return out;};
- if(typeof G.sync==="function"){var sync=G.sync;G.sync=function(S){var out=sync.apply(this,arguments);try{attach(kind,S);}catch(e){}return out;};}
- G.stop=function(S){if(S){var rec=instances.get(S);if(rec){rec.destroy();instances.delete(S);}}if(stop)return stop.apply(this,arguments);};
+ var G=root.G&&root.G[kind];if(!G)return;
+ if(typeof G.draw==="function"&&G.draw!==G.__party2ThreeDraw){
+  var draw=G.draw,wrappedDraw=function(S){var out=draw.apply(this,arguments);try{attach(kind,S);}catch(e){if(root.console)root.console.warn("Party 2 scene attach",kind,e);}return out;};
+  G.__party2ThreeDraw=wrappedDraw;G.draw=wrappedDraw;G.__party2ThreeWrapped=true;
+ }
+ if(typeof G.sync==="function"&&G.sync!==G.__party2ThreeSync){
+  var sync=G.sync,wrappedSync=function(S){var out=sync.apply(this,arguments);try{attach(kind,S);}catch(e){}return out;};
+  G.__party2ThreeSync=wrappedSync;G.sync=wrappedSync;
+ }
+ if(typeof G.stop==="function"&&G.stop!==G.__party2ThreeStop){
+  var stop=G.stop,wrappedStop=function(S){if(S){var rec=instances.get(S);if(rec){rec.destroy();instances.delete(S);}}return stop.apply(this,arguments);};
+  G.__party2ThreeStop=wrappedStop;G.stop=wrappedStop;
+ }
 }
 function install(){KINDS.forEach(wrap);}
-var installAttempts=0,installTimer=setInterval(function(){install();installAttempts++;if(installAttempts>=250||KINDS.every(function(k){var g=root.G&&root.G[k];return !!(g&&g.__party2ThreeWrapped);}))clearInterval(installTimer);},120);
+var installAttempts=0,installTimer=setInterval(function(){install();installAttempts++;if(installAttempts>=120)clearInterval(installTimer);},250);
 root.UMParty2Three={revision:"160",kinds:KINDS.slice(),normalize:normalize,mount:mount,install:install,inspect:function(S){var r=S&&instances.get(S);return r?{connected:!!r.host.isConnected,canvas:!!(r.host&&r.host.querySelector("canvas")),stats:r.instance&&r.instance.stats?r.instance.stats():null}:null;},textureCache:textureCache};
 install();
 })(typeof window!=="undefined"?window:globalThis);

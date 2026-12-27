@@ -753,7 +753,7 @@ G.durak={
   function exit(){if(S._durakClosed)return;S._durakClosed=true;try{G.durak.stop(S);}catch(e){}if(Play&&Play.state===S){Play.state=null;Play.stateType=null;Play.lock=false;Play._won=false;}try{if(window.UMRealismEngine&&window.UMRealismEngine.stopWinterGameStage)window.UMRealismEngine.stopWinterGameStage();}catch(e){}try{if(window.UMPortalShell&&typeof window.UMPortalShell.resetCatalog==="function")window.UMPortalShell.resetCatalog();}catch(e){}try{if(Screens&&Screens.games)Screens.games();}catch(e){try{Screens.menu();}catch(_){}}try{document.body.classList.remove("um-game-immersive");document.body.classList.add("um-portal-on");var nav=document.getElementById("umPortalNav");if(nav)nav.hidden=false;}catch(e){}}
   S._durakExit=exit;S._durakMessage=function(e){if(e&&e.source===frame.contentWindow&&e.data&&e.data.type==="um-durak-exit")exit();};
   window.addEventListener("message",S._durakMessage);
-  var back=E("button","um-durak-back","← В каталог");back.type="button";back.setAttribute("aria-label","Закрыть Дурак 3D и вернуться в каталог");back.addEventListener("click",function(){if(S._durakExitPending)return;S._durakExitPending=true;window.setTimeout(exit,0);});
+  var back=E("button","um-durak-back","← В каталог");back.type="button";back.setAttribute("aria-label","Закрыть Дурак 3D и вернуться в каталог");back.addEventListener("click",function(){if(S._durakExitPending)return;S._durakExitPending=true;window.setTimeout(exit,120);});
   /* Keep the exit control outside the app/iframe stacking contexts: the WebGL canvas, deal effects and global overlays must never intercept it. */
   S._durakExitButton=back;document.body.appendChild(back);
   root.appendChild(frame);

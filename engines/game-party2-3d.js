@@ -20,7 +20,7 @@ function getBoard(kind,S){
  if(kind==="matches")return ui&&(ui.stage||ui.board||ui.root&&ui.root.querySelector(".mboard"))||document.querySelector("#game-matches-root .mstage");
  if(kind==="jigsaw")return document.querySelector('[data-jigsaw-workspace]')||document.querySelector('[data-jigsaw-board]')&&document.querySelector('[data-jigsaw-board]').parentNode;
  if(kind==="snake")return ui&&(ui.cv&&ui.cv.parentNode||ui.root||ui.wrap)||document.querySelector("#stage .sn-stage")||document.querySelector("#stage .sn-card");
- if(kind==="tetris")return ui&&(ui.root||ui.wrap||ui.grid);
+ if(kind==="tetris"){var candidates=[ui&&ui.root,ui&&ui.wrap,ui&&ui.grid].filter(Boolean);for(var ci=0;ci<candidates.length;ci++){var cr=candidates[ci].getBoundingClientRect();if(cr.width>=100&&cr.height>=180)return candidates[ci];}for(var ai=0;ai<candidates.length;ai++){var ancestor=candidates[ai].parentElement;while(ancestor&&ancestor!==document.body){var ar=ancestor.getBoundingClientRect();if(ar.width>=100&&ar.height>=180)return ancestor;ancestor=ancestor.parentElement;}}return candidates[0]||null;}
  if(kind==="block")return ui&&(ui.wrap||ui.grid);
  if(kind==="bubbles")return document.querySelector('[data-bubble-board]')||ui&&ui.board;
  if(kind==="sokoban"||kind==="maze"){var el=ui&&ui.els&&ui.els[0];return el&&el.parentNode;}

@@ -90,7 +90,7 @@ function createScene(T,host,kind,onCell,options){
   var nextCols=(kind==="mines"||kind==="p15")?(state.n||gridCols):gridCols;
   if(nextRows!==gridRows||nextCols!==gridCols){gridRows=nextRows;gridCols=nextCols;build();}
   clearDynamic();
-  function put(obj,x,z,index,y){obj.position.set(x,y==null?.18:y,z);obj.userData.cell=index;rootGroup.add(obj);objects.push(obj);animated.push({obj:obj,phase:Math.random()*6.28,base:y==null?.18:y});}
+  function put(obj,x,z,index,y){obj.position.set(x,y == null ? 0.18 : y,z);obj.userData.cell=index;rootGroup.add(obj);objects.push(obj);animated.push({obj:obj,phase:Math.random()*6.28,base:y == null ? 0.18 : y});}
   if(kind==="chess"||kind==="checkers"){
    (state.pieces||[]).forEach(function(p){var sq=p.square!=null?p.square:(p.row*8+p.col),x=(p.col!=null?p.col:sq%8)-3.5,z=(p.row!=null?p.row:Math.floor(sq/8))-3.5;var type=kind==="checkers"?(p.king?"king":"checker"):p.type||"pawn";put(piece(T,type,p.side||p.color,mats),x,z,sq,.16);});
   }else if(kind==="backgammon"){
@@ -99,7 +99,7 @@ function createScene(T,host,kind,onCell,options){
    (state.cells||[]).forEach(function(c,i){if(!c.open&&!c.flag)return;var obj=c.mine?new T.Mesh(new T.SphereGeometry(.24,18,14),mats.metal):c.flag?new T.Mesh(new T.ConeGeometry(.22,.48,3),mats.ivory):new T.Mesh(new T.BoxGeometry(.52,.12,.52),mats.ivory);put(obj,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.2);});
   }else if(kind==="sea"){
    (state.ships||[]).forEach(function(s){var hull=new T.Mesh(new T.BoxGeometry(s.length||2,.28,.62),mats.wood);hull.rotation.y=s.rotation||0;put(hull,s.x||0,s.z||0,s.index||0,.25);});
-   (state.shots||[]).forEach(function(s){var idx=typeof s==="number"?s:s.index,hit=typeof s==="number"?false:!!s.hit;var marker=new T.Mesh(new T.SphereGeometry(hit?.2:.12,14,10),hit?mats.ivory:mats.metal);put(marker,idx%10-4.5,Math.floor(idx/10)-4.5,idx,.24);});
+   (state.shots||[]).forEach(function(s){var idx=typeof s==="number"?s:s.index,hit=typeof s==="number"?false:!!s.hit;var marker=new T.Mesh(new T.SphereGeometry(hit ? 0.2 : 0.12,14,10),hit?mats.ivory:mats.metal);put(marker,idx%10-4.5,Math.floor(idx/10)-4.5,idx,.24);});
   }else if(kind==="p15"){
    (state.tiles||[]).forEach(function(v,i){if(!v)return;var tile=new T.Group(),body=new T.Mesh(new T.BoxGeometry(.9,.28,.9),mats.ivory);tile.add(body);var badge=new T.Mesh(new T.CylinderGeometry(.25,.25,.04,24),mats.metal);badge.position.y=.17;tile.add(badge);put(tile,i%gridCols-(gridCols-1)/2,Math.floor(i/gridCols)-(gridRows-1)/2,i,.24);});
   }else if(kind==="solitaire"){
@@ -111,7 +111,7 @@ function createScene(T,host,kind,onCell,options){
  function pick(e){var r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);var hit=ray.intersectObjects(cells,false)[0];if(hit&&onCell)onCell(hit.object.userData.cell,e);}
  function frame(t){if(disposed)return;raf=requestAnimationFrame(frame);var sec=t*.001;animated.forEach(function(a){a.obj.position.y=a.base+Math.sin(sec*1.6+a.phase)*.025;a.obj.rotation.y=Math.sin(sec*.5+a.phase)*.025;});renderer.render(scene,camera);}
  build();resize();renderer.domElement.addEventListener("pointerup",pick);ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;if(ro)ro.observe(host);else window.addEventListener("resize",resize);raf=requestAnimationFrame(frame);
- return{kind:kind,setState:update,resize:resize,clearMarks:clearMarks,mark:mark,dots:dots,destroy:function(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);renderer.domElement.removeEventListener("pointerup",pick);if(ro)ro.disconnect();else window.removeEventListener("resize",resize);clear();mats.wood.map.dispose();mats.felt.map.dispose();mats.ivory.map.dispose();mats.metal.map.dispose();mats.water.map.dispose();renderer.dispose();renderer.forceContextLoss();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}};
+ return{kind:kind,setState:update,resize:resize,clearMarks:clearMarks,mark:mark,dots:dots,destroy:function(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);renderer.domElement.removeEventListener("pointerup",pick);if(ro)ro.disconnect();else window.removeEventListener("resize",resize);clear();renderer.dispose();renderer.forceContextLoss();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}};
 }
 function mount(host,kind,onCell,options){
  if(!host||kinds.indexOf(kind)<0)throw new Error("Unsupported 3D board kind: "+kind);

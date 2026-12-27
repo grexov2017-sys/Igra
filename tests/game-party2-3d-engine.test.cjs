@@ -20,9 +20,9 @@ for(const kind of kinds){
  assert.ok(engine.includes('kind==="'+kind+'"'),"missing live state adapter: "+kind);
  assert.ok(engine.includes('wrap(kind)'),"missing draw/sync wrapper installer");
 }
-assert.match(engine,/G\.draw=function\(S\)/);
-assert.match(engine,/G\.sync=function\(S\)/);
-assert.match(engine,/G\.stop=function\(S\)/);
+assert.match(engine,/wrappedDraw=function\(S\)/);
+assert.match(engine,/wrappedSync=function\(S\)/);
+assert.match(engine,/wrappedStop=function\(S\)/);
 assert.match(engine,/pointer-events:none/);
 assert.match(engine,/setInterval\(function\(\)\{if\(root\.Play&&root\.Play\.state!==S\)/);
 assert.match(engine,/installAttempts/);

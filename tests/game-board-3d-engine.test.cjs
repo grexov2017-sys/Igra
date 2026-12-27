@@ -9,6 +9,8 @@ assert.ok(engine.includes("CanvasTexture"));
 assert.ok(engine.includes("MeshStandardMaterial"));
 assert.ok(engine.includes("requestAnimationFrame"));
 assert.ok(engine.includes("Raycaster"));
+for(const kind of ["checkers","backgammon","solitaire","mines","sea","p15"])assert.ok(engine.includes('wrapDraw("'+kind+'"'),"missing live gameplay adapter: "+kind);
+assert.ok(engine.includes("installAdapters()"),"game adapters must install automatically at startup");
 assert.ok(engine.includes('REVISION!=="160"'));
 assert.ok(engine.includes("__UM_THREE_MODULE_URL__"));
 assert.ok(!engine.includes("https://")&&!engine.includes("http://"),"3D game engine must not load remote dependencies");

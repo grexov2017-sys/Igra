@@ -7,7 +7,8 @@ for(const kind of ["chess","checkers","backgammon","solitaire","mines","sea","p1
 for(const family of ["wood","felt","ivory","metal","water"])assert.ok(engine.includes('"'+family+'"'),"missing procedural PBR texture family: "+family);
 assert.ok(engine.includes("CanvasTexture"));
 assert.ok(engine.includes("MeshStandardMaterial"));
-assert.ok(engine.includes("requestAnimationFrame"));
+assert.ok(engine.includes("renderer.setAnimationLoop(frame)"),"Three.js renderer must own the live animation loop");
+assert.ok(engine.includes("renderer.setAnimationLoop(null)"),"scene teardown must stop the renderer animation loop");
 assert.ok(engine.includes("Raycaster"));
 for(const kind of ["checkers","backgammon","solitaire","mines","sea","p15"])assert.ok(engine.includes('wrapDraw("'+kind+'"'),"missing live gameplay adapter: "+kind);
 assert.ok(engine.includes("installAdapters()"),"game adapters must install automatically at startup");

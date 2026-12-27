@@ -4,7 +4,7 @@ const path=require("node:path");
 (async()=>{
  const file=process.env.PORTAL_FILE||"Hello World.html";
  const browser=await chromium.launch({headless:true,args:["--enable-webgl","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
- const page=await browser.newPage({viewport:{width:900,height:900},deviceScaleFactor:1});
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const errors=[];
  page.on("pageerror",e=>errors.push(String(e)));
  page.on("requestfailed",req=>{if(/game-board-3d\.js|three\.module\.js/.test(req.url()))errors.push("3D runtime request failed: "+req.url());});
@@ -20,7 +20,7 @@ const path=require("node:path");
  const result=await page.evaluate(async()=>{
   const kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"],out=[];
   for(const kind of kinds){
-   const host=document.createElement("div");host.style.cssText="position:fixed;left:8px;top:8px;width:520px;height:520px;z-index:999999;background:#10182e";document.body.appendChild(host);
+   const host=document.createElement("div");host.style.cssText="position:fixed;left:8px;top:8px;width:340px;height:340px;z-index:999999;background:#10182e";document.body.appendChild(host);
    let selected=-1;
    const board=await window.UMBoard3D.mount(host,kind,index=>{selected=index;});
    const pieces=Array.from({length:8},(_,i)=>({square:i+8,type:i===4?"king":"pawn",side:i%2?"dark":"light"}));
@@ -44,7 +44,7 @@ const path=require("node:path");
   function assert(ok,msg){if(!ok)throw new Error(msg);}
   async function wait3d(S){for(let i=0;i<100&&!S.__um3dOverlay?.instance;i++)await sleep(50);assert(S.__um3dOverlay?.instance,"3D overlay did not mount for "+A.Play.type);return S.__um3dOverlay.instance;}
   function touch(instance,index){const p=instance.projectCell(index),canvas=instance&&instance.kind&&document.querySelector("#stage canvas.um-board3d-canvas");assert(canvas,"3D canvas missing");canvas.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,clientX:p.x,clientY:p.y,pointerId:7,pointerType:"touch"}));}
-  A.DB.set("um16.chess3d",1);A.Play.startFree("chess");await sleep(350);
+  A.DB.set("um16.chess3d",1);A.Play.startFree("chess");await sleep(1200);
   let S=A.Play.state;assert(A.Play.type==="chess"&&S.ui.board,"chess scene not initialized");
   assert(document.querySelector("#stage .chess-board-host canvas"),"chess 3D board canvas missing");
   const e4=A.CH.findUci(S.pos,"e2e4");assert(e4!=null,"e2-e4 legal move missing");A.G.chess.tap(S,52);A.G.chess.tap(S,36);await sleep(900);

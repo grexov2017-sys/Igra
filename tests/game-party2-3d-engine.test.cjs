@@ -57,7 +57,7 @@ assert.match(engine,/api=createScene\(T,host,kind,target\)/);
 assert.ok(engine.includes('if(!host.isConnected&&stateRef){var liveTarget=getBoard(kind,stateRef);if(liveTarget&&liveTarget.isConnected){target=liveTarget;target.appendChild(host);resize();if(dataRef&&models===0)draw(dataRef);}}'),"Party 2 animation loop resolves and reattaches to the current native game root after a redraw");
 assert.match(engine,/return\{host:host,ready:ready/,"scene instance exposes its host for browser diagnostics");
 assert.match(engine,/active\.delete\(rec\);if\(S&&records\.get\(S\)===rec\)records\.delete\(S\);/,"destroyed scene records are removed so a later native redraw cannot reattach a dead renderer host");
-assert.ok(engine.includes('(kind==="bubbles"||kind==="sokoban"||kind==="maze"||kind==="tetris")&&attempt===0'),"Tetris, Bubbles, Sokoban and Maze must retry live target binding while replaceable roots settle");
+assert.ok(engine.includes('(kind==="bubbles"||kind==="sokoban"||kind==="maze"||kind==="tetris"||kind==="block")&&attempt===0'),"Tetris, Bubbles, Sokoban and Maze must retry live target binding while replaceable roots settle");
 assert.match(engine,/if\(kind==="tetris"\)return S&&S\.ui&&S\.ui\.grid&&target===S\.ui\.grid\?Array\.prototype\.slice\.call\(S\.ui\.grid\.children\)/);
 assert.match(engine,/styleSnapshot:styleSnapshot/);
 assert.match(engine,/rec\.target\.style\.setProperty\(k,v\.value,v\.priority\)/);

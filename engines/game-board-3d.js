@@ -41,7 +41,7 @@ function createScene(T,host,kind,onCell){
  var rim=new T.PointLight(0x55c9ff,36,24);rim.position.set(5,5,-5);scene.add(rim);
  var mats={wood:makeMaterial(T,"wood",0xffffff,.56),felt:makeMaterial(T,"felt",0xffffff,.88),ivory:makeMaterial(T,"ivory",0xffffff,.28),metal:makeMaterial(T,"metal",0xffffff,.25,.65),water:makeMaterial(T,"water",0xffffff,.24,.25)};
  var root=new T.Group();scene.add(root);var cells=[],objects=[],animated=[],ray=new T.Raycaster(),pointer=new T.Vector2(),disposed=false,raf=0,down=null;
- function clear(){while(root.children.length){var o=root.children.pop();root.remove(o);o.traverse&&o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}cells=[];objects=[];animated=[];}
+ function clear(){while(root.children.length){var o=root.children[0];root.remove(o);o.traverse&&o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}cells=[];objects=[];animated=[];}
  function addCell(index,x,z,w,d,mat){var m=new T.Mesh(new T.BoxGeometry(w,.12,d),mat);m.position.set(x,0,z);m.userData.cell=index;m.receiveShadow=true;m.castShadow=true;root.add(m);cells.push(m);return m;}
  function addBoard(w,d,mat){var b=new T.Mesh(new T.BoxGeometry(w,.24,d),mat);b.position.y=-.18;b.receiveShadow=true;b.castShadow=true;root.add(b);}
  function makeGrid(rows,cols,size,kindName){

@@ -84,7 +84,7 @@ function mount(host,kind){
     else if(it.kind==="hex"){geo=new T.CylinderGeometry(.42,.42,.15,6);material=gems[Math.abs(Number(it.mask)||0)%gems.length];}
     else if(it.kind==="matchstick"){geo=new T.CylinderGeometry(.045,.045,.58,8);material=metal;}
     else return;
-    var m=new T.Mesh(geo,material);if(it.kind==="hex")m.rotation.y=Math.PI/6;if(it.kind==="matchstick"){var slot=it.slot||"a";m.rotation.z=(slot==="a"||slot==="d"||slot==="g"||slot==="h"||slot==="t"||slot==="b2")?Math.PI/2:(slot==="x1"?Math.PI/4:slot==="x2"?-Math.PI/4:0);m.scale.y=.8;}add(m,x,.34,z);
+    var m=new T.Mesh(geo,material);if(it.kind==="hex")m.rotation.y=Math.PI/6;if(it.kind==="matchstick"){var slot=it.slot||"a",off={a:[0,-.19],b:[.16,-.09],c:[.16,.09],d:[0,.19],e:[-.16,.09],f:[-.16,-.09],g:[0,0],h:[0,-.13],v:[0,.13],t:[0,-.12],b2:[0,.12],x1:[0,0],x2:[0,0]}[slot]||[0,0];x+=off[0];z+=off[1];m.rotation.z=(slot==="a"||slot==="d"||slot==="g"||slot==="h"||slot==="t"||slot==="b2")?Math.PI/2:(slot==="x1"?Math.PI/4:slot==="x2"?-Math.PI/4:0);m.scale.y=.8;}add(m,x,.34,z);
    });
    if(kind==="snake"&&state.extra&&state.extra.food)state.extra.food.forEach(f=>{var m=new T.Mesh(new T.SphereGeometry(.17,12,10),gems[3]);add(m,(f.x-(C-1)/2)*sx,.28,(f.y-(R-1)/2)*sz);});
   }

@@ -1,6 +1,7 @@
 (function(root){
 "use strict";
 var THREE_URL="__UM_THREE_MODULE_URL__";
+if(THREE_URL==="__UM_THREE_MODULE_URL__")THREE_URL=new URL("../games/vendor/three.module.js",document.currentScript.src).href;
 root.UM_THREE_MODULE_URL=THREE_URL;
 var kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"];
 var textureCache=new Map();

@@ -34524,6 +34524,8 @@ function run(){
  const knights=(d.positions||[]).filter(p=>p.type===2);
  const bishopHeight=1.7*.75,bishopBaseDiameter=.44*bishopHeight;
  report.checks.knightFit=knights.length===4&&knights.every(p=>p.bounds&&Math.abs(p.bounds.height-bishopHeight)<.002&&Math.abs(p.bounds.width-bishopBaseDiameter)<.002&&Math.abs(p.bounds.depth-bishopBaseDiameter)<.002&&p.bounds.width<1&&p.bounds.depth<1);
+ report.checks.knightFacing=knights.length===4&&knights.every(p=>Math.abs(p.rotationY-(p.color==='w'?-Math.PI/2:Math.PI/2))<.0001);
+ if(!report.checks.knightFacing)fail('3D: белые и чёрные кони должны сохранять противоположную ориентацию мордой к центру доски после syncBoard.');
  if(!report.checks.knightFit)fail('3D: конь должен совпадать по высоте и основанию со слоном и помещаться в клетку.');
  const shop=document.getElementById('um-chess-shop'),wasShopOpen=!!(shop&&shop.classList.contains('show'));
  if(shop){shop.classList.add('show');shop.setAttribute('aria-hidden','false');}

@@ -20,6 +20,8 @@ const {chromium}=require("playwright");
    await page.waitForFunction(()=>window.umChess3D&&window.umChess3D.diagnostics().ready===true,null,{timeout:30000});
    await page.waitForTimeout(1800);
    const d=await page.evaluate(()=>window.umChess3D.diagnostics());
+   const boardState=await page.evaluate(()=>window.umChess3DState||null);
+   console.log(stage+" 2D source board",JSON.stringify(boardState));
    console.log(stage+" scene tree diagnostics",JSON.stringify(d));
    assert.equal(d.groups,32,stage+": 32 scene groups");
    assert.equal(d.pieces,32,stage+": 32 tracked pieces");

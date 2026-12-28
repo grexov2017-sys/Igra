@@ -9,6 +9,8 @@ on:
       - work/um-smart-brain-clean-2026-12-26
     paths:
       - Hello World.html
+      - clean/Umny-Mozg/index.html
+      - tests/chess3d-clean-browser-smoke.cjs
       - games/**
       - engines/**
       - tests/realism-engine.test.cjs
@@ -97,6 +99,8 @@ jobs:
           done
           cat /tmp/portal-http.log
           exit 1
+      - name: Verify sculpted clean Chess3D after startup, new game and 2D/3D switch
+        run: PORTAL_FILE="clean/Umny-Mozg/index.html" node tests/chess3d-clean-browser-smoke.cjs
       - name: Verify seven Three.js r160 scenes in the multi-file portal
         run: PORTAL_FILE="Hello World.html" node tests/game-board-3d-browser-smoke.cjs
       - name: Verify seven Three.js r160 scenes in standalone offline HTML

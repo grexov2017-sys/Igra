@@ -33769,7 +33769,7 @@ function buildKnight(H,mat,eyeMat){buildGeo();
 var g=new T3.Group();
 var ped=new T3.Mesh(GEO.n.pedestal,mat);ped.castShadow=ped.receiveShadow=true;g.add(ped);
 var head=new T3.Group();head.rotation.y=Math.PI/2;g.add(head);
-function put(geo,m,x,y,z,rz,rx,sc){var me=new T3.Mesh(geo,m);me.castShadow=me.receiveShadow=true;
+function put(geo,m,x,y,z,rz,rx,sc){var me=new T3.Mesh(geo,m);me.visible=true;me.castShadow=me.receiveShadow=true;
 me.position.set(x*H,y*H,z*H);if(rz)me.rotation.z=rz;if(rx)me.rotation.x=rx;
 if(sc)me.scale.set(sc[0],sc[1],sc[2]);head.add(me);return me;}
 put(GEO.n.body,mat,0,0,0);
@@ -33787,7 +33787,7 @@ put(GEO.n.eye,eyeMat,.154,.806,.094);
 put(GEO.n.eye,eyeMat,.154,.806,-.094);
 /* Fine carved mane ridges: individually curved locks, mirrored across both cheeks. */
 function lock(points,r,material){
-var curve=new T3.CatmullRomCurve3(points.map(function(p){return V(p[0]*H,p[1]*H,p[2]*H);}));
+var curve=new T3.CatmullRomCurve3(points.map(function(p){return new T3.Vector3(p[0]*H,p[1]*H,p[2]*H);}));
 var geo=new T3.TubeGeometry(curve,22,r*H,7,false);
 DISP.push(geo);put(geo,material,0,0,0);
 }
@@ -33854,7 +33854,7 @@ function world(sq){return{x:(sq&15)-3.5,z:(sq>>4)-3.5};}
 function make(host,S,onFallback){
 var root=E("div","chess3d-root");host.appendChild(root);
 var load=E("div","chess3d-load","<div>Загрузка 3D…</div>");root.appendChild(load);
-var st={dead:false,ready:false,tap:null,list:[],marks:{},dots:[],pieces:{},tw:[],raf:0,first:true,
+var st={dead:false,ready:false,tap:null,list:[],marks:{},dots:[],pieces:{},tw:[],raf:0,first:true,errors:[],
 th:0,ph:1.02,rd:13,tth:0,tph:1.02,trd:13,user:false,ptr:{},pin:0,dx:0,dy:0,mv:false,shDirty:true,fxDirty:true,lift:-1};
 var ren,scn,cam,ray,ndc,gnd,hitV,piecesG,blobG,fxG,MAT,bm,ro=null,DISP=[],slitN=null,FG=null,dust,dustGeo,dustBase,dustPh,DUST=140;
 function fail(m){if(st.dead)return;load.textContent=String(m||"Ошибка 3D");load.style.cssText="position:absolute;inset:0;display:grid;place-items:center;color:#ffdca0;background:#080b14;font:700 13px system-ui;text-align:center;padding:18px;";}
@@ -33988,10 +33988,10 @@ function fit(force){if(!st.ready)return;var w=root.clientWidth||1,h=root.clientH
 ren.setSize(w,h,false);var a=w/h;cam.fov=a<.8?46:38;cam.aspect=a;cam.updateProjectionMatrix();
 var tv=Math.tan(cam.fov*Math.PI/360),d=Math.min(34,Math.max(4.6/tv,5.6/(tv*Math.min(a,1.6)))*1.05);
 if(force||!st.user)st.trd=d;st.shDirty=true;}
-function spawn(it,dl,pop){var H=KH*REL[it.t],g,mat=it.color==="w"?MAT.w:MAT.b,inner=it.color==="w"?MAT.wi:MAT.bi,disp=[];
+function spawn(it,dl,pop){if(!it||!REL[it.t]||(it.color!=="w"&&it.color!=="b"))throw new Error("Invalid chess piece descriptor: "+JSON.stringify(it));var H=KH*REL[it.t],g,mat=it.color==="w"?MAT.w:MAT.b,inner=it.color==="w"?MAT.wi:MAT.bi,disp=[];
 if(it.t===2){g=buildKnight(H,mat,MAT.eye);}
 else{g=new T3.Group();
-function add(geo,m){var me=new T3.Mesh(geo,m);me.castShadow=me.receiveShadow=true;g.add(me);return me;}
+function add(geo,m){var me=new T3.Mesh(geo,m);me.visible=true;me.castShadow=me.receiveShadow=true;g.add(me);return me;}
 if(it.t===1)add(GEO[1][0],mat);
 else if(it.t===4){add(GEO[4][0],mat);add(GEO[4][1],mat);}
 else if(it.t===3){add(GEO[3].lower,mat);
@@ -34002,9 +34002,9 @@ g.userData.slit={p1:p1,p2:p2,cy:.63*H,t:.05};}
 else if(it.t===5){add(GEO[5][0],mat);
 for(var k=0;k<8;k++){var a=k*Math.PI/4,bl=add(GEO.ball,mat);bl.position.set(Math.cos(a)*.155*H,.845*H,Math.sin(a)*.155*H);}}
 else{add(GEO[6][0],mat);add(GEO[6][1],mat);}}
-g.rotation.y=it.color==="w"?0:Math.PI;
+g.name="chess-piece-"+String(it.id);g.visible=true;g.rotation.y=it.color==="w"?0:Math.PI;
 var sq=it.r*16+it.f,w=world(sq);g.position.set(w.x,0,w.z);
-g.userData.sq=sq;g.userData.disp=disp;g.userData.fade=1;g.userData.moving=false;
+g.userData.chessId=String(it.id);g.userData.chessType=it.t;g.userData.chessColor=it.color;g.userData.sq=sq;g.userData.disp=disp;g.userData.fade=1;g.userData.moving=false;
 var bmm=MAT.blob.clone();disp.push(bmm);
 var blob=new T3.Mesh(GEO.blob,bmm);blob.rotation.x=-Math.PI/2;blob.position.set(w.x,.006,w.z);
 blobG.add(blob);g.userData.blob=blob;g.userData.bb=.44*H*1.9;
@@ -34029,14 +34029,11 @@ var d=Math.hypot(w.x-x0,w.z-z0),h=rec.t===2?.85:(rec.t===4&&d<=2?.22:.4+d*.1);
 rec.sq=to;g.userData.sq=to;g.userData.moving=true;
 tw(460,0,easeIO,function(e){g.position.x=x0+(w.x-x0)*e;g.position.z=z0+(w.z-z0)*e;
 g.position.y=y0*(1-e)+Math.sin(Math.PI*e)*h;},function(){g.position.set(w.x,0,w.z);g.userData.moving=false;st.shDirty=true;});}
-function pieces(){if(!st.ready)return;var next={},i,it,id;
+function pieces(){if(!st.ready)return;var next=Object.create(null),i,it,id;
 for(i=0;i<st.list.length;i++){it=st.list[i];next[it.id]=it;}
-for(id in st.pieces){var rec=st.pieces[id];
-if(!next[id]){drop(rec,true);continue;}
-var n=next[id];
-if(n.t!==rec.t||n.color!==rec.color){drop(rec,false);spawn(n,0,true);continue;}
-var ns=n.r*16+n.f;if(ns!==rec.sq)arc(rec,ns);}
-var k=0;for(id in next){if(!st.pieces[id]){it=next[id];spawn(it,st.first?k*16:0,!st.first);k++;}}
+function safeSpawn(piece,delay,pop){try{spawn(piece,delay,pop);}catch(error){var entry={id:piece&&piece.id,type:piece&&piece.t,color:piece&&piece.color,message:String(error&&error.stack||error)};st.errors.push(entry);if(win.console&&win.console.error)win.console.error("Chess3D: failed to build piece",entry);}}
+for(id in st.pieces){var rec=st.pieces[id];if(!next[id]){drop(rec,true);continue;}var n=next[id];if(n.t!==rec.t||n.color!==rec.color){drop(rec,false);safeSpawn(n,0,true);continue;}var ns=n.r*16+n.f;if(ns!==rec.sq)arc(rec,ns);}
+var k=0;for(id in next){if(!st.pieces[id]){it=next[id];safeSpawn(it,st.first?k*16:0,!st.first);k++;}}
 st.first=false;st.fxDirty=true;}
 function fx(){if(!st.ready)return;while(fxG.children.length)fxG.remove(fxG.children[0]);
 var G2=fg(),i,idx,w,selSq=-1;
@@ -34122,14 +34119,15 @@ function visibility(){if(doc.hidden){if(st.raf){cancelAnimationFrame(st.raf);st.
 doc.addEventListener("visibilitychange",visibility);
 init();
 return{mode:"3d",root:root,
-render:function(list){var src=Array.isArray(list)?list:[],next=[],seen={};for(var i=0;i<src.length;i++){var p=src[i];if(!p)continue;var r=Number(p.r),f=Number(p.f);if((!Number.isInteger(r)||!Number.isInteger(f))&&Number.isInteger(Number(p.sq))){r=Number(p.sq)>>4;f=Number(p.sq)&15;}if(!Number.isInteger(r)||!Number.isInteger(f)||r<0||r>7||f<0||f>7)continue;var id=p.id==null?(String(p.color||"w")+":"+r+":"+f):String(p.id);if(seen[id])continue;seen[id]=1;next.push({id:id,r:r,f:f,t:p.t,color:p.color});}st.list=next;if(st.ready)pieces();},
+render:function(list){var src=Array.isArray(list)?list:[],next=[],seen=Object.create(null),typeNames={p:1,pawn:1,r:4,rook:4,n:2,knight:2,b:3,bishop:3,q:5,queen:5,k:6,king:6},colorNames={w:"w",white:"w",b:"b",black:"b"};st.errors=[];for(var i=0;i<src.length;i++){var p=src[i];if(!p)continue;var r=Number(p.r),f=Number(p.f);if((!Number.isInteger(r)||!Number.isInteger(f))&&Number.isInteger(Number(p.sq))){r=Number(p.sq)>>4;f=Number(p.sq)&15;}if(!Number.isInteger(r)||!Number.isInteger(f)||r<0||r>7||f<0||f>7){var badPos={index:i,id:p.id,message:"Invalid board coordinates",r:p.r,f:p.f,sq:p.sq};st.errors.push(badPos);if(win.console&&win.console.error)win.console.error("Chess3D: invalid piece coordinates",badPos);continue;}var rawType=p.t!=null?p.t:(p.type!=null?p.type:p.piece),type=Number(rawType);if(!Number.isInteger(type)||type<1||type>6){var key=String(rawType==null?"":rawType).toLowerCase();type=typeNames[key]||0;}var rawColor=String(p.color!=null?p.color:p.side||"").toLowerCase(),color=colorNames[rawColor]||null;if(!type||!color){var badType={index:i,id:p.id,type:rawType,color:rawColor,message:"Unknown chess piece type or color"};st.errors.push(badType);if(win.console&&win.console.error)win.console.error("Chess3D: unsupported piece descriptor",badType);continue;}var id=p.id==null?(color+":"+r+":"+f):String(p.id);if(seen[id]){var duplicate={index:i,id:id,message:"Duplicate piece id; assigned a unique recovery id"};st.errors.push(duplicate);if(win.console&&win.console.error)win.console.error("Chess3D: duplicate piece id",duplicate);id=id+"#"+i;}seen[id]=1;next.push({id:id,r:r,f:f,t:type,color:color});}st.list=next;if(st.ready)pieces();},
 clearMarks:function(){st.marks={};st.dots=[];st.fxDirty=true;},
 mark:function(arr,c){for(var i=0;i<arr.length;i++)st.marks[arr[i]]=c;st.fxDirty=true;},
 dots:function(arr){st.dots=arr||[];st.fxDirty=true;},
 onTap:function(cb){st.tap=cb;},
 size:function(){fit(false);},
-count:function(){return Object.keys(st.pieces).length;},
-positions:function(){return Object.keys(st.pieces).map(function(id){var q=st.pieces[id].sq;return{id:id,row:q>>4,col:q&7,x:(q&15)-3.5,z:(q>>4)-3.5,color:st.pieces[id].color};});},
+count:function(){return piecesG?piecesG.children.length:0;},
+positions:function(){return piecesG?piecesG.children.map(function(g){var q=g.userData.sq;return{id:g.userData.chessId,row:q>>4,col:q&15,x:g.position.x,z:g.position.z,color:g.userData.chessColor,type:g.userData.chessType};}):[];},
+diagnostics:function(){var groups=piecesG?piecesG.children:[],types={},colors={w:0,b:0},cells=Object.create(null),coords=Object.create(null),geometries={},visibleGroups=0,meshCount=0,visibleMeshes=0,allMaterialsVisible=true,nonZeroScale=0,uniqueGroups=Object.create(null);groups.forEach(function(g){var t=String(g.userData.chessType),c=g.userData.chessColor,q=g.userData.sq;types[t]=(types[t]||0)+1;colors[c]=(colors[c]||0)+1;cells[q]=1;coords[g.position.x.toFixed(4)+","+g.position.z.toFixed(4)]=1;uniqueGroups[g.uuid]=1;if(g.visible!==false&&g.scale.x>0&&g.scale.y>0&&g.scale.z>0)visibleGroups++;if(g.scale.x>0&&g.scale.y>0&&g.scale.z>0)nonZeroScale++;g.traverse(function(o){if(!o.isMesh)return;meshCount++;if(o.visible!==false)visibleMeshes++;if(o.geometry){var gt=o.geometry.type||o.geometry.constructor&&o.geometry.constructor.name||"unknown";geometries[gt]=(geometries[gt]||0)+1;}var mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(function(m){if(m&&m.visible===false)allMaterialsVisible=false;});});});return{ready:st.ready,groups:groups.length,pieces:Object.keys(st.pieces).length,uniqueGroups:Object.keys(uniqueGroups).length,visibleGroups:visibleGroups,nonZeroScale:nonZeroScale,white:colors.w,black:colors.b,uniqueCells:Object.keys(cells).length,uniqueCoordinates:Object.keys(coords).length,pieceTypeCounts:types,pieceTypeCount:Object.keys(types).length,geometryTypes:geometries,meshCount:meshCount,visibleMeshes:visibleMeshes,allMaterialsVisible:allMaterialsVisible,positions:this.positions(),errors:st.errors.slice()};},
 setSkin:function(){if(st.ready)applySkins();},
 destroy:function(){st.dead=true;doc.removeEventListener("visibilitychange",visibility);if(st.raf)cancelAnimationFrame(st.raf);st.raf=0;if(ro)ro.disconnect();
 for(var id in st.pieces){var d=st.pieces[id].g.userData.disp||[];
@@ -34147,8 +34145,8 @@ return{make:make,setSkins:setSkins,skins:{boards:SKB.map(function(x){return x.id
 var host=document.getElementById("um-chess-3d"),root=document.getElementById("um-chess"),toggle=document.getElementById("um-view"),skinSelect=document.getElementById("um-skin-select");
 if(!host||!root||!toggle||!window.THREE||String(window.THREE.REVISION)!=="160")return;
 var active=false,scene=null,onSquare=function(){},lastBoard=null,lastFlipped=false,previous=null,ids=new Array(64).fill(null),serial=0;
-var typeMap={p:1,n:2,b:3,r:4,q:5,k:6};
-function side(p){return p&&p!=="."?(p===p.toUpperCase()?"w":"b"):null;}
+var typeMap={p:1,pawn:1,n:2,knight:2,b:3,bishop:3,r:4,rook:4,q:5,queen:5,k:6,king:6};
+function side(p){if(!p||p===".")return null;var v=String(p).toLowerCase();if(v==="w"||v==="white")return "w";if(v==="b"||v==="black")return "b";return String(p)===String(p).toUpperCase()?"w":"b";}
 function buildList(board,flipped){
  var cur=new Array(64);for(var i=0;i<64;i++)cur[i]=String(board&&board[i]||".").charAt(0)||".";
  var nextIds=new Array(64).fill(null),removed=[],added=[],used={};
@@ -34167,7 +34165,7 @@ function buildList(board,flipped){
  var out=[];
  for(i=0;i<64;i++){var p=cur[i];if(p===".")continue;if(!nextIds[i])nextIds[i]="chess-piece-"+(++serial);
   var r=7-(i>>3),f=i&7;if(flipped){r=7-r;f=7-f;}
-  out.push({id:nextIds[i],r:r,f:f,t:typeMap[p.toLowerCase()],color:side(p)});
+  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide});
  }
  previous=cur.slice();ids=nextIds;return out;
 }
@@ -34185,7 +34183,7 @@ var presets=[
 ];
 if(skinSelect){skinSelect.innerHTML=presets.map(function(p){return '<option value="'+p[0]+'|'+p[1]+'">'+p[2]+'</option>';}).join("");skinSelect.addEventListener("change",function(){var p=skinSelect.value.split("|");setSkins(p[0],p[1]);});}
 setSkins("oak","classic");
-window.umChess3D={update:update,onSquare:function(fn){onSquare=typeof fn==="function"?fn:function(){};},setView:setView,setSkins:setSkins,skins:Chess3D.skins,get active(){return active;},diagnostics:function(){return{pieces:scene?scene.count():0,positions:scene?scene.positions():[],expected:32,boardSkins:Chess3D.skins.boards.length,pieceSkins:Chess3D.skins.pieces.length};}};
+window.umChess3D={update:update,onSquare:function(fn){onSquare=typeof fn==="function"?fn:function(){};},setView:setView,setSkins:setSkins,skins:Chess3D.skins,get active(){return active;},diagnostics:function(){var d=scene?scene.diagnostics():{ready:false,groups:0,pieces:0,uniqueGroups:0,visibleGroups:0,nonZeroScale:0,white:0,black:0,uniqueCells:0,uniqueCoordinates:0,pieceTypeCounts:{},pieceTypeCount:0,geometryTypes:{},meshCount:0,visibleMeshes:0,allMaterialsVisible:false,positions:[],errors:[]};d.expected=32;d.boardSkins=Chess3D.skins.boards.length;d.pieceSkins=Chess3D.skins.pieces.length;return d;}};
 })();
 </script>
 

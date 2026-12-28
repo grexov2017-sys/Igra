@@ -736,7 +736,7 @@ const {chromium}=require("playwright");
      }
     }
     if(key==="stroop"){
-     const before=await page.evaluate(()=>({idx:Play.state?.st?.idx,ok:Play.state?.st?.okc,err:Play.state?.st?.err}));
+     const before=await page.evaluate(()=>{const s=Play.state?.st;if(!s)return{idx:undefined,ok:undefined,err:undefined};/* Keep the smoke tap deterministic: earlier catalog/game checks can outlive a short Stroop round timer. */s.per=Math.max(s.per||0,60000);s.t0=Date.now();return{idx:s.idx,ok:s.okc,err:s.err};});
      const options=page.locator("#stage .st-o");
      if(await options.count()!==4)failures.push("stroop: expected four visible answer buttons");
      else{

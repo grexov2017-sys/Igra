@@ -33718,7 +33718,8 @@ if(black){if(L>0.22){var t=1-(0.22/Math.max(L,0.001));o.col=mixc(o.col,0x000000,
 else if(!o.neon&&!o.em&&L<0.60){var t2=(0.60-L)/Math.max(1-L,0.001);o.col=mixc(o.col,0xffffff,Math.min(.8,t2));}
 return o;}
 function teamOf(color){return color===MYCOL?"me":"foe";}
-/* === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === */\nvar KH=1.7,REL={1:.45,2:.68,3:.75,4:.55,5:.85,6:1},GEO=null;
+/* === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === */
+var KH=1.7,REL={1:.45,2:.68,3:.75,4:.55,5:.85,6:1},GEO=null;
 function V(x,y){return new T3.Vector2(x,y);}
 function baseP(){return[V(0,0),V(.185,0),V(.215,.012),V(.22,.03),V(.22,.05),V(.2,.066),V(.155,.08)];}
 function qp(a,cx,cy,ex,ey,n){var c=new T3.QuadraticBezierCurve(a[a.length-1],V(cx,cy),V(ex,ey)),p=c.getPoints(n);for(var i=1;i<p.length;i++)a.push(p[i]);}
@@ -33826,7 +33827,8 @@ function buildKnight(H,mat,eyeMat,disp){
  g.userData.knightBounds={width:fitted.x,depth:fitted.z,height:fitted.y,targetHeight:targetHeight,targetBaseDiameter:targetBaseDiameter,source:"clarkerubber Staunton-Pieces (MIT)"};
  return g;
 }
-/* === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === */\n/* ---------- 40 скинов ---------- */
+/* === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === */
+/* ---------- 40 скинов ---------- */
 var SKP=[
 {id:"classic",n:"Классика · кость",c:0,w:{col:0xf3e7cf,rou:.34,cc:.35},b:{col:0x17110c,rou:.30,cc:.45}},
 {id:"marble",n:"Мрамор",c:300,w:{col:0xf7f4ee,rou:.16,cc:.6,tex:"marble",acc:0x23232a,bump:.02},b:{col:0x121218,rou:.16,cc:.6,tex:"marble",acc:0xefece2,bump:.02}},

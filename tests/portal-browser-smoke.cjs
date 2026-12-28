@@ -1291,6 +1291,8 @@ const {chromium}=require("playwright");
   await page.waitForFunction(level=>{try{return JSON.parse(localStorage.getItem("um11.save")||"{}").level===level+1;}catch(e){return false;}},progressSetup.level,{timeout:3000});
   await page.locator("#winNext").click();
   await page.waitForFunction(level=>Play.mode==="level"&&Play.level===level+1&&Play.type===levelPlan(level+1).t&&!!Play.state,progressSetup.level,{timeout:5000});
+  const celtedHeader=await page.locator("#stage .um-celted .ct-top").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).pointerEvents));
+  assert.ok(celtedHeader.every(value=>value==="none"),"Celted decorative header must not intercept portal exit controls: "+JSON.stringify(celtedHeader));
   await page.locator("#btnHome").click();
   await page.waitForFunction(()=>Play.state===null&&!document.getElementById("umPortalNav")?.hidden,{timeout:3000});
   await page.reload({waitUntil:"domcontentloaded"});

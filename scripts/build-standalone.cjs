@@ -10,6 +10,7 @@ html=html.replace(standaloneScriptCsp,standaloneScriptCsp+' data:');
 function replaceOne(re,replacement,label){const hits=html.match(re)||[];if(hits.length!==1)throw new Error(label+": expected exactly one reference, found "+hits.length);html=html.replace(re,replacement);}
 const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
+const coloringRegions=read("games/coloring-regions.js").replace(/<\/script/gi,"<\\/script");
 const coloring=read("games/coloring.js").replace(/<\/script/gi,"<\\/script");
 const jigsawCommonsCatalog=read("games/jigsaw-commons-catalog.js").replace(/<\/script/gi,"<\\/script");
 const jigsawCatalog=read("games/jigsaw-catalog.js").replace(/<\/script/gi,"<\\/script");
@@ -52,6 +53,7 @@ replaceOne(/<script\b[^>]*src=["']games\/slovolov\.js["'][^>]*>\s*<\/script\s*>/
 replaceOne(/<script\b[^>]*src=["']games\/jigsaw-commons-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-commons-catalog.js">\n'+jigsawCommonsCatalog+'\n</script>',"Jigsaw Commons catalog seed");
 replaceOne(/<script\b[^>]*src=["']games\/jigsaw-catalog\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/jigsaw-catalog.js">\n'+jigsawCatalog+'\n</script>',"Jigsaw catalog");
 replaceOne(/<script\b[^>]*src=["\']games\/extra-games\.js["\'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/extra-games.js">\n'+extraGames+'\n</script>',"Extra games script");
+replaceOne(/<script\b[^>]*src=["']games\/coloring-regions\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/coloring-regions.js">\n'+coloringRegions+'\n</script>',"Coloring SVG region engine");
 replaceOne(/<script\b[^>]*src=["']games\/coloring\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/coloring.js">\n'+coloring+'\n</script>',"Coloring script");
 replaceOne(/<script\b[^>]*src=["']games\/family-games\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-games.js">\n'+familyGames+'\n</script>',"Family games script");
 replaceOne(/<script\b[^>]*src=["']games\/family-board-games\.js["'][^>]*>\s*<\/script\s*>/i,'<script data-um-bundle="games/family-board-games.js">\n'+familyBoardGames+'\n</script>',"Family board games script");

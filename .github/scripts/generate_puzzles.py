@@ -47,7 +47,7 @@ class TextOnly(HTMLParser):
     def handle_data(self, data):
         self.parts.append(data)
     def text(self):
-        return re.sub(r"\\s+", " ", " ".join(self.parts)).strip()
+        return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
 
 session = requests.Session()
 session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
@@ -121,7 +121,7 @@ def permitted(info):
     url = info.get("url", "")
     if mime not in {"image/jpeg", "image/png", "image/webp", "image/tiff"}:
         return None
-    if not url or re.search(r"\\.(svg|pdf|ico)(?:$|\\?)", url, re.I):
+    if not url or re.search(r"\.(svg|pdf|ico)(?:$|\?)", url, re.I):
         return None
     if int(info.get("width", 0)) < 768 or int(info.get("height", 0)) < 768:
         return None
@@ -218,7 +218,7 @@ def main():
         "count": COUNT, "themes": [{"id": i + 1, "name": item[0]} for i, item in enumerate(THEMES)],
         "levels": levels
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Complete: {COUNT} licensed Wikimedia Commons images.", flush=True)
 
 if __name__ == "__main__":

@@ -33490,7 +33490,7 @@ var skinState={ownP:{classic:1},ownB:{oak:1},selP:"classic",selB:"oak",seed:2};
 function W(){try{var v=JSON.parse(win.localStorage.getItem("um16.chessShop")||"null");if(v&&typeof v==="object"){skinState=v;if(!skinState.ownP)skinState.ownP={classic:1};if(!skinState.ownB)skinState.ownB={oak:1};if(!skinState.selP)skinState.selP="classic";if(!skinState.selB)skinState.selB="oak";}}catch(e){}return skinState;}
 function WS(v){skinState=v;try{win.localStorage.setItem("um16.chessShop",JSON.stringify(v));}catch(e){}}
 /* ---------- текстуры ---------- */
-var TC={};
+var TC={},RT={};
 var ENV=null;
 function hx(n){return "#"+("000000"+(n>>>0).toString(16)).slice(-6);}
 function lum(n){var r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.2126*r+0.7152*g+0.0722*b)/255;}
@@ -33636,6 +33636,7 @@ x.fillStyle="rgba(255,230,180,0.20)";x.fillText(t,0,2);x.fillStyle="#17100a";x.f
 for(var f=0;f<8;f++){var cx=px(f-3.5),ch="abcdefgh"[f];eng(ch,cx,978,false);eng(ch,cx,46,true);}
 for(var r=0;r<8;r++){var cy=(0.5+(3.5-r)/9.7)*1024;eng(String(r+1),46,cy,false);eng(String(r+1),978,cy,true);}
 return cv;}
+function roughnessTex(tex){if(!tex||!tex.image)return null;var key=tex.uuid;if(RT[key])return RT[key];var src=tex.image,cv=doc.createElement("canvas");cv.width=src.width||512;cv.height=src.height||512;var cx=cv.getContext("2d");cx.drawImage(src,0,0,cv.width,cv.height);var im=cx.getImageData(0,0,cv.width,cv.height),d=im.data;for(var i=0;i<d.length;i+=4){var y=Math.round(d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722);d[i]=d[i+1]=d[i+2]=y;}cx.putImageData(im,0,0);var out=new T3.CanvasTexture(cv);out.colorSpace=T3.NoColorSpace;out.wrapS=tex.wrapS;out.wrapT=tex.wrapT;out.repeat.copy(tex.repeat);out.anisotropy=tex.anisotropy||4;RT[key]=out;return out;}
 function coordsTex(c1,c2){var key="coords|"+c1+"|"+c2;if(TC[key])return TC[key];
 var t=new T3.CanvasTexture(coordsCanvas(c1,c2));t.colorSpace=T3.SRGBColorSpace;t.anisotropy=8;TC[key]=t;return t;}
 function deskCanvas(){var cv=doc.createElement("canvas");cv.width=cv.height=512;var x=cv.getContext("2d");
@@ -33661,7 +33662,7 @@ var tex=d.tex?skinTex(d.tex,d.col,acc,512,d.rep||1.6):null;
 m.map=tex;
 m.color.setHex(d.tex?0xffffff:d.col);
 m.metalness=d.met||0;m.roughness=d.rou==null?.4:d.rou;
-m.bumpMap=tex||null;m.bumpScale=d.bump==null?.018:d.bump;m.roughnessMap=tex||null;
+m.bumpMap=tex||null;m.bumpScale=d.bump==null?.018:d.bump;m.roughnessMap=roughnessTex(tex);
 m.emissive.setHex(d.em||0);m.emissiveIntensity=d.ei||0;
 m.emissiveMap=(d.emTex&&tex)?tex:null;
 if("clearcoat" in m){m.clearcoat=d.cc||0;m.clearcoatRoughness=.18;}
@@ -33934,7 +33935,7 @@ if(BM.f)BM.f.map=skinTex(k,bs.f,ac(bs.f),512,1);
 if(BM.top)BM.top.map=coordsTex(hx(bs.f),hx(shade(bs.f,-.35)));
 var arr=[BM.lt,BM.dk,BM.f,BM.top];
 for(var q=0;q<arr.length;q++){var m=arr[q];if(!m)continue;
-m.color.setHex(0xffffff);m.metalness=bs.met||.06;m.roughness=.45;m.roughnessMap=m.map||null;m.clearcoat=bs.cc==null?.32:bs.cc;m.clearcoatRoughness=.22;
+m.color.setHex(0xffffff);m.metalness=bs.met||.06;m.roughness=.45;m.roughnessMap=roughnessTex(m.map);m.clearcoat=bs.cc==null?.32:bs.cc;m.clearcoatRoughness=.22;
 if(m.map){m.bumpMap=m.map;m.bumpScale=.01;}
 m.emissive.setHex(bs.em||0);m.emissiveIntensity=bs.em?(bs.ei||.35):0;
 m.envMap=(bs.met||0)>0?makeEnv():null;m.envMapIntensity=.6;m.needsUpdate=true;}

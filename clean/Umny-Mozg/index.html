@@ -33736,15 +33736,16 @@ return GEO;
 }
 function buildKnight(H,mat,eyeMat,disp){
 /* Unit-space Staunton knight; fit once using measured world-space bounds. */
-var g=new T3.Group(),bodyMat=mat.clone(),detailMat=eyeMat.clone();
+var g=new T3.Group(),head=new T3.Group(),bodyMat=mat.clone(),detailMat=eyeMat.clone();
 bodyMat.side=T3.FrontSide;detailMat.side=T3.FrontSide;
-function add(geo,m,x,y,z,sx,sy,sz,rz){
+head.rotation.y=-Math.PI/2;g.add(head);
+function add(geo,m,x,y,z,sx,sy,sz,rz,parent){
  geo.computeVertexNormals();var o=new T3.Mesh(geo,m);o.position.set(x,y,z);
  if(sx!=null)o.scale.set(sx,sy,sz);if(rz)o.rotation.z=rz;
- o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
+ o.castShadow=true;o.receiveShadow=true;(parent||head).add(o);return o;
 }
 function ell(x,y,z,sx,sy,sz,m){return add(new T3.SphereGeometry(1,40,28),m,x,y,z,sx,sy,sz,0);}
-add(lathe(bishL(),1),bodyMat,0,0,0,null,null,null,0);
+add(lathe(bishL(),1),bodyMat,0,0,0,null,null,null,0,g);
 ell(-.075,.485,0,.142,.145,.145,bodyMat);
 var neck=new T3.CatmullRomCurve3([
  new T3.Vector3(-.105,.48,0),new T3.Vector3(-.135,.585,0),

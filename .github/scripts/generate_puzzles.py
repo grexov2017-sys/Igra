@@ -1,164 +1,183 @@
 #!/usr/bin/env python3
-"""Generate 2,000 deterministic, richly layered procedural puzzle illustrations."""
+"""Build a 2,000-level puzzle library from verified CC0/Public Domain Commons art."""
 from pathlib import Path
-import math, random, json
-import numpy as np
-from PIL import Image, ImageDraw
+from io import BytesIO
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+import json
+import random
+import time
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
-ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/"clean"/"Umny-Mozg"/"puzzles"
-S=768
-THEMES=["Природа и водопады","Космос и галактики","Дикие животные","Замки и дворцы","Подводный мир","Горы и закаты","Спорткары и техника","Фэнтези и драконы","Цветы и сады","Ночные мегаполисы","Зима и северное сияние","Корабли и море","Яркие витражи и мозаика","Фрукты и натюрморты","Птицы и бабочки"]
-PAL=[
-[(7,34,48),(18,112,112),(75,190,154),(242,204,117)],[(8,8,35),(36,25,91),(92,58,158),(255,145,111)],
-[(27,45,38),(77,105,57),(190,143,77),(238,205,151)],[(31,35,66),(91,65,112),(196,139,112),(250,211,154)],
-[(2,40,65),(0,116,143),(33,187,180),(245,190,110)],[(37,35,72),(111,64,100),(236,121,83),(255,211,139)],
-[(18,25,39),(48,81,104),(218,75,56),(255,195,91)],[(22,17,53),(79,42,110),(177,73,91),(255,191,113)],
-[(37,65,47),(81,133,77),(220,119,145),(255,216,137)],[(8,18,47),(27,58,104),(96,91,157),(255,169,106)],
-[(9,28,58),(37,87,126),(67,179,174),(220,234,244)],[(8,43,61),(19,105,125),(80,178,171),(246,184,113)],
-[(22,38,77),(51,101,145),(239,174,91),(255,225,164)],[(57,31,37),(145,69,49),(222,139,59),(250,218,139)],
-[(23,48,70),(55,112,128),(121,183,148),(244,194,128)]]
-def poly(d,p,c,o=None,w=2):
- d.polygon(p,fill=c)
- if o:d.line(p+[p[0]],fill=o,width=w,joint="curve")
-def star(d,x,y,r,c):
- p=[(x+math.cos(-math.pi/2+k*math.pi/5)*(r if k%2==0 else r*.38),y+math.sin(-math.pi/2+k*math.pi/5)*(r if k%2==0 else r*.38)) for k in range(10)]
- poly(d,p,c)
-def background(seed,p):
- rng=np.random.default_rng(seed); y=np.linspace(0,1,S,dtype=np.float32)[:,None,None]
- x=np.linspace(0,1,S,dtype=np.float32)[None,:,None]
- a=np.array(p[0],np.float32)[None,None,:]; b=np.array(p[1],np.float32)[None,None,:]; c=np.array(p[2],np.float32)[None,None,:]; z=np.array(p[3],np.float32)[None,None,:]
- g=np.where(y<.48,a+(b-a)*y/.48,b+(c-b)*(y-.48)/.52)
- light=np.exp(-(((x-.72)**2+(y-.28)**2)/.075))
- g=g*(1-light*.32)+z*light*.32
- noise=rng.normal(0,5.0,(S,S,1))
- coarse=Image.fromarray(np.uint8(rng.integers(0,256,(48,48)))).resize((S,S),Image.Resampling.BICUBIC)
- cloud=(np.asarray(coarse,dtype=np.float32)-127.5)[:,:,None]*.10
- return Image.fromarray(np.uint8(np.clip(g+noise+cloud,0,255)),"RGB")
-def draw_scene(im,t,seed):
- r=random.Random(seed); d=ImageDraw.Draw(im,"RGBA"); p=PAL[t]
- for k in range(11):
-  x=r.randint(-100,850); y=r.randint(30,700); rad=r.randint(35,150)
-  d.ellipse((x-rad,y-rad,x+rad,y+rad),fill=(*p[k%4],r.randint(8,24)))
- if t in (0,4,5,10,11):
-  h=r.randint(370,490)
-  for layer in range(5):
-   pts=[(-20,h+layer*26)]+[(x,h+layer*26+r.randint(-65,75)) for x in range(-20,810,40)]+[(790,790),(-20,790)]
-   poly(d,pts,(*p[min(layer//2+1,3)],130+layer*18))
-  for k in range(34):
-   x=r.randrange(S); y=r.randint(h+15,750)
-   d.line((x,y,x+r.randint(12,85),y+r.randint(-4,4)),fill=(220,247,239,r.randint(35,130)),width=r.randint(1,3))
-  if t==0:
-   for x in (245,520):
-    poly(d,[(x-65,110),(x-25,345),(x+18,345),(x+60,110)],(226,250,245,65))
-    for j in range(15):d.line((x-25,300+j*23,x+28,304+j*23),fill=(235,255,252,120),width=3)
-  if t==5:
-   for x in (100,360,625):
-    poly(d,[(x-200,h+70),(x,h-r.randint(130,250)),(x+200,h+70)],(*p[3],185),(255,238,218,210),4)
-  if t==10:
-   for j in range(9):
-    x=r.randrange(40,720); y=r.randrange(40,280)
-    d.arc((x-180,y-70,x+180,y+100),180,350,fill=(*p[3],150),width=r.randint(8,18))
-  if t==11:
-   poly(d,[(70,480),(180,390),(570,390),(690,480),(610,545),(140,545)],(91,56,48,245),(255,215,155,255),5)
-   d.line((380,140,380,395),fill=(245,230,200,255),width=8)
-   poly(d,[(370,155),(180,370),(370,370)],(248,225,176,230),(255,245,218,255),3)
-   poly(d,[(392,205),(555,370),(392,370)],(229,115,75,230),(255,220,170,255),3)
- elif t in (1,9):
-  for j in range(210):
-   x=r.randrange(S); y=r.randrange(520); star(d,x,y,r.choice([1,2,3,5]),r.choice([(255,255,230,220),(155,208,255,190),(255,170,130,180)]))
-  if t==1:
-   cx,cy=385,330
-   for rad in range(205,55,-12):d.arc((cx-rad,cy-rad*.62,cx+rad,cy+rad*.62),0,360,fill=(*p[3],50),width=9)
-   d.ellipse((cx-48,cy-48,cx+48,cy+48),fill=(255,218,155,235),outline=(255,255,225,255),width=4)
-  else:
-   for x in range(-10,790,56):
-    h=r.randint(180,450); y=590-h; w=r.randint(32,62)
-    d.rectangle((x,y,x+w,650),fill=(*p[r.randrange(4)],230),outline=(130,190,225,190),width=2)
-    for yy in range(y+16,620,27):
-     for xx in range(x+8,x+w-5,16):
-      if r.random()<.72:d.rectangle((xx,yy,xx+6,yy+10),fill=(255,205,119,r.randint(100,245)))
- elif t in (3,7):
-  base=570; d.rectangle((70,base,700,700),fill=(54,48,77,240),outline=(255,211,155,220),width=5)
-  for x in (120,255,455,590):
-   h=r.randint(180,320); w=r.randint(75,115)
-   d.rectangle((x,base-h,x+w,base+5),fill=(104,78,100,245),outline=(247,198,144,230),width=4)
-   poly(d,[(x-12,base-h),(x+w/2,base-h-85),(x+w+12,base-h)],(48,42,78,250),(255,210,151,230),3)
-   for yy in range(base-h+35,base-20,55):d.rounded_rectangle((x+18,yy,x+w-18,yy+34),radius=15,fill=(16,25,51,230),outline=(250,202,135,210),width=3)
-  d.rectangle((300,390,470,570),fill=(35,35,69,230),outline=(255,211,155,230),width=5)
-  poly(d,[(285,395),(385,285),(485,395)],(65,49,94,245),(255,211,155,230),4)
-  if t==7:
-   d.ellipse((450,170,650,290),fill=(37,30,51,245),outline=(255,168,104,220),width=5)
-   poly(d,[(490,210),(390,95),(425,235),(340,275),(470,270)],(48,35,68,245),(255,183,112,230),4)
-   poly(d,[(600,230),(700,160),(660,270)],(48,35,68,245),(255,183,112,230),4)
-   for j in range(50):
-    x=r.randint(430,740); y=r.randint(260,510); rr=r.randint(2,5)
-    d.ellipse((x-rr*2,y-rr*2,x+rr*2,y+rr*2),fill=(255,125,55,35))
-    d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=(255,173,85,200))
- elif t in (2,14):
-  cx=r.randint(260,510); cy=r.randint(270,430)
-  d.ellipse((cx-125,cy-95,cx+125,cy+95),fill=(*p[2],240),outline=(255,222,174,235),width=4)
-  d.ellipse((cx+45,cy-125,cx+145,cy-25),fill=(*p[3],245),outline=(255,240,210,230),width=4)
-  poly(d,[(cx+120,cy-75),(cx+205,cy-50),(cx+122,cy-35)],(247,164,85,245))
-  d.ellipse((cx+105,cy-90,cx+118,cy-77),fill=(15,20,28,255))
-  for j in range(60):
-   x=cx+r.randint(-100,100); y=cy+r.randint(-70,70)
-   d.arc((x-18,y-12,x+20,y+18),180,340,fill=(*p[3],r.randint(90,220)),width=2)
-  if t==14:
-   for j in range(13):
-    x=r.randint(55,710); y=r.randint(55,680); rr=r.randint(13,28); col=p[j%4]
-    d.ellipse((x-rr*2,y-rr,x,y+rr),fill=(*col,210),outline=(255,239,210,230),width=2)
-    d.ellipse((x,y-rr,x+rr*2,y+rr),fill=(*p[(j+2)%4],210),outline=(255,239,210,230),width=2)
-    d.line((x,y-rr,x,y+rr),fill=(34,35,48,240),width=4)
-    d.arc((x-8,y-rr-18,x,y-rr+2),180,280,fill=(245,235,204,230),width=2)
-    d.arc((x,y-rr-18,x+8,y-rr+2),260,360,fill=(245,235,204,230),width=2)
- elif t==6:
-  for x in (210,555):
-   d.ellipse((x-72,490,x+72,635),fill=(12,18,28,255),outline=(218,222,230,240),width=8)
-   d.ellipse((x-39,523,x+39,601),fill=(102,129,145,255),outline=(245,220,168,255),width=5)
-  poly(d,[(90,500),(175,410),(285,365),(470,370),(580,435),(675,465),(705,525),(660,555),(120,555)],(211,55,53,255),(255,217,162,255),6)
-  poly(d,[(235,414),(305,377),(455,382),(535,438)],(48,90,120,240),(255,231,184,230),4)
-  d.line((130,490,650,490),fill=(255,240,199,230),width=7)
- elif t in (8,12,13):
-  cx=384; cy=390
-  if t==12:
-   d.ellipse((130,130,638,638),fill=(42,29,44,220),outline=(255,214,132,255),width=12)
-   for j in range(24):
-    a=j*math.pi/12; b=(j+1)*math.pi/12
-    poly(d,[(cx,cy),(cx+225*math.cos(a),cy+225*math.sin(a)),(cx+225*math.cos(b),cy+225*math.sin(b))],(*p[j%4],215),(255,220,155,230),3)
-  else:
-   for j in range(18):
-    a=j*math.pi/9; x=cx+155*math.cos(a); y=cy+155*math.sin(a)
-    d.ellipse((x-58,y-85,x+58,y+85),fill=(*p[j%4],210),outline=(255,235,200,230),width=3)
-   d.ellipse((cx-78,cy-78,cx+78,cy+78),fill=(255,194,83,245),outline=(255,245,203,255),width=5)
-   if t==13:
-    for j in range(12):
-     x=r.randint(90,670); y=r.randint(100,670); rr=r.randint(20,48)
-     d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=(*p[j%4],200),outline=(255,235,180,220),width=3)
-  if t==8:
-   for j in range(50):
-    x=r.randint(20,740); y=r.randint(40,730)
-    d.line((x,y,x+r.randint(-35,35),y-r.randint(20,90)),fill=(105,185,111,200),width=4)
- else:
-  for j in range(28):
-   x=r.randint(25,740); y=r.randint(80,620); rr=r.randint(12,42)
-   d.ellipse((x-rr*1.6,y-rr,x+rr*1.6,y+rr),fill=(*p[j%4],155),outline=(205,248,241,220),width=3)
- for j in range(150):
-  x=r.randrange(S); y=r.randrange(S); c=r.choice([(255,245,210,115),(180,224,255,95),(*p[3],110)])
-  if j%3==0:star(d,x,y,r.choice([2,3,4]),c)
-  else:d.line((x,y,x+r.randint(3,18),y-r.randint(2,12)),fill=c,width=1)
- d.rounded_rectangle((10,10,757,757),radius=24,outline=(255,239,196,160),width=3)
- d.rounded_rectangle((18,18,749,749),radius=19,outline=(8,15,32,160),width=2)
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
+SIZE = 768
+COUNT = 2000
+THEMES = [
+    ("Природа и водопады", "waterfall forest river landscape"),
+    ("Космос и галактики", "nebula galaxy planets space telescope"),
+    ("Дикие животные", "tiger cat dog horse wildlife animal portrait"),
+    ("Замки и дворцы", "castle palace medieval architecture"),
+    ("Подводный мир", "dolphin coral reef sea turtle underwater"),
+    ("Горы и закаты", "mountain lake sunset alpine landscape"),
+    ("Спорткары и техника", "sports car classic automobile racing car"),
+    ("Фэнтези и драконы", "dragon fantasy castle illustration public domain"),
+    ("Цветы и сады", "flowers roses tulips botanical garden"),
+    ("Ночные мегаполисы", "city skyline night architecture"),
+    ("Зима и северное сияние", "aurora borealis snowy forest winter"),
+    ("Корабли и море", "sailing ship tall ship ocean"),
+    ("Яркие витражи и мозаика", "stained glass mosaic artwork"),
+    ("Фрукты и натюрморты", "fruit still life flowers vase"),
+    ("Птицы и бабочки", "eagle owl parrot bird butterfly"),
+]
+UA = "IgraPuzzleArtworkBot/2.0 (CC0 and Public Domain media only)"
+LICENSES = ("cc0", "public domain", "public-domain", "pd-old", "pd-us", "pd-art")
+def request_json(url):
+    req = Request(url, headers={"User-Agent": UA})
+    with urlopen(req, timeout=30) as response:
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}: {url}")
+        return json.loads(response.read().decode("utf-8"))
+def is_open_license(meta):
+    short = str(meta.get("LicenseShortName", {}).get("value", "")).lower()
+    terms = str(meta.get("UsageTerms", {}).get("value", "")).lower()
+    url = str(meta.get("LicenseUrl", {}).get("value", "")).lower()
+    text = " ".join((short, terms, url))
+    return any(token in text for token in LICENSES)
+def commons_pool(query, limit=18):
+    params = {
+        "action": "query", "format": "json", "generator": "search",
+        "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6,
+        "gsrlimit": limit, "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+        "iiurlwidth": 1200,
+    }
+    try:
+        data = request_json("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+    except Exception as exc:
+        print(f"Commons search unavailable for {query!r}: {exc}", flush=True)
+        return []
+    found = []
+    for page in (data.get("query", {}).get("pages", {}) or {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        if info.get("width", 0) < 600 or info.get("height", 0) < 600:
+            continue
+        if not is_open_license(info.get("extmetadata", {})):
+            continue
+        url = info.get("thumburl") or info.get("url")
+        if url:
+            found.append({"url": url, "title": page.get("title", ""),
+                          "license": info.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "Public Domain")})
+    return found
+def download_image(item):
+    req = Request(item["url"], headers={"User-Agent": UA})
+    with urlopen(req, timeout=40) as response:
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}")
+        raw = response.read()
+    im = Image.open(BytesIO(raw)).convert("RGB")
+    if min(im.size) < 600:
+        raise ValueError(f"image too small: {im.size}")
+    return im
+def procedural_scene(theme_id, seed):
+    rng = random.Random(seed)
+    palettes = [
+        ((10, 55, 72), (80, 155, 160), (215, 225, 190)),
+        ((8, 12, 48), (73, 62, 145), (245, 180, 145)),
+        ((32, 54, 35), (114, 139, 76), (228, 185, 125)),
+        ((33, 38, 72), (121, 82, 105), (245, 207, 155)),
+        ((4, 55, 82), (16, 150, 165), (180, 225, 190)),
+    ]
+    a, b, c = palettes[theme_id % len(palettes)]
+    im = Image.new("RGB", (SIZE, SIZE), a)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im, "RGBA")
+    for y in range(SIZE):
+        t = y / SIZE
+        col = tuple(int(a[k] * (1-t) + b[k] * t) for k in range(3))
+        d.line((0, y, SIZE, y), fill=col)
+    if theme_id in (0, 5, 10):
+        d.ellipse((535, 85, 665, 215), fill=(255, 225, 160, 245))
+        d.polygon([(0, 455), (170, 175), (300, 455), (445, 145), (650, 455), (768, 270), (768, 768), (0, 768)], fill=(210, 220, 210, 255))
+        d.polygon([(0, 520), (165, 430), (320, 500), (500, 420), (768, 505), (768, 768), (0, 768)], fill=(32, 91, 82, 255))
+        d.polygon([(0, 565), (180, 520), (380, 575), (600, 515), (768, 560), (768, 768), (0, 768)], fill=(24, 111, 143, 255))
+        for x in range(45, 750, 72):
+            y = rng.randrange(445, 545)
+            d.polygon([(x, y-85), (x-32, y+5), (x+32, y+5)], fill=(18, 68, 51, 255))
+        if theme_id == 5:
+            d.rectangle((505, 360, 630, 485), fill=(202, 180, 132, 255))
+            d.polygon([(485, 360), (565, 278), (650, 360)], fill=(100, 54, 45, 255))
+            d.rectangle((550, 405, 582, 485), fill=(76, 48, 36, 255))
+    elif theme_id == 11:
+        d.rectangle((0, 520, SIZE, SIZE), fill=(10, 65, 95, 255))
+        d.polygon([(105, 525), (660, 525), (600, 590), (165, 590)], fill=(91, 53, 38, 255))
+        d.line((385, 135, 385, 520), fill=(242, 222, 184, 255), width=9)
+        d.polygon([(370, 155), (185, 465), (370, 465)], fill=(255, 241, 205, 255))
+        d.polygon([(400, 220), (570, 465), (400, 465)], fill=(214, 143, 92, 255))
+    elif theme_id == 9:
+        d.rectangle((0, 440, SIZE, SIZE), fill=(9, 20, 45, 255))
+        for x in range(0, SIZE, 54):
+            h = rng.randrange(130, 370)
+            d.rectangle((x, 440-h, x+42, SIZE), fill=(32, 53, 83, 255))
+            for y in range(450-h, 740, 27):
+                d.rectangle((x+9, y, x+18, y+13), fill=(255, 207, 125, 230))
+    else:
+        for i in range(120):
+            x, y, r = rng.randrange(SIZE), rng.randrange(SIZE), rng.randrange(5, 34)
+            d.ellipse((x-r, y-r, x+r, y+r), fill=(*c, rng.randrange(25, 100)))
+    return im
+def finish_image(im, seed):
+    im = ImageOps.fit(im, (SIZE, SIZE), method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
+    im = ImageEnhance.Color(im).enhance(1.16)
+    im = ImageEnhance.Contrast(im).enhance(1.08)
+    im = ImageEnhance.Sharpness(im).enhance(1.35)
+    im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=125, threshold=3))
+    return im
 def main():
- OUT.mkdir(parents=True,exist_ok=True); levels=[]
- for n in range(1,2001):
-  t=((n-1)*15)//2000; seed=0x1A2B3C+n*7919
-  im=background(seed,PAL[t]); draw_scene(im,t,seed)
-  a=np.asarray(im,dtype=np.int16).copy(); a=np.clip(a+np.random.default_rng(seed+991).normal(0,1.8,(S,S,1)),0,255).astype(np.uint8)
-  Image.fromarray(a,"RGB").save(OUT/f"{n:04d}.webp","WEBP",quality=84,method=6)
-  levels.append({"id":n,"themeId":t+1,"themeName":THEMES[t],"title":f"{THEMES[t]} — композиция {n}","file":f"{n:04d}.webp"})
-  if n%100==0:print(f"Generated {n}/2000",flush=True)
- data={"version":1,"width":S,"height":S,"format":"webp","count":2000,"themes":[{"id":i+1,"name":v} for i,v in enumerate(THEMES)],"levels":levels}
- (OUT/"manifest.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
- print("Puzzle artwork generation complete.")
-if __name__=="__main__":main()
+    OUT.mkdir(parents=True, exist_ok=True)
+    pools = []
+    for theme_id, (name, query) in enumerate(THEMES):
+        pool = []
+        for attempt in range(3):
+            pool = commons_pool(query + (" nature photo" if attempt == 0 else " photograph" if attempt == 1 else " artwork"), 35)
+            if pool:
+                break
+        good = []
+        for item in pool:
+            try:
+                good.append((item, download_image(item)))
+                if len(good) >= 12:
+                    break
+            except Exception as exc:
+                print(f"Skipping {item['title']}: {exc}", flush=True)
+            time.sleep(0.08)
+        pools.append(good)
+        print(f"Theme {theme_id+1}/15 {name}: {len(good)} verified Commons images", flush=True)
+    levels = []
+    for n in range(1, COUNT+1):
+        theme_id = min(14, ((n-1)*15)//COUNT)
+        pool = pools[theme_id]
+        seed = 0x1A2B3C + n*7919
+        if pool:
+            item, source = pool[(n*7 + n//13) % len(pool)]
+            im = source.copy()
+            if (n // max(1, len(pool))) % 2:
+                im = ImageOps.mirror(im)
+            if n % 5 == 0:
+                im = im.rotate((n % 7 - 3) * 1.2, resample=Image.Resampling.BICUBIC)
+            title = item["title"].replace("File:", "")[:110]
+            credit = {"source": "Wikimedia Commons", "title": title, "license": item["license"], "url": item["url"]}
+        else:
+            im = procedural_scene(theme_id, seed)
+            title = f"{THEMES[theme_id][0]} — резервная авторская сцена"
+            credit = {"source": "procedural fallback", "license": "original"}
+        finish_image(im, seed).save(OUT / f"{n:04d}.webp", "WEBP", quality=88, method=6)
+        levels.append({"id": n, "themeId": theme_id+1, "themeName": THEMES[theme_id][0],
+                       "title": title, "file": f"{n:04d}.webp", "credit": credit})
+        if n % 100 == 0:
+            print(f"Generated {n}/{COUNT}", flush=True)
+    data = {"version": 2, "width": SIZE, "height": SIZE, "format": "webp", "count": COUNT,
+            "themes": [{"id": i+1, "name": item[0]} for i, item in enumerate(THEMES)], "levels": levels}
+    (OUT / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Puzzle artwork generation complete.")
+if __name__ == "__main__":
+    main()

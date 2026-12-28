@@ -57,7 +57,8 @@ if(ref01AssetsReady){
  const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\/script/gi,"<\\/script");
  const ref01Models={};
  ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
- ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\n'+ref01Loader+'\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\n'+ref01Runtime+'\n</script>';
+ const ref01Nl=String.fromCharCode(10);
+ ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">'+ref01Nl+ref01Loader+ref01Nl+'</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">'+ref01Nl+ref01Runtime+ref01Nl+'</script>';
  console.log("REF-01 standalone assets embedded (loader + 3 GLB models).");
 }else{
  console.log("REF-01 assets not generated yet; skipping optional loader, runtime and GLB embedding.");

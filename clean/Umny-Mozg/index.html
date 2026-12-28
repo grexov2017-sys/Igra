@@ -35064,6 +35064,8 @@ $('um-profile-code').textContent=profile.id;renderProfile();publishProfile();ini
 #um-backgammon #bg-canvas{display:none!important}
 #um-backgammon #bg-three{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;touch-action:none;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#26384b 0%,#101a2a 62%,#050a12 100%)}
 #um-backgammon #bg-three canvas{position:relative;z-index:2;display:block;width:100%;height:100%;touch-action:none;outline:0}
+#um-backgammon #bg-init-status{position:absolute;z-index:5;left:10px;top:10px;max-width:min(82%,520px);padding:7px 10px;border:1px solid #e8c879;border-radius:9px;background:#071321ed;color:#ffe8ad;font:700 11px/1.35 system-ui;box-shadow:0 3px 12px #0009;pointer-events:none}
+#um-backgammon #bg-init-status[hidden]{display:none}
 #um-backgammon .bg-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #um-backgammon .bg-note{text-align:center;color:#d9c39b;font:12px system-ui}
 #um-backgammon .bg-modal{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#020913d9;padding:14px}
@@ -35093,7 +35095,7 @@ $('um-profile-code').textContent=profile.id;renderProfile();publishProfile();ini
    <label>Режим <select id="bg-mode"><option value="ai">Против ИИ</option><option value="two">На двоих</option><option value="online">🌐 Онлайн / С другом</option><option value="code">🔑 Войти по коду комнаты</option></select></label>
    <label>Сложность <select id="bg-level"><option>Новичок</option><option>Любитель</option><option>Эксперт</option><option>Мастер</option></select></label>
   </div>
-  <div class="bg-board" id="bg-board"><canvas id="bg-canvas" width="1200" height="760"></canvas><div id="bg-three"></div></div>
+  <div class="bg-board" id="bg-board"><div id="bg-init-status" role="status" aria-live="polite">Нарды: подготовка 3D-сцены…</div><canvas id="bg-canvas" width="1200" height="760"></canvas><div id="bg-three"></div></div>
   <div class="bg-actions"><button id="bg-roll">🎲 Бросить кости</button><button id="bg-pass">Пропустить ход</button><button id="bg-settings">⚙ Настройки партии</button></div>
   <div class="bg-note" id="bg-help">Выберите шашку, затем подсвеченный пункт назначения. В длинных нардах шашки не сбиваются.</div>
  </main>
@@ -35109,11 +35111,13 @@ const $=id=>document.getElementById(id),root=$('um-backgammon'),host=$('bg-three
 const skins=[
 ['Классический орех и клён',0,'#8b542e','#e8d0a0'],['Кавказский резной дуб',150,'#60351f','#e3c18a'],['Карельская берёза',300,'#b88c57','#f2dfb6'],['Красное дерево и слоновая кость',500,'#5b211c','#f3e8c9'],['Янтарный берег',800,'#a85b1b','#f4bd55'],['Перламутровая инкрустация',1200,'#405e68','#e8e4d7'],['Восточный самаркандский узор',1800,'#244e3e','#d7ad5c'],['Османская мозаика',2500,'#244b61','#e7c47b'],['Мраморный дворец',3500,'#747a80','#ece5d7'],['Изумрудный малахит',5000,'#075b47','#a9e3b2'],['Сапфировая лазурь',7500,'#123b78','#9bc8f5'],['Античная бронза',10000,'#70502c','#d8b36c'],['Карбон и титан',14000,'#202a33','#aebbc4'],['Ледяной хрусталь',19000,'#79b9ce','#e7fbff'],['Вулканический обсидиан',25000,'#211d28','#8e6673'],['Неоновый киберпанк',35000,'#21134b','#35f1e7'],['Рубиновый бархат',50000,'#711c38','#ef9ba9'],['Императорский лазурит и серебро',75000,'#162b62','#d6e0f3'],['Царское золото',100000,'#69420c','#ffdf77'],['Мафиозный стиль — чёрный рояльный лак и золотые зары',150000,'#101116','#e6bd52']
 ];
-let state,turn=0,dice=[],used=[],selected=-1,legal=[],viewTop=false,sound=true,scene,camera,renderer,boardGroup,raycaster,discMeshes=[],pointMeshes=[],diceMeshes=[],raf=0,resizeObserver,mode='ai',onlineTimer=null,roomCode='',roomChannel=null,selectedSkin=Math.max(0,Math.min(19,Number(localStorage.getItem('um_backgammon_skin')||0))),finished=false,drag=null,activePointers=new Map(),sceneFailed=false,camTarget={theta:0,phi:.88,radius:14},camFrom={theta:0,phi:.88,radius:14},camGoal={theta:0,phi:.88,radius:14},cameraTween=0;
+let state,turn=0,dice=[],used=[],selected=-1,legal=[],viewTop=false,sound=true,scene,camera,renderer,boardGroup,raycaster,discMeshes=[],pointMeshes=[],diceMeshes=[],raf=0,resizeObserver,initObserver=null,mode='ai',onlineTimer=null,roomCode='',roomChannel=null,selectedSkin=Math.max(0,Math.min(19,Number(localStorage.getItem('um_backgammon_skin')||0))),finished=false,drag=null,activePointers=new Map(),sceneFailed=false,camTarget={theta:0,phi:.88,radius:14},camFrom={theta:0,phi:.88,radius:14},camGoal={theta:0,phi:.88,radius:14},cameraTween=0;
 const T=()=>{const three=window.__UM_THREE__||window.THREE||globalThis.THREE;if(!three||String(three.REVISION)!=='160'||!three.WebGLRenderer)throw new Error('Встроенный Three.js r160 недоступен');return three};
 const balance=()=>Number(localStorage.getItem('um_coins_balance')||0);
 function setStatus(t){$('bg-status').textContent=t}
 function note(t){$('bg-help').textContent=t}
+function initStatus(message,failed=false){const el=$('bg-init-status');if(!el)return;if(failed){el.hidden=false;el.textContent='3D не запущено: '+message}else{el.hidden=false;el.textContent=message||'Нарды: запуск 3D…'}}
+function clearInitStatus(){const el=$('bg-init-status');if(el)el.hidden=true}
 function material(color,roughness=.45,metalness=0){return new (T().MeshStandardMaterial)({color,roughness,metalness})}
 function setup(){
  const short=$('bg-rules').value==='short';state={p:Array(24).fill(0),bar:[0,0],off:[0,0],head:[0,0],headMoves:[0,0],opening:true,short};
@@ -35154,7 +35158,7 @@ function roll(){
 function botMove(){if(finished||turn!==1)return;if(!dice.length){roll();return}let guard=0;while(!used.every(Boolean)&&guard++<4){const all=movesForTurn();if(!all.length)break;all.sort((a,b)=>{const score=m=>m.j<0?100:state.short&&Math.abs(state.p[m.j])===1?35:Math.random()*8;return score(b)-score(a)});const m=all[0];move(m.i,m.j,m.k);if(finished)return}if(turn===1){turn=0;state.opening=false;state.headMoves[turn]=0;dice=[];used=[];setStatus('🟢 Ваш ход — бросьте кости');renderDice()}}
 let audio;
 function playSound(kind='move'){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const now=audio.currentTime,count=kind==='dice'?7:kind==='hit'?2:1;for(let i=0;i<count;i++){const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime((kind==='dice'?125+Math.random()*100:kind==='hit'?105:170)+i*4,now+i*(kind==='dice'?.085:.035));o.frequency.exponentialRampToValueAtTime(48,now+i*(kind==='dice'?.085:.035)+.075);g.gain.setValueAtTime(kind==='dice'?.11:.09,now+i*(kind==='dice'?.085:.035));g.gain.exponentialRampToValueAtTime(.001,now+i*(kind==='dice'?.085:.035)+.09);o.connect(g);g.connect(audio.destination);o.start(now+i*(kind==='dice'?.085:.035));o.stop(now+i*(kind==='dice'?.085:.035)+.1)}}catch(e){}}
-function pointPosition(i){const col=i<12?i:23-i;return{x:-5.35+col*.97,z:i<12?-2.95:2.95}}
+function pointPosition(i){const col=i<12?i:23-i;return{x:-5.35+col*.97,z:i<12?-1.15:1.15}}
 function makeDisc(side){const profile=[new T().Vector2(0,0),new T().Vector2(.18,0),new T().Vector2(.25,.018),new T().Vector2(.28,.055),new T().Vector2(.27,.105),new T().Vector2(.24,.14),new T().Vector2(.20,.145),new T().Vector2(.16,.125),new T().Vector2(.12,.115),new T().Vector2(0,.115)];const geo=new T().LatheGeometry(profile,96);const m=new T().Mesh(geo,material(side>0?0xf0dfbb:0x202832,.24,.38));const rim=new T().Mesh(new T().TorusGeometry(.24,.018,10,64),material(side>0?0xc99b4d:0x9caab5,.2,.75));rim.rotation.x=Math.PI/2;rim.position.y=.137;m.add(rim);const inset=new T().Mesh(new T().CylinderGeometry(.12,.12,.012,64),material(side>0?0xd4b36e:0x59636e,.32,.5));inset.position.y=.14;m.add(inset);return m}
 function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}}}
 function addBox(g,x,y,z,sx,sy,sz,mat){const m=new T().Mesh(new T().BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);g.add(m);return m}
@@ -35171,7 +35175,7 @@ function buildScene(){
   boardGroup=new THREE.Group();scene.add(boardGroup);raycaster=new THREE.Raycaster();makeBoard();if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host)}else window.addEventListener('resize',resize);
   renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointermove',pointerMove);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('pointercancel',pointerUp);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camTarget.radius=Math.max(9,Math.min(30,camTarget.radius+e.deltaY*.012));cameraTween=0},{passive:false});
   resize();if(!raf)raf=requestAnimationFrame(frame);
- }catch(error){console.warn('Нарды: WebGL-сцена не запустилась',error);try{if(renderer&&renderer.dispose)renderer.dispose()}catch(_){}renderer=null;scene=null;camera=null;boardGroup=null;sceneFailed=true;host.replaceChildren();note('3D-сцена недоступна: проверьте поддержку WebGL и перезагрузите игру.')}
+ }catch(error){console.warn('Нарды: WebGL-сцена не запустилась',error);try{if(renderer&&renderer.dispose)renderer.dispose()}catch(_){}renderer=null;scene=null;camera=null;boardGroup=null;sceneFailed=true;host.replaceChildren();const reason=error&&error.message?error.message:String(error);initStatus(reason,true);note('3D-сцена недоступна: '+reason)}
 }
 function makeBoard(){
  const wood=material(skins[selectedSkin][2],.32,.08),edge=material(0x4b2919,.28,.22),gold=material(0xd0a14f,.22,.78),felt=material(0x174b42,.72,0);
@@ -35179,7 +35183,7 @@ function makeBoard(){
  for(const z of [-4.18,4.18]){addBox(boardGroup,0,.14,z,13,.42,.32,edge);addBox(boardGroup,0,.36,z,12.95,.055,.12,gold)}
  for(const x of [-6.35,6.35]){addBox(boardGroup,x,.14,0,.34,.42,8.65,edge);addBox(boardGroup,x,.36,0,.12,.055,8.55,gold)}
  addBox(boardGroup,0,.12,0,.34,.32,8.1,gold);addBox(boardGroup,0,.30,0,.12,.08,7.9,edge);
- for(let i=0;i<24;i++){const p=pointPosition(i);addTriangle(boardGroup,p.x,p.z,i<12,i%2?skins[selectedSkin][3]:0x33231b)}
+ for(let i=0;i<24;i++){const p=pointPosition(i);addTriangle(boardGroup,p.x,p.z,i<12,i%2?skins[selectedSkin][3]:0x33231b);const number=new T().Sprite(new T().SpriteMaterial({map:texture(String(i+1)),transparent:true,depthTest:false}));number.position.set(p.x,.13,i<12?-3.82:3.82);number.scale.set(.34,.2,1);boardGroup.add(number)}
  for(const x of [-5.8,-4.8,4.8,5.8]){const hinge=addBox(boardGroup,x,.42,-4.16,.52,.1,.22,gold);hinge.rotation.y=.08}
  const clasp=addBox(boardGroup,0,.43,4.2,.72,.16,.22,gold);clasp.position.z=4.23;
  const zone=material(0x161b20,.5,.15);addBox(boardGroup,-6.8,.02,0,.45,.12,3.8,zone);addBox(boardGroup,6.8,.02,0,.45,.12,3.8,zone);
@@ -35221,16 +35225,25 @@ function ensureScene(attempt=0){
  if(!root.classList.contains('open'))return;
  if(host&&host.clientWidth>0&&host.clientHeight>0){
   if(!renderer&&!sceneFailed)buildScene();
-  if(renderer){resize();setup();setView(viewTop);if(!raf)raf=requestAnimationFrame(frame);}
+  if(renderer){clearInitStatus();resize();setup();setView(viewTop);if(!raf)raf=requestAnimationFrame(frame);}
+  else if(sceneFailed)initStatus('WebGL/Three.js недоступен. Причина указана в сообщении ниже.',true);
   return;
  }
  if(attempt<120)requestAnimationFrame(()=>ensureScene(attempt+1));
- else note('Не удалось определить размер игрового поля. Закройте и снова откройте игру.');
+ else{initStatus('Не удалось получить размер игрового поля. Проверьте ориентацию экрана.',true);note('Не удалось определить размер игрового поля. Закройте и снова откройте игру.')}
 }
 function open(){
  root.classList.add('open');
  $('catalog').style.display='none';
+ sceneFailed=false;
+ initStatus('Нарды: инициализация Three.js r160…');
  requestAnimationFrame(()=>ensureScene(0));
+}
+function init(){open();return !!renderer;}
+function watchVisibility(){
+ if(initObserver||typeof MutationObserver==='undefined')return;
+ initObserver=new MutationObserver(()=>{if(root.classList.contains('open')&&getComputedStyle(root).display!=='none'){if(!renderer&&!sceneFailed)requestAnimationFrame(()=>ensureScene(0));}});
+ initObserver.observe(root,{attributes:true,attributeFilter:['class','style']});
 }
 function close(){
  root.classList.remove('open');
@@ -35257,9 +35270,10 @@ function bind(){
  try{$('bg-mode').addEventListener('change',()=>{mode=$('bg-mode').value;});}catch(error){console.warn('Нарды: обработчик режима',error);}
  wire('um-choice-backgammon',()=>{try{document.querySelectorAll('#um-online-game-choice').forEach(x=>{x.setAttribute('aria-hidden','true');x.style.display='none';});$('um-friends-modal').classList.remove('show');mode='online';open();$('bg-mode').value='online';newGame();}catch(error){console.warn('Нарды: запуск игры с другом',error);}});
 }
-document.addEventListener('click',e=>{try{const target=e.target&&e.target.closest?e.target:null;const card=target&&target.closest('.game-card');if(!card||card.getAttribute('aria-label')!=='Нарды')return;e.preventDefault();e.stopImmediatePropagation();open();}catch(error){console.warn('Нарды: ошибка открытия из каталога',error);}},true);
-try{bind();}catch(error){console.error('Нарды: ошибка подключения интерфейса',error);}
-window.umBackgammon={open,close,newGame,roll,getState:()=>state};
+document.addEventListener('click',e=>{try{const target=e.target&&e.target.closest?e.target:null;const card=target&&target.closest('.game-card');if(!card||card.getAttribute('aria-label')!=='Нарды')return;e.preventDefault();e.stopImmediatePropagation();window.UM_NARDY.open();}catch(error){console.warn('Нарды: ошибка открытия из каталога',error);initStatus(error&&error.message?error.message:String(error),true);}},true);
+try{bind();watchVisibility();}catch(error){console.error('Нарды: ошибка подключения интерфейса',error);initStatus(error&&error.message?error.message:String(error),true);}
+window.UM_NARDY={open,init,close,newGame,roll,getState:()=>state};
+window.umBackgammon=window.UM_NARDY;
 })();
 </script>
 </body></html>

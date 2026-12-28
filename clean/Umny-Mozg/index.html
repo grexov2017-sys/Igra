@@ -34463,10 +34463,10 @@ function gameState(){let ms=legalMoves(S);if(!ms.length)return inCheck(S)?'mate'
 function evalBoard(s){let score=0;for(let i=0;i<64;i++){let p=s.b[i];if(p==='.')continue;let v=values[p.toLowerCase()];let f=file(i),r=rank(i),center=3.5-(Math.abs(3.5-f)+Math.abs(3.5-r))*.5;v+=center*5;if(p.toLowerCase()==='p')v+=(side(p)==='w'?(6-r):(r-1))*7;if(p.toLowerCase()==='n'||p.toLowerCase()==='b')v+=center*7;score+=(side(p)==='w'?v:-v)}return score}
 function ordered(s,ms){return ms.sort((a,b)=>{const cap=m=>m.ep?100:values[s.b[m.to].toLowerCase()]||0;return cap(b)-cap(a)+(b.promo?800:0)-(a.promo?800:0)})}
 function search(s,depth,alpha,beta,ply=0){let ms=legalMoves(s);if(!ms.length)return inCheck(s)?(s.turn==='w'?-30000+ply:30000-ply):0;if(depth===0)return evalBoard(s);ms=ordered(s,ms);let best=s.turn==='w'?-Infinity:Infinity;for(const m of ms){let v=search(apply(s,m).s,depth-1,alpha,beta,ply+1);if(s.turn==='w'){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
-function bestMove(s,d){let ms=ordered(s,legalMoves(s));if(!ms.length)return null;let best=ms[0],bestV=s.turn==='w'?-Infinity:Infinity;for(const m of ms){let v=search(apply(s,m).s,d-1,-Infinity,Infinity,1);if((s.turn==='w'&&v>bestV)||(s.turn==='b'&&v<bestV)){bestV=v;best=m}}return best}
+function bestMove(s,d){let ms=ordered(s,legalMoves(s));if(!ms.length)return null;if(s.turn==='b'&&s.full===1&&history.length){const prev=history[history.length-1].m;const book=[{wf:52,wt:36,bf:12,bt:28},{wf:51,wt:35,bf:11,bt:27},{wf:62,wt:45,bf:6,bt:21},{wf:50,wt:34,bf:12,bt:28}];const line=book.find(x=>x.wf===prev.from&&x.wt===prev.to);if(line){const reply=ms.find(m=>m.from===line.bf&&m.to===line.bt);if(reply)return reply}}let best=ms[0],bestV=s.turn==='w'?-Infinity:Infinity;for(const m of ms){let v=search(apply(s,m).s,d-1,-Infinity,Infinity,1);if((s.turn==='w'&&v>bestV)||(s.turn==='b'&&v<bestV)){bestV=v;best=m}}return best}
 function filesq(i){return 'abcdefgh'[file(i)]+(8-rank(i))}
-function play(m){let old=clone(S),res=apply(S,m);history.push({s:old,m,captured:res.captured});S=res.s;lastMove=m;selected=-1;legal=[];hintMove=null;countPos();beep(res.captured!=='.'?'capture':'move');render();if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='chess'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('chess',m);let st=gameState();if(st!=='playing'&&st!=='check'){finish(st);return}if(bot&&S.turn==='b')setTimeout(botMove,480)}
-function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b')return;thinking=true;$('um-turn').textContent='Умный Мозг думает…';setTimeout(()=>{let d=[1,2,3,4][level-1],m=bestMove(S,d);thinking=false;if(m)play(m)},Math.max(0,520))}
+function play(m){let old=clone(S),res=apply(S,m);history.push({s:old,m,captured:res.captured});S=res.s;lastMove=m;selected=-1;legal=[];hintMove=null;countPos();beep(res.captured!=='.'?'capture':'move');render();if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='chess'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('chess',m);let st=gameState();if(st!=='playing'&&st!=='check'){finish(st);return}if(bot&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.fallback?0:480)}
+function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b')return;thinking=true;$('um-turn').textContent='Умный Мозг думает…';setTimeout(()=>{let d=[1,2,3,5][level-1],m=bestMove(S,d);thinking=false;if(m)play(m)},Math.max(0,window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:520))}
 function render(){const st=gameState(),ms=selected>=0?legalMoves(S).filter(m=>m.from===selected):[];grid.innerHTML='';for(let v=0;v<64;v++){let i=flipped?63-v:v,f=file(i),r=rank(i),sq=document.createElement('button');sq.className='um-sq '+((f+r)%2===0?'light':'dark');sq.type='button';sq.dataset.sq=i;sq.setAttribute('role','gridcell');if(selected===i)sq.classList.add('selected');if(lastMove&&(lastMove.from===i||lastMove.to===i))sq.classList.add('last');if(hintMove&&(hintMove.from===i||hintMove.to===i))sq.classList.add('hint');if(st==='check'&&S.b[i]===(S.turn==='w'?'K':'k'))sq.classList.add('check');if(ms.some(m=>m.to===i)){sq.classList.add(S.b[i]==='.'?'legal':'capture')}let p=S.b[i];if(p!=='.'){let sp=document.createElement('span');sp.className='um-piece '+(side(p)==='w'?'white':'black');sp.textContent=glyph[p];sq.append(sp)}if(f===0){let c=document.createElement('span');c.className='um-coords';c.textContent=8-r;sq.append(c)}if(r===7){let c=document.createElement('span');c.className='um-coords';c.style.left='auto';c.style.right='2px';c.textContent='abcdefgh'[f];sq.append(c)}sq.addEventListener('click',()=>tap(i));grid.append(sq)}
  window.umChess3DState={board:S.b.slice(),flipped};if(window.umChess3D)window.umChess3D.update(S.b,flipped);
  $('um-turn').textContent=st==='mate'?'Мат!':st==='stalemate'?'Пат — ничья':st==='draw'?'Ничья':st==='check'?'Шах! — '+(S.turn==='w'?'Белые':'Чёрные'):'Ход — '+(S.turn==='w'?'Белые':'Чёрные');
@@ -34698,7 +34698,7 @@ function minimax(s,depth,alpha,beta){
 }
 function chooseAI(){
  const turns=legalTurns(S);if(!turns.length)return null;
- const depth=[1,2,3,4][level-1];searchLimit=[80,260,850,1800][level-1];searchNodes=0;
+ const depth=[1,2,3,4][level-1];searchLimit=[80,400,3000,12000][level-1];searchNodes=0;
  let best=turns[0],bestScore=-Infinity;
  for(const t of turns){const score=-minimax(applyTurn(S,t),depth-1,-Infinity,Infinity);if(score>bestScore){bestScore=score;best=t}if(searchNodes>searchLimit)break}
  return best;
@@ -34746,9 +34746,9 @@ function execute(turn){
  render();
  if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='checkers'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('checkers',turn);
  const winner=terminal(S);if(winner){finish(winner);return}
- if(mode==='ai'&&S.turn==='b')setTimeout(botMove,380);
+ if(mode==='ai'&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.fallback?0:380);
 }
-function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b'||mode!=='ai')return;thinking=true;$('ck-turn').textContent='Умный Мозг думает…';setTimeout(()=>{const t=chooseAI();thinking=false;if(t)execute(t);else finish('w')},80)}
+function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b'||mode!=='ai')return;thinking=true;$('ck-turn').textContent='Умный Мозг думает…';setTimeout(()=>{const t=chooseAI();thinking=false;if(t)execute(t);else finish('w')},window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:80)}
 function undo(){if(!history.length||thinking)return;S=history.pop();if(mode==='ai'&&S.turn==='b'&&history.length)S=history.pop();selected=null;targets=[];lastMove=null;render()}
 function hintMove(){if(thinking)return;const t=chooseAI();if(t){hint=t;selected=t.from;targets=[t.steps[0].to];render();showDialog('Подсказка','Попробуйте ход: '+turnNotation(t),[['Понятно',()=>{}]])}}
 const spriteCache=new Map();
@@ -34973,6 +34973,7 @@ function connectRoom(c,backend,host,row){
   ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({pid:profile.id,nick:profile.nick,role:host?'host':'guest'});if(!host)await ch.send({type:'broadcast',event:'game',payload:{type:'hello',pid:profile.id,nick:profile.nick,game:game}})}});
   roomRealtime=ch;
  }
+ if(!host&&backend!=='supabase'&&roomChannel)roomChannel.postMessage({type:'hello',pid:profile.id,nick:profile.nick,game:game});
  if(!host&&roomMoves.length)roomMoves.forEach(m=>{applying=true;if(game==='chess')window.umChessOnline&&window.umChessOnline.applyMove(m);else window.umCheckersOnline&&window.umCheckersOnline.applyMove(m);applying=false});
 }
 async function createRoom(g,f){
@@ -35011,6 +35012,7 @@ function closeRoom(){
  if(roomChannel){roomChannel.close();roomChannel=null}if(roomRealtime&&client){client.removeChannel(roomRealtime);roomRealtime=null}room=null;roomMoves=[];
 }
 function setNick(v){profile.nick=String(v||'Игрок').trim().slice(0,24)||'Игрок';write(PROFILE,profile);publishProfile();if(localPresence)localPresence.postMessage({pid:profile.id,nick:profile.nick,at:Date.now()});renderProfile()}
+async function pollInvites(){if(!client)return;try{const r=await client.from('chesspro_invites').select('*').eq('to_pid',profile.id).eq('status','pending').limit(5);if(r.error||!r.data)return;for(const inv of r.data){await client.from('chesspro_invites').update({status:'seen'}).eq('id',inv.id);let f=friends.find(x=>x.id===inv.from_pid);if(!f){const p=await client.from('chesspro_players').select('pid,nick').eq('pid',inv.from_pid).maybeSingle();f={id:inv.from_pid,nick:p.data&&p.data.nick||'Игрок'};friends.unshift(f);write(STORE,friends);renderFriends()}const g=inv.tc==='checkers'?'checkers':'chess';storeDM(f.id,{from:f.id,nick:f.nick,text:'⚔️ Приглашение в игру: '+(g==='chess'?'Шахматы':'Шашки')+'. Комната '+inv.room_id,roomCode:inv.room_id,game:g,at:Date.now()});notice('Приглашение от '+f.nick+': '+inv.room_id)}}catch(e){console.warn('Invite polling:',e)}}
 function initPresence(){
  if(typeof BroadcastChannel!=='undefined'){localPresence=new BroadcastChannel('um-global-presence');localPresence.onmessage=e=>{const p=e.data||{};if(p.pid&&p.pid!==profile.id){peers[p.pid]=Date.now();renderFriends()}};const ping=()=>localPresence&&localPresence.postMessage({pid:profile.id,nick:profile.nick,at:Date.now()});ping();setInterval(ping,3500)}
  if(!client)return;
@@ -35019,6 +35021,7 @@ function initPresence(){
  presence.on('presence',{event:'join'},({newPresences})=>(newPresences||[]).forEach(p=>{if(p.pid)peers[p.pid]=Date.now();renderFriends()}));
  presence.on('presence',{event:'leave'},({leftPresences})=>(leftPresences||[]).forEach(p=>{if(p.pid)delete peers[p.pid];renderFriends()}));
  presence.subscribe(async st=>{if(st==='SUBSCRIBED'){await presence.track({pid:profile.id,nick:profile.nick,online_at:new Date().toISOString()});publishProfile()}});
+ setInterval(pollInvites,6000);pollInvites();
 }
 window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},openFriends:openFriends,openMode:g=>createRoom(g,null),joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
 $('um-profile-nick').addEventListener('change',e=>setNick(e.target.value));

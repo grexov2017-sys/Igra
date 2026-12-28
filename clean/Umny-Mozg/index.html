@@ -35569,7 +35569,7 @@ async function fallbackArt(id){
  await new Promise((resolve,reject)=>{imageElement.onload=()=>{setStatus('');resolve()};imageElement.onerror=reject});
  return await createImageBitmap(imageElement)
 }
-async function loadManifest(){try{const b=await cachedFetch(BASE+'manifest.json');manifest=JSON.parse(await b.text())}catch(_){try{const r=await fetch('./puzzles/manifest.json');if(r.ok)manifest=await r.json()}catch(__){}}if(!manifest||!Array.isArray(manifest.levels)||manifest.levels.length!==1000){manifest={levels:Array.from({length:1000},(_,i)=>({id:i+1,themeId:Math.floor(i*15/1000)+1,themeName:THEMES[Math.floor(i*15/2000)],title:THEMES[Math.floor(i*15/2000)]+' — композиция '+(i+1),file:fileName(i+1)})),themes:THEMES.map((name,i)=>({id:i+1,name}))}}}
+async function loadManifest(){try{const b=await cachedFetch(BASE+'manifest.json');manifest=JSON.parse(await b.text())}catch(_){try{const r=await fetch('./puzzles/manifest.json');if(r.ok)manifest=await r.json()}catch(__){}}if(!manifest||!Array.isArray(manifest.levels)||manifest.levels.length!==1000){manifest={levels:Array.from({length:1000},(_,i)=>({id:i+1,themeId:Math.floor(i*15/1000)+1,themeName:THEMES[Math.floor(i*15/1000)],title:THEMES[Math.floor(i*15/1000)]+' — композиция '+(i+1),file:fileName(i+1)})),themes:THEMES.map((name,i)=>({id:i+1,name}))}}}
 function piecePath(p){
  const w=p.w,h=p.h,t=Math.min(w,h)*.22,tab=p.tabs,path=new Path2D();
  function horizontal(y,sign,enabled,reverse){

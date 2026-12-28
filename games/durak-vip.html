@@ -1566,7 +1566,7 @@ this.aniso=Math.min(16,this.r.capabilities.getMaxAnisotropy());
 this.sc=new THREE.Scene();
 this.sc.background=new THREE.Color(0x07111f);
 this.sc.fog=new THREE.FogExp2(0x07111f,0.016);
-this.cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.08,40);
+this.cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.08,40);this.cam.up.set(0,0,-1);
 this.cam.position.copy(this.camPos);this.clock=new THREE.Clock();
 this.timerGeo=new THREE.PlaneGeometry(1,1);
 
@@ -1977,8 +1977,8 @@ const k=1-Math.exp(-3.4*dt),d=new THREE.Vector3(),tg=new THREE.Vector3(0,0.8,0);
 if(this.mode_==='table'){
 const a=this.cam.aspect,ex=a<0.95?(0.95-a)*2.2:0,top=Store.d.set.topCam!==false;
 if(top){
-d.set(0,4.15+ex*0.35,1.42+ex*0.55);
-tg.set(0,0.72,-0.06);
+d.set(0,5.8+ex*0.35,0.001);
+tg.set(0,0,0);
 }else{
 d.set(0,2.28+ex*0.66,CFG.T.b+1.62+ex*0.86);
 tg.set(0,0.74,-0.14);

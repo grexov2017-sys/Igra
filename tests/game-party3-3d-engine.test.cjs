@@ -26,4 +26,8 @@ assert.match(builder,/Party 3 Three\.js r160 engine/);
 assert.match(party2,/aria-label\*=пузырькового/);
 assert.match(extra,/liveBoard\.setAttribute\("data-bubble-board","true"\)/);
 assert.match(extra,/p2\.sync\("bubbles",S\)/);
+assert.ok(engine.includes("new T.OrthographicCamera("),"party 3 tile scenes must use orthographic projection");
+assert.ok(engine.includes("camera.up.set(0,0,-1)")&&engine.includes("camera.position.set(0,30,0)"),"party 3 tile scenes must use a vertical top-down camera");
+assert.ok(!engine.includes("new T.PerspectiveCamera("),"party 3 scenes must not use tilted perspective projection");
+assert.ok(engine.includes("camera.left=-halfW")&&engine.includes("camera.top=halfH"),"party 3 tile field must fit the viewport without perspective skew");
 console.log("Party 3 contract passed: 19 adapters, Three.js r160, PBR/pergamеnt, crystals, particles, teardown and standalone wiring.");

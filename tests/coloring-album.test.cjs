@@ -20,6 +20,7 @@ const A={
   Play:{}
 };
 const context={window:{__UM_DEBUG__:A},console,Math,Date,isFinite,JSON,String,Array,Object,Number};
+vm.runInNewContext(fs.readFileSync("games/coloring-regions.js","utf8"),context);
 vm.runInNewContext(fs.readFileSync("games/coloring.js","utf8"),context);
 assert.ok(A.G.coloring,"coloring adapter registered");
 assert.equal(A.ORDER.at(-1),"coloring");

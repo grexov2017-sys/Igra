@@ -268,7 +268,7 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
  <div class="um-hud">
   <button class="um-btn" id="um-back">← В меню</button>
   <div class="um-hud-title">♟ Шахматы <span class="um-turn" id="um-turn">Ваш ход — Белые</span></div>
-  <select id="um-skin-select" aria-label="Оформление шахмат" title="Оформление" style="max-width:118px;min-width:76px;border:1px solid #d9b866;border-radius:10px;background:#102c4d;color:#fff;padding:7px 4px;font-weight:700"><option value="oak|staunton">Дуб · Стаунтон</option><option value="marblehall|wood">Мрамор · дерево</option><option value="malachite|malachite">Малахит</option><option value="royal|royal">Сине-золото</option><option value="icearena|ice">Ледяной</option><option value="mahogany|wood">Красное дерево</option><option value="titan|metal">Титан</option><option value="amethyst|glass">Аметист · хрусталь</option><option value="obsidian|obsidian">Обсидиан</option><option value="carbonboard|metal">Карбон</option><option value="lazurite|glass">Лазурит</option><option value="rosequartz|glass">Розовый кварц</option><option value="bronzeage|metal">Античная бронза</option><option value="starry|royal">Ночное небо</option></select><button class="um-btn" id="um-view" aria-label="Переключить 2D или 3D">2D / 3D</button><button class="um-btn" id="um-sound" aria-label="Звук">♫</button>
+  <select id="um-skin-select" aria-label="Скин доски" title="Доска" style="max-width:142px;min-width:94px;border:1px solid #d9b866;border-radius:10px;background:#102c4d;color:#fff;padding:7px 4px;font-weight:700"><option value="oak">Доска · Дуб/клён</option><option value="marblehall">Ч/б мрамор</option><option value="malachite">Малахит</option><option value="royal">Сине-золото</option><option value="neongrid">Неоновая сетка</option><option value="icearena">Ледяной каток</option><option value="volcano">Вулканический пепел</option><option value="mahogany">Красное дерево</option><option value="bamboo">Бамбук</option><option value="titan">Металл/титан</option><option value="carbonboard">Карбон</option><option value="sand">Песчаник</option><option value="amethyst">Аметист</option><option value="obsidian">Обсидиан</option><option value="silveranth">Серебро/графит</option><option value="lazurite">Лазурит</option><option value="rosequartz">Розовый кварц</option><option value="mafia">Мафиозный стиль</option><option value="starry">Ночное небо</option><option value="bronzeage">Античная бронза</option></select><select id="um-piece-skin-select" aria-label="Скин фигур" title="Фигуры" style="max-width:142px;min-width:94px;border:1px solid #d9b866;border-radius:10px;background:#102c4d;color:#fff;padding:7px 4px;font-weight:700"><option value="classic">Фигуры · Классика</option><option value="marble">Мрамор</option><option value="goldsilver">Золото и серебро</option><option value="neon">Неон</option><option value="ice">Лёд</option><option value="lava">Лава</option><option value="emerald">Изумруд</option><option value="ruby">Рубин</option><option value="sapphire">Сапфир</option><option value="obsidian">Обсидиан</option><option value="chrome">Хром</option><option value="bronze">Бронза</option><option value="rosegold">Розовое золото</option><option value="carbon">Карбон</option><option value="graphite">Матовый ч/б</option><option value="cyber">Киберпанк</option><option value="copper">Медь</option><option value="pearl">Перламутр</option><option value="toxic">Токсичный зелёный</option><option value="mafia">Мафиозный стиль</option></select><button class="um-btn" id="um-view" aria-label="Переключить 2D или 3D">2D / 3D</button><button class="um-btn" id="um-sound" aria-label="Звук">♫</button>
   <button class="um-btn" id="um-new">Новая</button>
  </div>
  <div class="um-main">
@@ -33757,7 +33757,7 @@ core:lathe(bishM().map(function(q){return V(q.x*.86,q.y);}),KH*REL[3]),finial:la
 5:[lathe(queenP(),KH*REL[5])],
 6:[lathe(kingP(),KH*REL[6]),crossG(KH*REL[6])],
 ball:new T3.SphereGeometry(.028*KH*REL[5],20,14),
-n:{pedestal:lathe(knPed(),KH*REL[4]),body:knBody(KH*REL[2]),mane:knMane(KH*REL[2]),ear:knEar(KH*REL[2]),
+n:{volume:new T3.SphereGeometry(1,48,36),pedestal:lathe(knPed(),KH*REL[4]),body:knBody(KH*REL[2]),mane:knMane(KH*REL[2]),ear:knEar(KH*REL[2]),
 brow:new T3.SphereGeometry(.034*KH*REL[2],24,18),eye:new T3.SphereGeometry(.022*KH*REL[2],28,20),
 nose:new T3.SphereGeometry(.072*KH*REL[2],36,28),nostril:new T3.SphereGeometry(.017*KH*REL[2],20,16),
 mouth:new T3.BoxGeometry(.115*KH*REL[2],.010*KH*REL[2],.180*KH*REL[2])},
@@ -33771,6 +33771,11 @@ function put(geo,m,x,y,z,rz,rx,sc){var me=new T3.Mesh(geo,m);me.visible=true;me.
 me.position.set(x*H,y*H,z*H);if(rz)me.rotation.z=rz;if(rx)me.rotation.x=rx;
 if(sc)me.scale.set(sc[0],sc[1],sc[2]);head.add(me);return me;}
 put(GEO.n.body,mat,0,0,0);
+/* Rounded breast, S-curve neck core and cheek masses turn the profile into a fully volumetric Staunton carving. */
+put(GEO.n.volume,mat,.012,.405,0,-.10,0,[.205,.205,.132]);
+put(GEO.n.volume,mat,-.012,.625,0,-.16,0,[.174,.315,.112]);
+put(GEO.n.volume,mat,.255,.674,0,.08,0,[.142,.126,.112]);
+put(GEO.n.volume,mat,.420,.650,0,.02,0,[.100,.076,.086]);
 put(GEO.n.mane,mat,0,0,0);
 /* Sculpted cheek, jaw and muzzle give the knight a less flat, carved-horse profile. */
 put(GEO.n.nose,mat,.424,.655,0,0,0,[1.18,.92,1.12]);
@@ -33853,7 +33858,7 @@ function make(host,S,onFallback){
 var root=E("div","chess3d-root");host.appendChild(root);
 var load=E("div","chess3d-load","<div>Загрузка 3D…</div>");root.appendChild(load);
 var st={dead:false,ready:false,tap:null,list:[],marks:{},dots:[],pieces:{},tw:[],raf:0,first:true,errors:[],
-th:0,ph:1.02,rd:13,tth:0,tph:1.02,trd:13,user:false,ptr:{},pin:0,dx:0,dy:0,mv:false,shDirty:true,fxDirty:true,lift:-1};
+th:0,ph:1.10,rd:13.2,tth:0,tph:1.10,trd:13.2,user:false,ptr:{},pin:0,dx:0,dy:0,mv:false,shDirty:true,fxDirty:true,lift:-1};
 var ren,scn,cam,ray,ndc,gnd,hitV,piecesG,blobG,fxG,MAT,bm,ro=null,DISP=[],slitN=null,FG=null,dust,dustGeo,dustBase,dustPh,DUST=140;
 function fail(m){if(st.dead)return;load.textContent=String(m||"Ошибка 3D");load.style.cssText="position:absolute;inset:0;display:grid;place-items:center;color:#ffdca0;background:#080b14;font:700 13px system-ui;text-align:center;padding:18px;";}
 function tw(d,dl,ez,up,dn){st.tw.push({t0:hrNow()+dl,d:d,e:ez,u:up,n:dn});}
@@ -34140,7 +34145,7 @@ return{make:make,setSkins:setSkins,skins:{boards:SKB.map(function(x){return x.id
 })();
 (function(){
 "use strict";
-var host=document.getElementById("um-chess-3d"),root=document.getElementById("um-chess"),toggle=document.getElementById("um-view"),skinSelect=document.getElementById("um-skin-select");
+var host=document.getElementById("um-chess-3d"),root=document.getElementById("um-chess"),toggle=document.getElementById("um-view"),skinSelect=document.getElementById("um-skin-select"),pieceSkinSelect=document.getElementById("um-piece-skin-select");
 if(!host||!root||!toggle||!window.THREE||String(window.THREE.REVISION)!=="160")return;
 var active=false,scene=null,onSquare=function(){},lastBoard=null,lastFlipped=false,previous=null,ids=new Array(64).fill(null),serial=0;
 var typeMap={p:1,pawn:1,n:2,knight:2,b:3,bishop:3,r:4,rook:4,q:5,queen:5,k:6,king:6};
@@ -34163,7 +34168,7 @@ function buildList(board,flipped){
  var out=[];
  for(i=0;i<64;i++){var p=cur[i];if(p===".")continue;if(!nextIds[i])nextIds[i]="chess-piece-"+(++serial);
   var r=7-(i>>3),f=i&7;if(flipped){r=7-r;f=7-f;}
-  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide,rotationY:(pieceSide==="w"?(flipped?0:Math.PI):(flipped?Math.PI:0))});
+  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}var baseRotation=pieceSide==="w"?(flipped?0:Math.PI):(flipped?Math.PI:0);out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide,rotationY:code===2?baseRotation+Math.PI:baseRotation});
  }
  previous=cur.slice();ids=nextIds;return out;
 }
@@ -34174,12 +34179,12 @@ function setView(value){
   if(lastBoard)scene.render(buildList(lastBoard,lastFlipped));scene.setSkin();
  }else if(scene){scene.destroy();scene=null;}
 }
-function setSkins(boardId,pieceId){Chess3D.setSkins(boardId,pieceId);if(scene)scene.setSkin();}
+var selectedBoardSkin="oak",selectedPieceSkin="classic";function setSkins(boardId,pieceId){if(boardId)selectedBoardSkin=boardId;if(pieceId)selectedPieceSkin=pieceId;Chess3D.setSkins(selectedBoardSkin,selectedPieceSkin);if(scene)scene.setSkin();}
 toggle.addEventListener("click",function(){setView(!active);});
-var presets=[
-["oak","classic","Дуб · классика"],["marblehall","marble","Мрамор"],["malachite","emerald","Малахит"],["royal","goldsilver","Сине-золото"],["neongrid","neon","Неон"],["icearena","ice","Ледяной"],["volcano","lava","Вулкан"],["mahogany","bronze","Красное дерево"],["bamboo","copper","Бамбук"],["titan","chrome","Титан"],["carbonboard","carbon","Карбон"],["sand","graphite","Песчаник"],["amethyst","ruby","Аметист"],["obsidian","obsidian","Обсидиан"],["silveranth","pearl","Серебро"],["lazurite","sapphire","Лазурит"],["rosequartz","rosegold","Розовый кварц"],["mafia","mafia","Мафиозный стиль"],["starry","cyber","Звёздная ночь"],["bronzeage","toxic","Античная бронза"]
-];
-if(skinSelect){skinSelect.innerHTML=presets.map(function(p){return '<option value="'+p[0]+'|'+p[1]+'">'+p[2]+'</option>';}).join("");skinSelect.addEventListener("change",function(){var p=skinSelect.value.split("|");setSkins(p[0],p[1]);});}
+var boardPresets=[["oak","Дуб/клён"],["marblehall","Ч/б мрамор"],["malachite","Малахит"],["royal","Сине-золото"],["neongrid","Неоновая сетка"],["icearena","Ледяной каток"],["volcano","Вулканический пепел"],["mahogany","Красное дерево"],["bamboo","Бамбук"],["titan","Металл/титан"],["carbonboard","Карбон"],["sand","Песчаник"],["amethyst","Аметист"],["obsidian","Обсидиан"],["silveranth","Серебро/графит"],["lazurite","Лазурит"],["rosequartz","Розовый кварц"],["mafia","Мафиозный стиль"],["starry","Ночное небо"],["bronzeage","Античная бронза"]];
+var piecePresets=[["classic","Классика · кость"],["marble","Мрамор"],["goldsilver","Золото и серебро"],["neon","Неон"],["ice","Лёд"],["lava","Лава"],["emerald","Изумруд"],["ruby","Рубин"],["sapphire","Сапфир"],["obsidian","Обсидиан"],["chrome","Хром"],["bronze","Бронза"],["rosegold","Розовое золото"],["carbon","Карбон"],["graphite","Матовый ч/б"],["cyber","Киберпанк"],["copper","Медь"],["pearl","Перламутр"],["toxic","Токсичный зелёный"],["mafia","Мафиозный стиль"]];
+if(skinSelect){skinSelect.innerHTML=boardPresets.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join("");skinSelect.value="oak";skinSelect.addEventListener("change",function(){setSkins(skinSelect.value,null);});}
+if(pieceSkinSelect){pieceSkinSelect.innerHTML=piecePresets.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join("");pieceSkinSelect.value="classic";pieceSkinSelect.addEventListener("change",function(){setSkins(null,pieceSkinSelect.value);});}
 setSkins("oak","classic");
 window.umChess3D={update:update,onSquare:function(fn){onSquare=typeof fn==="function"?fn:function(){};},setView:setView,setSkins:setSkins,skins:Chess3D.skins,get active(){return active;},diagnostics:function(){var d=scene?scene.diagnostics():{ready:false,groups:0,pieces:0,uniqueGroups:0,visibleGroups:0,nonZeroScale:0,white:0,black:0,uniqueCells:0,uniqueCoordinates:0,pieceTypeCounts:{},pieceTypeCount:0,geometryTypes:{},meshCount:0,visibleMeshes:0,allMaterialsVisible:false,positions:[],errors:[]};d.expected=32;d.boardSkins=Chess3D.skins.boards.length;d.pieceSkins=Chess3D.skins.pieces.length;return d;}};
 })();

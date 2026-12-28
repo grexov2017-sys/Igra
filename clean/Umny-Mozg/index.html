@@ -35077,7 +35077,9 @@ $('um-profile-code').textContent=profile.id;renderProfile();publishProfile();ini
 #um-backgammon .bg-form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:12px 0;font:13px system-ui}
 #um-backgammon .bg-form label{display:flex;align-items:center;gap:6px}
 #um-backgammon .bg-form select{max-width:210px}
-#um-backgammon .bg-head{flex:0 0 auto}\n#um-backgammon .bg-actions,#um-backgammon .bg-note,#um-backgammon .bg-form{flex:0 0 auto}\n@media(max-width:600px){#um-backgammon .bg-board{aspect-ratio:auto;min-height:0;max-height:none;border-width:6px}#um-backgammon .bg-head{gap:5px;padding:6px}#um-backgammon button{padding:8px 9px;font-size:12px}#um-backgammon .bg-main{padding:6px}}
+#um-backgammon .bg-head{flex:0 0 auto}
+#um-backgammon .bg-actions,#um-backgammon .bg-note,#um-backgammon .bg-form{flex:0 0 auto}
+@media(max-width:600px){#um-backgammon .bg-board{aspect-ratio:auto;min-height:0;max-height:none;border-width:6px}#um-backgammon .bg-head{gap:5px;padding:6px}#um-backgammon button{padding:8px 9px;font-size:12px}#um-backgammon .bg-main{padding:6px}}
 </style>
 
 <section id="um-backgammon" aria-label="Игра Нарды">
@@ -35168,7 +35170,7 @@ function buildScene(){
   boardGroup=new THREE.Group();scene.add(boardGroup);raycaster=new THREE.Raycaster();makeBoard();if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host)}else window.addEventListener('resize',resize);
   renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointermove',pointerMove);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('pointercancel',pointerUp);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camTarget.radius=Math.max(9,Math.min(30,camTarget.radius+e.deltaY*.012));cameraTween=0},{passive:false});
   resize();if(!raf)raf=requestAnimationFrame(frame);
- }catch(error){console.warn('Нарды: WebGL недоступен, включён резервный холст',error);try{if(renderer&&renderer.dispose)renderer.dispose()}catch(_){}renderer=null;scene=null;camera=null;boardGroup=null;sceneFailed=true;host.replaceChildren();note('3D-сцена недоступна: проверьте поддержку WebGL и перезагрузите игру.')}
+ }catch(error){console.warn('Нарды: WebGL-сцена не запустилась',error);try{if(renderer&&renderer.dispose)renderer.dispose()}catch(_){}renderer=null;scene=null;camera=null;boardGroup=null;sceneFailed=true;host.replaceChildren();note('3D-сцена недоступна: проверьте поддержку WebGL и перезагрузите игру.')}
 }
 function makeBoard(){
  const wood=material(skins[selectedSkin][2],.32,.08),edge=material(0x4b2919,.28,.22),gold=material(0xd0a14f,.22,.78),felt=material(0x174b42,.72,0);

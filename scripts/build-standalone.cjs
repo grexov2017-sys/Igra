@@ -53,8 +53,8 @@ const ref01ModelPaths=ref01ModelNames.map(name=>path.join(root,"assets/models/"+
 const ref01AssetsReady=fs.existsSync(ref01LoaderPath)&&fs.existsSync(ref01RuntimePath)&&ref01ModelPaths.every(p=>fs.existsSync(p));
 let ref01Bootstrap="";
 if(ref01AssetsReady){
- const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/<\/script/gi,"<\\/script");
- const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\/script/gi,"<\\/script");
+ const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\/script/gi,"<\\/script");
+ const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\/script/gi,"<\\/script");
  const ref01Models={};
  ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
  const ref01Nl=String.fromCharCode(10);
@@ -89,9 +89,19 @@ replaceOne(/<script\b[^>]*src=["\']engines\/unified-scene-engine\.js["\'][^>]*>\
 replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-board-3d.js\">\n"+gameBoard3d+"\n</script>","Game board Three.js r160 engine"); 
 replaceOne(/<script\b[^>]*src=["']engines\/game-party2-3d\.js["'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party2-3d.js\">\n"+gameParty2Three+"\n</script>","Party 2 Three.js r160 engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/game-party3-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party3-3d.js\">\n"+gameParty3Three+"\n</script>","Party 3 Three.js r160 engine");
-const bodyClose=html.toLowerCase().lastIndexOf("</body>");
-if(bodyClose<0)throw new Error("Standalone HTML closing </body> tag is missing");
-html=html.slice(0,bodyClose)+ref01Bootstrap+"\n"+html.slice(bodyClose);
+const rawTextRanges=[];
+const rawTextRe=/<(script|style|textarea|title)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi;
+let rawMatch;
+while((rawMatch=rawTextRe.exec(html)))rawTextRanges.push([rawMatch.index,rawTextRe.lastIndex]);
+const bodyCloseRe=/<\\/body\\s*>/gi;
+let bodyMatch,bodyClose=-1;
+while((bodyMatch=bodyCloseRe.exec(html))){
+ const insideRawText=rawTextRanges.some(range=>bodyMatch.index>=range[0]&&bodyMatch.index<range[1]);
+ if(!insideRawText)bodyClose=bodyMatch.index;
+}
+if(bodyClose<0)throw new Error("Standalone HTML closing </body> tag outside raw-text elements is missing");
+html=html.slice(0,bodyClose)+ref01Bootstrap+String.fromCharCode(10)+html.slice(bodyClose);
+console.log("REF01_BOOTSTRAP_PREFIX",JSON.stringify(ref01Loader.slice(0,32)),"NEWLINE",JSON.stringify(ref01Nl));
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

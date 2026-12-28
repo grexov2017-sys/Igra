@@ -129,6 +129,19 @@ button,select,[role=button]{font:inherit}
  #um-chess .um-player{min-height:20px}
 }
 </style>
+<style id="um-chess-hud-shop-fix">
+/* Readable chess toolbar: keep each action at a usable size instead of flex-shrinking into icons. */
+#um-chess .um-hud{height:auto;min-height:54px;flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px clamp(8px,1.6vw,18px)}
+#um-chess .um-hud>.um-btn{flex:0 0 auto;min-width:max-content;max-width:none;min-height:40px;padding:8px 13px;font-size:clamp(12px,1.05vw,15px);line-height:1.15;white-space:nowrap;letter-spacing:0}
+#um-chess .um-hud .um-hud-title{flex:1 1 100%;order:10;min-width:100%;font-size:clamp(14px,1.8vw,20px);line-height:1.2;padding:2px 0}
+#um-chess .um-skin-preview{height:124px!important;object-fit:cover;border-radius:10px;background:#07152b}
+#um-chess .um-skin-card{overflow:hidden}
+@media(max-width:520px){
+ #um-chess .um-hud{gap:6px;padding:7px 6px}
+ #um-chess .um-hud>.um-btn{min-height:39px;padding:8px 10px;font-size:12px}
+ #um-chess .um-hud .um-hud-title{order:10}
+}
+</style>
 </head>
 <body>
 <main id="scene" aria-label="Зимняя заставка Умный мозг">
@@ -34215,11 +34228,39 @@ function setBal(n){localStorage.setItem('um_coins_balance',String(Math.max(0,Mat
 function readOwned(kind){let out={};try{out=JSON.parse(localStorage.getItem('um_chess_owned_'+kind)||'{}')||{}}catch(e){}try{let legacy=JSON.parse(localStorage.getItem('um16.chessShop')||'{}')||{};Object.assign(out,kind==='boards'?(legacy.ownB||{}):(legacy.ownP||{}))}catch(e){}return out}
 function selected(kind){try{let v=JSON.parse(localStorage.getItem('um16.chessShop')||'{}');return kind==='boards'?(v.selB||'oak'):(v.selP||'classic')}catch(e){return kind==='boards'?'oak':'classic'}}
 function selectSkin(kind,id){let v={};try{v=JSON.parse(localStorage.getItem('um16.chessShop')||'{}')||{}}catch(e){}v.ownP=v.ownP||{classic:1};v.ownB=v.ownB||{oak:1};if(kind==='boards'){v.selB=id;v.ownB[id]=1}else{v.selP=id;v.ownP[id]=1}localStorage.setItem('um16.chessShop',JSON.stringify(v));let owned=readOwned(kind);owned[id]=1;localStorage.setItem('um_chess_owned_'+kind,JSON.stringify(owned));if(window.umChess3D)window.umChess3D.setSkins(kind==='boards'?id:null,kind==='pieces'?id:null);render()}
+function drawPieceSkinPreview(canvas,i,p){
+var x=canvas.getContext("2d"),W=420,H=190;x.clearRect(0,0,W,H);
+var bg=x.createRadialGradient(210,78,8,210,95,260);bg.addColorStop(0,"#1b3858");bg.addColorStop(.58,"#0b1c34");bg.addColorStop(1,"#030914");x.fillStyle=bg;x.fillRect(0,0,W,H);
+var light=p[0],dark=p[1],accent=p[2];
+x.save();x.globalAlpha=.22;x.fillStyle=accent;x.beginPath();x.ellipse(210,164,154,15,0,0,Math.PI*2);x.fill();x.restore();
+function metalGradient(cx,cy,h){var g=x.createLinearGradient(cx-38,cy,cx+38,cy);g.addColorStop(0,dark);g.addColorStop(.22,light);g.addColorStop(.48,accent);g.addColorStop(.68,light);g.addColorStop(1,dark);return g;}
+function base(cx,cy,w){x.save();x.shadowColor=accent;x.shadowBlur=12;x.fillStyle=metalGradient(cx,cy);x.beginPath();x.moveTo(cx-w,cy);x.quadraticCurveTo(cx-w*.96,cy-5,cx-w*.76,cy-7);x.lineTo(cx+w*.76,cy-7);x.quadraticCurveTo(cx+w*.96,cy-5,cx+w,cy);x.lineTo(cx+w*.88,cy+6);x.lineTo(cx-w*.88,cy+6);x.closePath();x.fill();x.restore();}
+function horse(cx){
+base(cx,157,39);
+x.save();x.shadowColor="#000";x.shadowBlur=9;x.fillStyle=metalGradient(cx,100);
+x.beginPath();x.moveTo(cx-30,150);x.bezierCurveTo(cx-22,134,cx-17,116,cx-18,99);x.bezierCurveTo(cx-18,79,cx-8,61,cx+5,53);x.bezierCurveTo(cx+17,47,cx+30,52,cx+33,63);x.bezierCurveTo(cx+38,73,cx+29,83,cx+16,87);x.bezierCurveTo(cx+31,91,cx+42,101,cx+37,111);x.bezierCurveTo(cx+32,121,cx+16,120,cx+5,113);x.bezierCurveTo(cx+3,130,cx+15,140,cx+22,150);x.closePath();x.fill();
+x.strokeStyle=accent;x.globalAlpha=.9;x.lineWidth=2;x.stroke();
+x.fillStyle=light;x.globalAlpha=.95;x.beginPath();x.moveTo(cx+3,59);x.quadraticCurveTo(cx-7,37,cx-13,45);x.quadraticCurveTo(cx-13,59,cx-4,69);x.fill();
+x.beginPath();x.moveTo(cx+15,58);x.quadraticCurveTo(cx+23,37,cx+28,49);x.quadraticCurveTo(cx+27,62,cx+18,69);x.fill();
+x.fillStyle=dark;x.beginPath();x.arc(cx+25,78,2.7,0,Math.PI*2);x.fill();
+x.strokeStyle=accent;x.lineWidth=2.2;x.beginPath();x.moveTo(cx-15,68);x.bezierCurveTo(cx-34,83,cx-31,116,cx-15,132);x.stroke();
+x.strokeStyle=light;x.lineWidth=1.2;x.beginPath();x.moveTo(cx-9,78);x.quadraticCurveTo(cx-22,101,cx-8,125);x.stroke();
+x.restore();
+}
+function king(cx){
+base(cx,157,37);x.save();x.shadowColor="#000";x.shadowBlur=9;x.fillStyle=metalGradient(cx,105);
+x.beginPath();x.moveTo(cx-27,150);x.bezierCurveTo(cx-19,137,cx-15,126,cx-15,113);x.lineTo(cx-10,91);x.lineTo(cx-18,83);x.lineTo(cx-13,77);x.lineTo(cx+13,77);x.lineTo(cx+18,83);x.lineTo(cx+10,91);x.lineTo(cx+15,113);x.bezierCurveTo(cx+15,126,cx+19,137,cx+27,150);x.closePath();x.fill();x.strokeStyle=accent;x.lineWidth=2;x.stroke();
+x.fillStyle=metalGradient(cx,58);x.fillRect(cx-4,42,8,28);x.fillRect(cx-14,51,28,7);x.beginPath();x.arc(cx,39,5,0,Math.PI*2);x.fill();x.restore();
+}
+horse(135);king(285);
+x.fillStyle="#eaf3ff";x.globalAlpha=.72;x.font="700 10px system-ui";x.textAlign="center";x.fillText("STAUNTON  ·  FIGURE MATERIAL",210,181);
+}
 function drawSkinPreview(canvas,kind,i){
 var x=canvas.getContext("2d"),W=420,H=190;x.clearRect(0,0,W,H);
 var palette=[["#f3e7cf","#17110c","#c5a77b"],["#f7f4ee","#121218","#b9c1ce"],["#ffc93c","#e3eaf4","#fff0a5"],["#00e5ff","#ff2d95","#a8ffff"],["#d8f2ff","#123a5e","#ffffff"],["#ff7a18","#180600","#ffd24a"],["#2fe08a","#05301f","#bdffdd"],["#ff3b5c","#3a0410","#ffd0d8"],["#3f8cff","#061a3f","#d6e6ff"],["#4a4f5c","#050508","#b9a6ff"],["#ffffff","#6b7684","#d8f5ff"],["#d08a3e","#4a2c10","#ffd9a0"],["#ffc0ae","#7a3b2c","#fff0e8"],["#4a5462","#0b0e13","#aab8ca"],["#f2f2f3","#141417","#ffffff"],["#00e8d0","#102b55","#ffce68"],["#b87333","#392016","#f3c58b"],["#eadcff","#6f638e","#fff7ff"],["#91f52b","#082b13","#d9ff74"],["#e1c38a","#09090d","#ffdf9a"]];
 var boards=[["#e8cfa8","#6b4426","#33200f"],["#f4f5f7","#23262c","#14161a"],["#f3ead8","#0f5c40","#07301f"],["#ffd76a","#16256b","#0d1740"],["#0e2233","#05070f","#ff2d95"],["#eaf7ff","#4d86b8","#1d3348"],["#8a8078","#1b1310","#0d0705"],["#d8a878","#5c1f12","#2e0d06"],["#f2e3bb","#a8873f","#6b4f1c"],["#dde3ea","#3c4657","#171d28"],["#454e5b","#0c0f14","#05070a"],["#e9d3ab","#96683a","#5c3d1e"],["#ead9ff","#5b21b6","#2e0a5e"],["#555966","#09090d","#24101a"],["#e7e9ec","#232327","#101013"],["#e8c878","#124d58","#082b36"],["#f3e7cf","#28313c","#111923"],["#ffdf83","#8c939e","#252c39"],["#9fc8ff","#122b75","#07163e"],["#4a1724","#09090d","#260b16"]];
 var p=kind==="boards"?boards[i]:palette[i],light=p[0],dark=p[1],accent=p[2];
+if(kind==="pieces"){drawPieceSkinPreview(canvas,i,p);return;}
 /* Full-bleed orthographic board: all preview pixels belong to the board or its carved surround. */
 var frame=x.createLinearGradient(0,0,W,H);frame.addColorStop(0,accent);frame.addColorStop(.18,dark);frame.addColorStop(.52,light);frame.addColorStop(.82,dark);frame.addColorStop(1,accent);
 x.fillStyle=frame;x.fillRect(0,0,W,H);

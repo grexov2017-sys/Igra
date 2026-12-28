@@ -91,6 +91,12 @@ jobs:
       - name: Verify standalone artifact exists
         run: test -s dist/Igra-standalone.html
 
+      - name: Parse every inline JavaScript block in standalone HTML
+        run: |
+          node --check scripts/build-standalone.cjs
+          node --check scripts/verify-inline-scripts.cjs
+          node scripts/verify-inline-scripts.cjs dist/Igra-standalone.html
+
       - name: Commit generated GLB assets, loader bundle, manifest and standalone build
         run: |
           git config user.name "github-actions[bot]"

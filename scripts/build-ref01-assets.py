@@ -73,7 +73,7 @@ def bind(o, rig, bone):
     o.parent=rig; vg=o.vertex_groups.new(name=bone); vg.add(list(range(len(o.data.vertices))),1.0,"REPLACE")
     mod=o.modifiers.new("Skin deformation","ARMATURE"); mod.object=rig
 
-def key_pose(rig, bone, frames, rotations, name):
+def key_pose(rig, bone, frames, rotations):
     bpy.context.scene.frame_start=min(frames); bpy.context.scene.frame_end=max(frames)
     # Pose-bone keyframes must be authored with this armature active in POSE mode.
     bpy.context.view_layer.objects.active=rig
@@ -85,7 +85,6 @@ def key_pose(rig, bone, frames, rotations, name):
         pb.rotation_mode="XYZ"
         for f,r in zip(frames,rotations):
             pb.rotation_euler=r; pb.keyframe_insert(data_path="rotation_euler",frame=f,group=bone)
-        if rig.animation_data and rig.animation_data.action: rig.animation_data.action.name=name
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
         rig.select_set(False)
@@ -136,9 +135,9 @@ def sleigh_team():
     for o in objs: bind(o,rig,"santa_body" if "Santa" in o.name or "Hat" in o.name or "Beard" in o.name or "Sleigh" in o.name or "Gift" in o.name or "Lantern" in o.name or "scroll" in o.name else ("reindeer_L" if o.location.x<0 else "reindeer_R"))
     # Whole-rig motion plus greeting arm wave.
     rig.animation_data_create(); rig.animation_data.action=bpy.data.actions.new("Santa greeting and sleigh glide")
-    key_pose(rig,"santa_wave",[1,12,24,36],[ (0,0,-.4),(0,0,.8),(0,0,-.3),(0,0,.8) ],"Santa greeting wave")
-    key_pose(rig,"santa_body",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)],"Santa body sway")
-    key_pose(rig,"reindeer_L",[1,9,18,27,36],[(0,0,0),(.3,0,0),(0,0,0),(-.3,0,0),(0,0,0)],"Reindeer gallop")
+    key_pose(rig,"santa_wave",[1,12,24,36],[ (0,0,-.4),(0,0,.8),(0,0,-.3),(0,0,.8) ])
+    key_pose(rig,"santa_body",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)])
+    key_pose(rig,"reindeer_L",[1,9,18,27,36],[(0,0,0),(.3,0,0),(0,0,0),(-.3,0,0),(0,0,0)])
     key_pose(rig,"reindeer_R",[1,9,18,27,36],[(0,0,0),(-.3,0,0),(0,0,0),(.3,0,0),(0,0,0)],"Reindeer gallop")
     export(OUT/"santa_sleigh_team.glb")
 

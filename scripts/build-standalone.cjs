@@ -1,13 +1,14 @@
 "use strict";
 const fs=require("node:fs");
 const path=require("node:path");
+const verifyInlineScripts=require("./verify-inline-scripts.cjs");
 const root=path.resolve(__dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 let html=read("Hello World.html");
 const standaloneScriptCsp = "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
 if(!html.includes(standaloneScriptCsp))throw new Error('Standalone parent CSP script-src directive is missing');
 html=html.replace(standaloneScriptCsp,standaloneScriptCsp+' data:');
-function replaceOne(re,replacement,label){const hits=html.match(re)||[];if(hits.length!==1)throw new Error(label+": expected exactly one reference, found "+hits.length);html=html.replace(re,replacement);}
+function replaceOne(re,replacement,label){const hits=html.match(re)||[];if(hits.length!==1)throw new Error(label+": expected exactly one reference, found "+hits.length);html=html.replace(re,()=>replacement);}
 const css=read("portal/portal-shell.css").replace(/<\/style/gi,"<\\/style");
 const slovolov=read("games/slovolov.js").replace(/<\/script/gi,"<\\/script");
 const coloringRegions=read("games/coloring-regions.js").replace(/<\/script/gi,"<\\/script");
@@ -25,7 +26,7 @@ durakHtml=durakHtml.replace("./vendor/three.module.js",durakThreeDataUrl);
 durakHtml=durakHtml.replace("script-src 'self' 'unsafe-inline' 'unsafe-eval'","script-src 'self' 'unsafe-inline' 'unsafe-eval' data:");
 const durakRuleTag='<script src="durak-rules.js"></script>';
 if(!durakHtml.includes(durakRuleTag))throw new Error("Durak rules script reference is missing");
-durakHtml=durakHtml.replace(durakRuleTag,'<script data-um-bundle="games/durak-rules.js">\n'+durakRules+'\n</script>');
+durakHtml=durakHtml.replace(durakRuleTag,()=>'<script data-um-bundle="games/durak-rules.js">\n'+durakRules+'\n</script>');
 const extraGames=("window.UMDurakHTML="+JSON.stringify(durakHtml)+";\n"+resourceManager+"\n"+read("games/extra-games.js")).replace(/\/\* UM_ASSET_BOOTSTRAP_BEGIN \*\/[\s\S]*?\/\* UM_ASSET_BOOTSTRAP_END \*\//,"").replace(/<\/script/gi,"<\\/script");
 const familyGames=read("games/family-games.js").replace(/<\/script/gi,"<\\/script");
 const familyBoardGames=read("games/family-board-games.js").replace(/<\/script/gi,"<\\/script");
@@ -62,7 +63,7 @@ if(ref01AssetsReady){
  console.log("REF-01 assets not generated yet; skipping optional loader, runtime and GLB embedding.");
 }
 
-const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,braincoinSvg).replace(/<\/script/gi,"<\\/script");
+const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,()=>braincoinSvg).replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");
 replaceOne(/<link\b[^>]*href="engines\/braincoin\.css"[^>]*>/i,"<style data-um-bundle=\"engines/braincoin.css\">\n"+braincoinCss+"\n</style>","Braincoin stylesheet");
 replaceOne(/<link\b[^>]*href=["\']engines\/rendering\.css["\'][^>]*>/i,"<style data-um-bundle=\"engines/rendering.css\">\n"+renderingCss+"\n</style>","Rendering stylesheet");
@@ -87,9 +88,10 @@ replaceOne(/<script\b[^>]*src=["\']engines\/unified-scene-engine\.js["\'][^>]*>\
 replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-board-3d.js\">\n"+gameBoard3d+"\n</script>","Game board Three.js r160 engine"); 
 replaceOne(/<script\b[^>]*src=["']engines\/game-party2-3d\.js["'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party2-3d.js\">\n"+gameParty2Three+"\n</script>","Party 2 Three.js r160 engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/game-party3-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party3-3d.js\">\n"+gameParty3Three+"\n</script>","Party 3 Three.js r160 engine");
-html=html.replace("</body>",ref01Bootstrap+"\\n</body>");
+html=html.replace("</body>",()=>ref01Bootstrap+"\\n</body>");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);
+verifyInlineScripts(html,dest);
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html,"utf8");
 console.log("Standalone distribution built: "+path.relative(root,dest)+" ("+Buffer.byteLength(html,"utf8")+" bytes; 38 core games + Durak 3D + coloring album; no legacy Mafia card-game project).");

@@ -35180,7 +35180,7 @@ function buildScene(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   host.replaceChildren(renderer.domElement);renderer.domElement.style.cssText='position:relative;display:block;width:100%;height:100%;z-index:2;touch-action:none;outline:none';
   scene.add(new THREE.AmbientLight(0xffe6c8,.72),new THREE.HemisphereLight(0xffedcf,0x293d4b,1.25));const key=new THREE.DirectionalLight(0xffdca0,2.4);key.position.set(-5,11,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0x9dcfff,.7);fill.position.set(6,7,-6);scene.add(fill);
-  boardGroup=new THREE.Group();scene.add(boardGroup);raycaster=new THREE.Raycaster();makeBoard();if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host)}else window.addEventListener('resize',resize);
+  boardGroup=new THREE.Group();scene.add(boardGroup);raycaster=new THREE.Raycaster();makeBoard();if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host)}window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);
   renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointermove',pointerMove);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('pointercancel',pointerUp);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();if(!viewTop){camTarget.radius=Math.max(5,Math.min(34,camTarget.radius+e.deltaY*.012));cameraTween=0;}},{passive:false});
   resize();if(!raf)raf=requestAnimationFrame(frame);
  }catch(error){console.warn('Нарды: WebGL-сцена не запустилась',error);try{if(renderer&&renderer.dispose)renderer.dispose()}catch(_){}renderer=null;scene=null;camera=null;boardGroup=null;sceneFailed=true;host.replaceChildren();sceneError=error&&error.message?error.message:String(error);initStatus(sceneError,true);note('3D-сцена недоступна: '+sceneError)}
@@ -35264,7 +35264,8 @@ function animateDiceRoll(a,b){
  requestAnimationFrame(tick);
 }
 function sync3d(){if(!renderer)return;renderPieces();renderDice()}
-function resize(){if(!renderer||!host)return;const r=host.getBoundingClientRect(),w=Math.floor(r.width),h=Math.floor(r.height);if(w<2||h<2)return;renderer.setSize(w,h,false);camera.fov=42;camera.aspect=w/h;camera.updateProjectionMatrix();const fit=w/h<1?22:16.5;if(!cameraTween)camTarget.radius=Math.max(camTarget.radius,fit)}
+function fitTopCamera(){if(!camera||!host)return;const aspect=host.clientWidth/Math.max(1,host.clientHeight),vFov=camera.fov*Math.PI/180,hFov=2*Math.atan(Math.tan(vFov/2)*aspect),boardWidth=14.05,boardDepth=8.8,distV=(boardDepth*0.5)/Math.tan(vFov/2),distH=(boardWidth*0.5)/Math.tan(hFov/2);camera.position.y=Math.max(distV,distH)*1.06;camTarget.radius=camera.position.y;camFrom.radius=camTarget.radius;camGoal.radius=camTarget.radius;cameraTween=0;camera.up.set(0,0,-1);camera.lookAt(0,0,0)}
+function resize(){if(!renderer||!host)return;const r=host.getBoundingClientRect(),w=Math.floor(r.width),h=Math.floor(r.height);if(w<2||h<2)return;renderer.setSize(w,h,false);camera.fov=42;camera.aspect=w/h;camera.updateProjectionMatrix();if(viewTop)fitTopCamera();else{const fit=w/h<1?22:16.5;if(!cameraTween)camTarget.radius=Math.max(camTarget.radius,fit)}}
 function frame(){
  if(!renderer||!root.classList.contains('open')){raf=0;return;}
  raf=requestAnimationFrame(frame);
@@ -35292,9 +35293,9 @@ function setView(top){
  viewTop=!!top;
  const portrait=host.clientWidth/Math.max(1,host.clientHeight)<1;
  camFrom={...camTarget};
- camGoal=top?{theta:0,phi:.001,radius:portrait?22:16.5}:{theta:-.24,phi:.88,radius:portrait?24:18};
+ camGoal=top?{theta:0,phi:.001,radius:camTarget.radius}:{theta:-.24,phi:.88,radius:portrait?24:18};
  cameraTween=performance.now();
- if(top&&camera){camera.up.set(0,0,-1);camera.position.set(0,camGoal.radius,0);camera.lookAt(0,0,0);}
+ if(top&&camera){fitTopCamera();camTarget.theta=0;camTarget.phi=.001;camGoal={...camTarget};}
  else if(camera)camera.up.set(0,1,0);
  $('bg-view').textContent=top?'📐 Вид сверху / 3D':'📐 3D / Вид сверху';
 }

@@ -10,6 +10,9 @@ const {chromium}=require("playwright");
  page.on("pageerror",e=>pageErrors.push(String(e&&e.stack||e)));
  try{
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:60000});
+  await page.waitForFunction(()=>document.getElementById("load-percent")?.textContent.trim()==="100%",null,{timeout:60000});
+  await page.locator("#start").click();
+  await page.waitForFunction(()=>document.getElementById("catalog")&&!document.getElementById("catalog").hidden,null,{timeout:15000});
   await page.waitForSelector('.game-card[aria-label="Шахматы"]',{timeout:30000});
   await page.locator('.game-card[aria-label="Шахматы"]').click();
   await page.waitForFunction(()=>document.getElementById("um-chess")?.classList.contains("open"),null,{timeout:15000});

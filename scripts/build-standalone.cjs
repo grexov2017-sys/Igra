@@ -51,7 +51,7 @@ const ref01ArtworkPath=path.join(root,"assets/images/ref01-winter-scene.svg");
 const ref01AssetsReady=fs.existsSync(ref01RuntimePath)&&fs.existsSync(ref01ArtworkPath);
 let ref01Bootstrap="";
 if(ref01AssetsReady){
- const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\\/script/gi,"<\\\\/script");
+ const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"");
  const ref01Artwork=fs.readFileSync(ref01ArtworkPath).toString("base64");
  const ref01Nl=String.fromCharCode(10);
  ref01Bootstrap='<script>window.UM_REF01_ART_DATA="data:image/svg+xml;base64,'+ref01Artwork+'";</script><script data-um-bundle="engines/ref01-welcome.js">'+ref01Nl+ref01Runtime+ref01Nl+'</script>';

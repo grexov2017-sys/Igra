@@ -44,7 +44,7 @@ jobs:
           PY
       - name: Install image dependencies
         run: python -m pip install --upgrade pillow numpy
-      - name: Generate 2,000 WebP images and manifest
+      - name: Generate 1,000 WebP images and manifest
         run: python .github/scripts/generate_puzzles.py
       - name: Commit generated artwork
         run: |
@@ -55,7 +55,7 @@ jobs:
             echo "Puzzle artwork is already current."
             exit 0
           fi
-          git commit -m "Generate 2,000 puzzle WebP artworks [skip ci]"
+          git commit -m "Generate 1,000 puzzle WebP artworks [skip ci]"
           git fetch origin work/um-smart-brain-clean-2026-12-26
           git rebase origin/work/um-smart-brain-clean-2026-12-26
           git push origin HEAD:work/um-smart-brain-clean-2026-12-26

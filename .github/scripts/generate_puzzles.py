@@ -34,7 +34,7 @@ UA = "IgraPuzzleArtworkBot/2.0 (CC0 and Public Domain media only)"
 LICENSES = ("cc0", "public domain", "public-domain", "pd-old", "pd-us", "pd-art")
 def request_json(url):
     req = Request(url, headers={"User-Agent": UA, "Api-User-Agent": UA, "Accept": "application/json"})
-    for attempt in range(4):
+    for attempt in range(2):
         try:
             with urlopen(req, timeout=40) as response:
                 if response.status != 200:
@@ -42,7 +42,7 @@ def request_json(url):
                 return json.loads(response.read().decode("utf-8"))
         except Exception as exc:
             code = getattr(exc, "code", None)
-            if code != 429 or attempt == 3:
+            if code != 429 or attempt == 1:
                 raise
             headers = getattr(exc, "headers", {}) or {}
             try:

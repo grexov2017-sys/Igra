@@ -56,4 +56,6 @@ jobs:
             exit 0
           fi
           git commit -m "Generate 2,000 puzzle WebP artworks [skip ci]"
+          git fetch origin work/um-smart-brain-clean-2026-12-26
+          git rebase origin/work/um-smart-brain-clean-2026-12-26
           git push origin HEAD:work/um-smart-brain-clean-2026-12-26

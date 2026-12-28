@@ -134,8 +134,10 @@ button,select,[role=button]{font:inherit}
 #um-chess .um-hud{height:auto;min-height:54px;flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px clamp(8px,1.6vw,18px)}
 #um-chess .um-hud>.um-btn{flex:0 0 auto;min-width:max-content;max-width:none;min-height:40px;padding:8px 13px;font-size:clamp(12px,1.05vw,15px);line-height:1.15;white-space:nowrap;letter-spacing:0}
 #um-chess .um-hud .um-hud-title{flex:1 1 100%;order:10;min-width:100%;font-size:clamp(14px,1.8vw,20px);line-height:1.2;padding:2px 0}
-#um-chess .um-skin-preview{height:124px!important;object-fit:cover;border-radius:10px;background:#07152b}
-#um-chess .um-skin-card{overflow:hidden}
+#um-chess .um-skin-preview{display:block!important;flex:0 0 124px!important;width:100%!important;height:124px!important;min-height:124px!important;max-height:124px!important;object-fit:cover;border-radius:10px;background:#07152b}
+#um-chess .um-skin-card{overflow:hidden;min-height:0}
+#um-chess .um-shop-grid{align-content:start;grid-auto-rows:max-content}
+#um-chess .um-skin-card b,#um-chess .um-skin-meta,#um-chess .um-skin-price{position:relative;z-index:1;flex:0 0 auto}
 @media(max-width:520px){
  #um-chess .um-hud{gap:6px;padding:7px 6px}
  #um-chess .um-hud>.um-btn{min-height:39px;padding:8px 10px;font-size:12px}
@@ -33814,11 +33816,14 @@ function buildKnight(H,mat,eyeMat,disp){
  var knight=new T3.Mesh(stauntonKnightGeometry(),m);
  knight.rotation.y=-Math.PI/2;knight.castShadow=true;knight.receiveShadow=true;g.add(knight);
  var bounds=new T3.Box3().setFromObject(g),size=bounds.getSize(new T3.Vector3());
- var targetHeight=KH*REL[3],footprintLimit=.90;
- var fit=Math.min(targetHeight/Math.max(size.y,1e-6),footprintLimit/Math.max(size.x,size.z,1e-6));
- g.scale.setScalar(fit);g.updateMatrixWorld(true);bounds.setFromObject(g);
+ /* Preserve the imported Staunton mesh and its rotation; fit only its object scale.
+  * Match bishop height exactly and match the bishop's .44*H base diameter. */
+ var targetHeight=KH*REL[3],targetBaseDiameter=.44*targetHeight;
+ var fitY=targetHeight/Math.max(size.y,1e-6),fitXZ=targetBaseDiameter/Math.max(size.x,size.z,1e-6);
+ g.scale.set(fitXZ,fitY,fitXZ);g.updateMatrixWorld(true);bounds.setFromObject(g);
+ var fitted=bounds.getSize(new T3.Vector3());
  g.position.x-=(bounds.min.x+bounds.max.x)*.5;g.position.z-=(bounds.min.z+bounds.max.z)*.5;g.position.y-=bounds.min.y;
- g.userData.knightBounds={width:size.x*fit,depth:size.z*fit,height:size.y*fit,targetHeight:targetHeight,source:"clarkerubber Staunton-Pieces (MIT)"};
+ g.userData.knightBounds={width:fitted.x,depth:fitted.z,height:fitted.y,targetHeight:targetHeight,targetBaseDiameter:targetBaseDiameter,source:"clarkerubber Staunton-Pieces (MIT)"};
  return g;
 }
 /* === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === */\n/* ---------- 40 скинов ---------- */
@@ -34208,7 +34213,9 @@ window.umChess3D={update:update,onSquare:function(fn){onSquare=typeof fn==="func
 </script>
 
 
-<!-- === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === -->\n<script id="um-chess-shop-engine">
+<!-- === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === -->
+<!-- === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === -->
+<script id="um-chess-shop-engine">
 (()=>{'use strict';
 const $=id=>document.getElementById(id),modal=$('um-chess-shop'),grid=$('um-shop-grid'),balanceEl=$('um-shop-balance');
 if(!modal||!grid)return;
@@ -34301,6 +34308,7 @@ $('um-chess-shop-open').addEventListener('click',open);$('um-shop-close').addEve
 </script>
 <!-- === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === -->
 
+<!-- === LOCKED MODULE: DO NOT OVERWRITE OR REMOVE === -->
 <script id="um-chess-engine">
 (()=>{'use strict';
 const $=id=>document.getElementById(id),root=$('um-chess'),grid=$('um-board');
@@ -34375,15 +34383,59 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.cont
 
 <script id="um-chess-runtime-contract">
 (()=>{'use strict';
-const report={ok:false,checks:{},errors:[]};function fail(s){report.errors.push(s);}
-function run(){const root=document.getElementById('um-chess'),board=document.getElementById('um-board');if(!root||!board||!window.umChess3D)return false;
-const pieces=Array.from(board.querySelectorAll('.um-sq')).filter(c=>c.querySelector('.um-piece'));report.checks.pieces2D=pieces.length===32&&pieces.every(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.height>0;});if(!report.checks.pieces2D)fail('2D: ожидалось 32 видимые фигуры ненулевого размера.');
-const was3D=window.umChess3D.active;if(!was3D)window.umChess3D.setView(true);const d=window.umChess3D.diagnostics();if(!d.ready)return false;report.checks.pieces3D=d.ready&&d.groups===32&&d.visibleGroups===32&&d.nonZeroScale===32&&d.uniqueCells===32;if(!report.checks.pieces3D)fail('3D: не подтверждены 32 видимые группы с ненулевым масштабом.');
-const knights=(d.positions||[]).filter(p=>p.type===2),bishopHeight=1.7*.75;report.checks.knightFit=knights.length===4&&knights.every(p=>p.bounds&&Math.abs(p.bounds.height-bishopHeight)<.015&&p.bounds.width<=.90&&p.bounds.depth<=.90);if(!report.checks.knightFit)fail('3D: высота/ширина основания коня не соответствует контракту слона и клетки.');
-const shop=document.getElementById('um-chess-shop'),tabs=shop?Array.from(shop.querySelectorAll('[data-shop-tab]')):[];const inspect=name=>{const tab=tabs.find(x=>x.dataset.shopTab===name);if(!tab)return false;tab.click();const cards=Array.from(document.querySelectorAll('#um-shop-grid .um-skin-card'));return cards.length===20&&cards.every(card=>{const c=card.querySelector('canvas.um-skin-preview'),title=card.querySelector('b'),price=card.querySelector('.um-skin-price');if(!c||!title||!price)return false;const r=c.getBoundingClientRect(),ctx=c.getContext('2d');if(r.height<90||r.width<=0||c.height<90||r.bottom>title.getBoundingClientRect().top)return false;try{const a=ctx.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i])n++;return n>c.width*c.height*.02;}catch(e){return false;}}};
-if(shop&&tabs.length===2){shop.classList.add('show');shop.setAttribute('aria-hidden','false');report.checks.boardPreviews=inspect('boards');report.checks.piecePreviews=inspect('pieces');if(!report.checks.boardPreviews)fail('Не прошли 20 превью досок.');if(!report.checks.piecePreviews)fail('Не прошли 20 превью фигур.');shop.classList.remove('show');shop.setAttribute('aria-hidden','true');}else{report.checks.boardPreviews=report.checks.piecePreviews=false;fail('Не найдены магазин/вкладки.');}
-if(!was3D)window.umChess3D.setView(false);report.ok=Object.values(report.checks).every(Boolean)&&!report.errors.length;window.umChessRuntimeContract=report;if(!report.ok)console.error('Chess runtime contract failed',report);else console.info('Chess runtime contract passed',report);return true;}
-let tries=0;const timer=setInterval(()=>{if(run()||++tries>=40)clearInterval(timer);},250);
+const report={ok:false,checks:{},errors:[]};
+const fail=m=>report.errors.push(m);
+function inspectPreviews(tabName){
+ const shop=document.getElementById('um-chess-shop'),grid=document.getElementById('um-shop-grid');
+ const tab=shop&&shop.querySelector('[data-shop-tab="'+tabName+'"]');
+ if(!shop||!grid||!tab)return false;
+ tab.click();
+ const cards=Array.from(grid.querySelectorAll('.um-skin-card'));
+ if(cards.length!==20)return false;
+ return cards.every(card=>{
+  const canvas=card.querySelector('canvas.um-skin-preview'),title=card.querySelector('b'),price=card.querySelector('.um-skin-price');
+  if(!canvas||!title||!price)return false;
+  const r=canvas.getBoundingClientRect(),tr=title.getBoundingClientRect(),pr=price.getBoundingClientRect();
+  if(r.height<90||r.width<=0||canvas.height<90||r.bottom>tr.top+1||tr.bottom>pr.top+1)return false;
+  try{
+   const ctx=canvas.getContext('2d');if(!ctx)return false;
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let painted=0;
+   for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)painted++;
+   return painted>canvas.width*canvas.height*.02;
+  }catch(e){return false;}
+ });
+}
+function run(){
+ const root=document.getElementById('um-chess'),board=document.getElementById('um-board');
+ if(!root||!board||!window.umChess3D)return false;
+ const squares=Array.from(board.querySelectorAll('.um-sq'));
+ const pieces=squares.filter(c=>c.querySelector('.um-piece'));
+ report.checks.pieces2D=squares.length===64&&pieces.length===32&&pieces.every(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.height>0;});
+ if(!report.checks.pieces2D)fail('2D: должны быть созданы все 32 фигуры ненулевого размера.');
+ const was3D=window.umChess3D.active;
+ if(!was3D)window.umChess3D.setView(true);
+ const d=window.umChess3D.diagnostics();
+ if(!d.ready)return false;
+ report.checks.pieces3D=d.groups===32&&d.visibleGroups===32&&d.nonZeroScale===32&&d.uniqueCells===32;
+ if(!report.checks.pieces3D)fail('3D: не подтверждены все 32 видимые фигуры ненулевого размера.');
+ const knights=(d.positions||[]).filter(p=>p.type===2);
+ const bishopHeight=1.7*.75,bishopBaseDiameter=.44*bishopHeight;
+ report.checks.knightFit=knights.length===4&&knights.every(p=>p.bounds&&Math.abs(p.bounds.height-bishopHeight)<.002&&Math.abs(p.bounds.width-bishopBaseDiameter)<.002&&Math.abs(p.bounds.depth-bishopBaseDiameter)<.002&&p.bounds.width<1&&p.bounds.depth<1);
+ if(!report.checks.knightFit)fail('3D: конь должен совпадать по высоте и основанию со слоном и помещаться в клетку.');
+ const shop=document.getElementById('um-chess-shop'),wasShopOpen=!!(shop&&shop.classList.contains('show'));
+ if(shop){shop.classList.add('show');shop.setAttribute('aria-hidden','false');}
+ report.checks.boardPreviews=inspectPreviews('boards');
+ report.checks.piecePreviews=inspectPreviews('pieces');
+ if(!report.checks.boardPreviews)fail('Магазин: не прошли 20 canvas-превью досок (высота/пиксели/перекрытия).');
+ if(!report.checks.piecePreviews)fail('Магазин: не прошли 20 canvas-превью фигур (высота/пиксели/перекрытия).');
+ if(shop&&!wasShopOpen){shop.classList.remove('show');shop.setAttribute('aria-hidden','true');}
+ if(!was3D)window.umChess3D.setView(false);
+ report.ok=Object.values(report.checks).every(Boolean)&&report.errors.length===0;
+ window.umChessRuntimeContract=report;
+ if(!report.ok)console.error('Chess runtime contract failed',report);else console.info('Chess runtime contract passed',report);
+ return true;
+}
+let tries=0;const timer=setInterval(()=>{try{if(run()||++tries>=40)clearInterval(timer);}catch(e){fail(String(e));window.umChessRuntimeContract=report;if(++tries>=40)clearInterval(timer);}},250);
 })();
 </script>
 \n</body></html>

@@ -46,22 +46,18 @@ const gameParty2Three=read("engines/game-party2-3d.js").replace("__UM_THREE_MODU
 const gameParty3Three=read("engines/game-party3-3d.js").replace("__UM_THREE_MODULE_URL__",threeModuleDataUrl);
 const unifiedSceneEngine=read("engines/unified-scene-engine.js").replace("threeModuleUrl:null","threeModuleUrl:"+JSON.stringify(threeModuleDataUrl)).replace(/<\/script/gi,"<\\/script");
 const braincoinSvg="data:image/svg+xml;base64,"+Buffer.from(read("assets/images/braincoin.svg"),"utf8").toString("base64");
-const ref01LoaderPath=path.join(root,"games/vendor/ref01-three-gltf.iife.js");
 const ref01RuntimePath=path.join(root,"engines/ref01-welcome.js");
-const ref01ModelNames=["santa_sleigh_team","winter_village_env","welcome_sign_mascot"];
-const ref01ModelPaths=ref01ModelNames.map(name=>path.join(root,"assets/models/"+name+".glb"));
-const ref01AssetsReady=fs.existsSync(ref01LoaderPath)&&fs.existsSync(ref01RuntimePath)&&ref01ModelPaths.every(p=>fs.existsSync(p));
+const ref01ArtworkPath=path.join(root,"assets/images/ref01-winter-scene.svg");
+const ref01AssetsReady=fs.existsSync(ref01RuntimePath)&&fs.existsSync(ref01ArtworkPath);
 let ref01Bootstrap="";
 if(ref01AssetsReady){
- const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\/script/gi,"<\\/script");
- const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\/script/gi,"<\\/script");
- const ref01Models={};
- ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
+ const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/^\\n/,"").replace(/\\n$/,"").replace(/<\\/script/gi,"<\\\\/script");
+ const ref01Artwork=fs.readFileSync(ref01ArtworkPath).toString("base64");
  const ref01Nl=String.fromCharCode(10);
- ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">'+ref01Nl+ref01Loader+ref01Nl+'</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">'+ref01Nl+ref01Runtime+ref01Nl+'</script>';
- console.log("REF-01 standalone assets embedded (loader + 3 GLB models).");
+ ref01Bootstrap='<script>window.UM_REF01_ART_DATA="data:image/svg+xml;base64,'+ref01Artwork+'";</script><script data-um-bundle="engines/ref01-welcome.js">'+ref01Nl+ref01Runtime+ref01Nl+'</script>';
+ console.log("REF-01 illustrated winter scene embedded (SVG artwork + animated Canvas snowfall).");
 }else{
- console.log("REF-01 assets not generated yet; skipping optional loader, runtime and GLB embedding.");
+ console.log("REF-01 artwork/runtime missing; skipping optional welcome scene.");
 }
 
 const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,()=>braincoinSvg).replace(/<\/script/gi,"<\\/script");

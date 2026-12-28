@@ -44,7 +44,7 @@ function createScene(T,host,kind,onCell,options){
  var gridRows=options.rows||((kind==="chess"||kind==="checkers")?8:kind==="sea"?10:kind==="p15"?4:kind==="solitaire"?13:8);
  var gridCols=options.cols||((kind==="solitaire")?7:gridRows);
  var scene=new T.Scene();scene.background=null;
- var camera=new T.PerspectiveCamera(36,1,.1,100);camera.position.set(0,kind==="sea"?10:kind==="solitaire"?15:9,kind==="sea"?10:kind==="solitaire"?12:8);camera.lookAt(0,0,0);
+ var camera=new T.OrthographicCamera(-10,10,10,-10,.1,100);camera.up.set(0,0,-1);camera.position.set(0,32,0);camera.lookAt(0,0,0);
  var renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;
  renderer.domElement.className="um-board3d-canvas";renderer.domElement.style.cssText="display:block;width:100%;height:100%;touch-action:none;outline:none";
  host.appendChild(renderer.domElement);
@@ -119,7 +119,7 @@ function createScene(T,host,kind,onCell,options){
   if(kind==="sea")cells.forEach(function(obj,i){animated.push({obj:obj,phase:i*.31,base:obj.position.y});});
   paintMarks();
  }
- function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();var extent=Math.max(gridRows,gridCols);camera.position.y=kind==="solitaire"?Math.max(14,extent*1.05):kind==="backgammon"?18:Math.max(7,w/55,extent*1.15);camera.position.z=kind==="solitaire"?extent*.95:kind==="backgammon"?13.5:Math.max(8,extent*1.1);camera.lookAt(0,0,0);}
+ function resize(){if(disposed)return;var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h,extentX=kind==="backgammon"?6:kind==="solitaire"?3.3:kind==="sea"?5.25:kind==="mines"?gridCols/2+.2:kind==="p15"?gridCols*.55+.2:gridCols/2+.35,extentZ=kind==="backgammon"?3.5:kind==="solitaire"?5.2:kind==="sea"?5.25:kind==="mines"?gridRows/2+.2:kind==="p15"?gridRows*.55+.2:gridRows/2+.35,halfH=Math.max(extentZ,extentX/aspect)*1.12,halfW=halfH*aspect;renderer.setSize(w,h,false);camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.position.set(0,32,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);camera.updateProjectionMatrix();}
  function pick(e){camera.updateMatrixWorld(true);var r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);var hit=ray.intersectObjects(cells,false)[0];if(hit&&onCell)onCell(hit.object.userData.cell,e);}
  var frameError=null;
  function scheduleFrame(){if(disposed||document.hidden||raf)return;raf=root.requestAnimationFrame(frame);}

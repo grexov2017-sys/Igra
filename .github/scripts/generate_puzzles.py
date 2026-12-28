@@ -2,6 +2,7 @@
 """Create 1,000 original, deterministic painterly puzzle artworks locally."""
 from pathlib import Path
 import json
+import hashlib
 import math
 import random
 import numpy as np
@@ -291,9 +292,14 @@ def main():
     for old in OUT.glob("*.webp"):
         old.unlink()
     levels = []
+    seen_artworks = set()
     for number in range(1, COUNT + 1):
         theme_id = (number - 1) % len(THEMES) + 1
         image = paint(0x1A2B3C + number * 7919, theme_id)
+        digest = hashlib.sha256(image.tobytes()).digest()
+        if digest in seen_artworks:
+            raise RuntimeError(f"Duplicate generated artwork at level {number}")
+        seen_artworks.add(digest)
         filename = f"{number:04d}.webp"
         image.save(OUT / filename, "WEBP", quality=92, method=6)
         levels.append({

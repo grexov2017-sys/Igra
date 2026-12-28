@@ -33,18 +33,38 @@ THEMES = [
 UA = "IgraPuzzleArtworkBot/2.0 (CC0 and Public Domain media only)"
 LICENSES = ("cc0", "public domain", "public-domain", "pd-old", "pd-us", "pd-art")
 def request_json(url):
-    req = Request(url, headers={"User-Agent": UA})
-    with urlopen(req, timeout=30) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}: {url}")
-        return json.loads(response.read().decode("utf-8"))
+    req = Request(url, headers={"User-Agent": UA, "Api-User-Agent": UA, "Accept": "application/json"})
+    for attempt in range(4):
+        try:
+            with urlopen(req, timeout=40) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}: {url}")
+                return json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if code != 429 or attempt == 3:
+                raise
+            headers = getattr(exc, "headers", {}) or {}
+            try:
+                delay = int(headers.get("Retry-After", "15"))
+            except (TypeError, ValueError):
+                delay = 15
+            delay = max(12, min(delay, 60)) + attempt * 5
+            print(f"Wikimedia rate limit; retrying in {delay}s", flush=True)
+            time.sleep(delay)
+    raise RuntimeError("Wikimedia API retry limit exceeded")
 def is_open_license(meta):
     short = str(meta.get("LicenseShortName", {}).get("value", "")).lower()
     terms = str(meta.get("UsageTerms", {}).get("value", "")).lower()
     url = str(meta.get("LicenseUrl", {}).get("value", "")).lower()
     text = " ".join((short, terms, url))
     return any(token in text for token in LICENSES)
+LAST_COMMONS_CALL = 0
 def commons_pool(query, limit=18):
+    global LAST_COMMONS_CALL
+    wait = 2.4 - (time.monotonic() - LAST_COMMONS_CALL)
+    if wait > 0:
+        time.sleep(wait)
     params = {
         "action": "query", "format": "json", "generator": "search",
         "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6,
@@ -53,7 +73,9 @@ def commons_pool(query, limit=18):
     }
     try:
         data = request_json("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+        LAST_COMMONS_CALL = time.monotonic()
     except Exception as exc:
+        LAST_COMMONS_CALL = time.monotonic()
         print(f"Commons search unavailable for {query!r}: {exc}", flush=True)
         return []
     found = []
@@ -269,11 +291,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pools = []
     for theme_id, (name, query) in enumerate(THEMES):
-        pool = []
-        for attempt in range(3):
-            pool = commons_pool(query + (" nature photo" if attempt == 0 else " photograph" if attempt == 1 else " artwork"), 35)
-            if pool:
-                break
+        pool = commons_pool(query, 45)
         good = []
         for item in pool:
             try:

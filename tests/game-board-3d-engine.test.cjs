@@ -27,4 +27,8 @@ assert.ok(!html.includes("three-r128.min.js"),"legacy remote chess renderer must
 assert.ok(html.includes("outputColorSpace=T3.SRGBColorSpace"),"Three.js r160 renderer must use the modern color-space API");
 assert.ok(build.includes("game-board-3d.js"),"standalone builder must inline the 3D game engine");
 assert.ok(build.includes("threeModuleDataUrl"),"standalone builder must bind the local Three.js r160 module as a data URL");
+assert.ok(engine.includes("new T.OrthographicCamera("),"board scenes must use orthographic projection for true top-down viewing");
+assert.ok(engine.includes("camera.up.set(0,0,-1)")&&engine.includes("camera.position.set(0,32,0)"),"board camera must point vertically down onto the XZ play surface");
+assert.ok(!engine.includes("new T.PerspectiveCamera("),"board scenes must not use a tilted perspective camera");
+assert.ok(engine.includes("camera.left=-halfW")&&engine.includes("camera.top=halfH"),"board camera frustum must fit portrait and landscape viewports");
 console.log("Game board 3D engine contracts passed: seven subject scenes, five procedural materials, animated raycast input and offline Three.js r160.");

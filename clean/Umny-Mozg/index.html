@@ -34172,7 +34172,9 @@ if(root.parentNode)root.parentNode.removeChild(root);}};}
 function setSkins(boardId,pieceId){var w=W();if(boardId&&sb(boardId))w.selB=boardId;if(pieceId&&sp(pieceId))w.selP=pieceId;WS(w);}
 
 function previewMaterial(cfg){
-return new T3.MeshPhysicalMaterial({color:cfg.col==null?0xf0e3ca:cfg.col,metalness:cfg.met||0,roughness:cfg.rou==null?.32:cfg.rou,clearcoat:cfg.cc==null?.35:cfg.cc,clearcoatRoughness:.22,transparent:!!cfg.op,opacity:cfg.op==null?1:cfg.op,emissive:cfg.em||0,emissiveIntensity:cfg.ei||0,side:T3.DoubleSide});
+var m=new T3.MeshPhysicalMaterial({color:cfg.col==null?0xf0e3ca:cfg.col,metalness:cfg.met||0,roughness:cfg.rou==null?.32:cfg.rou,clearcoat:cfg.cc==null?.35:cfg.cc,clearcoatRoughness:.22,transparent:!!cfg.op,opacity:cfg.op==null?1:cfg.op,emissive:cfg.em||0,emissiveIntensity:cfg.ei||0,side:T3.DoubleSide});
+setPhys(m,cfg);
+return m;
 }
 function makePreviewPiece(id){
 buildGeo();

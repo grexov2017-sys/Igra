@@ -35009,7 +35009,9 @@ function sendRoomChat(text){
 }
 function closeRoom(){
  stopTimer();show('um-room-wait',false);show('um-online-chat',false);active=false;waiting=false;fallback=false;
- if(roomChannel){roomChannel.close();roomChannel=null}if(roomRealtime&&client){client.removeChannel(roomRealtime);roomRealtime=null}room=null;roomMoves=[];
+ if(room&&room.backend==='supabase'&&client)client.from('um_rooms').update({status:'closed',updated_at:new Date().toISOString()}).eq('code',room.code).then(()=>{});
+ if(roomChannel){roomChannel.close();roomChannel=null}if(roomRealtime&&client){client.removeChannel(roomRealtime);roomRealtime=null}
+ document.querySelectorAll('.um-room-chat-fab').forEach(b=>b.remove());room=null;roomMoves=[];
 }
 function setNick(v){profile.nick=String(v||'Игрок').trim().slice(0,24)||'Игрок';write(PROFILE,profile);publishProfile();if(localPresence)localPresence.postMessage({pid:profile.id,nick:profile.nick,at:Date.now()});renderProfile()}
 async function pollInvites(){if(!client)return;try{const r=await client.from('chesspro_invites').select('*').eq('to_pid',profile.id).eq('status','pending').limit(5);if(r.error||!r.data)return;for(const inv of r.data){await client.from('chesspro_invites').update({status:'seen'}).eq('id',inv.id);let f=friends.find(x=>x.id===inv.from_pid);if(!f){const p=await client.from('chesspro_players').select('pid,nick').eq('pid',inv.from_pid).maybeSingle();f={id:inv.from_pid,nick:p.data&&p.data.nick||'Игрок'};friends.unshift(f);write(STORE,friends);renderFriends()}const g=inv.tc==='checkers'?'checkers':'chess';storeDM(f.id,{from:f.id,nick:f.nick,text:'⚔️ Приглашение в игру: '+(g==='chess'?'Шахматы':'Шашки')+'. Комната '+inv.room_id,roomCode:inv.room_id,game:g,at:Date.now()});notice('Приглашение от '+f.nick+': '+inv.room_id)}}catch(e){console.warn('Invite polling:',e)}}
@@ -35025,10 +35027,11 @@ function initPresence(){
 }
 window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},openFriends:openFriends,openMode:g=>createRoom(g,null),joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
 $('um-profile-nick').addEventListener('change',e=>setNick(e.target.value));
+$('um-back').addEventListener('click',()=>{if(active)closeRoom()});$('ck-back').addEventListener('click',()=>{if(active)closeRoom()});
 $('um-copy-profile').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(profile.id).then(()=>notice('Код профиля скопирован')).catch(()=>notice(profile.id));else notice(profile.id)};
 $('um-add-friend-btn').onclick=addFriend;$('um-add-friend').addEventListener('keydown',e=>{if(e.key==='Enter')addFriend()});
 $('um-copy-room').onclick=()=>{if(room&&navigator.clipboard)navigator.clipboard.writeText(room.code).then(()=>notice('Код комнаты скопирован')).catch(()=>notice(room.code))};
-$('um-wait-hide').onclick=()=>show('um-room-wait',false);$('um-wait-cancel').onclick=()=>{closeRoom();notice('Ожидание остановлено')};
+$('um-wait-hide').onclick=()=>show('um-room-wait',false);$('um-wait-cancel').onclick=()=>{closeRoom();$('um-chess').classList.remove('open');$('um-checkers-game').classList.remove('open');$('catalog').style.display='';notice('Ожидание остановлено')};
 $('um-join-submit').onclick=()=>joinRoom($('um-join-code').value,game);$('um-join-code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom(e.target.value,game)});
 $('um-choice-chess').onclick=()=>{show('um-online-game-choice',false);createRoom('chess',friendForRoom)};
 $('um-choice-checkers').onclick=()=>{show('um-online-game-choice',false);createRoom('checkers',friendForRoom)};

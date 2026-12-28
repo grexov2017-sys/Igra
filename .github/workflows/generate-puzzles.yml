@@ -1,4 +1,5 @@
 name: Generate original puzzle artwork
+# CI retrigger after local artwork generator correction
 on:
   push:
     branches:

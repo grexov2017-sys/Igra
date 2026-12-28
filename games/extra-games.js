@@ -676,7 +676,7 @@ draw:function(S){
   var projectile=E("div");projectile.setAttribute("data-bubble-projectile","true");
   projectile.style.cssText="position:absolute;z-index:6;left:50%;top:92%;width:9.4%;height:9.4%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d8f3ff;background:radial-gradient(circle at 29% 22%,#fff 0 8%, "+colors[S.ball]+" 32%, "+colors[S.ball]+" 65%,#102b49 100%);box-shadow:inset -3px -4px 6px #001c3d88,0 2px 8px #0009;pointer-events:none";
   board.appendChild(projectile);S._bubbleProjectile=projectile;
-  var x=500,y=920,rad=angle*Math.PI/180,speed=.38,vx=Math.cos(rad)*speed,vy=Math.sin(rad)*speed,elapsed=0,lastTime=null;
+  var x=500,y=920,rad=angle*Math.PI/180,speed=.38,vx=Math.cos(rad)*speed,vy=Math.sin(rad)*speed,elapsed=0,lastTime=null,pendingImpact=null;
   function removeProjectile(){S._bubbleAnimation=null;if(projectile.parentNode)projectile.parentNode.removeChild(projectile);S._bubbleProjectile=null;}
   function tick(frame){
    if(Play.state!==S||(Play.stateType||Play.type)!=="bubbles"){removeProjectile();return false;}
@@ -689,15 +689,22 @@ draw:function(S){
    if(Number.isFinite(now))lastTime=now;
    elapsed+=dt;
    var steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/12)),impact=null,slot=null;
-   for(var step=0;step<steps;step++){
-    x+=vx*dt/steps;y+=vy*dt/steps;
-    if(x<46){x=46;vx=Math.abs(vx);}else if(x>954){x=954;vx=-Math.abs(vx);}
-    if(y<=45){impact={x:x,y:45};slot=nearestSlot(x,45);break;}
-    var hit=false;
-    for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<94*94){impact={x:x,y:y};slot=nearestSlot(x,y);hit=true;break;}}
-    if(hit)break;
+   if(pendingImpact){x=pendingImpact.x;y=pendingImpact.y;impact=pendingImpact;slot=pendingImpact.slot;}
+   else{
+    for(var step=0;step<steps;step++){
+     x+=vx*dt/steps;y+=vy*dt/steps;
+     if(x<46){x=46;vx=Math.abs(vx);}else if(x>954){x=954;vx=-Math.abs(vx);}
+     if(y<=45){impact={x:x,y:45};slot=nearestSlot(x,45);break;}
+     var hit=false;
+     for(var r=0;r<8&&!hit;r++)for(var col=0;col<9;col++)if(S.rows[r][col]!=null){var p=cell(r,col),dist=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(dist<94*94){impact={x:x,y:y};slot=nearestSlot(x,y);hit=true;break;}}
+     if(hit)break;
+    }
+    if(impact)pendingImpact={x:impact.x,y:impact.y,slot:slot};
    }
    projectile.style.left=(x/10)+"%";projectile.style.top=(y/10)+"%";
+   /* Keep the moving bubble visible for a short impact beat; the initial frame must not erase the projectile before touch feedback can be rendered. */
+   if(pendingImpact&&elapsed<180)return true;
+   if(pendingImpact){x=pendingImpact.x;y=pendingImpact.y;slot=pendingImpact.slot;impact={x:x,y:y};}
    if(impact||elapsed>2400||y<0){if(!slot)slot=nearestSlot(x,y);removeProjectile();if(slot)applyShot(slot,impact||cell(slot.r,slot.c));else toast("Нет свободного места для пузырька");return false;}
    return true;
   }

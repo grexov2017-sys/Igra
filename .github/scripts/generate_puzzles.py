@@ -301,7 +301,7 @@ def main():
             raise RuntimeError(f"Duplicate generated artwork at level {number}")
         seen_artworks.add(digest)
         filename = f"{number:04d}.webp"
-        image.save(OUT / filename, "WEBP", quality=92, method=6)
+        image.save(OUT / filename, "WEBP", quality=80, method=4)
         levels.append({
             "id": number, "themeId": theme_id, "themeName": THEMES[theme_id - 1],
             "title": f"{THEMES[theme_id - 1]} — картина {number:04d}",

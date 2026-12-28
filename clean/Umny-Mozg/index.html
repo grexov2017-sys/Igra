@@ -35162,6 +35162,7 @@ function addTriangle(g,x,z,up,color){const sh=new T().Shape();sh.moveTo(-.39,0);
 
 function buildScene(){
  if(renderer||sceneFailed)return;
+ if(!root.classList.contains('open')||!host||host.clientWidth<=0||host.clientHeight<=0)return;
  try{
   const THREE=T();scene=new THREE.Scene();scene.background=new THREE.Color(0x101923);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,20,16);camera.lookAt(0,0,0);
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -35195,7 +35196,7 @@ function renderDice(){if(!boardGroup)return;diceMeshes.forEach(m=>boardGroup.rem
 function animateDiceRoll(a,b){if(!boardGroup)return;renderDice();diceMeshes.forEach((d,i)=>{d.position.y=4+i;d.rotation.set(Math.random()*5,Math.random()*5,Math.random()*5);d.userData.target=new T().Euler(i?Math.PI/2:0,0,i?Math.PI/2:0)});let start=performance.now();const tick=now=>{const t=Math.min(1,(now-start)/820),ease=1-Math.pow(1-t,3);diceMeshes.forEach((d,i)=>{d.position.y=4*(1-ease)+.62+Math.abs(Math.sin(t*Math.PI*4))*.8*(1-t);d.rotation.x=d.rotation.x*.88+(i?Math.PI/2:0)*.12;d.rotation.z=d.rotation.z*.88});if(t<1)requestAnimationFrame(tick);else{diceMeshes.forEach((d,i)=>{d.position.y=.62;d.rotation.set(i?Math.PI/2:0,0,i?Math.PI/2:0)});playSound('dice')}};requestAnimationFrame(tick)}
 function sync3d(){if(!renderer)return;renderPieces();renderDice()}
 function resize(){if(!renderer||!host)return;const r=host.getBoundingClientRect(),w=Math.floor(r.width),h=Math.floor(r.height);if(w<2||h<2)return;renderer.setSize(w,h,false);camera.fov=42;camera.aspect=w/h;camera.updateProjectionMatrix();const fit=w/h<1?22:16.5;if(!cameraTween)camTarget.radius=Math.max(camTarget.radius,fit)}
-function frame(){raf=requestAnimationFrame(frame);if(!renderer||!root.classList.contains('open'))return;if(cameraTween){const t=Math.min(1,(performance.now()-cameraTween)/550),e=1-Math.pow(1-t,3);camTarget.theta=camFrom.theta+(camGoal.theta-camFrom.theta)*e;camTarget.phi=camFrom.phi+(camGoal.phi-camFrom.phi)*e;camTarget.radius=camFrom.radius+(camGoal.radius-camFrom.radius)*e;if(t===1)cameraTween=0}const s=Math.sin(camTarget.phi);camera.position.set(camTarget.radius*s*Math.sin(camTarget.theta),camTarget.radius*Math.cos(camTarget.phi),camTarget.radius*s*Math.cos(camTarget.theta));camera.lookAt(0,0,0);renderer.render(scene,camera)}
+function frame(){if(!renderer||!root.classList.contains('open')){raf=0;return;}raf=requestAnimationFrame(frame);if(cameraTween){const t=Math.min(1,(performance.now()-cameraTween)/550),e=1-Math.pow(1-t,3);camTarget.theta=camFrom.theta+(camGoal.theta-camFrom.theta)*e;camTarget.phi=camFrom.phi+(camGoal.phi-camFrom.phi)*e;camTarget.radius=camFrom.radius+(camGoal.radius-camFrom.radius)*e;if(t===1)cameraTween=0}const s=Math.sin(camTarget.phi);camera.position.set(camTarget.radius*s*Math.sin(camTarget.theta),camTarget.radius*Math.cos(camTarget.phi),camTarget.radius*s*Math.cos(camTarget.theta));camera.lookAt(0,0,0);renderer.render(scene,camera)}
 function setView(top){viewTop=top;const portrait=host.clientWidth/Math.max(1,host.clientHeight)<1;camFrom={...camTarget};camGoal=top?{theta:0,phi:.06,radius:portrait?22:16.5}:{theta:-.24,phi:.88,radius:portrait?24:18};cameraTween=performance.now();$('bg-view').textContent='📐 Вид сверху / 3D';}
 function pointerDown(e){activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);if(activePointers.size===1)drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,id:e.pointerId};else drag=null}
 function pointerMove(e){if(!activePointers.has(e.pointerId))return;const before=[...activePointers.values()];const oldDistance=before.length>1?Math.hypot(before[0].x-before[1].x,before[0].y-before[1].y):0;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=[...activePointers.values()];if(after.length>1){const newDistance=Math.hypot(after[0].x-after[1].x,after[0].y-after[1].y);if(oldDistance>0&&newDistance>0)camTarget.radius=Math.max(9,Math.min(30,camTarget.radius*oldDistance/newDistance));cameraTween=0;return}if(!drag)return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>5)drag.moved=true;if(drag.moved){camTarget.theta-=dx*.008;camTarget.phi=Math.max(.035,Math.min(1.48,camTarget.phi+dy*.006));cameraTween=0}drag.lastX=e.clientX;drag.lastY=e.clientY}
@@ -35214,16 +35215,51 @@ function preview(sk){
  const idx=skins.indexOf(sk);if(previews[idx])return previews[idx];let hidden=null,r=null,group=null;
  try{const THREE=T();hidden=document.createElement('div');hidden.style.cssText='position:fixed;left:-10000px;top:0;width:360px;height:180px;pointer-events:none';document.body.append(hidden);r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});r.setSize(360,180,false);const sc=new THREE.Scene();sc.background=new THREE.Color(0x111923);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,2);l.position.set(-4,8,5);sc.add(l);const cam=new THREE.PerspectiveCamera(38,2,.1,100);cam.position.set(0,12,13);cam.lookAt(0,0,0);group=new THREE.Group();sc.add(group);addBox(group,0,-.3,0,12,.5,8,material(sk[2],.35,.1));for(const z of [-4,4])addBox(group,0,.05,z,12,.3,.25,material(0xd0a14f,.25,.7));for(let p=0;p<24;p++){const q=pointPosition(p);addTriangle(group,q.x,q.z,p<12,p%2?sk[3]:0x302018);for(let n=0;n<3;n++){const d=makeDisc(n%2?1:-1);d.scale.setScalar(.85);d.position.set(q.x,.2+n*.16,q.z+(p<12?1:-1)*n*.08);group.add(d)}}for(let i=0;i<2;i++){const d=makeDie();d.position.set(i?1:-1,.55,0);d.rotation.set(.3,.4,.2);group.add(d)}r.render(sc,cam);previews[idx]=r.domElement.toDataURL('image/png');return previews[idx]
  }catch(e){console.warn('Превью нард: Canvas fallback',e);previews[idx]=previewCanvas(sk);return previews[idx]}
- finally{try{if(r)r.dispose()}catch(_){}try{if(group)clearGroup(group)}catch(_){}if(hidden)hidden.remove()}
+ finally{try{if(r){r.dispose();if(r.forceContextLoss)r.forceContextLoss();}}catch(_){}try{if(group)clearGroup(group)}catch(_){}if(hidden)hidden.remove()}
 }
-function open(){root.classList.add('open');$('catalog').style.display='none';if(!renderer&&!sceneFailed)buildScene();setTimeout(()=>{if(renderer){resize();setView(viewTop)}setup()},40)}
-function close(){root.classList.remove('open');$('catalog').style.display=''}
+function ensureScene(attempt=0){
+ if(!root.classList.contains('open'))return;
+ if(host&&host.clientWidth>0&&host.clientHeight>0){
+  if(!renderer&&!sceneFailed)buildScene();
+  if(renderer){resize();setup();setView(viewTop);if(!raf)raf=requestAnimationFrame(frame);}
+  return;
+ }
+ if(attempt<120)requestAnimationFrame(()=>ensureScene(attempt+1));
+ else note('Не удалось определить размер игрового поля. Закройте и снова откройте игру.');
+}
+function open(){
+ root.classList.add('open');
+ $('catalog').style.display='none';
+ requestAnimationFrame(()=>ensureScene(0));
+}
+function close(){
+ root.classList.remove('open');
+ $('catalog').style.display='';
+ if(raf){cancelAnimationFrame(raf);raf=0;}
+}
 function newGame(){mode=$('bg-mode').value;setup();if(mode==='online'||mode==='code'){$('bg-room-modal').classList.add('show');if(mode==='online'){$('bg-room-code').value='';$('bg-room-create').textContent='Создать комнату'}else $('bg-room-code').focus()}}
 function startRoom(){roomCode=$('bg-room-code').value.trim().toUpperCase()||'UMBG-'+Math.random().toString(36).slice(2,7).toUpperCase();$('bg-room-code').value=roomCode;$('bg-room-modal').classList.remove('show');note('Комната '+roomCode+' · ожидаем соперника 8 секунд');if(onlineTimer)clearTimeout(onlineTimer);onlineTimer=setTimeout(()=>{mode='ai';turn=0;setStatus('🤖 Соперник не найден — подключён умный бот');note('Автоматически начата игра против ИИ.');},8000);if(typeof BroadcastChannel!=='undefined'){if(roomChannel)roomChannel.close();roomChannel=new BroadcastChannel('um-backgammon-'+roomCode);roomChannel.onmessage=e=>{if(e.data&&e.data.type==='join'){clearTimeout(onlineTimer);mode='two';note('Соперник подключён в комнате '+roomCode)}}}}
-function bind(){ ['bg-roll','bg-pass','bg-new','bg-view','bg-menu','bg-shop-open','bg-settings','bg-settings-save','bg-sound','bg-room-create','bg-room-join','bg-rules','bg-mode','bg-level','bg-status','bg-help','bg-three','bg-shop-modal','bg-shop-grid','bg-balance','um-choice-backgammon'].forEach(id=>{if(!$(id))throw new Error('Нардовый DOM: отсутствует #'+id)}); $('bg-roll').onclick=roll;$('bg-pass').onclick=()=>{if(!movesForTurn().length){turn=1-turn;state.opening=false;state.headMoves[turn]=0;dice=[];used=[];setStatus('Ход пропущен — нет допустимых ходов');renderDice()}else note('Есть доступные ходы — сначала используйте кости.')};$('bg-new').onclick=newGame;$('bg-view').onclick=toggleView;$('bg-menu').onclick=close;$('bg-shop-open').onclick=()=>{$('bg-shop-modal').classList.add('show');shop()};$('bg-settings').onclick=()=>{$('bg-rules-modal').value=$('bg-rules').value;$('bg-mode-modal').value=$('bg-mode').value;$('bg-settings-modal').classList.add('show')};$('bg-settings-save').onclick=()=>{$('bg-rules').value=$('bg-rules-modal').value;$('bg-mode').value=$('bg-mode-modal').value;$('bg-settings-modal').classList.remove('show');setup()};$('bg-sound').onclick=()=>{sound=!sound;$('bg-sound').textContent=sound?'♫':'♫̸'};$('bg-room-create').onclick=startRoom;$('bg-room-join').onclick=()=>{if(roomChannel)roomChannel.postMessage({type:'join'});$('bg-room-modal').classList.remove('show');clearTimeout(onlineTimer);mode='two';note('Вы вошли в комнату '+$('bg-room-code').value)};document.querySelectorAll('[data-bg-close]').forEach(b=>b.onclick=()=>$(b.dataset.bgClose).classList.remove('show'));$('bg-rules').onchange=setup;$('bg-mode').onchange=()=>{mode=$('bg-mode').value};}
-document.addEventListener('click',e=>{const card=e.target.closest('.game-card');if(!card||card.getAttribute('aria-label')!=='Нарды')return;e.preventDefault();e.stopImmediatePropagation();open()},true);
-$('um-choice-backgammon').onclick=()=>{document.querySelectorAll('#um-online-game-choice').forEach(x=>{x.setAttribute('aria-hidden','true');x.style.display='none'});$('um-friends-modal').classList.remove('show');mode='online';open();$('bg-mode').value='online';newGame()};
-bind();buildScene();window.umBackgammon={open,close,newGame,roll,getState:()=>state};
+function bind(){
+ const wire=(id,handler)=>{try{const el=$(id);if(el)el.addEventListener('click',handler);else console.warn('Нарды: отсутствует кнопка #'+id);}catch(error){console.warn('Нарды: не удалось подключить #'+id,error);}};
+ wire('bg-roll',roll);
+ wire('bg-pass',()=>{try{if(!movesForTurn().length){turn=1-turn;state.opening=false;state.headMoves[turn]=0;dice=[];used=[];setStatus('Ход пропущен — нет допустимых ходов');renderDice();}else note('Есть доступные ходы — сначала используйте кости.');}catch(error){console.warn('Нарды: ошибка пропуска хода',error);}});
+ wire('bg-new',newGame);
+ wire('bg-view',toggleView);
+ wire('bg-menu',close);
+ wire('bg-shop-open',()=>{try{$('bg-shop-modal').classList.add('show');shop();}catch(error){console.warn('Нарды: ошибка магазина',error);note('Магазин не удалось открыть. Проверьте хранилище браузера.');}});
+ wire('bg-settings',()=>{try{$('bg-rules-modal').value=$('bg-rules').value;$('bg-mode-modal').value=$('bg-mode').value;$('bg-settings-modal').classList.add('show');}catch(error){console.warn('Нарды: настройки недоступны',error);}});
+ wire('bg-settings-save',()=>{try{$('bg-rules').value=$('bg-rules-modal').value;$('bg-mode').value=$('bg-mode-modal').value;$('bg-settings-modal').classList.remove('show');setup();}catch(error){console.warn('Нарды: не удалось применить настройки',error);}});
+ wire('bg-sound',()=>{sound=!sound;$('bg-sound').textContent=sound?'♫':'♫̸';});
+ wire('bg-room-create',startRoom);
+ wire('bg-room-join',()=>{try{if(roomChannel)roomChannel.postMessage({type:'join'});$('bg-room-modal').classList.remove('show');clearTimeout(onlineTimer);mode='two';note('Вы вошли в комнату '+$('bg-room-code').value);}catch(error){console.warn('Нарды: ошибка подключения к комнате',error);}});
+ try{document.querySelectorAll('[data-bg-close]').forEach(b=>b.addEventListener('click',()=>{const modal=$(b.dataset.bgClose);if(modal)modal.classList.remove('show');}));}catch(error){console.warn('Нарды: обработчики закрытия окон',error);}
+ try{$('bg-rules').addEventListener('change',()=>{try{setup();}catch(error){console.warn('Нарды: ошибка смены правил',error);}});}catch(error){console.warn('Нарды: обработчик правил',error);}
+ try{$('bg-mode').addEventListener('change',()=>{mode=$('bg-mode').value;});}catch(error){console.warn('Нарды: обработчик режима',error);}
+ wire('um-choice-backgammon',()=>{try{document.querySelectorAll('#um-online-game-choice').forEach(x=>{x.setAttribute('aria-hidden','true');x.style.display='none';});$('um-friends-modal').classList.remove('show');mode='online';open();$('bg-mode').value='online';newGame();}catch(error){console.warn('Нарды: запуск игры с другом',error);}});
+}
+document.addEventListener('click',e=>{try{const target=e.target&&e.target.closest?e.target:null;const card=target&&target.closest('.game-card');if(!card||card.getAttribute('aria-label')!=='Нарды')return;e.preventDefault();e.stopImmediatePropagation();open();}catch(error){console.warn('Нарды: ошибка открытия из каталога',error);}},true);
+try{bind();}catch(error){console.error('Нарды: ошибка подключения интерфейса',error);}
+window.umBackgammon={open,close,newGame,roll,getState:()=>state};
 })();
 </script>
 </body></html>

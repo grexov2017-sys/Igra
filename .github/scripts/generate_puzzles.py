@@ -95,7 +95,7 @@ def draw_scene(im,t,seed):
     x=r.randint(430,740); y=r.randint(260,510); rr=r.randint(2,5)
     d.ellipse((x-rr*2,y-rr*2,x+rr*2,y+rr*2),fill=(255,125,55,35))
     d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=(255,173,85,200))
- elif t==2:
+ elif t in (2,14):
   cx=r.randint(260,510); cy=r.randint(270,430)
   d.ellipse((cx-125,cy-95,cx+125,cy+95),fill=(*p[2],240),outline=(255,222,174,235),width=4)
   d.ellipse((cx+45,cy-125,cx+145,cy-25),fill=(*p[3],245),outline=(255,240,210,230),width=4)
@@ -104,6 +104,14 @@ def draw_scene(im,t,seed):
   for j in range(60):
    x=cx+r.randint(-100,100); y=cy+r.randint(-70,70)
    d.arc((x-18,y-12,x+20,y+18),180,340,fill=(*p[3],r.randint(90,220)),width=2)
+  if t==14:
+   for j in range(13):
+    x=r.randint(55,710); y=r.randint(55,680); rr=r.randint(13,28); col=p[j%4]
+    d.ellipse((x-rr*2,y-rr,x,y+rr),fill=(*col,210),outline=(255,239,210,230),width=2)
+    d.ellipse((x,y-rr,x+rr*2,y+rr),fill=(*p[(j+2)%4],210),outline=(255,239,210,230),width=2)
+    d.line((x,y-rr,x,y+rr),fill=(34,35,48,240),width=4)
+    d.arc((x-8,y-rr-18,x,y-rr+2),180,280,fill=(245,235,204,230),width=2)
+    d.arc((x,y-rr-18,x+8,y-rr+2),260,360,fill=(245,235,204,230),width=2)
  elif t==6:
   for x in (210,555):
    d.ellipse((x-72,490,x+72,635),fill=(12,18,28,255),outline=(218,222,230,240),width=8)

@@ -326,7 +326,8 @@ body.no-fx .petal,body.no-fx #grain{display:none}
 #stage .ct-stat,#stage .um-celted .ct-top{pointer-events:none!important}
 /* Celted fullscreen scene stays below the portal header; only its board and controls accept input. */
 #stage .um-celted{z-index:30!important;pointer-events:none!important}
-#stage .um-celted .ct-boardwrap,#stage .um-celted canvas,#stage .um-celted button{pointer-events:auto!important}
+#stage .um-celted .ct-boardwrap,#stage .um-celted canvas:not(.um-p2-3d-canvas),#stage .um-celted button{pointer-events:auto!important}
+#stage .um-celted .um-p2-3d-canvas{pointer-events:none!important}
 /* The Durak iframe owns its own fixed controls; keep portal chrome out of that input layer. */
 body[data-game="durak"] #top{z-index:auto!important;pointer-events:none!important}
 #top>*+*{margin-left:10px}

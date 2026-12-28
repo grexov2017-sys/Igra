@@ -17,7 +17,7 @@ OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = os.environ.get(
     "WIKIMEDIA_USER_AGENT",
-    "IgraPuzzleBot/1.0 (https://github.com/grexov2017-sys/Igra; puzzle asset downloader)"
+    "IgraPuzzleBot/1.0 (https://github.com/grexov2017-sys/Igra; contact: https://github.com/grexov2017-sys/Igra/issues)"
 )
 COUNT = 1000
 SIZE = (768, 1024)
@@ -114,7 +114,7 @@ def permitted(info):
     meta = info.get("extmetadata") or {}
     license_name = clean_meta((meta.get("LicenseShortName") or {}).get("value", ""))
     normalized = license_name.lower().replace("-", " ").strip()
-    allowed = normalized in {"cc0", "public domain", "cc by", "cc by sa"} or normalized.startswith("cc0 ")
+    allowed = normalized == "public domain" or normalized == "cc0" or normalized.startswith("cc0 ") or re.fullmatch(r"cc by(?: sa)?(?: [0-9.]+)?", normalized) is not None
     if not allowed:
         return None
     mime = (info.get("mime") or "").lower()

@@ -33727,29 +33727,21 @@ s.moveTo(-hw,cy+hh);s.lineTo(hw,cy+hh);s.lineTo(hw,acy+ah);s.lineTo(aw,acy+ah);s
 var g=new T3.ExtrudeGeometry(s,{depth:.038,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2});
 g.translate(0,0,-.019);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function knPed(){var p=baseP();qp(p,.11,.10,.10,.15,6);p.push(V(.155,.195),V(.16,.23),V(.135,.248),V(0,.248));return p;}
-function knBody(H){var s=new T3.Shape();
-s.moveTo(-.170,.248);
-s.quadraticCurveTo(-.248,.372,-.238,.520);
-s.bezierCurveTo(-.226,.690,-.164,.824,-.112,.900);
-s.bezierCurveTo(-.082,.958,-.038,.990,.014,.990);
-s.bezierCurveTo(.104,.986,.172,.922,.242,.862);
-s.bezierCurveTo(.330,.786,.424,.710,.476,.676);
-s.quadraticCurveTo(.510,.652,.500,.622);
-s.quadraticCurveTo(.490,.594,.454,.590);
-s.bezierCurveTo(.394,.578,.332,.592,.286,.570);
-s.bezierCurveTo(.246,.550,.218,.526,.190,.526);
-s.bezierCurveTo(.156,.526,.126,.566,.112,.612);
-s.bezierCurveTo(.142,.520,.166,.444,.164,.382);
-s.quadraticCurveTo(.160,.298,.136,.248);
-s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.168,bevelEnabled:true,bevelThickness:.034,bevelSize:.030,bevelSegments:12,curveSegments:72});
-g.translate(0,0,-.0925);
-var pos=g.attributes.position;
-for(var i=0;i<pos.count;i++){var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),f=1;
-if(x>.14)f=1-.32*Math.min(1,(x-.14)/.36);
-if(x>-.06&&x<.17&&y>.62)f*=1.08;
-pos.setZ(i,z*f);}
-pos.needsUpdate=true;g.scale(H,H,H);g.computeVertexNormals();return g;}
+function knBody(H){
+var path=new T3.CatmullRomCurve3([
+new T3.Vector3(-.105,.285,0),new T3.Vector3(-.205,.365,0),new T3.Vector3(-.218,.505,0),
+new T3.Vector3(-.175,.655,0),new T3.Vector3(-.105,.785,0),new T3.Vector3(-.020,.865,0),
+new T3.Vector3(.105,.858,0),new T3.Vector3(.205,.785,0),new T3.Vector3(.305,.710,0),
+new T3.Vector3(.405,.675,0),new T3.Vector3(.485,.650,0)],false,"catmullrom",.28);
+var radii=[.105,.155,.132,.105,.094,.112,.116,.094,.070,.050,.025];
+var depths=[.112,.145,.116,.092,.090,.105,.108,.090,.072,.060,.036];
+var rings=72,sides=32,frames=path.computeFrenetFrames(rings,false),pos=[],idx=[];
+for(var i=0;i<=rings;i++){var t=i/rings,pt=path.getPointAt(t),u=t*(radii.length-1),k=Math.min(radii.length-2,Math.floor(u)),f=u-k;f=f*f*(3-2*f);
+var rr=radii[k]*(1-f)+radii[k+1]*f,dd=depths[k]*(1-f)+depths[k+1]*f,n=frames.normals[i],bn=frames.binormals[i];
+for(var j=0;j<=sides;j++){var ang=j/sides*Math.PI*2,v=pt.clone().addScaledVector(n,rr*Math.cos(ang)).addScaledVector(bn,dd*Math.sin(ang));pos.push(v.x*H,v.y*H,v.z*H);}}
+for(var i=0;i<rings;i++)for(var j=0;j<sides;j++){var a=i*(sides+1)+j,b=a+sides+1;idx.push(a,b,a+1,b,b+1,a+1);}
+var g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
 function knMane(H){
 /* Грива — плавная объёмная S-образная лента с мягкими волнами, без рубленых зубцов. */
 var s=new T3.Shape();
@@ -33765,6 +33757,10 @@ s.bezierCurveTo(.060,.974,.020,.990,-.018,.972);
 s.closePath();
 var g=new T3.ExtrudeGeometry(s,{depth:.118,bevelEnabled:true,bevelThickness:.026,bevelSize:.022,bevelSegments:12,curveSegments:72});
 g.translate(0,0,-.056);g.scale(H,H,H);g.computeVertexNormals();return g;}
+function knMane(H){
+var c=new T3.CatmullRomCurve3([new T3.Vector3(-.018,.955,.008),new T3.Vector3(-.095,.875,.012),new T3.Vector3(-.170,.760,.012),new T3.Vector3(-.222,.625,.012),new T3.Vector3(-.238,.485,.010),new T3.Vector3(-.202,.345,.008)],false,"catmullrom",.25);
+return new T3.TubeGeometry(c,56,.030*H,12,false);
+}
 function knEar(H){var s=new T3.Shape();
 s.moveTo(-.026,.004);
 s.bezierCurveTo(-.050,.064,-.040,.164,.012,.218);
@@ -33797,11 +33793,11 @@ if(sc)me.scale.set(sc[0],sc[1],sc[2]);head.add(me);return me;}
 put(GEO.n.body,mat,0,0,0);
 /* Rounded breast, S-curve neck core and cheek masses turn the profile into a fully volumetric Staunton carving. */
 /* One continuous sculpted neck-and-chest core; no protruding spherical side lumps. */
-put(GEO.n.volume,mat,-.015,.515,0,-.12,0,[.152,.455,.105]);
+put(GEO.n.volume,mat,-.145,.405,0,-.10,0,[.112,.185,.108]);
 put(GEO.n.mane,mat,0,0,0);
 /* Sculpted cheek, jaw and muzzle give the knight a less flat, carved-horse profile. */
-put(GEO.n.nose,mat,.424,.655,0,0,0,[1.18,.92,1.12]);
-put(GEO.n.nose,mat,.315,.605,0,.10,0,[1.18,.62,1.10]);
+put(GEO.n.nose,mat,.448,.656,0,0,0,[.72,.62,.86]);
+put(GEO.n.nose,mat,.338,.666,0,.10,0,[.78,.52,.78]);
 put(GEO.n.ear,mat,.004,.962,.056,-.30,.16);
 put(GEO.n.ear,mat,.004,.962,-.056,-.30,-.16);
 put(GEO.n.ear,eyeMat,.020,.962,.057,-.30,.16,[.48,.68,.32]);

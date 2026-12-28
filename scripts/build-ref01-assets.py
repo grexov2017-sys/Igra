@@ -15,8 +15,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 def clear():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.armatures, bpy.data.actions):
-        pass
+    # Actions outlive deleted objects. Remove them too, otherwise Blender's
+    # glTF exporter tries to apply the previous rig's bone tracks to the next rig.
+    for action in list(bpy.data.actions):
+        bpy.data.actions.remove(action)
 
 def mat(name, color, metallic=0.0, rough=.45, emission=0.0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True

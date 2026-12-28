@@ -34929,6 +34929,7 @@ async function addFriend(){
  input.value='';renderFriends();notice('Игрок добавлен в друзья');
 }
 function chooseGame(f){friendForRoom=f;$('um-choice-friend').textContent='Соперник: '+f.nick;show('um-friends-modal',false);show('um-online-game-choice',true)}
+async function openMode(g){game=g;friendForRoom=null;if(client){try{const found=await client.from('um_rooms').select('*').eq('game',g).eq('private',false).eq('status','waiting').neq('host',profile.id).order('created_at',{ascending:true}).limit(1).maybeSingle();if(!found.error&&found.data){await joinRoom(found.data.code,g);return}}catch(e){console.warn('Matchmaking lookup:',e)}}await createRoom(g,null)}
 function joinPrompt(g){game=g;$('um-join-code').value='';show('um-online-join',true);setTimeout(()=>$('um-join-code').focus(),80)}
 function code(){return 'UM-'+random(6)}
 function startGame(g,color,bot){
@@ -34981,7 +34982,7 @@ async function createRoom(g,f){
  if(f&&f.bot){room={code:'BOT-'+random(4),backend:'local',host:true};startGame(g,'w',true);notice('Партия против '+f.nick+' начинается!');return}
  const c=code();fallback=false;waiting=true;active=true;
  let backend='local',row=null;
- if(client){try{const r=await client.from('um_rooms').insert({id:c,game:g,code:c,host:profile.id,host_name:profile.nick,status:'waiting',private:true,state:{moves:[]},turn:'host',version:0}).select('*').single();if(!r.error){backend='supabase';row=r.data}else console.warn('Room create:',r.error)}catch(e){console.warn('Room create:',e)}}
+ if(client){try{const r=await client.from('um_rooms').insert({id:c,game:g,code:c,host:profile.id,host_name:profile.nick,status:'waiting',private:!!f,state:{moves:[]},turn:'host',version:0}).select('*').single();if(!r.error){backend='supabase';row=r.data}else console.warn('Room create:',r.error)}catch(e){console.warn('Room create:',e)}}
  localRooms[c]={code:c,game:g,host:profile.id,hostName:profile.nick,status:'waiting',state:{moves:[]},createdAt:Date.now()};write('um_local_rooms_v1',localRooms);
  startGame(g,'w',false);connectRoom(c,backend,true,row);waitPanel(c);
  if(f&&!f.bot){const old=dmFriend;dmFriend=f;await sendDM('',{code:c,game:g});dmFriend=old;if(client)client.from('chesspro_invites').insert({from_pid:profile.id,to_pid:f.id,tc:g,color:'w',status:'pending',room_id:c}).then(()=>{})}
@@ -35027,7 +35028,7 @@ function initPresence(){
  presence.subscribe(async st=>{if(st==='SUBSCRIBED'){await presence.track({pid:profile.id,nick:profile.nick,online_at:new Date().toISOString()});publishProfile()}});
  setInterval(pollInvites,6000);pollInvites();
 }
-window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},openFriends:openFriends,openMode:g=>createRoom(g,null),joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
+window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},openFriends:openFriends,openMode:openMode,joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
 $('um-profile-nick').addEventListener('change',e=>setNick(e.target.value));
 $('um-back').addEventListener('click',()=>{if(active)closeRoom()});$('ck-back').addEventListener('click',()=>{if(active)closeRoom()});
 $('um-copy-profile').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(profile.id).then(()=>notice('Код профиля скопирован')).catch(()=>notice(profile.id));else notice(profile.id)};

@@ -45,11 +45,22 @@ const gameParty2Three=read("engines/game-party2-3d.js").replace("__UM_THREE_MODU
 const gameParty3Three=read("engines/game-party3-3d.js").replace("__UM_THREE_MODULE_URL__",threeModuleDataUrl);
 const unifiedSceneEngine=read("engines/unified-scene-engine.js").replace("threeModuleUrl:null","threeModuleUrl:"+JSON.stringify(threeModuleDataUrl)).replace(/<\/script/gi,"<\\/script");
 const braincoinSvg="data:image/svg+xml;base64,"+Buffer.from(read("assets/images/braincoin.svg"),"utf8").toString("base64");
-const ref01Loader=read("games/vendor/ref01-three-gltf.iife.js").replace(/<\\/script/gi,"<\\\\/script");
-const ref01Runtime=read("engines/ref01-welcome.js").replace(/<\\/script/gi,"<\\\\/script");
-const ref01Models={};
-for(const modelName of ["santa_sleigh_team","winter_village_env","welcome_sign_mascot"])ref01Models[modelName]=fs.readFileSync(path.join(root,"assets/models/"+modelName+".glb")).toString("base64");
-const ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\\n'+ref01Loader+'\\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\\n'+ref01Runtime+'\\n</script>';
+const ref01LoaderPath=path.join(root,"games/vendor/ref01-three-gltf.iife.js");
+const ref01RuntimePath=path.join(root,"engines/ref01-welcome.js");
+const ref01ModelNames=["santa_sleigh_team","winter_village_env","welcome_sign_mascot"];
+const ref01ModelPaths=ref01ModelNames.map(name=>path.join(root,"assets/models/"+name+".glb"));
+const ref01AssetsReady=fs.existsSync(ref01LoaderPath)&&fs.existsSync(ref01RuntimePath)&&ref01ModelPaths.every(p=>fs.existsSync(p));
+let ref01Bootstrap="";
+if(ref01AssetsReady){
+ const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/<\\/script/gi,"<\\\\/script");
+ const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\\/script/gi,"<\\\\/script");
+ const ref01Models={};
+ ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
+ ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\\n'+ref01Loader+'\\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\\n'+ref01Runtime+'\\n</script>';
+ console.log("REF-01 standalone assets embedded (loader + 3 GLB models).");
+}else{
+ console.log("REF-01 assets not generated yet; skipping optional loader, runtime and GLB embedding.");
+}
 
 const braincoinEngine=read("engines/braincoin-engine.js").replace(/assets\/images\/braincoin\.svg/g,braincoinSvg).replace(/<\/script/gi,"<\\/script");
 replaceOne(/<link\b[^>]*href=["']portal\/portal-shell\.css["'][^>]*>/i,'<style data-um-bundle="portal-shell.css">\n'+css+'\n</style>',"portal stylesheet");

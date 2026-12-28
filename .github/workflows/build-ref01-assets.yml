@@ -40,6 +40,7 @@ jobs:
         run: |
           BLENDER_PY=$(blender -b --python-expr "import sys; print(sys.executable)" | grep -E '^/' | tail -n1)
           test -n "$BLENDER_PY"
+          "$BLENDER_PY" -m ensurepip --upgrade || true
           "$BLENDER_PY" -m pip install --break-system-packages --no-cache-dir numpy
 
       - name: Build standalone Three.js r160 + GLTFLoader IIFE bundle

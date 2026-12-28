@@ -33706,43 +33706,41 @@ function knPed(){var p=baseP();qp(p,.11,.10,.10,.15,6);p.push(V(.155,.195),V(.16
 function knBody(H){var s=new T3.Shape();
 s.moveTo(-.170,.248);
 s.quadraticCurveTo(-.248,.372,-.238,.520);
-s.quadraticCurveTo(-.206,.706,-.132,.812);
-s.quadraticCurveTo(-.118,.872,-.100,.906);
-s.quadraticCurveTo(-.070,.964,-.020,.986);
-s.quadraticCurveTo(.020,.988,.058,.976);
-s.quadraticCurveTo(.126,.952,.152,.930);
-s.quadraticCurveTo(.300,.812,.440,.700);
-s.quadraticCurveTo(.482,.672,.496,.646);
-s.quadraticCurveTo(.506,.612,.474,.596);
-s.quadraticCurveTo(.430,.584,.382,.582);
-s.quadraticCurveTo(.350,.582,.316,.584);
-s.quadraticCurveTo(.286,.548,.252,.530);
-s.quadraticCurveTo(.186,.542,.140,.586);
-s.quadraticCurveTo(.108,.616,.104,.640);
-s.quadraticCurveTo(.176,.520,.172,.420);
-s.quadraticCurveTo(.166,.320,.136,.248);
+s.bezierCurveTo(-.226,.690,-.164,.824,-.112,.900);
+s.bezierCurveTo(-.082,.958,-.038,.990,.014,.990);
+s.bezierCurveTo(.104,.986,.172,.922,.242,.862);
+s.bezierCurveTo(.330,.786,.424,.710,.476,.676);
+s.quadraticCurveTo(.510,.652,.500,.622);
+s.quadraticCurveTo(.490,.594,.454,.590);
+s.bezierCurveTo(.394,.578,.332,.592,.286,.570);
+s.bezierCurveTo(.246,.550,.218,.526,.190,.526);
+s.bezierCurveTo(.156,.526,.126,.566,.112,.612);
+s.bezierCurveTo(.142,.520,.166,.444,.164,.382);
+s.quadraticCurveTo(.160,.298,.136,.248);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.185,bevelEnabled:true,bevelThickness:.024,bevelSize:.022,bevelSegments:7,curveSegments:36});
+var g=new T3.ExtrudeGeometry(s,{depth:.185,bevelEnabled:true,bevelThickness:.030,bevelSize:.026,bevelSegments:7,curveSegments:36});
 g.translate(0,0,-.0925);
 var pos=g.attributes.position;
 for(var i=0;i<pos.count;i++){var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),f=1;
-if(x>.14)f=1-.40*Math.min(1,(x-.14)/.34);
-if(x>-.06&&x<.17&&y>.62)f*=1.10;
+if(x>.14)f=1-.32*Math.min(1,(x-.14)/.36);
+if(x>-.06&&x<.17&&y>.62)f*=1.08;
 pos.setZ(i,z*f);}
 pos.needsUpdate=true;g.scale(H,H,H);g.computeVertexNormals();return g;}
-function knMane(H){var s=new T3.Shape();
-s.moveTo(-.020,.986);
-s.bezierCurveTo(-.112,.918,-.194,.790,-.238,.646);
-s.bezierCurveTo(-.282,.502,-.274,.368,-.198,.252);
-s.bezierCurveTo(-.132,.344,-.108,.446,-.124,.548);
-s.bezierCurveTo(-.052,.474,.006,.382,.036,.286);
-s.bezierCurveTo(.112,.410,.120,.548,.088,.662);
-s.bezierCurveTo(.174,.590,.226,.494,.246,.402);
-s.bezierCurveTo(.278,.548,.254,.682,.196,.794);
-s.bezierCurveTo(.140,.900,.060,.968,-.020,.986);
+function knMane(H){
+/* Грива — плавная объёмная S-образная лента с мягкими волнами, без рубленых зубцов. */
+var s=new T3.Shape();
+s.moveTo(-.018,.972);
+s.bezierCurveTo(-.070,.946,-.094,.884,-.122,.824);
+s.bezierCurveTo(-.158,.748,-.204,.690,-.228,.602);
+s.bezierCurveTo(-.258,.500,-.254,.396,-.206,.292);
+s.bezierCurveTo(-.192,.264,-.166,.250,-.138,.254);
+s.bezierCurveTo(-.164,.336,-.174,.424,-.154,.512);
+s.bezierCurveTo(-.132,.622,-.080,.708,-.040,.790);
+s.bezierCurveTo(.004,.874,.044,.930,.096,.944);
+s.bezierCurveTo(.060,.974,.020,.990,-.018,.972);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:7,curveSegments:32});
-g.translate(0,0,-.0575);g.scale(H,H,H);g.computeVertexNormals();return g;}
+var g=new T3.ExtrudeGeometry(s,{depth:.112,bevelEnabled:true,bevelThickness:.022,bevelSize:.018,bevelSegments:7,curveSegments:36});
+g.translate(0,0,-.056);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function knEar(H){var s=new T3.Shape();
 s.moveTo(-.026,.004);
 s.bezierCurveTo(-.050,.064,-.040,.164,.012,.218);
@@ -33768,7 +33766,7 @@ return GEO;}
 function buildKnight(H,mat,eyeMat,disp){buildGeo();
 var g=new T3.Group();
 var ped=new T3.Mesh(GEO.n.pedestal,mat);ped.castShadow=ped.receiveShadow=true;g.add(ped);
-var head=new T3.Group();head.rotation.y=Math.PI/2;g.add(head);
+var head=new T3.Group();head.rotation.y=-Math.PI/2;g.add(head);
 function put(geo,m,x,y,z,rz,rx,sc){var me=new T3.Mesh(geo,m);me.visible=true;me.castShadow=me.receiveShadow=true;
 me.position.set(x*H,y*H,z*H);if(rz)me.rotation.z=rz;if(rx)me.rotation.x=rx;
 if(sc)me.scale.set(sc[0],sc[1],sc[2]);head.add(me);return me;}
@@ -34002,7 +34000,7 @@ g.userData.slit={p1:p1,p2:p2,cy:.63*H,t:.05};}
 else if(it.t===5){add(GEO[5][0],mat);
 for(var k=0;k<8;k++){var a=k*Math.PI/4,bl=add(GEO.ball,mat);bl.position.set(Math.cos(a)*.155*H,.845*H,Math.sin(a)*.155*H);}}
 else{add(GEO[6][0],mat);add(GEO[6][1],mat);}}
-g.name="chess-piece-"+String(it.id);g.visible=true;g.rotation.y=it.color==="w"?0:Math.PI;
+g.name="chess-piece-"+String(it.id);g.visible=true;g.rotation.y=Number.isFinite(it.rotationY)?it.rotationY:(it.color==="w"?0:Math.PI);
 var sq=it.r*16+it.f,w=world(sq);g.position.set(w.x,0,w.z);
 g.userData.chessId=String(it.id);g.userData.chessType=it.t;g.userData.chessColor=it.color;g.userData.sq=sq;g.userData.disp=disp;g.userData.fade=1;g.userData.moving=false;
 var bmm=MAT.blob.clone();disp.push(bmm);
@@ -34032,7 +34030,7 @@ g.position.y=y0*(1-e)+Math.sin(Math.PI*e)*h;},function(){g.position.set(w.x,0,w.
 function pieces(){if(!st.ready)return;var next=Object.create(null),i,it,id;
 for(i=0;i<st.list.length;i++){it=st.list[i];next[it.id]=it;}
 function safeSpawn(piece,delay,pop){try{spawn(piece,delay,pop);}catch(error){var entry={id:piece&&piece.id,type:piece&&piece.t,color:piece&&piece.color,message:String(error&&error.stack||error)};st.errors.push(entry);if(win.console&&win.console.error)win.console.error("Chess3D: failed to build piece",entry);}}
-for(id in st.pieces){var rec=st.pieces[id];if(!next[id]){drop(rec,true);continue;}var n=next[id];if(n.t!==rec.t||n.color!==rec.color){drop(rec,false);safeSpawn(n,0,true);continue;}var ns=n.r*16+n.f;if(ns!==rec.sq)arc(rec,ns);}
+for(id in st.pieces){var rec=st.pieces[id];if(!next[id]){drop(rec,true);continue;}var n=next[id];if(n.t!==rec.t||n.color!==rec.color){drop(rec,false);safeSpawn(n,0,true);continue;}if(Number.isFinite(n.rotationY))rec.g.rotation.y=n.rotationY;var ns=n.r*16+n.f;if(ns!==rec.sq)arc(rec,ns);}
 var k=0;for(id in next){if(!st.pieces[id]){it=next[id];safeSpawn(it,st.first?k*16:0,!st.first);k++;}}
 st.first=false;st.fxDirty=true;}
 function fx(){if(!st.ready)return;while(fxG.children.length)fxG.remove(fxG.children[0]);
@@ -34119,7 +34117,7 @@ function visibility(){if(doc.hidden){if(st.raf){cancelAnimationFrame(st.raf);st.
 doc.addEventListener("visibilitychange",visibility);
 init();
 return{mode:"3d",root:root,
-render:function(list){var src=Array.isArray(list)?list:[],next=[],seen=Object.create(null),typeNames={p:1,pawn:1,r:4,rook:4,n:2,knight:2,b:3,bishop:3,q:5,queen:5,k:6,king:6},colorNames={w:"w",white:"w",b:"b",black:"b"};st.errors=[];for(var i=0;i<src.length;i++){var p=src[i];if(!p)continue;var r=Number(p.r),f=Number(p.f);if((!Number.isInteger(r)||!Number.isInteger(f))&&Number.isInteger(Number(p.sq))){r=Number(p.sq)>>4;f=Number(p.sq)&15;}if(!Number.isInteger(r)||!Number.isInteger(f)||r<0||r>7||f<0||f>7){var badPos={index:i,id:p.id,message:"Invalid board coordinates",r:p.r,f:p.f,sq:p.sq};st.errors.push(badPos);if(win.console&&win.console.error)win.console.error("Chess3D: invalid piece coordinates",badPos);continue;}var rawType=p.t!=null?p.t:(p.type!=null?p.type:p.piece),type=Number(rawType);if(!Number.isInteger(type)||type<1||type>6){var key=String(rawType==null?"":rawType).toLowerCase();type=typeNames[key]||0;}var rawColor=String(p.color!=null?p.color:p.side||"").toLowerCase(),color=colorNames[rawColor]||null;if(!type||!color){var badType={index:i,id:p.id,type:rawType,color:rawColor,message:"Unknown chess piece type or color"};st.errors.push(badType);if(win.console&&win.console.error)win.console.error("Chess3D: unsupported piece descriptor",badType);continue;}var id=p.id==null?(color+":"+r+":"+f):String(p.id);if(seen[id]){var duplicate={index:i,id:id,message:"Duplicate piece id; assigned a unique recovery id"};st.errors.push(duplicate);if(win.console&&win.console.error)win.console.error("Chess3D: duplicate piece id",duplicate);id=id+"#"+i;}seen[id]=1;next.push({id:id,r:r,f:f,t:type,color:color});}st.list=next;if(st.ready)pieces();},
+render:function(list){var src=Array.isArray(list)?list:[],next=[],seen=Object.create(null),typeNames={p:1,pawn:1,r:4,rook:4,n:2,knight:2,b:3,bishop:3,q:5,queen:5,k:6,king:6},colorNames={w:"w",white:"w",b:"b",black:"b"};st.errors=[];for(var i=0;i<src.length;i++){var p=src[i];if(!p)continue;var r=Number(p.r),f=Number(p.f);if((!Number.isInteger(r)||!Number.isInteger(f))&&Number.isInteger(Number(p.sq))){r=Number(p.sq)>>4;f=Number(p.sq)&15;}if(!Number.isInteger(r)||!Number.isInteger(f)||r<0||r>7||f<0||f>7){var badPos={index:i,id:p.id,message:"Invalid board coordinates",r:p.r,f:p.f,sq:p.sq};st.errors.push(badPos);if(win.console&&win.console.error)win.console.error("Chess3D: invalid piece coordinates",badPos);continue;}var rawType=p.t!=null?p.t:(p.type!=null?p.type:p.piece),type=Number(rawType);if(!Number.isInteger(type)||type<1||type>6){var key=String(rawType==null?"":rawType).toLowerCase();type=typeNames[key]||0;}var rawColor=String(p.color!=null?p.color:p.side||"").toLowerCase(),color=colorNames[rawColor]||null;if(!type||!color){var badType={index:i,id:p.id,type:rawType,color:rawColor,message:"Unknown chess piece type or color"};st.errors.push(badType);if(win.console&&win.console.error)win.console.error("Chess3D: unsupported piece descriptor",badType);continue;}var id=p.id==null?(color+":"+r+":"+f):String(p.id);if(seen[id]){var duplicate={index:i,id:id,message:"Duplicate piece id; assigned a unique recovery id"};st.errors.push(duplicate);if(win.console&&win.console.error)win.console.error("Chess3D: duplicate piece id",duplicate);id=id+"#"+i;}seen[id]=1;next.push({id:id,r:r,f:f,t:type,color:color,rotationY:Number.isFinite(p.rotationY)?p.rotationY:(color==="w"?0:Math.PI)});}st.list=next;if(st.ready)pieces();},
 clearMarks:function(){st.marks={};st.dots=[];st.fxDirty=true;},
 mark:function(arr,c){for(var i=0;i<arr.length;i++)st.marks[arr[i]]=c;st.fxDirty=true;},
 dots:function(arr){st.dots=arr||[];st.fxDirty=true;},
@@ -34165,7 +34163,7 @@ function buildList(board,flipped){
  var out=[];
  for(i=0;i<64;i++){var p=cur[i];if(p===".")continue;if(!nextIds[i])nextIds[i]="chess-piece-"+(++serial);
   var r=7-(i>>3),f=i&7;if(flipped){r=7-r;f=7-f;}
-  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide});
+  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide,rotationY:(pieceSide==="w"?(flipped?Math.PI:0):(flipped?0:Math.PI))});
  }
  previous=cur.slice();ids=nextIds;return out;
 }

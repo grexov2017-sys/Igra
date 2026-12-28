@@ -101,7 +101,7 @@ while((bodyMatch=bodyCloseRe.exec(html))){
 }
 if(bodyClose<0)throw new Error("Standalone HTML closing </body> tag outside raw-text elements is missing");
 html=html.slice(0,bodyClose)+ref01Bootstrap+String.fromCharCode(10)+html.slice(bodyClose);
-console.log("REF01_BOOTSTRAP_PREFIX",JSON.stringify(ref01Loader.slice(0,32)),"NEWLINE",JSON.stringify(ref01Nl));
+
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

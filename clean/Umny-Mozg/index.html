@@ -35632,7 +35632,7 @@ function piecePath(p){
 function drawPuzzlePiece(p,target=ctx,atX=p.x,atY=p.y,scale=1){
  const path=piecePath(p);target.save();target.translate(atX+p.w*scale/2,atY+p.h*scale/2);target.scale(scale,scale);target.rotate(p.rot*Math.PI/2);target.translate(-p.w/2,-p.h/2);
  target.save();target.shadowColor='rgba(0,0,0,.32)';target.shadowBlur=6;target.shadowOffsetX=2;target.shadowOffsetY=3;target.fillStyle='#17334c';target.fill(path);target.restore();
- target.save();target.clip(path);target.drawImage(image,p.sx,p.sy,768/grid,768/grid,0,0,p.w,p.h);if(underlay&&!p.placed){target.fillStyle='rgba(230,245,255,.25)';target.fillRect(0,0,p.w,p.h)}target.restore();
+ target.save();target.clip(path);const sourceCell=768/grid,bleed=sourceCell*.24,sx=Math.max(0,p.sx-bleed),sy=Math.max(0,p.sy-bleed),ex=Math.min(768,p.sx+sourceCell+bleed),ey=Math.min(768,p.sy+sourceCell+bleed),dx=-(p.sx-sx)/sourceCell*p.w,dy=-(p.sy-sy)/sourceCell*p.h;target.drawImage(image,sx,sy,ex-sx,ey-sy,dx,dy,(ex-sx)/sourceCell*p.w,(ey-sy)/sourceCell*p.h);if(underlay&&!p.placed){target.fillStyle='rgba(230,245,255,.25)';target.fillRect(0,0,p.w,p.h)}target.restore();
  target.save();target.lineJoin='round';target.lineCap='round';target.strokeStyle='rgba(5,17,29,.26)';target.lineWidth=4;target.translate(1.2,1.5);target.stroke(path);target.strokeStyle='rgba(255,250,225,.78)';target.lineWidth=2;target.translate(-1.3,-1.7);target.stroke(path);target.restore();
  if(p===drag){target.save();target.shadowColor='#ffd36d';target.shadowBlur=15;target.strokeStyle='#ffe29a';target.lineWidth=2.2;target.stroke(path);target.restore()}
  target.restore()

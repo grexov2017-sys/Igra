@@ -581,6 +581,25 @@ board.appendChild(ghost);
  var credits=E("div");credits.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px;font-size:11px";catalogBox.appendChild(credits);
  function showCredits(item){credits.innerHTML="";if(!item)return;var author=E("span");author.textContent="Автор: "+(item.creator||"не указан");credits.appendChild(author);if(item.creatorUrl){var profile=E("a");profile.href=item.creatorUrl;profile.target="_blank";profile.rel="noopener noreferrer";profile.textContent="Профиль автора";profile.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(profile);} [{label:"Источник",url:item.sourceUrl},{label:"Лицензия "+item.license,url:item.licenseUrl}].forEach(function(link){if(!link.url)return;var a=E("a");a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=link.label;a.style.cssText="color:#22d3ee;text-decoration:underline";credits.appendChild(a);});}
  gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px";catalogBox.appendChild(gallery);c.appendChild(catalogBox);
+ function activatePuzzleWorkspace(item){
+  if(!item)return;
+  c.setAttribute("data-jigsaw-fullscreen","true");
+  c.style.cssText="position:fixed!important;inset:0!important;z-index:10020!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)!important;box-sizing:border-box!important;overflow:hidden!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;background:radial-gradient(ellipse at 50% 0%,#284b6a,#10243a 70%,#071523)!important;";
+  workspace.style.cssText="position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:none;aspect-ratio:auto;margin:6px auto;touch-action:none;user-select:none;overflow:hidden";
+  board.style.cssText="position:absolute;left:0;top:0;width:min(78vw,calc(100dvh - 150px));height:min(78vw,calc(100dvh - 150px));max-width:100%;max-height:100%;aspect-ratio:1;border:2px solid #d6a84d;border-radius:10px;overflow:hidden;background:linear-gradient(145deg,#fff3d4,#d8c29a);box-shadow:0 8px 22px #0008";
+  tray.style.cssText="position:absolute;left:calc(min(78vw,100dvh - 150px) + 10px);right:0;top:0;bottom:0;width:auto;height:auto;min-width:0;border:1px solid #d6a84d;border-radius:12px;background:radial-gradient(#d5b77c 1px,transparent 1px),linear-gradient(145deg,#6b4828,#3c281c);background-size:12px 12px,auto;overflow:auto";
+  pieceLayer.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:visible";
+  settingsBox.style.display="none";actions.style.display="none";catalogBox.style.display="none";
+  var bar=E("div");bar.setAttribute("data-jigsaw-topbar","true");bar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-height:42px;color:#fff;font-weight:800";
+  var back=gameBtn("← Альбом",function(){S.image=null;S.imageIndex=-1;S.completed=false;c.removeAttribute("data-jigsaw-fullscreen");draw(S);});
+  back.style.cssText="min-height:40px;padding:7px 12px;background:linear-gradient(145deg,#9d342a,#5c1715);border:2px solid #e8bd62;color:#fff;border-radius:10px";
+  var heading=E("span");heading.textContent=item.title+" · "+S.n*S.n+" деталей";heading.style.cssText="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+  bar.appendChild(back);bar.appendChild(heading);c.insertBefore(bar,c.firstChild);
+  var compact=E("div","chips");compact.setAttribute("data-jigsaw-compact-status","true");compact.style.cssText="flex:0 0 auto;margin:2px 0;color:#fff";
+  compact.appendChild(moveLabel);compact.appendChild(groupLabel);c.insertBefore(compact,workspace);
+  info.style.display="none";
+  rebuild();
+ }
  function loadCatalog(){
   if(!catalog||typeof catalog.collectTheme!=="function"){catalogStatus.textContent="Каталог иллюстраций недоступен. Проверь подключение к игровому серверу; без реального изображения сборка не запускается.";return;}
   catalogStatus.textContent="Подготавливаю локальную коллекцию из 1 000 оригинальных иллюстраций…";gallery.innerHTML="";
@@ -597,7 +616,7 @@ board.appendChild(ghost);
     caption.textContent=(unlocked?"":"🔒 ")+item.title;caption.style.cssText="font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
     credit.textContent=item.creator+" · "+item.license;credit.style.cssText="font-size:10px;color:#93a1c9;overflow-wrap:anywhere";
     card.appendChild(thumb);card.appendChild(caption);card.appendChild(credit);
-    card.addEventListener("click",function(){if(!unlocked)return;S.imageIndex=index;S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;S.history=[];S.redo=[];setPuzzleImage(item);showCredits(item);moveLabel.textContent="Перемещений: 0";paintPieces();Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";catalogStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license+" · "+item.width+"×"+item.height;});
+    card.addEventListener("click",function(){if(!unlocked)return;S.imageIndex=index;S.a=jigsawShuffle(S.n);S.pieces=jigsawCreatePieces(S.n,S.a,S.rotation);S.moves=0;S.completed=false;S.history=[];S.redo=[];setPuzzleImage(item);showCredits(item);moveLabel.textContent="Перемещений: 0";paintPieces();activatePuzzleWorkspace(item);Array.from(gallery.children).forEach(function(x){x.style.borderColor="#26345e";});card.style.borderColor="#22d3ee";catalogStatus.textContent="Выбрано: "+item.title+" · "+item.creator+" · "+item.license+" · "+item.width+"×"+item.height;});
     gallery.appendChild(card);
    });
    progress=jigsawThemeProgress(activeTheme);var total=typeof catalog.getUniqueCount==="function"?catalog.getUniqueCount():catalog.getCount(),open=Math.min(progress.unlocked,items.length);

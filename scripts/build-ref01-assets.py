@@ -195,7 +195,7 @@ def sign():
         else: o.parent=rig
         o.select_set(True)
     rig.animation_data_create(); rig.animation_data.action=bpy.data.actions.new("Mascot halo pulse")
-    key_pose(rig,"brain_bob",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)],"Mascot gentle bob")
+    key_pose(rig,"brain_bob",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)])
     export(OUT/"welcome_sign_mascot.glb")
 
 def main():

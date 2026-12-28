@@ -57,7 +57,7 @@ if(ref01AssetsReady){
  const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\/script/gi,"<\\/script");
  const ref01Models={};
  ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
- ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\\n'+ref01Loader+'\\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\\n'+ref01Runtime+'\\n</script>';
+ ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\n'+ref01Loader+'\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\n'+ref01Runtime+'\n</script>';
  console.log("REF-01 standalone assets embedded (loader + 3 GLB models).");
 }else{
  console.log("REF-01 assets not generated yet; skipping optional loader, runtime and GLB embedding.");
@@ -88,7 +88,7 @@ replaceOne(/<script\b[^>]*src=["\']engines\/unified-scene-engine\.js["\'][^>]*>\
 replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-board-3d.js\">\n"+gameBoard3d+"\n</script>","Game board Three.js r160 engine"); 
 replaceOne(/<script\b[^>]*src=["']engines\/game-party2-3d\.js["'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party2-3d.js\">\n"+gameParty2Three+"\n</script>","Party 2 Three.js r160 engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/game-party3-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party3-3d.js\">\n"+gameParty3Three+"\n</script>","Party 3 Three.js r160 engine");
-html=html.replace("</body>",()=>ref01Bootstrap+"\\n</body>");
+html=html.replace("</body>",()=>ref01Bootstrap+"\n</body>");
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

@@ -8,6 +8,7 @@ on:
       - "assets/**"
       - "engines/ref01-welcome.js"
       - "scripts/build-standalone.cjs"
+      - "scripts/verify-inline-scripts.cjs"
       - ".github/workflows/build-ref01-assets.yml"
   workflow_dispatch:
 

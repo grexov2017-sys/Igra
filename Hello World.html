@@ -10264,7 +10264,7 @@ function visibility(){if(doc.hidden){if(st.raf){cancelAnimationFrame(st.raf);st.
 doc.addEventListener("visibilitychange",visibility);
 need(function(ok){if(st.dead)return;if(!ok){fail("Не удалось загрузить 3D-движок (CDN)");return;}init();});
 return{mode:"3d",root:root,
-render:function(list){st.list=list||[];if(st.ready)pieces();},
+render:function(list){var src=Array.isArray(list)?list:[],next=[],seen={};for(var i=0;i<src.length;i++){var p=src[i];if(!p)continue;var r=Number(p.r),f=Number(p.f);if((!Number.isInteger(r)||!Number.isInteger(f))&&Number.isInteger(Number(p.sq))){r=Number(p.sq)>>4;f=Number(p.sq)&15;}if(!Number.isInteger(r)||!Number.isInteger(f)||r<0||r>7||f<0||f>7)continue;var id=p.id==null?(String(p.color||"w")+":"+r+":"+f):String(p.id);if(seen[id])continue;seen[id]=1;next.push({id:id,r:r,f:f,t:p.t,color:p.color});}st.list=next;if(st.ready)pieces();},
 clearMarks:function(){st.marks={};st.dots=[];st.fxDirty=true;},
 mark:function(arr,c){for(var i=0;i<arr.length;i++)st.marks[arr[i]]=c;st.fxDirty=true;},
 dots:function(arr){st.dots=arr||[];st.fxDirty=true;},

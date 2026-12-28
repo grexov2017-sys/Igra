@@ -111,3 +111,5 @@ assert.ok(engine.includes("camera.left=-halfW")&&engine.includes("camera.top=hal
 console.log("Party 2 Three.js r160 contract: 10 subject-specific scenes, procedural PBR textures, live state adapters, teardown and offline builder wiring.");
 
 // Regression coverage for measurable normal-flow hosts in the Sokoban and Maze mobile scenes.
+
+assert.match(engine,/if\(kind==="celted"\)\{var nodes=target\?Array\.prototype\.slice\.call\(target\.children\)/,"Celtic 3D host hides the legacy 2D canvas and sibling grid layers");

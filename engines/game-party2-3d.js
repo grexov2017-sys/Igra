@@ -32,7 +32,7 @@ function hideNodes(kind,S,target){
  if(kind==="snake")return S&&S.ui&&S.ui.cv?[S.ui.cv]:[];
  if(kind==="block"){if(S&&S.ui&&S.ui.wrap&&target===S.ui.wrap)return S.ui.grid&&S.ui.grid.isConnected?[S.ui.grid]:[];return S&&S.ui&&S.ui.grid&&target===S.ui.grid?Array.prototype.slice.call(S.ui.grid.children):[];}
  if(kind==="tetris")return S&&S.ui&&S.ui.grid&&target===S.ui.grid?Array.prototype.slice.call(S.ui.grid.children):S&&S.ui.grid?[S.ui.grid]:[];
- if(kind==="celted")return S&&S.canvas?[S.canvas]:[];
+ if(kind==="celted"){var nodes=target?Array.prototype.slice.call(target.children).filter(function(n){return !n.hasAttribute("data-um-p2-host");}):[];if(S&&S.canvas&&nodes.indexOf(S.canvas)<0)nodes.push(S.canvas);return nodes;}
  return target?Array.prototype.slice.call(target.children).filter(function(n){return !n.hasAttribute("data-um-p2-host");}):[];
 }
 function normalize(kind,S){

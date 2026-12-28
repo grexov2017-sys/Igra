@@ -32,3 +32,7 @@ assert.ok(engine.includes("camera.up.set(0,0,-1)")&&engine.includes("camera.posi
 assert.ok(!engine.includes("new T.PerspectiveCamera("),"board scenes must not use a tilted perspective camera");
 assert.ok(engine.includes("camera.left=-halfW")&&engine.includes("camera.top=halfH"),"board camera frustum must fit portrait and landscape viewports");
 console.log("Game board 3D engine contracts passed: seven subject scenes, five procedural materials, animated raycast input and offline Three.js r160.");
+
+assert.match(engine,/TEXT_2D_GAMES=\["cross","wordle","cryptogram","sudoku","nono"/,"text and numeric 2D games are explicitly excluded from 3D board overlays");
+assert.match(engine,/if\(TEXT_2D_GAMES\.indexOf\(kind\)>=0\)return null/);
+assert.match(engine,/Array\.from\(board\.children\)\.forEach/,"3D overlay must hide all native board children so the 2D grid is not visible underneath");

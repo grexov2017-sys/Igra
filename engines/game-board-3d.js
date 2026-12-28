@@ -4,6 +4,7 @@ var THREE_URL="__UM_THREE_MODULE_URL__";
 if(THREE_URL==="__UM_THREE_MODULE_URL__")THREE_URL=new URL("../games/vendor/three.module.js",document.currentScript.src).href;
 root.UM_THREE_MODULE_URL=THREE_URL;
 var kinds=["chess","checkers","backgammon","solitaire","mines","sea","p15"];
+var TEXT_2D_GAMES=["cross","wordle","cryptogram","sudoku","nono","wordsearch","anagram","rebus","riddles","bulls","quiz","schulte","stroop"];
 var textureCache=new Map();
 function canvasTexture(T,kind){
  if(textureCache.has(kind))return textureCache.get(kind);
@@ -135,6 +136,7 @@ function mount(host,kind,onCell,options){
  return import(THREE_URL).then(function(T){if(!T||T.REVISION!=="160")throw new Error("Three.js r160 is required");return createScene(T,host,kind,onCell,options);});
 }
 function makeOverlay(kind,S,board,state,onCell,options){
+ if(TEXT_2D_GAMES.indexOf(kind)>=0)return null;
  if(!board||!board.isConnected)return null;
  var old=S.__um3dOverlay;
  if(old&&(old.board!==board||!old.host.isConnected)){old.destroy();old=null;}

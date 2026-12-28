@@ -33812,7 +33812,7 @@ function buildKnight(H,mat,eyeMat,disp){
  var knight=new T3.Mesh(stauntonKnightGeometry(),m);
  knight.rotation.y=-Math.PI/2;knight.castShadow=true;knight.receiveShadow=true;g.add(knight);
  var bounds=new T3.Box3().setFromObject(g),size=bounds.getSize(new T3.Vector3());
- var targetHeight=KH*REL[3],footprintLimit=.62;
+ var targetHeight=KH*REL[3],footprintLimit=.90;
  var fit=Math.min(targetHeight/Math.max(size.y,1e-6),footprintLimit/Math.max(size.x,size.z,1e-6));
  g.scale.setScalar(fit);g.updateMatrixWorld(true);bounds.setFromObject(g);
  g.position.x-=(bounds.min.x+bounds.max.x)*.5;g.position.z-=(bounds.min.z+bounds.max.z)*.5;g.position.y-=bounds.min.y;
@@ -34033,9 +34033,10 @@ mk.rotation.x=-Math.PI/2;mk.position.y=.0078;mk.renderOrder=2;mk.raycast=functio
 var ms=.22*KH*REL[it.t]*3.7;mk.scale.set(ms,ms,1);g.add(mk);g.userData.marker=mk;
 piecesG.add(g);
 var rec={id:it.id,g:g,sq:sq,t:it.t,color:it.color,marker:mk};st.pieces[it.id]=rec;
-if(dl>0){g.scale.setScalar(.001);g.position.y=.9;
-tw(520,dl,easeIO,function(e){g.scale.setScalar(Math.max(.001,easeB(e)));g.position.y=.9*(1-e);},function(){g.scale.setScalar(1);g.position.y=0;st.shDirty=true;});}
-else if(pop){g.scale.setScalar(.4);tw(300,0,easeB,function(e){g.scale.setScalar(.4+.6*e);},function(){g.scale.setScalar(1);st.shDirty=true;});}
+var modelScale=g.scale.x||1;
+if(dl>0){g.scale.setScalar(modelScale*.001);g.position.y=.9;
+tw(520,dl,easeIO,function(e){g.scale.setScalar(modelScale*Math.max(.001,easeB(e)));g.position.y=.9*(1-e);},function(){g.scale.setScalar(modelScale);g.position.y=0;st.shDirty=true;});}
+else if(pop){g.scale.setScalar(modelScale*.4);tw(300,0,easeB,function(e){g.scale.setScalar(modelScale*(.4+.6*e));},function(){g.scale.setScalar(modelScale);st.shDirty=true;});}
 st.shDirty=true;return rec;}
 function drop(rec,fall){delete st.pieces[rec.id];var g=rec.g;
 function fin(){piecesG.remove(g);if(g.userData.blob)blobG.remove(g.userData.blob);
@@ -34374,11 +34375,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.cont
 const report={ok:false,checks:{},errors:[]};function fail(s){report.errors.push(s);}
 function run(){const root=document.getElementById('um-chess'),board=document.getElementById('um-board');if(!root||!board||!window.umChess3D)return false;
 const pieces=Array.from(board.querySelectorAll('.um-sq')).filter(c=>c.querySelector('.um-piece'));report.checks.pieces2D=pieces.length===32&&pieces.every(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.height>0;});if(!report.checks.pieces2D)fail('2D: ожидалось 32 видимые фигуры ненулевого размера.');
-if(!window.umChess3D.active)window.umChess3D.setView(true);const d=window.umChess3D.diagnostics();report.checks.pieces3D=d.ready&&d.groups===32&&d.visibleGroups===32&&d.nonZeroScale===32&&d.uniqueCells===32;if(!report.checks.pieces3D)fail('3D: не подтверждены 32 видимые группы с ненулевым масштабом.');
+const was3D=window.umChess3D.active;if(!was3D)window.umChess3D.setView(true);const d=window.umChess3D.diagnostics();if(!d.ready)return false;report.checks.pieces3D=d.ready&&d.groups===32&&d.visibleGroups===32&&d.nonZeroScale===32&&d.uniqueCells===32;if(!report.checks.pieces3D)fail('3D: не подтверждены 32 видимые группы с ненулевым масштабом.');
 const knights=(d.positions||[]).filter(p=>p.type===2),bishopHeight=1.7*.75;report.checks.knightFit=knights.length===4&&knights.every(p=>p.bounds&&Math.abs(p.bounds.height-bishopHeight)<.015&&p.bounds.width<=.90&&p.bounds.depth<=.90);if(!report.checks.knightFit)fail('3D: высота/ширина основания коня не соответствует контракту слона и клетки.');
 const shop=document.getElementById('um-chess-shop'),tabs=shop?Array.from(shop.querySelectorAll('[data-shop-tab]')):[];const inspect=name=>{const tab=tabs.find(x=>x.dataset.shopTab===name);if(!tab)return false;tab.click();const cards=Array.from(document.querySelectorAll('#um-shop-grid .um-skin-card'));return cards.length===20&&cards.every(card=>{const c=card.querySelector('canvas.um-skin-preview'),title=card.querySelector('b'),price=card.querySelector('.um-skin-price');if(!c||!title||!price)return false;const r=c.getBoundingClientRect(),ctx=c.getContext('2d');if(r.height<90||r.width<=0||c.height<90||r.bottom>title.getBoundingClientRect().top)return false;try{const a=ctx.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i])n++;return n>c.width*c.height*.02;}catch(e){return false;}}};
 if(shop&&tabs.length===2){shop.classList.add('show');shop.setAttribute('aria-hidden','false');report.checks.boardPreviews=inspect('boards');report.checks.piecePreviews=inspect('pieces');if(!report.checks.boardPreviews)fail('Не прошли 20 превью досок.');if(!report.checks.piecePreviews)fail('Не прошли 20 превью фигур.');shop.classList.remove('show');shop.setAttribute('aria-hidden','true');}else{report.checks.boardPreviews=report.checks.piecePreviews=false;fail('Не найдены магазин/вкладки.');}
-report.ok=Object.values(report.checks).every(Boolean)&&!report.errors.length;window.umChessRuntimeContract=report;if(!report.ok)console.error('Chess runtime contract failed',report);else console.info('Chess runtime contract passed',report);return true;}
+if(!was3D)window.umChess3D.setView(false);report.ok=Object.values(report.checks).every(Boolean)&&!report.errors.length;window.umChessRuntimeContract=report;if(!report.ok)console.error('Chess runtime contract failed',report);else console.info('Chess runtime contract passed',report);return true;}
 let tries=0;const timer=setInterval(()=>{if(run()||++tries>=40)clearInterval(timer);},250);
 })();
 </script>

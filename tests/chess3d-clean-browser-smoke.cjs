@@ -17,9 +17,10 @@ const {chromium}=require("playwright");
   await page.locator('.game-card[aria-label="Шахматы"]').click();
   await page.waitForFunction(()=>document.getElementById("um-chess")?.classList.contains("open"),null,{timeout:15000});
   async function check(stage){
-   await page.waitForFunction(()=>window.umChess3D&&window.umChess3D.diagnostics().groups===32,null,{timeout:30000});
-   await page.waitForTimeout(900);
+   await page.waitForFunction(()=>window.umChess3D&&window.umChess3D.diagnostics().ready===true,null,{timeout:30000});
+   await page.waitForTimeout(1800);
    const d=await page.evaluate(()=>window.umChess3D.diagnostics());
+   console.log(stage+" scene tree diagnostics",JSON.stringify(d));
    assert.equal(d.groups,32,stage+": 32 scene groups");
    assert.equal(d.pieces,32,stage+": 32 tracked pieces");
    assert.equal(d.uniqueGroups,32,stage+": 32 unique Group objects");

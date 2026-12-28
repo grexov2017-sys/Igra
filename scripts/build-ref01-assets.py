@@ -138,7 +138,7 @@ def sleigh_team():
     key_pose(rig,"santa_wave",[1,12,24,36],[ (0,0,-.4),(0,0,.8),(0,0,-.3),(0,0,.8) ])
     key_pose(rig,"santa_body",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)])
     key_pose(rig,"reindeer_L",[1,9,18,27,36],[(0,0,0),(.3,0,0),(0,0,0),(-.3,0,0),(0,0,0)])
-    key_pose(rig,"reindeer_R",[1,9,18,27,36],[(0,0,0),(-.3,0,0),(0,0,0),(.3,0,0),(0,0,0)],"Reindeer gallop")
+    key_pose(rig,"reindeer_R",[1,9,18,27,36],[(0,0,0),(-.3,0,0),(0,0,0),(.3,0,0),(0,0,0)])
     export(OUT/"santa_sleigh_team.glb")
 
 def village():

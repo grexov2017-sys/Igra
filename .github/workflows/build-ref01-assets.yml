@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ref01-assets-${{ github.ref }}
+  group: ref01-assets-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

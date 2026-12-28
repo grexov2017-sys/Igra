@@ -75,10 +75,20 @@ def bind(o, rig, bone):
 
 def key_pose(rig, bone, frames, rotations, name):
     bpy.context.scene.frame_start=min(frames); bpy.context.scene.frame_end=max(frames)
-    pb=rig.pose.bones[bone]; pb.rotation_mode="XYZ"
-    for f,r in zip(frames,rotations):
-        pb.rotation_euler=r; pb.keyframe_insert(data_path="rotation_euler",frame=f,group=bone)
-    if rig.animation_data and rig.animation_data.action: rig.animation_data.action.name=name
+    # Pose-bone keyframes must be authored with this armature active in POSE mode.
+    bpy.context.view_layer.objects.active=rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="POSE")
+    try:
+        pb=rig.pose.bones.get(bone)
+        if pb is None: raise RuntimeError(f"Pose bone not found: {bone} on {rig.name}")
+        pb.rotation_mode="XYZ"
+        for f,r in zip(frames,rotations):
+            pb.rotation_euler=r; pb.keyframe_insert(data_path="rotation_euler",frame=f,group=bone)
+        if rig.animation_data and rig.animation_data.action: rig.animation_data.action.name=name
+    finally:
+        bpy.ops.object.mode_set(mode="OBJECT")
+        rig.select_set(False)
 
 def export(path):
     bpy.ops.object.select_all(action="SELECT")

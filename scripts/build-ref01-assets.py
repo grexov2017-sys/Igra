@@ -95,7 +95,7 @@ def key_pose(rig, bone, frames, rotations):
         if pb is None: raise RuntimeError(f"Pose bone not found: {bone} on {rig.name}")
         pb.rotation_mode="XYZ"
         for f,r in zip(frames,rotations):
-            pb.rotation_euler=r; pb.keyframe_insert(data_path="rotation_euler",frame=f,group=bone)
+            pb.rotation_euler=r; rig.keyframe_insert(data_path=f'pose.bones["{bone}"].rotation_euler',frame=f,group=bone)
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
         rig.select_set(False)

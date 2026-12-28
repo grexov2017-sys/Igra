@@ -88,7 +88,9 @@ replaceOne(/<script\b[^>]*src=["\']engines\/unified-scene-engine\.js["\'][^>]*>\
 replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-board-3d.js\">\n"+gameBoard3d+"\n</script>","Game board Three.js r160 engine"); 
 replaceOne(/<script\b[^>]*src=["']engines\/game-party2-3d\.js["'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party2-3d.js\">\n"+gameParty2Three+"\n</script>","Party 2 Three.js r160 engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/game-party3-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party3-3d.js\">\n"+gameParty3Three+"\n</script>","Party 3 Three.js r160 engine");
-html=html.replace("</body>",()=>ref01Bootstrap+"\n</body>");
+const bodyClose=html.toLowerCase().lastIndexOf("</body>");
+if(bodyClose<0)throw new Error("Standalone HTML closing </body> tag is missing");
+html=html.slice(0,bodyClose)+ref01Bootstrap+"\n"+html.slice(bodyClose);
 html=html.replace("</head>","<meta name=\"um-standalone-build\" content=\"1\">\n</head>");
 if(/umMafiaLayer|umMafiaTemplate|Mafia Poker Club|Mafia Durak Society/.test(html))throw new Error("Removed card projects must not be included in the portal distribution");
 const out=process.argv[2]||"dist/Igra-standalone.html",dest=path.resolve(root,out);

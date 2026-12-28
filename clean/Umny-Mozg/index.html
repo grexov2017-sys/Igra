@@ -34826,10 +34826,14 @@ function makeDisc(p,r,c){const T=THREE,skin=pieceSkins[Number(localStorage.getIt
 function sync3D(){
  if(!boardGroup||!window.THREE)return;
  const T=window.THREE;
+ const movingFrom=lastMove?discMeshes.find(m=>m.userData.cell===lastMove.from):null;
+ const startPosition=movingFrom?movingFrom.position.clone():null;
  for(const m of discMeshes){boardGroup.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}discMeshes=[];for(const m of highlightMeshes){boardGroup.remove(m);m.geometry.dispose();m.material.dispose()}highlightMeshes=[];
  const board=boardSkins[Number(localStorage.getItem('um_checkers_board_skin'))||0];
  boardGroup.children.forEach(o=>{if(o.userData.tileMaterial){const cell=o.userData.cell,r=Math.floor(cell/8),c=cell%8;o.material.color.setHex((r+c)%2?board.dark:board.light)}});
- for(let i=0;i<64;i++){const p=S.b[i];if(p){const r=Math.floor(i/8),c=i%8,m=makeDisc(p,r,c);boardGroup.add(m);discMeshes.push(m)}}
+ let movingMesh=null,movingTarget=null;
+ for(let i=0;i<64;i++){const p=S.b[i];if(p){const r=Math.floor(i/8),c=i%8,m=makeDisc(p,r,c);if(startPosition&&lastMove&&i===lastMove.to){movingMesh=m;movingTarget=m.position.clone();m.position.copy(startPosition)}boardGroup.add(m);discMeshes.push(m)}}
+ if(movingMesh&&movingTarget){const from=performance.now(),duration=260;const animateMove=now=>{const t=Math.min(1,(now-from)/duration),ease=1-Math.pow(1-t,3);movingMesh.position.lerpVectors(startPosition,movingTarget,ease);if(t<1)requestAnimationFrame(animateMove);else movingMesh.position.copy(movingTarget)};requestAnimationFrame(animateMove)}
  const marks=[];if(selected!==null)marks.push({cell:selected,color:0xffd84a});for(const cell of targets)marks.push({cell,color:0x43ff9a});for(const mark of marks){const r=Math.floor(mark.cell/8),c=mark.cell%8,mat=new T.MeshStandardMaterial({color:mark.color,emissive:mark.color,emissiveIntensity:1.15,roughness:.25,metalness:.25});const ring=new T.Mesh(new T.TorusGeometry(.37,.035,10,64),mat);ring.rotation.x=Math.PI/2;ring.position.set(c-3.5,.205,3.5-r);ring.userData.cell=mark.cell;boardGroup.add(ring);highlightMeshes.push(ring)}
 }
 function resize3D(){if(!renderer||!camera)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();updateCamera()}

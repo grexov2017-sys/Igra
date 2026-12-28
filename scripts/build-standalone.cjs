@@ -52,8 +52,8 @@ const ref01ModelPaths=ref01ModelNames.map(name=>path.join(root,"assets/models/"+
 const ref01AssetsReady=fs.existsSync(ref01LoaderPath)&&fs.existsSync(ref01RuntimePath)&&ref01ModelPaths.every(p=>fs.existsSync(p));
 let ref01Bootstrap="";
 if(ref01AssetsReady){
- const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/<\\/script/gi,"<\\\\/script");
- const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\\/script/gi,"<\\\\/script");
+ const ref01Loader=fs.readFileSync(ref01LoaderPath,"utf8").replace(/<\/script/gi,"<\\/script");
+ const ref01Runtime=fs.readFileSync(ref01RuntimePath,"utf8").replace(/<\/script/gi,"<\\/script");
  const ref01Models={};
  ref01ModelNames.forEach((name,index)=>{ref01Models[name]=fs.readFileSync(ref01ModelPaths[index]).toString("base64");});
  ref01Bootstrap='<script data-um-bundle="games/vendor/ref01-three-gltf.iife.js">\\n'+ref01Loader+'\\n</script><script>window.UM_REF01_MODELS_B64='+JSON.stringify(ref01Models)+';</script><script data-um-bundle="engines/ref01-welcome.js">\\n'+ref01Runtime+'\\n</script>';

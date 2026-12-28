@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ref01-assets-\${{ github.ref }}
+  group: ref01-assets-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -36,6 +36,26 @@ jobs:
           node --version
           python3 --version
 
+      - name: Install NumPy into Blender Python
+        run: |
+          BLENDER_PY=$(blender -b --python-expr "import sys; print(sys.executable)" | grep -E '^/' | tail -n1)
+          test -n "$BLENDER_PY"
+          "$BLENDER_PY" -m pip install --no-cache-dir numpy
+
+      - name: Build standalone Three.js r160 + GLTFLoader IIFE bundle
+        run: |
+          npm install --no-save three@0.160.0 esbuild
+          mkdir -p games/vendor
+          cat > .ref01-loader-entry.mjs <<'EOF'
+          import * as THREE_NS from "three";
+          import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+          const THREE = { ...THREE_NS, GLTFLoader };
+          globalThis.THREE = THREE;
+          EOF
+          npx esbuild .ref01-loader-entry.mjs --bundle --format=iife --platform=browser --target=es2020 --outfile=games/vendor/ref01-three-gltf.iife.js
+          grep -q "globalThis.THREE" games/vendor/ref01-three-gltf.iife.js
+          rm .ref01-loader-entry.mjs
+
       - name: Generate original REF-01 GLB assets and manifest hashes
         run: blender --background --factory-startup --python scripts/build-ref01-assets.py
 
@@ -54,7 +74,7 @@ jobs:
               assert version==2 and total==len(b), f"{p}: invalid GLB header/length"
               n,kind=struct.unpack_from("<I4s",b,12)
               assert kind==b"JSON", f"{p}: missing JSON chunk"
-              doc=json.loads(b[20:20+n].decode("utf-8").rstrip(" \0"))
+              doc=json.loads(b[20:20+n].decode("utf-8").rstrip(" \\0"))
               assert doc.get("asset",{}).get("version")=="2.0", f"{p}: not glTF 2.0"
               if item["rigged"]:
                   assert doc.get("skins"), f"{p}: missing skin"
@@ -70,11 +90,11 @@ jobs:
       - name: Verify standalone artifact exists
         run: test -s dist/Igra-standalone.html
 
-      - name: Commit generated GLB assets, manifest and standalone build
+      - name: Commit generated GLB assets, loader bundle, manifest and standalone build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/*.glb assets/manifest.json dist/Igra-standalone.html
+          git add assets/models/*.glb assets/manifest.json games/vendor/ref01-three-gltf.iife.js dist/Igra-standalone.html
           if git diff --cached --quiet; then
             echo "No generated asset changes"
           else

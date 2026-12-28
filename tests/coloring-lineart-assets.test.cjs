@@ -37,7 +37,7 @@ for(const theme of themes){
 }
 assert.equal(all.size,100,"the 100 album pages must have distinct procedural region geometry");
 assert.match(moduleText,/function makeArt\(cat,index\)/);
-assert.match(moduleText,/function svgMarkup\(art,paint\)/);
+assert.match(moduleText,/function svgMarkup\(art,paint(?:,selected)?\)/);
 assert.match(moduleText,/function regionsFor\(cat,index\)/);
 assert.match(moduleText,/b\.onclick=function\(\)\{paintRegion\(i\);\}/);
 assert.match(moduleText,/function savePaint\(S\)/);

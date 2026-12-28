@@ -33727,52 +33727,58 @@ s.moveTo(-hw,cy+hh);s.lineTo(hw,cy+hh);s.lineTo(hw,acy+ah);s.lineTo(aw,acy+ah);s
 var g=new T3.ExtrudeGeometry(s,{depth:.038,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2});
 g.translate(0,0,-.019);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function knPed(){var p=baseP();qp(p,.12,.105,.11,.16,8);p.push(V(.155,.195),V(.16,.23),V(.135,.248),V(0,.248));return p;}
-function knBody(H){
-var path=new T3.CatmullRomCurve3([
-new T3.Vector3(-.105,.285,0),new T3.Vector3(-.205,.365,0),new T3.Vector3(-.225,.485,0),
-new T3.Vector3(-.190,.610,0),new T3.Vector3(-.125,.745,0),new T3.Vector3(-.045,.825,0),
-new T3.Vector3(.065,.835,0),new T3.Vector3(.165,.775,0),new T3.Vector3(.255,.705,0),
-new T3.Vector3(.345,.675,0),new T3.Vector3(.425,.650,0)],false,"catmullrom",.25);
-var radii=[.145,.178,.150,.118,.105,.112,.112,.100,.086,.073,.060],depths=[.142,.166,.142,.112,.108,.116,.118,.108,.092,.080,.068];
-var rings=88,sides=48,frames=path.computeFrenetFrames(rings,false),pos=[],idx=[];
-for(var i=0;i<=rings;i++){var t=i/rings,pt=path.getPointAt(t),u=t*(radii.length-1),k=Math.min(radii.length-2,Math.floor(u)),f=u-k;f=f*f*(3-2*f);
-var rr=radii[k]*(1-f)+radii[k+1]*f,dd=depths[k]*(1-f)+depths[k+1]*f,n=frames.normals[i],bn=frames.binormals[i];
-for(var j=0;j<=sides;j++){var ang=j/sides*Math.PI*2,v=pt.clone().addScaledVector(n,rr*Math.cos(ang)).addScaledVector(bn,dd*Math.sin(ang));pos.push(v.x*H,v.y*H,v.z*H);}}
-for(var ri=0;ri<rings;ri++)for(var cj=0;cj<sides;cj++){var a=ri*(sides+1)+cj,b=a+sides+1;idx.push(a,a+1,b,a+1,b+1,b);}
-var g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
-}
-function knMane(H){
-var c=new T3.CatmullRomCurve3([new T3.Vector3(-.115,.895,.070),new T3.Vector3(-.185,.815,.076),new T3.Vector3(-.235,.705,.078),new T3.Vector3(-.255,.575,.078),new T3.Vector3(-.245,.445,.070),new T3.Vector3(-.195,.340,.052)],false,"catmullrom",.25);
-var g=new T3.TubeGeometry(c,72,.025*H,14,false);g.computeVertexNormals();return g;
-}
-function knEar(H){
-var s=new T3.Shape();s.moveTo(-.035,.005);s.bezierCurveTo(-.055,.035,-.045,.092,-.008,.112);s.bezierCurveTo(.020,.118,.045,.080,.035,.038);s.bezierCurveTo(.028,.005,-.010,-.010,-.035,.005);s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.040,bevelEnabled:true,bevelThickness:.012,bevelSize:.010,bevelSegments:8,curveSegments:32});g.translate(0,0,-.020);g.scale(H,H,H);g.computeVertexNormals();return g;
-}
 function buildGeo(){if(GEO)return GEO;
 GEO={1:[lathe(pawnP(),KH*REL[1])],4:[lathe(rookP(),KH*REL[4]),cren(KH*REL[4])],
 3:{lower:lathe(bishL(),KH*REL[3]),mitre:lathe(bishM(),KH*REL[3]),core:lathe(bishM().map(function(q){return V(q.x*.86,q.y);}),KH*REL[3]),finial:lathe(bishF(),KH*REL[3])},
-5:[lathe(queenP(),KH*REL[5])],6:[lathe(kingP(),KH*REL[6]),crossG(KH*REL[6])],ball:new T3.SphereGeometry(.028*KH*REL[5],20,14),
-n:{volume:new T3.SphereGeometry(1,56,40),pedestal:lathe(knPed(),KH*REL[4]),body:knBody(KH*REL[2]),mane:knMane(KH*REL[2]),ear:knEar(KH*REL[2]),
-cheek:new T3.SphereGeometry(1,40,30),skull:new T3.SphereGeometry(1,48,36),muzzle:new T3.SphereGeometry(1,44,32),brow:new T3.SphereGeometry(1,28,20),eye:new T3.SphereGeometry(1,28,20),nostril:new T3.SphereGeometry(1,20,16)},
-blob:new T3.PlaneGeometry(1,1),sq:new T3.BoxGeometry(1,.12,1)};return GEO;}
+5:[lathe(queenP(),KH*REL[5])],6:[lathe(kingP(),KH*REL[6]),crossG(KH*REL[6])],
+ball:new T3.SphereGeometry(.028*KH*REL[5],20,14),blob:new T3.PlaneGeometry(1,1),sq:new T3.BoxGeometry(1,.12,1)};
+return GEO;
+}
 function buildKnight(H,mat,eyeMat,disp){
-buildGeo();var g=new T3.Group(),ped=new T3.Mesh(GEO.n.pedestal,mat);ped.castShadow=ped.receiveShadow=true;ped.material.side=T3.FrontSide;ped.geometry.computeVertexNormals();g.add(ped);
-var head=new T3.Group();head.rotation.y=-Math.PI/2;g.add(head);
-function put(geo,m,x,y,z,rz,rx,sc){var me=new T3.Mesh(geo,m);me.visible=true;me.castShadow=me.receiveShadow=true;me.material.side=T3.FrontSide;me.position.set(x*H,y*H,z*H);if(rz)me.rotation.z=rz;if(rx)me.rotation.x=rx;if(sc)me.scale.set(sc[0],sc[1],sc[2]);if(me.geometry&&me.geometry.computeVertexNormals)me.geometry.computeVertexNormals();head.add(me);return me;}
-put(GEO.n.body,mat,0,0,0);put(GEO.n.volume,mat,-.145,.405,0,-.10,0,[.145,.185,.145]);
-put(GEO.n.cheek,mat,.245,.705,0,0,0,[.172,.145,.132]);put(GEO.n.skull,mat,.315,.735,0,0,0,[.145,.132,.122]);
-put(GEO.n.muzzle,mat,.425,.657,0,.12,0,[.142,.083,.105]);put(GEO.n.muzzle,mat,.478,.650,0,.08,0,[.075,.066,.094]);put(GEO.n.mane,mat,0,0,0);
-put(GEO.n.ear,mat,.205,.850,.075,-.18,.08,[.78,.78,.85]);put(GEO.n.ear,mat,.205,.850,-.075,-.18,-.08,[.78,.78,.85]);
-put(GEO.n.brow,mat,.345,.785,.105,-.18,0,[.62,.34,.42]);put(GEO.n.brow,mat,.345,.785,-.105,-.18,0,[.62,.34,.42]);
-put(GEO.n.eye,eyeMat,.365,.772,.116,0,0,[.72,.72,.52]);put(GEO.n.eye,eyeMat,.365,.772,-.116,0,0,[.72,.72,.52]);
-put(GEO.n.nostril,eyeMat,.515,.677,.072,0,0,[.78,.52,.55]);put(GEO.n.nostril,eyeMat,.515,.677,-.072,0,0,[.78,.52,.55]);
-function lock(points,r){var curve=new T3.CatmullRomCurve3(points.map(function(p){return new T3.Vector3(p[0]*H,p[1]*H,p[2]*H);}));var geo=new T3.TubeGeometry(curve,28,r*H,9,false);geo.computeVertexNormals();disp.push(geo);put(geo,mat,0,0,0);}
-lock([[-.145,.875,.090],[-.205,.785,.096],[-.235,.675,.092],[-.245,.555,.084]],.012);
-lock([[-.245,.555,.084],[-.235,.455,.078],[-.205,.365,.060]],.010);
-lock([[-.135,.865,-.090],[-.195,.775,-.096],[-.225,.665,-.092],[-.235,.545,-.084]],.012);
-lock([[-.235,.545,-.084],[-.225,.445,-.078],[-.195,.355,-.060]],.010);
-return g;}
+/* Unit-space Staunton knight; fit once using measured world-space bounds. */
+var g=new T3.Group(),bodyMat=mat.clone(),detailMat=eyeMat.clone();
+bodyMat.side=T3.FrontSide;detailMat.side=T3.FrontSide;
+function add(geo,m,x,y,z,sx,sy,sz,rz){
+ geo.computeVertexNormals();var o=new T3.Mesh(geo,m);o.position.set(x,y,z);
+ if(sx!=null)o.scale.set(sx,sy,sz);if(rz)o.rotation.z=rz;
+ o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
+}
+function ell(x,y,z,sx,sy,sz,m){return add(new T3.SphereGeometry(1,40,28),m,x,y,z,sx,sy,sz,0);}
+add(lathe(bishL(),1),bodyMat,0,0,0,null,null,null,0);
+ell(-.075,.485,0,.142,.145,.145,bodyMat);
+var neck=new T3.CatmullRomCurve3([
+ new T3.Vector3(-.105,.48,0),new T3.Vector3(-.135,.585,0),
+ new T3.Vector3(-.095,.695,0),new T3.Vector3(-.015,.755,0),
+ new T3.Vector3(.065,.735,0)
+],false,"centripetal");
+add(new T3.TubeGeometry(neck,56,.073,20,false),bodyMat,0,0,0,null,null,null,0);
+ell(.055,.755,0,.112,.105,.102,bodyMat);
+ell(.125,.690,0,.105,.073,.082,bodyMat);
+ell(.190,.665,0,.060,.052,.066,bodyMat);
+var ear=new T3.ConeGeometry(.032,.105,20,1);
+add(ear,bodyMat,.020,.858,.060,.82,1,.82,-.18);
+add(ear,bodyMat,.020,.858,-.060,.82,1,.82,-.18);
+var mane=new T3.CatmullRomCurve3([
+ new T3.Vector3(-.105,.835,.082),new T3.Vector3(-.165,.765,.092),
+ new T3.Vector3(-.190,.665,.088),new T3.Vector3(-.185,.555,.076),
+ new T3.Vector3(-.135,.455,.060)
+],false,"centripetal");
+add(new T3.TubeGeometry(mane,48,.014,12,false),bodyMat,0,0,0,null,null,null,0);
+ell(.125,.755,.102,.010,.010,.007,detailMat);
+ell(.125,.755,-.102,.010,.010,.007,detailMat);
+ell(.222,.680,.044,.010,.007,.006,detailMat);
+ell(.222,.680,-.044,.010,.007,.006,detailMat);
+g.updateMatrixWorld(true);
+var bounds=new T3.Box3().setFromObject(g),size=bounds.getSize(new T3.Vector3());
+var targetHeight=.82*KH,footprintLimit=.72;
+var fit=Math.min(targetHeight/Math.max(size.y,1e-6),footprintLimit/Math.max(size.x,size.z,1e-6));
+g.scale.setScalar(fit);g.updateMatrixWorld(true);bounds.setFromObject(g);
+g.position.x-=(bounds.min.x+bounds.max.x)*.5;
+g.position.z-=(bounds.min.z+bounds.max.z)*.5;
+g.position.y-=bounds.min.y;
+g.userData.knightBounds={width:size.x*fit,depth:size.z*fit,height:size.y*fit,targetHeight:targetHeight};
+return g;
+}
 /* ---------- 40 скинов ---------- */
 var SKP=[
 {id:"classic",n:"Классика · кость",c:0,w:{col:0xf3e7cf,rou:.34,cc:.35},b:{col:0x17110c,rou:.30,cc:.45}},

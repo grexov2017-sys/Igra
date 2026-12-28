@@ -33,7 +33,7 @@ jobs:
           python - <<'PY'
           import pathlib, re, subprocess, tempfile
           html = pathlib.Path("clean/Umny-Mozg/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
           if html.lower().count("<script") != html.lower().count("</script"):
               raise SystemExit("Unbalanced script tags")
           for index, source in enumerate(scripts, 1):

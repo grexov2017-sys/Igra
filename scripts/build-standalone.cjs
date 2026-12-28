@@ -90,10 +90,10 @@ replaceOne(/<script\b[^>]*src=["\']engines\/game-board-3d\.js["\'][^>]*>\s*<\/sc
 replaceOne(/<script\b[^>]*src=["']engines\/game-party2-3d\.js["'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party2-3d.js\">\n"+gameParty2Three+"\n</script>","Party 2 Three.js r160 engine");
 replaceOne(/<script\b[^>]*src=["\']engines\/game-party3-3d\.js["\'][^>]*>\s*<\/script\s*>/i,"<script data-um-bundle=\"engines/game-party3-3d.js\">\n"+gameParty3Three+"\n</script>","Party 3 Three.js r160 engine");
 const rawTextRanges=[];
-const rawTextRe=/<(script|style|textarea|title)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi;
+const rawTextRe=/<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 let rawMatch;
 while((rawMatch=rawTextRe.exec(html)))rawTextRanges.push([rawMatch.index,rawTextRe.lastIndex]);
-const bodyCloseRe=/<\\/body\\s*>/gi;
+const bodyCloseRe=/<\/body\s*>/gi;
 let bodyMatch,bodyClose=-1;
 while((bodyMatch=bodyCloseRe.exec(html))){
  const insideRawText=rawTextRanges.some(range=>bodyMatch.index>=range[0]&&bodyMatch.index<range[1]);

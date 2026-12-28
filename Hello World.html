@@ -322,8 +322,8 @@ img{max-width:100%;display:block}
 body.no-fx .petal,body.no-fx #grain{display:none}
 #app{position:relative;z-index:2;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:600px;margin:0 auto;padding:var(--st) 12px var(--sb);padding-left:max(12px,var(--sl));padding-right:max(12px,var(--sr))}
 #top{position:relative;z-index:80;flex:0 0 auto;display:flex;align-items:center;padding:10px 2px 8px}
-/* Read-only game telemetry must never intercept the portal exit/header controls. */
-#stage .ct-stat{pointer-events:none!important}
+/* Read-only game telemetry and decorative Celted title must never intercept portal exit/header controls. */
+#stage .ct-stat,#stage .um-celted .ct-top{pointer-events:none!important}
 /* The Durak iframe owns its own fixed controls; keep portal chrome out of that input layer. */
 body[data-game="durak"] #top{z-index:auto!important;pointer-events:none!important}
 #top>*+*{margin-left:10px}

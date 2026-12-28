@@ -34977,7 +34977,9 @@ function connectRoom(c,backend,host,row){
  if(!host&&roomMoves.length)roomMoves.forEach(m=>{applying=true;if(game==='chess')window.umChessOnline&&window.umChessOnline.applyMove(m);else window.umCheckersOnline&&window.umCheckersOnline.applyMove(m);applying=false});
 }
 async function createRoom(g,f){
- const c=code();game=g;friendForRoom=f||null;roomMoves=[];fallback=false;waiting=true;active=true;playerColor='w';
+ game=g;friendForRoom=f||null;roomMoves=[];playerColor='w';
+ if(f&&f.bot){room={code:'BOT-'+random(4),backend:'local',host:true};startGame(g,'w',true);notice('Партия против '+f.nick+' начинается!');return}
+ const c=code();fallback=false;waiting=true;active=true;
  let backend='local',row=null;
  if(client){try{const r=await client.from('um_rooms').insert({id:c,game:g,code:c,host:profile.id,host_name:profile.nick,status:'waiting',private:true,state:{moves:[]},turn:'host',version:0}).select('*').single();if(!r.error){backend='supabase';row=r.data}else console.warn('Room create:',r.error)}catch(e){console.warn('Room create:',e)}}
  localRooms[c]={code:c,game:g,host:profile.id,hostName:profile.nick,status:'waiting',state:{moves:[]},createdAt:Date.now()};write('um_local_rooms_v1',localRooms);

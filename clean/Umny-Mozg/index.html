@@ -35585,23 +35585,49 @@ function piecePath(p){
  const w=p.w,h=p.h,t=Math.min(w,h)*.22,tab=p.tabs,path=new Path2D();
  function horizontal(y,sign,enabled,reverse){
   if(!enabled){path.lineTo(reverse?0:w,y);return}
-  const dir=sign*t,points=reverse?[[w*.66,y],[w*.61,y],[w*.60,y+dir*.52],[w*.55,y+dir*.70],[w*.5,y+dir*.72],[w*.45,y+dir*.70],[w*.40,y+dir*.52],[w*.39,y],[w*.34,y]]:[[w*.34,y],[w*.39,y],[w*.40,y+dir*.52],[w*.45,y+dir*.70],[w*.5,y+dir*.72],[w*.55,y+dir*.70],[w*.60,y+dir*.52],[w*.61,y],[w*.66,y]];
-  path.lineTo(points[0][0],points[0][1]);
-  path.bezierCurveTo(w*.405,y,w*.405,y+dir*.72,w*.455,y+dir*.72);
-  path.bezierCurveTo(w*.475,y+dir*.72,w*.478,y+dir*1.04,w*.5,y+dir*1.04);
-  path.bezierCurveTo(w*.522,y+dir*1.04,w*.525,y+dir*.72,w*.545,y+dir*.72);
-  path.bezierCurveTo(w*.595,y+dir*.72,w*.595,y,w*.66,y);
+  const d=sign*t;
+  if(!reverse){
+   path.lineTo(w*.34,y);
+   path.bezierCurveTo(w*.40,y,w*.40,y+d*.68,w*.455,y+d*.68);
+   path.bezierCurveTo(w*.478,y+d*.68,w*.478,y+d,w*.5,y+d);
+   path.bezierCurveTo(w*.522,y+d,w*.522,y+d*.68,w*.545,y+d*.68);
+   path.bezierCurveTo(w*.60,y+d*.68,w*.60,y,w*.66,y);
+   path.lineTo(w,y);
+  }else{
+   path.lineTo(w*.66,y);
+   path.bezierCurveTo(w*.60,y,w*.60,y+d*.68,w*.545,y+d*.68);
+   path.bezierCurveTo(w*.522,y+d*.68,w*.522,y+d,w*.5,y+d);
+   path.bezierCurveTo(w*.478,y+d,w*.478,y+d*.68,w*.455,y+d*.68);
+   path.bezierCurveTo(w*.40,y+d*.68,w*.40,y,w*.34,y);
+   path.lineTo(0,y);
+  }
  }
  function vertical(x,sign,enabled,reverse){
   if(!enabled){path.lineTo(x,reverse?0:h);return}
   const d=sign*t;
   if(!reverse){
-   path.lineTo(x,h*.34);path.bezierCurveTo(x,h*.405,x+d*.72,h*.405,x+d*.72,h*.455);path.bezierCurveTo(x+d*.72,h*.475,x+d*1.04,h*.478,x+d*1.04,h*.5);path.bezierCurveTo(x+d*1.04,h*.522,x+d*.72,h*.525,x+d*.72,h*.545);path.bezierCurveTo(x+d*.72,h*.595,x,h*.595,x,h*.66);
+   path.lineTo(x,h*.34);
+   path.bezierCurveTo(x,h*.40,x+d*.68,h*.40,x+d*.68,h*.455);
+   path.bezierCurveTo(x+d*.68,h*.478,x+d,h*.478,x+d,h*.5);
+   path.bezierCurveTo(x+d,h*.522,x+d*.68,h*.522,x+d*.68,h*.545);
+   path.bezierCurveTo(x+d*.68,h*.60,x,h*.60,x,h*.66);
+   path.lineTo(x,h);
   }else{
-   path.lineTo(x,h*.66);path.bezierCurveTo(x,h*.595,x+d*.72,h*.595,x+d*.72,h*.545);path.bezierCurveTo(x+d*.72,h*.525,x+d*1.04,h*.522,x+d*1.04,h*.5);path.bezierCurveTo(x+d*1.04,h*.478,x+d*.72,h*.475,x+d*.72,h*.455);path.bezierCurveTo(x+d*.72,h*.405,x,h*.405,x,h*.34);
+   path.lineTo(x,h*.66);
+   path.bezierCurveTo(x,h*.60,x+d*.68,h*.60,x+d*.68,h*.545);
+   path.bezierCurveTo(x+d*.68,h*.522,x+d,h*.522,x+d,h*.5);
+   path.bezierCurveTo(x+d,h*.478,x+d*.68,h*.478,x+d*.68,h*.455);
+   path.bezierCurveTo(x+d*.68,h*.40,x,h*.40,x,h*.34);
+   path.lineTo(x,0);
   }
  }
- path.moveTo(0,0);horizontal(0,-(tab[0]||0),!!tab[0],false);vertical(w,tab[1]||0,!!tab[1],false);horizontal(h,tab[2]||0,!!tab[2],true);vertical(0,-(tab[3]||0),!!tab[3],true);path.closePath();return path
+ path.moveTo(0,0);
+ horizontal(0,-(tab[0]||0),!!tab[0],false);
+ vertical(w,tab[1]||0,!!tab[1],false);
+ horizontal(h,tab[2]||0,!!tab[2],true);
+ vertical(0,-(tab[3]||0),!!tab[3],true);
+ path.closePath();
+ return path
 }
 function drawPuzzlePiece(p,target=ctx,atX=p.x,atY=p.y,scale=1){
  const path=piecePath(p);target.save();target.translate(atX+p.w*scale/2,atY+p.h*scale/2);target.scale(scale,scale);target.rotate(p.rot*Math.PI/2);target.translate(-p.w/2,-p.h/2);

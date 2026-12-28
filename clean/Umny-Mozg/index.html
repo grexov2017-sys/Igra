@@ -34462,11 +34462,12 @@ function insufficient(s){let pieces=s.b.map((p,i)=>p==='.'?null:{p:p.toLowerCase
 function gameState(){let ms=legalMoves(S);if(!ms.length)return inCheck(S)?'mate':'stalemate';if(insufficient(S)||S.half>=100||positionCounts[posKey(S)]>=3)return 'draw';return inCheck(S)?'check':'playing'}
 function evalBoard(s){let score=0;for(let i=0;i<64;i++){let p=s.b[i];if(p==='.')continue;let v=values[p.toLowerCase()];let f=file(i),r=rank(i),center=3.5-(Math.abs(3.5-f)+Math.abs(3.5-r))*.5;v+=center*5;if(p.toLowerCase()==='p')v+=(side(p)==='w'?(6-r):(r-1))*7;if(p.toLowerCase()==='n'||p.toLowerCase()==='b')v+=center*7;score+=(side(p)==='w'?v:-v)}return score}
 function ordered(s,ms){return ms.sort((a,b)=>{const cap=m=>m.ep?100:values[s.b[m.to].toLowerCase()]||0;return cap(b)-cap(a)+(b.promo?800:0)-(a.promo?800:0)})}
-function search(s,depth,alpha,beta,ply=0){let ms=legalMoves(s);if(!ms.length)return inCheck(s)?(s.turn==='w'?-30000+ply:30000-ply):0;if(depth===0)return evalBoard(s);ms=ordered(s,ms);let best=s.turn==='w'?-Infinity:Infinity;for(const m of ms){let v=search(apply(s,m).s,depth-1,alpha,beta,ply+1);if(s.turn==='w'){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
-function bestMove(s,d){let ms=ordered(s,legalMoves(s));if(!ms.length)return null;if(s.turn==='b'&&s.full===1&&history.length){const prev=history[history.length-1].m;const book=[{wf:52,wt:36,bf:12,bt:28},{wf:51,wt:35,bf:11,bt:27},{wf:62,wt:45,bf:6,bt:21},{wf:50,wt:34,bf:12,bt:28}];const line=book.find(x=>x.wf===prev.from&&x.wt===prev.to);if(line){const reply=ms.find(m=>m.from===line.bf&&m.to===line.bt);if(reply)return reply}}let best=ms[0],bestV=s.turn==='w'?-Infinity:Infinity;for(const m of ms){let v=search(apply(s,m).s,d-1,-Infinity,Infinity,1);if((s.turn==='w'&&v>bestV)||(s.turn==='b'&&v<bestV)){bestV=v;best=m}}return best}
+let chessSearchDeadline=Infinity;
+function search(s,depth,alpha,beta,ply=0){if(performance.now()>=chessSearchDeadline)return evalBoard(s);let ms=legalMoves(s);if(!ms.length)return inCheck(s)?(s.turn==='w'?-30000+ply:30000-ply):0;if(depth===0)return evalBoard(s);ms=ordered(s,ms);let best=s.turn==='w'?-Infinity:Infinity;for(const m of ms){if(performance.now()>=chessSearchDeadline)break;let v=search(apply(s,m).s,depth-1,alpha,beta,ply+1);if(s.turn==='w'){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return Number.isFinite(best)?best:evalBoard(s)}
+function bestMove(s,d){let ms=ordered(s,legalMoves(s));if(!ms.length)return null;if(s.turn==='b'&&s.full===1&&history.length){const prev=history[history.length-1].m;const book=[{wf:52,wt:36,bf:12,bt:28},{wf:51,wt:35,bf:11,bt:27},{wf:62,wt:45,bf:6,bt:21},{wf:50,wt:34,bf:12,bt:28}];const line=book.find(x=>x.wf===prev.from&&x.wt===prev.to);if(line){const reply=ms.find(m=>m.from===line.bf&&m.to===line.bt);if(reply)return reply}}let best=ms[0];chessSearchDeadline=performance.now()+((window.UM_ONLINE&&window.UM_ONLINE.botOpponent)?400:12000);for(let depth=1;depth<=Math.max(1,d);depth++){let ib=best,iv=s.turn==='w'?-Infinity:Infinity;for(const m of ms){if(performance.now()>=chessSearchDeadline)break;let v=search(apply(s,m).s,depth-1,-Infinity,Infinity,1);if((s.turn==='w'&&v>iv)||(s.turn==='b'&&v<iv)){iv=v;ib=m}}if(performance.now()>=chessSearchDeadline)break;best=ib}return best}
 function filesq(i){return 'abcdefgh'[file(i)]+(8-rank(i))}
-function play(m){let old=clone(S),res=apply(S,m);history.push({s:old,m,captured:res.captured});S=res.s;lastMove=m;selected=-1;legal=[];hintMove=null;countPos();beep(res.captured!=='.'?'capture':'move');render();if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='chess'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('chess',m);let st=gameState();if(st!=='playing'&&st!=='check'){finish(st);return}if(bot&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.fallback?0:480)}
-function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b')return;thinking=true;$('um-turn').textContent='Умный Мозг думает…';setTimeout(()=>{let d=[1,2,3,5][level-1],m=bestMove(S,d);thinking=false;if(m)play(m)},Math.max(0,window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:520))}
+function play(m){let old=clone(S),res=apply(S,m);history.push({s:old,m,captured:res.captured});S=res.s;lastMove=m;selected=-1;legal=[];hintMove=null;countPos();beep(res.captured!=='.'?'capture':'move');render();if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='chess'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('chess',m);let st=gameState();if(st!=='playing'&&st!=='check'){finish(st);return}if(bot&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.botOpponent?700+Math.random()*300:(window.UM_ONLINE&&window.UM_ONLINE.fallback?0:480))}
+function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b')return;thinking=true;$('um-turn').textContent='Умный Мозг думает…';setTimeout(()=>{let d=[1,2,3,5][level-1],m=bestMove(S,d);thinking=false;if(m)play(m)},window.UM_ONLINE&&window.UM_ONLINE.botOpponent?0:Math.max(0,window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:520))}
 function render(){const st=gameState(),ms=selected>=0?legalMoves(S).filter(m=>m.from===selected):[];grid.innerHTML='';for(let v=0;v<64;v++){let i=flipped?63-v:v,f=file(i),r=rank(i),sq=document.createElement('button');sq.className='um-sq '+((f+r)%2===0?'light':'dark');sq.type='button';sq.dataset.sq=i;sq.setAttribute('role','gridcell');if(selected===i)sq.classList.add('selected');if(lastMove&&(lastMove.from===i||lastMove.to===i))sq.classList.add('last');if(hintMove&&(hintMove.from===i||hintMove.to===i))sq.classList.add('hint');if(st==='check'&&S.b[i]===(S.turn==='w'?'K':'k'))sq.classList.add('check');if(ms.some(m=>m.to===i)){sq.classList.add(S.b[i]==='.'?'legal':'capture')}let p=S.b[i];if(p!=='.'){let sp=document.createElement('span');sp.className='um-piece '+(side(p)==='w'?'white':'black');sp.textContent=glyph[p];sq.append(sp)}if(f===0){let c=document.createElement('span');c.className='um-coords';c.textContent=8-r;sq.append(c)}if(r===7){let c=document.createElement('span');c.className='um-coords';c.style.left='auto';c.style.right='2px';c.textContent='abcdefgh'[f];sq.append(c)}sq.addEventListener('click',()=>tap(i));grid.append(sq)}
  window.umChess3DState={board:S.b.slice(),flipped};if(window.umChess3D)window.umChess3D.update(S.b,flipped);
  $('um-turn').textContent=st==='mate'?'Мат!':st==='stalemate'?'Пат — ничья':st==='draw'?'Ничья':st==='check'?'Шах! — '+(S.turn==='w'?'Белые':'Чёрные'):'Ход — '+(S.turn==='w'?'Белые':'Чёрные');
@@ -34480,7 +34481,7 @@ function choosePromo(m){const modal=$('um-modal'),actions=$('um-modal-actions');
 function showDialog(title,text,buttons){$('um-modal-title').textContent=title;$('um-modal-text').textContent=text;let a=$('um-modal-actions');a.innerHTML='';buttons.forEach(([label,fn])=>{let b=document.createElement('button');b.className='um-btn';b.textContent=label;b.onclick=()=>{ $('um-modal').classList.remove('show');fn()};a.append(b)});$('um-modal').classList.add('show')}
 function finish(st){let won=st==='mate'&&S.turn==='b',reward=won?[30,60,100,160][Math.max(0,Math.min(3,level-1))]:0;if(won){let bal=Number(localStorage.getItem('um_coins_balance'));if(!Number.isFinite(bal))bal=150;bal+=reward;localStorage.setItem('um_coins_balance',String(bal));window.dispatchEvent(new CustomEvent('um-coins-updated',{detail:{balance:bal,reward:reward}}));}let msg=st==='resign'?'Вы сдались. Победа соперника.':st==='mate'?(S.turn==='w'?'Мат. Победили чёрные.':'Мат! Вы победили. '+(reward?'Награда: +'+reward+' 🪙.':'')) :st==='stalemate'?'Пат — партия завершилась вничью.':'Ничья по правилу недостаточного материала, повторения или 50 ходов.';showDialog(st==='mate'?'Партия завершена':'Ничья',msg,[['Сыграть ещё',fresh],['В меню',close]])}
 function close(){root.classList.remove('open');$('catalog').style.display='';}
-window.umChessOnline={start:function(color,withBot){bot=!!withBot;level=4;fresh();},setBot:function(value){bot=!!value;level=4;},applyMove:function(move){if(!move||!Number.isInteger(move.from)||!Number.isInteger(move.to))return false;let found=legalMoves(S).find(function(m){return m.from===move.from&&m.to===move.to&&(!m.promo||m.promo===move.promo);});if(!found)return false;play(found);return true;}};
+window.umChessOnline={getTurn:function(){return S.turn},start:function(color,withBot){bot=!!withBot;level=4;fresh();}setBot:function(value){bot=!!value;level=4;},applyMove:function(move){if(!move||!Number.isInteger(move.from)||!Number.isInteger(move.to))return false;let found=legalMoves(S).find(function(m){return m.from===move.from&&m.to===move.to&&(!m.promo||m.promo===move.promo);});if(!found)return false;play(found);return true;}};
 function open(){root.classList.add('open');$('catalog').style.display='none';fresh()}
 function beep(type){if(!sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!window.umChessAudio)window.umChessAudio=new C();let c=window.umChessAudio;c.resume();let o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=type==='capture'?210:420;g.gain.setValueAtTime(.035,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.13)}catch(e){}}
 $('um-back').onclick=close;$('um-new').onclick=()=>showDialog('Новая партия','Выберите уровень соперника',[['Новичок',()=>{level=1;fresh()}],['Любитель',()=>{level=2;fresh()}],['Мастер',()=>{level=3;fresh()}],['Гроссмейстер',()=>{level=4;fresh()}],['2 игрока',()=>{bot=false;fresh()}],['🌐 Онлайн / С другом',()=>window.UM_ONLINE&&window.UM_ONLINE.openMode('chess')],['🔑 Войти по коду комнаты',()=>window.UM_ONLINE&&window.UM_ONLINE.joinPrompt('chess')]]);$('um-undo').onclick=()=>{if(!history.length||thinking)return;let h=history.pop();S=h.s;if(bot&&S.turn==='b'&&history.length){h=history.pop();S=h.s}lastMove=history.length?history[history.length-1].m:null;selected=-1;legal=[];hintMove=null;render()};$('um-flip').onclick=()=>{flipped=!flipped;render()};$('um-resign').onclick=()=>showDialog('Завершить партию?','Вы хотите сдаться?',[['Сдаться',()=>finish('resign')],['Продолжить',()=>{}]]);$('um-sound').onclick=()=>{sound=!sound;$('um-sound').textContent=sound?'♫':'♪';beep('move')};$('um-hint').onclick=()=>{if(thinking)return;hintMove=bestMove(S,2);render()};
@@ -34688,21 +34689,10 @@ function evaluate(s){
  return s.turn==='w'?score:-score;
 }
 function terminal(s){const count={w:0,b:0};s.b.forEach(p=>{if(p)count[p.c]++});if(!count.w)return 'b';if(!count.b)return 'w';if(!legalTurns(s).length)return s.turn==='w'?'b':'w';return null}
-let searchNodes=0,searchLimit=700;
-function minimax(s,depth,alpha,beta){
- if(++searchNodes>searchLimit||depth<=0)return evaluate(s);
- const winner=terminal(s);if(winner)return winner===s.turn?100000+depth:-100000-depth;
- const turns=legalTurns(s);let best=-Infinity;
- for(const t of turns){const v=-minimax(applyTurn(s,t),depth-1,-beta,-alpha);if(v>best)best=v;alpha=Math.max(alpha,v);if(alpha>=beta||searchNodes>searchLimit)break}
- return best;
-}
-function chooseAI(){
- const turns=legalTurns(S);if(!turns.length)return null;
- const depth=[1,2,3,4][level-1];searchLimit=[80,400,3000,12000][level-1];searchNodes=0;
- let best=turns[0],bestScore=-Infinity;
- for(const t of turns){const score=-minimax(applyTurn(S,t),depth-1,-Infinity,Infinity);if(score>bestScore){bestScore=score;best=t}if(searchNodes>searchLimit)break}
- return best;
-}
+let searchNodes=0,searchLimit=700,checkersSearchDeadline=Infinity;
+function minimax(s,depth,alpha,beta){if(++searchNodes>searchLimit||performance.now()>=checkersSearchDeadline||depth<=0)return evaluate(s);const winner=terminal(s);if(winner)return winner===s.turn?100000+depth:-100000-depth;const turns=legalTurns(s);let best=-Infinity;for(const t of turns){if(performance.now()>=checkersSearchDeadline)break;const v=-minimax(applyTurn(s,t),depth-1,-beta,-alpha);if(v>best)best=v;alpha=Math.max(alpha,v);if(alpha>=beta||searchNodes>searchLimit)break}return Number.isFinite(best)?best:evaluate(s)}
+function chooseAI(){const turns=legalTurns(S);if(!turns.length)return null;const bm=!!(window.UM_ONLINE&&window.UM_ONLINE.botOpponent),md=bm?8:[1,2,3,4][level-1];searchLimit=bm?100000:[80,400,3000,12000][level-1];searchNodes=0;checkersSearchDeadline=performance.now()+(bm?400:12000);let best=turns[0];for(let depth=1;depth<=md;depth++){let ib=best,bs=-Infinity;for(const t of turns){if(performance.now()>=checkersSearchDeadline)break;const v=-minimax(applyTurn(S,t),depth-1,-Infinity,Infinity);if(v>bs){bs=v;ib=t}}if(performance.now()>=checkersSearchDeadline)break;best=ib}return best}
+
 function allTargets(from){return legalTurns(S).filter(t=>t.from===from).map(t=>t.steps[0].to)}
 function hasCapture(){return legalTurns(S).some(t=>t.captures>0)}
 function turnNotation(t){return t.steps.map(x=>FILES[x.to%8]+(8-Math.floor(x.to/8))).join(t.captures?'×':'–')}
@@ -34746,9 +34736,9 @@ function execute(turn){
  render();
  if(window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='checkers'&&!window.UM_ONLINE.isApplying)window.UM_ONLINE.onLocalMove('checkers',turn);
  const winner=terminal(S);if(winner){finish(winner);return}
- if(mode==='ai'&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.fallback?0:380);
+ if(mode==='ai'&&S.turn==='b')setTimeout(botMove,window.UM_ONLINE&&window.UM_ONLINE.botOpponent?700+Math.random()*300:(window.UM_ONLINE&&window.UM_ONLINE.fallback?0:380));
 }
-function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b'||mode!=='ai')return;thinking=true;$('ck-turn').textContent='Умный Мозг думает…';setTimeout(()=>{const t=chooseAI();thinking=false;if(t)execute(t);else finish('w')},window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:80)}
+function botMove(){if(!root.classList.contains('open')||thinking||S.turn!=='b'||mode!=='ai')return;thinking=true;$('ck-turn').textContent='Умный Мозг думает…';setTimeout(()=>{const t=chooseAI();thinking=false;if(t)execute(t);else finish('w')},window.UM_ONLINE&&window.UM_ONLINE.botOpponent?0:(window.UM_ONLINE&&window.UM_ONLINE.fallback?800+Math.random()*800:80))}
 function undo(){if(!history.length||thinking)return;S=history.pop();if(mode==='ai'&&S.turn==='b'&&history.length)S=history.pop();selected=null;targets=[];lastMove=null;render()}
 function hintMove(){if(thinking)return;const t=chooseAI();if(t){hint=t;selected=t.from;targets=[t.steps[0].to];render();showDialog('Подсказка','Попробуйте ход: '+turnNotation(t),[['Понятно',()=>{}]])}}
 const spriteCache=new Map();
@@ -34789,7 +34779,7 @@ function render(){
 }
 function open(){root.classList.add('open');$('catalog').style.display='none';fresh()}
 function close(){root.classList.remove('open');$('catalog').style.display=''}
-window.umCheckersOnline={start:function(color,withBot){mode=withBot?'ai':'two';level=4;$('ck-mode').value=mode;fresh();},setBot:function(value){mode=value?'ai':'two';level=4;$('ck-mode').value=mode;},applyMove:function(move){if(!move)return false;let found=legalTurns(S).find(function(t){return t.from===move.from&&JSON.stringify(t.steps)===JSON.stringify(move.steps);});if(!found)return false;execute(found);return true;}};
+window.umCheckersOnline={getTurn:function(){return S.turn},start:function(color,withBot){mode=withBot?'ai':'two';}level=4;$('ck-mode').value=mode;fresh();},setBot:function(value){mode=value?'ai':'two';level=4;$('ck-mode').value=mode;},applyMove:function(move){if(!move)return false;let found=legalTurns(S).find(function(t){return t.from===move.from&&JSON.stringify(t.steps)===JSON.stringify(move.steps);});if(!found)return false;execute(found);return true;}};
 $('ck-back').onclick=close;
 $('ck-sound').onclick=()=>{$('ck-sound').textContent=sound?'♪':'♫';sound=!sound;beep(false)};
 $('ck-new').onclick=()=>showDialog('Новая партия','Выберите режим и уровень сложности. Текущая партия завершится.',[['Против ИИ',()=>{mode='ai';$('ck-mode').value='ai';fresh()}],['На двоих',()=>{mode='two';$('ck-mode').value='two';fresh()}],['🌐 Онлайн / С другом',()=>window.UM_ONLINE&&window.UM_ONLINE.openMode('checkers')],['🔑 Войти по коду комнаты',()=>window.UM_ONLINE&&window.UM_ONLINE.joinPrompt('checkers')],['Отмена',()=>{}]]);
@@ -34867,7 +34857,7 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}cat
 function random(n){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.random()*256}return Array.from(a,x=>chars[x%chars.length]).join('')}
 let profile=read(PROFILE,null);if(!profile||!profile.id)profile={id:'UM-'+random(4),nick:'Игрок '+random(3)};profile.nick=String(profile.nick||'Игрок').slice(0,24);write(PROFILE,profile);
 let friends=read(STORE,[]);const bots=[{id:'BOT-GM',nick:'Гроссмейстер УМ',bot:true,avatar:'♛'},{id:'BOT-STRATEG',nick:'Стратег',bot:true,avatar:'🧠'},{id:'BOT-TACTIC',nick:'Тактик',bot:true,avatar:'⚡'}];bots.forEach(b=>{if(!friends.some(f=>f.id===b.id))friends.push(b)});write(STORE,friends);
-let client=null,presence=null,localPresence=null,dmChannel=null,dmFriend=null,roomChannel=null,roomRealtime=null,room=null,roomMoves=[],roomTimer=null,waiting=false,active=false,applying=false,fallback=false,game='',playerColor='w',friendForRoom=null;
+let client=null,presence=null,localPresence=null,dmChannel=null,dmFriend=null,roomChannel=null,roomRealtime=null,room=null,roomMoves=[],roomTimer=null,waiting=false,active=false,applying=false,fallback=false,botOpponent=false,botName='Умный Мозг',game='',playerColor='w',friendForRoom=null;
 const peers={};let localRooms=read('um_local_rooms_v1',{});
 try{if(window.supabase&&window.supabase.createClient)client=window.supabase.createClient(URL,KEY,{realtime:{params:{eventsPerSecond:12}}})}catch(e){console.warn('UM realtime unavailable',e)}
 function notice(msg){const n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;z-index:5000;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border:1px solid #f0cf79;border-radius:14px;background:#102d4d;color:#fff2cb;font:800 13px system-ui;box-shadow:0 6px 24px #0009;text-align:center';document.body.append(n);setTimeout(()=>n.remove(),2600)}
@@ -34933,12 +34923,13 @@ async function openMode(g){game=g;friendForRoom=null;if(client){try{const found=
 function joinPrompt(g){game=g;$('um-join-code').value='';show('um-online-join',true);setTimeout(()=>$('um-join-code').focus(),80)}
 function code(){return 'UM-'+random(6)}
 function startGame(g,color,bot){
- active=true;game=g;playerColor=color;fallback=!!bot;waiting=false;applying=false;
+ active=true;game=g;playerColor=color;fallback=!!bot;botOpponent=!!bot;waiting=false;applying=false;
  show('um-online-chat',false);$('um-chat-title').textContent='Чат комнаты';
  if(g==='chess'){$('um-chess').classList.add('open');$('catalog').style.display='none';$('um-modal').classList.remove('show');if(window.umChessOnline)window.umChessOnline.start(color,bot);addChatButton('chess')}
  else{$('um-checkers-game').classList.add('open');$('catalog').style.display='none';$('ck-modal').classList.remove('show');if(window.umCheckersOnline)window.umCheckersOnline.start(color,bot);addChatButton('checkers')}
 }
-function addChatButton(g){const h=document.querySelector(g==='chess'?'#um-chess .um-hud':'#um-checkers-game .ck-head');if(!h||h.querySelector('.um-room-chat-fab'))return;const b=el('button','um-room-chat-fab','💬 Чат');b.onclick=openRoomChat;h.append(b)}
+function addChatButton(g){const h=document.querySelector(g==='chess'?'#um-chess .um-hud':'#um-checkers-game .ck-head');if(!h)return;if(!h.querySelector('.um-room-status')){const st=el('div','um-room-status','');st.style.cssText='flex:1 0 100%;text-align:center;font-size:clamp(11px,1.3vw,14px);font-weight:900;color:#ffe7a4;padding:3px 6px;order:20';h.append(st)}if(!h.querySelector('.um-room-chat-fab')){const b=el('button','um-room-chat-fab','💬 Чат');b.onclick=openRoomChat;h.append(b)}updateStatus()}
+function updateStatus(){if(!active)return;const sel=document.querySelector(game==='chess'?'#um-chess .um-room-status':'#um-checkers-game .um-room-status');if(!sel)return;const turn=game==='chess'?(window.umChessOnline&&window.umChessOnline.getTurn?window.umChessOnline.getTurn():'w'):(window.umCheckersOnline&&window.umCheckersOnline.getTurn?window.umCheckersOnline.getTurn():'w');sel.textContent=botOpponent?(turn===playerColor?'🟢 Ваш ход':'🤖 Ходит бот ('+botName+')...'):'🌐 Ожидание хода соперника · Комната '+(room?room.code:'—')}
 function waitPanel(c){$('um-wait-code').textContent=c;$('um-wait-status').textContent='Ожидаем соперника…';show('um-room-wait',true)}
 function stopTimer(){if(roomTimer){clearTimeout(roomTimer);roomTimer=null}}
 function opponentJoined(){
@@ -34946,11 +34937,11 @@ function opponentJoined(){
  if(room&&room.backend==='supabase'&&client)client.from('um_rooms').update({status:'playing',guest:room.opponent||null,guest_name:room.opponentName||null,updated_at:new Date().toISOString()}).eq('code',room.code).then(()=>{})
 }
 function fallbackBot(){
- if(!waiting||!active)return;waiting=false;fallback=true;stopTimer();show('um-room-wait',false);
+ if(!waiting||!active)return;waiting=false;fallback=true;botOpponent=true;botName='Умный Мозг';stopTimer();show('um-room-wait',false);
  if(game==='chess'&&window.umChessOnline)window.umChessOnline.setBot(true);
  if(game==='checkers'&&window.umCheckersOnline)window.umCheckersOnline.setBot(true);
  if(room&&room.backend==='supabase'&&client)client.from('um_rooms').update({status:'bot',updated_at:new Date().toISOString()}).eq('code',room.code).then(()=>{});
- notice('Соперник не найден — подключён мастер ИИ');
+ updateStatus();notice('Соперник не найден — подключён мастер ИИ');
 }
 function roomHistory(){return read('um_room_chat_'+(room?room.code:'local'),[])}
 function renderRoomChat(){const box=$('um-chat-messages');box.replaceChildren();roomHistory().forEach(m=>{const n=el('div','um-chat-msg'+(m.pid===profile.id?' mine':''));n.append(el('small','',m.nick||'Игрок'),el('span','',m.text));box.append(n)});box.scrollTop=box.scrollHeight}
@@ -34979,12 +34970,12 @@ function connectRoom(c,backend,host,row){
 }
 async function createRoom(g,f){
  game=g;friendForRoom=f||null;roomMoves=[];playerColor='w';
- if(f&&f.bot){room={code:'BOT-'+random(4),backend:'local',host:true};startGame(g,'w',true);notice('Партия против '+f.nick+' начинается!');return}
- const c=code();fallback=false;waiting=true;active=true;
+ if(f&&f.bot){botOpponent=true;botName=f.nick||'Умный Мозг';room={code:'BOT-'+random(4),backend:'local',host:true};startGame(g,'w',true);addChatButton(g);notice('Партия против '+f.nick+' начинается!');return}
+ const c=code();fallback=false;botOpponent=false;waiting=true;active=true;
  let backend='local',row=null;
  if(client){try{const r=await client.from('um_rooms').insert({id:c,game:g,code:c,host:profile.id,host_name:profile.nick,status:'waiting',private:!!f,state:{moves:[]},turn:'host',version:0}).select('*').single();if(!r.error){backend='supabase';row=r.data}else console.warn('Room create:',r.error)}catch(e){console.warn('Room create:',e)}}
  localRooms[c]={code:c,game:g,host:profile.id,hostName:profile.nick,status:'waiting',state:{moves:[]},createdAt:Date.now()};write('um_local_rooms_v1',localRooms);
- startGame(g,'w',false);connectRoom(c,backend,true,row);waitPanel(c);
+ startGame(g,'w',false);connectRoom(c,backend,true,row);addChatButton(g);waitPanel(c);updateStatus();
  if(f&&!f.bot){const old=dmFriend;dmFriend=f;await sendDM('',{code:c,game:g});dmFriend=old;if(client)client.from('chesspro_invites').insert({from_pid:profile.id,to_pid:f.id,tc:g,color:'w',status:'pending',room_id:c}).then(()=>{})}
  roomTimer=setTimeout(fallbackBot,8000);
 }
@@ -34998,11 +34989,11 @@ async function joinRoom(c,expected){
  game=row.game||expected||'chess';if(expected&&game!==expected)return notice('Это комната другой игры.');
  if(backend==='supabase'){try{const u=await client.from('um_rooms').update({guest:profile.id,guest_name:profile.nick,status:'playing',updated_at:new Date().toISOString()}).eq('code',c).eq('status','waiting');if(u.error)console.warn('Room join:',u.error)}catch(e){}}
  else{row.guest=profile.id;row.status='playing'}
- waiting=false;fallback=false;active=true;playerColor='b';roomMoves=row.state&&Array.isArray(row.state.moves)?row.state.moves.slice():[];
- startGame(game,'b',false);connectRoom(c,backend,false,row);show('um-online-join',false);notice('Вы подключились к комнате '+c);
+ waiting=false;fallback=false;botOpponent=false;active=true;playerColor='b';roomMoves=row.state&&Array.isArray(row.state.moves)?row.state.moves.slice():[];
+ startGame(game,'b',false);connectRoom(c,backend,false,row);addChatButton(game);show('um-online-join',false);updateStatus();notice('Вы подключились к комнате '+c);
 }
 function onLocalMove(g,m){
- if(!active||!room||g!==game||applying)return;roomMoves.push(m);write('um_room_moves_'+room.code,roomMoves);
+ if(updateStatus)updateStatus();if(!active||!room||g!==game||applying)return;if(botOpponent)return;roomMoves.push(m);write('um_room_moves_'+room.code,roomMoves);
  const packet={type:'move',pid:profile.id,game:g,move:m,version:roomMoves.length};
  if(roomChannel)roomChannel.postMessage(packet);if(roomRealtime)roomRealtime.send({type:'broadcast',event:'game',payload:packet});
  if(room.backend==='supabase'&&client)client.from('um_rooms').update({state:{moves:roomMoves},version:roomMoves.length,updated_at:new Date().toISOString()}).eq('code',room.code).then(()=>{});
@@ -35011,7 +35002,7 @@ function sendRoomChat(text){
  if(!room||!text.trim())return;const m={type:'chat',pid:profile.id,nick:profile.nick,text:text.trim().slice(0,300),at:Date.now()};appendRoomChat(m);if(roomChannel)roomChannel.postMessage(m);if(roomRealtime)roomRealtime.send({type:'broadcast',event:'game',payload:m});
 }
 function closeRoom(){
- stopTimer();show('um-room-wait',false);show('um-online-chat',false);active=false;waiting=false;fallback=false;
+ stopTimer();show('um-room-wait',false);show('um-online-chat',false);active=false;waiting=false;fallback=false;botOpponent=false;
  if(room&&room.backend==='supabase'&&client)client.from('um_rooms').update({status:'closed',updated_at:new Date().toISOString()}).eq('code',room.code).then(()=>{});
  if(roomChannel){roomChannel.close();roomChannel=null}if(roomRealtime&&client){client.removeChannel(roomRealtime);roomRealtime=null}
  document.querySelectorAll('.um-room-chat-fab').forEach(b=>b.remove());room=null;roomMoves=[];
@@ -35028,7 +35019,7 @@ function initPresence(){
  presence.subscribe(async st=>{if(st==='SUBSCRIBED'){await presence.track({pid:profile.id,nick:profile.nick,online_at:new Date().toISOString()});publishProfile()}});
  setInterval(pollInvites,6000);pollInvites();
 }
-window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},openFriends:openFriends,openMode:openMode,joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
+window.UM_ONLINE={client:client,get active(){return active},get waiting(){return waiting},get fallback(){return fallback},get botOpponent(){return botOpponent},get game(){return game},get playerColor(){return playerColor},get isApplying(){return applying},updateStatus:updateStatus,openFriends:openFriends,openMode:openMode,joinPrompt:joinPrompt,joinRoom:joinRoom,onLocalMove:onLocalMove,closeRoom:closeRoom};
 $('um-profile-nick').addEventListener('change',e=>setNick(e.target.value));
 $('um-back').addEventListener('click',()=>{if(active)closeRoom()});$('ck-back').addEventListener('click',()=>{if(active)closeRoom()});
 $('um-copy-profile').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(profile.id).then(()=>notice('Код профиля скопирован')).catch(()=>notice(profile.id));else notice(profile.id)};

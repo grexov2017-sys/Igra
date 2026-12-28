@@ -29,7 +29,7 @@ THEMES = [
     ("Пейзажи и художественные картины", "landscape painting oil painting artwork"),
 ]
 UA = "IgraPuzzleArtworkBot/3.0 (Wikimedia Commons public media)"
-LICENSE_TOKENS = ("cc0", "public domain", "public-domain", "pd-old", "pd-us", "pd-art")
+LICENSE_TOKENS = ("cc0", "creative commons", "cc by", "cc-by", "public domain", "public-domain", "pd-old", "pd-us", "pd-art", "gfdl", "free art license")
 
 def get_json(url):
     request = Request(url, headers={"User-Agent": UA, "Api-User-Agent": UA, "Accept": "application/json"})

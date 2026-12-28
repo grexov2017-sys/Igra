@@ -33765,7 +33765,7 @@ nose:new T3.SphereGeometry(.072*KH*REL[2],22,16),nostril:new T3.SphereGeometry(.
 mouth:new T3.BoxGeometry(.115*KH*REL[2],.010*KH*REL[2],.180*KH*REL[2])},
 blob:new T3.PlaneGeometry(1,1),sq:new T3.BoxGeometry(1,.12,1)};
 return GEO;}
-function buildKnight(H,mat,eyeMat){buildGeo();
+function buildKnight(H,mat,eyeMat,disp){buildGeo();
 var g=new T3.Group();
 var ped=new T3.Mesh(GEO.n.pedestal,mat);ped.castShadow=ped.receiveShadow=true;g.add(ped);
 var head=new T3.Group();head.rotation.y=Math.PI/2;g.add(head);
@@ -33789,7 +33789,7 @@ put(GEO.n.eye,eyeMat,.154,.806,-.094);
 function lock(points,r,material){
 var curve=new T3.CatmullRomCurve3(points.map(function(p){return new T3.Vector3(p[0]*H,p[1]*H,p[2]*H);}));
 var geo=new T3.TubeGeometry(curve,22,r*H,7,false);
-DISP.push(geo);put(geo,material,0,0,0);
+disp.push(geo);put(geo,material,0,0,0);
 }
 var ridge=mat;
 lock([[-.17,.83,.061],[-.22,.72,.066],[-.20,.59,.064],[-.13,.48,.058]],.010,ridge);
@@ -33989,7 +33989,7 @@ ren.setSize(w,h,false);var a=w/h;cam.fov=a<.8?46:38;cam.aspect=a;cam.updateProje
 var tv=Math.tan(cam.fov*Math.PI/360),d=Math.min(34,Math.max(4.6/tv,5.6/(tv*Math.min(a,1.6)))*1.05);
 if(force||!st.user)st.trd=d;st.shDirty=true;}
 function spawn(it,dl,pop){if(!it||!REL[it.t]||(it.color!=="w"&&it.color!=="b"))throw new Error("Invalid chess piece descriptor: "+JSON.stringify(it));var H=KH*REL[it.t],g,mat=it.color==="w"?MAT.w:MAT.b,inner=it.color==="w"?MAT.wi:MAT.bi,disp=[];
-if(it.t===2){g=buildKnight(H,mat,MAT.eye);}
+if(it.t===2){g=buildKnight(H,mat,MAT.eye,disp);}
 else{g=new T3.Group();
 function add(geo,m){var me=new T3.Mesh(geo,m);me.visible=true;me.castShadow=me.receiveShadow=true;g.add(me);return me;}
 if(it.t===1)add(GEO[1][0],mat);

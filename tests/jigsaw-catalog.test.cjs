@@ -5,5 +5,11 @@ let externalRequests=0;const window={localStorage,fetch(){externalRequests++;thr
 const context={window,URL,URLSearchParams,Promise,Error,Object,Number,String,Date};
 vm.runInNewContext(fs.readFileSync("games/jigsaw-commons-catalog.js","utf8"),context);
 vm.runInNewContext(fs.readFileSync("games/jigsaw-catalog.js","utf8"),context);
+const jigsawSource=fs.readFileSync("games/extra-games.js","utf8");
+assert.match(jigsawSource,/data-jigsaw-fullscreen/,"selected jigsaw image must enter a dedicated fullscreen mode");
+assert.match(jigsawSource,/data-jigsaw-topbar/,"fullscreen assembly view must provide its own compact navigation bar");
+assert.match(jigsawSource,/catalogBox\.style\.display="none"/,"the album must be hidden after selecting a puzzle");
+assert.match(jigsawSource,/settingsBox\.style\.display="none"/,"the album settings must not remain below the assembly board");
+assert.match(jigsawSource,/workspace\.style\.cssText="position:relative;flex:1 1 auto/,"the assembly workspace must expand to fill the mobile viewport");
 const catalog=window.UMJigsawCatalog;
 (async()=>{assert.equal(catalog.targetTotal,1000);assert.equal(catalog.themes.length,10);assert.equal(catalog.getCount(),1000);const all=await catalog.collectAll();assert.equal(all.uniqueCount,1000);assert.equal(all.complete,true);const ids=new Set(),paths=new Set();for(const t of catalog.themes){const c=await catalog.collectTheme(t.id);assert.equal(c.uniqueCount,100);assert.equal(c.complete,true);for(const x of c.items){assert.ok(x.imageUrl.startsWith("assets/generated-art/puzzles/"+t.id+"/")||x.imageUrl.startsWith("data:image/svg+xml;charset=utf-8,"));assert.equal(x.thumbnailUrl,x.imageUrl);assert.equal(x.license,"MIT");assert.equal(x.width,1200);assert.equal(x.height,800);assert.ok(x.id.startsWith("File:"),"existing progress identifier is preserved");assert.equal(x.sourceUrl,"");assert.ok(!ids.has(x.id));ids.add(x.id);paths.add(x.serverImagePath);}}assert.equal(ids.size,1000);assert.equal(paths.size,1000);assert.equal((await catalog.search("nature",1)).items.length,100);assert.equal(externalRequests,0);assert.deepEqual(Object.keys(localData),[]);console.log("Jigsaw catalog: 1,000 unique colourful offline SVG illustrations across ten themes; no third-party image access; saved puzzle IDs preserved.");})().catch(e=>{console.error(e);process.exitCode=1;});

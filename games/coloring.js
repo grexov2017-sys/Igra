@@ -139,9 +139,35 @@ function makeArt(cat,index){
  return{regions:regions,grid:grid,map:map,cells:cells};
 }
 function picture(cat,index){return makeArt(cat,index).grid;}
-function svgMarkup(art,paint){
- var shapes=art.regions.map(function(region,i){var filled=!!(paint&&art.cells[i].length&&art.cells[i].every(function(cell){return paint[cell.y][cell.x]===region.target;}));return'<path data-region-shape="'+i+'" d="'+region.path+'" fill="'+(filled?PALETTE[region.target]:"#fffdf4")+'" stroke="#24334a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>';}).join("");
- return'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" rx="24" fill="#fffdf4"/>'+shapes+'<path d="M35 565 H565" stroke="#d7d0c0" stroke-width="4" stroke-linecap="round"/></svg>';
+function distanceToPolygon(x,y,points){
+ var inside=false,min=Infinity;
+ for(var i=0,j=points.length-1;i<points.length;j=i++){
+  var a=points[i],b=points[j],dx=b[0]-a[0],dy=b[1]-a[1],t=dx||dy?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy))):0;
+  var px=a[0]+t*dx,py=a[1]+t*dy,d=(x-px)*(x-px)+(y-py)*(y-py);if(d<min)min=d;
+  if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }
+ return(inside?1:-1)*Math.sqrt(min);
+}
+function polylabel(points){
+ var xs=points.map(function(p){return p[0];}),ys=points.map(function(p){return p[1];}),minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+ var step=Math.max(1,Math.min(maxX-minX,maxY-minY)/12),best={x:(minX+maxX)/2,y:(minY+maxY)/2,d:-Infinity};
+ for(var pass=0;pass<5;pass++){
+  var bx=best.x,by=best.y,bd=best.d;
+  for(var y=Math.max(minY,best.y-step*2);y<=Math.min(maxY,best.y+step*2);y+=step/2)for(var x=Math.max(minX,best.x-step*2);x<=Math.min(maxX,best.x+step*2);x+=step/2){var d=distanceToPolygon(x,y,points);if(d>bd){bd=d;bx=x;by=y;}}
+  best={x:bx,y:by,d:bd};step/=2;
+ }
+ return best;
+}
+function svgMarkup(art,paint,selected){
+ var defs='<defs><pattern id="um-selected-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="#fff4b8" fill-opacity=".72"/><path d="M0 0V14" stroke="#d18a12" stroke-width="5" stroke-opacity=".72"/></pattern></defs>';
+ var shapes=art.regions.map(function(region,i){
+  var filled=!!(paint&&art.cells[i].length&&art.cells[i].every(function(cell){return paint[cell.y][cell.x]===region.target;}));
+  var d=region.path,fill=filled?PALETTE[region.target]:"#fffdf4",label="";
+  if(!filled&&selected===region.target)fill="url(#um-selected-hatch)";
+  if(!filled){var p=polylabel(region.points);label='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+9).toFixed(1)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="800" fill="#26354a" stroke="#fff" stroke-width="5" paint-order="stroke" pointer-events="none">'+region.target+'</text>';}
+  return'<path data-region-shape="'+i+'" d="'+d+'" fill="'+fill+'" stroke="#24334a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>'+label;
+ }).join("");
+ return'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">'+defs+'<rect width="600" height="600" rx="24" fill="#fffdf4"/>'+shapes+'<path d="M35 565 H565" stroke="#d7d0c0" stroke-width="4" stroke-linecap="round"/></svg>';
 }
 function title(cat,index){return cat.base[(index-1)%cat.base.length]+" · "+String(index).padStart(4,"0");}
 function gen(){var p=progress();return{cat:CATS[0].id,index:1,page:0,grid:null,paint:null,art:null,selected:1,progress:p,done:false,undo:[],redo:[],zoom:1,ui:null};}
@@ -168,12 +194,12 @@ function drawCanvas(S,root){
 var cat=CATS.filter(function(c){return c.id===S.cat;})[0]||CATS[0],art=S.art||makeArt(cat,S.index);S.art=art;
 var titleEl=A.E("div","task",cat.name+" · "+title(cat,S.index));root.appendChild(titleEl);
 var status=A.E("div","note","Выбери цвет и нажми на закрытую область рисунка. Контуры останутся поверх заливки.");root.appendChild(status);
-var pal=A.E("div");pal.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0";
-PALETTE.slice(1).forEach(function(color,i){var b=A.E("button","btn");b.type="button";b.setAttribute("data-coloring-color",String(i+1));b.style.cssText="min-height:42px;padding:4px;border:2px solid "+(S.selected===i+1?"#fff":"#ffffff33")+";background:"+color+";color:#111";b.textContent=String(i+1);b.title=names[i+1];b.onclick=function(){S.selected=i+1;draw(S);};pal.appendChild(b);});
+var pal=A.E("div");pal.setAttribute("data-coloring-palette","true");pal.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 0;padding:8px;background:#10243a;border:2px solid #d6a84d;border-radius:14px;box-shadow:0 5px 16px #0005";
+PALETTE.slice(1).forEach(function(color,i){var number=i+1,total=0,done=0;art.regions.forEach(function(region,k){if(region.target===number){total++;if(art.cells[k].length&&art.cells[k].every(function(cell){return S.paint[cell.y][cell.x]===number;}))done++;}});var b=A.E("button","btn");b.type="button";b.setAttribute("data-coloring-color",String(number));b.setAttribute("aria-label","Цвет "+number+": "+done+" из "+total+" областей");b.style.cssText="position:relative;min-height:58px;padding:5px 3px;border:3px solid "+(S.selected===number?"#fff":"#ffffff55")+";border-radius:11px;background:linear-gradient(145deg,#fff8e6 0%,#d9e3ed 100%);color:#15283c;box-shadow:inset 0 1px 0 #fff,0 2px 5px #0007;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px";b.innerHTML='<span style="display:block;width:24px;height:24px;border-radius:50%;background:'+color+';border:2px solid #fff;box-shadow:0 1px 4px #0008"></span><span>'+number+' · '+done+'/'+total+'</span>';b.title=names[number]+": "+done+" из "+total+" областей";b.onclick=function(){S.selected=number;draw(S);};pal.appendChild(b);});
 var eraser=A.E("button","btn");eraser.type="button";eraser.setAttribute("data-coloring-color","0");eraser.textContent="⌫ Ластик";eraser.style.cssText="min-height:42px;padding:4px;background:#e9e3d2;color:#26334a;border:2px solid "+(S.selected===0?"#22d3ee":"#ffffff33");eraser.onclick=function(){S.selected=0;draw(S);};pal.appendChild(eraser);root.appendChild(pal);
 var scroller=A.E("div");scroller.style.cssText="width:100%;overflow:auto;display:flex;justify-content:center;touch-action:pan-x pan-y pinch-zoom";
 var board=A.E("div");board.setAttribute("data-coloring-board","true");board.style.cssText="position:relative;flex:0 0 auto;width:"+Math.round(Math.min(520,Math.max(260,(W.innerWidth||360)-48))*S.zoom)+"px;max-width:none;aspect-ratio:1;margin:8px auto;background:#fffdf4;border:1px solid #d5d0c4;border-radius:16px;box-shadow:0 8px 24px #0005;overflow:hidden";
-board.innerHTML=svgMarkup(art,S.paint);
+board.innerHTML=svgMarkup(art,S.paint,S.selected);
 function paintRegion(index){
  var region=art.regions[index],cells=art.cells[index],value=S.selected,changes=[];
  cells.forEach(function(cell){var old=S.paint[cell.y][cell.x];if(old!==value){changes.push({y:cell.y,x:cell.x,old:old,value:value});S.paint[cell.y][cell.x]=value;}});
@@ -212,7 +238,7 @@ try{A.Stat.win("coloring");}catch(e){}
 try{A.toast("🎨 "+title(cat,S.index)+" завершена — прогресс сохранён!",2600);}catch(e){}
 draw(S);
 }
-function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
+function draw(S){var root=A.E("div");if(!S.grid){mountAlbum(S);A.mount(S.ui.root);return;}root.setAttribute("data-coloring-fullscreen","true");root.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 0%,#284b6a 0%,#10243a 65%,#071523 100%);";drawCanvas(S,root);A.mount(root);if(S.done){var st=root.querySelector(".note");if(st)st.textContent="✨ Картина завершена правильно! Следующая раскраска в этой теме открыта.";}}
 A.ORDER.push("coloring");A.META.coloring={n:"Раскраски",i:"🖍️",d:"100 оригинальных SVG-иллюстраций в 10 тематических коллекциях"};
 A.G.coloring={gen:gen,draw:draw,__testMakeArt:function(id,index){return makeArt(CATS.filter(function(c){return c.id===id;})[0]||CATS[0],index);},__testSvgMarkup:svgMarkup,hint:function(S){if(!S.grid)return;for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.grid[y][x]&&!S.paint[y][x]){S.selected=S.grid[y][x];draw(S);A.toast("Подсказка: выбран цвет "+S.selected);return;}},stop:function(S){if(S)S.ui=null;},help:"Выбирай тему, открывай картины по порядку и выбирай цвет и закрашивай закрытые области в оригинальном контурном рисунке. Следующая картина открывается только после правильного завершения предыдущей. Прогресс каждой темы сохраняется отдельно."};
 })();

@@ -46,10 +46,10 @@ assert.match(moduleText,/Следующая раскраска в этой те�
 
 const sample=make("animals",1);
 const numbered=render(sample,null,1);
-assert.match(numbered,/<text[^>]*font-size="30"[^>]*>\\d+<\\/text>/,"every unfilled region must display a readable color number");
+assert.match(numbered,/<text[^>]*font-size="30"[^>]*>\d+<\/text>/,"every unfilled region must display a readable color number");
 assert.match(numbered,/um-selected-hatch/,"the selected number must have a soft hatch highlight");
-assert.match(moduleText,/function polylabel\\(points\\)/,"number labels must use a pole-of-inaccessibility placement helper");
+assert.match(moduleText,/function polylabel\(points\)/,"number labels must use a pole-of-inaccessibility placement helper");
 assert.match(moduleText,/data-coloring-palette/,"the editor must expose an explicit high-contrast palette");
-assert.match(moduleText,/done\\+"\\/\\"\\+total/,"palette must show per-number region completion counts");
+assert.ok(moduleText.includes('done+"/"+total'),"palette must show per-number region completion counts");
 assert.match(moduleText,/data-coloring-fullscreen/,"the coloring canvas must open as a dedicated fullscreen screen");
 console.log("Coloring vector scenes: 100 unique pages across 10 themes; region geometry, SVG outlines, 12x12 hit maps and campaign adapter passed.");

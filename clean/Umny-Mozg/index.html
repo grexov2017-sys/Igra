@@ -33718,7 +33718,7 @@ s.bezierCurveTo(.156,.526,.126,.566,.112,.612);
 s.bezierCurveTo(.142,.520,.166,.444,.164,.382);
 s.quadraticCurveTo(.160,.298,.136,.248);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.185,bevelEnabled:true,bevelThickness:.030,bevelSize:.026,bevelSegments:7,curveSegments:36});
+var g=new T3.ExtrudeGeometry(s,{depth:.168,bevelEnabled:true,bevelThickness:.034,bevelSize:.030,bevelSegments:12,curveSegments:72});
 g.translate(0,0,-.0925);
 var pos=g.attributes.position;
 for(var i=0;i<pos.count;i++){var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),f=1;
@@ -33739,7 +33739,7 @@ s.bezierCurveTo(-.132,.622,-.080,.708,-.040,.790);
 s.bezierCurveTo(.004,.874,.044,.930,.096,.944);
 s.bezierCurveTo(.060,.974,.020,.990,-.018,.972);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.112,bevelEnabled:true,bevelThickness:.022,bevelSize:.018,bevelSegments:7,curveSegments:36});
+var g=new T3.ExtrudeGeometry(s,{depth:.118,bevelEnabled:true,bevelThickness:.026,bevelSize:.022,bevelSegments:12,curveSegments:72});
 g.translate(0,0,-.056);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function knEar(H){var s=new T3.Shape();
 s.moveTo(-.026,.004);
@@ -33747,7 +33747,7 @@ s.bezierCurveTo(-.050,.064,-.040,.164,.012,.218);
 s.bezierCurveTo(.042,.158,.036,.074,.028,.010);
 s.bezierCurveTo(.012,-.008,-.010,-.012,-.026,.004);
 s.closePath();
-var g=new T3.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:6,curveSegments:24});
+var g=new T3.ExtrudeGeometry(s,{depth:.034,bevelEnabled:true,bevelThickness:.009,bevelSize:.008,bevelSegments:10,curveSegments:48});
 g.translate(0,0,-.015);g.scale(H,H,H);g.computeVertexNormals();return g;}
 function buildGeo(){if(GEO)return GEO;
 GEO={1:[lathe(pawnP(),KH*REL[1])],
@@ -33757,9 +33757,9 @@ core:lathe(bishM().map(function(q){return V(q.x*.86,q.y);}),KH*REL[3]),finial:la
 5:[lathe(queenP(),KH*REL[5])],
 6:[lathe(kingP(),KH*REL[6]),crossG(KH*REL[6])],
 ball:new T3.SphereGeometry(.028*KH*REL[5],20,14),
-n:{pedestal:lathe(knPed(),KH*REL[2]),body:knBody(KH*REL[2]),mane:knMane(KH*REL[2]),ear:knEar(KH*REL[2]),
-brow:new T3.SphereGeometry(.032*KH*REL[2],16,12),eye:new T3.SphereGeometry(.022*KH*REL[2],18,14),
-nose:new T3.SphereGeometry(.072*KH*REL[2],22,16),nostril:new T3.SphereGeometry(.017*KH*REL[2],12,10),
+n:{pedestal:lathe(knPed(),KH*REL[4]),body:knBody(KH*REL[2]),mane:knMane(KH*REL[2]),ear:knEar(KH*REL[2]),
+brow:new T3.SphereGeometry(.034*KH*REL[2],24,18),eye:new T3.SphereGeometry(.022*KH*REL[2],28,20),
+nose:new T3.SphereGeometry(.072*KH*REL[2],36,28),nostril:new T3.SphereGeometry(.017*KH*REL[2],20,16),
 mouth:new T3.BoxGeometry(.115*KH*REL[2],.010*KH*REL[2],.180*KH*REL[2])},
 blob:new T3.PlaneGeometry(1,1),sq:new T3.BoxGeometry(1,.12,1)};
 return GEO;}
@@ -34000,7 +34000,7 @@ g.userData.slit={p1:p1,p2:p2,cy:.63*H,t:.05};}
 else if(it.t===5){add(GEO[5][0],mat);
 for(var k=0;k<8;k++){var a=k*Math.PI/4,bl=add(GEO.ball,mat);bl.position.set(Math.cos(a)*.155*H,.845*H,Math.sin(a)*.155*H);}}
 else{add(GEO[6][0],mat);add(GEO[6][1],mat);}}
-g.name="chess-piece-"+String(it.id);g.visible=true;g.rotation.y=Number.isFinite(it.rotationY)?it.rotationY:(it.color==="w"?0:Math.PI);
+g.name="chess-piece-"+String(it.id);g.visible=true;g.rotation.y=Number.isFinite(it.rotationY)?it.rotationY:(it.color==="w"?Math.PI:0);
 var sq=it.r*16+it.f,w=world(sq);g.position.set(w.x,0,w.z);
 g.userData.chessId=String(it.id);g.userData.chessType=it.t;g.userData.chessColor=it.color;g.userData.sq=sq;g.userData.disp=disp;g.userData.fade=1;g.userData.moving=false;
 var bmm=MAT.blob.clone();disp.push(bmm);
@@ -34163,7 +34163,7 @@ function buildList(board,flipped){
  var out=[];
  for(i=0;i<64;i++){var p=cur[i];if(p===".")continue;if(!nextIds[i])nextIds[i]="chess-piece-"+(++serial);
   var r=7-(i>>3),f=i&7;if(flipped){r=7-r;f=7-f;}
-  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide,rotationY:(pieceSide==="w"?(flipped?Math.PI:0):(flipped?0:Math.PI))});
+  var code=typeMap[String(p).toLowerCase()],pieceSide=side(p);if(!code||!pieceSide){if(window.console&&window.console.error)window.console.error("Chess3D bridge: unsupported board key",p,"square",i);continue;}out.push({id:nextIds[i],r:r,f:f,t:code,color:pieceSide,rotationY:(pieceSide==="w"?(flipped?0:Math.PI):(flipped?Math.PI:0))});
  }
  previous=cur.slice();ids=nextIds;return out;
 }

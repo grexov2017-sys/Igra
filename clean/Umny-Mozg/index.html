@@ -33858,7 +33858,7 @@ function make(host,S,onFallback){
 var root=E("div","chess3d-root");host.appendChild(root);
 var load=E("div","chess3d-load","<div>Загрузка 3D…</div>");root.appendChild(load);
 var st={dead:false,ready:false,tap:null,list:[],marks:{},dots:[],pieces:{},tw:[],raf:0,first:true,errors:[],
-th:0,ph:1.10,rd:13.2,tth:0,tph:1.10,trd:13.2,user:false,ptr:{},pin:0,dx:0,dy:0,mv:false,shDirty:true,fxDirty:true,lift:-1};
+th:Math.PI,ph:1.10,rd:13.2,tth:Math.PI,tph:1.10,trd:13.2,user:false,ptr:{},pin:0,dx:0,dy:0,mv:false,shDirty:true,fxDirty:true,lift:-1};
 var ren,scn,cam,ray,ndc,gnd,hitV,piecesG,blobG,fxG,MAT,bm,ro=null,DISP=[],slitN=null,FG=null,dust,dustGeo,dustBase,dustPh,DUST=140;
 function fail(m){if(st.dead)return;load.textContent=String(m||"Ошибка 3D");load.style.cssText="position:absolute;inset:0;display:grid;place-items:center;color:#ffdca0;background:#080b14;font:700 13px system-ui;text-align:center;padding:18px;";}
 function tw(d,dl,ez,up,dn){st.tw.push({t0:hrNow()+dl,d:d,e:ez,u:up,n:dn});}

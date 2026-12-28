@@ -34,7 +34,7 @@ def gradient(seed, top, bottom):
     y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     x = np.linspace(0, 1, W, dtype=np.float32)[None, :, None]
     a, b = np.array(top, dtype=np.float32), np.array(bottom, dtype=np.float32)
-    glow = np.exp(-(((x - rng.uniform(.25, .78)) / .48) ** 2 + ((y - .43) / .55) ** 2) * 2.2)[..., None]
+    glow = np.exp(-(((x - rng.uniform(.25, .78)) / .48) ** 2 + ((y - .43) / .55) ** 2) * 2.2)
     base = a * (1 - y) + b * y
     base = base + glow * np.array([42, 32, 24], dtype=np.float32)
     noise = rng.normal(0, 2.6, (H, W, 1)).astype(np.float32)

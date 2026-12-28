@@ -1,0 +1,83 @@
+name: REF-01 original GLB asset build
+on:
+  push:
+    branches:
+      - work/um-smart-brain-clean-2026-12-26
+    paths:
+      - "scripts/build-ref01-assets.py"
+      - "assets/**"
+      - "engines/ref01-welcome.js"
+      - "scripts/build-standalone.cjs"
+      - ".github/workflows/build-ref01-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ref01-assets-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/um-smart-brain-clean-2026-12-26
+          fetch-depth: 0
+
+      - name: Install Blender and runtime tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+          node --version
+          python3 --version
+
+      - name: Generate original REF-01 GLB assets and manifest hashes
+        run: blender --background --factory-startup --python scripts/build-ref01-assets.py
+
+      - name: Verify binary GLB headers, glTF 2.0 payloads, skins and animations
+        run: |
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          manifest=json.loads(Path("assets/manifest.json").read_text())
+          models=manifest.get("ref01Models", [])
+          assert len(models)==3, "Expected exactly three REF-01 models"
+          for item in models:
+              p=Path(item["path"]); b=p.read_bytes()
+              assert b[:4]==b"glTF", f"{p}: missing GLB magic"
+              version,total=struct.unpack_from("<II",b,4)
+              assert version==2 and total==len(b), f"{p}: invalid GLB header/length"
+              n,kind=struct.unpack_from("<I4s",b,12)
+              assert kind==b"JSON", f"{p}: missing JSON chunk"
+              doc=json.loads(b[20:20+n].decode("utf-8").rstrip(" \0"))
+              assert doc.get("asset",{}).get("version")=="2.0", f"{p}: not glTF 2.0"
+              if item["rigged"]:
+                  assert doc.get("skins"), f"{p}: missing skin"
+                  assert doc.get("animations"), f"{p}: missing animation clips"
+                  attrs=[pr.get("attributes",{}) for m in doc.get("meshes",[]) for pr in m.get("primitives",[])]
+                  assert any("JOINTS_0" in a and "WEIGHTS_0" in a for a in attrs), f"{p}: missing JOINTS_0/WEIGHTS_0"
+              print(p, len(b), "bytes", item["sha256"])
+          PY
+
+      - name: Build standalone portal
+        run: node scripts/build-standalone.cjs
+
+      - name: Verify standalone artifact exists
+        run: test -s dist/Igra-standalone.html
+
+      - name: Commit generated GLB assets, manifest and standalone build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/*.glb assets/manifest.json dist/Igra-standalone.html
+          if git diff --cached --quiet; then
+            echo "No generated asset changes"
+          else
+            git commit -m "build: generate REF-01 GLB assets and standalone bundle [skip ci]"
+            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
+          fi

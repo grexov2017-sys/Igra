@@ -33517,7 +33517,7 @@ x.globalAlpha=1;}
 function skinTex(kind,base,acc,size,rep){
 var S=size||512,rp=rep||1,key=kind+"|"+base+"|"+acc+"|"+S+"|"+rp;
 if(TC[key])return TC[key];
-var R=rngOf(key),cv=doc.createElement("canvas");cv.width=cv.height=S;var x=cv.getContext("2d");
+var pattern=kind.split("-")[0],R=rngOf(key),cv=doc.createElement("canvas");cv.width=cv.height=S;var x=cv.getContext("2d");
 var A=(acc==null)?autoAcc(base):acc,light=lum(base)>0.42,i,j;
 x.fillStyle=hx(base);x.fillRect(0,0,S,S);
 function vein(w,alpha,col,wander){
@@ -33934,7 +33934,7 @@ if(BM.f)BM.f.map=skinTex(k,bs.f,ac(bs.f),512,1);
 if(BM.top)BM.top.map=coordsTex(hx(bs.f),hx(shade(bs.f,-.35)));
 var arr=[BM.lt,BM.dk,BM.f,BM.top];
 for(var q=0;q<arr.length;q++){var m=arr[q];if(!m)continue;
-m.color.setHex(0xffffff);m.metalness=bs.met||.06;m.roughness=.45;m.roughnessMap=m.map||null;
+m.color.setHex(0xffffff);m.metalness=bs.met||.06;m.roughness=.45;m.roughnessMap=m.map||null;m.clearcoat=bs.cc==null?.32:bs.cc;m.clearcoatRoughness=.22;
 if(m.map){m.bumpMap=m.map;m.bumpScale=.01;}
 m.emissive.setHex(bs.em||0);m.emissiveIntensity=bs.em?(bs.ei||.35):0;
 m.envMap=(bs.met||0)>0?makeEnv():null;m.envMapIntensity=.6;m.needsUpdate=true;}

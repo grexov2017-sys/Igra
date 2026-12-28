@@ -73,6 +73,17 @@ def bind(o, rig, bone):
     o.parent=rig; vg=o.vertex_groups.new(name=bone); vg.add(list(range(len(o.data.vertices))),1.0,"REPLACE")
     mod=o.modifiers.new("Skin deformation","ARMATURE"); mod.object=rig
 
+def create_rig_action(rig, name):
+    anim = rig.animation_data_create()
+    action = bpy.data.actions.new(name)
+    anim.action = action
+    # Blender 4.4+ uses slotted Actions. Bind an OBJECT slot explicitly so
+    # glTF export resolves pose.bones[...] F-curves against this armature.
+    if hasattr(action, "slots") and hasattr(anim, "action_slot"):
+        slot = action.slots.new(id_type="OBJECT", name=rig.name)
+        anim.action_slot = slot
+    return action
+
 def key_pose(rig, bone, frames, rotations):
     bpy.context.scene.frame_start=min(frames); bpy.context.scene.frame_end=max(frames)
     # Pose-bone keyframes must be authored with this armature active in POSE mode.
@@ -134,7 +145,7 @@ def sleigh_team():
         objs += [cube("Red harness strap",(x, -.31,1.02),(.9,.06,.12),RED,.03),uv("Golden bell",(x+.1,-.38,.96),(.09,.07,.1),GOLD,20,12)]
     for o in objs: bind(o,rig,"santa_body" if "Santa" in o.name or "Hat" in o.name or "Beard" in o.name or "Sleigh" in o.name or "Gift" in o.name or "Lantern" in o.name or "scroll" in o.name else ("reindeer_L" if o.location.x<0 else "reindeer_R"))
     # Whole-rig motion plus greeting arm wave.
-    rig.animation_data_create(); rig.animation_data.action=bpy.data.actions.new("Santa greeting and sleigh glide")
+    create_rig_action(rig,"Santa greeting and sleigh glide")
     key_pose(rig,"santa_wave",[1,12,24,36],[ (0,0,-.4),(0,0,.8),(0,0,-.3),(0,0,.8) ])
     key_pose(rig,"santa_body",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)])
     key_pose(rig,"reindeer_L",[1,9,18,27,36],[(0,0,0),(.3,0,0),(0,0,0),(-.3,0,0),(0,0,0)])
@@ -194,7 +205,7 @@ def sign():
         if o.type=="MESH": bind(o,rig,"brain_bob" if "brain" in o.name.lower() else "mascot_root")
         else: o.parent=rig
         o.select_set(True)
-    rig.animation_data_create(); rig.animation_data.action=bpy.data.actions.new("Mascot halo pulse")
+    create_rig_action(rig,"Mascot halo pulse")
     key_pose(rig,"brain_bob",[1,18,36],[(0,0,0),(.035,0,0),(0,0,0)])
     export(OUT/"welcome_sign_mascot.glb")
 

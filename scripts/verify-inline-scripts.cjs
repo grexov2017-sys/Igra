@@ -21,7 +21,7 @@ while((match=re.exec(html))){
     if(result.status!==0)throw new SyntaxError(label+": "+(result.stderr||result.stdout||"module syntax check failed"));
   }else{
     try{new vm.Script(code,{filename:label,displayErrors:true});}
-    catch(error){error.message=label+": "+error.message+"; attrs="+JSON.stringify(attrs)+"; prefix="+JSON.stringify(code.slice(0,120));throw error;}
+    catch(error){throw new Error(label+": "+error.message+"; attrs="+JSON.stringify(attrs)+"; prefix="+JSON.stringify(code.slice(0,160))+"; codes="+JSON.stringify([...code.slice(0,24)].map(ch=>ch.charCodeAt(0))),{cause:error});}
   }
   checked++;
 }

@@ -74,14 +74,19 @@ def bind(o, rig, bone):
     mod=o.modifiers.new("Skin deformation","ARMATURE"); mod.object=rig
 
 def create_rig_action(rig, name):
-    anim = rig.animation_data_create()
     action = bpy.data.actions.new(name)
-    anim.action = action
-    # Blender 4.4+ uses slotted Actions. Bind an OBJECT slot explicitly so
-    # glTF export resolves pose.bones[...] F-curves against this armature.
-    if hasattr(action, "slots") and hasattr(anim, "action_slot"):
+    slot = None
+    if hasattr(action, "slots"):
         slot = action.slots.new(id_type="OBJECT", name=rig.name)
+    anim = rig.animation_data_create()
+    anim.action = action
+    if slot is not None and hasattr(anim, "action_slot"):
         anim.action_slot = slot
+        if anim.action_slot != slot:
+            raise RuntimeError(f"Failed to bind action slot to {rig.name}")
+        if hasattr(slot, "users") and rig not in slot.users():
+            raise RuntimeError(f"Action slot is not bound to armature object {rig.name}")
+        print("REF01_ACTION_SLOT_OK", rig.name, slot.identifier, slot.target_id_type)
     return action
 
 def key_pose(rig, bone, frames, rotations):

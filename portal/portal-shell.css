@@ -583,3 +583,24 @@ body #umPortalNav button:focus-visible{
 @keyframes umPortalSpark{0%{opacity:0;transform:translate(-50%,0) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px) scale(1.5)}}
 @media(max-width:390px){.um-game-wrap,.um-game{min-height:138px}.um-game .gico{width:68px;height:68px}.um-game-art{width:65px;height:64px}}
 @media(prefers-reduced-motion:reduce){#bg{animation:none!important}.um-game,.um-action,.um-portal-btn{transition:none!important}}
+
+/* Winter welcome scene and carved wooden catalog signposts. */
+#stage .um-welcome-scene{position:relative;overflow:hidden;min-height:290px;margin:0 0 12px;padding:0;border:1px solid #d6b66c;border-radius:22px;background:linear-gradient(180deg,#07152d 0%,#142b4b 52%,#dcecff 100%);box-shadow:0 14px 36px #0008,inset 0 1px #fff5}
+.um-winter-sky{position:relative;height:205px;overflow:hidden;background:radial-gradient(circle at 75% 22%,#fff5ce 0 7%,#f6df9d 7.5% 8%,transparent 8.5%),linear-gradient(180deg,#071329,#18375c 72%,#dce9f5)}
+.um-winter-moon{position:absolute;right:13%;top:17px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffef0,#f6dca0 65%,#c99b52);box-shadow:0 0 35px #ffe9aa88}
+.um-winter-cabin{position:absolute;right:7%;bottom:21px;font-size:65px;filter:drop-shadow(0 5px 5px #0008)}
+.um-winter-trees{position:absolute;left:2%;bottom:17px;font-size:43px;letter-spacing:-12px;filter:drop-shadow(0 4px 3px #0008)}
+.um-winter-sleigh{position:absolute;left:8%;top:83px;white-space:nowrap;font-size:clamp(23px,7vw,42px);filter:drop-shadow(0 5px 4px #0009);animation:um-sleigh-flight 7s ease-in-out infinite}
+.um-winter-snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.4px,transparent 2px),radial-gradient(#fff9 1px,transparent 2px);background-size:37px 43px,61px 67px;background-position:0 0,17px 24px;animation:um-snow-fall 5s linear infinite}
+.um-welcome-sign{position:relative;margin:-2px 12px 12px;padding:12px 8px;text-align:center;border:4px ridge #b47a3e;border-radius:9px;background:linear-gradient(135deg,#81502c,#4c2b19 55%,#8c5a30);color:#ffe8b2;font-weight:1000;font-size:clamp(16px,4.6vw,23px);text-shadow:0 2px 2px #1b0e08,0 0 12px #f7c86a66;box-shadow:inset 0 0 0 2px #e6bb6d55,0 5px 10px #0008}
+.um-welcome-sign span{display:block;font-size:.72em;color:#fff2cf}
+#stage .um-welcome-start{display:block;width:calc(100% - 24px);min-height:55px;margin:0 12px 14px;border:2px solid #ffe4a0;border-radius:15px;background:linear-gradient(145deg,#ffdc7b,#bd2727 46%,#741515);color:#fff8df;font-size:18px;font-weight:1000;letter-spacing:.3px;text-shadow:0 2px 2px #4d100a;box-shadow:inset 0 2px 0 #fff8,0 7px 0 #4a160f,0 12px 22px #0008;animation:um-start-glow 2.8s ease-in-out infinite}
+.um-wood-signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#stage .um-wood-sign{min-height:49px;padding:9px 5px;border:3px ridge #b9854a;border-radius:8px;background:linear-gradient(145deg,#9a6337,#57331e 55%,#784625);color:#fff0c8;font-size:13px;font-weight:900;text-shadow:0 2px 2px #241207;box-shadow:inset 0 1px 0 #fff5,0 4px 7px #0006}
+#stage .um-wood-sign.active{border-color:#f8d77f;box-shadow:inset 0 0 0 2px #f8d77f66,0 0 13px #f8d77f44}
+#stage .um-game{background:linear-gradient(145deg,#244b73,#172d4a 65%,#102139);border:1px solid #78a8c788;box-shadow:inset 0 1px 0 #ffffff22,0 5px 12px #0005}
+#stage .um-game .gico{filter:drop-shadow(0 3px 3px #0007)}
+@keyframes um-sleigh-flight{0%,100%{transform:translate3d(-2px,0,0) rotate(-1deg)}50%{transform:translate3d(24px,-9px,0) rotate(1deg)}}
+@keyframes um-snow-fall{from{transform:translateY(-28px)}to{transform:translateY(28px)}}
+@keyframes um-start-glow{0%,100%{filter:drop-shadow(0 0 3px #ffcf65)}50%{filter:drop-shadow(0 0 13px #ffdc7b)}}
+@media(prefers-reduced-motion:reduce){.um-winter-sleigh,.um-winter-snow,#stage .um-welcome-start{animation:none!important}}

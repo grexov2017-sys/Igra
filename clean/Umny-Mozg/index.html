@@ -34192,17 +34192,26 @@ return group;
 function makePreviewBoard(id){
 buildGeo();
 var skin=sb(id),group=new T3.Group();
-function pbr(hex,metal,rough){return new T3.MeshPhysicalMaterial({color:hex,metalness:metal||0,roughness:rough==null?.4:rough,clearcoat:.32,clearcoatRoughness:.24});}
-var frame=pbr(skin.f,skin.met,.34),light=pbr(skin.lt,skin.met,.4),dark=pbr(skin.dk,skin.met,.42);
+function pbr(hex,metal,rough,textureKey){
+var m=new T3.MeshPhysicalMaterial({color:0xffffff,metalness:metal||0,roughness:rough==null?.4:rough,clearcoat:.32,clearcoatRoughness:.24});
+var tex=skinTex((skin.tex||"wood")+"-shop-"+id+"-"+textureKey,hex,skin.acc==null?autoAcc(hex):skin.acc,512,1);
+m.map=tex;m.bumpMap=tex;m.bumpScale=.018;m.roughnessMap=roughnessTex(tex);m.needsUpdate=true;return m;
+}
+var frame=pbr(skin.f,skin.met,.34,"frame"),light=pbr(skin.lt,skin.met,.4,"light"),dark=pbr(skin.dk,skin.met,.42,"dark");
 var base=new T3.Mesh(new T3.BoxGeometry(8.7,.42,8.7),frame);
 base.position.y=-.22;base.castShadow=true;base.receiveShadow=true;group.add(base);
 var top=new T3.Mesh(new T3.BoxGeometry(8.25,.12,8.25),frame);
 top.position.y=.02;top.castShadow=true;top.receiveShadow=true;group.add(top);
+var tileGeometry=new T3.BoxGeometry(1.025,.105,1.025);
+var lightTiles=new T3.InstancedMesh(tileGeometry,light,32),darkTiles=new T3.InstancedMesh(tileGeometry,dark,32);
+var dummy=new T3.Object3D(),li=0,di=0;
 for(var r=0;r<8;r++)for(var c=0;c<8;c++){
-var tile=new T3.Mesh(new T3.BoxGeometry(1.025,.105,1.025),(r+c)%2?dark:light);
-tile.position.set(c-3.5,.105,r-3.5);tile.castShadow=true;tile.receiveShadow=true;group.add(tile);
+dummy.position.set(c-3.5,.105,r-3.5);dummy.updateMatrix();
+if((r+c)%2){darkTiles.setMatrixAt(di++,dummy.matrix);}else{lightTiles.setMatrixAt(li++,dummy.matrix);}
 }
-var edgeMat=pbr(skin.acc==null?skin.f:skin.acc,Math.max(.35,skin.met||0),.24);
+lightTiles.castShadow=lightTiles.receiveShadow=true;darkTiles.castShadow=darkTiles.receiveShadow=true;
+group.add(lightTiles);group.add(darkTiles);
+var edgeMat=pbr(skin.acc==null?skin.f:skin.acc,Math.max(.35,skin.met||0),.24,"edge");
 for(var sideIndex=0;sideIndex<4;sideIndex++){
 var horizontal=sideIndex<2;
 var bar=new T3.Mesh(new T3.BoxGeometry(horizontal?8.72:.23,.12,horizontal?.23:8.72),edgeMat);
@@ -34346,7 +34355,7 @@ if(i===15||i===17){x.strokeStyle=accent;x.lineWidth=2;for(var m=0;m<8;m++){var m
 if(i===19){x.strokeStyle="#d9b15b";x.lineWidth=2;x.strokeRect(18,18,W-36,H-36);x.strokeRect(22,22,W-44,H-44);}
 }
 function renderUnsafe(){balanceEl.textContent='🪙 '+getBal();let ids=tab==='boards'?boardIds:pieceIds,names=tab==='boards'?boardNames:pieceNames,kind=tab,owned=readOwned(kind),current=selected(kind);if(!owned[ids[0]]){owned[ids[0]]=1;localStorage.setItem('um_chess_owned_'+kind,JSON.stringify(owned))}grid.innerHTML='';ids.forEach((id,i)=>{let price=prices[i],has=!!owned[id]||i===0,can=getBal()>=price,card=document.createElement('article');card.className='um-skin-card';let preview=document.createElement('div');preview.className='um-skin-preview um-live-preview';preview.dataset.previewKind=kind;preview.dataset.previewId=id;preview.style.width='100%';preview.style.height='124px';preview.style.display='block';let title=document.createElement('b');title.textContent=(i+1)+'. '+names[i];let meta=document.createElement('div');meta.className='um-skin-meta';meta.textContent=tiers[i]+' · '+(tab==='boards'?'Доска':'Фигуры');let cost=document.createElement('div');cost.className='um-skin-price';cost.textContent=price.toLocaleString('ru-RU')+' 🪙';let btn=document.createElement('button');btn.type='button';if(has){btn.textContent=current===id?'Выбрано':'Надеть';btn.disabled=current===id;btn.onclick=()=>selectSkin(kind,id)}else{btn.textContent=can?'Купить за '+price.toLocaleString('ru-RU')+' 🪙':'Не хватает монет';btn.disabled=!can;btn.title=can?'Купить и надеть':'Не хватает монет';btn.onclick=()=>{let b=getBal();if(b<price){btn.disabled=true;btn.title='Не хватает монет';return}setBal(b-price);owned[id]=1;localStorage.setItem('um_chess_owned_'+kind,JSON.stringify(owned));selectSkin(kind,id)}}card.append(preview,title,meta,cost,btn);grid.append(card)})}
-function render(){try{renderUnsafe()}catch(shopError){console.error('Chess shop render failed:',shopError);modal.classList.add('show');modal.setAttribute('aria-hidden','false')}}
+function render(){try{renderUnsafe();if(modal.classList.contains('show'))startPreviewLoop()}catch(shopError){console.error('Chess shop render failed:',shopError);modal.classList.add('show');modal.setAttribute('aria-hidden','false')}}
 function open(){modal.classList.add('show');modal.setAttribute('aria-hidden','false');render();startPreviewLoop()}
 
 let previewRenderer=null,previewCanvas=null,previewRaf=0,previewItems=[];
@@ -34355,7 +34364,7 @@ previewItems.forEach(function(item){
 if(item.model){
 item.scene.remove(item.model);
 item.model.traverse(function(o){
-if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+/* Geometry is shared with the live Chess3D GEO cache; keep it alive. */
 if(o.material){var ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(function(m){if(m&&m.dispose)m.dispose();});}
 });
 }
@@ -34366,6 +34375,7 @@ function stopPreviewLoop(){
 if(previewRaf)cancelAnimationFrame(previewRaf);
 previewRaf=0;
 if(previewRenderer)previewRenderer.setScissorTest(false);
+if(previewCanvas)previewCanvas.style.display='none';
 }
 function rebuildPreviewItems(){
 disposePreviewModels();
@@ -34390,7 +34400,7 @@ try{
 previewCanvas=document.createElement('canvas');
 previewCanvas.className='um-shop-webgl-layer';
 previewCanvas.setAttribute('aria-hidden','true');
-previewCanvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:1001;pointer-events:none;display:block;';
+previewCanvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:1001;pointer-events:none;display:none;';
 document.body.appendChild(previewCanvas);
 previewRenderer=new THREE.WebGLRenderer({canvas:previewCanvas,alpha:true,antialias:true,powerPreference:'high-performance'});
 previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -34430,6 +34440,7 @@ previewRenderer.setScissorTest(false);
 }
 function startPreviewLoop(){
 if(!modal.classList.contains('show')||!ensurePreviewRenderer())return;
+previewCanvas.style.display='block';
 rebuildPreviewItems();
 if(!previewRaf)previewRaf=requestAnimationFrame(drawLivePreviews);
 }

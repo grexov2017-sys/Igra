@@ -34986,7 +34986,7 @@ async function createRoom(g,f){
  let backend='local',row=null;
  if(client){try{const r=await client.from('um_rooms').insert({id:c,game:g,code:c,host:profile.id,host_name:profile.nick,status:'waiting',private:!!f,state:{moves:[]},turn:'host',version:0}).select('*').single();if(!r.error){backend='supabase';row=r.data}else console.warn('Room create:',r.error)}catch(e){console.warn('Room create:',e)}}
  localRooms[c]={code:c,game:g,host:profile.id,hostName:profile.nick,status:'waiting',state:{moves:[]},createdAt:Date.now()};write('um_local_rooms_v1',localRooms);
- startGame(g,'w',false);connectRoom(c,backend,true,row);addChatButton(g);waitPanel(c);updateStatus();
+ startGame(g,'w',false);waiting=true;connectRoom(c,backend,true,row);addChatButton(g);waitPanel(c);updateStatus();
  if(f&&!f.bot){const old=dmFriend;dmFriend=f;await sendDM('',{code:c,game:g});dmFriend=old;if(client)client.from('chesspro_invites').insert({from_pid:profile.id,to_pid:f.id,tc:g,color:'w',status:'pending',room_id:c}).then(()=>{})}
  roomTimer=setTimeout(fallbackBot,8000);
 }
@@ -35255,6 +35255,7 @@ function watchVisibility(){
  initObserver.observe(root,{attributes:true,attributeFilter:['class','style']});
 }
 function close(){
+ if(onlineActive&&window.UM_ONLINE&&window.UM_ONLINE.active&&window.UM_ONLINE.game==='backgammon')window.UM_ONLINE.closeRoom();
  root.classList.remove('open');
  $('catalog').style.display='';
  if(raf){cancelAnimationFrame(raf);raf=0;}
@@ -35277,11 +35278,11 @@ function bind(){
  try{document.querySelectorAll('[data-bg-close]').forEach(b=>b.addEventListener('click',()=>{const modal=$(b.dataset.bgClose);if(modal)modal.classList.remove('show');}));}catch(error){console.warn('Нарды: обработчики закрытия окон',error);}
  try{$('bg-rules').addEventListener('change',()=>{try{setup();}catch(error){console.warn('Нарды: ошибка смены правил',error);}});}catch(error){console.warn('Нарды: обработчик правил',error);}
  try{$('bg-mode').addEventListener('change',()=>{mode=$('bg-mode').value;});}catch(error){console.warn('Нарды: обработчик режима',error);}
- wire('um-choice-backgammon',()=>{try{document.querySelectorAll('#um-online-game-choice').forEach(x=>{x.setAttribute('aria-hidden','true');x.style.display='none';});$('um-friends-modal').classList.remove('show');mode='online';open();$('bg-mode').value='online';newGame();}catch(error){console.warn('Нарды: запуск игры с другом',error);}});
+
 }
 document.addEventListener('click',e=>{try{const target=e.target&&e.target.closest?e.target:null;const card=target&&target.closest('.game-card');if(!card||card.getAttribute('aria-label')!=='Нарды')return;e.preventDefault();e.stopImmediatePropagation();window.UM_NARDY.open();}catch(error){console.warn('Нарды: ошибка открытия из каталога',error);initStatus(error&&error.message?error.message:String(error),true);}},true);
 try{bind();watchVisibility();}catch(error){console.error('Нарды: ошибка подключения интерфейса',error);initStatus(error&&error.message?error.message:String(error),true);}
-function onlineStart(color,withBot){onlineActive=true;onlineApplying=false;onlinePlayerTurn=color==='b'?1:0;mode=withBot?'ai':'online';setup();if(mode==='ai'&&turn===1)setTimeout(botMove,700)}
+function onlineStart(color,withBot){open();onlineActive=true;onlineApplying=false;onlinePlayerTurn=color==='b'?1:0;mode=withBot?'ai':'online';setup();if(mode==='ai'&&turn===1)setTimeout(botMove,700)}
 function onlineSetBot(value){mode=value?'ai':'online';onlineActive=true;if(value&&turn===1)setTimeout(botMove,650)}
 function onlineApply(packet){if(!packet||finished)return false;onlineApplying=true;try{if(packet.type==='roll'){if(packet.turn!==turn)return false;dice=Array.isArray(packet.dice)?packet.dice.slice(0,4):[];used=dice.map(()=>false);selected=-1;legal=[];setStatus('🎲 Выпало: '+dice.join(' и '));renderDice();animateDiceRoll(dice[0]||1,dice[1]||dice[0]||1);return true}if(packet.type==='move'){move(packet.i,packet.j,packet.k);return true}return false}finally{onlineApplying=false}}
 function onlineStop(){onlineActive=false;onlineApplying=false;mode='ai';}

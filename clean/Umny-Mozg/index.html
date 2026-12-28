@@ -34594,10 +34594,11 @@ let tries=0;const timer=setInterval(()=>{try{if(run()||++tries>=40)clearInterval
  </main>
  <div class="ck-modal" id="ck-modal"><div class="ck-dialog"><h2 id="ck-modal-title">Новая партия</h2><p id="ck-modal-text"></p><div id="ck-modal-actions"></div></div></div>
 
+</section>
 <script id="um-checkers-game">
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const root=$('um-checkers-game'),grid=$('ck-board'),host=$('ck-3d');
+const root=$('um-checkers-game'),grid=$('ck-board');
 if(!root||!grid||root.dataset.ready)return;
 root.dataset.ready='1';
 const N=8,FILES='abcdefgh';

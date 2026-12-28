@@ -104,6 +104,10 @@ assert.match(builder,/Party 2 Three\.js r160 engine/);
 assert.match(html,/<script src="engines\/game-party2-3d\.js"><\/script>/);
 assert.equal((html.match(/engines\/game-party2-3d\.js/g)||[]).length,1);
 assert.match(engine,/if\(old&&old\.target===target\)\{if\(kind==="block"\)\{ensureBlockHost\(old,S\);\}else if\(!old\.host\.isConnected\|\|old\.host\.parentNode!==target\)\{destroyRecord\(S,old\);old=null;\}else\{old\.state=S;old\.instance\.setState\(S\);old\.instance\.resize\(\);return old\.instance;\}\}/,"a detached Party 2 host must dispose its stale renderer and remount a fresh scene instead of reusing a dead canvas host");
+assert.ok(engine.includes("new T.OrthographicCamera("),"party 2 scenes must use orthographic top-down projection");
+assert.ok(engine.includes("camera.up.set(0,0,-1)")&&engine.includes("camera.position.set(0,Math.max(24,extent*2.8),0)"),"party 2 board scenes must look vertically down on the XZ field");
+assert.ok(!engine.includes("new T.PerspectiveCamera("),"party 2 scenes must not use tilted perspective projection");
+assert.ok(engine.includes("camera.left=-halfW")&&engine.includes("camera.top=halfH"),"party 2 frustum must adapt to the mobile viewport");
 console.log("Party 2 Three.js r160 contract: 10 subject-specific scenes, procedural PBR textures, live state adapters, teardown and offline builder wiring.");
 
 // Regression coverage for measurable normal-flow hosts in the Sokoban and Maze mobile scenes.

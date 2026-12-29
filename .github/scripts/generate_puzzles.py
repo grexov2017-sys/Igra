@@ -64,6 +64,25 @@ def api(params):
                 raise RuntimeError(payload["error"])
             time.sleep(0.4)
             return payload
+        except requests.HTTPError as error:
+            if error.response is not None and error.response.status_code == 429:
+                retry_after = error.response.headers.get("Retry-After", "")
+                try:
+                    delay = max(0.0, float(retry_after))
+                except (TypeError, ValueError):
+                    try:
+                        retry_at = parsedate_to_datetime(retry_after)
+                        if retry_at.tzinfo is None:
+                            retry_at = retry_at.replace(tzinfo=timezone.utc)
+                        delay = max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        delay = min(2 ** attempt, 60)
+                print(f"Wikimedia API rate limited; retrying in {delay:.1f}s", flush=True)
+                time.sleep(delay)
+            elif attempt == 7:
+                raise
+            else:
+                time.sleep(min(2 ** attempt, 30))
         except Exception:
             if attempt == 7:
                 raise
@@ -99,7 +118,7 @@ def search_pages(query):
             "action": "query", "generator": "search", "gsrsearch": query,
             "gsrnamespace": 6, "gsrlimit": 50, "gsroffset": offset,
             "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-            "iiurlwidth": 1600
+            "iiurlwidth": 1024
         })
         pages = data.get("query", {}).get("pages", [])
         for page in pages:

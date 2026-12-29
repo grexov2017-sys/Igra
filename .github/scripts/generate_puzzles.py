@@ -66,6 +66,8 @@ def api(params):
             return payload
         except requests.HTTPError as error:
             if error.response is not None and error.response.status_code == 429:
+                if attempt == 7:
+                    raise
                 retry_after = error.response.headers.get("Retry-After", "")
                 try:
                     delay = max(0.0, float(retry_after))

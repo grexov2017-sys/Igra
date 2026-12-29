@@ -9,6 +9,8 @@ import json
 import os
 import re
 import time
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 import requests
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
@@ -60,7 +62,7 @@ def api(params):
             payload = response.json()
             if "error" in payload:
                 raise RuntimeError(payload["error"])
-            time.sleep(0.15)
+            time.sleep(0.4)
             return payload
         except Exception:
             if attempt == 7:
@@ -79,7 +81,7 @@ def category_pages(category):
             "action": "query", "generator": "categorymembers",
             "gcmtitle": category, "gcmtype": "file", "gcmlimit": "max",
             "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-            "iiurlwidth": 1600
+            "iiurlwidth": 1024
         }
         if cont:
             params["gcmcontinue"] = cont
@@ -149,70 +151,111 @@ def make_webp(raw):
 
 def download(info):
     url = info.get("thumburl") or info.get("url")
-    for attempt in range(5):
+    for attempt in range(8):
         try:
             response = session.get(url, timeout=90)
             response.raise_for_status()
+            time.sleep(0.4)
             return response.content
-        except Exception:
-            if attempt == 4:
+        except requests.HTTPError as error:
+            if error.response is not None and error.response.status_code == 429:
+                retry_after = error.response.headers.get("Retry-After", "")
+                try:
+                    delay = max(0.0, float(retry_after))
+                except (TypeError, ValueError):
+                    try:
+                        retry_at = parsedate_to_datetime(retry_after)
+                        if retry_at.tzinfo is None:
+                            retry_at = retry_at.replace(tzinfo=timezone.utc)
+                        delay = max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        delay = min(2 ** attempt, 60)
+                print(f"Download rate limited; retrying in {delay:.1f}s", flush=True)
+                time.sleep(delay)
+            elif attempt == 7:
                 raise
-            time.sleep(2 ** attempt)
-
+            else:
+                time.sleep(min(2 ** attempt, 30))
+        except Exception:
+            if attempt == 7:
+                raise
+            time.sleep(min(2 ** attempt, 30))
+    raise RuntimeError(f"Unable to download {url}")
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.webp"):
         old.unlink()
     seen_titles, seen_hashes, levels = set(), set(), []
-    for theme_index, (theme_name, sources) in enumerate(THEMES, 1):
+    theme_counts = [0] * len(THEMES)
+
+    def add_page(page, theme_index):
+        if len(levels) >= COUNT or theme_counts[theme_index] >= 67:
+            return
+        title = page.get("title", "")
+        if not title or title in seen_titles:
+            return
+        info = image_info(page)
+        license_name = permitted(info)
+        if not license_name:
+            return
+        try:
+            raw = download(info)
+            digest = hashlib.sha256(raw).hexdigest()
+            if digest in seen_hashes:
+                return
+            converted = make_webp(raw)
+            converted_digest = hashlib.sha256(converted).hexdigest()
+            if converted_digest in seen_hashes:
+                return
+        except Exception as error:
+            print(f"Skip {title}: {error}", flush=True)
+            return
+        seen_titles.add(title)
+        seen_hashes.add(digest)
+        seen_hashes.add(converted_digest)
+        number = len(levels) + 1
+        filename = f"{number:04d}.webp"
+        (OUT / filename).write_bytes(converted)
+        meta = info.get("extmetadata") or {}
+        artist = clean_meta((meta.get("Artist") or {}).get("value", ""))
+        description = page.get("descriptionurl") or info.get("descriptionurl") or ""
+        theme_name = THEMES[theme_index][0]
+        levels.append({
+            "id": number, "themeId": theme_index + 1, "themeName": theme_name,
+            "title": title.removeprefix("File:").rsplit(".", 1)[0],
+            "file": filename, "author": artist, "license": license_name,
+            "sourceUrl": description,
+            "credit": f"{artist} · {license_name}"
+        })
+        theme_counts[theme_index] += 1
+        if number % 25 == 0:
+            print(f"Downloaded {number}/{COUNT}", flush=True)
+
+    for theme_index, (theme_name, sources) in enumerate(THEMES):
         for source in sources:
-            if len(levels) >= COUNT:
+            if len(levels) >= COUNT or theme_counts[theme_index] >= 67:
                 break
             candidates = category_pages(source) if source.startswith("Category:") else search_pages(source)
             for page in candidates:
-                if len(levels) >= COUNT:
+                if len(levels) >= COUNT or theme_counts[theme_index] >= 67:
                     break
-                title = page.get("title", "")
-                if not title or title in seen_titles:
-                    continue
-                info = image_info(page)
-                license_name = permitted(info)
-                if not license_name:
-                    continue
-                try:
-                    raw = download(info)
-                    digest = hashlib.sha256(raw).hexdigest()
-                    if digest in seen_hashes:
-                        continue
-                    converted = make_webp(raw)
-                    converted_digest = hashlib.sha256(converted).hexdigest()
-                    if converted_digest in seen_hashes:
-                        continue
-                except Exception as error:
-                    print(f"Skip {title}: {error}", flush=True)
-                    continue
-                seen_titles.add(title)
-                seen_hashes.add(digest)
-                seen_hashes.add(converted_digest)
-                number = len(levels) + 1
-                filename = f"{number:04d}.webp"
-                (OUT / filename).write_bytes(converted)
-                meta = info.get("extmetadata") or {}
-                artist = clean_meta((meta.get("Artist") or {}).get("value", ""))
-                description = page.get("descriptionurl") or info.get("descriptionurl") or ""
-                levels.append({
-                    "id": number, "themeId": theme_index, "themeName": theme_name,
-                    "title": title.removeprefix("File:").rsplit(".", 1)[0],
-                    "file": filename, "author": artist, "license": license_name,
-                    "sourceUrl": description,
-                    "credit": f"{artist} · {license_name}"
-                })
-                if number % 25 == 0:
-                    print(f"Downloaded {number}/{COUNT}", flush=True)
+                add_page(page, theme_index)
+
+    if len(levels) < COUNT:
+        for source in ("Category:Featured pictures", "Category:Quality images"):
             if len(levels) >= COUNT:
                 break
+            for page in category_pages(source):
+                if len(levels) >= COUNT:
+                    break
+                eligible = [i for i, count in enumerate(theme_counts) if count < 67]
+                if not eligible:
+                    break
+                add_page(page, min(eligible, key=lambda i: theme_counts[i]))
+
     if len(levels) != COUNT:
-        raise RuntimeError(f"Only {len(levels)} valid unique images found; refusing incomplete manifest")
+        shortages = {THEMES[i][0]: 67 - count for i, count in enumerate(theme_counts) if count < 67}
+        raise RuntimeError(f"Only {len(levels)} valid unique images found; refusing incomplete manifest. Remaining capacity: {shortages}")
     manifest = {
         "version": 5, "width": SIZE[0], "height": SIZE[1], "format": "webp",
         "count": COUNT, "themes": [{"id": i + 1, "name": item[0]} for i, item in enumerate(THEMES)],

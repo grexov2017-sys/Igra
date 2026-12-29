@@ -374,8 +374,6 @@ def topic_for_level(level):
     index = min(len(TOPICS)-1, max(0, ((level-BASE_COUNT-1)*len(TOPICS))//total_new))
     return TOPICS[index][0]
 
-def topic_for_level(level):
-    return TOPICS[min(6,(level-1)//143)][0]
 
 def next_candidate(pool, topic):
     with LOCK:
@@ -389,87 +387,153 @@ def next_candidate(pool, topic):
                 return item
     return None
 
+def audit_existing():
+    OUT.mkdir(parents=True, exist_ok=True)
+    manifest_path = OUT / "manifest.json"
+    if not manifest_path.exists():
+        raise RuntimeError("Cannot audit puzzle images without manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    by_file = {item.get("file"): item for item in manifest.get("levels", []) if isinstance(item, dict) and item.get("file")}
+    banned = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in AUDIT_STOP_WORDS) + r")\b", re.IGNORECASE)
+    keep = []
+    removed = []
+    for path in sorted(OUT.glob("*.webp")):
+        record = by_file.get(path.name)
+        if path.name in ("0023.webp", "0247.webp"):
+            removed.append((path.name, "explicitly rejected"))
+            continue
+        if not record:
+            removed.append((path.name, "missing manifest record"))
+            continue
+        metadata = " ".join(str(value) for value in record.values())
+        try:
+            with Image.open(path) as image:
+                image.load()
+                if image.format != "WEBP" or image.size != SIZE:
+                    removed.append((path.name, "invalid WebP dimensions/format"))
+                    continue
+                metadata += " " + " ".join(str(key) + " " + str(value) for key, value in image.info.items())
+                sharp = center_lap_var(image)
+            size_bytes = path.stat().st_size
+        except Exception as error:
+            removed.append((path.name, f"unreadable: {error}"))
+            continue
+        if banned.search(metadata):
+            removed.append((path.name, "blocked metadata word"))
+            continue
+        if size_bytes < 45*1024:
+            removed.append((path.name, f"file below 45 KB ({size_bytes})"))
+            continue
+        if sharp < 220:
+            removed.append((path.name, f"center_lap_var below 220 ({sharp:.1f})"))
+            continue
+        updated = dict(record)
+        updated["id"] = len(keep)+1
+        updated["file"] = f"{len(keep)+1:04d}.webp"
+        quality = dict(updated.get("quality") or {})
+        quality["center_lap_var"] = round(sharp, 2)
+        quality["audit_file_size_bytes"] = size_bytes
+        updated["quality"] = quality
+        keep.append((path.read_bytes(), updated))
+    for path in OUT.glob("*.webp"):
+        path.unlink()
+    records = []
+    for number, (data, item) in enumerate(keep, 1):
+        target = OUT / f"{number:04d}.webp"
+        target.write_bytes(data)
+        item["id"] = number
+        item["file"] = target.name
+        records.append(item)
+    manifest["version"] = 16
+    manifest["count"] = COUNT
+    manifest["retained_count"] = len(records)
+    manifest["generation"] = "Audited legacy photos + five Wikimedia Commons Quality_images themes"
+    manifest["levels"] = records
+    manifest["topic_ranges"] = {"Existing audited photos": f"0001-{len(records):04d}" if records else "none"}
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Audit complete: retained {len(records)}, removed {len(removed)}", flush=True)
+    for name, reason in removed:
+        print(f"Audit removed {name}: {reason}", flush=True)
+    return len(records)
+
 def main():
     import argparse
+    global BASE_COUNT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start",type=int,default=1)
-    parser.add_argument("--end",type=int,default=COUNT)
+    parser.add_argument("--start", type=int, default=1)
+    parser.add_argument("--end", type=int, default=COUNT)
+    parser.add_argument("--audit-only", action="store_true")
     args = parser.parse_args()
+    if args.audit_only:
+        audit_existing()
+        return
     if not 1 <= args.start <= args.end <= COUNT:
-        parser.error("Batch must be within 1..1000")
-    OUT.mkdir(parents=True,exist_ok=True)
+        parser.error(f"Batch must be within 1..{COUNT}")
+    OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "manifest.json"
-    levels = [None]*COUNT
-    if manifest_path.exists():
+    old_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    BASE_COUNT = int(old_manifest.get("retained_count", 0))
+    levels = {}
+    for item in old_manifest.get("levels", []):
+        if not isinstance(item, dict):
+            continue
+        number = int(item.get("id", 0))
+        if not 1 <= number <= COUNT:
+            continue
+        path = OUT / f"{number:04d}.webp"
         try:
-            old = json.loads(manifest_path.read_text(encoding="utf-8")).get("levels",[])
-            for item in old:
-                if not item:
-                    continue
-                number = int(item.get("id",0))
-                if not 1 <= number <= COUNT:
-                    continue
-                path = OUT / f"{number:04d}.webp"
-                try:
-                    with Image.open(path) as existing:
-                        existing.verify()
-                    with Image.open(path) as existing:
-                        valid_image = existing.format == "WEBP" and existing.size == SIZE
-                    quality = item.get("quality") or {}
-                    minimum = int(quality.get("min_sharpness",180))
-                    valid = (
-                        valid_image
-                        and item.get("file") == path.name
-                        and item.get("source") == "Wikimedia Commons"
-                        and item.get("sha256")
-                        and hashlib.sha256(path.read_bytes()).hexdigest() == item.get("sha256")
-                        and quality.get("orig_width",0) >= 800
-                        and quality.get("sharpness",0) >= minimum
-                        and quality.get("brightness",0) >= 105
-                        and quality.get("saturation",0) >= 42
-                    )
-                    if valid:
-                        levels[number-1] = item
-                        USED_HASHES.add(item["sha256"])
-                        if item.get("source_page"):
-                            USED_SOURCES.add(item["source_page"])
-                except (OSError,ValueError):
-                    continue
-        except (ValueError,OSError,TypeError):
-            pass
-    jobs = [(level,topic_for_level(level)) for level in range(args.start,args.end+1) if levels[level-1] is None]
-    print(f"Resume: {len(jobs)} missing/invalid levels in requested batch {args.start}-{args.end}",flush=True)
-    if not jobs:
-        print(f"Batch {args.start}-{args.end} already complete; preserving validated files.",flush=True)
+            with Image.open(path) as existing:
+                existing.verify()
+            with Image.open(path) as existing:
+                valid = existing.format == "WEBP" and existing.size == SIZE
+            quality = item.get("quality") or {}
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if valid and digest == item.get("sha256") and path.stat().st_size >= 45*1024:
+                levels[number] = item
+                USED_HASHES.add(digest)
+                if item.get("source_page"):
+                    USED_SOURCES.add(item["source_page"])
+        except (OSError, ValueError):
+            continue
+    jobs = [(level, topic_for_level(level)) for level in range(args.start, args.end+1) if level not in levels]
+    print(f"Resume: {len(jobs)} missing/invalid levels in requested batch {args.start}-{args.end}; retained base {BASE_COUNT}", flush=True)
     pools = build_pools() if jobs else {}
-    def worker(level,topic):
+    def worker(level, topic):
         pool = pools.get(topic) or []
         last_error = None
         while True:
-            item = next_candidate(pool,topic)
+            item = next_candidate(pool, topic)
             if item is None:
                 raise RuntimeError(f"Candidate pool exhausted for {topic}, level {level:04d}: {last_error}")
             try:
-                return save_level(level,item)
+                return save_level(level, item)
             except Exception as error:
                 last_error = error
-                print(f"Rejected {item['filename']} for {level:04d}: {error}",flush=True)
+                print(f"Rejected {item['filename']} for {level:04d}: {error}", flush=True)
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
-        futures = {executor.submit(worker,level,topic):level for level,topic in jobs}
-        for index,future in enumerate(as_completed(futures),1):
+        futures = {executor.submit(worker, level, topic): level for level, topic in jobs}
+        for index, future in enumerate(as_completed(futures), 1):
             item = future.result()
-            levels[item["id"]-1] = item
-            if index%25 == 0 or index == len(futures):
-                print(f"Generated {index}/{len(futures)} in batch {args.start}-{args.end}",flush=True)
+            levels[item["id"]] = item
+            if index % 25 == 0 or index == len(futures):
+                print(f"Generated {index}/{len(futures)} new images in batch {args.start}-{args.end}", flush=True)
+    if any(number not in levels for number in range(1, COUNT+1)):
+        missing = [number for number in range(1, COUNT+1) if number not in levels]
+        raise RuntimeError(f"Generation incomplete; missing levels: {missing[:20]}")
+    topic_ranges = {"Existing audited photos": f"0001-{BASE_COUNT:04d}" if BASE_COUNT else "none"}
+    for index, (topic, _) in enumerate(TOPICS):
+        first = BASE_COUNT + (index * (COUNT-BASE_COUNT)) // len(TOPICS) + 1
+        last = BASE_COUNT + ((index+1) * (COUNT-BASE_COUNT)) // len(TOPICS)
+        topic_ranges[topic] = f"{first:04d}-{last:04d}" if first <= last else "none"
     manifest = {
-        "version":15,"width":SIZE[0],"height":SIZE[1],"format":"webp","quality":QUALITY,"count":COUNT,
-        "generation":"Wikimedia Commons Quality_images; seven photographic themes",
-        "topic_ranges":{"Nature":"0001-0143","Animals":"0144-0286","Cities":"0287-0429",
-                        "Food":"0430-0572","Insects":"0573-0715","Ships":"0716-0858","Transport":"0859-1000"},
-        "levels":levels
+        "version": 16, "width": SIZE[0], "height": SIZE[1], "format": "webp", "quality": QUALITY,
+        "count": COUNT, "retained_count": BASE_COUNT,
+        "generation": "Audited legacy photos + five Wikimedia Commons Quality_images themes",
+        "topic_ranges": topic_ranges,
+        "levels": [levels[number] for number in range(1, COUNT+1)]
     }
-    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Completed batch {args.start}-{args.end}",flush=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Completed all {COUNT} levels", flush=True)
 
 if __name__ == "__main__":
     main()

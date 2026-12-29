@@ -131,7 +131,7 @@ def clean_text(value):
 
 def blocked(candidate):
     text = " ".join((candidate.get("filename",""),candidate.get("title",""),candidate.get("description",""))).lower()
-    return any(word in text for word in STOP_WORDS)
+    return any(re.search(r"\\b" + re.escape(word) + r"\\b", text) for word in STOP_WORDS)
 
 def candidate_from_page(page, topic, fallback=False):
     infos = page.get("imageinfo") or []
@@ -313,41 +313,49 @@ def build_pools():
     CACHE.write_text(json.dumps({"version":6, **pools}, ensure_ascii=False), encoding="utf-8")
     return pools
 
+def center_lap_var(image):
+    rgb = image.convert("RGB")
+    width, height = rgb.size
+    crop = rgb.crop((int(width*0.2), int(height*0.2), int(width*0.8), int(height*0.8)))
+    gray = np.asarray(crop, dtype=np.float32).mean(axis=2)
+    lap = -4.0*gray[1:-1,1:-1] + gray[:-2,1:-1] + gray[2:,1:-1] + gray[1:-1,:-2] + gray[1:-1,2:]
+    return float(lap.var())
+
 def image_metrics(image):
     sample = image.convert("RGB")
     sample.thumbnail((960,960))
     rgb = np.asarray(sample, dtype=np.float32)
     gray = rgb.mean(axis=2)
-    lap = -4.0*gray[1:-1,1:-1] + gray[:-2,1:-1] + gray[2:,1:-1] + gray[1:-1,:-2] + gray[1:-1,2:]
-    sharpness = float(lap.var())
     brightness = float(gray.mean())
     hsv = np.asarray(sample.convert("HSV"), dtype=np.float32)
     saturation = float(hsv[:,:,1].mean()*100.0/255.0)
-    return sharpness, brightness, saturation
+    return center_lap_var(sample), brightness, saturation
 
-def normalize_image(data, source_width, min_sharpness=180):
+def normalize_image(data, source_width):
     with Image.open(io.BytesIO(data)) as original:
         original.load()
         if source_width < 800 or original.width < 800:
             raise ValueError(f"Source width below 800: {original.width}")
         sharp, bright, sat = image_metrics(original)
-        if sharp < min_sharpness:
-            raise ValueError(f"Insufficient sharpness: {sharp:.1f} (minimum {min_sharpness})")
-        if bright < 105:
-            raise ValueError(f"Insufficient brightness: {bright:.1f}")
-        if sat < 42:
-            raise ValueError(f"Insufficient saturation: {sat:.1f}")
+        if sharp < 220:
+            raise ValueError(f"Insufficient center sharpness: {sharp:.1f} (minimum 220)")
+        if bright < 110:
+            raise ValueError(f"Insufficient brightness: {bright:.1f} (minimum 110)")
+        if sat < 45:
+            raise ValueError(f"Insufficient saturation: {sat:.1f} (minimum 45)")
         image = ImageOps.fit(original.convert("RGB"), SIZE, method=Image.Resampling.LANCZOS, centering=(0.5,0.5))
         image = ImageEnhance.Sharpness(image).enhance(1.15)
         return image, {"orig_width":source_width,"download_width":original.width,"download_height":original.height,
-                       "sharpness":round(sharp,2),"min_sharpness":min_sharpness,"brightness":round(bright,2),"saturation":round(sat,2)}
+                       "center_lap_var":round(sharp,2),"sharpness":round(sharp,2),"min_sharpness":220,
+                       "brightness":round(bright,2),"saturation":round(sat,2)}
 
 def save_level(level, item):
-    min_sharpness = 130 if item.get("fallback") else 180
-    image, metrics = normalize_image(request_bytes(item["url"]), item["width"], min_sharpness=min_sharpness)
+    image, metrics = normalize_image(request_bytes(item["url"]), item["width"])
     buffer = io.BytesIO()
     image.save(buffer, format="WEBP", quality=QUALITY, method=4)
     data = buffer.getvalue()
+    if len(data) < 50*1024:
+        raise ValueError(f"WebP below 50 KB: {len(data)} bytes")
     digest = hashlib.sha256(data).hexdigest()
     with LOCK:
         if digest in USED_HASHES:
@@ -357,7 +365,14 @@ def save_level(level, item):
     return {"id":level,"file":f"{level:04d}.webp","title":item["title"],"author":item["author"],
             "source":"Wikimedia Commons","source_page":item["page"],"image_url":item["url"],
             "license":item["license"],"license_url":item["license_url"],"topic":item["topic"],
-            "width":SIZE[0],"height":SIZE[1],"sha256":digest,"quality":metrics}
+            "width":SIZE[0],"height":SIZE[1],"sha256":digest,"file_size_bytes":len(data),"quality":metrics}
+
+BASE_COUNT = 0
+
+def topic_for_level(level):
+    total_new = max(1, COUNT - BASE_COUNT)
+    index = min(len(TOPICS)-1, max(0, ((level-BASE_COUNT-1)*len(TOPICS))//total_new))
+    return TOPICS[index][0]
 
 def topic_for_level(level):
     return TOPICS[min(6,(level-1)//143)][0]

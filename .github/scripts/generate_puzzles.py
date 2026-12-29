@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
 SIZE = (768, 1024)
 COUNT = 1000
-WORKERS = 4
+WORKERS = 8
 QUALITY = 84
 LOCK = threading.Lock()
 USED_HASHES = set()
@@ -141,7 +141,7 @@ def build_prompt(level, theme, seed):
     return f"{theme['prompt']}, {detail}"
 
 
-def request_bytes(url, timeout=35):
+def request_bytes(url, timeout=12):
     req = Request(url, headers=HEADERS)
     with urlopen(req, timeout=timeout) as response:
         content_type = response.headers.get("Content-Type", "").lower()
@@ -178,158 +178,109 @@ def normalize_image(data):
                        "std": round(deviation, 2)}
 
 
+POLLINATIONS_ENABLED = True
+POLLINATIONS_FAILURES = 0
+THEME_POOLS = {}
+
 def pollinations_image(prompt, seed):
-    url = (
-        "https://image.pollinations.ai/prompt/" + quote(prompt, safe="")
-        + f"?width={SIZE[0]}&height={SIZE[1]}&seed={seed}&nologo=true&enhance=true"
-    )
-    data = request_bytes(url, timeout=35)
-    image, metrics = normalize_image(data)
-    return image, {
-        "source": "Pollinations.ai",
-        "url": url,
-        "author": "Pollinations AI model",
-        "license": "AI-generated; Pollinations service terms",
-        "quality": metrics,
-    }
-
-
-def commons_candidates(query):
-    params = (
-        "action=query&generator=search&gsrnamespace=6&gsrlimit=18"
-        "&gsrsearch=" + quote(query + " filetype:bitmap", safe="")
-        + "&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=800&format=json"
-    )
-    req = Request(COMMONS_API + "?" + params, headers=HEADERS)
-    with urlopen(req, timeout=25) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    pages = payload.get("query", {}).get("pages", {})
-    return list(pages.values())
-
-
-def commons_image(theme, level, attempt):
-    queries = theme["search"]
-    query = queries[(level + attempt) % len(queries)]
-    pages = commons_candidates(query)
-    random.Random(level * 97 + attempt).shuffle(pages)
-    for page in pages:
-        infos = page.get("imageinfo") or []
-        if not infos:
-            continue
-        info = infos[0]
-        image_url = info.get("thumburl") or info.get("url")
-        if not image_url:
-            continue
+    global POLLINATIONS_ENABLED, POLLINATIONS_FAILURES
+    with LOCK:
+        if not POLLINATIONS_ENABLED: raise RuntimeError('Pollinations disabled after repeated failures')
+    url = 'https://image.pollinations.ai/prompt/' + quote(prompt, safe='') + f'?width={SIZE[0]}&height={SIZE[1]}&seed={seed}&nologo=true&enhance=true'
+    try:
+        image, metrics = normalize_image(request_bytes(url, timeout=8))
+        with LOCK: POLLINATIONS_FAILURES = 0
+        return image, {'source':'Pollinations.ai','url':url,'author':'Pollinations AI model','license':'AI-generated; Pollinations service terms','quality':metrics}
+    except Exception:
         with LOCK:
-            if page.get("title") in USED_COMMONS:
-                continue
-        try:
-            data = request_bytes(image_url, timeout=25)
-            image, metrics = normalize_image(data)
-            ext = info.get("extmetadata", {})
-            author = re.sub("<[^>]+>", "", ext.get("Artist", {}).get("value", "Unknown author"))
-            license_name = re.sub("<[^>]+>", "", ext.get("LicenseShortName", {}).get("value", "See source page"))
-            license_url = ext.get("LicenseUrl", {}).get("value", "")
-            with LOCK:
-                USED_COMMONS.add(page.get("title"))
-            return image, {
-                "source": "Wikimedia Commons",
-                "url": info.get("descriptionurl") or info.get("url"),
-                "author": author[:500],
-                "license": license_name[:160],
-                "license_url": license_url,
-                "commons_title": page.get("title", ""),
-                "quality": metrics,
-            }
-        except Exception as error:
-            print(f"Commons candidate rejected for {level:04d}: {error}", flush=True)
-    raise RuntimeError(f"No bright, saturated Commons image passed quality checks for {query!r}")
+            POLLINATIONS_FAILURES += 1
+            if POLLINATIONS_FAILURES >= 5:
+                POLLINATIONS_ENABLED = False
+                print('Pollinations disabled after 5 consecutive failures; using Commons pools.', flush=True)
+        raise
 
+def commons_candidates(query, offset):
+    params = ('action=query&generator=search&gsrnamespace=6&gsrlimit=50' + f'&gsroffset={offset}&gsrsearch={quote(query + " filetype:bitmap", safe="")}' + '&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=800&format=json')
+    req = Request(COMMONS_API + '?' + params, headers=HEADERS)
+    with urlopen(req, timeout=12) as response: payload = json.loads(response.read().decode('utf-8'))
+    return list(payload.get('query', {}).get('pages', {}).values())
+
+def build_theme_pool(theme_index):
+    theme=THEMES[theme_index]; pool=[]; seen=set()
+    for query in theme['search']:
+        for offset in (0,50):
+            try: pages=commons_candidates(query,offset)
+            except Exception as error:
+                print(f'Commons pool query failed for {theme["name"]}: {error}',flush=True); continue
+            for page in pages:
+                info=(page.get('imageinfo') or [{}])[0]; url=info.get('thumburl') or info.get('url')
+                if url and page.get('title') not in seen: seen.add(page.get('title')); pool.append((page,info))
+            if len(pool)>=100: break
+        if len(pool)>=100: break
+    if not pool: raise RuntimeError(f'No Wikimedia candidates found for theme {theme["name"]}')
+    random.Random(theme_index+20261229).shuffle(pool)
+    print(f'Prepared {len(pool)} Commons candidates for {theme["name"]}',flush=True)
+    return pool
+
+def prepare_theme_pools():
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures={executor.submit(build_theme_pool,i):i for i in range(len(THEMES))}
+        for future in as_completed(futures): THEME_POOLS[futures[future]]=future.result()
+
+def commons_image(theme_index, level):
+    pool=THEME_POOLS[theme_index]; offset=(level*37)%len(pool)
+    for step in range(len(pool)):
+        page,info=pool[(offset+step)%len(pool)]; title=page.get('title','')
+        with LOCK:
+            if title in USED_COMMONS: continue
+        image_url=info.get('thumburl') or info.get('url')
+        if not image_url: continue
+        try:
+            image,metrics=normalize_image(request_bytes(image_url,timeout=12)); ext=info.get('extmetadata',{})
+            author=re.sub('<[^>]+>','',ext.get('Artist',{}).get('value','Unknown author'))
+            license_name=re.sub('<[^>]+>','',ext.get('LicenseShortName',{}).get('value','See source page'))
+            license_url=ext.get('LicenseUrl',{}).get('value','')
+            with LOCK: USED_COMMONS.add(title)
+            return image,{'source':'Wikimedia Commons','url':info.get('descriptionurl') or info.get('url'),'author':author[:500],'license':license_name[:160],'license_url':license_url,'commons_title':title,'quality':metrics}
+        except Exception as error: print(f'Commons candidate rejected for {level:04d}: {error}',flush=True)
+    raise RuntimeError(f'Exhausted Commons pool for level {level:04d}')
 
 def generate_one(level):
-    theme_index = level_theme(level)
-    theme = THEMES[theme_index]
-    seed = 910000 + level * 7919
-    prompt = build_prompt(level, theme, seed)
-    errors = []
-    try:
-        image, metadata = pollinations_image(prompt, seed)
+    theme_index=level_theme(level); theme=THEMES[theme_index]; seed=910000+level*7919; prompt=build_prompt(level,theme,seed)
+    try: image,metadata=pollinations_image(prompt,seed)
     except Exception as error:
-        errors.append(f"Pollinations: {error}")
-        image = None
-        metadata = None
-        for attempt in range(9):
-            try:
-                image, metadata = commons_image(theme, level, attempt)
-                break
-            except Exception as commons_error:
-                errors.append(f"Commons: {commons_error}")
-                time.sleep(0.35)
-        if image is None:
-            raise RuntimeError(f"Level {level:04d} failed: {' | '.join(errors[-4:])}")
-
-    buffer = io.BytesIO()
-    image.save(buffer, format="WEBP", quality=QUALITY, method=4)
-    data = buffer.getvalue()
-    digest = hashlib.sha256(data).hexdigest()
+        print(f'Pollinations fallback for {level:04d}: {error}',flush=True); image,metadata=commons_image(theme_index,level)
+    buffer=io.BytesIO(); image.save(buffer,format='WEBP',quality=QUALITY,method=4); data=buffer.getvalue(); digest=hashlib.sha256(data).hexdigest()
     with LOCK:
-        if digest in USED_HASHES:
-            raise RuntimeError(f"Duplicate SHA-256 at level {level:04d}")
+        if digest in USED_HASHES: raise RuntimeError(f'Duplicate SHA-256 at level {level:04d}')
         USED_HASHES.add(digest)
-
-    name = f"{level:04d}.webp"
-    (OUT / name).write_bytes(data)
-    metadata.update({
-        "id": level,
-        "themeId": theme_index + 1,
-        "themeName": theme["name"],
-        "title": f"{theme['name']} — artwork {level:04d}",
-        "file": name,
-        "sha256": digest,
-        "width": SIZE[0],
-        "height": SIZE[1],
-        "prompt": prompt,
-        "seed": seed,
-    })
+    name=f'{level:04d}.webp'; (OUT/name).write_bytes(data)
+    metadata.update({'id':level,'themeId':theme_index+1,'themeName':theme['name'],'title':f'{theme["name"]} — artwork {level:04d}','file':name,'sha256':digest,'width':SIZE[0],'height':SIZE[1],'prompt':prompt,'seed':seed})
     return metadata
 
-
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    # The workflow stages deletion of the previous directory before this script starts.
-    for old in OUT.glob("*.webp"):
-        old.unlink()
-    manifest_path = OUT / "manifest.json"
+    import argparse
+    parser=argparse.ArgumentParser(description='Generate a selected puzzle artwork range.')
+    parser.add_argument('--start',type=int,default=1); parser.add_argument('--end',type=int,default=COUNT); args=parser.parse_args()
+    if not (1<=args.start<=args.end<=COUNT): parser.error(f'--start/--end must satisfy 1 <= start <= end <= {COUNT}')
+    OUT.mkdir(parents=True,exist_ok=True); manifest_path=OUT/'manifest.json'
     if manifest_path.exists():
-        manifest_path.unlink()
-
-    levels = [None] * COUNT
+        manifest=json.loads(manifest_path.read_text(encoding='utf-8')); levels=(manifest.get('levels') or [])
+        levels=(levels+[None]*COUNT)[:COUNT]
+        for item in levels:
+            if item:
+                if item.get('sha256'): USED_HASHES.add(item['sha256'])
+                if item.get('commons_title'): USED_COMMONS.add(item['commons_title'])
+    else: levels=[None]*COUNT
+    prepare_theme_pools(); selected=range(args.start,args.end+1)
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
-        futures = {executor.submit(generate_one, level): level for level in range(1, COUNT + 1)}
-        completed = 0
+        futures={executor.submit(generate_one,level):level for level in selected}; completed=0
         for future in as_completed(futures):
-            level = futures[future]
-            levels[level - 1] = future.result()
-            completed += 1
-            if completed % 25 == 0 or completed == COUNT:
-                print(f"Generated {completed}/{COUNT} artworks", flush=True)
-            time.sleep(0.06)
-
-    manifest = {
-        "version": 9,
-        "width": SIZE[0],
-        "height": SIZE[1],
-        "format": "webp",
-        "quality": QUALITY,
-        "count": COUNT,
-        "generation": "Pollinations AI with quality-filtered Wikimedia Commons fallback",
-        "themes": [{"id": i + 1, "name": item["name"], "prompt": item["prompt"]}
-                   for i, item in enumerate(THEMES)],
-        "levels": levels,
-    }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Complete: {COUNT} unique 768x1024 WebP images.", flush=True)
-
+            level=futures[future]; levels[level-1]=future.result(); completed+=1
+            if completed%25==0 or completed==len(futures): print(f'Generated batch {args.start}-{args.end}: {completed}/{len(futures)}',flush=True)
+    manifest={'version':10,'width':SIZE[0],'height':SIZE[1],'format':'webp','quality':QUALITY,'count':COUNT,'generation':'Batched Wikimedia Commons themed pools with short-timeout Pollinations fallback','themes':[{'id':i+1,'name':item['name'],'prompt':item['prompt']} for i,item in enumerate(THEMES)],'levels':levels}
+    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print(f'Complete batch {args.start}-{args.end}.',flush=True)
 
 if __name__ == "__main__":
     main()

@@ -1,91 +1,85 @@
-name: Audit and generate 650 Wikimedia Quality Photo puzzles
-# Re-run after Commons busy-response backoff correction
+name: Audit puzzles and generate Pollinations Flux 3D art
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - work/um-smart-brain-clean-2026-12-26
+    paths:
+      - .github/scripts/generate_puzzles.py
+      - .github/workflows/generate-puzzles.yml
 concurrency:
-  group: puzzle-artwork-\${{ github.ref }}
+  group: puzzle-flux-work
   cancel-in-progress: true
 permissions:
   contents: write
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 15
     steps:
       - name: Checkout target work branch
         uses: actions/checkout@v4
         with:
           ref: work/um-smart-brain-clean-2026-12-26
           fetch-depth: 0
-      - name: Prepare puzzle output directory without deleting existing images
-        run: mkdir -p clean/Umny-Mozg/puzzles
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install image dependencies
         run: python -m pip install --upgrade pillow numpy
-      - name: Validate generator
+      - name: Validate generator syntax
         run: python -m py_compile .github/scripts/generate_puzzles.py
-      - name: Audit, renumber and preserve approved existing photos
-        run: python .github/scripts/generate_puzzles.py --audit-only
-      - name: Commit audited existing photos before downloading more
+      - name: Audit duplicates, generate Flux renders, renumber and sync gallery
+        run: python .github/scripts/generate_puzzles.py
+      - name: Verify manifest, WebP dimensions and quality
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A clean/Umny-Mozg/puzzles/
-          git commit -m "Remove rejected puzzle photos and renumber audited images [skip ci]"
-          git push origin HEAD:work/um-smart-brain-clean-2026-12-26
-      - name: Generate remaining 650-level collection, validate and commit
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          root=Path('clean/Umny-Mozg/puzzles')
+          data=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
+          levels=data['levels']
+          if data.get('count') != len(levels) or data.get('new_flux_count',0) < 60:
+              raise SystemExit('Manifest count or Flux render count is invalid')
+          names=sorted(p.name for p in root.glob('*.webp'))
+          if names != [f'{i:04d}.webp' for i in range(1,len(levels)+1)]:
+              raise SystemExit('Puzzle files are not contiguous')
+          seen=set()
+          for number,item in enumerate(levels,1):
+              path=root/f'{number:04d}.webp'
+              if item.get('id')!=number or item.get('file')!=path.name:
+                  raise SystemExit(f'Bad manifest entry {number}')
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != item.get('sha256') or digest in seen:
+                  raise SystemExit(f'Hash mismatch/duplicate {path.name}')
+              seen.add(digest)
+              with Image.open(path) as image:
+                  if image.format!='WEBP' or image.size!=(768,1024):
+                      raise SystemExit(f'Invalid WebP {path.name}')
+                  if item.get('source')=='Pollinations AI':
+                      rgb=np.asarray(image.convert('RGB'),dtype=np.float32)
+                      hsv=np.asarray(image.convert('HSV'),dtype=np.float32)
+                      gray=np.asarray(image.convert('L'),dtype=np.float32)
+                      lap=-4*gray[1:-1,1:-1]+gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]
+                      if rgb.mean()<110 or hsv[:,:,1].mean()*100/255<45 or lap.var()<180:
+                          raise SystemExit(f'Flux quality gate failed: {path.name}')
+          html=Path('clean/Umny-Mozg/index.html').read_text(encoding='utf-8')
+          if f'Галерея ({len(levels)})' not in html or f'Галерея {len(levels)} пазлов' not in html:
+              raise SystemExit('index.html gallery counter was not synchronized')
+          print(f"Verified {len(levels)} levels including {data['new_flux_count']} Pollinations Flux renders")
+          PY
+      - name: Commit and push generated collection to the work branch
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          retained=$(python -c "import json; print(json.load(open('clean/Umny-Mozg/puzzles/manifest.json'))['retained_count'])")
-          first=$((retained + 1))
-          if [ "$first" -le 650 ]; then
-            python .github/scripts/generate_puzzles.py --start "$first" --end 650
+          git add clean/Umny-Mozg/puzzles/ clean/Umny-Mozg/index.html
+          if git diff --cached --quiet; then
+            echo "No puzzle changes to commit"
+            exit 0
           fi
-          python - <<'PY'
-          import hashlib, json
-          from pathlib import Path
-          from PIL import Image
-          folder=Path('clean/Umny-Mozg/puzzles')
-          manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
-          levels=manifest['levels']
-          if manifest.get('count')!=650 or len(levels)!=650:
-              raise SystemExit('Manifest must contain exactly 650 levels')
-          retained=manifest.get('retained_count',0)
-          hashes=set()
-          for number,item in enumerate(levels,1):
-              path=folder/f'{number:04d}.webp'
-              if not item or item.get('id')!=number or item.get('file')!=path.name or not path.is_file():
-                  raise SystemExit(f'Missing or misnumbered level {number}')
-              with Image.open(path) as im:
-                  if im.format!='WEBP' or im.size!=(768,1024):
-                      raise SystemExit(f'Invalid image: {path.name}')
-                  center=im.convert('RGB')
-                  center=center.crop((int(center.width*.2),int(center.height*.2),int(center.width*.8),int(center.height*.8)))
-                  gray=__import__('numpy').asarray(center,dtype=__import__('numpy').float32).mean(axis=2)
-                  lap=-4.0*gray[1:-1,1:-1]+gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]
-                  sharp=float(lap.var())
-              if sharp<220:
-                  raise SystemExit(f'Low center sharpness {sharp:.1f}: {path.name}')
-              if path.stat().st_size < (45*1024 if number<=retained else 50*1024):
-                  raise SystemExit(f'File below size gate: {path.name}')
-              quality=item.get('quality') or {}
-              if number>retained and (quality.get('brightness',0)<110 or quality.get('saturation',0)<45):
-                  raise SystemExit(f'Low brightness/saturation: {path.name}')
-              digest=hashlib.sha256(path.read_bytes()).hexdigest()
-              if digest!=item.get('sha256') or digest in hashes:
-                  raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
-              hashes.add(digest)
-              if item.get('source')!='Wikimedia Commons' or not item.get('author') or not item.get('license'):
-                  raise SystemExit(f'Missing Wikimedia attribution: {path.name}')
-              if number>retained and item.get('topic') not in ('Cities','Food','Insects','Ships','Transport'):
-                  raise SystemExit(f'Unexpected new topic: {path.name}')
-          print(f'Validated 650 images; {retained} retained and {650-retained} newly generated.')
-          PY
-          git add -A clean/Umny-Mozg/puzzles/
-          git commit -m "Audit puzzle photos and complete 650-level Wikimedia gallery [skip ci]"
+          git commit -m "Deduplicate puzzles and add Pollinations Flux 3D art"
           git push origin HEAD:work/um-smart-brain-clean-2026-12-26

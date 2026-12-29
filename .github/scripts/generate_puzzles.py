@@ -285,9 +285,9 @@ def collect_category_fallback():
             except Exception as error:
                 print(f"Quality category {category} failed: {error}",flush=True)
             print(f"{topic}: {len(pools[topic])} Quality-images candidates after {category}",flush=True)
-        if len(pools[topic]) < 500:
+        if len(pools[topic]) < 2500:
             try:
-                collect_root_quality_fallback(topic,pools[topic],seen,max_files=1200)
+                collect_root_quality_fallback(topic,pools[topic],seen,max_files=2500)
             except Exception as error:
                 print(f"Root Quality_images fallback failed for {topic}: {error}",flush=True)
             print(f"{topic}: {len(pools[topic])} candidates after root Quality_images fallback",flush=True)
@@ -314,7 +314,7 @@ def build_pools():
             break
     for name, _ in TOPICS:
         pools.setdefault(name, [])
-    if search_failed or any(len(pools[name]) < 300 for name, _ in TOPICS):
+    if search_failed or any(len(pools[name]) < 800 for name, _ in TOPICS):
         fallback = collect_category_fallback()
         for name, _ in TOPICS:
             known = {item["page"] for item in pools[name]}

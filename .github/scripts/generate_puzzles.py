@@ -33,6 +33,11 @@ STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","cer
 TOPIC_CATEGORIES = {
     "Nature": (
         "Category:Quality images of landscapes",
+        "Category:Quality images of waterfalls",
+        "Category:Quality images of lakes",
+        "Category:Quality images of rivers",
+        "Category:Quality images of flowers",
+        "Category:Quality images of trees",
         "Category:Quality images of forests",
         "Category:Quality images of mountains"
     ),
@@ -245,7 +250,8 @@ def collect_category_fallback():
             if len(pools[topic]) >= 1200:
                 break
             try:
-                collect_category_files(topic,category,pools[topic],seen)
+                topic_limit = 1800 if topic == "Nature" else 1200
+                collect_category_files(topic,category,pools[topic],seen,max_files=topic_limit)
             except Exception as error:
                 print(f"Quality category {category} failed: {error}",flush=True)
             print(f"{topic}: {len(pools[topic])} Quality-images candidates after {category}",flush=True)

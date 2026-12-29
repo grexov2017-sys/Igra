@@ -64,10 +64,19 @@ def request_bytes(url, timeout=45, attempts=4):
     raise RuntimeError(f"Request failed after {attempts} attempts: {error_last}")
 
 def get_json(url):
-    payload = json.loads(request_bytes(url).decode("utf-8"))
-    if payload.get("error"):
-        raise RuntimeError(f"Wikimedia API error: {payload['error']}")
-    return payload
+    last_error = None
+    for attempt in range(6):
+        payload = json.loads(request_bytes(url).decode("utf-8"))
+        api_error = payload.get("error")
+        if not api_error:
+            return payload
+        last_error = api_error
+        if api_error.get("code") not in ("cirrussearch-too-busy-error", "maxlag"):
+            raise RuntimeError(f"Wikimedia API error: {api_error}")
+        delay = min(120, 10 * (attempt + 1))
+        print(f"Wikimedia search busy; retry {attempt + 1}/6 in {delay}s", flush=True)
+        time.sleep(delay)
+    raise RuntimeError(f"Wikimedia API remained busy: {last_error}")
 
 def clean_text(value):
     value = unescape(re.sub(r"<[^>]+>", " ", str(value or "")))

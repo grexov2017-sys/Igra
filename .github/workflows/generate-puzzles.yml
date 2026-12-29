@@ -1,12 +1,6 @@
 name: Audit and generate 650 Wikimedia Quality Photo puzzles
 # Re-run after Commons busy-response backoff correction
 on:
-  push:
-    branches:
-      - work/um-smart-brain-clean-2026-12-26
-    paths:
-      - ".github/scripts/generate_puzzles.py"
-      - ".github/workflows/generate-puzzles.yml"
   workflow_dispatch:
 concurrency:
   group: puzzle-artwork-\${{ github.ref }}

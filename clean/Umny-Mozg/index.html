@@ -35550,14 +35550,23 @@ function award(){const reward=Math.max(5,grid*2);try{localStorage.setItem(BALANC
 function fileName(id){return String(id).padStart(4,'0')+'.webp'}
 async function loadImage(id){
  const levelData=manifest&&Array.isArray(manifest.levels)?manifest.levels.find(item=>Number(item.id)===Number(id)):null;
- const sources=[BASE+fileName(id)];
+ const theme=(levelData&&levelData.themeName)||THEMES[(Number(id)-1)%THEMES.length]||'vibrant nature landscape';
+ const prompt=theme+', vivid photorealistic fine-art scene, bright natural light, rich colors, no text, no watermark';
+ const sources=[
+  BASE+fileName(id),
+  'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=1024&seed='+(910000+Number(id)*7919)+'&nologo=true&enhance=true',
+  'https://picsum.photos/seed/um-puzzle-'+encodeURIComponent(String(id))+'/768/1024'
+ ];
  for(const source of sources){
   try{
-   const response=await fetch(source,{cache:"force-cache"});
-   if(response.ok)return await createImageBitmap(await response.blob());
-  }catch(error){console.warn("Puzzle photo unavailable:",source,error)}
+   const response=await fetch(source,{cache:"force-cache",mode:"cors"});
+   if(response.ok){
+    const blob=await response.blob();
+    if(blob.type&&blob.type.startsWith('image/'))return await createImageBitmap(blob);
+   }
+  }catch(error){console.warn("Puzzle image source unavailable:",source,error)}
  }
- throw new Error("Не удалось загрузить фотографию уровня "+id);
+ throw new Error("Не удалось загрузить изображение уровня "+id);
 }
 async function loadManifest(){try{const r=await fetch(BASE+'manifest.json',{cache:'no-cache'});if(r.ok)manifest=await r.json()}catch(_){}if(!manifest||!Array.isArray(manifest.levels)||!manifest.levels.length)manifest={levels:Array.from({length:1000},(_,i)=>({id:i+1,themeId:(i%15)+1,themeName:THEMES[i%15],title:THEMES[i%15]+' — картина '+(i+1),file:fileName(i+1)})),themes:THEMES.slice(0,15).map((name,i)=>({id:i+1,name}))};$('pz-gallery').textContent='🗂 Галерея ('+manifest.levels.length+')'}
 function ensureThree(){if(window.THREE){initThree();return Promise.resolve()}setStatus('Встроенный Three.js r160 недоступен.');return Promise.resolve()}

@@ -1,5 +1,5 @@
 name: Generate original puzzle artwork
-# CI retrigger after local artwork generator correction
+# CI retrigger after Wikimedia API resilience correction
 on:
   push:
     branches:

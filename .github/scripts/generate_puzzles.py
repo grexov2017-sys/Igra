@@ -19,7 +19,7 @@ QUALITY = 90
 REQUEST_PAUSE = 0.7
 USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
 API = "https://commons.wikimedia.org/w/api.php"
-CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v3.json")
+CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v4.json")
 TOPICS = [
     ("Nature", 'incategory:"Quality_images" waterfall mountain lake sunset forest'),
     ("Animals", 'incategory:"Quality_images" tiger cat dog horse fox deer'),
@@ -144,7 +144,7 @@ def blocked(candidate):
     text = " ".join((candidate.get("filename",""),candidate.get("title",""),candidate.get("description",""))).lower()
     return any(word in text for word in STOP_WORDS)
 
-def candidate_from_page(page, topic):
+def candidate_from_page(page, topic, fallback=False):
     infos = page.get("imageinfo") or []
     if not infos:
         return None
@@ -165,7 +165,7 @@ def candidate_from_page(page, topic):
         "author": clean_text((meta.get("Artist") or {}).get("value", "")) or clean_text((meta.get("Credit") or {}).get("value", "")) or "Author not credited",
         "license": clean_text((meta.get("LicenseShortName") or {}).get("value", "")) or "See Wikimedia Commons file page",
         "license_url": clean_text((meta.get("LicenseUrl") or {}).get("value", "")),
-        "width": width, "height": height, "topic": topic
+        "width": width, "height": height, "topic": topic, "fallback": fallback
     }
     return None if blocked(item) else item
 
@@ -210,7 +210,7 @@ def collect_category_files(topic, category, pool, seen, max_files=1200):
             if page.get("ns") == 14:
                 subcategories.append(page.get("title",""))
                 continue
-            item = candidate_from_page(page,topic)
+            item = candidate_from_page(page,topic,fallback=True)
             if item and item["page"] not in seen and len(pool) < max_files:
                 seen.add(item["page"])
                 pool.append(item)
@@ -234,7 +234,7 @@ def collect_category_files(topic, category, pool, seen, max_files=1200):
             payload = get_json(API + "?" + urlencode(params))
             pages = (payload.get("query") or {}).get("pages") or []
             for page in pages:
-                item = candidate_from_page(page,topic)
+                item = candidate_from_page(page,topic,fallback=True)
                 if item and item["page"] not in seen and len(pool) < max_files:
                     seen.add(item["page"])
                     pool.append(item)
@@ -300,14 +300,14 @@ def image_metrics(image):
     saturation = float(hsv[:,:,1].mean()*100.0/255.0)
     return sharpness, brightness, saturation
 
-def normalize_image(data, source_width):
+def normalize_image(data, source_width, min_sharpness=180):
     with Image.open(io.BytesIO(data)) as original:
         original.load()
         if source_width < 800 or original.width < 800:
             raise ValueError(f"Source width below 800: {original.width}")
         sharp, bright, sat = image_metrics(original)
-        if sharp < 180:
-            raise ValueError(f"Insufficient sharpness: {sharp:.1f}")
+        if sharp < min_sharpness:
+            raise ValueError(f"Insufficient sharpness: {sharp:.1f} (minimum {min_sharpness})")
         if bright < 105:
             raise ValueError(f"Insufficient brightness: {bright:.1f}")
         if sat < 42:
@@ -315,10 +315,11 @@ def normalize_image(data, source_width):
         image = ImageOps.fit(original.convert("RGB"), SIZE, method=Image.Resampling.LANCZOS, centering=(0.5,0.5))
         image = ImageEnhance.Sharpness(image).enhance(1.15)
         return image, {"orig_width":source_width,"download_width":original.width,"download_height":original.height,
-                       "sharpness":round(sharp,2),"brightness":round(bright,2),"saturation":round(sat,2)}
+                       "sharpness":round(sharp,2),"min_sharpness":min_sharpness,"brightness":round(bright,2),"saturation":round(sat,2)}
 
 def save_level(level, item):
-    image, metrics = normalize_image(request_bytes(item["url"]), item["width"])
+    min_sharpness = 130 if item.get("fallback") else 180
+    image, metrics = normalize_image(request_bytes(item["url"]), item["width"], min_sharpness=min_sharpness)
     buffer = io.BytesIO()
     image.save(buffer, format="WEBP", quality=QUALITY, method=4)
     data = buffer.getvalue()
@@ -366,16 +367,41 @@ def main():
                 if not item:
                     continue
                 number = int(item.get("id",0))
-                if 1 <= number <= COUNT and not args.start <= number <= args.end:
-                    levels[number-1] = item
-                    if item.get("sha256"):
+                if not 1 <= number <= COUNT:
+                    continue
+                path = OUT / f"{number:04d}.webp"
+                try:
+                    with Image.open(path) as existing:
+                        existing.verify()
+                    with Image.open(path) as existing:
+                        valid_image = existing.format == "WEBP" and existing.size == SIZE
+                    quality = item.get("quality") or {}
+                    minimum = int(quality.get("min_sharpness",180))
+                    valid = (
+                        valid_image
+                        and item.get("file") == path.name
+                        and item.get("source") == "Wikimedia Commons"
+                        and item.get("sha256")
+                        and hashlib.sha256(path.read_bytes()).hexdigest() == item.get("sha256")
+                        and quality.get("orig_width",0) >= 800
+                        and quality.get("sharpness",0) >= minimum
+                        and quality.get("brightness",0) >= 105
+                        and quality.get("saturation",0) >= 42
+                    )
+                    if valid:
+                        levels[number-1] = item
                         USED_HASHES.add(item["sha256"])
-                    if item.get("source_page"):
-                        USED_SOURCES.add(item["source_page"])
+                        if item.get("source_page"):
+                            USED_SOURCES.add(item["source_page"])
+                except (OSError,ValueError):
+                    continue
         except (ValueError,OSError,TypeError):
             pass
-    pools = build_pools()
-    jobs = [(level,topic_for_level(level)) for level in range(args.start,args.end+1)]
+    jobs = [(level,topic_for_level(level)) for level in range(args.start,args.end+1) if levels[level-1] is None]
+    print(f"Resume: {len(jobs)} missing/invalid levels in requested batch {args.start}-{args.end}",flush=True)
+    if not jobs:
+        print(f"Batch {args.start}-{args.end} already complete; preserving validated files.",flush=True)
+    pools = build_pools() if jobs else {}
     def worker(level,topic):
         pool = pools.get(topic) or []
         last_error = None
@@ -396,7 +422,7 @@ def main():
             if index%25 == 0 or index == len(futures):
                 print(f"Generated {index}/{len(futures)} in batch {args.start}-{args.end}",flush=True)
     manifest = {
-        "version":14,"width":SIZE[0],"height":SIZE[1],"format":"webp","quality":QUALITY,"count":COUNT,
+        "version":15,"width":SIZE[0],"height":SIZE[1],"format":"webp","quality":QUALITY,"count":COUNT,
         "generation":"Wikimedia Commons Quality_images; seven photographic themes",
         "topic_ranges":{"Nature":"0001-0143","Animals":"0144-0286","Cities":"0287-0429",
                         "Food":"0430-0572","Insects":"0573-0715","Ships":"0716-0858","Transport":"0859-1000"},

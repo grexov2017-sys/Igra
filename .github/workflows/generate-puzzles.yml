@@ -35,6 +35,13 @@ jobs:
         run: python -m py_compile .github/scripts/generate_puzzles.py
       - name: Audit, renumber and preserve approved existing photos
         run: python .github/scripts/generate_puzzles.py --audit-only
+      - name: Commit audited existing photos before downloading more
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A clean/Umny-Mozg/puzzles/
+          git commit -m "Remove rejected puzzle photos and renumber audited images [skip ci]"
+          git push origin HEAD:work/um-smart-brain-clean-2026-12-26
       - name: Generate remaining 650-level collection, validate and commit
         run: |
           set -euo pipefail

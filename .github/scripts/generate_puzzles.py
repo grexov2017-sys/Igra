@@ -175,7 +175,7 @@ def generate_one(request_number):
     category, subject = SCENES[request_number % len(SCENES)]
     angle = ANGLES[(request_number // len(SCENES)) % len(ANGLES)]
     prompt = f"{subject}, {angle}, {STYLE}"
-    seed = 2026122901 + request_number * 104729
+    seed = 1 + ((20261229 + request_number * 7919) % 2_000_000_000)
     url = (
         "https://gen.pollinations.ai/image/"
         + quote(prompt, safe="")

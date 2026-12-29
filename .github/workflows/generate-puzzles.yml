@@ -1,4 +1,4 @@
-name: Generate 1000 original puzzle artworks
+name: Generate 1000 vivid puzzle artworks
 on:
   push:
     branches:
@@ -13,33 +13,41 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
-      - name: Checkout target branch
+      - name: Checkout target work branch
         uses: actions/checkout@v4
         with:
           ref: work/um-smart-brain-clean-2026-12-26
           fetch-depth: 0
-      - name: Remove every previous puzzle asset
+      - name: Remove old primitive WebP files from disk and Git index
         run: |
-          rm -rf clean/Umny-Mozg/puzzles && mkdir -p clean/Umny-Mozg/puzzles
           git rm -rf --ignore-unmatch clean/Umny-Mozg/puzzles
+          rm -rf clean/Umny-Mozg/puzzles
           mkdir -p clean/Umny-Mozg/puzzles
+          if git ls-files --error-unmatch 'clean/Umny-Mozg/puzzles/*.webp' >/dev/null 2>&1; then
+            echo "Old puzzle images remain indexed" >&2
+            exit 1
+          fi
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Pillow and NumPy
+      - name: Install image dependencies
         run: python -m pip install --upgrade pillow numpy
-      - name: Validate Python and inline JavaScript
+      - name: Validate generator and inline JavaScript
         run: |
           python -m py_compile .github/scripts/generate_puzzles.py
+          if grep -En 'ImageDraw|\.ellipse\(|\.polygon\(|\.line\(' .github/scripts/generate_puzzles.py; then
+            echo "Primitive ImageDraw artwork code is forbidden" >&2
+            exit 1
+          fi
           python - <<'PY'
           import pathlib, re, subprocess, tempfile
           html = pathlib.Path("clean/Umny-Mozg/index.html").read_text(encoding="utf-8")
           if html.lower().count("<script") != html.lower().count("</script"):
               raise SystemExit("Unbalanced script tags")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
           for source in scripts:
               with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
                   file.write(source)
@@ -47,9 +55,9 @@ jobs:
                   subprocess.run(["node", "--check", file.name], check=True)
           print(f"Validated {len(scripts)} inline script blocks.")
           PY
-      - name: Render 1000 original artworks
+      - name: Generate 1000 AI and curated photo artworks
         run: python .github/scripts/generate_puzzles.py
-      - name: Verify count, IDs, brightness, dimensions and hashes
+      - name: Verify all images, metadata, quality and unique hashes
         run: |
           python - <<'PY'
           import hashlib, json
@@ -73,12 +81,20 @@ jobs:
                   if im.format != "WEBP" or im.size != (768, 1024):
                       raise SystemExit(f"Invalid image: {path.name} {im.format} {im.size}")
                   pixels = np.asarray(im.convert("RGB"), dtype=np.float32)
-                  if float(pixels.mean()) < 125 or float(pixels.std()) < 25:
-                      raise SystemExit(f"Dark or low-detail image: {path.name}")
+                  brightness = float(pixels.mean())
+                  high, low = pixels.max(axis=2), pixels.min(axis=2)
+                  saturation = float(np.mean((high-low)/np.maximum(high, 1.0))*255.0)
+                  deviation = float(pixels.std())
+                  if brightness < 115 or saturation < 45 or deviation < 35:
+                      raise SystemExit(f"Image failed quality gate: {path.name} "
+                                       f"brightness={brightness:.1f}, saturation={saturation:.1f}, std={deviation:.1f}")
               digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
           if len(set(digests)) != 1000:
               raise SystemExit("Duplicate SHA-256 detected")
-          print("Verified 1000 bright, detailed, unique 768x1024 WebP images.")
+          for item in levels:
+              if not item.get("source") or not item.get("author") or not item.get("license"):
+                  raise SystemExit(f"Missing source attribution for level {item.get('id')}")
+          print("Verified 1000 bright, saturated, detailed, unique 768x1024 WebP images with attribution.")
           PY
       - name: Commit and push four batches of 250 images
         run: |
@@ -92,6 +108,6 @@ jobs:
               file=$(printf "%04d.webp" "$number")
               git add "clean/Umny-Mozg/puzzles/$file"
             done
-            git commit -m "Add original puzzle artwork batch $((batch + 1))/4 ($first-$last) [skip ci]"
+            git commit -m "Add vivid puzzle artwork batch $((batch + 1))/4 ($first-$last) [skip ci]"
             git push origin HEAD:work/um-smart-brain-clean-2026-12-26
           done

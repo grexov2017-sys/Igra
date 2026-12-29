@@ -1,48 +1,18 @@
 {
-  "version": 15,
+  "version": 16,
   "width": 768,
   "height": 1024,
   "format": "webp",
   "quality": 90,
-  "count": 1000,
-  "generation": "Wikimedia Commons Quality_images; seven photographic themes",
+  "count": 650,
+  "generation": "Audited legacy photos + five Wikimedia Commons Quality_images themes",
   "topic_ranges": {
-    "Nature": "0001-0143",
-    "Animals": "0144-0286",
-    "Cities": "0287-0429",
-    "Food": "0430-0572",
-    "Insects": "0573-0715",
-    "Ships": "0716-0858",
-    "Transport": "0859-1000"
+    "Existing audited photos": "0001-0202"
   },
   "levels": [
     {
       "id": 1,
       "file": "0001.webp",
-      "title": "2016 Bordżomi, Widok na wzgórza otaczające miasto (02).jpg",
-      "author": "Marcin Konsek",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:2016_Bord%C5%BComi%2C_Widok_na_wzg%C3%B3rza_otaczaj%C4%85ce_miasto_%2802%29.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2016_Bord%C5%BComi%2C_Widok_na_wzg%C3%B3rza_otaczaj%C4%85ce_miasto_%2802%29.jpg/960px-2016_Bord%C5%BComi%2C_Widok_na_wzg%C3%B3rza_otaczaj%C4%85ce_miasto_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "fa3948b5e2c16036cc88bd3e4a1536bd0ad71585236ad7e996d62d8e13a61b27",
-      "quality": {
-        "orig_width": 5138,
-        "download_width": 960,
-        "download_height": 540,
-        "sharpness": 3514.23,
-        "min_sharpness": 130,
-        "brightness": 115.61,
-        "saturation": 45.29
-      }
-    },
-    {
-      "id": 2,
-      "file": "0002.webp",
       "title": "2011 Dubrownik, Widok na morze z tarasu widokowego (01).jpg",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -61,36 +31,14 @@
         "sharpness": 5295.23,
         "min_sharpness": 130,
         "brightness": 136.39,
-        "saturation": 43.87
+        "saturation": 43.87,
+        "center_lap_var": 1216.7,
+        "audit_file_size_bytes": 196102
       }
     },
     {
-      "id": 3,
-      "file": "0003.webp",
-      "title": "2014 Gagra, Plaża (07).jpg",
-      "author": "Hons084",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:2014_Gagra%2C_Pla%C5%BCa_%2807%29.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/2014_Gagra%2C_Pla%C5%BCa_%2807%29.jpg/960px-2014_Gagra%2C_Pla%C5%BCa_%2807%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "8c24bbb7c8882359652aff5ea64f574e4cd5cb35badeeb9fb78280bfb2bf4f7f",
-      "quality": {
-        "orig_width": 4533,
-        "download_width": 960,
-        "download_height": 540,
-        "sharpness": 3657.8,
-        "min_sharpness": 130,
-        "brightness": 135.18,
-        "saturation": 44.59
-      }
-    },
-    {
-      "id": 4,
-      "file": "0004.webp",
+      "id": 2,
+      "file": "0002.webp",
       "title": "Amursk Amur River P8010333 2200.jpg",
       "author": "Alexxx1979",
       "source": "Wikimedia Commons",
@@ -109,12 +57,14 @@
         "sharpness": 7312.94,
         "min_sharpness": 130,
         "brightness": 119.27,
-        "saturation": 42.92
+        "saturation": 42.92,
+        "center_lap_var": 1283.05,
+        "audit_file_size_bytes": 262276
       }
     },
     {
-      "id": 5,
-      "file": "0005.webp",
+      "id": 3,
+      "file": "0003.webp",
       "title": "Amursk Amur River P8010340 2475.jpg",
       "author": "Alexxx1979",
       "source": "Wikimedia Commons",
@@ -133,12 +83,14 @@
         "sharpness": 7831.63,
         "min_sharpness": 130,
         "brightness": 127.37,
-        "saturation": 53.84
+        "saturation": 53.84,
+        "center_lap_var": 3151.87,
+        "audit_file_size_bytes": 296006
       }
     },
     {
-      "id": 6,
-      "file": "0006.webp",
+      "id": 4,
+      "file": "0004.webp",
       "title": "Banya yeonji pond water reflection of bridge and trees under blue sky at Bulguksa Gyeongju South Korea.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -157,12 +109,14 @@
         "sharpness": 7336.34,
         "min_sharpness": 130,
         "brightness": 115.86,
-        "saturation": 51.38
+        "saturation": 51.38,
+        "center_lap_var": 1452.71,
+        "audit_file_size_bytes": 198130
       }
     },
     {
-      "id": 7,
-      "file": "0007.webp",
+      "id": 5,
+      "file": "0005.webp",
       "title": "61-208-5089 Dniester Canyon 2 RB 18 1.jpg",
       "author": "Rbrechko",
       "source": "Wikimedia Commons",
@@ -181,12 +135,14 @@
         "sharpness": 6070.52,
         "min_sharpness": 130,
         "brightness": 122.26,
-        "saturation": 43.96
+        "saturation": 43.96,
+        "center_lap_var": 1371.9,
+        "audit_file_size_bytes": 224874
       }
     },
     {
-      "id": 8,
-      "file": "0008.webp",
+      "id": 6,
+      "file": "0006.webp",
       "title": "Beskydy autumn.jpg",
       "author": "Михайло Пецкович, Львів",
       "source": "Wikimedia Commons",
@@ -205,12 +161,14 @@
         "sharpness": 3124.97,
         "min_sharpness": 130,
         "brightness": 116.4,
-        "saturation": 46.24
+        "saturation": 46.24,
+        "center_lap_var": 618.84,
+        "audit_file_size_bytes": 239144
       }
     },
     {
-      "id": 9,
-      "file": "0009.webp",
+      "id": 7,
+      "file": "0007.webp",
       "title": "Cappadocia - Kapadokya 03.jpg",
       "author": "Zeynel Cebeci",
       "source": "Wikimedia Commons",
@@ -229,12 +187,14 @@
         "sharpness": 6550.23,
         "min_sharpness": 130,
         "brightness": 148.27,
-        "saturation": 48.36
+        "saturation": 48.36,
+        "center_lap_var": 1646.01,
+        "audit_file_size_bytes": 180480
       }
     },
     {
-      "id": 10,
-      "file": "0010.webp",
+      "id": 8,
+      "file": "0008.webp",
       "title": "Cabo Espartel, Marruecos, 2015-12-11, DD 03.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -253,12 +213,14 @@
         "sharpness": 4057.49,
         "min_sharpness": 130,
         "brightness": 146.31,
-        "saturation": 46.07
+        "saturation": 46.07,
+        "center_lap_var": 423.09,
+        "audit_file_size_bytes": 152536
       }
     },
     {
-      "id": 11,
-      "file": "0011.webp",
+      "id": 9,
+      "file": "0009.webp",
       "title": "Baumsilhouetten am Uetliberg mit Novembernebel und Sonnenstrahlen.jpg",
       "author": "Kuhnmi",
       "source": "Wikimedia Commons",
@@ -277,12 +239,14 @@
         "sharpness": 7617.18,
         "min_sharpness": 130,
         "brightness": 120.57,
-        "saturation": 42.06
+        "saturation": 42.06,
+        "center_lap_var": 2292.61,
+        "audit_file_size_bytes": 226220
       }
     },
     {
-      "id": 12,
-      "file": "0012.webp",
+      "id": 10,
+      "file": "0010.webp",
       "title": "Bayanzag 02.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -301,12 +265,14 @@
         "sharpness": 9397.2,
         "min_sharpness": 130,
         "brightness": 152.41,
-        "saturation": 46.15
+        "saturation": 46.15,
+        "center_lap_var": 2525.09,
+        "audit_file_size_bytes": 259294
       }
     },
     {
-      "id": 13,
-      "file": "0013.webp",
+      "id": 11,
+      "file": "0011.webp",
       "title": "Bayanzag 10.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -325,12 +291,14 @@
         "sharpness": 6374.89,
         "min_sharpness": 130,
         "brightness": 158.4,
-        "saturation": 46.4
+        "saturation": 46.4,
+        "center_lap_var": 1305.6,
+        "audit_file_size_bytes": 230114
       }
     },
     {
-      "id": 14,
-      "file": "0014.webp",
+      "id": 12,
+      "file": "0012.webp",
       "title": "Batanes-of-the-East-Dingalan-aurora-ph-8565.jpg",
       "author": "Monkinvideos",
       "source": "Wikimedia Commons",
@@ -349,12 +317,14 @@
         "sharpness": 2051.47,
         "min_sharpness": 130,
         "brightness": 122.97,
-        "saturation": 52.94
+        "saturation": 52.94,
+        "center_lap_var": 628.94,
+        "audit_file_size_bytes": 158508
       }
     },
     {
-      "id": 15,
-      "file": "0015.webp",
+      "id": 13,
+      "file": "0013.webp",
       "title": "Batanes-of-the-East-Dingalan-aurora-ph-8572.jpg",
       "author": "Monkinvideos",
       "source": "Wikimedia Commons",
@@ -373,12 +343,14 @@
         "sharpness": 5693.0,
         "min_sharpness": 130,
         "brightness": 126.27,
-        "saturation": 43.37
+        "saturation": 43.37,
+        "center_lap_var": 2013.09,
+        "audit_file_size_bytes": 288992
       }
     },
     {
-      "id": 16,
-      "file": "0016.webp",
+      "id": 14,
+      "file": "0014.webp",
       "title": "Champ de blé Côte-d'Or Bourgogne avril 2014.jpg",
       "author": "Myrabella",
       "source": "Wikimedia Commons",
@@ -397,36 +369,14 @@
         "sharpness": 7152.72,
         "min_sharpness": 130,
         "brightness": 122.59,
-        "saturation": 56.1
+        "saturation": 56.1,
+        "center_lap_var": 1091.72,
+        "audit_file_size_bytes": 232668
       }
     },
     {
-      "id": 17,
-      "file": "0017.webp",
-      "title": "Chyvchyn osinniy.jpg",
-      "author": "Михайло Пецкович, Львів",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Chyvchyn_osinniy.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Chyvchyn_osinniy.jpg/960px-Chyvchyn_osinniy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "11161fd2412df003a20a2d391a7aa2b832aec25611e278a249fb95840f287215",
-      "quality": {
-        "orig_width": 2700,
-        "download_width": 960,
-        "download_height": 306,
-        "sharpness": 3103.9,
-        "min_sharpness": 130,
-        "brightness": 109.18,
-        "saturation": 46.55
-      }
-    },
-    {
-      "id": 18,
-      "file": "0018.webp",
+      "id": 15,
+      "file": "0015.webp",
       "title": "Champ de colza Côte-d'Or Bourgogne avril 2014.jpg",
       "author": "Myrabella",
       "source": "Wikimedia Commons",
@@ -445,84 +395,14 @@
         "sharpness": 4327.55,
         "min_sharpness": 130,
         "brightness": 120.4,
-        "saturation": 64.98
+        "saturation": 64.98,
+        "center_lap_var": 568.91,
+        "audit_file_size_bytes": 224562
       }
     },
     {
-      "id": 19,
-      "file": "0019.webp",
-      "title": "Drnholec (Dürnholz) and Pavlovské vrchy (Pollauer Berge) - panorama.JPG",
-      "author": "Pudelek (Marcin Szala)",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Drnholec_%28D%C3%BCrnholz%29_and_Pavlovsk%C3%A9_vrchy_%28Pollauer_Berge%29_-_panorama.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Drnholec_%28D%C3%BCrnholz%29_and_Pavlovsk%C3%A9_vrchy_%28Pollauer_Berge%29_-_panorama.JPG/960px-Drnholec_%28D%C3%BCrnholz%29_and_Pavlovsk%C3%A9_vrchy_%28Pollauer_Berge%29_-_panorama.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "4dd2c5589fc0515a9b26bb878f26dab7be30b32fc862f6c32b9930c99653f53d",
-      "quality": {
-        "orig_width": 6097,
-        "download_width": 960,
-        "download_height": 294,
-        "sharpness": 3893.84,
-        "min_sharpness": 130,
-        "brightness": 138.45,
-        "saturation": 42.54
-      }
-    },
-    {
-      "id": 20,
-      "file": "0020.webp",
-      "title": "Desierto de Dalí, Bolivia, 2016-02-02, DD 107.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Desierto_de_Dal%C3%AD%2C_Bolivia%2C_2016-02-02%2C_DD_107.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Desierto_de_Dal%C3%AD%2C_Bolivia%2C_2016-02-02%2C_DD_107.JPG/960px-Desierto_de_Dal%C3%AD%2C_Bolivia%2C_2016-02-02%2C_DD_107.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "0f4a94ba7bf14cfd365434ee2be4e2256c1b816c7747c1fe51392f6c95304544",
-      "quality": {
-        "orig_width": 5236,
-        "download_width": 960,
-        "download_height": 416,
-        "sharpness": 1154.66,
-        "min_sharpness": 130,
-        "brightness": 146.99,
-        "saturation": 43.68
-      }
-    },
-    {
-      "id": 21,
-      "file": "0021.webp",
-      "title": "Desierto de Siloli, Bolivia, 2016-02-03, DD 05-08 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_05-08_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_05-08_PAN.JPG/960px-Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_05-08_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "1a2dfbf723684cf3ef6e2510ae03381a1a9fa12844f200c4587f6203b588f987",
-      "quality": {
-        "orig_width": 13265,
-        "download_width": 960,
-        "download_height": 273,
-        "sharpness": 4297.63,
-        "min_sharpness": 130,
-        "brightness": 153.94,
-        "saturation": 52.26
-      }
-    },
-    {
-      "id": 22,
-      "file": "0022.webp",
+      "id": 16,
+      "file": "0016.webp",
       "title": "Desierto de Siloli, Bolivia, 2016-02-03, DD 21.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -541,36 +421,14 @@
         "sharpness": 2142.69,
         "min_sharpness": 130,
         "brightness": 170.57,
-        "saturation": 50.21
+        "saturation": 50.21,
+        "center_lap_var": 1262.71,
+        "audit_file_size_bytes": 118450
       }
     },
     {
-      "id": 23,
-      "file": "0023.webp",
-      "title": "Desierto de Siloli, Bolivia, 2016-02-03, DD 22-29 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_22-29_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_22-29_PAN.JPG/960px-Desierto_de_Siloli%2C_Bolivia%2C_2016-02-03%2C_DD_22-29_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "556fe59d6f7af8b51869623627d5fb629f38032f42219c8aa7a771e70b812f04",
-      "quality": {
-        "orig_width": 32397,
-        "download_width": 960,
-        "download_height": 137,
-        "sharpness": 556.88,
-        "min_sharpness": 130,
-        "brightness": 159.65,
-        "saturation": 49.34
-      }
-    },
-    {
-      "id": 24,
-      "file": "0024.webp",
+      "id": 17,
+      "file": "0017.webp",
       "title": "Cerro de los Siete Colores 03.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -589,60 +447,14 @@
         "sharpness": 5043.9,
         "min_sharpness": 130,
         "brightness": 132.06,
-        "saturation": 50.42
+        "saturation": 50.42,
+        "center_lap_var": 897.78,
+        "audit_file_size_bytes": 161394
       }
     },
     {
-      "id": 25,
-      "file": "0025.webp",
-      "title": "Desierto de Carcross, Yukón, Canadá, 2017-08-26, DD 108-112 PAN.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Desierto_de_Carcross%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-26%2C_DD_108-112_PAN.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Desierto_de_Carcross%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-26%2C_DD_108-112_PAN.jpg/960px-Desierto_de_Carcross%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-26%2C_DD_108-112_PAN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "65890eb46950d2aa9fd76e4e7397188391fda28a5a7220fba1b6134b286c19d0",
-      "quality": {
-        "orig_width": 19248,
-        "download_width": 960,
-        "download_height": 194,
-        "sharpness": 4678.4,
-        "min_sharpness": 130,
-        "brightness": 139.22,
-        "saturation": 43.67
-      }
-    },
-    {
-      "id": 26,
-      "file": "0026.webp",
-      "title": "Desierto de Wahiba, Omán, 2024-08-17, DD 06.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Desierto_de_Wahiba%2C_Om%C3%A1n%2C_2024-08-17%2C_DD_06.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Desierto_de_Wahiba%2C_Om%C3%A1n%2C_2024-08-17%2C_DD_06.jpg/960px-Desierto_de_Wahiba%2C_Om%C3%A1n%2C_2024-08-17%2C_DD_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "20c49531df08bd7983a4077a3651fc9e913aa6eb33d15c49e8bf8e2d1504fcee",
-      "quality": {
-        "orig_width": 8688,
-        "download_width": 960,
-        "download_height": 640,
-        "sharpness": 241.35,
-        "min_sharpness": 130,
-        "brightness": 182.11,
-        "saturation": 44.82
-      }
-    },
-    {
-      "id": 27,
-      "file": "0027.webp",
+      "id": 18,
+      "file": "0018.webp",
       "title": "Hengchun-Township Taiwan Cape-Maobitou-02.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -661,12 +473,14 @@
         "sharpness": 8701.2,
         "min_sharpness": 130,
         "brightness": 131.67,
-        "saturation": 48.3
+        "saturation": 48.3,
+        "center_lap_var": 787.51,
+        "audit_file_size_bytes": 222794
       }
     },
     {
-      "id": 28,
-      "file": "0028.webp",
+      "id": 19,
+      "file": "0019.webp",
       "title": "Gjipe beach, Albania.JPG",
       "author": "Pudelek",
       "source": "Wikimedia Commons",
@@ -685,12 +499,14 @@
         "sharpness": 11639.54,
         "min_sharpness": 130,
         "brightness": 117.3,
-        "saturation": 43.17
+        "saturation": 43.17,
+        "center_lap_var": 2954.72,
+        "audit_file_size_bytes": 294004
       }
     },
     {
-      "id": 29,
-      "file": "0029.webp",
+      "id": 20,
+      "file": "0020.webp",
       "title": "Formaciones rocosas en Reserva Nacional Salinas, Arequipa, Perú, 2015-08-02, DD 62.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -709,12 +525,14 @@
         "sharpness": 5153.64,
         "min_sharpness": 130,
         "brightness": 111.71,
-        "saturation": 60.46
+        "saturation": 60.46,
+        "center_lap_var": 836.53,
+        "audit_file_size_bytes": 157256
       }
     },
     {
-      "id": 30,
-      "file": "0030.webp",
+      "id": 21,
+      "file": "0021.webp",
       "title": "Footbridge over a pond in Shinjuku Gyoen National Garden and NTT DoCoMo Yoyogi Building, Tokyo, Japan.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -733,12 +551,14 @@
         "sharpness": 10247.78,
         "min_sharpness": 130,
         "brightness": 113.25,
-        "saturation": 47.81
+        "saturation": 47.81,
+        "center_lap_var": 2888.12,
+        "audit_file_size_bytes": 217330
       }
     },
     {
-      "id": 31,
-      "file": "0031.webp",
+      "id": 22,
+      "file": "0022.webp",
       "title": "Grådö skans 2016-09-27.jpg",
       "author": "Calle Eklund",
       "source": "Wikimedia Commons",
@@ -757,12 +577,14 @@
         "sharpness": 6591.58,
         "min_sharpness": 130,
         "brightness": 115.12,
-        "saturation": 52.15
+        "saturation": 52.15,
+        "center_lap_var": 454.16,
+        "audit_file_size_bytes": 146886
       }
     },
     {
-      "id": 32,
-      "file": "0032.webp",
+      "id": 23,
+      "file": "0023.webp",
       "title": "Elbrus region Приэльбрусье.jpg",
       "author": "NiaPol",
       "source": "Wikimedia Commons",
@@ -781,12 +603,14 @@
         "sharpness": 4815.7,
         "min_sharpness": 130,
         "brightness": 117.76,
-        "saturation": 56.26
+        "saturation": 56.26,
+        "center_lap_var": 573.6,
+        "audit_file_size_bytes": 172756
       }
     },
     {
-      "id": 33,
-      "file": "0033.webp",
+      "id": 24,
+      "file": "0024.webp",
       "title": "Grand Erg Occidental 01.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -805,12 +629,14 @@
         "sharpness": 3556.46,
         "min_sharpness": 130,
         "brightness": 151.34,
-        "saturation": 42.36
+        "saturation": 42.36,
+        "center_lap_var": 765.4,
+        "audit_file_size_bytes": 158870
       }
     },
     {
-      "id": 34,
-      "file": "0034.webp",
+      "id": 25,
+      "file": "0025.webp",
       "title": "Field of Iceland poppies in the flower garden near Cheomseongdae Observatory in Gyeongju South Korea.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -829,12 +655,14 @@
         "sharpness": 9794.58,
         "min_sharpness": 130,
         "brightness": 114.68,
-        "saturation": 54.56
+        "saturation": 54.56,
+        "center_lap_var": 2796.37,
+        "audit_file_size_bytes": 311468
       }
     },
     {
-      "id": 35,
-      "file": "0035.webp",
+      "id": 26,
+      "file": "0026.webp",
       "title": "Krajobraz w Parku Narodowym Gorchi-Tereldż 07.JPG",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -853,36 +681,14 @@
         "sharpness": 1772.79,
         "min_sharpness": 130,
         "brightness": 137.95,
-        "saturation": 42.46
+        "saturation": 42.46,
+        "center_lap_var": 323.03,
+        "audit_file_size_bytes": 173574
       }
     },
     {
-      "id": 36,
-      "file": "0036.webp",
-      "title": "High Coast (Höga kusten) - by Pudelek.jpg",
-      "author": "Pudelek",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:High_Coast_%28H%C3%B6ga_kusten%29_-_by_Pudelek.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/High_Coast_%28H%C3%B6ga_kusten%29_-_by_Pudelek.jpg/960px-High_Coast_%28H%C3%B6ga_kusten%29_-_by_Pudelek.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "2f165431ba0a414e82587326f20c020cef231064c99d3846138f899ecefa4d95",
-      "quality": {
-        "orig_width": 3848,
-        "download_width": 960,
-        "download_height": 335,
-        "sharpness": 9171.28,
-        "min_sharpness": 130,
-        "brightness": 125.65,
-        "saturation": 46.5
-      }
-    },
-    {
-      "id": 37,
-      "file": "0037.webp",
+      "id": 27,
+      "file": "0027.webp",
       "title": "Krajobraz w Parku Narodowym Gorchi-Tereldż 17.JPG",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -901,12 +707,14 @@
         "sharpness": 4842.44,
         "min_sharpness": 130,
         "brightness": 118.56,
-        "saturation": 53.89
+        "saturation": 53.89,
+        "center_lap_var": 1430.11,
+        "audit_file_size_bytes": 271774
       }
     },
     {
-      "id": 38,
-      "file": "0038.webp",
+      "id": 28,
+      "file": "0028.webp",
       "title": "Kinabatangan Sabah Quarry-at-Jalan-Sukau-01.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -925,12 +733,14 @@
         "sharpness": 3227.65,
         "min_sharpness": 130,
         "brightness": 114.17,
-        "saturation": 46.34
+        "saturation": 46.34,
+        "center_lap_var": 918.57,
+        "audit_file_size_bytes": 142138
       }
     },
     {
-      "id": 39,
-      "file": "0039.webp",
+      "id": 29,
+      "file": "0029.webp",
       "title": "Krajobraz w Parku Narodowym Gorchi-Tereldż 34.JPG",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -949,12 +759,14 @@
         "sharpness": 8812.44,
         "min_sharpness": 130,
         "brightness": 130.74,
-        "saturation": 44.43
+        "saturation": 44.43,
+        "center_lap_var": 1896.86,
+        "audit_file_size_bytes": 278918
       }
     },
     {
-      "id": 40,
-      "file": "0040.webp",
+      "id": 30,
+      "file": "0030.webp",
       "title": "Isla de San Cristóbal, islas Galápagos, Ecuador, 2015-07-24, DD 88.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -973,36 +785,14 @@
         "sharpness": 2548.45,
         "min_sharpness": 130,
         "brightness": 165.51,
-        "saturation": 50.2
+        "saturation": 50.2,
+        "center_lap_var": 685.41,
+        "audit_file_size_bytes": 143520
       }
     },
     {
-      "id": 41,
-      "file": "0041.webp",
-      "title": "Islas flotantes de los Uros, Lago Titicaca, Perú, 2015-08-01, DD 44-48 PAN.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_44-48_PAN.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_44-48_PAN.jpg/960px-Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_44-48_PAN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "d73f338f643397cec177107f0f95ecd739ff0e903efa78c299412e9a3ce2e5bc",
-      "quality": {
-        "orig_width": 20157,
-        "download_width": 960,
-        "download_height": 201,
-        "sharpness": 9107.86,
-        "min_sharpness": 130,
-        "brightness": 128.12,
-        "saturation": 45.82
-      }
-    },
-    {
-      "id": 42,
-      "file": "0042.webp",
+      "id": 31,
+      "file": "0031.webp",
       "title": "High Coast (Höga kusten) - by Pudelek 2.JPG",
       "author": "Pudelek",
       "source": "Wikimedia Commons",
@@ -1021,36 +811,14 @@
         "sharpness": 11710.92,
         "min_sharpness": 130,
         "brightness": 121.62,
-        "saturation": 47.34
+        "saturation": 47.34,
+        "center_lap_var": 3720.38,
+        "audit_file_size_bytes": 278250
       }
     },
     {
-      "id": 43,
-      "file": "0043.webp",
-      "title": "Lahad-Datu Sabah Panoramic-view-from-Tower-of-Heaven-02.jpg",
-      "author": "CEphoto, Uwe Aranas",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lahad-Datu_Sabah_Panoramic-view-from-Tower-of-Heaven-02.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Lahad-Datu_Sabah_Panoramic-view-from-Tower-of-Heaven-02.jpg/960px-Lahad-Datu_Sabah_Panoramic-view-from-Tower-of-Heaven-02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "3e1c9ff440893d0a51c19fcd2d3bf64293217709aea75880bec6f39d22da6566",
-      "quality": {
-        "orig_width": 5703,
-        "download_width": 960,
-        "download_height": 558,
-        "sharpness": 1557.77,
-        "min_sharpness": 130,
-        "brightness": 146.7,
-        "saturation": 43.39
-      }
-    },
-    {
-      "id": 44,
-      "file": "0044.webp",
+      "id": 32,
+      "file": "0032.webp",
       "title": "High Coast (Höga kusten) - by Pudelek 4.jpg",
       "author": "Pudelek",
       "source": "Wikimedia Commons",
@@ -1069,12 +837,14 @@
         "sharpness": 9363.48,
         "min_sharpness": 130,
         "brightness": 122.54,
-        "saturation": 53.86
+        "saturation": 53.86,
+        "center_lap_var": 2415.22,
+        "audit_file_size_bytes": 235560
       }
     },
     {
-      "id": 45,
-      "file": "0045.webp",
+      "id": 33,
+      "file": "0033.webp",
       "title": "Hyangwonjeong Pavilion and Chwihyanggyo Bridge at Gyeongbokgung Palace with blue sky in Seoul.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -1093,12 +863,14 @@
         "sharpness": 6252.93,
         "min_sharpness": 130,
         "brightness": 112.78,
-        "saturation": 47.12
+        "saturation": 47.12,
+        "center_lap_var": 1425.2,
+        "audit_file_size_bytes": 221818
       }
     },
     {
-      "id": 46,
-      "file": "0046.webp",
+      "id": 34,
+      "file": "0034.webp",
       "title": "Lahad-Datu Sabah Tower-of-Heaven-03.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -1117,12 +889,14 @@
         "sharpness": 10565.95,
         "min_sharpness": 130,
         "brightness": 126.59,
-        "saturation": 47.35
+        "saturation": 47.35,
+        "center_lap_var": 1477.25,
+        "audit_file_size_bytes": 212382
       }
     },
     {
-      "id": 47,
-      "file": "0047.webp",
+      "id": 35,
+      "file": "0035.webp",
       "title": "Laguna de Salinas, Arequipa, Perú, 2015-08-02, DD 15.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -1141,132 +915,14 @@
         "sharpness": 5107.45,
         "min_sharpness": 130,
         "brightness": 109.42,
-        "saturation": 50.75
+        "saturation": 50.75,
+        "center_lap_var": 221.73,
+        "audit_file_size_bytes": 120238
       }
     },
     {
-      "id": 48,
-      "file": "0048.webp",
-      "title": "Laguna Blanca, Bolivia, 2016-02-02, DD 06-11 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_06-11_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_06-11_PAN.JPG/960px-Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_06-11_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "910cb0be43927044b9d00a173afd10243ad3a0cfec8198be9fa1f8b202566cec",
-      "quality": {
-        "orig_width": 34555,
-        "download_width": 960,
-        "download_height": 123,
-        "sharpness": 1704.55,
-        "min_sharpness": 130,
-        "brightness": 148.16,
-        "saturation": 43.79
-      }
-    },
-    {
-      "id": 49,
-      "file": "0049.webp",
-      "title": "Laguna de Salinas, Arequipa, Perú, 2015-08-02, DD 29-38 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_de_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_29-38_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Laguna_de_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_29-38_PAN.JPG/960px-Laguna_de_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_29-38_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "edc6ad7e83e2eec593b43b9450c49f4a6280604ddf46c001f16cc040f87c9f21",
-      "quality": {
-        "orig_width": 47715,
-        "download_width": 960,
-        "download_height": 106,
-        "sharpness": 5606.64,
-        "min_sharpness": 130,
-        "brightness": 139.46,
-        "saturation": 42.46
-      }
-    },
-    {
-      "id": 50,
-      "file": "0050.webp",
-      "title": "Laguna Blanca, Bolivia, 2016-02-02, DD 25-29 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_25-29_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_25-29_PAN.JPG/960px-Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_25-29_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "b1e426c69d66e0a6cfe69c96c0fd0b1ba5ecec4cfb6c437d9d6020f4747f784a",
-      "quality": {
-        "orig_width": 20788,
-        "download_width": 960,
-        "download_height": 241,
-        "sharpness": 3523.83,
-        "min_sharpness": 130,
-        "brightness": 119.48,
-        "saturation": 46.13
-      }
-    },
-    {
-      "id": 51,
-      "file": "0051.webp",
-      "title": "Laguna Blanca, Bolivia, 2016-02-02, DD 20-24 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_20-24_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_20-24_PAN.JPG/960px-Laguna_Blanca%2C_Bolivia%2C_2016-02-02%2C_DD_20-24_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "472b7c39364b22488f79b05b7034f12582ae6d40b2e3b8a0e547352167036df1",
-      "quality": {
-        "orig_width": 22798,
-        "download_width": 960,
-        "download_height": 194,
-        "sharpness": 4822.77,
-        "min_sharpness": 130,
-        "brightness": 133.53,
-        "saturation": 45.56
-      }
-    },
-    {
-      "id": 52,
-      "file": "0052.webp",
-      "title": "Laguna Hedionda, Bolivia, 2016-02-03, DD 51-54 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_Hedionda%2C_Bolivia%2C_2016-02-03%2C_DD_51-54_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Laguna_Hedionda%2C_Bolivia%2C_2016-02-03%2C_DD_51-54_PAN.JPG/960px-Laguna_Hedionda%2C_Bolivia%2C_2016-02-03%2C_DD_51-54_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "29cb9ea168b26c3dafbd29626c333afcaf7500c9a279f55d562e5204e03fdcca",
-      "quality": {
-        "orig_width": 13769,
-        "download_width": 960,
-        "download_height": 250,
-        "sharpness": 1743.71,
-        "min_sharpness": 130,
-        "brightness": 163.35,
-        "saturation": 45.7
-      }
-    },
-    {
-      "id": 53,
-      "file": "0053.webp",
+      "id": 36,
+      "file": "0036.webp",
       "title": "Laguna Cañapa, Bolivia, 2016-02-03, DD 75.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -1285,36 +941,14 @@
         "sharpness": 4669.72,
         "min_sharpness": 130,
         "brightness": 115.99,
-        "saturation": 70.44
+        "saturation": 70.44,
+        "center_lap_var": 472.52,
+        "audit_file_size_bytes": 161146
       }
     },
     {
-      "id": 54,
-      "file": "0054.webp",
-      "title": "Laguna Colorada, Bolivia, 2016-02-02, DD 83-87 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Laguna_Colorada%2C_Bolivia%2C_2016-02-02%2C_DD_83-87_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Laguna_Colorada%2C_Bolivia%2C_2016-02-02%2C_DD_83-87_PAN.JPG/960px-Laguna_Colorada%2C_Bolivia%2C_2016-02-02%2C_DD_83-87_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "21080844afa268f85a9d0528921652145445c2d59849fe78234b3ccf4f85f48f",
-      "quality": {
-        "orig_width": 20578,
-        "download_width": 960,
-        "download_height": 233,
-        "sharpness": 1912.01,
-        "min_sharpness": 130,
-        "brightness": 151.46,
-        "saturation": 42.12
-      }
-    },
-    {
-      "id": 55,
-      "file": "0055.webp",
+      "id": 37,
+      "file": "0037.webp",
       "title": "Lac de Saint-Andéol 02.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -1333,12 +967,14 @@
         "sharpness": 4037.06,
         "min_sharpness": 130,
         "brightness": 144.75,
-        "saturation": 48.09
+        "saturation": 48.09,
+        "center_lap_var": 612.89,
+        "audit_file_size_bytes": 194252
       }
     },
     {
-      "id": 56,
-      "file": "0056.webp",
+      "id": 38,
+      "file": "0038.webp",
       "title": "Lac de Saint-Andéol 01.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -1357,12 +993,14 @@
         "sharpness": 5412.64,
         "min_sharpness": 130,
         "brightness": 138.84,
-        "saturation": 44.51
+        "saturation": 44.51,
+        "center_lap_var": 983.29,
+        "audit_file_size_bytes": 222030
       }
     },
     {
-      "id": 57,
-      "file": "0057.webp",
+      "id": 39,
+      "file": "0039.webp",
       "title": "Lake Ulza, Albania.jpg",
       "author": "Pudelek",
       "source": "Wikimedia Commons",
@@ -1381,12 +1019,14 @@
         "sharpness": 13155.79,
         "min_sharpness": 130,
         "brightness": 131.45,
-        "saturation": 44.79
+        "saturation": 44.79,
+        "center_lap_var": 1828.77,
+        "audit_file_size_bytes": 245992
       }
     },
     {
-      "id": 58,
-      "file": "0058.webp",
+      "id": 40,
+      "file": "0040.webp",
       "title": "Landscape in Mount Cook National Park 04.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -1405,36 +1045,14 @@
         "sharpness": 12711.75,
         "min_sharpness": 130,
         "brightness": 139.9,
-        "saturation": 44.17
+        "saturation": 44.17,
+        "center_lap_var": 2987.91,
+        "audit_file_size_bytes": 250118
       }
     },
     {
-      "id": 59,
-      "file": "0059.webp",
-      "title": "Oslofjord - view from beach in Oslo.jpg",
-      "author": "Pudelek",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Oslofjord_-_view_from_beach_in_Oslo.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Oslofjord_-_view_from_beach_in_Oslo.jpg/960px-Oslofjord_-_view_from_beach_in_Oslo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "c22a57ebc0237b70ef4f1a693c72bc242d0f6f48849c287fed123b2e81562872",
-      "quality": {
-        "orig_width": 2000,
-        "download_width": 960,
-        "download_height": 640,
-        "sharpness": 733.53,
-        "min_sharpness": 130,
-        "brightness": 121.44,
-        "saturation": 42.7
-      }
-    },
-    {
-      "id": 60,
-      "file": "0060.webp",
+      "id": 41,
+      "file": "0041.webp",
       "title": "Lake Pukaki 24.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -1453,12 +1071,14 @@
         "sharpness": 3085.26,
         "min_sharpness": 130,
         "brightness": 133.5,
-        "saturation": 44.29
+        "saturation": 44.29,
+        "center_lap_var": 460.67,
+        "audit_file_size_bytes": 157908
       }
     },
     {
-      "id": 61,
-      "file": "0061.webp",
+      "id": 42,
+      "file": "0042.webp",
       "title": "Nukakatan Sabah SK-Nukakatan-02.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -1477,12 +1097,14 @@
         "sharpness": 8283.75,
         "min_sharpness": 130,
         "brightness": 115.14,
-        "saturation": 44.7
+        "saturation": 44.7,
+        "center_lap_var": 1663.67,
+        "audit_file_size_bytes": 272802
       }
     },
     {
-      "id": 62,
-      "file": "0062.webp",
+      "id": 43,
+      "file": "0043.webp",
       "title": "Moclay quarry Bette Jens Hyw Fur 2013-08-25 2.jpg",
       "author": "Slaunger",
       "source": "Wikimedia Commons",
@@ -1501,12 +1123,14 @@
         "sharpness": 2801.29,
         "min_sharpness": 130,
         "brightness": 141.82,
-        "saturation": 43.56
+        "saturation": 43.56,
+        "center_lap_var": 239.2,
+        "audit_file_size_bytes": 140596
       }
     },
     {
-      "id": 63,
-      "file": "0063.webp",
+      "id": 44,
+      "file": "0044.webp",
       "title": "Luzerne coquelicots Lozere.jpg",
       "author": "Myrabella",
       "source": "Wikimedia Commons",
@@ -1525,12 +1149,14 @@
         "sharpness": 8589.11,
         "min_sharpness": 130,
         "brightness": 131.17,
-        "saturation": 46.66
+        "saturation": 46.66,
+        "center_lap_var": 1111.98,
+        "audit_file_size_bytes": 255106
       }
     },
     {
-      "id": 64,
-      "file": "0064.webp",
+      "id": 45,
+      "file": "0045.webp",
       "title": "Mont de Seuc y l Saslong da Cod dal Fil.jpg",
       "author": "This Photo was taken by Wolfgang Moroder . Feel free to use my photos, but please mention me as the author and send me a message . This image is not in the public domain . Please respect the copyright protection. It may only be used according to the rules mentioned here. This specifically excludes use in social media , if applicable terms of the licenses listed here are not appropriate. Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
       "source": "Wikimedia Commons",
@@ -1549,12 +1175,14 @@
         "sharpness": 4073.43,
         "min_sharpness": 130,
         "brightness": 125.48,
-        "saturation": 47.66
+        "saturation": 47.66,
+        "center_lap_var": 470.39,
+        "audit_file_size_bytes": 155224
       }
     },
     {
-      "id": 65,
-      "file": "0065.webp",
+      "id": 46,
+      "file": "0046.webp",
       "title": "NNP Yavorivskyi 2 RB.jpg",
       "author": "Rbrechko",
       "source": "Wikimedia Commons",
@@ -1573,12 +1201,14 @@
         "sharpness": 5023.47,
         "min_sharpness": 130,
         "brightness": 131.07,
-        "saturation": 53.8
+        "saturation": 53.8,
+        "center_lap_var": 814.03,
+        "audit_file_size_bytes": 221204
       }
     },
     {
-      "id": 66,
-      "file": "0066.webp",
+      "id": 47,
+      "file": "0047.webp",
       "title": "Mauritius Seven Colored Earths 1.JPG",
       "author": "Martin Falbisoner",
       "source": "Wikimedia Commons",
@@ -1597,12 +1227,14 @@
         "sharpness": 8653.16,
         "min_sharpness": 130,
         "brightness": 135.36,
-        "saturation": 42.13
+        "saturation": 42.13,
+        "center_lap_var": 2872.01,
+        "audit_file_size_bytes": 219138
       }
     },
     {
-      "id": 67,
-      "file": "0067.webp",
+      "id": 48,
+      "file": "0048.webp",
       "title": "NNP Yavorivskyi 1 RB.jpg",
       "author": "Rbrechko",
       "source": "Wikimedia Commons",
@@ -1621,12 +1253,14 @@
         "sharpness": 11555.82,
         "min_sharpness": 130,
         "brightness": 107.7,
-        "saturation": 57.62
+        "saturation": 57.62,
+        "center_lap_var": 2037.39,
+        "audit_file_size_bytes": 316802
       }
     },
     {
-      "id": 68,
-      "file": "0068.webp",
+      "id": 49,
+      "file": "0049.webp",
       "title": "Lăng Cô, Hải Vân Pass, 2020-01 CN-03.jpg",
       "author": "Steffen Schmitz",
       "source": "Wikimedia Commons",
@@ -1645,12 +1279,14 @@
         "sharpness": 7051.24,
         "min_sharpness": 130,
         "brightness": 111.44,
-        "saturation": 48.69
+        "saturation": 48.69,
+        "center_lap_var": 252.61,
+        "audit_file_size_bytes": 183638
       }
     },
     {
-      "id": 69,
-      "file": "0069.webp",
+      "id": 50,
+      "file": "0050.webp",
       "title": "Lăng Cô, Hải Vân Pass, 2020-01 CN-02.jpg",
       "author": "Steffen Schmitz",
       "source": "Wikimedia Commons",
@@ -1669,12 +1305,14 @@
         "sharpness": 12085.68,
         "min_sharpness": 130,
         "brightness": 138.71,
-        "saturation": 43.86
+        "saturation": 43.86,
+        "center_lap_var": 1812.62,
+        "audit_file_size_bytes": 238462
       }
     },
     {
-      "id": 70,
-      "file": "0070.webp",
+      "id": 51,
+      "file": "0051.webp",
       "title": "Leaning trees over the grassy hillock of Nodong-ri tombs clouds and blue sky in Gyeongju South Korea.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -1693,60 +1331,14 @@
         "sharpness": 6489.57,
         "min_sharpness": 130,
         "brightness": 128.51,
-        "saturation": 50.16
+        "saturation": 50.16,
+        "center_lap_var": 1375.59,
+        "audit_file_size_bytes": 250546
       }
     },
     {
-      "id": 71,
-      "file": "0071.webp",
-      "title": "Panorámica cerca de Arequipa, Perú, 2015-08-02, DD 04-07 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_cerca_de_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_04-07_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Panor%C3%A1mica_cerca_de_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_04-07_PAN.JPG/960px-Panor%C3%A1mica_cerca_de_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_04-07_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "f1011184d6d7c4ecb29b9826eb98b6cf53827ec934cbbf6912eae2be922cd00d",
-      "quality": {
-        "orig_width": 18366,
-        "download_width": 960,
-        "download_height": 254,
-        "sharpness": 2365.47,
-        "min_sharpness": 130,
-        "brightness": 131.45,
-        "saturation": 43.75
-      }
-    },
-    {
-      "id": 72,
-      "file": "0072.webp",
-      "title": "Paisaje cerca de Laugarvatn, Vesturland, Islandia, 2014-08-16, DD 065-069 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Paisaje_cerca_de_Laugarvatn%2C_Vesturland%2C_Islandia%2C_2014-08-16%2C_DD_065-069_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Paisaje_cerca_de_Laugarvatn%2C_Vesturland%2C_Islandia%2C_2014-08-16%2C_DD_065-069_PAN.JPG/960px-Paisaje_cerca_de_Laugarvatn%2C_Vesturland%2C_Islandia%2C_2014-08-16%2C_DD_065-069_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "63644bcb148aac6851b57244cfc2a1a7308d78e4b7182d2ff4b82f88c14a2272",
-      "quality": {
-        "orig_width": 11823,
-        "download_width": 960,
-        "download_height": 222,
-        "sharpness": 4308.68,
-        "min_sharpness": 130,
-        "brightness": 133.12,
-        "saturation": 42.68
-      }
-    },
-    {
-      "id": 73,
-      "file": "0073.webp",
+      "id": 52,
+      "file": "0052.webp",
       "title": "Paisaje en Punta Pitt, isla de San Cristóbal, islas Galápagos, Ecuador, 2015-07-24, DD 53.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -1765,36 +1357,14 @@
         "sharpness": 16682.04,
         "min_sharpness": 130,
         "brightness": 139.86,
-        "saturation": 44.37
+        "saturation": 44.37,
+        "center_lap_var": 4050.46,
+        "audit_file_size_bytes": 365066
       }
     },
     {
-      "id": 74,
-      "file": "0074.webp",
-      "title": "Paisaje en Cerro Brujo, isla de San Cristóbal, islas Galápagos, Ecuador, 2015-07-24, DD 136-139 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Paisaje_en_Cerro_Brujo%2C_isla_de_San_Crist%C3%B3bal%2C_islas_Gal%C3%A1pagos%2C_Ecuador%2C_2015-07-24%2C_DD_136-139_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Paisaje_en_Cerro_Brujo%2C_isla_de_San_Crist%C3%B3bal%2C_islas_Gal%C3%A1pagos%2C_Ecuador%2C_2015-07-24%2C_DD_136-139_PAN.JPG/960px-Paisaje_en_Cerro_Brujo%2C_isla_de_San_Crist%C3%B3bal%2C_islas_Gal%C3%A1pagos%2C_Ecuador%2C_2015-07-24%2C_DD_136-139_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "7955bca30fcdc6d5b97b20cf4b64a9b5ac00a21a2156f5ebe59675ad6e6aad32",
-      "quality": {
-        "orig_width": 8102,
-        "download_width": 960,
-        "download_height": 368,
-        "sharpness": 5511.94,
-        "min_sharpness": 130,
-        "brightness": 145.42,
-        "saturation": 45.92
-      }
-    },
-    {
-      "id": 75,
-      "file": "0075.webp",
+      "id": 53,
+      "file": "0053.webp",
       "title": "Paisaje en Reserva Nacional Salinas, Arequipa, Perú, 2015-08-02, DD 57.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -1813,36 +1383,14 @@
         "sharpness": 5134.47,
         "min_sharpness": 130,
         "brightness": 128.82,
-        "saturation": 45.44
+        "saturation": 45.44,
+        "center_lap_var": 1048.37,
+        "audit_file_size_bytes": 214458
       }
     },
     {
-      "id": 76,
-      "file": "0076.webp",
-      "title": "Paisaje en Reserva Nacional Salinas, Arequipa, Perú, 2015-08-02, DD 51-56 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Paisaje_en_Reserva_Nacional_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_51-56_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Paisaje_en_Reserva_Nacional_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_51-56_PAN.JPG/960px-Paisaje_en_Reserva_Nacional_Salinas%2C_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_51-56_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "a4b303b7c6f1cb5a3c859e7b6da502f32de52b4238c563a713895b989540f04c",
-      "quality": {
-        "orig_width": 21058,
-        "download_width": 960,
-        "download_height": 193,
-        "sharpness": 5954.87,
-        "min_sharpness": 130,
-        "brightness": 128.88,
-        "saturation": 55.49
-      }
-    },
-    {
-      "id": 77,
-      "file": "0077.webp",
+      "id": 54,
+      "file": "0054.webp",
       "title": "Pensiangan Sabah Sapulut-Pensiangan Road-06.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -1861,12 +1409,14 @@
         "sharpness": 17100.9,
         "min_sharpness": 130,
         "brightness": 111.87,
-        "saturation": 51.24
+        "saturation": 51.24,
+        "center_lap_var": 12895.04,
+        "audit_file_size_bytes": 399096
       }
     },
     {
-      "id": 78,
-      "file": "0078.webp",
+      "id": 55,
+      "file": "0055.webp",
       "title": "Ranau Sabah Mamut-Copper-Mine-01a.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -1885,36 +1435,14 @@
         "sharpness": 12917.85,
         "min_sharpness": 130,
         "brightness": 107.28,
-        "saturation": 44.22
+        "saturation": 44.22,
+        "center_lap_var": 2726.52,
+        "audit_file_size_bytes": 301252
       }
     },
     {
-      "id": 79,
-      "file": "0079.webp",
-      "title": "Pelly Crossing, Yukón, Canadá, 2017-08-27, DD 06-11 PAN.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Pelly_Crossing%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-27%2C_DD_06-11_PAN.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Pelly_Crossing%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-27%2C_DD_06-11_PAN.jpg/960px-Pelly_Crossing%2C_Yuk%C3%B3n%2C_Canad%C3%A1%2C_2017-08-27%2C_DD_06-11_PAN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "4c5103df0af0ba3fc6f56c5f63e9a90d2e0afd2ce41574c90a9066b46bd05381",
-      "quality": {
-        "orig_width": 20308,
-        "download_width": 960,
-        "download_height": 223,
-        "sharpness": 6330.44,
-        "min_sharpness": 130,
-        "brightness": 116.18,
-        "saturation": 49.38
-      }
-    },
-    {
-      "id": 80,
-      "file": "0080.webp",
+      "id": 56,
+      "file": "0056.webp",
       "title": "Patau Sabah Paddy-fields-01.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -1933,12 +1461,14 @@
         "sharpness": 2060.76,
         "min_sharpness": 130,
         "brightness": 133.52,
-        "saturation": 43.13
+        "saturation": 43.13,
+        "center_lap_var": 304.91,
+        "audit_file_size_bytes": 128532
       }
     },
     {
-      "id": 81,
-      "file": "0081.webp",
+      "id": 57,
+      "file": "0057.webp",
       "title": "Panoramic view of Hyangwonjeong Pavilion in its pond at Gyeongbokgung Palace with blue sky in Seoul.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -1957,12 +1487,14 @@
         "sharpness": 5927.5,
         "min_sharpness": 130,
         "brightness": 123.14,
-        "saturation": 44.45
+        "saturation": 44.45,
+        "center_lap_var": 782.35,
+        "audit_file_size_bytes": 149728
       }
     },
     {
-      "id": 82,
-      "file": "0082.webp",
+      "id": 58,
+      "file": "0058.webp",
       "title": "Quebrada de Humahuaca 03.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -1981,12 +1513,14 @@
         "sharpness": 7999.83,
         "min_sharpness": 130,
         "brightness": 136.34,
-        "saturation": 46.08
+        "saturation": 46.08,
+        "center_lap_var": 2743.5,
+        "audit_file_size_bytes": 236164
       }
     },
     {
-      "id": 83,
-      "file": "0083.webp",
+      "id": 59,
+      "file": "0059.webp",
       "title": "Plant-covered walkway crossing a pond in Shinjuku Gyoen National Garden a sunny day with blue sky Tokyo Japan.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -2005,12 +1539,14 @@
         "sharpness": 13554.91,
         "min_sharpness": 130,
         "brightness": 110.14,
-        "saturation": 46.06
+        "saturation": 46.06,
+        "center_lap_var": 3572.88,
+        "audit_file_size_bytes": 314434
       }
     },
     {
-      "id": 84,
-      "file": "0084.webp",
+      "id": 60,
+      "file": "0060.webp",
       "title": "RiversOfSabah SungaiKalabakan-06.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2029,36 +1565,14 @@
         "sharpness": 4618.45,
         "min_sharpness": 130,
         "brightness": 139.34,
-        "saturation": 45.13
+        "saturation": 45.13,
+        "center_lap_var": 1588.49,
+        "audit_file_size_bytes": 221148
       }
     },
     {
-      "id": 85,
-      "file": "0085.webp",
-      "title": "Paisaje en la zona de conservación de Ngorongoro, Tanzania, 2024-05-27, DD 39.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Paisaje_en_la_zona_de_conservaci%C3%B3n_de_Ngorongoro%2C_Tanzania%2C_2024-05-27%2C_DD_39.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Paisaje_en_la_zona_de_conservaci%C3%B3n_de_Ngorongoro%2C_Tanzania%2C_2024-05-27%2C_DD_39.jpg/960px-Paisaje_en_la_zona_de_conservaci%C3%B3n_de_Ngorongoro%2C_Tanzania%2C_2024-05-27%2C_DD_39.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "ae0465a179f5464ab82cafff9b5fd30351c685184e35c87abd8bd47f05ebdd42",
-      "quality": {
-        "orig_width": 8622,
-        "download_width": 960,
-        "download_height": 240,
-        "sharpness": 1033.14,
-        "min_sharpness": 130,
-        "brightness": 171.0,
-        "saturation": 44.89
-      }
-    },
-    {
-      "id": 86,
-      "file": "0086.webp",
+      "id": 61,
+      "file": "0061.webp",
       "title": "Rivers-of-Sabah Sungai-Gading-03.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2077,12 +1591,14 @@
         "sharpness": 6940.89,
         "min_sharpness": 130,
         "brightness": 122.64,
-        "saturation": 44.31
+        "saturation": 44.31,
+        "center_lap_var": 1587.42,
+        "audit_file_size_bytes": 244258
       }
     },
     {
-      "id": 87,
-      "file": "0087.webp",
+      "id": 62,
+      "file": "0062.webp",
       "title": "Słupy energetyczne w Karakorum.JPG",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -2101,12 +1617,14 @@
         "sharpness": 4187.85,
         "min_sharpness": 130,
         "brightness": 142.07,
-        "saturation": 43.75
+        "saturation": 43.75,
+        "center_lap_var": 861.15,
+        "audit_file_size_bytes": 183430
       }
     },
     {
-      "id": 88,
-      "file": "0088.webp",
+      "id": 63,
+      "file": "0063.webp",
       "title": "Sukoharjo-Regency Indonesia Rice-paddy-01.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2125,36 +1643,14 @@
         "sharpness": 6503.3,
         "min_sharpness": 130,
         "brightness": 145.32,
-        "saturation": 47.87
+        "saturation": 47.87,
+        "center_lap_var": 1057.38,
+        "audit_file_size_bytes": 242378
       }
     },
     {
-      "id": 89,
-      "file": "0089.webp",
-      "title": "RiversOfSabah Sungai-Milian-01.jpg",
-      "author": "CEphoto, Uwe Aranas",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:RiversOfSabah_Sungai-Milian-01.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/RiversOfSabah_Sungai-Milian-01.jpg/960px-RiversOfSabah_Sungai-Milian-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "f2b30d8074efa34eea41d9a10ee3c5980c7afc51ff853583b34776ac76c48ca0",
-      "quality": {
-        "orig_width": 5760,
-        "download_width": 960,
-        "download_height": 428,
-        "sharpness": 3228.59,
-        "min_sharpness": 130,
-        "brightness": 109.09,
-        "saturation": 47.81
-      }
-    },
-    {
-      "id": 90,
-      "file": "0090.webp",
+      "id": 64,
+      "file": "0064.webp",
       "title": "Step w Karakorum.jpg",
       "author": "Marcin Konsek",
       "source": "Wikimedia Commons",
@@ -2173,36 +1669,14 @@
         "sharpness": 3363.64,
         "min_sharpness": 130,
         "brightness": 158.85,
-        "saturation": 44.54
+        "saturation": 44.54,
+        "center_lap_var": 770.2,
+        "audit_file_size_bytes": 206998
       }
     },
     {
-      "id": 91,
-      "file": "0091.webp",
-      "title": "Sillustani, Perú, 2015-08-01, DD 88-91 PAN.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Sillustani%2C_Per%C3%BA%2C_2015-08-01%2C_DD_88-91_PAN.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Sillustani%2C_Per%C3%BA%2C_2015-08-01%2C_DD_88-91_PAN.JPG/960px-Sillustani%2C_Per%C3%BA%2C_2015-08-01%2C_DD_88-91_PAN.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "f2d3b258428c601096228b3950215dbbd5dd154f636602853adaa35cf795cd98",
-      "quality": {
-        "orig_width": 16767,
-        "download_width": 960,
-        "download_height": 241,
-        "sharpness": 5468.57,
-        "min_sharpness": 130,
-        "brightness": 147.95,
-        "saturation": 43.48
-      }
-    },
-    {
-      "id": 92,
-      "file": "0092.webp",
+      "id": 65,
+      "file": "0065.webp",
       "title": "Sillustani, Perú, 2015-08-01, DD 93.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -2221,12 +1695,14 @@
         "sharpness": 4107.93,
         "min_sharpness": 130,
         "brightness": 152.14,
-        "saturation": 44.7
+        "saturation": 44.7,
+        "center_lap_var": 324.92,
+        "audit_file_size_bytes": 157936
       }
     },
     {
-      "id": 93,
-      "file": "0093.webp",
+      "id": 66,
+      "file": "0066.webp",
       "title": "Salar de Uyuni, Bolivia, 2016-02-04, DD 45.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -2245,12 +1721,14 @@
         "sharpness": 437.12,
         "min_sharpness": 130,
         "brightness": 152.66,
-        "saturation": 43.36
+        "saturation": 43.36,
+        "center_lap_var": 236.36,
+        "audit_file_size_bytes": 81508
       }
     },
     {
-      "id": 94,
-      "file": "0094.webp",
+      "id": 67,
+      "file": "0067.webp",
       "title": "Shinjuku Gyoen National Garden and NTT DoCoMo Yoyogi Building, Tokyo, Japan.jpg",
       "author": "Basile Morin",
       "source": "Wikimedia Commons",
@@ -2269,12 +1747,14 @@
         "sharpness": 8297.68,
         "min_sharpness": 130,
         "brightness": 120.03,
-        "saturation": 51.68
+        "saturation": 51.68,
+        "center_lap_var": 2203.24,
+        "audit_file_size_bytes": 213640
       }
     },
     {
-      "id": 95,
-      "file": "0095.webp",
+      "id": 68,
+      "file": "0068.webp",
       "title": "Rural landscape in Aveyron.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2293,12 +1773,14 @@
         "sharpness": 13014.17,
         "min_sharpness": 130,
         "brightness": 143.02,
-        "saturation": 42.89
+        "saturation": 42.89,
+        "center_lap_var": 2982.16,
+        "audit_file_size_bytes": 303024
       }
     },
     {
-      "id": 96,
-      "file": "0096.webp",
+      "id": 69,
+      "file": "0069.webp",
       "title": "Valle Haukadalur desde Laugarfjall, Suðurland, Islandia, 2014-08-16, DD 103.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -2317,36 +1799,14 @@
         "sharpness": 4162.91,
         "min_sharpness": 130,
         "brightness": 124.24,
-        "saturation": 45.85
+        "saturation": 45.85,
+        "center_lap_var": 310.9,
+        "audit_file_size_bytes": 175824
       }
     },
     {
-      "id": 97,
-      "file": "0097.webp",
-      "title": "Tindfjallajökull, Suðurland, Islandia, 2014-08-16, DD 131.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Tindfjallaj%C3%B6kull%2C_Su%C3%B0urland%2C_Islandia%2C_2014-08-16%2C_DD_131.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Tindfjallaj%C3%B6kull%2C_Su%C3%B0urland%2C_Islandia%2C_2014-08-16%2C_DD_131.JPG/960px-Tindfjallaj%C3%B6kull%2C_Su%C3%B0urland%2C_Islandia%2C_2014-08-16%2C_DD_131.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "02ee644f1346ea31b45a4c8b07c03ca5c42c4a0250cfe9d3eff3a13351fdab4b",
-      "quality": {
-        "orig_width": 5615,
-        "download_width": 960,
-        "download_height": 271,
-        "sharpness": 1387.56,
-        "min_sharpness": 130,
-        "brightness": 132.76,
-        "saturation": 53.01
-      }
-    },
-    {
-      "id": 98,
-      "file": "0098.webp",
+      "id": 70,
+      "file": "0070.webp",
       "title": "Vicuñas (Vicugna vicugna), Laguna de Salinas, Arequipa, Perú, 2015-08-02, DD 42.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -2365,12 +1825,14 @@
         "sharpness": 5910.47,
         "min_sharpness": 130,
         "brightness": 135.77,
-        "saturation": 47.95
+        "saturation": 47.95,
+        "center_lap_var": 528.43,
+        "audit_file_size_bytes": 159388
       }
     },
     {
-      "id": 99,
-      "file": "0099.webp",
+      "id": 71,
+      "file": "0071.webp",
       "title": "Tabanan-Regency Indonesia Rice-paddies-06.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2389,12 +1851,14 @@
         "sharpness": 7453.31,
         "min_sharpness": 130,
         "brightness": 138.3,
-        "saturation": 42.77
+        "saturation": 42.77,
+        "center_lap_var": 1883.5,
+        "audit_file_size_bytes": 224092
       }
     },
     {
-      "id": 100,
-      "file": "0100.webp",
+      "id": 72,
+      "file": "0072.webp",
       "title": "Tambunan-District Sabah Remodelling-landscape-01.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2413,12 +1877,14 @@
         "sharpness": 5566.5,
         "min_sharpness": 130,
         "brightness": 138.99,
-        "saturation": 46.71
+        "saturation": 46.71,
+        "center_lap_var": 1102.64,
+        "audit_file_size_bytes": 203026
       }
     },
     {
-      "id": 101,
-      "file": "0101.webp",
+      "id": 73,
+      "file": "0073.webp",
       "title": "Tabanan-Regency Indonesia Rice-paddies-08.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2437,12 +1903,14 @@
         "sharpness": 9251.7,
         "min_sharpness": 130,
         "brightness": 138.15,
-        "saturation": 51.27
+        "saturation": 51.27,
+        "center_lap_var": 3214.15,
+        "audit_file_size_bytes": 292398
       }
     },
     {
-      "id": 102,
-      "file": "0102.webp",
+      "id": 74,
+      "file": "0074.webp",
       "title": "Tuaran Sabah Rice-paddies-01.jpg",
       "author": "CEphoto, Uwe Aranas",
       "source": "Wikimedia Commons",
@@ -2461,12 +1929,14 @@
         "sharpness": 11008.6,
         "min_sharpness": 130,
         "brightness": 143.54,
-        "saturation": 54.7
+        "saturation": 54.7,
+        "center_lap_var": 2263.5,
+        "audit_file_size_bytes": 281736
       }
     },
     {
-      "id": 103,
-      "file": "0103.webp",
+      "id": 75,
+      "file": "0075.webp",
       "title": "View on Lac des Salhiens 03.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2485,12 +1955,14 @@
         "sharpness": 3497.03,
         "min_sharpness": 130,
         "brightness": 150.87,
-        "saturation": 47.32
+        "saturation": 47.32,
+        "center_lap_var": 597.32,
+        "audit_file_size_bytes": 173538
       }
     },
     {
-      "id": 104,
-      "file": "0104.webp",
+      "id": 76,
+      "file": "0076.webp",
       "title": "Veilbronn-Totensteine-P5224673-Pano.jpg",
       "author": "ermell",
       "source": "Wikimedia Commons",
@@ -2509,12 +1981,14 @@
         "sharpness": 11442.05,
         "min_sharpness": 130,
         "brightness": 111.82,
-        "saturation": 53.44
+        "saturation": 53.44,
+        "center_lap_var": 547.06,
+        "audit_file_size_bytes": 207848
       }
     },
     {
-      "id": 105,
-      "file": "0105.webp",
+      "id": 77,
+      "file": "0077.webp",
       "title": "Valle de Cocora, Colombia 05.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -2533,12 +2007,14 @@
         "sharpness": 6999.23,
         "min_sharpness": 130,
         "brightness": 112.58,
-        "saturation": 45.15
+        "saturation": 45.15,
+        "center_lap_var": 1818.85,
+        "audit_file_size_bytes": 284506
       }
     },
     {
-      "id": 106,
-      "file": "0106.webp",
+      "id": 78,
+      "file": "0078.webp",
       "title": "Cascade de Saunhac 02.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2557,12 +2033,14 @@
         "sharpness": 12086.07,
         "min_sharpness": 130,
         "brightness": 119.56,
-        "saturation": 46.8
+        "saturation": 46.8,
+        "center_lap_var": 2222.89,
+        "audit_file_size_bytes": 339022
       }
     },
     {
-      "id": 107,
-      "file": "0107.webp",
+      "id": 79,
+      "file": "0079.webp",
       "title": "Valle de Cocora, Colombia 07.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -2581,12 +2059,14 @@
         "sharpness": 14205.21,
         "min_sharpness": 130,
         "brightness": 113.97,
-        "saturation": 47.54
+        "saturation": 47.54,
+        "center_lap_var": 1157.92,
+        "audit_file_size_bytes": 256512
       }
     },
     {
-      "id": 108,
-      "file": "0108.webp",
+      "id": 80,
+      "file": "0080.webp",
       "title": "Cascade d'Autoire 02.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2605,12 +2085,14 @@
         "sharpness": 10861.24,
         "min_sharpness": 130,
         "brightness": 115.57,
-        "saturation": 47.28
+        "saturation": 47.28,
+        "center_lap_var": 17778.17,
+        "audit_file_size_bytes": 509366
       }
     },
     {
-      "id": 109,
-      "file": "0109.webp",
+      "id": 81,
+      "file": "0081.webp",
       "title": "Cascade d'Autoire 03.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2629,12 +2111,14 @@
         "sharpness": 12559.51,
         "min_sharpness": 130,
         "brightness": 111.92,
-        "saturation": 43.94
+        "saturation": 43.94,
+        "center_lap_var": 1221.97,
+        "audit_file_size_bytes": 291646
       }
     },
     {
-      "id": 110,
-      "file": "0110.webp",
+      "id": 82,
+      "file": "0082.webp",
       "title": "Cascade de Saunhac 01.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2653,12 +2137,14 @@
         "sharpness": 17998.81,
         "min_sharpness": 130,
         "brightness": 109.93,
-        "saturation": 49.75
+        "saturation": 49.75,
+        "center_lap_var": 3943.19,
+        "audit_file_size_bytes": 392838
       }
     },
     {
-      "id": 111,
-      "file": "0111.webp",
+      "id": 83,
+      "file": "0083.webp",
       "title": "Cascade des Palanges (13).jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2677,12 +2163,14 @@
         "sharpness": 10714.69,
         "min_sharpness": 130,
         "brightness": 107.71,
-        "saturation": 48.31
+        "saturation": 48.31,
+        "center_lap_var": 3573.54,
+        "audit_file_size_bytes": 397902
       }
     },
     {
-      "id": 112,
-      "file": "0112.webp",
+      "id": 84,
+      "file": "0084.webp",
       "title": "Hortus Haren. 06-05-2020 (actm.) 04.jpg",
       "author": "Agnes Monkelbaan",
       "source": "Wikimedia Commons",
@@ -2701,12 +2189,14 @@
         "sharpness": 24006.31,
         "min_sharpness": 130,
         "brightness": 111.91,
-        "saturation": 42.26
+        "saturation": 42.26,
+        "center_lap_var": 5083.38,
+        "audit_file_size_bytes": 364714
       }
     },
     {
-      "id": 113,
-      "file": "0113.webp",
+      "id": 85,
+      "file": "0085.webp",
       "title": "Panixersee (Lag da Pigniu) boven Andiast. 26-09-2025. (d.j.b.) 06.jpg",
       "author": "Dominicus Johannes Bergsma.",
       "source": "Wikimedia Commons",
@@ -2725,12 +2215,14 @@
         "sharpness": 18084.89,
         "min_sharpness": 130,
         "brightness": 128.87,
-        "saturation": 42.93
+        "saturation": 42.93,
+        "center_lap_var": 2221.4,
+        "audit_file_size_bytes": 360920
       }
     },
     {
-      "id": 114,
-      "file": "0114.webp",
+      "id": 86,
+      "file": "0086.webp",
       "title": "Cascade du Sartre (3).jpg",
       "author": "Tournasol7",
       "source": "Wikimedia Commons",
@@ -2749,12 +2241,14 @@
         "sharpness": 7121.23,
         "min_sharpness": 130,
         "brightness": 124.8,
-        "saturation": 46.65
+        "saturation": 46.65,
+        "center_lap_var": 9466.72,
+        "audit_file_size_bytes": 448646
       }
     },
     {
-      "id": 115,
-      "file": "0115.webp",
+      "id": 87,
+      "file": "0087.webp",
       "title": "Cascade de la Roche (4).jpg",
       "author": "Tournasol7",
       "source": "Wikimedia Commons",
@@ -2773,36 +2267,14 @@
         "sharpness": 14040.7,
         "min_sharpness": 130,
         "brightness": 116.6,
-        "saturation": 42.23
+        "saturation": 42.23,
+        "center_lap_var": 2363.1,
+        "audit_file_size_bytes": 333708
       }
     },
     {
-      "id": 116,
-      "file": "0116.webp",
-      "title": "Islas flotantes de los Uros, Lago Titicaca, Perú, 2015-08-01, DD 20.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_20.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_20.JPG/960px-Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_20.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "2879ababea47cd2c99c5eb58edb847ed1dd5a9d11e95fac90bc7c40242e8e8e5",
-      "quality": {
-        "orig_width": 7884,
-        "download_width": 960,
-        "download_height": 345,
-        "sharpness": 5688.98,
-        "min_sharpness": 130,
-        "brightness": 146.13,
-        "saturation": 46.68
-      }
-    },
-    {
-      "id": 117,
-      "file": "0117.webp",
+      "id": 88,
+      "file": "0088.webp",
       "title": "Panixersee (Lag da Pigniu) boven Andiast. 26-09-2025. (actm.) 28.jpg",
       "author": "Agnes Monkelbaan",
       "source": "Wikimedia Commons",
@@ -2821,12 +2293,14 @@
         "sharpness": 17932.68,
         "min_sharpness": 130,
         "brightness": 117.94,
-        "saturation": 49.07
+        "saturation": 49.07,
+        "center_lap_var": 2753.55,
+        "audit_file_size_bytes": 389046
       }
     },
     {
-      "id": 118,
-      "file": "0118.webp",
+      "id": 89,
+      "file": "0089.webp",
       "title": "Font de la Cascada 02.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -2845,12 +2319,14 @@
         "sharpness": 5040.78,
         "min_sharpness": 130,
         "brightness": 121.95,
-        "saturation": 43.85
+        "saturation": 43.85,
+        "center_lap_var": 921.92,
+        "audit_file_size_bytes": 154242
       }
     },
     {
-      "id": 119,
-      "file": "0119.webp",
+      "id": 90,
+      "file": "0090.webp",
       "title": "Петергоф, Нижний парк. Марлинский каскад весной 2.jpg",
       "author": "Игорь Гордеев",
       "source": "Wikimedia Commons",
@@ -2869,36 +2345,14 @@
         "sharpness": 7056.27,
         "min_sharpness": 130,
         "brightness": 106.36,
-        "saturation": 47.81
+        "saturation": 47.81,
+        "center_lap_var": 1975.14,
+        "audit_file_size_bytes": 272338
       }
     },
     {
-      "id": 120,
-      "file": "0120.webp",
-      "title": "Embalse de Kechut, Armenia, 2016-10-01, DD 60-63 PAN.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Embalse_de_Kechut%2C_Armenia%2C_2016-10-01%2C_DD_60-63_PAN.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Embalse_de_Kechut%2C_Armenia%2C_2016-10-01%2C_DD_60-63_PAN.jpg/960px-Embalse_de_Kechut%2C_Armenia%2C_2016-10-01%2C_DD_60-63_PAN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "048c1808e357d99476d01cea7a397c985a81d6caa35926e3a65a555945c193fa",
-      "quality": {
-        "orig_width": 12414,
-        "download_width": 960,
-        "download_height": 321,
-        "sharpness": 4839.15,
-        "min_sharpness": 130,
-        "brightness": 135.1,
-        "saturation": 57.51
-      }
-    },
-    {
-      "id": 121,
-      "file": "0121.webp",
+      "id": 91,
+      "file": "0091.webp",
       "title": "Inle Lake, Bassqueens, Myanmar.jpg",
       "author": "Vyacheslav Argenberg",
       "source": "Wikimedia Commons",
@@ -2917,12 +2371,14 @@
         "sharpness": 6549.6,
         "min_sharpness": 130,
         "brightness": 117.26,
-        "saturation": 46.83
+        "saturation": 46.83,
+        "center_lap_var": 3258.53,
+        "audit_file_size_bytes": 233566
       }
     },
     {
-      "id": 122,
-      "file": "0122.webp",
+      "id": 92,
+      "file": "0092.webp",
       "title": "Lac de Saint-Andéol 05.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2941,12 +2397,14 @@
         "sharpness": 6319.7,
         "min_sharpness": 130,
         "brightness": 136.58,
-        "saturation": 50.83
+        "saturation": 50.83,
+        "center_lap_var": 1601.29,
+        "audit_file_size_bytes": 240128
       }
     },
     {
-      "id": 123,
-      "file": "0123.webp",
+      "id": 93,
+      "file": "0093.webp",
       "title": "Islas flotantes de los Uros, Lago Titicaca, Perú, 2015-08-01, DD 44.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -2965,12 +2423,14 @@
         "sharpness": 10921.5,
         "min_sharpness": 130,
         "brightness": 137.36,
-        "saturation": 45.87
+        "saturation": 45.87,
+        "center_lap_var": 2727.26,
+        "audit_file_size_bytes": 247756
       }
     },
     {
-      "id": 124,
-      "file": "0124.webp",
+      "id": 94,
+      "file": "0094.webp",
       "title": "Lac de Joux Plane 13.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -2989,12 +2449,14 @@
         "sharpness": 14267.42,
         "min_sharpness": 130,
         "brightness": 119.0,
-        "saturation": 47.65
+        "saturation": 47.65,
+        "center_lap_var": 1400.01,
+        "audit_file_size_bytes": 241918
       }
     },
     {
-      "id": 125,
-      "file": "0125.webp",
+      "id": 95,
+      "file": "0095.webp",
       "title": "Lac de Saint-Andéol 03.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3013,12 +2475,14 @@
         "sharpness": 4813.63,
         "min_sharpness": 130,
         "brightness": 143.58,
-        "saturation": 46.42
+        "saturation": 46.42,
+        "center_lap_var": 1208.83,
+        "audit_file_size_bytes": 213472
       }
     },
     {
-      "id": 126,
-      "file": "0126.webp",
+      "id": 96,
+      "file": "0096.webp",
       "title": "Lac de Saint-Andéol 06.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3037,36 +2501,14 @@
         "sharpness": 8349.56,
         "min_sharpness": 130,
         "brightness": 144.29,
-        "saturation": 45.42
+        "saturation": 45.42,
+        "center_lap_var": 1519.72,
+        "audit_file_size_bytes": 245522
       }
     },
     {
-      "id": 127,
-      "file": "0127.webp",
-      "title": "Lac des Plagnes 16.jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lac_des_Plagnes_16.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Lac_des_Plagnes_16.jpg/960px-Lac_des_Plagnes_16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "696345cd0e65e7b084bc3c4c25e027d9117855821cb847fce93c64ff035e1586",
-      "quality": {
-        "orig_width": 8368,
-        "download_width": 960,
-        "download_height": 368,
-        "sharpness": 3073.72,
-        "min_sharpness": 130,
-        "brightness": 123.67,
-        "saturation": 42.04
-      }
-    },
-    {
-      "id": 128,
-      "file": "0128.webp",
+      "id": 97,
+      "file": "0097.webp",
       "title": "Lac de Saint-Andéol 04.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3085,12 +2527,14 @@
         "sharpness": 4182.6,
         "min_sharpness": 130,
         "brightness": 144.56,
-        "saturation": 46.79
+        "saturation": 46.79,
+        "center_lap_var": 811.05,
+        "audit_file_size_bytes": 188524
       }
     },
     {
-      "id": 129,
-      "file": "0129.webp",
+      "id": 98,
+      "file": "0098.webp",
       "title": "Lac des Plagnes 30.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3109,12 +2553,14 @@
         "sharpness": 9634.91,
         "min_sharpness": 130,
         "brightness": 111.19,
-        "saturation": 42.47
+        "saturation": 42.47,
+        "center_lap_var": 2369.39,
+        "audit_file_size_bytes": 279694
       }
     },
     {
-      "id": 130,
-      "file": "0130.webp",
+      "id": 99,
+      "file": "0099.webp",
       "title": "Lac des Plagnes 28.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3133,12 +2579,14 @@
         "sharpness": 12610.95,
         "min_sharpness": 130,
         "brightness": 110.02,
-        "saturation": 42.84
+        "saturation": 42.84,
+        "center_lap_var": 1266.06,
+        "audit_file_size_bytes": 315036
       }
     },
     {
-      "id": 131,
-      "file": "0131.webp",
+      "id": 100,
+      "file": "0100.webp",
       "title": "Lac de Tavaneuse 11.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3157,36 +2605,14 @@
         "sharpness": 9407.87,
         "min_sharpness": 130,
         "brightness": 115.75,
-        "saturation": 59.79
+        "saturation": 59.79,
+        "center_lap_var": 8319.3,
+        "audit_file_size_bytes": 366812
       }
     },
     {
-      "id": 132,
-      "file": "0132.webp",
-      "title": "Lac de Tavaneuse 14.jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lac_de_Tavaneuse_14.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Lac_de_Tavaneuse_14.jpg/960px-Lac_de_Tavaneuse_14.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "d526f09636c7933ae19627e3a3f07a0c5c224914212bcf22a499b337b8f370dc",
-      "quality": {
-        "orig_width": 22308,
-        "download_width": 960,
-        "download_height": 102,
-        "sharpness": 6986.37,
-        "min_sharpness": 130,
-        "brightness": 114.52,
-        "saturation": 54.1
-      }
-    },
-    {
-      "id": 133,
-      "file": "0133.webp",
+      "id": 101,
+      "file": "0101.webp",
       "title": "Lac de Tavaneuse 21.jpg",
       "author": "Krzysztof Golik",
       "source": "Wikimedia Commons",
@@ -3205,60 +2631,14 @@
         "sharpness": 7806.26,
         "min_sharpness": 130,
         "brightness": 123.52,
-        "saturation": 49.45
+        "saturation": 49.45,
+        "center_lap_var": 376.84,
+        "audit_file_size_bytes": 166530
       }
     },
     {
-      "id": 134,
-      "file": "0134.webp",
-      "title": "Lago Nakuru, Kenia, 2024-05-18, DD 88-90 PAN.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lago_Nakuru%2C_Kenia%2C_2024-05-18%2C_DD_88-90_PAN.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Lago_Nakuru%2C_Kenia%2C_2024-05-18%2C_DD_88-90_PAN.jpg/960px-Lago_Nakuru%2C_Kenia%2C_2024-05-18%2C_DD_88-90_PAN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "e4d7ac855a851850e5b95d29bba6a0b16b1a0458036ef4c61671f91e8524a208",
-      "quality": {
-        "orig_width": 8688,
-        "download_width": 960,
-        "download_height": 294,
-        "sharpness": 1141.54,
-        "min_sharpness": 130,
-        "brightness": 114.74,
-        "saturation": 57.18
-      }
-    },
-    {
-      "id": 135,
-      "file": "0135.webp",
-      "title": "Lago Nakuru, Kenia, 2024-05-19, DD 04.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lago_Nakuru%2C_Kenia%2C_2024-05-19%2C_DD_04.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Lago_Nakuru%2C_Kenia%2C_2024-05-19%2C_DD_04.jpg/960px-Lago_Nakuru%2C_Kenia%2C_2024-05-19%2C_DD_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "027ff368aa47a1f3d61a8b378dee0315d8a59df1b8c5d27014b2d1f22ea8009e",
-      "quality": {
-        "orig_width": 8688,
-        "download_width": 960,
-        "download_height": 235,
-        "sharpness": 2203.8,
-        "min_sharpness": 130,
-        "brightness": 132.93,
-        "saturation": 48.87
-      }
-    },
-    {
-      "id": 136,
-      "file": "0136.webp",
+      "id": 102,
+      "file": "0102.webp",
       "title": "Lago Titicaca, Puno, Perú, 2015-08-01, DD 14.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3277,60 +2657,14 @@
         "sharpness": 4595.56,
         "min_sharpness": 130,
         "brightness": 120.2,
-        "saturation": 50.65
+        "saturation": 50.65,
+        "center_lap_var": 240.04,
+        "audit_file_size_bytes": 113438
       }
     },
     {
-      "id": 137,
-      "file": "0137.webp",
-      "title": "Lago Titicaca, Puno, Perú, 2015-08-01, DD 13.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_13.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_13.JPG/960px-Lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_13.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "4ed530cbaae738b0338d00fa6e72e6c8d26de207c359751e1c0526576467eabc",
-      "quality": {
-        "orig_width": 6675,
-        "download_width": 960,
-        "download_height": 454,
-        "sharpness": 2122.58,
-        "min_sharpness": 130,
-        "brightness": 113.99,
-        "saturation": 50.37
-      }
-    },
-    {
-      "id": 138,
-      "file": "0138.webp",
-      "title": "Lake Pukaki 17.jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Pukaki_17.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Lake_Pukaki_17.jpg/960px-Lake_Pukaki_17.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "dd551a10a2c63237895a3c4948036cbcca2773762ff7eb7b2c0f55030a28f721",
-      "quality": {
-        "orig_width": 4074,
-        "download_width": 960,
-        "download_height": 400,
-        "sharpness": 3853.92,
-        "min_sharpness": 130,
-        "brightness": 113.05,
-        "saturation": 55.43
-      }
-    },
-    {
-      "id": 139,
-      "file": "0139.webp",
+      "id": 103,
+      "file": "0103.webp",
       "title": "Lake Grdzeli, Lagodekhi Protected Area, Georgia 02.jpg",
       "author": "Giorgi Balakhadze",
       "source": "Wikimedia Commons",
@@ -3349,60 +2683,14 @@
         "sharpness": 1156.46,
         "min_sharpness": 130,
         "brightness": 133.6,
-        "saturation": 43.23
+        "saturation": 43.23,
+        "center_lap_var": 370.08,
+        "audit_file_size_bytes": 97966
       }
     },
     {
-      "id": 140,
-      "file": "0140.webp",
-      "title": "Lake Pukaki 16.jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Pukaki_16.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Lake_Pukaki_16.jpg/960px-Lake_Pukaki_16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "4490c0b8fc727215e851c4606295abb8ef2237d77083e98f601fc574ec0d97d0",
-      "quality": {
-        "orig_width": 4024,
-        "download_width": 960,
-        "download_height": 450,
-        "sharpness": 2426.66,
-        "min_sharpness": 130,
-        "brightness": 125.47,
-        "saturation": 47.34
-      }
-    },
-    {
-      "id": 141,
-      "file": "0141.webp",
-      "title": "Lake Pukaki 19.jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Pukaki_19.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Lake_Pukaki_19.jpg/960px-Lake_Pukaki_19.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "f5d165382d9c04fead2601075b570f435bcacd176bafcaf455bf9e0c8d2f0ef5",
-      "quality": {
-        "orig_width": 3843,
-        "download_width": 960,
-        "download_height": 640,
-        "sharpness": 733.25,
-        "min_sharpness": 130,
-        "brightness": 133.73,
-        "saturation": 50.64
-      }
-    },
-    {
-      "id": 142,
-      "file": "0142.webp",
+      "id": 104,
+      "file": "0104.webp",
       "title": "Lago de Santiago, isla de San Miguel, Azores, Portugal, 2020-07-29, DD 18.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3421,36 +2709,14 @@
         "sharpness": 5185.23,
         "min_sharpness": 130,
         "brightness": 130.97,
-        "saturation": 42.11
+        "saturation": 42.11,
+        "center_lap_var": 385.29,
+        "audit_file_size_bytes": 183468
       }
     },
     {
-      "id": 143,
-      "file": "0143.webp",
-      "title": "Lake Garda nearby Peschiera (2).jpg",
-      "author": "Krzysztof Golik",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Garda_nearby_Peschiera_%282%29.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Lake_Garda_nearby_Peschiera_%282%29.jpg/960px-Lake_Garda_nearby_Peschiera_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Nature",
-      "width": 768,
-      "height": 1024,
-      "sha256": "011c0de30755fcd1b6dd91a39074655519dc7925a977f526c79383be45717aaa",
-      "quality": {
-        "orig_width": 7901,
-        "download_width": 960,
-        "download_height": 271,
-        "sharpness": 1917.75,
-        "min_sharpness": 130,
-        "brightness": 129.58,
-        "saturation": 43.61
-      }
-    },
-    {
-      "id": 144,
-      "file": "0144.webp",
+      "id": 105,
+      "file": "0105.webp",
       "title": "Araña marina (Anoplodactylus lentus), Nosy Sakatia, Madagascar, 2025-09-18, DD 14.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3469,12 +2735,14 @@
         "sharpness": 668.31,
         "min_sharpness": 130,
         "brightness": 113.42,
-        "saturation": 62.41
+        "saturation": 62.41,
+        "center_lap_var": 901.79,
+        "audit_file_size_bytes": 233456
       }
     },
     {
-      "id": 145,
-      "file": "0145.webp",
+      "id": 106,
+      "file": "0106.webp",
       "title": "Falso coral (Myriapora truncata), Catania, Sicilia, Italia, 2025-04-05, DD 16.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3493,12 +2761,14 @@
         "sharpness": 819.37,
         "min_sharpness": 130,
         "brightness": 108.39,
-        "saturation": 43.24
+        "saturation": 43.24,
+        "center_lap_var": 1382.88,
+        "audit_file_size_bytes": 229388
       }
     },
     {
-      "id": 146,
-      "file": "0146.webp",
+      "id": 107,
+      "file": "0107.webp",
       "title": "Rode wegslak (Arion rufus), 07-09-2024. (actm.).jpg",
       "author": "Agnes Monkelbaan",
       "source": "Wikimedia Commons",
@@ -3517,36 +2787,14 @@
         "sharpness": 4130.49,
         "min_sharpness": 130,
         "brightness": 112.33,
-        "saturation": 56.32
+        "saturation": 56.32,
+        "center_lap_var": 1645.49,
+        "audit_file_size_bytes": 297568
       }
     },
     {
-      "id": 147,
-      "file": "0147.webp",
-      "title": "Caracol marino (Bolma rugosa), Sesimbra, Portugal, 2025-08-01, DD 03.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Caracol_marino_%28Bolma_rugosa%29%2C_Sesimbra%2C_Portugal%2C_2025-08-01%2C_DD_03.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Caracol_marino_%28Bolma_rugosa%29%2C_Sesimbra%2C_Portugal%2C_2025-08-01%2C_DD_03.jpg/960px-Caracol_marino_%28Bolma_rugosa%29%2C_Sesimbra%2C_Portugal%2C_2025-08-01%2C_DD_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "04de82cdb6a33b7a47ecf0603d843889e848fee709f891b55ce42f043dce9375",
-      "quality": {
-        "orig_width": 3827,
-        "download_width": 960,
-        "download_height": 960,
-        "sharpness": 138.95,
-        "min_sharpness": 130,
-        "brightness": 134.63,
-        "saturation": 54.6
-      }
-    },
-    {
-      "id": 148,
-      "file": "0148.webp",
+      "id": 108,
+      "file": "0108.webp",
       "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 64.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3565,12 +2813,14 @@
         "sharpness": 399.19,
         "min_sharpness": 130,
         "brightness": 137.4,
-        "saturation": 77.01
+        "saturation": 77.01,
+        "center_lap_var": 376.1,
+        "audit_file_size_bytes": 92826
       }
     },
     {
-      "id": 149,
-      "file": "0149.webp",
+      "id": 109,
+      "file": "0109.webp",
       "title": "Araña marina (Anoplodactylus lentus), Nosy Sakatia, Madagascar, 2025-09-18, DD 15.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3589,12 +2839,14 @@
         "sharpness": 744.21,
         "min_sharpness": 130,
         "brightness": 121.48,
-        "saturation": 55.32
+        "saturation": 55.32,
+        "center_lap_var": 980.72,
+        "audit_file_size_bytes": 238632
       }
     },
     {
-      "id": 150,
-      "file": "0150.webp",
+      "id": 110,
+      "file": "0110.webp",
       "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 02.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3613,12 +2865,14 @@
         "sharpness": 424.72,
         "min_sharpness": 130,
         "brightness": 107.71,
-        "saturation": 88.57
+        "saturation": 88.57,
+        "center_lap_var": 424.6,
+        "audit_file_size_bytes": 197194
       }
     },
     {
-      "id": 151,
-      "file": "0151.webp",
+      "id": 111,
+      "file": "0111.webp",
       "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 67.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3637,12 +2891,14 @@
         "sharpness": 304.67,
         "min_sharpness": 130,
         "brightness": 130.03,
-        "saturation": 70.02
+        "saturation": 70.02,
+        "center_lap_var": 261.65,
+        "audit_file_size_bytes": 90474
       }
     },
     {
-      "id": 152,
-      "file": "0152.webp",
+      "id": 112,
+      "file": "0112.webp",
       "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 68.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3661,12 +2917,14 @@
         "sharpness": 255.67,
         "min_sharpness": 130,
         "brightness": 133.27,
-        "saturation": 50.53
+        "saturation": 50.53,
+        "center_lap_var": 225.73,
+        "audit_file_size_bytes": 74552
       }
     },
     {
-      "id": 153,
-      "file": "0153.webp",
+      "id": 113,
+      "file": "0113.webp",
       "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 69.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3685,36 +2943,14 @@
         "sharpness": 409.14,
         "min_sharpness": 130,
         "brightness": 152.9,
-        "saturation": 42.14
+        "saturation": 42.14,
+        "center_lap_var": 641.92,
+        "audit_file_size_bytes": 97882
       }
     },
     {
-      "id": 154,
-      "file": "0154.webp",
-      "title": "Medusa (Aurelia marginalis), San Pedro, Belice, 2025-12-17, DD 126.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Medusa_%28Aurelia_marginalis%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_126.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Medusa_%28Aurelia_marginalis%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_126.jpg/960px-Medusa_%28Aurelia_marginalis%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_126.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "bd6c48ac389b231de9989ae32cdf8fe9bba7758224d49cd891fdaae2239a7f3e",
-      "quality": {
-        "orig_width": 4748,
-        "download_width": 960,
-        "download_height": 640,
-        "sharpness": 135.0,
-        "min_sharpness": 130,
-        "brightness": 117.93,
-        "saturation": 90.12
-      }
-    },
-    {
-      "id": 155,
-      "file": "0155.webp",
+      "id": 114,
+      "file": "0114.webp",
       "title": "Esponja (Scalarispongia scalaris), Cabo de Palos, España, 2022-07-14, DD 79.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3733,12 +2969,14 @@
         "sharpness": 10167.23,
         "min_sharpness": 130,
         "brightness": 105.15,
-        "saturation": 48.9
+        "saturation": 48.9,
+        "center_lap_var": 6133.08,
+        "audit_file_size_bytes": 427144
       }
     },
     {
-      "id": 156,
-      "file": "0156.webp",
+      "id": 115,
+      "file": "0115.webp",
       "title": "Red sponge.jpg",
       "author": "Vardhanjp",
       "source": "Wikimedia Commons",
@@ -3757,12 +2995,14 @@
         "sharpness": 5822.09,
         "min_sharpness": 130,
         "brightness": 112.22,
-        "saturation": 65.98
+        "saturation": 65.98,
+        "center_lap_var": 2010.12,
+        "audit_file_size_bytes": 324740
       }
     },
     {
-      "id": 157,
-      "file": "0157.webp",
+      "id": 116,
+      "file": "0116.webp",
       "title": "Esponja (Cinachyrella australiensis), Ambalihabe, Madagascar, 2025-09-16, DD 07.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3781,12 +3021,14 @@
         "sharpness": 773.06,
         "min_sharpness": 130,
         "brightness": 128.59,
-        "saturation": 44.23
+        "saturation": 44.23,
+        "center_lap_var": 1295.75,
+        "audit_file_size_bytes": 237932
       }
     },
     {
-      "id": 158,
-      "file": "0158.webp",
+      "id": 117,
+      "file": "0117.webp",
       "title": "Esponja (Cinachyrella australiensis), Ambalihabe, Madagascar, 2025-09-16, DD 08.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3805,12 +3047,14 @@
         "sharpness": 614.15,
         "min_sharpness": 130,
         "brightness": 120.25,
-        "saturation": 46.83
+        "saturation": 46.83,
+        "center_lap_var": 647.09,
+        "audit_file_size_bytes": 174012
       }
     },
     {
-      "id": 159,
-      "file": "0159.webp",
+      "id": 118,
+      "file": "0118.webp",
       "title": "Esponja dorada (Sarcotragus fasciculatus), Cabo de Palos, España, 2022-07-16, DD 53.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3829,12 +3073,14 @@
         "sharpness": 5439.61,
         "min_sharpness": 130,
         "brightness": 114.93,
-        "saturation": 46.81
+        "saturation": 46.81,
+        "center_lap_var": 4307.38,
+        "audit_file_size_bytes": 400510
       }
     },
     {
-      "id": 160,
-      "file": "0160.webp",
+      "id": 119,
+      "file": "0119.webp",
       "title": "Gusano árbol de Navidad (Spirobranchus giganteus), Anilao, Filipinas, 2023-08-25, DD 190-191 FS.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3853,12 +3099,14 @@
         "sharpness": 883.13,
         "min_sharpness": 130,
         "brightness": 108.49,
-        "saturation": 52.94
+        "saturation": 52.94,
+        "center_lap_var": 422.38,
+        "audit_file_size_bytes": 171822
       }
     },
     {
-      "id": 161,
-      "file": "0161.webp",
+      "id": 120,
+      "file": "0120.webp",
       "title": "Xiaomi Poco F1 on Wikipedia.jpg",
       "author": "Petar Milošević",
       "source": "Wikimedia Commons",
@@ -3877,12 +3125,14 @@
         "sharpness": 2944.99,
         "min_sharpness": 130,
         "brightness": 124.62,
-        "saturation": 42.57
+        "saturation": 42.57,
+        "center_lap_var": 8477.81,
+        "audit_file_size_bytes": 144812
       }
     },
     {
-      "id": 162,
-      "file": "0162.webp",
+      "id": 121,
+      "file": "0121.webp",
       "title": "Gusano plumero tropical (Sabellastarte spectabilis), islas Ad Dimaniyat, Omán, 2024-08-15, DD 03.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3901,12 +3151,14 @@
         "sharpness": 706.05,
         "min_sharpness": 130,
         "brightness": 106.37,
-        "saturation": 56.32
+        "saturation": 56.32,
+        "center_lap_var": 586.81,
+        "audit_file_size_bytes": 214408
       }
     },
     {
-      "id": 163,
-      "file": "0163.webp",
+      "id": 122,
+      "file": "0122.webp",
       "title": "Plumero de mar (Protula bispiralis), Anilao, Filipinas, 2023-08-24, DD 173.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -3925,12 +3177,14 @@
         "sharpness": 747.82,
         "min_sharpness": 130,
         "brightness": 135.83,
-        "saturation": 44.91
+        "saturation": 44.91,
+        "center_lap_var": 301.61,
+        "audit_file_size_bytes": 143808
       }
     },
     {
-      "id": 164,
-      "file": "0164.webp",
+      "id": 123,
+      "file": "0123.webp",
       "title": "Lince Ibérico (Bordallo II, 2019), Parque das Nações, Lisbon, Portugal julesvernex2.jpg",
       "author": "Jules Verne Times Two",
       "source": "Wikimedia Commons",
@@ -3949,12 +3203,14 @@
         "sharpness": 2582.36,
         "min_sharpness": 130,
         "brightness": 112.69,
-        "saturation": 59.61
+        "saturation": 59.61,
+        "center_lap_var": 2646.34,
+        "audit_file_size_bytes": 150638
       }
     },
     {
-      "id": 165,
-      "file": "0165.webp",
+      "id": 124,
+      "file": "0124.webp",
       "title": "Philippine tarsier (Carlito syrichta fraterculus) Bohol.jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -3973,12 +3229,14 @@
         "sharpness": 8232.88,
         "min_sharpness": 130,
         "brightness": 129.04,
-        "saturation": 59.24
+        "saturation": 59.24,
+        "center_lap_var": 3902.97,
+        "audit_file_size_bytes": 332334
       }
     },
     {
-      "id": 166,
-      "file": "0166.webp",
+      "id": 125,
+      "file": "0125.webp",
       "title": "Tarsius fuscus.jpg",
       "author": "Jopparn",
       "source": "Wikimedia Commons",
@@ -3997,12 +3255,14 @@
         "sharpness": 346.45,
         "min_sharpness": 130,
         "brightness": 116.66,
-        "saturation": 44.72
+        "saturation": 44.72,
+        "center_lap_var": 864.82,
+        "audit_file_size_bytes": 139346
       }
     },
     {
-      "id": 167,
-      "file": "0167.webp",
+      "id": 126,
+      "file": "0126.webp",
       "title": "Panamanian night monkey (Aotus zonalis).jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -4021,12 +3281,14 @@
         "sharpness": 594.78,
         "min_sharpness": 130,
         "brightness": 110.75,
-        "saturation": 55.12
+        "saturation": 55.12,
+        "center_lap_var": 1566.97,
+        "audit_file_size_bytes": 228730
       }
     },
     {
-      "id": 168,
-      "file": "0168.webp",
+      "id": 127,
+      "file": "0127.webp",
       "title": "Myospalax myospalax.jpg",
       "author": "Avustfel",
       "source": "Wikimedia Commons",
@@ -4045,12 +3307,14 @@
         "sharpness": 4047.11,
         "min_sharpness": 130,
         "brightness": 117.94,
-        "saturation": 53.06
+        "saturation": 53.06,
+        "center_lap_var": 3318.04,
+        "audit_file_size_bytes": 295486
       }
     },
     {
-      "id": 169,
-      "file": "0169.webp",
+      "id": 128,
+      "file": "0128.webp",
       "title": "Mouse, partially eaten by a house cat (DSC01120).jpg",
       "author": "Trougnouf (Benoit Brummer)",
       "source": "Wikimedia Commons",
@@ -4069,36 +3333,14 @@
         "sharpness": 603.47,
         "min_sharpness": 130,
         "brightness": 139.25,
-        "saturation": 56.83
+        "saturation": 56.83,
+        "center_lap_var": 410.15,
+        "audit_file_size_bytes": 82784
       }
     },
     {
-      "id": 170,
-      "file": "0170.webp",
-      "title": "Dülmen, Heilig-Kreuz-Kirche, Music for a Whale (E-MEX) -- 2022 -- 0703.jpg",
-      "author": "Dietmar Rabich",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen%2C_Heilig-Kreuz-Kirche%2C_Music_for_a_Whale_%28E-MEX%29_--_2022_--_0703.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/D%C3%BClmen%2C_Heilig-Kreuz-Kirche%2C_Music_for_a_Whale_%28E-MEX%29_--_2022_--_0703.jpg/960px-D%C3%BClmen%2C_Heilig-Kreuz-Kirche%2C_Music_for_a_Whale_%28E-MEX%29_--_2022_--_0703.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "2ba80b0cad7bd5a290af820a2c5b7845968320e7a3afbcab910570019f50541b",
-      "quality": {
-        "orig_width": 4480,
-        "download_width": 960,
-        "download_height": 1440,
-        "sharpness": 140.48,
-        "min_sharpness": 130,
-        "brightness": 107.98,
-        "saturation": 46.89
-      }
-    },
-    {
-      "id": 171,
-      "file": "0171.webp",
+      "id": 129,
+      "file": "0129.webp",
       "title": "Columbian ground squirrel (38010).jpg",
       "author": "Rhododendrites",
       "source": "Wikimedia Commons",
@@ -4117,12 +3359,14 @@
         "sharpness": 4455.77,
         "min_sharpness": 130,
         "brightness": 130.24,
-        "saturation": 51.77
+        "saturation": 51.77,
+        "center_lap_var": 11291.38,
+        "audit_file_size_bytes": 370706
       }
     },
     {
-      "id": 172,
-      "file": "0172.webp",
+      "id": 130,
+      "file": "0130.webp",
       "title": "Hystrix indica - Tierpark Hagenbeck 01.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4141,12 +3385,14 @@
         "sharpness": 16883.97,
         "min_sharpness": 130,
         "brightness": 109.69,
-        "saturation": 47.0
+        "saturation": 47.0,
+        "center_lap_var": 10967.62,
+        "audit_file_size_bytes": 408400
       }
     },
     {
-      "id": 173,
-      "file": "0173.webp",
+      "id": 131,
+      "file": "0131.webp",
       "title": "Delfín mular (Tursiops truncatus), isla de San Cristóbal, islas Galápagos, Ecuador, 2015-07-24, DD 86.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -4165,12 +3411,14 @@
         "sharpness": 3744.95,
         "min_sharpness": 130,
         "brightness": 128.18,
-        "saturation": 73.45
+        "saturation": 73.45,
+        "center_lap_var": 2754.43,
+        "audit_file_size_bytes": 298936
       }
     },
     {
-      "id": 174,
-      "file": "0174.webp",
+      "id": 132,
+      "file": "0132.webp",
       "title": "Bryde's whale 1.jpg",
       "author": "Chainfoto",
       "source": "Wikimedia Commons",
@@ -4189,12 +3437,14 @@
         "sharpness": 1021.16,
         "min_sharpness": 130,
         "brightness": 130.79,
-        "saturation": 91.41
+        "saturation": 91.41,
+        "center_lap_var": 420.87,
+        "audit_file_size_bytes": 122818
       }
     },
     {
-      "id": 175,
-      "file": "0175.webp",
+      "id": 133,
+      "file": "0133.webp",
       "title": "At Fuerteventura 2022 073.jpg",
       "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
       "source": "Wikimedia Commons",
@@ -4213,12 +3463,14 @@
         "sharpness": 3871.35,
         "min_sharpness": 130,
         "brightness": 137.56,
-        "saturation": 44.63
+        "saturation": 44.63,
+        "center_lap_var": 1979.46,
+        "audit_file_size_bytes": 187968
       }
     },
     {
-      "id": 176,
-      "file": "0176.webp",
+      "id": 134,
+      "file": "0134.webp",
       "title": "At Fuerteventura 2022 072.jpg",
       "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
       "source": "Wikimedia Commons",
@@ -4237,12 +3489,14 @@
         "sharpness": 2730.18,
         "min_sharpness": 130,
         "brightness": 145.31,
-        "saturation": 45.92
+        "saturation": 45.92,
+        "center_lap_var": 1048.37,
+        "audit_file_size_bytes": 133706
       }
     },
     {
-      "id": 177,
-      "file": "0177.webp",
+      "id": 135,
+      "file": "0135.webp",
       "title": "Museo de Historia Natural, Londres, Inglaterra, 2022-11-25, DD 47-49 HDR.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -4261,12 +3515,14 @@
         "sharpness": 8080.71,
         "min_sharpness": 130,
         "brightness": 105.49,
-        "saturation": 62.5
+        "saturation": 62.5,
+        "center_lap_var": 777.93,
+        "audit_file_size_bytes": 259858
       }
     },
     {
-      "id": 178,
-      "file": "0178.webp",
+      "id": 136,
+      "file": "0136.webp",
       "title": "Tasmanian pademelon (Thylogale billardierii) Esk Valley.jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -4285,12 +3541,14 @@
         "sharpness": 4581.49,
         "min_sharpness": 130,
         "brightness": 125.11,
-        "saturation": 42.68
+        "saturation": 42.68,
+        "center_lap_var": 1323.88,
+        "audit_file_size_bytes": 206382
       }
     },
     {
-      "id": 179,
-      "file": "0179.webp",
+      "id": 137,
+      "file": "0137.webp",
       "title": "Nes (NL), Natuurcentrum Ameland -- 2026 -- 1823.jpg",
       "author": "Dietmar Rabich",
       "source": "Wikimedia Commons",
@@ -4309,12 +3567,14 @@
         "sharpness": 9912.99,
         "min_sharpness": 130,
         "brightness": 119.62,
-        "saturation": 52.03
+        "saturation": 52.03,
+        "center_lap_var": 1028.84,
+        "audit_file_size_bytes": 195846
       }
     },
     {
-      "id": 180,
-      "file": "0180.webp",
+      "id": 138,
+      "file": "0138.webp",
       "title": "Tamanduá-bandeira no Parque Nacional da Serra da Canastra.jpg",
       "author": "Nortondefeis",
       "source": "Wikimedia Commons",
@@ -4333,12 +3593,14 @@
         "sharpness": 4369.31,
         "min_sharpness": 130,
         "brightness": 112.07,
-        "saturation": 58.02
+        "saturation": 58.02,
+        "center_lap_var": 1870.65,
+        "audit_file_size_bytes": 236116
       }
     },
     {
-      "id": 181,
-      "file": "0181.webp",
+      "id": 139,
+      "file": "0139.webp",
       "title": "Pronghorn Yellowstone.jpg",
       "author": "Thomas Wolf , www.foto-tw.de",
       "source": "Wikimedia Commons",
@@ -4357,12 +3619,14 @@
         "sharpness": 2430.56,
         "min_sharpness": 130,
         "brightness": 134.77,
-        "saturation": 44.66
+        "saturation": 44.66,
+        "center_lap_var": 1077.43,
+        "audit_file_size_bytes": 178314
       }
     },
     {
-      "id": 182,
-      "file": "0182.webp",
+      "id": 140,
+      "file": "0140.webp",
       "title": "Elch im Wildpark Schweinfurt.jpg",
       "author": "Stephan van Helden",
       "source": "Wikimedia Commons",
@@ -4381,12 +3645,14 @@
         "sharpness": 29327.09,
         "min_sharpness": 130,
         "brightness": 122.6,
-        "saturation": 45.63
+        "saturation": 45.63,
+        "center_lap_var": 12584.09,
+        "audit_file_size_bytes": 476732
       }
     },
     {
-      "id": 183,
-      "file": "0183.webp",
+      "id": 141,
+      "file": "0141.webp",
       "title": "004 2016 06 05 Arbeitstiere.jpg",
       "author": "Friedrich Haag",
       "source": "Wikimedia Commons",
@@ -4405,12 +3671,14 @@
         "sharpness": 9272.0,
         "min_sharpness": 130,
         "brightness": 120.24,
-        "saturation": 51.04
+        "saturation": 51.04,
+        "center_lap_var": 1076.52,
+        "audit_file_size_bytes": 235288
       }
     },
     {
-      "id": 184,
-      "file": "0184.webp",
+      "id": 142,
+      "file": "0142.webp",
       "title": "Braunvieh in Bavaria (3).jpg",
       "author": "Peulle",
       "source": "Wikimedia Commons",
@@ -4429,12 +3697,14 @@
         "sharpness": 17139.18,
         "min_sharpness": 130,
         "brightness": 119.41,
-        "saturation": 42.82
+        "saturation": 42.82,
+        "center_lap_var": 3545.67,
+        "audit_file_size_bytes": 355182
       }
     },
     {
-      "id": 185,
-      "file": "0185.webp",
+      "id": 143,
+      "file": "0143.webp",
       "title": "Elch im Wildpark Schweinfurt 2.jpg",
       "author": "Stephan van Helden",
       "source": "Wikimedia Commons",
@@ -4453,12 +3723,14 @@
         "sharpness": 5039.12,
         "min_sharpness": 130,
         "brightness": 110.23,
-        "saturation": 49.05
+        "saturation": 49.05,
+        "center_lap_var": 5130.28,
+        "audit_file_size_bytes": 427760
       }
     },
     {
-      "id": 186,
-      "file": "0186.webp",
+      "id": 144,
+      "file": "0144.webp",
       "title": "Ein niedlicher Walnussdieb.jpg",
       "author": "Stephan Sprinz",
       "source": "Wikimedia Commons",
@@ -4477,12 +3749,14 @@
         "sharpness": 709.12,
         "min_sharpness": 130,
         "brightness": 119.49,
-        "saturation": 51.48
+        "saturation": 51.48,
+        "center_lap_var": 953.28,
+        "audit_file_size_bytes": 126810
       }
     },
     {
-      "id": 187,
-      "file": "0187.webp",
+      "id": 145,
+      "file": "0145.webp",
       "title": "Cynomys ludovicianus - Tierpark Hagenbeck 01.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4501,12 +3775,14 @@
         "sharpness": 6170.42,
         "min_sharpness": 130,
         "brightness": 118.47,
-        "saturation": 43.76
+        "saturation": 43.76,
+        "center_lap_var": 2058.44,
+        "audit_file_size_bytes": 270668
       }
     },
     {
-      "id": 188,
-      "file": "0188.webp",
+      "id": 146,
+      "file": "0146.webp",
       "title": "Börstig Wiese Kaninchen-20160528-RM-164655.jpg",
       "author": "Reinhold Möller Ermell",
       "source": "Wikimedia Commons",
@@ -4525,12 +3801,14 @@
         "sharpness": 11593.34,
         "min_sharpness": 130,
         "brightness": 112.18,
-        "saturation": 52.95
+        "saturation": 52.95,
+        "center_lap_var": 7352.34,
+        "audit_file_size_bytes": 358264
       }
     },
     {
-      "id": 189,
-      "file": "0189.webp",
+      "id": 147,
+      "file": "0147.webp",
       "title": "2025-05-11 Zoo Dresden STP 3545.jpg",
       "author": "Steffen Prößdorf",
       "source": "Wikimedia Commons",
@@ -4549,12 +3827,14 @@
         "sharpness": 915.67,
         "min_sharpness": 130,
         "brightness": 114.18,
-        "saturation": 47.04
+        "saturation": 47.04,
+        "center_lap_var": 566.67,
+        "audit_file_size_bytes": 180400
       }
     },
     {
-      "id": 190,
-      "file": "0190.webp",
+      "id": 148,
+      "file": "0148.webp",
       "title": "Cynomys ludovicianus - Tierpark Hagenbeck 02.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4573,12 +3853,14 @@
         "sharpness": 8052.79,
         "min_sharpness": 130,
         "brightness": 110.85,
-        "saturation": 45.0
+        "saturation": 45.0,
+        "center_lap_var": 8818.61,
+        "audit_file_size_bytes": 323420
       }
     },
     {
-      "id": 191,
-      "file": "0191.webp",
+      "id": 149,
+      "file": "0149.webp",
       "title": "Erethizon dorsatum - Tierpark Hagenbeck 01.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4597,12 +3879,14 @@
         "sharpness": 9787.28,
         "min_sharpness": 130,
         "brightness": 114.63,
-        "saturation": 51.97
+        "saturation": 51.97,
+        "center_lap_var": 6510.29,
+        "audit_file_size_bytes": 311124
       }
     },
     {
-      "id": 192,
-      "file": "0192.webp",
+      "id": 150,
+      "file": "0150.webp",
       "title": "Erethizon dorsatum - Tierpark Hagenbeck 02.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4621,12 +3905,14 @@
         "sharpness": 10103.34,
         "min_sharpness": 130,
         "brightness": 125.27,
-        "saturation": 47.44
+        "saturation": 47.44,
+        "center_lap_var": 14800.75,
+        "audit_file_size_bytes": 305504
       }
     },
     {
-      "id": 193,
-      "file": "0193.webp",
+      "id": 151,
+      "file": "0151.webp",
       "title": "Gamo persa (Dama mesopotamica), Tierpark Hellabrunn, Múnich, Alemania, 2012-06-17, DD 03.JPG",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -4645,12 +3931,14 @@
         "sharpness": 3360.56,
         "min_sharpness": 130,
         "brightness": 126.88,
-        "saturation": 43.01
+        "saturation": 43.01,
+        "center_lap_var": 682.36,
+        "audit_file_size_bytes": 222552
       }
     },
     {
-      "id": 194,
-      "file": "0194.webp",
+      "id": 152,
+      "file": "0152.webp",
       "title": "Gämse (Rupicapra rupicapra) auf dem Ornach 07.jpg",
       "author": "Stephan Sprinz",
       "source": "Wikimedia Commons",
@@ -4669,36 +3957,14 @@
         "sharpness": 3249.07,
         "min_sharpness": 130,
         "brightness": 110.2,
-        "saturation": 57.48
+        "saturation": 57.48,
+        "center_lap_var": 4193.7,
+        "audit_file_size_bytes": 245042
       }
     },
     {
-      "id": 195,
-      "file": "0195.webp",
-      "title": "Mara (Dolichotis patagonum), Tierpark Hellabrunn, Múnich, Alemania, 2012-06-17, DD 02.JPG",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Mara_%28Dolichotis_patagonum%29%2C_Tierpark_Hellabrunn%2C_M%C3%BAnich%2C_Alemania%2C_2012-06-17%2C_DD_02.JPG",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Mara_%28Dolichotis_patagonum%29%2C_Tierpark_Hellabrunn%2C_M%C3%BAnich%2C_Alemania%2C_2012-06-17%2C_DD_02.JPG/960px-Mara_%28Dolichotis_patagonum%29%2C_Tierpark_Hellabrunn%2C_M%C3%BAnich%2C_Alemania%2C_2012-06-17%2C_DD_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "7bf869c7fdca081100cb7e2958c5f8e7ed38ce3c25c0702848f613bc81bd796b",
-      "quality": {
-        "orig_width": 2927,
-        "download_width": 960,
-        "download_height": 438,
-        "sharpness": 3934.67,
-        "min_sharpness": 130,
-        "brightness": 111.73,
-        "saturation": 51.34
-      }
-    },
-    {
-      "id": 196,
-      "file": "0196.webp",
+      "id": 153,
+      "file": "0153.webp",
       "title": "Kegelrobben auf Helgoland.jpg",
       "author": "T meltzer",
       "source": "Wikimedia Commons",
@@ -4717,12 +3983,14 @@
         "sharpness": 3356.35,
         "min_sharpness": 130,
         "brightness": 114.62,
-        "saturation": 51.28
+        "saturation": 51.28,
+        "center_lap_var": 1336.45,
+        "audit_file_size_bytes": 193362
       }
     },
     {
-      "id": 197,
-      "file": "0197.webp",
+      "id": 154,
+      "file": "0154.webp",
       "title": "Wildsau im wilderlebnispark daun.jpg",
       "author": "Superbass",
       "source": "Wikimedia Commons",
@@ -4741,12 +4009,14 @@
         "sharpness": 7684.14,
         "min_sharpness": 130,
         "brightness": 119.37,
-        "saturation": 56.06
+        "saturation": 56.06,
+        "center_lap_var": 3736.99,
+        "audit_file_size_bytes": 348036
       }
     },
     {
-      "id": 198,
-      "file": "0198.webp",
+      "id": 155,
+      "file": "0155.webp",
       "title": "Panthera tigris altaica - Tierpark Hagenbeck 02.jpg",
       "author": "H. Zell",
       "source": "Wikimedia Commons",
@@ -4765,36 +4035,14 @@
         "sharpness": 4640.31,
         "min_sharpness": 130,
         "brightness": 106.98,
-        "saturation": 42.05
+        "saturation": 42.05,
+        "center_lap_var": 7487.22,
+        "audit_file_size_bytes": 391848
       }
     },
     {
-      "id": 199,
-      "file": "0199.webp",
-      "title": "Parnis19Mar12 P Latsoudis (63a).jpg",
-      "author": "PLatsoudis",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Parnis19Mar12_P_Latsoudis_%2863a%29.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Parnis19Mar12_P_Latsoudis_%2863a%29.jpg/960px-Parnis19Mar12_P_Latsoudis_%2863a%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "64804527cf6f1cb3d19905ac2a3dd04bc89b63d22a88da732ffc51d59e75c35e",
-      "quality": {
-        "orig_width": 3888,
-        "download_width": 960,
-        "download_height": 640,
-        "sharpness": 1081.01,
-        "min_sharpness": 130,
-        "brightness": 108.84,
-        "saturation": 44.76
-      }
-    },
-    {
-      "id": 200,
-      "file": "0200.webp",
+      "id": 156,
+      "file": "0156.webp",
       "title": "Valkohäntäkauris Ähtäri.jpg",
       "author": "kallerna",
       "source": "Wikimedia Commons",
@@ -4813,12 +4061,14 @@
         "sharpness": 11892.18,
         "min_sharpness": 130,
         "brightness": 105.56,
-        "saturation": 43.22
+        "saturation": 43.22,
+        "center_lap_var": 2978.65,
+        "audit_file_size_bytes": 321306
       }
     },
     {
-      "id": 201,
-      "file": "0201.webp",
+      "id": 157,
+      "file": "0157.webp",
       "title": "Cattle Leveäkari 6.jpg",
       "author": "kallerna",
       "source": "Wikimedia Commons",
@@ -4837,12 +4087,14 @@
         "sharpness": 5196.65,
         "min_sharpness": 130,
         "brightness": 115.81,
-        "saturation": 52.92
+        "saturation": 52.92,
+        "center_lap_var": 763.65,
+        "audit_file_size_bytes": 223430
       }
     },
     {
-      "id": 202,
-      "file": "0202.webp",
+      "id": 158,
+      "file": "0158.webp",
       "title": "20191214 Semnopithecus entellus, Pushkar 1704 8575.jpg",
       "author": "Jakub Hałun",
       "source": "Wikimedia Commons",
@@ -4861,12 +4113,14 @@
         "sharpness": 1026.58,
         "min_sharpness": 130,
         "brightness": 126.82,
-        "saturation": 45.95
+        "saturation": 45.95,
+        "center_lap_var": 369.87,
+        "audit_file_size_bytes": 143466
       }
     },
     {
-      "id": 203,
-      "file": "0203.webp",
+      "id": 159,
+      "file": "0159.webp",
       "title": "108 Chitals in Jim Corbett National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -4885,12 +4139,14 @@
         "sharpness": 3090.6,
         "min_sharpness": 130,
         "brightness": 113.7,
-        "saturation": 49.13
+        "saturation": 49.13,
+        "center_lap_var": 930.1,
+        "audit_file_size_bytes": 244512
       }
     },
     {
-      "id": 204,
-      "file": "0204.webp",
+      "id": 160,
+      "file": "0160.webp",
       "title": "047 Indian flying fox in Keoladeo National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -4909,12 +4165,14 @@
         "sharpness": 750.12,
         "min_sharpness": 130,
         "brightness": 110.37,
-        "saturation": 51.44
+        "saturation": 51.44,
+        "center_lap_var": 2205.81,
+        "audit_file_size_bytes": 195762
       }
     },
     {
-      "id": 205,
-      "file": "0205.webp",
+      "id": 161,
+      "file": "0161.webp",
       "title": "066 Chital in Ranthambore National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -4933,12 +4191,14 @@
         "sharpness": 2333.73,
         "min_sharpness": 130,
         "brightness": 124.3,
-        "saturation": 43.47
+        "saturation": 43.47,
+        "center_lap_var": 3137.72,
+        "audit_file_size_bytes": 223794
       }
     },
     {
-      "id": 206,
-      "file": "0206.webp",
+      "id": 162,
+      "file": "0162.webp",
       "title": "068 Juvenile chital in Ranthambore National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -4957,12 +4217,14 @@
         "sharpness": 927.69,
         "min_sharpness": 130,
         "brightness": 132.39,
-        "saturation": 42.81
+        "saturation": 42.81,
+        "center_lap_var": 545.31,
+        "audit_file_size_bytes": 159642
       }
     },
     {
-      "id": 207,
-      "file": "0207.webp",
+      "id": 163,
+      "file": "0163.webp",
       "title": "116 Indian elephant in Jim Corbett National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -4981,12 +4243,14 @@
         "sharpness": 6054.9,
         "min_sharpness": 130,
         "brightness": 123.14,
-        "saturation": 48.93
+        "saturation": 48.93,
+        "center_lap_var": 1405.08,
+        "audit_file_size_bytes": 290006
       }
     },
     {
-      "id": 208,
-      "file": "0208.webp",
+      "id": 164,
+      "file": "0164.webp",
       "title": "115 Indian elephants in Jim Corbett National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -5005,12 +4269,14 @@
         "sharpness": 4969.77,
         "min_sharpness": 130,
         "brightness": 114.21,
-        "saturation": 46.7
+        "saturation": 46.7,
+        "center_lap_var": 1239.75,
+        "audit_file_size_bytes": 251718
       }
     },
     {
-      "id": 209,
-      "file": "0209.webp",
+      "id": 165,
+      "file": "0165.webp",
       "title": "121 Chital in Ranthambore National Park Photo by Giles Laurent.jpg",
       "author": "Giles Laurent",
       "source": "Wikimedia Commons",
@@ -5029,12 +4295,14 @@
         "sharpness": 2205.14,
         "min_sharpness": 130,
         "brightness": 121.71,
-        "saturation": 45.55
+        "saturation": 45.55,
+        "center_lap_var": 753.66,
+        "audit_file_size_bytes": 194694
       }
     },
     {
-      "id": 210,
-      "file": "0210.webp",
+      "id": 166,
+      "file": "0166.webp",
       "title": "Asiatic lion 04.jpg",
       "author": "Bernard Gagnon",
       "source": "Wikimedia Commons",
@@ -5053,12 +4321,14 @@
         "sharpness": 7917.58,
         "min_sharpness": 130,
         "brightness": 121.97,
-        "saturation": 53.11
+        "saturation": 53.11,
+        "center_lap_var": 2033.33,
+        "audit_file_size_bytes": 313460
       }
     },
     {
-      "id": 211,
-      "file": "0211.webp",
+      "id": 167,
+      "file": "0167.webp",
       "title": "A spotted deer or Chital in Jim Corbett national park looking straight to the camera.jpg",
       "author": "Subhrajyoti07",
       "source": "Wikimedia Commons",
@@ -5077,12 +4347,14 @@
         "sharpness": 1094.11,
         "min_sharpness": 130,
         "brightness": 137.62,
-        "saturation": 50.7
+        "saturation": 50.7,
+        "center_lap_var": 1641.73,
+        "audit_file_size_bytes": 248942
       }
     },
     {
-      "id": 212,
-      "file": "0212.webp",
+      "id": 168,
+      "file": "0168.webp",
       "title": "20191218 Semnopithecus entellus, Jaigarh Fort, Amer, Jaipur, 1558 9374.jpg",
       "author": "Jakub Hałun",
       "source": "Wikimedia Commons",
@@ -5101,12 +4373,14 @@
         "sharpness": 1318.99,
         "min_sharpness": 130,
         "brightness": 106.97,
-        "saturation": 50.57
+        "saturation": 50.57,
+        "center_lap_var": 2975.04,
+        "audit_file_size_bytes": 271876
       }
     },
     {
-      "id": 213,
-      "file": "0213.webp",
+      "id": 169,
+      "file": "0169.webp",
       "title": "A spotted deer fawn standing inside Jim Corbett national park, Uttarakhand, India.jpg",
       "author": "Subhrajyoti07",
       "source": "Wikimedia Commons",
@@ -5125,36 +4399,14 @@
         "sharpness": 1211.0,
         "min_sharpness": 130,
         "brightness": 114.08,
-        "saturation": 61.66
+        "saturation": 61.66,
+        "center_lap_var": 1554.82,
+        "audit_file_size_bytes": 288274
       }
     },
     {
-      "id": 214,
-      "file": "0214.webp",
-      "title": "Bats Sleeping Tree Ranganathittu Jan24 A7C 09047.jpg",
-      "author": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page , for my information. Please contact me before commercial use. Please do not upload an edited image here without consulting me. I would like to make corrections only at my own source to ensure that the changes improve the image and are preserved. Otherwise you may upload an edited image with a new name. Please use one of the templates derivative or extract .",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Bats_Sleeping_Tree_Ranganathittu_Jan24_A7C_09047.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Bats_Sleeping_Tree_Ranganathittu_Jan24_A7C_09047.jpg/960px-Bats_Sleeping_Tree_Ranganathittu_Jan24_A7C_09047.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "eb11154231718390bd5b264cbe7ee6efe1694f01eff949ba61d2e9f5b1346eb9",
-      "quality": {
-        "orig_width": 4427,
-        "download_width": 960,
-        "download_height": 720,
-        "sharpness": 18570.99,
-        "min_sharpness": 130,
-        "brightness": 113.8,
-        "saturation": 43.73
-      }
-    },
-    {
-      "id": 215,
-      "file": "0215.webp",
+      "id": 170,
+      "file": "0170.webp",
       "title": "A spotted deer or Chital (fawn) in Jim Corbett National park (side view).jpg",
       "author": "Subhrajyoti07",
       "source": "Wikimedia Commons",
@@ -5173,12 +4425,14 @@
         "sharpness": 3491.83,
         "min_sharpness": 130,
         "brightness": 127.02,
-        "saturation": 58.21
+        "saturation": 58.21,
+        "center_lap_var": 879.82,
+        "audit_file_size_bytes": 245396
       }
     },
     {
-      "id": 216,
-      "file": "0216.webp",
+      "id": 171,
+      "file": "0171.webp",
       "title": "Spotted deer in S.V. zoo, Tirupathi (May 2019).jpg",
       "author": "iMahesh",
       "source": "Wikimedia Commons",
@@ -5197,12 +4451,14 @@
         "sharpness": 4219.64,
         "min_sharpness": 130,
         "brightness": 141.51,
-        "saturation": 42.6
+        "saturation": 42.6,
+        "center_lap_var": 874.81,
+        "audit_file_size_bytes": 215220
       }
     },
     {
-      "id": 217,
-      "file": "0217.webp",
+      "id": 172,
+      "file": "0172.webp",
       "title": "Gray Langur Bokkapuram Nilgiris Sep22 A7C 02814.jpg",
       "author": "Timothy A. Gonsalves",
       "source": "Wikimedia Commons",
@@ -5221,60 +4477,14 @@
         "sharpness": 1673.82,
         "min_sharpness": 130,
         "brightness": 105.82,
-        "saturation": 48.92
+        "saturation": 48.92,
+        "center_lap_var": 2481.71,
+        "audit_file_size_bytes": 170044
       }
     },
     {
-      "id": 218,
-      "file": "0218.webp",
-      "title": "Rhesus macaque monkey D72 16856k 01.jpg",
-      "author": "Timothy Gonsalves",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Rhesus_macaque_monkey_D72_16856k_01.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Rhesus_macaque_monkey_D72_16856k_01.jpg/960px-Rhesus_macaque_monkey_D72_16856k_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "46feca86f1034cd833ce36297636258f61efecded794e3085c62b900c788459e",
-      "quality": {
-        "orig_width": 4999,
-        "download_width": 960,
-        "download_height": 593,
-        "sharpness": 471.03,
-        "min_sharpness": 130,
-        "brightness": 109.39,
-        "saturation": 49.64
-      }
-    },
-    {
-      "id": 219,
-      "file": "0219.webp",
-      "title": "Indian Palm Squirrel Veinthaan Tirunelveli TN Jan22 D72 22309.jpg",
-      "author": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page , for my information. Please contact me before commercial use. Please do not upload an edited image here without consulting me. I would like to make corrections only at my own source to ensure that the changes improve the image and are preserved. Otherwise you may upload an edited image with a new name. Please use one of the templates derivative or extract .",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_Palm_Squirrel_Veinthaan_Tirunelveli_TN_Jan22_D72_22309.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Indian_Palm_Squirrel_Veinthaan_Tirunelveli_TN_Jan22_D72_22309.jpg/960px-Indian_Palm_Squirrel_Veinthaan_Tirunelveli_TN_Jan22_D72_22309.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "43a1d9aaf685f4263c4b9de0ea59e31707970bcb24eb5c84be029940bd59f806",
-      "quality": {
-        "orig_width": 1718,
-        "download_width": 960,
-        "download_height": 1536,
-        "sharpness": 2974.05,
-        "min_sharpness": 130,
-        "brightness": 120.58,
-        "saturation": 51.33
-      }
-    },
-    {
-      "id": 220,
-      "file": "0220.webp",
+      "id": 173,
+      "file": "0173.webp",
       "title": "Boer goat444.jpg",
       "author": "Benjamint444",
       "source": "Wikimedia Commons",
@@ -5293,12 +4503,14 @@
         "sharpness": 3153.05,
         "min_sharpness": 130,
         "brightness": 110.06,
-        "saturation": 45.35
+        "saturation": 45.35,
+        "center_lap_var": 2932.48,
+        "audit_file_size_bytes": 213460
       }
     },
     {
-      "id": 221,
-      "file": "0221.webp",
+      "id": 174,
+      "file": "0174.webp",
       "title": "Brown Hare444.jpg",
       "author": "benjamint",
       "source": "Wikimedia Commons",
@@ -5317,12 +4529,14 @@
         "sharpness": 22778.13,
         "min_sharpness": 130,
         "brightness": 115.1,
-        "saturation": 55.11
+        "saturation": 55.11,
+        "center_lap_var": 12862.04,
+        "audit_file_size_bytes": 457378
       }
     },
     {
-      "id": 222,
-      "file": "0222.webp",
+      "id": 175,
+      "file": "0175.webp",
       "title": "ComputerHotline - Chiroptera sp. (by) (3).jpg",
       "author": "Thomas Bresson",
       "source": "Wikimedia Commons",
@@ -5341,12 +4555,14 @@
         "sharpness": 2917.05,
         "min_sharpness": 130,
         "brightness": 119.64,
-        "saturation": 48.32
+        "saturation": 48.32,
+        "center_lap_var": 6074.54,
+        "audit_file_size_bytes": 350862
       }
     },
     {
-      "id": 223,
-      "file": "0223.webp",
+      "id": 176,
+      "file": "0176.webp",
       "title": "Grey headed flying fox - taking off - AndrewMercer IMG41558.jpg",
       "author": "Andrew Mercer (www.baldwhiteguy.co.nz)",
       "source": "Wikimedia Commons",
@@ -5365,12 +4581,14 @@
         "sharpness": 1381.87,
         "min_sharpness": 130,
         "brightness": 115.57,
-        "saturation": 46.14
+        "saturation": 46.14,
+        "center_lap_var": 459.32,
+        "audit_file_size_bytes": 162250
       }
     },
     {
-      "id": 224,
-      "file": "0224.webp",
+      "id": 177,
+      "file": "0177.webp",
       "title": "Grey headed flying fox - AndrewMercer IMG41848.jpg",
       "author": "Andrew Mercer (www.baldwhiteguy.co.nz)",
       "source": "Wikimedia Commons",
@@ -5389,12 +4607,14 @@
         "sharpness": 711.62,
         "min_sharpness": 130,
         "brightness": 136.11,
-        "saturation": 43.73
+        "saturation": 43.73,
+        "center_lap_var": 391.18,
+        "audit_file_size_bytes": 96690
       }
     },
     {
-      "id": 225,
-      "file": "0225.webp",
+      "id": 178,
+      "file": "0178.webp",
       "title": "Wilsons Promontory National Park (AU), Tidal River (village), Wombat -- 2019 -- 1602.jpg",
       "author": "Dietmar Rabich",
       "source": "Wikimedia Commons",
@@ -5413,12 +4633,14 @@
         "sharpness": 7997.05,
         "min_sharpness": 130,
         "brightness": 111.78,
-        "saturation": 52.73
+        "saturation": 52.73,
+        "center_lap_var": 14604.95,
+        "audit_file_size_bytes": 473200
       }
     },
     {
-      "id": 226,
-      "file": "0226.webp",
+      "id": 179,
+      "file": "0179.webp",
       "title": "Horses near \"col de Pailhères\".JPG",
       "author": "Rorolinus",
       "source": "Wikimedia Commons",
@@ -5437,12 +4659,14 @@
         "sharpness": 10497.48,
         "min_sharpness": 130,
         "brightness": 108.97,
-        "saturation": 48.45
+        "saturation": 48.45,
+        "center_lap_var": 2058.91,
+        "audit_file_size_bytes": 327668
       }
     },
     {
-      "id": 227,
-      "file": "0227.webp",
+      "id": 180,
+      "file": "0180.webp",
       "title": "Cow in Ariège.JPG",
       "author": "Rorolinus",
       "source": "Wikimedia Commons",
@@ -5461,12 +4685,14 @@
         "sharpness": 7860.21,
         "min_sharpness": 130,
         "brightness": 132.06,
-        "saturation": 64.88
+        "saturation": 64.88,
+        "center_lap_var": 3345.55,
+        "audit_file_size_bytes": 249462
       }
     },
     {
-      "id": 228,
-      "file": "0228.webp",
+      "id": 181,
+      "file": "0181.webp",
       "title": "Daim européen (Dama dama) (4).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5485,12 +4711,14 @@
         "sharpness": 9039.28,
         "min_sharpness": 130,
         "brightness": 144.98,
-        "saturation": 42.64
+        "saturation": 42.64,
+        "center_lap_var": 2216.77,
+        "audit_file_size_bytes": 316864
       }
     },
     {
-      "id": 229,
-      "file": "0229.webp",
+      "id": 182,
+      "file": "0182.webp",
       "title": "Artas Vaches 3.jpg",
       "author": "Hélène Rival",
       "source": "Wikimedia Commons",
@@ -5509,12 +4737,14 @@
         "sharpness": 11878.12,
         "min_sharpness": 130,
         "brightness": 105.4,
-        "saturation": 53.18
+        "saturation": 53.18,
+        "center_lap_var": 1691.51,
+        "audit_file_size_bytes": 347654
       }
     },
     {
-      "id": 230,
-      "file": "0230.webp",
+      "id": 183,
+      "file": "0183.webp",
       "title": "Daim européen juvénile (Dama dama) (1).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5533,12 +4763,14 @@
         "sharpness": 15065.15,
         "min_sharpness": 130,
         "brightness": 121.81,
-        "saturation": 47.78
+        "saturation": 47.78,
+        "center_lap_var": 5417.69,
+        "audit_file_size_bytes": 386118
       }
     },
     {
-      "id": 231,
-      "file": "0231.webp",
+      "id": 184,
+      "file": "0184.webp",
       "title": "Daim européen juvénile (Dama dama) (2).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5557,12 +4789,14 @@
         "sharpness": 25764.54,
         "min_sharpness": 130,
         "brightness": 106.9,
-        "saturation": 53.52
+        "saturation": 53.52,
+        "center_lap_var": 14117.01,
+        "audit_file_size_bytes": 496448
       }
     },
     {
-      "id": 232,
-      "file": "0232.webp",
+      "id": 185,
+      "file": "0185.webp",
       "title": "Daim européen - tête (Dama dama).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5581,12 +4815,14 @@
         "sharpness": 3242.4,
         "min_sharpness": 130,
         "brightness": 124.13,
-        "saturation": 50.28
+        "saturation": 50.28,
+        "center_lap_var": 6254.38,
+        "audit_file_size_bytes": 213694
       }
     },
     {
-      "id": 233,
-      "file": "0233.webp",
+      "id": 186,
+      "file": "0186.webp",
       "title": "European Rabbit 09 05 2025 02.jpg",
       "author": "Alexis Lours",
       "source": "Wikimedia Commons",
@@ -5605,12 +4841,14 @@
         "sharpness": 1435.64,
         "min_sharpness": 130,
         "brightness": 139.06,
-        "saturation": 43.4
+        "saturation": 43.4,
+        "center_lap_var": 920.21,
+        "audit_file_size_bytes": 97886
       }
     },
     {
-      "id": 234,
-      "file": "0234.webp",
+      "id": 187,
+      "file": "0187.webp",
       "title": "Chihuahua qui profite du soleil.jpg",
       "author": "JackyM59",
       "source": "Wikimedia Commons",
@@ -5629,12 +4867,14 @@
         "sharpness": 10646.23,
         "min_sharpness": 130,
         "brightness": 116.51,
-        "saturation": 51.47
+        "saturation": 51.47,
+        "center_lap_var": 2947.01,
+        "audit_file_size_bytes": 327402
       }
     },
     {
-      "id": 235,
-      "file": "0235.webp",
+      "id": 188,
+      "file": "0188.webp",
       "title": "Ragondin (Myocastor coypus) (63).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5653,12 +4893,14 @@
         "sharpness": 14868.56,
         "min_sharpness": 130,
         "brightness": 123.63,
-        "saturation": 42.88
+        "saturation": 42.88,
+        "center_lap_var": 7020.23,
+        "audit_file_size_bytes": 294422
       }
     },
     {
-      "id": 236,
-      "file": "0236.webp",
+      "id": 189,
+      "file": "0189.webp",
       "title": "Lionne, Abrets.JPG",
       "author": "Clément Bardot",
       "source": "Wikimedia Commons",
@@ -5677,12 +4919,14 @@
         "sharpness": 3272.86,
         "min_sharpness": 130,
         "brightness": 110.57,
-        "saturation": 42.12
+        "saturation": 42.12,
+        "center_lap_var": 1670.93,
+        "audit_file_size_bytes": 284622
       }
     },
     {
-      "id": 237,
-      "file": "0237.webp",
+      "id": 190,
+      "file": "0190.webp",
       "title": "Ragondin juvénile (Myocastor coypus) (10).jpg",
       "author": "Gzen92",
       "source": "Wikimedia Commons",
@@ -5701,12 +4945,14 @@
         "sharpness": 11967.3,
         "min_sharpness": 130,
         "brightness": 106.53,
-        "saturation": 47.3
+        "saturation": 47.3,
+        "center_lap_var": 4760.67,
+        "audit_file_size_bytes": 324972
       }
     },
     {
-      "id": 238,
-      "file": "0238.webp",
+      "id": 191,
+      "file": "0191.webp",
       "title": "African wild dog (Lycaon pictus pictus).jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -5725,12 +4971,14 @@
         "sharpness": 2220.94,
         "min_sharpness": 130,
         "brightness": 135.74,
-        "saturation": 49.09
+        "saturation": 49.09,
+        "center_lap_var": 533.8,
+        "audit_file_size_bytes": 199046
       }
     },
     {
-      "id": 239,
-      "file": "0239.webp",
+      "id": 192,
+      "file": "0192.webp",
       "title": "Cape ground squirrel (Xerus inauris) male 1.jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -5749,12 +4997,14 @@
         "sharpness": 7106.29,
         "min_sharpness": 130,
         "brightness": 121.78,
-        "saturation": 51.39
+        "saturation": 51.39,
+        "center_lap_var": 2470.14,
+        "audit_file_size_bytes": 271720
       }
     },
     {
-      "id": 240,
-      "file": "0240.webp",
+      "id": 193,
+      "file": "0193.webp",
       "title": "Blue wildebeest (Connochaetes taurinus taurinus) young male 1-2m.jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -5773,12 +5023,14 @@
         "sharpness": 5554.79,
         "min_sharpness": 130,
         "brightness": 124.88,
-        "saturation": 46.62
+        "saturation": 46.62,
+        "center_lap_var": 999.15,
+        "audit_file_size_bytes": 275130
       }
     },
     {
-      "id": 241,
-      "file": "0241.webp",
+      "id": 194,
+      "file": "0194.webp",
       "title": "Damán de El Cabo (Procavia capensis), Simon's Town, Sudáfrica, 2018-07-23, DD 48.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5797,12 +5049,14 @@
         "sharpness": 9315.57,
         "min_sharpness": 130,
         "brightness": 135.81,
-        "saturation": 53.49
+        "saturation": 53.49,
+        "center_lap_var": 2150.51,
+        "audit_file_size_bytes": 334874
       }
     },
     {
-      "id": 242,
-      "file": "0242.webp",
+      "id": 195,
+      "file": "0195.webp",
       "title": "Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 07.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5821,12 +5075,14 @@
         "sharpness": 5154.92,
         "min_sharpness": 130,
         "brightness": 107.06,
-        "saturation": 59.56
+        "saturation": 59.56,
+        "center_lap_var": 1627.96,
+        "audit_file_size_bytes": 283250
       }
     },
     {
-      "id": 243,
-      "file": "0243.webp",
+      "id": 196,
+      "file": "0196.webp",
       "title": "Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 06.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5845,12 +5101,14 @@
         "sharpness": 3788.4,
         "min_sharpness": 130,
         "brightness": 107.21,
-        "saturation": 52.16
+        "saturation": 52.16,
+        "center_lap_var": 1639.75,
+        "audit_file_size_bytes": 262274
       }
     },
     {
-      "id": 244,
-      "file": "0244.webp",
+      "id": 197,
+      "file": "0197.webp",
       "title": "Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 12.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5869,12 +5127,14 @@
         "sharpness": 6360.27,
         "min_sharpness": 130,
         "brightness": 108.26,
-        "saturation": 56.1
+        "saturation": 56.1,
+        "center_lap_var": 1180.52,
+        "audit_file_size_bytes": 298064
       }
     },
     {
-      "id": 245,
-      "file": "0245.webp",
+      "id": 198,
+      "file": "0198.webp",
       "title": "Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 16.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5893,12 +5153,14 @@
         "sharpness": 6149.23,
         "min_sharpness": 130,
         "brightness": 111.65,
-        "saturation": 54.27
+        "saturation": 54.27,
+        "center_lap_var": 1180.88,
+        "audit_file_size_bytes": 266102
       }
     },
     {
-      "id": 246,
-      "file": "0246.webp",
+      "id": 199,
+      "file": "0199.webp",
       "title": "Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 15.jpg",
       "author": "Diego Delso",
       "source": "Wikimedia Commons",
@@ -5917,36 +5179,14 @@
         "sharpness": 1743.49,
         "min_sharpness": 130,
         "brightness": 132.57,
-        "saturation": 50.16
+        "saturation": 50.16,
+        "center_lap_var": 1490.51,
+        "audit_file_size_bytes": 242618
       }
     },
     {
-      "id": 247,
-      "file": "0247.webp",
-      "title": "Cebra de Burchell (Equus quagga burchellii) en descomposición, parque nacional Kruger, Sudáfrica, 2018-07-24, DD 04.jpg",
-      "author": "Diego Delso",
-      "source": "Wikimedia Commons",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Cebra_de_Burchell_%28Equus_quagga_burchellii%29_en_descomposici%C3%B3n%2C_parque_nacional_Kruger%2C_Sud%C3%A1frica%2C_2018-07-24%2C_DD_04.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Cebra_de_Burchell_%28Equus_quagga_burchellii%29_en_descomposici%C3%B3n%2C_parque_nacional_Kruger%2C_Sud%C3%A1frica%2C_2018-07-24%2C_DD_04.jpg/960px-Cebra_de_Burchell_%28Equus_quagga_burchellii%29_en_descomposici%C3%B3n%2C_parque_nacional_Kruger%2C_Sud%C3%A1frica%2C_2018-07-24%2C_DD_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "topic": "Animals",
-      "width": 768,
-      "height": 1024,
-      "sha256": "d88c7b7da5a6afc5e11bbeea74115f43c48097290b8aeba26b8ede7dc7e3b9aa",
-      "quality": {
-        "orig_width": 6068,
-        "download_width": 960,
-        "download_height": 477,
-        "sharpness": 16274.46,
-        "min_sharpness": 130,
-        "brightness": 138.04,
-        "saturation": 47.0
-      }
-    },
-    {
-      "id": 248,
-      "file": "0248.webp",
+      "id": 200,
+      "file": "0200.webp",
       "title": "Cheetah (Acinonyx jubatus) female after chase.jpg",
       "author": "Charles J. Sharp",
       "source": "Wikimedia Commons",
@@ -5965,12 +5205,14 @@
         "sharpness": 6988.25,
         "min_sharpness": 130,
         "brightness": 129.14,
-        "saturation": 50.61
+        "saturation": 50.61,
+        "center_lap_var": 1334.76,
+        "audit_file_size_bytes": 271282
       }
     },
     {
-      "id": 249,
-      "file": "0249.webp",
+      "id": 201,
+      "file": "0201.webp",
       "title": "Giraffe at Pilanesberg National Park 4.jpg",
       "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
       "source": "Wikimedia Commons",
@@ -5989,12 +5231,14 @@
         "sharpness": 1154.74,
         "min_sharpness": 130,
         "brightness": 119.52,
-        "saturation": 43.91
+        "saturation": 43.91,
+        "center_lap_var": 1002.86,
+        "audit_file_size_bytes": 255420
       }
     },
     {
-      "id": 250,
-      "file": "0250.webp",
+      "id": 202,
+      "file": "0202.webp",
       "title": "Giraffe at Pilanesberg National Park 3.jpg",
       "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
       "source": "Wikimedia Commons",
@@ -6013,758 +5257,11 @@
         "sharpness": 930.1,
         "min_sharpness": 130,
         "brightness": 111.14,
-        "saturation": 42.34
+        "saturation": 42.34,
+        "center_lap_var": 1043.47,
+        "audit_file_size_bytes": 224454
       }
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-  ]
+    }
+  ],
+  "retained_count": 202
 }

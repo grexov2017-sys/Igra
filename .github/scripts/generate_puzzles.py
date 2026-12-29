@@ -62,7 +62,7 @@ def api(params):
             payload = response.json()
             if "error" in payload:
                 raise RuntimeError(payload["error"])
-            time.sleep(0.4)
+            time.sleep(0.6)
             return payload
         except requests.HTTPError as error:
             if error.response is not None and error.response.status_code == 429:
@@ -102,7 +102,7 @@ def category_pages(category):
             "action": "query", "generator": "categorymembers",
             "gcmtitle": category, "gcmtype": "file", "gcmlimit": "max",
             "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-            "iiurlwidth": 1024
+            "iiurlwidth": 800
         }
         if cont:
             params["gcmcontinue"] = cont
@@ -120,7 +120,7 @@ def search_pages(query):
             "action": "query", "generator": "search", "gsrsearch": query,
             "gsrnamespace": 6, "gsrlimit": 50, "gsroffset": offset,
             "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-            "iiurlwidth": 1024
+            "iiurlwidth": 800
         })
         pages = data.get("query", {}).get("pages", [])
         for page in pages:
@@ -128,6 +128,8 @@ def search_pages(query):
         if not data.get("continue") or not pages:
             break
         offset = data["continue"].get("gsroffset", offset + len(pages))
+        if offset >= 500:
+            break
 
 def image_info(page):
     infos = page.get("imageinfo") or []
@@ -172,36 +174,20 @@ def make_webp(raw):
 
 def download(info):
     url = info.get("thumburl") or info.get("url")
-    for attempt in range(8):
-        try:
-            response = session.get(url, timeout=90)
-            response.raise_for_status()
-            time.sleep(0.4)
-            return response.content
-        except requests.HTTPError as error:
-            if error.response is not None and error.response.status_code == 429:
-                retry_after = error.response.headers.get("Retry-After", "")
-                try:
-                    delay = max(0.0, float(retry_after))
-                except (TypeError, ValueError):
-                    try:
-                        retry_at = parsedate_to_datetime(retry_after)
-                        if retry_at.tzinfo is None:
-                            retry_at = retry_at.replace(tzinfo=timezone.utc)
-                        delay = max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
-                    except (TypeError, ValueError, OverflowError):
-                        delay = min(2 ** attempt, 60)
-                print(f"Download rate limited; retrying in {delay:.1f}s", flush=True)
-                time.sleep(delay)
-            elif attempt == 7:
-                raise
-            else:
-                time.sleep(min(2 ** attempt, 30))
-        except Exception:
-            if attempt == 7:
-                raise
-            time.sleep(min(2 ** attempt, 30))
-    raise RuntimeError(f"Unable to download {url}")
+    try:
+        response = session.get(url, timeout=90)
+        response.raise_for_status()
+        content = response.content
+        time.sleep(0.6)
+        return content
+    except requests.HTTPError as error:
+        status = error.response.status_code if error.response is not None else "unknown"
+        print(f"Skip download ({status}): {url}", flush=True)
+        return None
+    except requests.RequestException as error:
+        print(f"Skip network error for {url}: {error}", flush=True)
+        return None
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.webp"):
@@ -221,6 +207,8 @@ def main():
             return
         try:
             raw = download(info)
+            if raw is None:
+                return
             digest = hashlib.sha256(raw).hexdigest()
             if digest in seen_hashes:
                 return

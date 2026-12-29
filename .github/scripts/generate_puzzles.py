@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 1,000 vivid, focused photographic puzzles from Wikimedia Commons Quality images."""
+"""Generate 650 vivid, focused photographic puzzles from five Wikimedia Commons Quality_images themes."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urlencode, quote, unquote
@@ -19,7 +19,7 @@ QUALITY = 90
 REQUEST_PAUSE = 0.8
 USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
 API = "https://commons.wikimedia.org/w/api.php"
-CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v5.json")
+CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v6.json")
 TOPICS = [
     ("Cities", 'incategory:"Quality_images" skyline bridge palace cathedral evening lights'),
     ("Food", 'incategory:"Quality_images" fruits berries cake dessert pastry coffee'),
@@ -286,7 +286,7 @@ def build_pools():
     if CACHE.is_file():
         try:
             cached = json.loads(CACHE.read_text(encoding="utf-8"))
-            if cached.get("version") == 6 and all(cached.get(name) for name,_ in TOPICS):
+            if cached.get("version") == 7 and all(cached.get(name) for name,_ in TOPICS):
                 print("Using cached Wikimedia candidate pool", flush=True)
                 return cached
         except (ValueError, OSError):
@@ -310,7 +310,7 @@ def build_pools():
             pools[name].extend(item for item in fallback[name] if item["page"] not in known)
     if not any(pools.values()):
         raise RuntimeError("Wikimedia Commons returned no eligible Quality_images candidates")
-    CACHE.write_text(json.dumps({"version":6, **pools}, ensure_ascii=False), encoding="utf-8")
+    CACHE.write_text(json.dumps({"version":7, **pools}, ensure_ascii=False), encoding="utf-8")
     return pools
 
 def center_lap_var(image):

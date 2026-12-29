@@ -2,7 +2,7 @@
 """Generate 1,000 vivid, focused photographic puzzles from Wikimedia Commons Quality images."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlencode, quote
+from urllib.parse import urlencode, quote, unquote
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from html import unescape
@@ -364,7 +364,7 @@ def save_level(level, item):
         (OUT / f"{level:04d}.webp").write_bytes(data)
     return {"id":level,"file":f"{level:04d}.webp","title":item["title"],"author":item["author"],
             "source":"Wikimedia Commons","source_page":item["page"],"image_url":item["url"],
-            "license":item["license"],"license_url":item["license_url"],"topic":item["topic"],
+            "license":item["license"],"license_url":item["license_url"],"description":item["description"],"topic":item["topic"],
             "width":SIZE[0],"height":SIZE[1],"sha256":digest,"file_size_bytes":len(data),"quality":metrics}
 
 BASE_COUNT = 0
@@ -387,6 +387,35 @@ def next_candidate(pool, topic):
                 return item
     return None
 
+def fetch_commons_metadata(records):
+    result = {}
+    valid = [item for item in records if isinstance(item, dict) and item.get("source_page")]
+    for offset in range(0, len(valid), 50):
+        batch = valid[offset:offset+50]
+        titles = []
+        for item in batch:
+            raw = item["source_page"].split("/wiki/", 1)[-1]
+            title = unquote(raw).replace("_", " ")
+            if not title.startswith("File:"):
+                title = "File:" + title
+            titles.append(title)
+        params = {
+            "action":"query","titles":"|".join(titles),"prop":"imageinfo|categories",
+            "iiprop":"extmetadata","cllimit":100,"clshow":"!hidden",
+            "format":"json","formatversion":2
+        }
+        payload = get_json(API + "?" + urlencode(params))
+        for page in (payload.get("query") or {}).get("pages") or []:
+            filename = page.get("title", "").replace("File:", "")
+            parts = [filename]
+            for info in page.get("imageinfo") or []:
+                for value in (info.get("extmetadata") or {}).values():
+                    parts.append(clean_text(value.get("value", "") if isinstance(value, dict) else value))
+            parts.extend(category.get("title", "") for category in page.get("categories") or [])
+            result[filename] = " ".join(parts)
+    print(f"Fetched Commons descriptions and categories for {len(result)}/{len(valid)} existing photos", flush=True)
+    return result
+
 def audit_existing():
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "manifest.json"
@@ -394,6 +423,7 @@ def audit_existing():
         raise RuntimeError("Cannot audit puzzle images without manifest.json")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     by_file = {item.get("file"): item for item in manifest.get("levels", []) if isinstance(item, dict) and item.get("file")}
+    commons_metadata = fetch_commons_metadata(list(by_file.values()))
     banned = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in AUDIT_STOP_WORDS) + r")\b", re.IGNORECASE)
     keep = []
     removed = []
@@ -405,7 +435,7 @@ def audit_existing():
         if not record:
             removed.append((path.name, "missing manifest record"))
             continue
-        metadata = " ".join(str(value) for value in record.values())
+        metadata = " ".join(str(value) for value in record.values()) + " " + commons_metadata.get(path.name, "")
         try:
             with Image.open(path) as image:
                 image.load()
@@ -432,6 +462,7 @@ def audit_existing():
             removed.append((path.name, f"center_lap_var below 220 ({sharp:.1f})"))
             continue
         updated = dict(record)
+        updated["description"] = commons_metadata.get(path.name, updated.get("description", ""))
         updated["id"] = len(keep)+1
         updated["file"] = f"{len(keep)+1:04d}.webp"
         quality = dict(updated.get("quality") or {})

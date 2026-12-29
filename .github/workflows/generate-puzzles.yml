@@ -1,4 +1,4 @@
-name: Generate 1000 Wikimedia Quality Photo puzzles
+name: Audit and generate 650 Wikimedia Quality Photo puzzles
 # Re-run after Commons busy-response backoff correction
 on:
   push:
@@ -64,8 +64,9 @@ jobs:
                   if im.format!='WEBP' or im.size!=(768,1024):
                       raise SystemExit(f'Invalid image: {path.name}')
                   center=im.convert('RGB')
-                  from .github.scripts.generate_puzzles import center_lap_var
-                  sharp=center_lap_var(center)
+                  gray=__import__('numpy').asarray(center,dtype=__import__('numpy').float32).mean(axis=2)
+                  lap=-4.0*gray[1:-1,1:-1]+gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]
+                  sharp=float(lap.var())
               if sharp<220:
                   raise SystemExit(f'Low center sharpness {sharp:.1f}: {path.name}')
               if path.stat().st_size < (45*1024 if number<=retained else 50*1024):

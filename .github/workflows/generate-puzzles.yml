@@ -1,4 +1,4 @@
-name: Generate 1000 vivid puzzle artworks
+name: Generate 1000 vivid puzzle artworks # batched generation
 on:
   push:
     branches:

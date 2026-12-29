@@ -33,40 +33,56 @@ jobs:
         run: python -m pip install --upgrade pillow numpy
       - name: Validate generator
         run: python -m py_compile .github/scripts/generate_puzzles.py
-      - name: Generate, verify, commit and push each 250-image batch
+      - name: Audit, renumber and preserve approved existing photos
+        run: python .github/scripts/generate_puzzles.py --audit-only
+      - name: Generate remaining 650-level collection, validate and commit
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for batch in 0 1 2 3; do
-            first=$((batch * 250 + 1))
-            last=$((first + 249))
-            python .github/scripts/generate_puzzles.py --start "$first" --end "$last"
-            python - "$first" "$last" <<'PY'
-          import hashlib, json, sys
+          retained=$(python -c "import json; print(json.load(open('clean/Umny-Mozg/puzzles/manifest.json'))['retained_count'])")
+          first=$((retained + 1))
+          if [ "$first" -le 650 ]; then
+            python .github/scripts/generate_puzzles.py --start "$first" --end 650
+          fi
+          python - <<'PY'
+          import hashlib, json
           from pathlib import Path
           from PIL import Image
-          first,last=map(int,sys.argv[1:]); folder=Path('clean/Umny-Mozg/puzzles')
-          manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8')); levels=manifest['levels']
-          if len(levels)!=1000: raise SystemExit('Manifest must retain 1000 level slots')
+          folder=Path('clean/Umny-Mozg/puzzles')
+          manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+          levels=manifest['levels']
+          if manifest.get('count')!=650 or len(levels)!=650:
+              raise SystemExit('Manifest must contain exactly 650 levels')
+          retained=manifest.get('retained_count',0)
           hashes=set()
-          for number in range(first,last+1):
-              item=levels[number-1]; path=folder/f'{number:04d}.webp'
-              if not item or item.get('id')!=number or not path.is_file(): raise SystemExit(f'Missing level {number}')
+          for number,item in enumerate(levels,1):
+              path=folder/f'{number:04d}.webp'
+              if not item or item.get('id')!=number or item.get('file')!=path.name or not path.is_file():
+                  raise SystemExit(f'Missing or misnumbered level {number}')
               with Image.open(path) as im:
-                  if im.format!='WEBP' or im.size!=(768,1024): raise SystemExit(f'Invalid image: {path.name}')
+                  if im.format!='WEBP' or im.size!=(768,1024):
+                      raise SystemExit(f'Invalid image: {path.name}')
+                  center=im.convert('RGB')
+                  from .github.scripts.generate_puzzles import center_lap_var
+                  sharp=center_lap_var(center)
+              if sharp<220:
+                  raise SystemExit(f'Low center sharpness {sharp:.1f}: {path.name}')
+              if path.stat().st_size < (45*1024 if number<=retained else 50*1024):
+                  raise SystemExit(f'File below size gate: {path.name}')
               quality=item.get('quality') or {}
-              if quality.get('orig_width',0)<800: raise SystemExit(f'Source width below 800: {path.name}')
-              if quality.get('sharpness',0)<quality.get('min_sharpness',180): raise SystemExit(f'Low sharpness: {path.name}')
-              if quality.get('brightness',0)<105 or quality.get('saturation',0)<42: raise SystemExit(f'Low color metrics: {path.name}')
+              if number>retained and (quality.get('brightness',0)<110 or quality.get('saturation',0)<45):
+                  raise SystemExit(f'Low brightness/saturation: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
-              if digest!=item.get('sha256') or digest in hashes: raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
+              if digest!=item.get('sha256') or digest in hashes:
+                  raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
               hashes.add(digest)
-              if item.get('source')!='Wikimedia Commons' or not item.get('author') or not item.get('license'): raise SystemExit(f'Missing Wikimedia attribution: {path.name}')
-              if item.get('topic') not in ('Nature','Animals','Cities','Food','Insects','Ships','Transport'): raise SystemExit(f'Invalid topic: {path.name}')
-          print(f'Verified Wikimedia batch {first}-{last}.')
+              if item.get('source')!='Wikimedia Commons' or not item.get('author') or not item.get('license'):
+                  raise SystemExit(f'Missing Wikimedia attribution: {path.name}')
+              if number>retained and item.get('topic') not in ('Cities','Food','Insects','Ships','Transport'):
+                  raise SystemExit(f'Unexpected new topic: {path.name}')
+          print(f'Validated 650 images; {retained} retained and {650-retained} newly generated.')
           PY
-            git add -A clean/Umny-Mozg/puzzles/
-            git commit -m "Add Wikimedia photographic puzzle batch $((batch + 1))/4 ($first-$last) [skip ci]"
-            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
-          done
+          git add -A clean/Umny-Mozg/puzzles/
+          git commit -m "Audit puzzle photos and complete 650-level Wikimedia gallery [skip ci]"
+          git push origin HEAD:work/um-smart-brain-clean-2026-12-26

@@ -1,4 +1,4 @@
-name: Generate 1000 Open Access puzzle artworks
+name: Generate 1000 Wikimedia Quality Photo puzzles
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ on:
       - ".github/workflows/generate-puzzles.yml"
   workflow_dispatch:
 concurrency:
-  group: puzzle-artwork-${{ github.ref }}
+  group: puzzle-artwork-\${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: write
@@ -22,17 +22,21 @@ jobs:
         with:
           ref: work/um-smart-brain-clean-2026-12-26
           fetch-depth: 0
-      - name: Remove all previous puzzle artwork
+      - name: First step - clear puzzle images, manifest and Git index
         run: |
-          rm -f clean/Umny-Mozg/puzzles/*.webp
-          rm -f clean/Umny-Mozg/puzzles/manifest.json
           mkdir -p clean/Umny-Mozg/puzzles
-          touch clean/Umny-Mozg/puzzles/.gitkeep
+          find clean/Umny-Mozg/puzzles -maxdepth 1 -type f \( -name '*.webp' -o -name 'manifest.json' \) -delete
           git add -A clean/Umny-Mozg/puzzles/
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Clear previous puzzle artwork before open access regeneration [skip ci]"
+            git commit -m "Clear all previous puzzle images and manifest before Wikimedia regeneration [skip ci]"
+            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
+          fi
+          touch clean/Umny-Mozg/puzzles/.gitkeep
+          git add clean/Umny-Mozg/puzzles/.gitkeep
+          if ! git diff --cached --quiet; then
+            git commit -m "Keep clean puzzle output directory [skip ci]"
             git push origin HEAD:work/um-smart-brain-clean-2026-12-26
           fi
       - name: Set up Python
@@ -66,16 +70,17 @@ jobs:
               with Image.open(path) as im:
                   if im.format!='WEBP' or im.size!=(768,1024): raise SystemExit(f'Invalid image: {path.name}')
               quality=item.get('quality') or {}
-              if max(quality.get('orig_width',0),quality.get('orig_height',0))<800 or min(quality.get('orig_width',0),quality.get('orig_height',0))<600: raise SystemExit(f'Low source resolution: {path.name}')
-              if quality.get('sharpness',0)<85: raise SystemExit(f'Low source sharpness: {path.name}')
-              if quality.get('brightness',0)<65 or quality.get('saturation',0)<30: raise SystemExit(f'Low source vividness: {path.name}')
+              if quality.get('orig_width',0)<800: raise SystemExit(f'Source width below 800: {path.name}')
+              if quality.get('sharpness',0)<180: raise SystemExit(f'Low sharpness: {path.name}')
+              if quality.get('brightness',0)<105 or quality.get('saturation',0)<42: raise SystemExit(f'Low color metrics: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               if digest!=item.get('sha256') or digest in hashes: raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
               hashes.add(digest)
-              if not item.get('source') or not item.get('artist') or not item.get('license'): raise SystemExit(f'Missing source attribution: {path.name}')
-          print(f'Verified batch {first}-{last}.')
+              if item.get('source')!='Wikimedia Commons' or not item.get('author') or not item.get('license'): raise SystemExit(f'Missing Wikimedia attribution: {path.name}')
+              if item.get('topic') not in ('Nature','Animals','Cities','Food','Insects','Ships','Transport'): raise SystemExit(f'Invalid topic: {path.name}')
+          print(f'Verified Wikimedia batch {first}-{last}.')
           PY
             git add -A clean/Umny-Mozg/puzzles/
-            git commit -m "Add Open Access puzzle artwork batch $((batch + 1))/4 ($first-$last) [skip ci]"
+            git commit -m "Add Wikimedia photographic puzzle batch $((batch + 1))/4 ($first-$last) [skip ci]"
             git push origin HEAD:work/um-smart-brain-clean-2026-12-26
           done

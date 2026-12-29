@@ -148,7 +148,7 @@ def collect_category_fallback():
         params = {
             "action": "query", "list": "categorymembers",
             "cmtitle": "Category:Quality images", "cmtype": "file",
-            "cmlimit": 500, "format": "json", "formatversion": 2
+            "cmlimit": 100, "format": "json", "formatversion": 2
         }
         params.update(continuation)
         payload = get_json(API + "?" + urlencode(params))

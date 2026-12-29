@@ -8,6 +8,9 @@ on:
       - ".github/workflows/generate-puzzles.yml"
       - "clean/Umny-Mozg/index.html"
   workflow_dispatch:
+concurrency:
+  group: puzzle-artwork-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:

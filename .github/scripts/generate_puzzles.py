@@ -13,14 +13,14 @@ import threading
 import time
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
 SIZE = (768, 1024)
 COUNT = 1000
 WORKERS = 8
-QUALITY = 84
+QUALITY = 90
 API = "https://api.inaturalist.org/v1/observations"
 HEADERS = {"User-Agent": "UmnyMozgPuzzleArtworkBot/2.0 (educational puzzle image generator)"}
 LOCK = threading.Lock()
@@ -111,19 +111,74 @@ def image_quality(image):
 
 def normalize_image(data):
     with Image.open(io.BytesIO(data)) as source:
-        image = ImageOps.exif_transpose(source).convert("RGB")
-        image = ImageOps.fit(image, SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
+        if source.width < 900 or source.height < 900:
+            raise ValueError("Low resolution")
+        original = ImageOps.exif_transpose(source).convert("RGB")
+        gray = np.asarray(original.convert("L"), dtype=np.float32)
+        lap = (
+            gray[:-2, 1:-1]
+            + gray[2:, 1:-1]
+            + gray[1:-1, :-2]
+            + gray[1:-1, 2:]
+            - 4 * gray[1:-1, 1:-1]
+        )
+        sharpness = float(lap.var())
+        if sharpness < 240:
+            raise ValueError("Blurry / out of focus")
+        image = ImageOps.fit(original, SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.48))
         brightness, saturation, deviation = image_quality(image)
         if brightness < 115 or saturation < 45 or deviation < 35:
             raise ValueError(
                 f"Quality gate failed: mean_brightness={brightness:.1f}, "
                 f"saturation={saturation:.1f}, std={deviation:.1f}"
             )
+        image = ImageEnhance.Sharpness(image).enhance(1.22)
         return image, {
             "mean_brightness": round(brightness, 2),
             "saturation": round(saturation, 2),
             "std": round(deviation, 2),
+            "sharpness": round(sharpness, 2),
+            "source_width": source.width,
+            "source_height": source.height,
         }
+
+def observation_candidates(params, label):
+    pool, seen = [], set()
+    for page_num in (1, 2, 3, 4):
+        page_params = {**params, "per_page": 100, "page": page_num}
+        try:
+            payload = request_json(API + "?" + urlencode(page_params))
+        except Exception as error:
+            print(f"Skipping unavailable iNaturalist page {page_num} ({label}): {error}", flush=True)
+            continue
+        for obs in payload.get("results", []):
+            photos = obs.get("photos") or []
+            if not photos:
+                continue
+            photo = photos[0]
+            orig = photo.get("original_dimensions") or {}
+            if orig.get("width", 0) < 1024 or orig.get("height", 0) < 1024:
+                continue
+            license_code = (photo.get("license_code") or "").lower()
+            if license_code not in ALLOWED_LICENSES:
+                continue
+            raw_url = photo.get("url") or ""
+            photo_id = photo.get("id")
+            if not raw_url or not photo_id or photo_id in seen:
+                continue
+            seen.add(photo_id)
+            user = obs.get("user") or {}
+            author = user.get("name") or user.get("login") or "Unknown iNaturalist observer"
+            pool.append({
+                "photo_id": photo_id,
+                "url": raw_url.replace("square.", "large."),
+                "author": str(author),
+                "license": license_code,
+                "observation_url": obs.get("uri") or "",
+                "original_width": orig.get("width", 0),
+                "original_height": orig.get("height", 0),
+            })
+    return pool
 
 def build_theme_pool(theme_index):
     theme = THEMES[theme_index]
@@ -131,49 +186,33 @@ def build_theme_pool(theme_index):
         "quality_grade": "research",
         "photos": "true",
         "photo_license": "cc0,cc-by,cc-by-sa",
-        "per_page": 100,
-        "page": 1,
         "q": theme["query"],
     }
-    payload = request_json(API + "?" + urlencode(params))
-    pool, seen = [], set()
-    for obs in payload.get("results", []):
-        photos = obs.get("photos") or []
-        if not photos:
-            continue
-        photo = photos[0]
-        license_code = (photo.get("license_code") or "").lower()
-        if license_code not in ALLOWED_LICENSES:
-            continue
-        raw_url = photo.get("url") or ""
-        if not raw_url:
-            continue
-        photo_url = raw_url.replace("square.", "large.")
-        photo_id = photo.get("id")
-        if not photo_id or photo_id in seen:
-            continue
-        seen.add(photo_id)
-        user = obs.get("user") or {}
-        author = user.get("name") or user.get("login") or "Unknown iNaturalist observer"
-        pool.append({
-            "photo_id": photo_id,
-            "url": photo_url,
-            "author": str(author),
-            "license": license_code,
-            "observation_url": obs.get("uri") or "",
-        })
+    pool = observation_candidates(params, theme["name"])
     random.Random(theme_index + 20261229).shuffle(pool)
-    print(f"Prepared {len(pool)} licensed iNaturalist photos for {theme['name']}", flush=True)
+    print(f"Prepared {len(pool)} HD licensed iNaturalist photos for {theme['name']}", flush=True)
     return pool
 
 def prepare_theme_pools():
     THEME_POOLS.clear()
     for index in range(len(THEMES)):
         THEME_POOLS[index] = build_theme_pool(index)
+    reserve_params = {
+        "order_by": "votes",
+        "quality_grade": "research",
+        "photos": "true",
+        "photo_license": "cc0,cc-by,cc-by-sa",
+    }
+    reserve = observation_candidates(reserve_params, "popular-voted reserve")
+    known = {item["photo_id"] for pool in THEME_POOLS.values() for item in pool}
+    for item in reserve:
+        if item["photo_id"] not in known:
+            THEME_POOLS.setdefault(len(THEMES), []).append(item)
+            known.add(item["photo_id"])
     total = sum(len(pool) for pool in THEME_POOLS.values())
-    print(f"Prepared {total} licensed iNaturalist photos across {len(THEMES)} topics.", flush=True)
+    print(f"Prepared {total} HD licensed iNaturalist photos including voted reserve.", flush=True)
     if total == 0:
-        raise RuntimeError("iNaturalist returned no eligible licensed photos")
+        raise RuntimeError("iNaturalist returned no eligible HD licensed photos")
 
 def choose_candidates(theme_index, level):
     own = THEME_POOLS.get(theme_index, [])
@@ -270,7 +309,7 @@ def main():
         "format": "webp",
         "quality": QUALITY,
         "count": COUNT,
-        "generation": "iNaturalist licensed research-grade observation photos",
+        "generation": "iNaturalist HD licensed research-grade photos with Laplacian focus validation",
         "themes": [{"id": i + 1, "name": item["name"], "query": item["query"]} for i, item in enumerate(THEMES)],
         "levels": levels,
     }

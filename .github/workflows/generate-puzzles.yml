@@ -64,9 +64,15 @@ jobs:
               if not item or item.get('id')!=number or not path.is_file(): raise SystemExit(f'Missing level {number}')
               with Image.open(path) as im:
                   if im.format!='WEBP' or im.size!=(768,1024): raise SystemExit(f'Invalid image: {path.name}')
+                  gray=np.asarray(im.convert('L'),dtype=np.float32)
+                  lap=gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]-4*gray[1:-1,1:-1]
+                  if float(lap.var())<240: raise SystemExit(f'Focus gate failed: {path.name}')
                   pixels=np.asarray(im.convert('RGB'),dtype=np.float32); hi,lo=pixels.max(axis=2),pixels.min(axis=2)
                   brightness=float(pixels.mean()); saturation=float(np.mean((hi-lo)/np.maximum(hi,1.0))*255.0); deviation=float(pixels.std())
                   if brightness<115 or saturation<45 or deviation<35: raise SystemExit(f'Quality gate failed: {path.name}')
+              quality=item.get('quality') or {}
+              if quality.get('source_width',0)<1024 or quality.get('source_height',0)<1024: raise SystemExit(f'Low source resolution: {path.name}')
+              if quality.get('sharpness',0)<240: raise SystemExit(f'Low source sharpness: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               if digest!=item.get('sha256') or digest in hashes: raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
               hashes.add(digest)

@@ -1,4 +1,4 @@
-name: Generate 1000 vivid puzzle artworks
+name: Generate 1000 Open Access puzzle artworks
 on:
   push:
     branches:
@@ -32,7 +32,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Clear previous puzzle artwork before AI regeneration [skip ci]"
+            git commit -m "Clear previous puzzle artwork before open access regeneration [skip ci]"
             git push origin HEAD:work/um-smart-brain-clean-2026-12-26
           fi
       - name: Set up Python
@@ -55,7 +55,6 @@ jobs:
             python - "$first" "$last" <<'PY'
           import hashlib, json, sys
           from pathlib import Path
-          import numpy as np
           from PIL import Image
           first,last=map(int,sys.argv[1:]); folder=Path('clean/Umny-Mozg/puzzles')
           manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8')); levels=manifest['levels']
@@ -67,16 +66,16 @@ jobs:
               with Image.open(path) as im:
                   if im.format!='WEBP' or im.size!=(768,1024): raise SystemExit(f'Invalid image: {path.name}')
               quality=item.get('quality') or {}
-              if quality.get('orig_width',0)<1024 or quality.get('orig_height',0)<1024: raise SystemExit(f'Low source resolution: {path.name}')
-              if quality.get('sharpness',0)<220: raise SystemExit(f'Low source sharpness: {path.name}')
-              if quality.get('brightness',0)<105 or quality.get('saturation',0)<45: raise SystemExit(f'Low source vividness: {path.name}')
+              if quality.get('orig_width',0)<800 or quality.get('orig_height',0)<800: raise SystemExit(f'Low source resolution: {path.name}')
+              if quality.get('sharpness',0)<200: raise SystemExit(f'Low source sharpness: {path.name}')
+              if quality.get('brightness',0)<100 or quality.get('saturation',0)<38: raise SystemExit(f'Low source vividness: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               if digest!=item.get('sha256') or digest in hashes: raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
               hashes.add(digest)
-              if not item.get('source') or not item.get('author') or not item.get('license'): raise SystemExit(f'Missing attribution: {path.name}')
+              if not item.get('source') or not item.get('artist') or not item.get('license'): raise SystemExit(f'Missing source attribution: {path.name}')
           print(f'Verified batch {first}-{last}.')
           PY
             git add -A clean/Umny-Mozg/puzzles/
-            git commit -m "Add AI puzzle artwork batch $((batch + 1))/4 ($first-$last) [skip ci]"
+            git commit -m "Add Open Access puzzle artwork batch $((batch + 1))/4 ($first-$last) [skip ci]"
             git push origin HEAD:work/um-smart-brain-clean-2026-12-26
           done

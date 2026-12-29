@@ -21,13 +21,13 @@ USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
 API = "https://commons.wikimedia.org/w/api.php"
 CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v3.json")
 TOPICS = [
-    ("Nature", 'incategory:"Quality_images" waterfall mountain lake sunset forest'),
-    ("Animals", 'incategory:"Quality_images" tiger cat dog horse fox deer'),
-    ("Cities", 'incategory:"Quality_images" city skyline bridge architecture night'),
-    ("Food", 'incategory:"Quality_images" fruits berries cake pastry dish food'),
-    ("Insects", 'incategory:"Quality_images" butterfly dragonfly ladybug beetle flower'),
-    ("Ships", 'incategory:"Quality_images" sailing ship yacht boat harbor sea'),
-    ("Transport", 'incategory:"Quality_images" sports car locomotive train airplane helicopter'),
+    ("Nature", 'incategory:"Quality_images" (waterfall OR mountain OR lake OR sunset OR forest)'),
+    ("Animals", 'incategory:"Quality_images" (tiger OR cat OR dog OR horse OR fox OR deer)'),
+    ("Cities", 'incategory:"Quality_images" (city OR skyline OR bridge OR architecture OR night)'),
+    ("Food", 'incategory:"Quality_images" (fruits OR berries OR cake OR pastry OR dish OR food)'),
+    ("Insects", 'incategory:"Quality_images" (butterfly OR dragonfly OR ladybug OR beetle OR flower)'),
+    ("Ships", 'incategory:"Quality_images" (sailing OR ship OR yacht OR boat OR harbor OR sea)'),
+    ("Transport", 'incategory:"Quality_images" (sports OR car OR locomotive OR train OR airplane OR helicopter)'),
 ]
 STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
 LOCK = threading.Lock()
@@ -64,7 +64,10 @@ def request_bytes(url, timeout=45, attempts=4):
     raise RuntimeError(f"Request failed after {attempts} attempts: {error_last}")
 
 def get_json(url):
-    return json.loads(request_bytes(url).decode("utf-8"))
+    payload = json.loads(request_bytes(url).decode("utf-8"))
+    if payload.get("error"):
+        raise RuntimeError(f"Wikimedia API error: {payload['error']}")
+    return payload
 
 def clean_text(value):
     value = unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
@@ -102,7 +105,7 @@ def collect_topic(name, query):
     for page_number in range(15):
         params = {
             "action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
-            "gsrlimit":50,"prop":"imageinfo","iiprop":"url|size|extmetadata",
+            "gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata",
             "iiurlwidth":960,"format":"json","formatversion":2
         }
         params.update(continuation)

@@ -64,6 +64,7 @@ jobs:
                   if im.format!='WEBP' or im.size!=(768,1024):
                       raise SystemExit(f'Invalid image: {path.name}')
                   center=im.convert('RGB')
+                  center=center.crop((int(center.width*.2),int(center.height*.2),int(center.width*.8),int(center.height*.8)))
                   gray=__import__('numpy').asarray(center,dtype=__import__('numpy').float32).mean(axis=2)
                   lap=-4.0*gray[1:-1,1:-1]+gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]
                   sharp=float(lap.var())

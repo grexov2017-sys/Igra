@@ -30,6 +30,15 @@ TOPICS = [
     ("Transport", 'incategory:"Quality_images" (sports OR car OR locomotive OR train OR airplane OR helicopter)'),
 ]
 STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
+TOPIC_TERMS = {
+    "Nature": ("waterfall","mountain","lake","sunset","forest","river","water","landscape"),
+    "Animals": ("tiger","cat","dog","horse","fox","deer","bird","mammal","wildlife"),
+    "Cities": ("city","skyline","bridge","architecture","night","urban","street","building"),
+    "Food": ("fruit","fruits","berry","berries","cake","pastry","dish","food","bread"),
+    "Insects": ("butterfly","dragonfly","ladybug","beetle","insect","moth","bee"),
+    "Ships": ("sailing","ship","yacht","boat","harbor","harbour","sea","vessel"),
+    "Transport": ("sports car","car","locomotive","train","airplane","helicopter","truck","tram")
+}
 LOCK = threading.Lock()
 REQUEST_LOCK = threading.Lock()
 LAST_REQUEST = 0.0
@@ -131,25 +140,71 @@ def collect_topic(name, query):
     print(f"{name}: {len(found)} eligible Quality_images candidates", flush=True)
     return found
 
+def collect_category_fallback():
+    pools = {name: [] for name, _ in TOPICS}
+    seen = {name: set() for name, _ in TOPICS}
+    continuation = {}
+    for page_number in range(60):
+        params = {
+            "action":"query","generator":"categorymembers",
+            "gcmtitle":"Category:Quality images","gcmtype":"file","gcmlimit":500,
+            "prop":"imageinfo","iiprop":"url|extmetadata",
+            "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
+            "iiurlwidth":960,"format":"json","formatversion":2
+        }
+        params.update(continuation)
+        payload = get_json(API + "?" + urlencode(params))
+        pages = (payload.get("query") or {}).get("pages") or []
+        for page in pages:
+            raw = " ".join((page.get("title",""), clean_text((((page.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("ImageDescription") or {}).get("value","")))).lower()
+            matches = []
+            for name, words in TOPIC_TERMS.items():
+                score = sum(1 for word in words if word in raw)
+                if score:
+                    matches.append((score, name))
+            if not matches:
+                continue
+            topic = max(matches)[1]
+            item = candidate_from_page(page, topic)
+            if item and item["page"] not in seen[topic]:
+                seen[topic].add(item["page"])
+                pools[topic].append(item)
+        continuation = payload.get("continue") or {}
+        print("Quality category fallback page " + str(page_number + 1) + ": " +
+              ", ".join(name + "=" + str(len(pools[name])) for name, _ in TOPICS), flush=True)
+        if not continuation or all(len(pools[name]) >= 900 for name, _ in TOPICS):
+            break
+    return pools
+
 def build_pools():
     if CACHE.is_file():
         try:
             cached = json.loads(CACHE.read_text(encoding="utf-8"))
-            if cached.get("version") == 3 and all(cached.get(name) for name,_ in TOPICS):
+            if cached.get("version") == 4 and all(cached.get(name) for name,_ in TOPICS):
                 print("Using cached Wikimedia candidate pool", flush=True)
                 return cached
         except (ValueError, OSError):
             pass
     pools = {}
+    search_failed = False
     for name, query in TOPICS:
         try:
             pools[name] = collect_topic(name, query)
         except Exception as error:
-            print(f"Search failed for {name}: {error}", flush=True)
+            print(f"Search failed for {name}: {error}; switching to Quality images category pagination", flush=True)
             pools[name] = []
+            search_failed = True
+            break
+    for name, _ in TOPICS:
+        pools.setdefault(name, [])
+    if search_failed or any(len(pools[name]) < 300 for name, _ in TOPICS):
+        fallback = collect_category_fallback()
+        for name, _ in TOPICS:
+            known = {item["page"] for item in pools[name]}
+            pools[name].extend(item for item in fallback[name] if item["page"] not in known)
     if not any(pools.values()):
         raise RuntimeError("Wikimedia Commons returned no eligible Quality_images candidates")
-    CACHE.write_text(json.dumps({"version":3, **pools}, ensure_ascii=False), encoding="utf-8")
+    CACHE.write_text(json.dumps({"version":4, **pools}, ensure_ascii=False), encoding="utf-8")
     return pools
 
 def image_metrics(image):

@@ -30,6 +30,50 @@ TOPICS = [
     ("Transport", 'incategory:"Quality_images" sports car locomotive train airplane helicopter'),
 ]
 STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
+TOPIC_CATEGORIES = {
+    "Nature": (
+        "Category:Quality images of landscapes",
+        "Category:Quality images of forests",
+        "Category:Quality images of mountains"
+    ),
+    "Animals": (
+        "Category:Quality images of animals",
+        "Category:Quality images of mammals",
+        "Category:Quality images of mammals by country",
+        "Category:Quality images of animals by country"
+    ),
+    "Cities": (
+        "Category:Quality images of architecture",
+        "Category:Quality images of cityscapes",
+        "Category:Quality images by city"
+    ),
+    "Food": (
+        "Category:Quality images of food",
+        "Category:Quality images of fruit, berries, seeds etc",
+        "Category:Quality still-life photographs"
+    ),
+    "Insects": (
+        "Category:Quality images of insects",
+        "Category:Quality images of Lepidoptera",
+        "Category:Quality images from Wiki Loves Butterfly",
+        "Category:Quality images of Diptera",
+        "Category:Quality images of Hemiptera",
+        "Category:Quality images of Hymenoptera",
+        "Category:Quality images of Orthoptera"
+    ),
+    "Ships": (
+        "Category:Quality images of ships",
+        "Category:Quality images of boats",
+        "Category:Quality images of naval ships"
+    ),
+    "Transport": (
+        "Category:Quality images of vehicles",
+        "Category:Quality images of road vehicles",
+        "Category:Quality images of aircraft",
+        "Category:Quality images of airplanes",
+        "Category:Quality images of helicopters"
+    )
+}
 TOPIC_TERMS = {
     "Nature": ("waterfall","mountain","lake","sunset","forest","river","landscape","glacier","volcano","coast","nature"),
     "Animals": ("tiger","cat","dog","horse","fox","deer","bird","wolf","lion","elephant","mammal","wildlife"),
@@ -140,63 +184,76 @@ def collect_topic(name, query):
     print(f"{name}: {len(found)} eligible Quality_images candidates", flush=True)
     return found
 
-def collect_category_fallback():
-    pools = {name: [] for name, _ in TOPICS}
-    seen = {name: set() for name, _ in TOPICS}
+def collect_category_files(topic, category, pool, seen, max_files=1200):
     continuation = {}
-    for page_number in range(200):
+    subcategories = []
+    for page_number in range(12):
         params = {
-            "action": "query", "list": "categorymembers",
-            "cmtitle": "Category:Quality images", "cmtype": "file",
-            "cmlimit": 100, "format": "json", "formatversion": 2
+            "action":"query","generator":"categorymembers",
+            "gcmtitle":category,"gcmtype":"file|subcat","gcmlimit":500,
+            "prop":"imageinfo|categories","iiprop":"url|size|extmetadata",
+            "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
+            "cllimit":20,"clshow":"!hidden",
+            "iiurlwidth":960,"format":"json","formatversion":2
         }
         params.update(continuation)
         payload = get_json(API + "?" + urlencode(params))
-        members = (payload.get("query") or {}).get("categorymembers") or []
-        if not members:
-            break
-        titles = "|".join(member["title"] for member in members if member.get("title"))
-        if titles:
-            info_params = {
-                "action": "query", "titles": titles,
-                "prop": "imageinfo|categories",
-                "iiprop": "url|size|extmetadata", "iiurlwidth": 960,
-                "cllimit": 50, "format": "json", "formatversion": 2
-            }
-            info_payload = get_json(API + "?" + urlencode(info_params))
-            for page in (info_payload.get("query") or {}).get("pages") or []:
-                infos = page.get("imageinfo") or []
-                if not infos:
-                    continue
-                meta = infos[0].get("extmetadata") or {}
-                description = clean_text((meta.get("ImageDescription") or {}).get("value", ""))
-                categories = " ".join(cat.get("title", "") for cat in page.get("categories", []))
-                raw = " ".join((page.get("title", ""), description, categories)).lower()
-                matches = []
-                for name, words in TOPIC_TERMS.items():
-                    score = sum(1 for word in words if word in raw)
-                    if score:
-                        matches.append((score, name))
-                if not matches:
-                    continue
-                topic = max(matches)[1]
-                item = candidate_from_page(page, topic)
-                if item and item["page"] not in seen[topic]:
-                    seen[topic].add(item["page"])
-                    pools[topic].append(item)
+        pages = (payload.get("query") or {}).get("pages") or []
+        for page in pages:
+            if page.get("ns") == 14:
+                subcategories.append(page.get("title",""))
+                continue
+            item = candidate_from_page(page,topic)
+            if item and item["page"] not in seen and len(pool) < max_files:
+                seen.add(item["page"])
+                pool.append(item)
         continuation = payload.get("continue") or {}
-        if page_number % 5 == 0:
-            print("Quality category fallback page " + str(page_number + 1) + ": " +
-                  ", ".join(name + "=" + str(len(pools[name])) for name, _ in TOPICS), flush=True)
-        if not continuation or all(len(pools[name]) >= 350 for name, _ in TOPICS):
+        if not continuation or len(pool) >= max_files:
             break
+    for subcategory in subcategories[:12]:
+        if len(pool) >= max_files:
+            break
+        sub_continue = {}
+        for page_number in range(6):
+            params = {
+                "action":"query","generator":"categorymembers",
+                "gcmtitle":subcategory,"gcmtype":"file","gcmlimit":500,
+                "prop":"imageinfo|categories","iiprop":"url|size|extmetadata",
+                "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
+                "cllimit":20,"clshow":"!hidden",
+                "iiurlwidth":960,"format":"json","formatversion":2
+            }
+            params.update(sub_continue)
+            payload = get_json(API + "?" + urlencode(params))
+            pages = (payload.get("query") or {}).get("pages") or []
+            for page in pages:
+                item = candidate_from_page(page,topic)
+                if item and item["page"] not in seen and len(pool) < max_files:
+                    seen.add(item["page"])
+                    pool.append(item)
+            sub_continue = payload.get("continue") or {}
+            if not sub_continue or len(pool) >= max_files:
+                break
+
+def collect_category_fallback():
+    pools = {name: [] for name, _ in TOPICS}
+    for topic, categories in TOPIC_CATEGORIES.items():
+        seen = set()
+        for category in categories:
+            if len(pools[topic]) >= 1200:
+                break
+            try:
+                collect_category_files(topic,category,pools[topic],seen)
+            except Exception as error:
+                print(f"Quality category {category} failed: {error}",flush=True)
+            print(f"{topic}: {len(pools[topic])} Quality-images candidates after {category}",flush=True)
     return pools
 
 def build_pools():
     if CACHE.is_file():
         try:
             cached = json.loads(CACHE.read_text(encoding="utf-8"))
-            if cached.get("version") == 5 and all(cached.get(name) for name,_ in TOPICS):
+            if cached.get("version") == 6 and all(cached.get(name) for name,_ in TOPICS):
                 print("Using cached Wikimedia candidate pool", flush=True)
                 return cached
         except (ValueError, OSError):
@@ -220,7 +277,7 @@ def build_pools():
             pools[name].extend(item for item in fallback[name] if item["page"] not in known)
     if not any(pools.values()):
         raise RuntimeError("Wikimedia Commons returned no eligible Quality_images candidates")
-    CACHE.write_text(json.dumps({"version":5, **pools}, ensure_ascii=False), encoding="utf-8")
+    CACHE.write_text(json.dumps({"version":6, **pools}, ensure_ascii=False), encoding="utf-8")
     return pools
 
 def image_metrics(image):

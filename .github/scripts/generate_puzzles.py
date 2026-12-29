@@ -31,13 +31,13 @@ TOPICS = [
 ]
 STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
 TOPIC_TERMS = {
-    "Nature": ("waterfall","mountain","lake","sunset","forest","river","water","landscape"),
-    "Animals": ("tiger","cat","dog","horse","fox","deer","bird","mammal","wildlife"),
-    "Cities": ("city","skyline","bridge","architecture","night","urban","street","building"),
-    "Food": ("fruit","fruits","berry","berries","cake","pastry","dish","food","bread"),
-    "Insects": ("butterfly","dragonfly","ladybug","beetle","insect","moth","bee"),
-    "Ships": ("sailing","ship","yacht","boat","harbor","harbour","sea","vessel"),
-    "Transport": ("sports car","car","locomotive","train","airplane","helicopter","truck","tram")
+    "Nature": ("waterfall","mountain","lake","sunset","forest","river","landscape","glacier","volcano","coast","nature"),
+    "Animals": ("tiger","cat","dog","horse","fox","deer","bird","wolf","lion","elephant","mammal","wildlife"),
+    "Cities": ("cityscape","skyline","city","bridge","architecture","night","urban","street","skyscraper"),
+    "Food": ("fruit","fruits","berry","berries","cake","pastry","dish","food","bread","pizza","vegetable"),
+    "Insects": ("butterfly","dragonfly","ladybug","ladybird","beetle","insect","moth","bee","wasp","ant"),
+    "Ships": ("sailing","ship","yacht","boat","harbor","harbour","vessel","cruise","frigate","submarine"),
+    "Transport": ("sports car","car","locomotive","train","airplane","helicopter","truck","tram","bus","motorcycle","vehicle")
 }
 LOCK = threading.Lock()
 REQUEST_LOCK = threading.Lock()
@@ -144,35 +144,39 @@ def collect_category_fallback():
     pools = {name: [] for name, _ in TOPICS}
     seen = {name: set() for name, _ in TOPICS}
     continuation = {}
-    for page_number in range(60):
+    for page_number in range(200):
         params = {
             "action":"query","generator":"categorymembers",
             "gcmtitle":"Category:Quality images","gcmtype":"file","gcmlimit":500,
-            "prop":"imageinfo","iiprop":"url|size|extmetadata",
+            "prop":"imageinfo|categories","iiprop":"url|size|extmetadata",
             "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
+            "cllimit":20,"clshow":"!hidden",
             "iiurlwidth":960,"format":"json","formatversion":2
         }
         params.update(continuation)
         payload = get_json(API + "?" + urlencode(params))
         pages = (payload.get("query") or {}).get("pages") or []
         for page in pages:
-            raw = " ".join((page.get("title",""), clean_text((((page.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("ImageDescription") or {}).get("value","")))).lower()
+            title_text = page.get("title","").replace("File:","").lower()
+            category_text = " ".join(cat.get("title","") for cat in page.get("categories",[])).lower()
+            raw = title_text + " " + category_text
             matches = []
             for name, words in TOPIC_TERMS.items():
                 score = sum(1 for word in words if word in raw)
                 if score:
-                    matches.append((score, name))
+                    matches.append((score,name))
             if not matches:
                 continue
             topic = max(matches)[1]
-            item = candidate_from_page(page, topic)
+            item = candidate_from_page(page,topic)
             if item and item["page"] not in seen[topic]:
                 seen[topic].add(item["page"])
                 pools[topic].append(item)
         continuation = payload.get("continue") or {}
-        print("Quality category fallback page " + str(page_number + 1) + ": " +
-              ", ".join(name + "=" + str(len(pools[name])) for name, _ in TOPICS), flush=True)
-        if not continuation or all(len(pools[name]) >= 900 for name, _ in TOPICS):
+        if page_number % 10 == 0:
+            print("Quality category fallback page " + str(page_number + 1) + ": " +
+                  ", ".join(name + "=" + str(len(pools[name])) for name,_ in TOPICS),flush=True)
+        if not continuation or all(len(pools[name]) >= 1500 for name,_ in TOPICS):
             break
     return pools
 
@@ -180,7 +184,7 @@ def build_pools():
     if CACHE.is_file():
         try:
             cached = json.loads(CACHE.read_text(encoding="utf-8"))
-            if cached.get("version") == 4 and all(cached.get(name) for name,_ in TOPICS):
+            if cached.get("version") == 5 and all(cached.get(name) for name,_ in TOPICS):
                 print("Using cached Wikimedia candidate pool", flush=True)
                 return cached
         except (ValueError, OSError):
@@ -204,7 +208,7 @@ def build_pools():
             pools[name].extend(item for item in fallback[name] if item["page"] not in known)
     if not any(pools.values()):
         raise RuntimeError("Wikimedia Commons returned no eligible Quality_images candidates")
-    CACHE.write_text(json.dumps({"version":4, **pools}, ensure_ascii=False), encoding="utf-8")
+    CACHE.write_text(json.dumps({"version":5, **pools}, ensure_ascii=False), encoding="utf-8")
     return pools
 
 def image_metrics(image):

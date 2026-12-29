@@ -106,7 +106,11 @@ def category_pages(category):
         }
         if cont:
             params["gcmcontinue"] = cont
-        data = api(params)
+        try:
+            data = api(params)
+        except (requests.RequestException, RuntimeError) as error:
+            print(f"Skip unavailable Wikimedia category {category}: {error}", flush=True)
+            break
         for page in data.get("query", {}).get("pages", []):
             yield page
         cont = data.get("continue", {}).get("gcmcontinue")
@@ -116,12 +120,16 @@ def category_pages(category):
 def search_pages(query):
     offset = 0
     while True:
-        data = api({
-            "action": "query", "generator": "search", "gsrsearch": query,
-            "gsrnamespace": 6, "gsrlimit": 50, "gsroffset": offset,
-            "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-            "iiurlwidth": 800
-        })
+        try:
+            data = api({
+                "action": "query", "generator": "search", "gsrsearch": query,
+                "gsrnamespace": 6, "gsrlimit": 50, "gsroffset": offset,
+                "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+                "iiurlwidth": 800
+            })
+        except (requests.RequestException, RuntimeError) as error:
+            print(f"Skip unavailable Wikimedia search '{query}': {error}", flush=True)
+            break
         pages = data.get("query", {}).get("pages", [])
         for page in pages:
             yield page

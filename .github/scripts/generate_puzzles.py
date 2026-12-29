@@ -199,57 +199,110 @@ def pollinations_image(prompt, seed):
                 print('Pollinations disabled after 5 consecutive failures; using Commons pools.', flush=True)
         raise
 
+COMMONS_REQUEST_LOCK = threading.Lock()
+
 def commons_candidates(query, offset):
-    params = ('action=query&generator=search&gsrnamespace=6&gsrlimit=50' + f'&gsroffset={offset}&gsrsearch={quote(query + " filetype:bitmap", safe="")}' + '&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=800&format=json')
+    params = ('action=query&generator=search&gsrnamespace=6&gsrlimit=50' +
+              f'&gsroffset={offset}&gsrsearch={quote(query + " filetype:bitmap", safe="")}' +
+              '&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=800&format=json')
     req = Request(COMMONS_API + '?' + params, headers=HEADERS)
-    with urlopen(req, timeout=12) as response: payload = json.loads(response.read().decode('utf-8'))
-    return list(payload.get('query', {}).get('pages', {}).values())
+    last_error = None
+    for attempt in range(5):
+        try:
+            with COMMONS_REQUEST_LOCK:
+                with urlopen(req, timeout=20) as response:
+                    payload = json.loads(response.read().decode('utf-8'))
+                time.sleep(1.0)
+            return list(payload.get('query', {}).get('pages', {}).values())
+        except HTTPError as error:
+            last_error = error
+            if error.code not in (429, 500, 502, 503, 504): raise
+            retry_after = error.headers.get('Retry-After', '')
+            try: delay = min(30.0, max(2.0, float(retry_after)))
+            except (TypeError, ValueError): delay = min(30.0, 2.0 ** (attempt + 1))
+            print(f'Commons API HTTP {error.code}; retrying in {delay:.0f}s ({attempt + 1}/5)', flush=True)
+            time.sleep(delay)
+        except Exception as error:
+            last_error = error
+            time.sleep(min(15.0, 2.0 ** (attempt + 1)))
+    raise RuntimeError(f'Commons API retries exhausted for {query}: {last_error}')
+
+def is_raster_candidate(page, info):
+    allowed = ('.jpg', '.jpeg', '.png', '.webp')
+    title = page.get('title', '').lower()
+    urls = ' '.join(str(info.get(key, '')).lower() for key in ('url', 'thumburl', 'descriptionurl'))
+    mime = str(info.get('mime', '')).lower()
+    return (title.endswith(allowed) or any(ext in urls for ext in allowed)) and mime in ('image/jpeg', 'image/png', 'image/webp')
 
 def build_theme_pool(theme_index):
-    theme=THEMES[theme_index]; pool=[]; seen=set()
-    for query in theme['search']:
-        for offset in (0,50):
-            try: pages=commons_candidates(query,offset)
+    theme = THEMES[theme_index]
+    pool, seen = [], set()
+    for query in theme['search'][:2]:
+        for offset in (0, 50):
+            try:
+                pages = commons_candidates(query, offset)
             except Exception as error:
-                print(f'Commons pool query failed for {theme["name"]}: {error}',flush=True); continue
+                print(f'Commons pool query failed for {theme["name"]}: {error}; continuing.', flush=True)
+                continue
             for page in pages:
-                info=(page.get('imageinfo') or [{}])[0]; url=info.get('thumburl') or info.get('url')
-                if url and page.get('title') not in seen: seen.add(page.get('title')); pool.append((page,info))
-            if len(pool)>=100: break
-        if len(pool)>=100: break
-    if not pool: raise RuntimeError(f'No Wikimedia candidates found for theme {theme["name"]}')
-    random.Random(theme_index+20261229).shuffle(pool)
-    print(f'Prepared {len(pool)} Commons candidates for {theme["name"]}',flush=True)
+                info = (page.get('imageinfo') or [{}])[0]
+                url = info.get('thumburl') or info.get('url')
+                title = page.get('title', '')
+                if url and title not in seen and is_raster_candidate(page, info):
+                    seen.add(title)
+                    pool.append((page, info))
+            if len(pool) >= 50: break
+        if len(pool) >= 50: break
+    random.Random(theme_index + 20261229).shuffle(pool)
+    print(f'Prepared {len(pool)} raster Commons candidates for {theme["name"]}', flush=True)
     return pool
 
 def prepare_theme_pools():
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        futures={executor.submit(build_theme_pool,i):i for i in range(len(THEMES))}
-        for future in as_completed(futures): THEME_POOLS[futures[future]]=future.result()
+    THEME_POOLS.clear()
+    for index in range(len(THEMES)):
+        try:
+            THEME_POOLS[index] = build_theme_pool(index)
+        except Exception as error:
+            print(f'Skipping unavailable theme pool {THEMES[index]["name"]}: {error}', flush=True)
+            THEME_POOLS[index] = []
+    total = sum(len(pool) for pool in THEME_POOLS.values())
+    print(f'Prepared {total} total raster Commons candidates across {len(THEMES)} themes.', flush=True)
+    if total == 0:
+        print('Commons returned no candidates; generation will use Pollinations until its failure circuit breaker opens.', flush=True)
 
 def commons_image(theme_index, level):
-    pool=THEME_POOLS[theme_index]; offset=(level*37)%len(pool)
+    own_pool = THEME_POOLS.get(theme_index, [])
+    fallback_pool = [candidate for index, pool in THEME_POOLS.items() if index != theme_index for candidate in pool]
+    pool = own_pool + fallback_pool
+    if not pool:
+        raise RuntimeError('No raster Wikimedia candidates are currently available')
+    offset = (level * 37) % len(pool)
     for step in range(len(pool)):
-        page,info=pool[(offset+step)%len(pool)]; title=page.get('title','')
+        page, info = pool[(offset + step) % len(pool)]
+        title = page.get('title', '')
         with LOCK:
             if title in USED_COMMONS: continue
-        image_url=info.get('thumburl') or info.get('url')
+        image_url = info.get('thumburl') or info.get('url')
         if not image_url: continue
         try:
-            image,metrics=normalize_image(request_bytes(image_url,timeout=12)); ext=info.get('extmetadata',{})
-            author=re.sub('<[^>]+>','',ext.get('Artist',{}).get('value','Unknown author'))
-            license_name=re.sub('<[^>]+>','',ext.get('LicenseShortName',{}).get('value','See source page'))
-            license_url=ext.get('LicenseUrl',{}).get('value','')
+            image, metrics = normalize_image(request_bytes(image_url, timeout=12))
+            ext = info.get('extmetadata', {})
+            author = re.sub('<[^>]+>', '', ext.get('Artist', {}).get('value', 'Unknown author'))
+            license_name = re.sub('<[^>]+>', '', ext.get('LicenseShortName', {}).get('value', 'See source page'))
+            license_url = ext.get('LicenseUrl', {}).get('value', '')
             with LOCK: USED_COMMONS.add(title)
-            return image,{'source':'Wikimedia Commons','url':info.get('descriptionurl') or info.get('url'),'author':author[:500],'license':license_name[:160],'license_url':license_url,'commons_title':title,'quality':metrics}
-        except Exception as error: print(f'Commons candidate rejected for {level:04d}: {error}',flush=True)
-    raise RuntimeError(f'Exhausted Commons pool for level {level:04d}')
-
+            return image, {'source':'Wikimedia Commons','url':info.get('descriptionurl') or info.get('url'),'author':author[:500],'license':license_name[:160],'license_url':license_url,'commons_title':title,'quality':metrics}
+        except Exception as error:
+            print(f'Skipping bad Commons file {title}: {error}', flush=True)
+            continue
+    raise RuntimeError(f'All raster Commons candidates failed quality/download checks for level {level:04d}')
 def generate_one(level):
     theme_index=level_theme(level); theme=THEMES[theme_index]; seed=910000+level*7919; prompt=build_prompt(level,theme,seed)
-    try: image,metadata=pollinations_image(prompt,seed)
+    try:
+        image,metadata=pollinations_image(prompt,seed)
     except Exception as error:
-        print(f'Pollinations fallback for {level:04d}: {error}',flush=True); image,metadata=commons_image(theme_index,level)
+        print(f'Pollinations fallback for {level:04d}: {error}',flush=True)
+        image,metadata=commons_image(theme_index,level)
     buffer=io.BytesIO(); image.save(buffer,format='WEBP',quality=QUALITY,method=4); data=buffer.getvalue(); digest=hashlib.sha256(data).hexdigest()
     with LOCK:
         if digest in USED_HASHES: raise RuntimeError(f'Duplicate SHA-256 at level {level:04d}')

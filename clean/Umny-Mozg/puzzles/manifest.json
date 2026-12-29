@@ -1,14 +1,14 @@
 {
-  "version": 25,
+  "version": 26,
   "width": 768,
   "height": 1024,
   "format": "webp",
   "quality": 90,
-  "count": 589,
+  "count": 617,
   "generation": "Existing committed images preserved + unique Pollinations Flux 3D category artwork",
   "topic_ranges": {
     "Existing audited photos": "0001-0188",
-    "Pollinations Flux 3D": "0540-0589"
+    "Pollinations Flux 3D": "0590-0617"
   },
   "levels": [
     {
@@ -16715,9 +16715,821 @@
         "nologo": true,
         "seed": 327429087
       }
+    },
+    {
+      "id": 590,
+      "file": "0590.webp",
+      "title": "beautiful vintage red sports car in a stylish modern showroom",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Transport",
+      "category": "Transport",
+      "description": "Original high-quality 3D CGI render: beautiful vintage red sports car in a stylish modern showroom",
+      "width": 768,
+      "height": 1024,
+      "sha256": "6e6f4207dbf804a0e32e1bbe54d80e8ee7232455ad20b23a186fc9fa92991354",
+      "file_size_bytes": 66956,
+      "quality": {
+        "brightness": 110.04,
+        "saturation": 27.03,
+        "sharpness": 347.67
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726538768
+      }
+    },
+    {
+      "id": 591,
+      "file": "0591.webp",
+      "title": "luxury yacht sailing across vivid turquoise tropical water",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Transport",
+      "category": "Transport",
+      "description": "Original high-quality 3D CGI render: luxury yacht sailing across vivid turquoise tropical water",
+      "width": 768,
+      "height": 1024,
+      "sha256": "e88c9381a8761e87d5b7bb5db425a3c493ffbbc1be59a6e1c68feb672e64c82d",
+      "file_size_bytes": 120630,
+      "quality": {
+        "brightness": 160.54,
+        "saturation": 69.81,
+        "sharpness": 561.75
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726546687
+      }
+    },
+    {
+      "id": 592,
+      "file": "0592.webp",
+      "title": "futuristic high-speed train crossing a green mountain valley",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Transport",
+      "category": "Transport",
+      "description": "Original high-quality 3D CGI render: futuristic high-speed train crossing a green mountain valley",
+      "width": 768,
+      "height": 1024,
+      "sha256": "a20b8241a961f95405d12af31c088edb8c0019b386e726ed7bec29a310023d17",
+      "file_size_bytes": 237252,
+      "quality": {
+        "brightness": 80.84,
+        "saturation": 64.85,
+        "sharpness": 2390.78
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726554606
+      }
+    },
+    {
+      "id": 593,
+      "file": "0593.webp",
+      "title": "sleek electric supercar on a dramatic coastal road at sunset",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Transport",
+      "category": "Transport",
+      "description": "Original high-quality 3D CGI render: sleek electric supercar on a dramatic coastal road at sunset",
+      "width": 768,
+      "height": 1024,
+      "sha256": "ce2c845742adb5edb4a2bdee2d5f329af4a2d514c1a207cff36e756826ac65bb",
+      "file_size_bytes": 85760,
+      "quality": {
+        "brightness": 102.85,
+        "saturation": 42.39,
+        "sharpness": 631.58
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726530849
+      }
+    },
+    {
+      "id": 594,
+      "file": "0594.webp",
+      "title": "elegant passenger airplane above brilliant white clouds at sunrise",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Transport",
+      "category": "Transport",
+      "description": "Original high-quality 3D CGI render: elegant passenger airplane above brilliant white clouds at sunrise",
+      "width": 768,
+      "height": 1024,
+      "sha256": "50c1abe8c519bff4ef5dac9979dc98f2662da0a2f0fc0dc740b3d0d16257504e",
+      "file_size_bytes": 65392,
+      "quality": {
+        "brightness": 140.12,
+        "saturation": 35.0,
+        "sharpness": 122.92
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726562525
+      }
+    },
+    {
+      "id": 595,
+      "file": "0595.webp",
+      "title": "luxurious arrangement of colorful tropical fruits with sparkling water droplets",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Food",
+      "category": "Food",
+      "description": "Original high-quality 3D CGI render: luxurious arrangement of colorful tropical fruits with sparkling water droplets",
+      "width": 768,
+      "height": 1024,
+      "sha256": "0040e27342e17db7032ede2a7c8792c8e0ea1909308435335170612accb1d4ba",
+      "file_size_bytes": 201996,
+      "quality": {
+        "brightness": 78.75,
+        "saturation": 72.69,
+        "sharpness": 1809.8
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726570444
+      }
+    },
+    {
+      "id": 596,
+      "file": "0596.webp",
+      "title": "beautiful layered berry cake with glossy fruit and delicate cream",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Food",
+      "category": "Food",
+      "description": "Original high-quality 3D CGI render: beautiful layered berry cake with glossy fruit and delicate cream",
+      "width": 768,
+      "height": 1024,
+      "sha256": "3cba671a10b152dea602f318800886883a6ad0b1fede22e1d4d7dbad4d689953",
+      "file_size_bytes": 129146,
+      "quality": {
+        "brightness": 143.71,
+        "saturation": 31.85,
+        "sharpness": 1252.74
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726578363
+      }
+    },
+    {
+      "id": 597,
+      "file": "0597.webp",
+      "title": "colorful macarons and pastries in an elegant patisserie display",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Food",
+      "category": "Food",
+      "description": "Original high-quality 3D CGI render: colorful macarons and pastries in an elegant patisserie display",
+      "width": 768,
+      "height": 1024,
+      "sha256": "3e7ae5dcc4123061812dbf5c801020862de271a674a7347fb317f7fc219f8a6a",
+      "file_size_bytes": 95300,
+      "quality": {
+        "brightness": 92.79,
+        "saturation": 58.27,
+        "sharpness": 246.79
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726586282
+      }
+    },
+    {
+      "id": 598,
+      "file": "0598.webp",
+      "title": "fresh citrus fruits, mint leaves and ice in a bright summer still life",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Food",
+      "category": "Food",
+      "description": "Original high-quality 3D CGI render: fresh citrus fruits, mint leaves and ice in a bright summer still life",
+      "width": 768,
+      "height": 1024,
+      "sha256": "973c0b77f245cb272f9e36966b5d278fb89fa30a38acf86d6ff167f93f834f79",
+      "file_size_bytes": 189894,
+      "quality": {
+        "brightness": 128.62,
+        "saturation": 70.14,
+        "sharpness": 969.56
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726594201
+      }
+    },
+    {
+      "id": 599,
+      "file": "0599.webp",
+      "title": "vibrant coral reef with clownfish, sea fans and crystal water",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Underwater",
+      "category": "Underwater",
+      "description": "Original high-quality 3D CGI render: vibrant coral reef with clownfish, sea fans and crystal water",
+      "width": 768,
+      "height": 1024,
+      "sha256": "59793b6b0aef7f992efba1f4451c950409a786227cdcfa7574b8e583c3ec6e01",
+      "file_size_bytes": 164384,
+      "quality": {
+        "brightness": 145.2,
+        "saturation": 53.08,
+        "sharpness": 1660.09
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726602120
+      }
+    },
+    {
+      "id": 600,
+      "file": "0600.webp",
+      "title": "graceful manta ray gliding through luminous deep blue water",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Underwater",
+      "category": "Underwater",
+      "description": "Original high-quality 3D CGI render: graceful manta ray gliding through luminous deep blue water",
+      "width": 768,
+      "height": 1024,
+      "sha256": "4c6ac33f5d131dba7b9d66f5d8e16a8352616cb10f022954da3e12d0d705d5eb",
+      "file_size_bytes": 34388,
+      "quality": {
+        "brightness": 116.33,
+        "saturation": 81.28,
+        "sharpness": 87.24
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726610039
+      }
+    },
+    {
+      "id": 601,
+      "file": "0601.webp",
+      "title": "magical underwater garden with glowing jellyfish and colorful corals",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Underwater",
+      "category": "Underwater",
+      "description": "Original high-quality 3D CGI render: magical underwater garden with glowing jellyfish and colorful corals",
+      "width": 768,
+      "height": 1024,
+      "sha256": "7dc666e0ab699df9d34cb1d1cec47db3b4ebd7c8898308789b515b81acdd62e1",
+      "file_size_bytes": 256912,
+      "quality": {
+        "brightness": 102.78,
+        "saturation": 76.45,
+        "sharpness": 2381.09
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726617958
+      }
+    },
+    {
+      "id": 602,
+      "file": "0602.webp",
+      "title": "dynamic basketball court in a spectacular modern arena, no visible text",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Sports",
+      "category": "Sports",
+      "description": "Original high-quality 3D CGI render: dynamic basketball court in a spectacular modern arena, no visible text",
+      "width": 768,
+      "height": 1024,
+      "sha256": "6e74e322eea958e064a51c446da41264c3cdcf8da4521e47989a64cf015fd9a8",
+      "file_size_bytes": 198226,
+      "quality": {
+        "brightness": 95.46,
+        "saturation": 63.74,
+        "sharpness": 1085.07
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726625877
+      }
+    },
+    {
+      "id": 603,
+      "file": "0603.webp",
+      "title": "professional racing bicycle on a scenic mountain road",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Sports",
+      "category": "Sports",
+      "description": "Original high-quality 3D CGI render: professional racing bicycle on a scenic mountain road",
+      "width": 768,
+      "height": 1024,
+      "sha256": "9f1aa0525783e9f333cd4f702ad31e98eb0b5849a40a6194e22f7e27d5eb5185",
+      "file_size_bytes": 137296,
+      "quality": {
+        "brightness": 134.18,
+        "saturation": 31.34,
+        "sharpness": 1938.57
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726633796
+      }
+    },
+    {
+      "id": 604,
+      "file": "0604.webp",
+      "title": "colorful tennis court surrounded by lush green trees in summer",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Sports",
+      "category": "Sports",
+      "description": "Original high-quality 3D CGI render: colorful tennis court surrounded by lush green trees in summer",
+      "width": 768,
+      "height": 1024,
+      "sha256": "f023f5e19eb2de306930ed7dcf592feb9a9642253228fbccddb6564412ba1d4b",
+      "file_size_bytes": 221672,
+      "quality": {
+        "brightness": 134.74,
+        "saturation": 61.05,
+        "sharpness": 2853.91
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726641715
+      }
+    },
+    {
+      "id": 605,
+      "file": "0605.webp",
+      "title": "cozy winter village with glowing windows and sparkling fresh snow",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Seasonal",
+      "category": "Seasonal",
+      "description": "Original high-quality 3D CGI render: cozy winter village with glowing windows and sparkling fresh snow",
+      "width": 768,
+      "height": 1024,
+      "sha256": "1fd400a2b8e870241173cde2e33e412a156a9fb91aa2c2c20efa4d7c53c67ae7",
+      "file_size_bytes": 195758,
+      "quality": {
+        "brightness": 141.45,
+        "saturation": 35.84,
+        "sharpness": 1981.92
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726649634
+      }
+    },
+    {
+      "id": 606,
+      "file": "0606.webp",
+      "title": "bright spring garden with blossoms, butterflies and a tiny fountain",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Seasonal",
+      "category": "Seasonal",
+      "description": "Original high-quality 3D CGI render: bright spring garden with blossoms, butterflies and a tiny fountain",
+      "width": 768,
+      "height": 1024,
+      "sha256": "07c7d5fd09218f42508e47d6253abaf3ff27245f49e57db6ed81c9c1b160f5d4",
+      "file_size_bytes": 217988,
+      "quality": {
+        "brightness": 123.93,
+        "saturation": 36.3,
+        "sharpness": 2549.91
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726657553
+      }
+    },
+    {
+      "id": 607,
+      "file": "0607.webp",
+      "title": "sunny summer beach with turquoise water and colorful umbrellas",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Seasonal",
+      "category": "Seasonal",
+      "description": "Original high-quality 3D CGI render: sunny summer beach with turquoise water and colorful umbrellas",
+      "width": 768,
+      "height": 1024,
+      "sha256": "974eef7fcee545bf92622df4ea0eeab8115610884c00714c6f9e735829734753",
+      "file_size_bytes": 173670,
+      "quality": {
+        "brightness": 172.37,
+        "saturation": 49.46,
+        "sharpness": 1640.06
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726665472
+      }
+    },
+    {
+      "id": 608,
+      "file": "0608.webp",
+      "title": "golden autumn park with a winding path and falling leaves",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Seasonal",
+      "category": "Seasonal",
+      "description": "Original high-quality 3D CGI render: golden autumn park with a winding path and falling leaves",
+      "width": 768,
+      "height": 1024,
+      "sha256": "181fa106efda04ab127da89818fd9a06ac62ad0dbe19f24cf27003c1a4a7b428",
+      "file_size_bytes": 418030,
+      "quality": {
+        "brightness": 105.93,
+        "saturation": 70.16,
+        "sharpness": 9117.26
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726673391
+      }
+    },
+    {
+      "id": 609,
+      "file": "0609.webp",
+      "title": "surreal 3D still life of luminous glass butterflies and crystal flowers",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Art",
+      "category": "Art",
+      "description": "Original high-quality 3D CGI render: surreal 3D still life of luminous glass butterflies and crystal flowers",
+      "width": 768,
+      "height": 1024,
+      "sha256": "767f4ab441b585ec1d5aa2263a4f5e89a90aee7b6da516d343f69b3c00cbf357",
+      "file_size_bytes": 163858,
+      "quality": {
+        "brightness": 65.15,
+        "saturation": 80.11,
+        "sharpness": 2857.69
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726681310
+      }
+    },
+    {
+      "id": 610,
+      "file": "0610.webp",
+      "title": "beautiful geometric sculpture made of iridescent translucent glass",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Art",
+      "category": "Art",
+      "description": "Original high-quality 3D CGI render: beautiful geometric sculpture made of iridescent translucent glass",
+      "width": 768,
+      "height": 1024,
+      "sha256": "2eafee45f17d227a06fcf5f617299505918261d98ccacd3bddfe0281da863bd9",
+      "file_size_bytes": 115662,
+      "quality": {
+        "brightness": 132.08,
+        "saturation": 31.64,
+        "sharpness": 1772.18
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726689229
+      }
+    },
+    {
+      "id": 611,
+      "file": "0611.webp",
+      "title": "colorful abstract 3D ribbons and polished spheres in a bright gallery",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Art",
+      "category": "Art",
+      "description": "Original high-quality 3D CGI render: colorful abstract 3D ribbons and polished spheres in a bright gallery",
+      "width": 768,
+      "height": 1024,
+      "sha256": "af45c00200222d3193792a1198e03cf9cdbba3c3e811c40f92c0d19fd82189a7",
+      "file_size_bytes": 74212,
+      "quality": {
+        "brightness": 166.62,
+        "saturation": 42.61,
+        "sharpness": 113.19
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726697148
+      }
+    },
+    {
+      "id": 612,
+      "file": "0612.webp",
+      "title": "majestic Bengal tiger walking through a lush tropical jungle, shafts of sunlight",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: majestic Bengal tiger walking through a lush tropical jungle, shafts of sunlight",
+      "width": 768,
+      "height": 1024,
+      "sha256": "d670c658536f0aa9d77b0dc6e2772bdbf416f4dc159593c2761369275e5e73ca",
+      "file_size_bytes": 178168,
+      "quality": {
+        "brightness": 68.78,
+        "saturation": 47.75,
+        "sharpness": 2007.66
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726705067
+      }
+    },
+    {
+      "id": 613,
+      "file": "0613.webp",
+      "title": "adorable red panda sitting on a mossy branch in an enchanted bamboo forest",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: adorable red panda sitting on a mossy branch in an enchanted bamboo forest",
+      "width": 768,
+      "height": 1024,
+      "sha256": "cf09f136452e2977918a089dc8cd287e32f251974ef9f228ea48551c6a356886",
+      "file_size_bytes": 130796,
+      "quality": {
+        "brightness": 99.77,
+        "saturation": 45.45,
+        "sharpness": 1164.65
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726712986
+      }
+    },
+    {
+      "id": 614,
+      "file": "0614.webp",
+      "title": "African elephant family at a sparkling watering hole at golden hour",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: African elephant family at a sparkling watering hole at golden hour",
+      "width": 768,
+      "height": 1024,
+      "sha256": "29770454c53d8d87c7cf1d8d062f06c9d209c116466dcee1447e98e1ac9c3b58",
+      "file_size_bytes": 141510,
+      "quality": {
+        "brightness": 142.34,
+        "saturation": 42.49,
+        "sharpness": 1929.18
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726720905
+      }
+    },
+    {
+      "id": 615,
+      "file": "0615.webp",
+      "title": "playful fox cub in a vivid autumn forest with glowing leaves",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: playful fox cub in a vivid autumn forest with glowing leaves",
+      "width": 768,
+      "height": 1024,
+      "sha256": "7a5077cc76fbd93b3e295ccc8b7eae869125e5e51f37b8aeedee043e2ae2f177",
+      "file_size_bytes": 145678,
+      "quality": {
+        "brightness": 70.11,
+        "saturation": 73.53,
+        "sharpness": 1207.15
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726728824
+      }
+    },
+    {
+      "id": 616,
+      "file": "0616.webp",
+      "title": "colorful macaw parrots perched among tropical flowers",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: colorful macaw parrots perched among tropical flowers",
+      "width": 768,
+      "height": 1024,
+      "sha256": "cbd2c772873a7a8952180176e38039f1aab6440b01d263da8e0c56f0a7355c56",
+      "file_size_bytes": 154244,
+      "quality": {
+        "brightness": 62.5,
+        "saturation": 63.42,
+        "sharpness": 1803.1
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726736743
+      }
+    },
+    {
+      "id": 617,
+      "file": "0617.webp",
+      "title": "snow leopard resting on a dramatic snowy Himalayan ridge",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Animals",
+      "category": "Animals",
+      "description": "Original high-quality 3D CGI render: snow leopard resting on a dramatic snowy Himalayan ridge",
+      "width": 768,
+      "height": 1024,
+      "sha256": "f1fe8c0a51e89a8baab1aeda6c8a0fea297b414022c1676d0cf93ab9946f656b",
+      "file_size_bytes": 152414,
+      "quality": {
+        "brightness": 172.28,
+        "saturation": 35.31,
+        "sharpness": 1165.64
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 726744662
+      }
     }
   ],
   "retained_count": 188,
-  "new_flux_count": 401,
+  "new_flux_count": 429,
   "target_count": 1000
 }

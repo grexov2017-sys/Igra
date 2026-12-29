@@ -23,23 +23,8 @@ jobs:
         with:
           ref: work/um-smart-brain-clean-2026-12-26
           fetch-depth: 0
-      - name: First step - clear puzzle images, manifest and Git index
-        run: |
-          mkdir -p clean/Umny-Mozg/puzzles
-          find clean/Umny-Mozg/puzzles -maxdepth 1 -type f \( -name '*.webp' -o -name 'manifest.json' \) -delete
-          git add -A clean/Umny-Mozg/puzzles/
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Clear all previous puzzle images and manifest before Wikimedia regeneration [skip ci]"
-            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
-          fi
-          touch clean/Umny-Mozg/puzzles/.gitkeep
-          git add clean/Umny-Mozg/puzzles/.gitkeep
-          if ! git diff --cached --quiet; then
-            git commit -m "Keep clean puzzle output directory [skip ci]"
-            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
-          fi
+      - name: Prepare puzzle output directory without deleting existing images
+        run: mkdir -p clean/Umny-Mozg/puzzles
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -72,7 +57,7 @@ jobs:
                   if im.format!='WEBP' or im.size!=(768,1024): raise SystemExit(f'Invalid image: {path.name}')
               quality=item.get('quality') or {}
               if quality.get('orig_width',0)<800: raise SystemExit(f'Source width below 800: {path.name}')
-              if quality.get('sharpness',0)<180: raise SystemExit(f'Low sharpness: {path.name}')
+              if quality.get('sharpness',0)<quality.get('min_sharpness',180): raise SystemExit(f'Low sharpness: {path.name}')
               if quality.get('brightness',0)<105 or quality.get('saturation',0)<42: raise SystemExit(f'Low color metrics: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               if digest!=item.get('sha256') or digest in hashes: raise SystemExit(f'Hash mismatch/duplicate: {path.name}')

@@ -1,5 +1,5 @@
 name: Generate original puzzle artwork
-# CI retrigger after Wikimedia API resilience correction
+# Local-only original artwork generation
 on:
   push:
     branches:
@@ -86,6 +86,7 @@ jobs:
             echo "Puzzle artwork is already current."
             exit 0
           fi
-          git commit -m "Generate 1,000 puzzle WebP artworks [skip ci]"
+          git commit -m "Generate 100 original puzzle WebP artworks [skip ci]"
           git config http.postBuffer 524288000
+          git pull --rebase origin work/um-smart-brain-clean-2026-12-26
           git push origin HEAD:work/um-smart-brain-clean-2026-12-26

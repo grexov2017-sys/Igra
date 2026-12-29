@@ -31,6 +31,8 @@ jobs:
       - name: Validate generator syntax
         run: python -m py_compile .github/scripts/generate_puzzles.py
       - name: Audit duplicates, generate Flux renders, renumber and sync gallery
+        env:
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
         run: python .github/scripts/generate_puzzles.py
       - name: Verify manifest, WebP dimensions and quality
         run: |

@@ -47,7 +47,7 @@ jobs:
           html = pathlib.Path("clean/Umny-Mozg/index.html").read_text(encoding="utf-8")
           if html.lower().count("<script") != html.lower().count("</script"):
               raise SystemExit("Unbalanced script tags")
-          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
           for source in scripts:
               with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
                   file.write(source)

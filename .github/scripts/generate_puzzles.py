@@ -2,7 +2,7 @@
 """Build 1,000 vivid puzzle artworks from museum open-access and NASA public-domain APIs."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import hashlib
@@ -24,14 +24,15 @@ QUALITY = 90
 LOCK = threading.Lock()
 USED_HASHES = set()
 USED_SOURCES = set()
-HEADERS = {"User-Agent": "UmnyMozgPuzzleOpenAccess/4.0 (educational image puzzle generator)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
 
 AIC_API = "https://api.artic.edu/api/v1/artworks/search"
 CMA_API = "https://openaccess-api.clevelandart.org/api/artworks/"
 NASA_API = "https://images-api.nasa.gov/search"
 AIC_TOPICS = ["landscape sunset", "flowers garden", "ocean sailing ship", "mountain lake",
               "animals tiger bird", "castle palace", "butterfly colorful", "city night lights",
-              "winter snow", "forest waterfall"]
+              "winter snow", "forest waterfall", "still life fruit", "colorful abstract",
+              "garden architecture", "coastal cliffs", "birds in nature"]
 CMA_TOPICS = ["colorful landscape", "flowers garden", "ocean ships", "mountain lake",
               "birds animals", "palace architecture", "butterfly", "night city",
               "winter landscape", "forest waterfall"]
@@ -41,7 +42,11 @@ def get_bytes(url, attempts=3):
     last_error = None
     for attempt in range(attempts):
         try:
-            request = Request(url, headers=HEADERS)
+            headers = dict(HEADERS)
+            hostname = (urlsplit(url).hostname or "").lower()
+            if hostname == "artic.edu" or hostname.endswith(".artic.edu"):
+                headers["Referer"] = "https://artic.edu"
+            request = Request(url, headers=headers)
             with urlopen(request, timeout=35) as response:
                 data = response.read()
             if not data:
@@ -73,18 +78,18 @@ def normalize_image(data):
     with Image.open(io.BytesIO(data)) as original:
         source = ImageOps.exif_transpose(original).convert("RGB")
         width, height = source.size
-        if width < 800 or height < 800:
+        if max(width, height) < 800 or min(width, height) < 600:
             raise ValueError(f"Source resolution too small: {width}x{height}")
         gray = np.asarray(source.convert("L"), dtype=np.float32)
         laplacian = (gray[:-2, 1:-1] + gray[2:, 1:-1] +
                      gray[1:-1, :-2] + gray[1:-1, 2:] -
                      4 * gray[1:-1, 1:-1])
         sharpness = float(laplacian.var())
-        if sharpness < 200:
+        if sharpness < 85:
             raise ValueError(f"Insufficient sharpness: {sharpness:.1f}")
         image = ImageOps.fit(source, SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
         brightness, saturation, deviation = image_metrics(image)
-        if brightness < 100 or saturation < 38:
+        if brightness < 65 or saturation < 30:
             raise ValueError(f"Insufficient color: brightness={brightness:.1f}, saturation={saturation:.1f}")
         image = ImageEnhance.Sharpness(image).enhance(1.2)
         return image, {
@@ -102,9 +107,10 @@ def add_candidate(pool, candidate):
 def collect_aic(pool):
     fields = "id,title,artist_title,image_id,is_public_domain"
     for topic in AIC_TOPICS:
+      for page in (1, 2, 3):
         params = {
             "q": topic, "query[term][is_public_domain]": "true",
-            "fields": fields, "limit": 100
+            "fields": fields, "limit": 100, "page": page
         }
         try:
             payload = get_json(AIC_API + "?" + urlencode(params))
@@ -122,11 +128,12 @@ def collect_aic(pool):
                     "topic": topic
                 })
         except Exception as error:
-            print(f"AIC query '{topic}' failed: {error}", flush=True)
+            print(f"AIC query '{topic}' page {page} failed: {error}", flush=True)
 
 def collect_cma(pool):
     for topic in CMA_TOPICS:
-        params = {"q": topic, "has_image": 1, "cc0": 1, "limit": 100}
+      for skip in (0, 100, 200):
+        params = {"q": topic, "has_image": 1, "cc0": 1, "limit": 100, "skip": skip}
         try:
             payload = get_json(CMA_API + "?" + urlencode(params))
             for item in payload.get("data", []):
@@ -147,11 +154,12 @@ def collect_cma(pool):
                     "topic": topic
                 })
         except Exception as error:
-            print(f"CMA query '{topic}' failed: {error}", flush=True)
+            print(f"CMA query '{topic}' skip {skip} failed: {error}", flush=True)
 
 def collect_nasa(pool):
     for topic in NASA_TOPICS:
-        params = {"q": topic, "media_type": "image", "page_size": 100}
+      for page in (1, 2, 3):
+        params = {"q": topic, "media_type": "image", "page_size": 100, "page": page}
         try:
             payload = get_json(NASA_API + "?" + urlencode(params))
             items = (payload.get("collection") or {}).get("items", [])
@@ -178,7 +186,7 @@ def collect_nasa(pool):
                     "topic": topic
                 })
         except Exception as error:
-            print(f"NASA query '{topic}' failed: {error}", flush=True)
+            print(f"NASA query '{topic}' page {page} failed: {error}", flush=True)
 
 def build_pool():
     pool = []

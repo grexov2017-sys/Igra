@@ -1,5 +1,5 @@
 name: Generate 1000 Wikimedia Quality Photo puzzles
-# Re-run after Commons search query correction
+# Re-run after Commons busy-response backoff correction
 on:
   push:
     branches:

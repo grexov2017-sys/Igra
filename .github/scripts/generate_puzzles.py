@@ -131,7 +131,7 @@ def clean_text(value):
 
 def blocked(candidate):
     text = " ".join((candidate.get("filename",""),candidate.get("title",""),candidate.get("description",""))).lower()
-    return any(re.search(r"\\b" + re.escape(word) + r"\\b", text) for word in STOP_WORDS)
+    return any(re.search(r"\b" + re.escape(word) + r"\b", text) for word in STOP_WORDS)
 
 def candidate_from_page(page, topic, fallback=False):
     infos = page.get("imageinfo") or []

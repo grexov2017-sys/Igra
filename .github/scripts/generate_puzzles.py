@@ -150,6 +150,8 @@ def candidate_from_page(page, topic):
         return None
     meta = info.get("extmetadata") or {}
     title = page.get("title", "").replace("File:", "")
+    if not title.lower().endswith((".jpg", ".jpeg")):
+        return None
     description = clean_text((meta.get("ImageDescription") or {}).get("value", ""))
     item = {
         "filename": title, "title": title, "description": description,

@@ -336,15 +336,15 @@ def normalize_image(data, source_width):
         original.load()
         if source_width < 800 or original.width < 800:
             raise ValueError(f"Source width below 800: {original.width}")
-        sharp, bright, sat = image_metrics(original)
+        image = ImageOps.fit(original.convert("RGB"), SIZE, method=Image.Resampling.LANCZOS, centering=(0.5,0.5))
+        image = ImageEnhance.Sharpness(image).enhance(1.15)
+        sharp, bright, sat = image_metrics(image)
         if sharp < 220:
             raise ValueError(f"Insufficient center sharpness: {sharp:.1f} (minimum 220)")
         if bright < 110:
             raise ValueError(f"Insufficient brightness: {bright:.1f} (minimum 110)")
         if sat < 45:
             raise ValueError(f"Insufficient saturation: {sat:.1f} (minimum 45)")
-        image = ImageOps.fit(original.convert("RGB"), SIZE, method=Image.Resampling.LANCZOS, centering=(0.5,0.5))
-        image = ImageEnhance.Sharpness(image).enhance(1.15)
         return image, {"orig_width":source_width,"download_width":original.width,"download_height":original.height,
                        "center_lap_var":round(sharp,2),"sharpness":round(sharp,2),"min_sharpness":220,
                        "brightness":round(bright,2),"saturation":round(sat,2)}
@@ -413,6 +413,10 @@ def audit_existing():
                     removed.append((path.name, "invalid WebP dimensions/format"))
                     continue
                 metadata += " " + " ".join(str(key) + " " + str(value) for key, value in image.info.items())
+                try:
+                    metadata += " " + str(image.getexif())
+                except Exception:
+                    pass
                 sharp = center_lap_var(image)
             size_bytes = path.stat().st_size
         except Exception as error:

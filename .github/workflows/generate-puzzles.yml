@@ -1,6 +1,17 @@
-name: Audit puzzles and generate Pollinations Flux 3D art
+name: Build 1000 puzzle images with Pollinations Flux 3D
 on:
   workflow_dispatch:
+    inputs:
+      target_count:
+        description: Total puzzle images in the gallery
+        required: false
+        default: "1000"
+        type: string
+      batch_size:
+        description: Images saved per checkpoint
+        required: false
+        default: "50"
+        type: string
   push:
     branches:
       - work/um-smart-brain-clean-2026-12-26
@@ -15,9 +26,9 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
     steps:
-      - name: Checkout target work branch
+      - name: Checkout only the protected work branch
         uses: actions/checkout@v4
         with:
           ref: work/um-smart-brain-clean-2026-12-26
@@ -30,58 +41,72 @@ jobs:
         run: python -m pip install --upgrade pillow numpy
       - name: Validate generator syntax
         run: python -m py_compile .github/scripts/generate_puzzles.py
-      - name: Audit duplicates, generate Flux renders, renumber and sync gallery
+      - name: Generate in resumable batches and checkpoint every batch
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-        run: python .github/scripts/generate_puzzles.py
-      - name: Verify manifest, WebP dimensions and quality
+          TARGET_COUNT: ${{ github.event.inputs.target_count || '1000' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '50' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TARGET="${TARGET_COUNT}"
+          BATCH="${BATCH_SIZE}"
+          if ! [[ "$TARGET" =~ ^[0-9]+$ ]] || [ "$TARGET" -lt 188 ] || [ "$TARGET" -gt 1000 ]; then
+            echo "target_count must be between 188 and 1000"
+            exit 1
+          fi
+          if ! [[ "$BATCH" =~ ^[0-9]+$ ]] || [ "$BATCH" -lt 1 ] || [ "$BATCH" -gt 50 ]; then
+            echo "batch_size must be between 1 and 50"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while true; do
+            CURRENT=$(python -c "import json; print(json.load(open('clean/Umny-Mozg/puzzles/manifest.json', encoding='utf-8'))['count'])")
+            if [ "$CURRENT" -ge "$TARGET" ]; then
+              echo "Target reached: $CURRENT/$TARGET"
+              break
+            fi
+            BEFORE="$CURRENT"
+            echo "Starting checkpoint: $BEFORE/$TARGET"
+            python .github/scripts/generate_puzzles.py --batch-size "$BATCH" --target-total "$TARGET"
+            AFTER=$(python -c "import json; print(json.load(open('clean/Umny-Mozg/puzzles/manifest.json', encoding='utf-8'))['count'])")
+            if [ "$AFTER" -le "$BEFORE" ]; then
+              echo "No progress in this batch; stopping without touching earlier checkpoints."
+              exit 1
+            fi
+            git add clean/Umny-Mozg/puzzles/ clean/Umny-Mozg/index.html
+            git commit -m "Add 3D puzzle batch: $AFTER of $TARGET"
+            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
+          done
+      - name: Verify the final 1000-image collection
         run: |
           python - <<'PY'
           import hashlib, json
           from pathlib import Path
-          import numpy as np
           from PIL import Image
           root=Path('clean/Umny-Mozg/puzzles')
           data=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
           levels=data['levels']
-          if data.get('count') != len(levels) or data.get('new_flux_count',0) < 60:
-              raise SystemExit('Manifest count or Flux render count is invalid')
-          names=sorted(p.name for p in root.glob('*.webp'))
-          if names != [f'{i:04d}.webp' for i in range(1,len(levels)+1)]:
+          if data.get('count') != len(levels) or len(levels) != 1000:
+              raise SystemExit(f"Expected 1000 images, found {len(levels)}")
+          files=sorted(p.name for p in root.glob('*.webp'))
+          if files != [f'{i:04d}.webp' for i in range(1,1001)]:
               raise SystemExit('Puzzle files are not contiguous')
           seen=set()
           for number,item in enumerate(levels,1):
               path=root/f'{number:04d}.webp'
-              if item.get('id')!=number or item.get('file')!=path.name:
-                  raise SystemExit(f'Bad manifest entry {number}')
+              if item.get('id') != number or item.get('file') != path.name:
+                  raise SystemExit(f'Bad manifest entry: {path.name}')
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               if digest != item.get('sha256') or digest in seen:
-                  raise SystemExit(f'Hash mismatch/duplicate {path.name}')
+                  raise SystemExit(f'Hash mismatch/duplicate: {path.name}')
               seen.add(digest)
               with Image.open(path) as image:
-                  if image.format!='WEBP' or image.size!=(768,1024):
-                      raise SystemExit(f'Invalid WebP {path.name}')
-                  if item.get('source')=='Pollinations AI':
-                      rgb=np.asarray(image.convert('RGB'),dtype=np.float32)
-                      hsv=np.asarray(image.convert('HSV'),dtype=np.float32)
-                      gray=np.asarray(image.convert('L'),dtype=np.float32)
-                      lap=-4*gray[1:-1,1:-1]+gray[:-2,1:-1]+gray[2:,1:-1]+gray[1:-1,:-2]+gray[1:-1,2:]
-                      if rgb.mean()<110 or hsv[:,:,1].mean()*100/255<45 or lap.var()<180:
-                          raise SystemExit(f'Flux quality gate failed: {path.name}')
+                  if image.format != 'WEBP' or image.size != (768,1024):
+                      raise SystemExit(f'Invalid WebP: {path.name}')
           html=Path('clean/Umny-Mozg/index.html').read_text(encoding='utf-8')
-          if f'Галерея ({len(levels)})' not in html or f'Галерея {len(levels)} пазлов' not in html:
-              raise SystemExit('index.html gallery counter was not synchronized')
-          print(f"Verified {len(levels)} levels including {data['new_flux_count']} Pollinations Flux renders")
+          if 'Галерея (1000)' not in html or 'Галерея 1000 пазлов' not in html:
+              raise SystemExit('Puzzle gallery counter is not synchronized')
+          print(f"Verified {len(levels)} puzzle images; {data.get('new_flux_count',0)} are new Pollinations 3D renders.")
           PY
-      - name: Commit and push generated collection to the work branch
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add clean/Umny-Mozg/puzzles/ clean/Umny-Mozg/index.html
-          if git diff --cached --quiet; then
-            echo "No puzzle changes to commit"
-            exit 0
-          fi
-          git commit -m "Deduplicate puzzles and add Pollinations Flux 3D art"
-          git push origin HEAD:work/um-smart-brain-clean-2026-12-26

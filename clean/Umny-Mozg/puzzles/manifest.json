@@ -1,14 +1,14 @@
 {
-  "version": 19,
+  "version": 20,
   "width": 768,
   "height": 1024,
   "format": "webp",
   "quality": 90,
-  "count": 338,
+  "count": 339,
   "generation": "Existing committed images preserved + unique Pollinations Flux 3D category artwork",
   "topic_ranges": {
     "Existing audited photos": "0001-0188",
-    "Pollinations Flux 3D": "0289-0338"
+    "Pollinations Flux 3D": "0339-0339"
   },
   "levels": [
     {
@@ -9436,9 +9436,38 @@
         "nologo": true,
         "seed": 321878985
       }
+    },
+    {
+      "id": 339,
+      "file": "0339.webp",
+      "title": "cozy winter village with glowing windows and sparkling fresh snow",
+      "author": "Pollinations AI (Flux)",
+      "source": "Pollinations AI",
+      "topic": "Seasonal",
+      "category": "Seasonal",
+      "description": "Original high-quality 3D CGI render: cozy winter village with glowing windows and sparkling fresh snow",
+      "width": 768,
+      "height": 1024,
+      "sha256": "5ee4f1fa45a694302243a055b0aca333e5f64c6b05a39cfb5de7d7e3c5edd50e",
+      "file_size_bytes": 217102,
+      "quality": {
+        "brightness": 77.52,
+        "saturation": 68.53,
+        "sharpness": 1419.5
+      },
+      "generation_model": "flux",
+      "generation_parameters": {
+        "model": "flux",
+        "width": 768,
+        "height": 1024,
+        "quality": 90,
+        "enhance": true,
+        "nologo": true,
+        "seed": 720988666
+      }
     }
   ],
   "retained_count": 188,
-  "new_flux_count": 150,
+  "new_flux_count": 151,
   "target_count": 1000
 }

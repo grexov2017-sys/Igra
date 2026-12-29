@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-import hashlib, io, json, re, time, unicodedata
+import hashlib, io, json, os, re, time, unicodedata
 import numpy as np
 from PIL import Image, ImageOps
 
@@ -40,7 +40,12 @@ HEADERS = {"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chro
  "Accept":"image/avif,image/webp,image/png,image/*,*/*;q=0.8"}
 
 def fetch_image(url):
- with urlopen(Request(url,headers=HEADERS),timeout=REQUEST_TIMEOUT) as response:
+ headers=dict(HEADERS)
+ api_key=os.environ.get("POLLINATIONS_API_KEY","").strip()
+ if not api_key:
+  raise RuntimeError("Missing GitHub Actions secret POLLINATIONS_API_KEY; create a server-side key at https://enter.pollinations.ai and add it to repository Actions secrets.")
+ headers["Authorization"]="Bearer "+api_key
+ with urlopen(Request(url,headers=headers),timeout=REQUEST_TIMEOUT) as response:
   return response.read()
 
 def sharpness(image):
@@ -126,7 +131,7 @@ def audit(manifest):
 def generate_one(index):
  prompt=SCENES[index%len(SCENES)]+", "+STYLE
  seed=20261229+index*7919
- url="https://image.pollinations.ai/prompt/"+quote(prompt,safe="")+f"?model=flux&width=768&height=1024&seed={seed}&enhance=true&nologo=true"
+ url="https://gen.pollinations.ai/image/"+quote(prompt,safe="")+f"?model=flux&width=768&height=1024&seed={seed}&enhance=true&nologo=true"
  data=fetch_image(url)
  with Image.open(io.BytesIO(data)) as src:
   src.load()
@@ -147,6 +152,8 @@ def generate_one(index):
   "width":768,"height":1024,"quality":90}}
 
 def generate(existing_hashes):
+ if not os.environ.get("POLLINATIONS_API_KEY","").strip():
+  raise RuntimeError("Pollinations now requires an API key: add repository secret POLLINATIONS_API_KEY (https://enter.pollinations.ai) before running this workflow.")
  start=time.monotonic()
  accepted=[]
  hashes=list(existing_hashes)

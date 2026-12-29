@@ -74,7 +74,7 @@ def request_bytes(url, timeout=45, attempts=4):
 
 def get_json(url):
     last_error = None
-    for attempt in range(6):
+    for attempt in range(4):
         payload = json.loads(request_bytes(url).decode("utf-8"))
         api_error = payload.get("error")
         if not api_error:
@@ -82,8 +82,8 @@ def get_json(url):
         last_error = api_error
         if api_error.get("code") not in ("cirrussearch-too-busy-error", "maxlag"):
             raise RuntimeError(f"Wikimedia API error: {api_error}")
-        delay = min(120, 10 * (attempt + 1))
-        print(f"Wikimedia search busy; retry {attempt + 1}/6 in {delay}s", flush=True)
+        delay = 5 * (attempt + 1)
+        print(f"Wikimedia search busy; retry {attempt + 1}/4 in {delay}s", flush=True)
         time.sleep(delay)
     raise RuntimeError(f"Wikimedia API remained busy: {last_error}")
 
@@ -123,7 +123,7 @@ def collect_topic(name, query):
     for page_number in range(15):
         params = {
             "action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
-            "gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata",
+            "gsrlimit":50,"prop":"imageinfo","iiprop":"url|size|extmetadata",
             "iiurlwidth":960,"format":"json","formatversion":2
         }
         params.update(continuation)
@@ -148,7 +148,7 @@ def collect_category_fallback():
         params = {
             "action":"query","generator":"categorymembers",
             "gcmtitle":"Category:Quality images","gcmtype":"file","gcmlimit":500,
-            "prop":"imageinfo","iiprop":"url|extmetadata",
+            "prop":"imageinfo","iiprop":"url|size|extmetadata",
             "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
             "iiurlwidth":960,"format":"json","formatversion":2
         }

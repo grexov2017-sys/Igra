@@ -13,80 +13,69 @@ from PIL import Image, ImageEnhance, ImageOps
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
 SIZE = (768, 1024)
-COUNT = 1000
+COUNT = 650
 WORKERS = 2
 QUALITY = 90
-REQUEST_PAUSE = 0.7
+REQUEST_PAUSE = 0.8
 USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
 API = "https://commons.wikimedia.org/w/api.php"
-CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v4.json")
+CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v5.json")
 TOPICS = [
-    ("Nature", 'incategory:"Quality_images" waterfall mountain lake sunset forest'),
-    ("Animals", 'incategory:"Quality_images" tiger cat dog horse fox deer'),
-    ("Cities", 'incategory:"Quality_images" city skyline bridge architecture night'),
-    ("Food", 'incategory:"Quality_images" fruits berries cake pastry dish food'),
-    ("Insects", 'incategory:"Quality_images" butterfly dragonfly ladybug beetle flower'),
-    ("Ships", 'incategory:"Quality_images" sailing ship yacht boat harbor sea'),
-    ("Transport", 'incategory:"Quality_images" sports car locomotive train airplane helicopter'),
+    ("Cities", 'incategory:"Quality_images" skyline bridge palace cathedral evening lights'),
+    ("Food", 'incategory:"Quality_images" fruits berries cake dessert pastry coffee'),
+    ("Insects", 'incategory:"Quality_images" butterfly blossom orchid tulip garden'),
+    ("Ships", 'incategory:"Quality_images" sailboat yacht harbor lighthouse coast'),
+    ("Transport", 'incategory:"Quality_images" locomotive train sports car vintage car aircraft'),
 ]
-STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
+STOP_WORDS = (
+    "dead","skeleton","bones","carcass","remains","blood","skull","fossil","corpse","grave",
+    "manuscript","book","page","document","diagram","portrait","people","meeting",
+    "injury","wound","medical","decay","roadkill","prey","hunt","rotting","mud","dirt",
+    "cemetery","ruin","trash","garbage","folio","text","letter","certificate","map","chart",
+    "logo","engineer","laboratory","office"
+)
+AUDIT_STOP_WORDS = STOP_WORDS
 TOPIC_CATEGORIES = {
-    "Nature": (
-        "Category:Quality images of landscapes",
-        "Category:Quality images of waterfalls",
-        "Category:Quality images of lakes",
-        "Category:Quality images of rivers",
-        "Category:Quality images of flowers",
-        "Category:Quality images of trees",
-        "Category:Quality images of forests",
-        "Category:Quality images of mountains"
-    ),
-    "Animals": (
-        "Category:Quality images of animals",
-        "Category:Quality images of mammals",
-        "Category:Quality images of mammals by country",
-        "Category:Quality images of animals by country"
-    ),
     "Cities": (
         "Category:Quality images of architecture",
         "Category:Quality images of cityscapes",
-        "Category:Quality images by city"
+        "Category:Quality images of bridges",
+        "Category:Quality images of palaces",
+        "Category:Quality images of cathedrals"
     ),
     "Food": (
         "Category:Quality images of food",
         "Category:Quality images of fruit, berries, seeds etc",
-        "Category:Quality still-life photographs"
+        "Category:Quality still-life photographs",
+        "Category:Quality images of desserts"
     ),
     "Insects": (
         "Category:Quality images of insects",
         "Category:Quality images of Lepidoptera",
-        "Category:Quality images from Wiki Loves Butterfly",
-        "Category:Quality images of Diptera",
-        "Category:Quality images of Hemiptera",
-        "Category:Quality images of Hymenoptera",
-        "Category:Quality images of Orthoptera"
+        "Category:Quality images of butterflies",
+        "Category:Quality images of flowers",
+        "Category:Quality images of orchids"
     ),
     "Ships": (
         "Category:Quality images of ships",
         "Category:Quality images of boats",
-        "Category:Quality images of naval ships"
+        "Category:Quality images of sailing ships",
+        "Category:Quality images of lighthouses"
     ),
     "Transport": (
         "Category:Quality images of vehicles",
         "Category:Quality images of road vehicles",
         "Category:Quality images of aircraft",
-        "Category:Quality images of airplanes",
-        "Category:Quality images of helicopters"
+        "Category:Quality images of trains",
+        "Category:Quality images of locomotives"
     )
 }
 TOPIC_TERMS = {
-    "Nature": ("waterfall","mountain","lake","sunset","forest","river","landscape","glacier","volcano","coast","nature"),
-    "Animals": ("tiger","cat","dog","horse","fox","deer","bird","wolf","lion","elephant","mammal","wildlife"),
-    "Cities": ("cityscape","skyline","city","bridge","architecture","night","urban","street","skyscraper"),
-    "Food": ("fruit","fruits","berry","berries","cake","pastry","dish","food","bread","pizza","vegetable"),
-    "Insects": ("butterfly","dragonfly","ladybug","ladybird","beetle","insect","moth","bee","wasp","ant"),
-    "Ships": ("sailing","ship","yacht","boat","harbor","harbour","vessel","cruise","frigate","submarine"),
-    "Transport": ("sports car","car","locomotive","train","airplane","helicopter","truck","tram","bus","motorcycle","vehicle")
+    "Cities": ("skyline","bridge","palace","cathedral","cityscape","architecture","city","urban","street","skyscraper"),
+    "Food": ("fruit","fruits","berry","berries","cake","dessert","pastry","coffee","food","bread","pizza"),
+    "Insects": ("butterfly","butterflies","blossom","orchid","tulip","garden","flower","insect","moth"),
+    "Ships": ("sailboat","sailing","yacht","harbor","harbour","lighthouse","coast","ship","boat","vessel"),
+    "Transport": ("locomotive","train","sports car","vintage car","aircraft","car","airplane","helicopter","vehicle")
 }
 LOCK = threading.Lock()
 REQUEST_LOCK = threading.Lock()

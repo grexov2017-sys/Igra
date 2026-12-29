@@ -1,17 +1,12 @@
 #!/usr/bin/env python3
-"""Build 1,000 vivid puzzle artworks from museum open-access and NASA public-domain APIs."""
+"""Generate 1,000 vivid, focused photographic puzzles from Wikimedia Commons Quality images."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit, quote
+from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError
-import hashlib
-import io
-import json
-import random
-import threading
-import time
-
+from urllib.error import HTTPError, URLError
+from html import unescape
+import hashlib, io, json, re, threading, time
 import numpy as np
 from PIL import Image, ImageEnhance, ImageOps
 
@@ -19,269 +14,248 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "clean" / "Umny-Mozg" / "puzzles"
 SIZE = (768, 1024)
 COUNT = 1000
-WORKERS = 3
+WORKERS = 2
 QUALITY = 90
+REQUEST_PAUSE = 0.7
+USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
+API = "https://commons.wikimedia.org/w/api.php"
+CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v3.json")
+TOPICS = [
+    ("Nature", 'incategory:"Quality_images" waterfall mountain lake sunset forest'),
+    ("Animals", 'incategory:"Quality_images" tiger cat dog horse fox deer'),
+    ("Cities", 'incategory:"Quality_images" city skyline bridge architecture night'),
+    ("Food", 'incategory:"Quality_images" fruits berries cake pastry dish food'),
+    ("Insects", 'incategory:"Quality_images" butterfly dragonfly ladybug beetle flower'),
+    ("Ships", 'incategory:"Quality_images" sailing ship yacht boat harbor sea'),
+    ("Transport", 'incategory:"Quality_images" sports car locomotive train airplane helicopter'),
+]
+STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
 LOCK = threading.Lock()
+REQUEST_LOCK = threading.Lock()
+LAST_REQUEST = 0.0
 USED_HASHES = set()
 USED_SOURCES = set()
-HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
+CURSORS = {}
 
-AIC_API = "https://api.artic.edu/api/v1/artworks/search"
-CMA_API = "https://openaccess-api.clevelandart.org/api/artworks/"
-NASA_API = "https://images-api.nasa.gov/search"
-AIC_TOPICS = ["landscape sunset", "flowers garden", "ocean sailing ship", "mountain lake",
-              "animals tiger bird", "castle palace", "butterfly colorful", "city night lights",
-              "winter snow", "forest waterfall", "still life fruit", "colorful abstract",
-              "garden architecture", "coastal cliffs", "birds in nature"]
-CMA_TOPICS = ["colorful landscape", "flowers garden", "ocean ships", "mountain lake",
-              "birds animals", "palace architecture", "butterfly", "night city",
-              "winter landscape", "forest waterfall", "portraits", "still life",
-              "sculpture", "ceramics pottery", "textiles patterns", "musical instruments",
-              "mythology", "Japanese prints", "ancient artifacts", "botanical illustration"]
-NASA_TOPICS = ["nebula", "galaxy", "saturn", "aurora earth", "supernova", "jupiter"]
-
-def get_bytes(url, attempts=3):
-    last_error = None
+def request_bytes(url, timeout=45, attempts=4):
+    global LAST_REQUEST
+    error_last = None
     for attempt in range(attempts):
+        with REQUEST_LOCK:
+            delay = REQUEST_PAUSE - (time.monotonic() - LAST_REQUEST)
+            if delay > 0:
+                time.sleep(delay)
+            LAST_REQUEST = time.monotonic()
+        req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/*,*/*;q=0.8"})
         try:
-            headers = dict(HEADERS)
-            hostname = (urlsplit(url).hostname or "").lower()
-            if hostname == "artic.edu" or hostname.endswith(".artic.edu"):
-                headers["Referer"] = "https://artic.edu"
-            request = Request(url, headers=headers)
-            with urlopen(request, timeout=35) as response:
-                data = response.read()
-            if not data:
-                raise ValueError("Empty HTTP response")
-            return data
+            with urlopen(req, timeout=timeout) as response:
+                return response.read()
         except HTTPError as error:
-            last_error = error
-            if error.code not in (408, 429, 500, 502, 503, 504):
+            error_last = error
+            if error.code not in (429, 500, 502, 503, 504):
                 raise
-            delay = min(12, 2 ** attempt + random.random())
-            print(f"HTTP {error.code} from source; short retry in {delay:.1f}s", flush=True)
+            retry = error.headers.get("Retry-After")
+            delay = min(30.0, float(retry)) if retry and retry.isdigit() else min(20.0, 2 ** attempt)
+            print(f"HTTP {error.code}; retrying after {delay:.1f}s", flush=True)
             time.sleep(delay)
-        except Exception as error:
-            last_error = error
-            time.sleep(min(8, 1 + attempt * 2))
-    raise RuntimeError(f"Request failed after bounded retries: {last_error}")
+        except (URLError, TimeoutError, OSError) as error:
+            error_last = error
+            time.sleep(min(15.0, 2 ** attempt))
+    raise RuntimeError(f"Request failed after {attempts} attempts: {error_last}")
 
-def get_json(url, attempts=3):
-    return json.loads(get_bytes(url, attempts).decode("utf-8"))
+def get_json(url):
+    return json.loads(request_bytes(url).decode("utf-8"))
+
+def clean_text(value):
+    value = unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    return re.sub(r"\s+", " ", value).strip()
+
+def blocked(candidate):
+    text = " ".join((candidate.get("filename",""),candidate.get("title",""),candidate.get("description",""))).lower()
+    return any(word in text for word in STOP_WORDS)
+
+def candidate_from_page(page, topic):
+    infos = page.get("imageinfo") or []
+    if not infos:
+        return None
+    info = infos[0]
+    width, height = int(info.get("width") or 0), int(info.get("height") or 0)
+    thumb = info.get("thumburl")
+    if not thumb or width < 800:
+        return None
+    meta = info.get("extmetadata") or {}
+    title = page.get("title", "").replace("File:", "")
+    description = clean_text((meta.get("ImageDescription") or {}).get("value", ""))
+    item = {
+        "filename": title, "title": title, "description": description,
+        "url": thumb,
+        "page": "https://commons.wikimedia.org/wiki/" + quote(page.get("title","").replace(" ","_"), safe=":_"),
+        "author": clean_text((meta.get("Artist") or {}).get("value", "")) or clean_text((meta.get("Credit") or {}).get("value", "")) or "Author not credited",
+        "license": clean_text((meta.get("LicenseShortName") or {}).get("value", "")) or "See Wikimedia Commons file page",
+        "license_url": clean_text((meta.get("LicenseUrl") or {}).get("value", "")),
+        "width": width, "height": height, "topic": topic
+    }
+    return None if blocked(item) else item
+
+def collect_topic(name, query):
+    found, seen, continuation = [], set(), {}
+    for page_number in range(15):
+        params = {
+            "action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
+            "gsrlimit":50,"prop":"imageinfo","iiprop":"url|size|extmetadata",
+            "iiurlwidth":960,"format":"json","formatversion":2
+        }
+        params.update(continuation)
+        payload = get_json(API + "?" + urlencode(params))
+        pages = (payload.get("query") or {}).get("pages") or []
+        for page in pages:
+            item = candidate_from_page(page, name)
+            if item and item["page"] not in seen:
+                seen.add(item["page"])
+                found.append(item)
+        continuation = payload.get("continue") or {}
+        if not continuation or not pages:
+            break
+    print(f"{name}: {len(found)} eligible Quality_images candidates", flush=True)
+    return found
+
+def build_pools():
+    if CACHE.is_file():
+        try:
+            cached = json.loads(CACHE.read_text(encoding="utf-8"))
+            if cached.get("version") == 3 and all(cached.get(name) for name,_ in TOPICS):
+                print("Using cached Wikimedia candidate pool", flush=True)
+                return cached
+        except (ValueError, OSError):
+            pass
+    pools = {}
+    for name, query in TOPICS:
+        try:
+            pools[name] = collect_topic(name, query)
+        except Exception as error:
+            print(f"Search failed for {name}: {error}", flush=True)
+            pools[name] = []
+    if not any(pools.values()):
+        raise RuntimeError("Wikimedia Commons returned no eligible Quality_images candidates")
+    CACHE.write_text(json.dumps({"version":3, **pools}, ensure_ascii=False), encoding="utf-8")
+    return pools
 
 def image_metrics(image):
-    pixels = np.asarray(image.convert("RGB"), dtype=np.float32)
-    high, low = pixels.max(axis=2), pixels.min(axis=2)
-    brightness = float(pixels.mean())
-    saturation = float(np.mean((high - low) / np.maximum(high, 1.0)) * 255.0)
-    return brightness, saturation, float(pixels.std())
+    sample = image.convert("RGB")
+    sample.thumbnail((960,960))
+    rgb = np.asarray(sample, dtype=np.float32)
+    gray = rgb.mean(axis=2)
+    lap = -4.0*gray[1:-1,1:-1] + gray[:-2,1:-1] + gray[2:,1:-1] + gray[1:-1,:-2] + gray[1:-1,2:]
+    sharpness = float(lap.var())
+    brightness = float(gray.mean())
+    hsv = np.asarray(sample.convert("HSV"), dtype=np.float32)
+    saturation = float(hsv[:,:,1].mean()*100.0/255.0)
+    return sharpness, brightness, saturation
 
-def normalize_image(data):
+def normalize_image(data, source_width):
     with Image.open(io.BytesIO(data)) as original:
-        source = ImageOps.exif_transpose(original).convert("RGB")
-        width, height = source.size
-        if max(width, height) < 800 or min(width, height) < 600:
-            raise ValueError(f"Source resolution too small: {width}x{height}")
-        gray = np.asarray(source.convert("L"), dtype=np.float32)
-        laplacian = (gray[:-2, 1:-1] + gray[2:, 1:-1] +
-                     gray[1:-1, :-2] + gray[1:-1, 2:] -
-                     4 * gray[1:-1, 1:-1])
-        sharpness = float(laplacian.var())
-        if sharpness < 85:
-            raise ValueError(f"Insufficient sharpness: {sharpness:.1f}")
-        image = ImageOps.fit(source, SIZE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
-        brightness, saturation, deviation = image_metrics(image)
-        if brightness < 65 or saturation < 30:
-            raise ValueError(f"Insufficient color: brightness={brightness:.1f}, saturation={saturation:.1f}")
-        image = ImageEnhance.Sharpness(image).enhance(1.2)
-        return image, {
-            "orig_width": width, "orig_height": height,
-            "sharpness": round(sharpness, 2),
-            "brightness": round(brightness, 2),
-            "saturation": round(saturation, 2),
-            "std": round(deviation, 2)
-        }
+        original.load()
+        if source_width < 800 or original.width < 800:
+            raise ValueError(f"Source width below 800: {original.width}")
+        sharp, bright, sat = image_metrics(original)
+        if sharp < 180:
+            raise ValueError(f"Insufficient sharpness: {sharp:.1f}")
+        if bright < 105:
+            raise ValueError(f"Insufficient brightness: {bright:.1f}")
+        if sat < 42:
+            raise ValueError(f"Insufficient saturation: {sat:.1f}")
+        image = ImageOps.fit(original.convert("RGB"), SIZE, method=Image.Resampling.LANCZOS, centering=(0.5,0.5))
+        image = ImageEnhance.Sharpness(image).enhance(1.15)
+        return image, {"orig_width":source_width,"download_width":original.width,"download_height":original.height,
+                       "sharpness":round(sharp,2),"brightness":round(bright,2),"saturation":round(sat,2)}
 
-def add_candidate(pool, candidate):
-    if candidate.get("url") and candidate.get("page") and candidate.get("title"):
-        pool.append(candidate)
-
-def collect_aic(pool):
-    fields = "id,title,artist_title,image_id,is_public_domain"
-    for topic in AIC_TOPICS:
-      for page in (1, 2, 3):
-        params = {
-            "q": topic, "query[term][is_public_domain]": "true",
-            "fields": fields, "limit": 100, "page": page
-        }
-        try:
-            payload = get_json(AIC_API + "?" + urlencode(params))
-            for item in payload.get("data", []):
-                image_id = item.get("image_id")
-                if not item.get("is_public_domain") or not image_id:
-                    continue
-                add_candidate(pool, {
-                    "source": "Art Institute of Chicago",
-                    "url": f"https://www.artic.edu/iiif/2/{image_id}/full/1600,/0/default.jpg",
-                    "page": f"https://www.artic.edu/artworks/{item.get('id')}",
-                    "title": item.get("title") or "Untitled artwork",
-                    "author": item.get("artist_title") or "Artist not credited",
-                    "license": "CC0 / Public Domain",
-                    "topic": topic
-                })
-        except Exception as error:
-            print(f"AIC query '{topic}' page {page} failed: {error}", flush=True)
-
-def collect_cma(pool):
-    for topic in CMA_TOPICS:
-      for skip in (0, 100, 200, 300, 400):
-        params = {"q": topic, "has_image": 1, "cc0": 1, "limit": 100, "skip": skip}
-        try:
-            payload = get_json(CMA_API + "?" + urlencode(params))
-            for item in payload.get("data", []):
-                images = item.get("images") or {}
-                best_image = images.get("full") or images.get("print") or images.get("web") or {}
-                url = best_image.get("url")
-                if not url:
-                    continue
-                creators = item.get("creators") or []
-                author = ", ".join(c.get("description") or c.get("name", "") for c in creators if c) or "Artist not credited"
-                add_candidate(pool, {
-                    "source": "Cleveland Museum of Art",
-                    "url": url,
-                    "page": item.get("url") or f"https://www.clevelandart.org/art/{item.get('accession_number', '')}",
-                    "title": item.get("title") or "Untitled artwork",
-                    "author": author,
-                    "license": "CC0",
-                    "topic": topic
-                })
-        except Exception as error:
-            print(f"CMA query '{topic}' skip {skip} failed: {error}", flush=True)
-
-def collect_nasa(pool):
-    for topic in NASA_TOPICS:
-      for page in (1, 2, 3):
-        params = {"q": topic, "media_type": "image", "page_size": 100, "page": page}
-        try:
-            payload = get_json(NASA_API + "?" + urlencode(params))
-            items = (payload.get("collection") or {}).get("items", [])
-            for item in items:
-                data = item.get("data") or [{}]
-                meta = data[0]
-                nasa_id = meta.get("nasa_id")
-                if not nasa_id:
-                    continue
-                asset = get_json(f"https://images-api.nasa.gov/asset/{quote(str(nasa_id), safe='')}")
-                links = asset.get("collection", {}).get("items", [])
-                image_urls = [entry.get("href", "") for entry in links
-                              if entry.get("href", "").lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff"))]
-                if not image_urls:
-                    continue
-                image_urls.sort(key=lambda value: ("~" not in value, len(value)), reverse=True)
-                add_candidate(pool, {
-                    "source": "NASA Image and Video Library",
-                    "url": image_urls[0],
-                    "page": f"https://images.nasa.gov/details/{nasa_id}",
-                    "title": meta.get("title") or "NASA image",
-                    "author": meta.get("photographer") or meta.get("center") or "NASA",
-                    "license": "Public Domain (NASA-produced media; third-party credits checked in item metadata)",
-                    "topic": topic
-                })
-        except Exception as error:
-            print(f"NASA query '{topic}' page {page} failed: {error}", flush=True)
-
-def build_pool():
-    pool = []
-    collect_aic(pool)
-    collect_cma(pool)
-    collect_nasa(pool)
-    unique = {}
-    for item in pool:
-        unique.setdefault(item["page"], item)
-    result = list(unique.values())
-    random.Random(20261229).shuffle(result)
-    print(f"Collected {len(result)} candidate artworks from open-access APIs", flush=True)
-    return result
-
-def save_level(level, candidate):
-    data = get_bytes(candidate["url"])
-    image, metrics = normalize_image(data)
-    output = io.BytesIO()
-    image.save(output, format="WEBP", quality=QUALITY, method=4)
-    encoded = output.getvalue()
-    digest = hashlib.sha256(encoded).hexdigest()
+def save_level(level, item):
+    image, metrics = normalize_image(request_bytes(item["url"]), item["width"])
+    buffer = io.BytesIO()
+    image.save(buffer, format="WEBP", quality=QUALITY, method=4)
+    data = buffer.getvalue()
+    digest = hashlib.sha256(data).hexdigest()
     with LOCK:
         if digest in USED_HASHES:
             raise ValueError("Duplicate SHA-256 image")
         USED_HASHES.add(digest)
-        (OUT / f"{level:04d}.webp").write_bytes(encoded)
-    return {
-        "id": level, "file": f"{level:04d}.webp",
-        "title": candidate["title"], "artist": candidate["author"],
-        "author": candidate["author"], "museum": candidate["source"],
-        "source": candidate["source"], "source_page": candidate["page"],
-        "image_url": candidate["url"], "license": candidate["license"],
-        "topic": candidate.get("topic", ""), "width": SIZE[0], "height": SIZE[1],
-        "sha256": digest, "quality": metrics
-    }
+        (OUT / f"{level:04d}.webp").write_bytes(data)
+    return {"id":level,"file":f"{level:04d}.webp","title":item["title"],"author":item["author"],
+            "source":"Wikimedia Commons","source_page":item["page"],"image_url":item["url"],
+            "license":item["license"],"license_url":item["license_url"],"topic":item["topic"],
+            "width":SIZE[0],"height":SIZE[1],"sha256":digest,"quality":metrics}
+
+def topic_for_level(level):
+    return TOPICS[min(6,(level-1)//143)][0]
+
+def next_candidate(pool, topic):
+    with LOCK:
+        cursor = CURSORS.get(topic,0)
+        while cursor < len(pool):
+            item = pool[cursor]
+            cursor += 1
+            CURSORS[topic] = cursor
+            if item["page"] not in USED_SOURCES:
+                USED_SOURCES.add(item["page"])
+                return item
+    return None
 
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", type=int, default=1)
-    parser.add_argument("--end", type=int, default=COUNT)
+    parser.add_argument("--start",type=int,default=1)
+    parser.add_argument("--end",type=int,default=COUNT)
     args = parser.parse_args()
     if not 1 <= args.start <= args.end <= COUNT:
         parser.error("Batch must be within 1..1000")
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True,exist_ok=True)
     manifest_path = OUT / "manifest.json"
-    levels = [None] * COUNT
+    levels = [None]*COUNT
     if manifest_path.exists():
         try:
-            for item in json.loads(manifest_path.read_text(encoding="utf-8")).get("levels", []):
-                if item and args.start <= item.get("id", 0) <= args.end:
+            old = json.loads(manifest_path.read_text(encoding="utf-8")).get("levels",[])
+            for item in old:
+                if not item:
                     continue
-                if item and 1 <= item.get("id", 0) <= COUNT:
-                    levels[item["id"] - 1] = item
-                    USED_HASHES.add(item.get("sha256", ""))
-        except (ValueError, OSError):
+                number = int(item.get("id",0))
+                if 1 <= number <= COUNT and not args.start <= number <= args.end:
+                    levels[number-1] = item
+                    if item.get("sha256"):
+                        USED_HASHES.add(item["sha256"])
+                    if item.get("source_page"):
+                        USED_SOURCES.add(item["source_page"])
+        except (ValueError,OSError,TypeError):
             pass
-    candidates = build_pool()
-    if not candidates:
-        raise RuntimeError("All three open-access APIs returned no candidates")
-    pending = list(range(args.start, args.end + 1))
-    random.Random(args.start + 20261229).shuffle(candidates)
-    results = {}
-    def worker(level):
+    pools = build_pools()
+    jobs = [(level,topic_for_level(level)) for level in range(args.start,args.end+1)]
+    def worker(level,topic):
+        pool = pools.get(topic) or []
         last_error = None
-        for offset in range(len(candidates)):
-            candidate = candidates[(level * 17 + offset) % len(candidates)]
-            identity = candidate["page"]
-            with LOCK:
-                if identity in USED_SOURCES:
-                    continue
-                USED_SOURCES.add(identity)
+        while True:
+            item = next_candidate(pool,topic)
+            if item is None:
+                raise RuntimeError(f"Candidate pool exhausted for {topic}, level {level:04d}: {last_error}")
             try:
-                return save_level(level, candidate)
+                return save_level(level,item)
             except Exception as error:
                 last_error = error
-                print(f"Rejected {candidate['source']} item for {level:04d}: {error}", flush=True)
-        raise RuntimeError(f"Candidate pool exhausted for {level:04d}: {last_error}")
+                print(f"Rejected {item['filename']} for {level:04d}: {error}",flush=True)
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
-        futures = {executor.submit(worker, level): level for level in pending}
-        for index, future in enumerate(as_completed(futures), 1):
+        futures = {executor.submit(worker,level,topic):level for level,topic in jobs}
+        for index,future in enumerate(as_completed(futures),1):
             item = future.result()
-            levels[item["id"] - 1] = item
-            if index % 25 == 0 or index == len(futures):
-                print(f"Generated {index}/{len(futures)} in batch {args.start}-{args.end}", flush=True)
+            levels[item["id"]-1] = item
+            if index%25 == 0 or index == len(futures):
+                print(f"Generated {index}/{len(futures)} in batch {args.start}-{args.end}",flush=True)
     manifest = {
-        "version": 13, "width": SIZE[0], "height": SIZE[1],
-        "format": "webp", "quality": QUALITY, "count": COUNT,
-        "generation": "Art Institute of Chicago + Cleveland Museum of Art CC0 + NASA Public Domain",
-        "levels": levels
+        "version":14,"width":SIZE[0],"height":SIZE[1],"format":"webp","quality":QUALITY,"count":COUNT,
+        "generation":"Wikimedia Commons Quality_images; seven photographic themes",
+        "topic_ranges":{"Nature":"0001-0143","Animals":"0144-0286","Cities":"0287-0429",
+                        "Food":"0430-0572","Insects":"0573-0715","Ships":"0716-0858","Transport":"0859-1000"},
+        "levels":levels
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Completed batch {args.start}-{args.end}", flush=True)
+    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"Completed batch {args.start}-{args.end}",flush=True)
 
 if __name__ == "__main__":
     main()

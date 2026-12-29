@@ -435,7 +435,7 @@ def audit_existing():
         if not record:
             removed.append((path.name, "missing manifest record"))
             continue
-        metadata = " ".join(str(value) for value in record.values()) + " " + commons_metadata.get(path.name, "")
+        metadata = " ".join(str(value) for value in record.values()) + " " + commons_metadata.get(record.get("title", ""), "")
         try:
             with Image.open(path) as image:
                 image.load()
@@ -462,7 +462,7 @@ def audit_existing():
             removed.append((path.name, f"center_lap_var below 220 ({sharp:.1f})"))
             continue
         updated = dict(record)
-        updated["description"] = commons_metadata.get(path.name, updated.get("description", ""))
+        updated["description"] = commons_metadata.get(record.get("title", ""), updated.get("description", ""))
         updated["id"] = len(keep)+1
         updated["file"] = f"{len(keep)+1:04d}.webp"
         quality = dict(updated.get("quality") or {})

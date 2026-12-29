@@ -27,15 +27,20 @@ jobs:
         run: |
           rm -rf clean/Umny-Mozg/puzzles
           mkdir -p clean/Umny-Mozg/puzzles
+          touch clean/Umny-Mozg/puzzles/.gitkeep
           git rm -rf --ignore-unmatch clean/Umny-Mozg/puzzles || true
+          git add -f clean/Umny-Mozg/puzzles/.gitkeep
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install image dependencies
         run: python -m pip install --upgrade pillow numpy
-      - name: Validate generator
-        run: python -m py_compile .github/scripts/generate_puzzles.py
+      - name: Validate generator and output directory
+        run: |
+          python -m py_compile .github/scripts/generate_puzzles.py
+          mkdir -p clean/Umny-Mozg/puzzles
+          test -d clean/Umny-Mozg/puzzles
       - name: Generate, verify, commit and push each 250-image batch
         run: |
           set -euo pipefail

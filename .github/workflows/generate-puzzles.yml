@@ -25,10 +25,10 @@ jobs:
           fetch-depth: 0
       - name: Remove all previous puzzle artwork
         run: |
+          git rm -rf --ignore-unmatch clean/Umny-Mozg/puzzles || true
           rm -rf clean/Umny-Mozg/puzzles
           mkdir -p clean/Umny-Mozg/puzzles
           touch clean/Umny-Mozg/puzzles/.gitkeep
-          git rm -rf --ignore-unmatch clean/Umny-Mozg/puzzles || true
           git add -f clean/Umny-Mozg/puzzles/.gitkeep
       - name: Set up Python
         uses: actions/setup-python@v5

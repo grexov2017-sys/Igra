@@ -21,13 +21,13 @@ USER_AGENT = "UmnyMozgPuzzleBot/3.0 (https://github.com; umnymozg@github.com)"
 API = "https://commons.wikimedia.org/w/api.php"
 CACHE = Path("/tmp/umnymozg_commons_quality_candidates_v3.json")
 TOPICS = [
-    ("Nature", 'incategory:"Quality_images" (waterfall OR mountain OR lake OR sunset OR forest)'),
-    ("Animals", 'incategory:"Quality_images" (tiger OR cat OR dog OR horse OR fox OR deer)'),
-    ("Cities", 'incategory:"Quality_images" (city OR skyline OR bridge OR architecture OR night)'),
-    ("Food", 'incategory:"Quality_images" (fruits OR berries OR cake OR pastry OR dish OR food)'),
-    ("Insects", 'incategory:"Quality_images" (butterfly OR dragonfly OR ladybug OR beetle OR flower)'),
-    ("Ships", 'incategory:"Quality_images" (sailing OR ship OR yacht OR boat OR harbor OR sea)'),
-    ("Transport", 'incategory:"Quality_images" (sports OR car OR locomotive OR train OR airplane OR helicopter)'),
+    ("Nature", 'incategory:"Quality_images" waterfall mountain lake sunset forest'),
+    ("Animals", 'incategory:"Quality_images" tiger cat dog horse fox deer'),
+    ("Cities", 'incategory:"Quality_images" city skyline bridge architecture night'),
+    ("Food", 'incategory:"Quality_images" fruits berries cake pastry dish food'),
+    ("Insects", 'incategory:"Quality_images" butterfly dragonfly ladybug beetle flower'),
+    ("Ships", 'incategory:"Quality_images" sailing ship yacht boat harbor sea'),
+    ("Transport", 'incategory:"Quality_images" sports car locomotive train airplane helicopter'),
 ]
 STOP_WORDS = ("manuscript","folio","text","book","page","document","letter","certificate","map","diagram","chart","logo","portrait","people","meeting","engineer","laboratory")
 TOPIC_TERMS = {
@@ -146,37 +146,49 @@ def collect_category_fallback():
     continuation = {}
     for page_number in range(200):
         params = {
-            "action":"query","generator":"categorymembers",
-            "gcmtitle":"Category:Quality images","gcmtype":"file","gcmlimit":500,
-            "prop":"imageinfo|categories","iiprop":"url|size|extmetadata",
-            "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
-            "cllimit":20,"clshow":"!hidden",
-            "iiurlwidth":960,"format":"json","formatversion":2
+            "action": "query", "list": "categorymembers",
+            "cmtitle": "Category:Quality images", "cmtype": "file",
+            "cmlimit": 500, "format": "json", "formatversion": 2
         }
         params.update(continuation)
         payload = get_json(API + "?" + urlencode(params))
-        pages = (payload.get("query") or {}).get("pages") or []
-        for page in pages:
-            title_text = page.get("title","").replace("File:","").lower()
-            category_text = " ".join(cat.get("title","") for cat in page.get("categories",[])).lower()
-            raw = title_text + " " + category_text
-            matches = []
-            for name, words in TOPIC_TERMS.items():
-                score = sum(1 for word in words if word in raw)
-                if score:
-                    matches.append((score,name))
-            if not matches:
-                continue
-            topic = max(matches)[1]
-            item = candidate_from_page(page,topic)
-            if item and item["page"] not in seen[topic]:
-                seen[topic].add(item["page"])
-                pools[topic].append(item)
+        members = (payload.get("query") or {}).get("categorymembers") or []
+        if not members:
+            break
+        titles = "|".join(member["title"] for member in members if member.get("title"))
+        if titles:
+            info_params = {
+                "action": "query", "titles": titles,
+                "prop": "imageinfo|categories",
+                "iiprop": "url|size|extmetadata", "iiurlwidth": 960,
+                "cllimit": 50, "format": "json", "formatversion": 2
+            }
+            info_payload = get_json(API + "?" + urlencode(info_params))
+            for page in (info_payload.get("query") or {}).get("pages") or []:
+                infos = page.get("imageinfo") or []
+                if not infos:
+                    continue
+                meta = infos[0].get("extmetadata") or {}
+                description = clean_text((meta.get("ImageDescription") or {}).get("value", ""))
+                categories = " ".join(cat.get("title", "") for cat in page.get("categories", []))
+                raw = " ".join((page.get("title", ""), description, categories)).lower()
+                matches = []
+                for name, words in TOPIC_TERMS.items():
+                    score = sum(1 for word in words if word in raw)
+                    if score:
+                        matches.append((score, name))
+                if not matches:
+                    continue
+                topic = max(matches)[1]
+                item = candidate_from_page(page, topic)
+                if item and item["page"] not in seen[topic]:
+                    seen[topic].add(item["page"])
+                    pools[topic].append(item)
         continuation = payload.get("continue") or {}
-        if page_number % 10 == 0:
+        if page_number % 5 == 0:
             print("Quality category fallback page " + str(page_number + 1) + ": " +
-                  ", ".join(name + "=" + str(len(pools[name])) for name,_ in TOPICS),flush=True)
-        if not continuation or all(len(pools[name]) >= 1500 for name,_ in TOPICS):
+                  ", ".join(name + "=" + str(len(pools[name])) for name, _ in TOPICS), flush=True)
+        if not continuation or all(len(pools[name]) >= 350 for name, _ in TOPICS):
             break
     return pools
 

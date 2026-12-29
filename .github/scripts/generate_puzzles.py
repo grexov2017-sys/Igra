@@ -2,7 +2,7 @@
 """Build 1,000 vivid puzzle artworks from museum open-access and NASA public-domain APIs."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit, quote
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import hashlib
@@ -35,7 +35,9 @@ AIC_TOPICS = ["landscape sunset", "flowers garden", "ocean sailing ship", "mount
               "garden architecture", "coastal cliffs", "birds in nature"]
 CMA_TOPICS = ["colorful landscape", "flowers garden", "ocean ships", "mountain lake",
               "birds animals", "palace architecture", "butterfly", "night city",
-              "winter landscape", "forest waterfall"]
+              "winter landscape", "forest waterfall", "portraits", "still life",
+              "sculpture", "ceramics pottery", "textiles patterns", "musical instruments",
+              "mythology", "Japanese prints", "ancient artifacts", "botanical illustration"]
 NASA_TOPICS = ["nebula", "galaxy", "saturn", "aurora earth", "supernova", "jupiter"]
 
 def get_bytes(url, attempts=3):
@@ -132,14 +134,14 @@ def collect_aic(pool):
 
 def collect_cma(pool):
     for topic in CMA_TOPICS:
-      for skip in (0, 100, 200):
+      for skip in (0, 100, 200, 300, 400):
         params = {"q": topic, "has_image": 1, "cc0": 1, "limit": 100, "skip": skip}
         try:
             payload = get_json(CMA_API + "?" + urlencode(params))
             for item in payload.get("data", []):
                 images = item.get("images") or {}
-                web = images.get("web") or {}
-                url = web.get("url")
+                best_image = images.get("full") or images.get("print") or images.get("web") or {}
+                url = best_image.get("url")
                 if not url:
                     continue
                 creators = item.get("creators") or []
@@ -169,7 +171,7 @@ def collect_nasa(pool):
                 nasa_id = meta.get("nasa_id")
                 if not nasa_id:
                     continue
-                asset = get_json(f"https://images-api.nasa.gov/asset/{nasa_id}")
+                asset = get_json(f"https://images-api.nasa.gov/asset/{quote(str(nasa_id), safe='')}")
                 links = asset.get("collection", {}).get("items", [])
                 image_urls = [entry.get("href", "") for entry in links
                               if entry.get("href", "").lower().split("?")[0].endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff"))]

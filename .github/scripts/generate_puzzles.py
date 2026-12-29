@@ -242,6 +242,36 @@ def collect_category_files(topic, category, pool, seen, max_files=1200):
             if not sub_continue or len(pool) >= max_files:
                 break
 
+def collect_root_quality_fallback(topic, pool, seen, max_files=1200):
+    """Last-resort topical scan of files directly in Category:Quality_images."""
+    continuation = {}
+    terms = TOPIC_TERMS[topic]
+    for page_number in range(12):
+        params = {
+            "action":"query","generator":"categorymembers",
+            "gcmtitle":"Category:Quality_images","gcmtype":"file","gcmlimit":500,
+            "prop":"imageinfo","iiprop":"url|size|extmetadata",
+            "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl|ImageDescription",
+            "iiurlwidth":960,"format":"json","formatversion":2
+        }
+        params.update(continuation)
+        payload = get_json(API + "?" + urlencode(params))
+        pages = (payload.get("query") or {}).get("pages") or []
+        for page in pages:
+            item = candidate_from_page(page,topic,fallback=True)
+            if not item or item["page"] in seen:
+                continue
+            searchable = (item["filename"] + " " + item["description"]).lower()
+            if not any(term in searchable for term in terms):
+                continue
+            seen.add(item["page"])
+            pool.append(item)
+            if len(pool) >= max_files:
+                return
+        continuation = payload.get("continue") or {}
+        if not continuation:
+            break
+
 def collect_category_fallback():
     pools = {name: [] for name, _ in TOPICS}
     for topic, categories in TOPIC_CATEGORIES.items():
@@ -255,6 +285,12 @@ def collect_category_fallback():
             except Exception as error:
                 print(f"Quality category {category} failed: {error}",flush=True)
             print(f"{topic}: {len(pools[topic])} Quality-images candidates after {category}",flush=True)
+        if len(pools[topic]) < 500:
+            try:
+                collect_root_quality_fallback(topic,pools[topic],seen,max_files=1200)
+            except Exception as error:
+                print(f"Root Quality_images fallback failed for {topic}: {error}",flush=True)
+            print(f"{topic}: {len(pools[topic])} candidates after root Quality_images fallback",flush=True)
     return pools
 
 def build_pools():

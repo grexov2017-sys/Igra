@@ -35536,7 +35536,7 @@ if(!root)return;
 const $=id=>document.getElementById(id);
 const stage=$('pz-three-stage'),tray=$('pz-tray-list');
 const BASE='./puzzles/';
-const THEMES=['Животные','Птицы','Водопады','Горы','Лес','Космос','Замки и архитектура','Спорткары и техника','Парусники и море','Цветы и сады','Ночные города','Зима и северное сияние','Подводный мир','Закаты','Классическая живопись'];
+const THEMES=['Замки и дворцы на закате','Парусники и маяки на море','Космос и галактики','Подводный мир','Горные водопады и озёра','Ночной мегаполис','Зимняя сказка и северное сияние','Цветущие сады и бабочки','Воздушные шары над каньоном и долиной','Готические цветные витражи и мозаика'];
 const BALANCE='um_coins_balance',DONE='um_puzzles_done_v1',LEVEL='um_puzzles_level_v1';
 let manifest=null,level=1,grid=3,image=null,pieces=[],drag=null,underlay=false,edges=false,rotate=false,sound=true,audio=null,elapsed=0,timer=null,finished=false,progress={},board={x:0,y:0,w:0,h:0},victoryTimer=null,renderer=null,scene=null,camera=null,rootGroup=null,resizeObserver=null,resizeQueued=false,dragOffset={x:0,y:0},pointerBound=false;
 try{progress=JSON.parse(localStorage.getItem(DONE)||'{}')||{}}catch(_){}

@@ -20,6 +20,13 @@ static func case_drop_rates_valid() -> bool:
     for value in CASE_DROP_RATES.values():
         total += float(value)
     return is_equal_approx(snappedf(total, 0.01), 100.00)
+static func level_from_xp(total_xp: int) -> int:
+    var remaining: int = maxi(0,total_xp)
+    var level: int = 1
+    while remaining >= xp_next(level) and level < 500:
+        remaining -= xp_next(level)
+        level += 1
+    return level
 static func roll_case(rng: RandomNumberGenerator) -> String:
     var roll: float = rng.randf_range(0.0, 100.0)
     if roll < 55.00: return "common"

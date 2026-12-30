@@ -5,20 +5,23 @@ var xp := 0
 var premium := false
 var claimed: Array[int] = []
 var billing := Billing.new()
+var store: BlackTideStore
 var tiers: Array[Dictionary] = []
 func _ready() -> void:
+    store = get_node_or_null("/root/BlackTide/StoreSystem") as BlackTideStore
     for level in range(1,51):
         tiers.append({"level":level,"xp":(level-1)*1000,"free":"Награда %02d" % level,"premium":"Премиум награда %02d" % level})
 func add_match_xp(amount: int) -> void:
     xp = maxi(0,xp+amount)
 func level() -> int:
     return mini(50,1+int(xp/1000))
-func unlock_premium(sku: String = "season01_pass") -> bool:
-    var result: Dictionary = billing.purchase_gold(sku)
-    if bool(result.get("ok",false)):
-        premium = true
-        return true
-    return false
+func unlock_premium(_sku: String = "season01_pass") -> bool:
+    const PREMIUM_PRICE_GOLD := 300
+    if premium or store == null or store.gold < PREMIUM_PRICE_GOLD: return false
+    store.gold -= PREMIUM_PRICE_GOLD
+    store.save_local()
+    premium = true
+    return true
 func claim(level_id: int, premium_track: bool = false) -> Dictionary:
     if level_id < 1 or level_id > level() or (premium_track and not premium):
         return {"ok":false}
@@ -35,6 +38,17 @@ func open_menu() -> void:
     var info := Label.new()
     info.text = "Уровень %d / 50   XP %d   %s" % [level(),xp,"PREMIUM" if premium else "FREE"]
     column.add_child(info)
+    var premium_button := Button.new()
+    premium_button.text = "ОТКРЫТЬ PREMIUM — 300 GOLD"
+    premium_button.disabled = premium
+    premium_button.pressed.connect(func():
+        if unlock_premium():
+            info.text = "Уровень %d / 50   XP %d   PREMIUM" % [level(),xp]
+            premium_button.disabled = true
+        else:
+            info.text = "Недостаточно GOLD (нужно 300)"
+    )
+    column.add_child(premium_button)
     var scroll := ScrollContainer.new()
     scroll.custom_minimum_size.y = 480
     column.add_child(scroll)

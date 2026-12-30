@@ -24,6 +24,11 @@ export class WeaponSystem {
   private magazineMesh: THREE.Mesh | null = null;
   private reloadDuration = 0;
   private previousFire = false;
+  private optic: 'standard'|'red-dot'|'4x'='standard';
+  private barrel: 'standard'|'suppressor'='standard';
+  private skin: 'black'|'desert'|'urban'|'gold'='black';
+  configure(options:{optic?:'standard'|'red-dot'|'4x';barrel?:'standard'|'suppressor';skin?:'black'|'desert'|'urban'|'gold'}):void{if(options.optic)this.optic=options.optic;if(options.barrel)this.barrel=options.barrel;if(options.skin)this.skin=options.skin;this.buildViewModel();}
+
   constructor(private readonly camera: THREE.Camera, private readonly scene: THREE.Scene) {
     for (const weapon of Object.values(WEAPONS)) this.ammo.set(weapon.id, { magazine: weapon.magazine, reserve: weapon.reserve });
     this.projectilePool = new ObjectPool<Projectile>(() => {
@@ -42,7 +47,8 @@ export class WeaponSystem {
       }
     });
     this.modelRoot.clear(); this.magazineMesh = null;
-    const metal = new THREE.MeshStandardMaterial({ color: 0x303a3d, metalness: 0.9, roughness: 0.24 });
+    const skinColor=this.skin==='desert'?0x9b805b:this.skin==='urban'?0x59636a:this.skin==='gold'?0xb58a28:0x303a3d;
+    const metal = new THREE.MeshStandardMaterial({ color: skinColor, metalness: this.skin==='gold'?.94:.9, roughness: this.skin==='gold'?.18:.24 });
     const edge = new THREE.MeshStandardMaterial({ color: 0x788184, metalness: 0.94, roughness: 0.2 });
     const polymer = new THREE.MeshStandardMaterial({ color: 0x171f22, metalness: 0.12, roughness: 0.7 });
     const rubber = new THREE.MeshStandardMaterial({ color: 0x111719, roughness: 0.96 });
@@ -59,7 +65,7 @@ export class WeaponSystem {
       const sniper = this.current.id === 'sr50', barrelLength = sniper ? .9 : .58;
       add(new THREE.BoxGeometry(.2, .17, sniper ? .52 : .35), metal, 0, 0, .02);
       add(new THREE.CylinderGeometry(.035, .043, barrelLength, 16), edge, 0, .01, -barrelLength / 2 - .18).rotation.x = Math.PI / 2;
-      add(new THREE.CylinderGeometry(.052, .052, .13, 16), metal, 0, .01, -barrelLength - .2).rotation.x = Math.PI / 2;
+      add(new THREE.CylinderGeometry(.052,.052,this.barrel==='suppressor'?.34:.13,16),metal,0,.01,-barrelLength-(this.barrel==='suppressor'?.3:.2)).rotation.x = Math.PI / 2;
       add(new THREE.BoxGeometry(.14, .14, .36), polymer, 0, -.01, .31);
       add(new THREE.BoxGeometry(.11, .22, .13), rubber, 0, -.16, .12);
       this.magazineMesh = add(new THREE.BoxGeometry(.13, .27, .16), polymer, 0, -.2, -.02); this.magazineMesh.rotation.x = -.12;
@@ -141,8 +147,8 @@ export class WeaponSystem {
   private fire(targets: readonly Combatant[]): void {
     const state = this.ammo.get(this.current.id);
     if (!state || state.magazine <= 0 || this.cooldown > 0 || this.reloadTime > 0) return;
-    state.magazine--; this.cooldown = this.current.fireInterval; this.recoil = Math.min(0.2, this.recoil + 0.075);
-    this.camera.getWorldDirection(this.direction); this.direction.x += (Math.random() - 0.5) * this.current.spread;
+    state.magazine--; this.cooldown = this.current.fireInterval; this.recoil=Math.min(.2,this.recoil+(this.barrel==='suppressor'?.052:.075));
+    this.camera.getWorldDirection(this.direction); this.direction.x += (Math.random()-.5)*this.current.spread*(this.barrel==='suppressor'?.82:1);
     this.direction.y += (Math.random() - 0.5) * this.current.spread; this.direction.normalize(); this.camera.getWorldPosition(this.origin);
     if (this.current.id === 'combat-knife') {
       this.raycaster.set(this.origin, this.direction); this.raycaster.far = 2.2;
@@ -152,7 +158,7 @@ export class WeaponSystem {
       }
     } else if (this.current.id !== 'frag' && this.current.id !== 'flash') this.spawnProjectile(this.direction);
     gameEvents.emit('weapon:fired', { weapon: this.current.id, position: this.origin.clone() });
-    gameEvents.emit('audio:play', { cue: 'rifle-shot', position: this.origin.clone(), volume: 0.72 }); this.muzzle.intensity = 24;
+    gameEvents.emit('audio:play', { cue:this.barrel==='suppressor'?'suppressed-shot':'rifle-shot',position:this.origin.clone(),volume:this.barrel==='suppressor'?.28:.72 }); this.muzzle.intensity = 24;
   }
   private updateProjectiles(delta: number, targets: readonly Combatant[]): void {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {

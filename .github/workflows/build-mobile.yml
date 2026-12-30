@@ -8,9 +8,7 @@ on:
     paths: ['mobile-fps/**', '.github/workflows/build-mobile.yml', 'PROGRESS.md']
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: black-tide-mobile-${{ github.ref }}
   cancel-in-progress: true
@@ -45,11 +43,6 @@ jobs:
         run: npm run lint
       - name: Build web runtime
         run: npm run build
-      - name: Upload web runtime for GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: mobile-fps/dist
       - name: Add Android platform
         run: npx cap add android
       - name: Lock Android orientation to landscape
@@ -68,14 +61,17 @@ jobs:
           path: mobile-fps/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-  deploy-pages:
+  publish-web:
     if: github.event_name != 'pull_request'
     needs: verify-and-build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish mobile FPS web build
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish mobile FPS web build while preserving portal files
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./mobile-fps/dist
+          publish_branch: gh-pages
+          keep_files: true
+          force_orphan: false
+          commit_message: 'deploy mobile-fps: ${{ github.sha }}'

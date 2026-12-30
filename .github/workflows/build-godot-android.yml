@@ -134,6 +134,12 @@ jobs:
           set -euo pipefail
           godot --headless --path godot-fps --script res://tests/balance_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-balance-test.log"
           grep -q "BLACK TIDE BALANCE TESTS PASSED" "$RUNNER_TEMP/godot-balance-test.log"
+      - name: Install Godot Android Gradle build template
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path godot-fps --install-android-build-template
+          test -d godot-fps/android/build
       - name: Export store packages and browser build
         shell: bash
         run: |

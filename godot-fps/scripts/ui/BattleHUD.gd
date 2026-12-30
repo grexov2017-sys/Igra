@@ -6,6 +6,7 @@ const SettingsScript = preload("res://scripts/ui/SettingsMenu.gd")
 const MasteryMenuScript = preload("res://scripts/ui/MasteryMenu.gd")
 const GloryMenuScript = preload("res://scripts/ui/GloryRoadMenu.gd")
 const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
+const Economy = preload("res://scripts/core/EconomyBalance.gd")
 var player: BlackTidePlayer
 var manager: BlackTideMatch
 var store: BlackTideStore
@@ -198,7 +199,10 @@ func _on_round_finished(winner: String, _a: int, _b: int) -> void:
     if state:
         var credit_mult := float(glory.credit_multiplier()) if glory else 1.0
         var xp_mult := float(glory.xp_multiplier()) if glory else 1.0
-        state.add_match_rewards(150 if won else 50,100 if won else 35,credit_mult,xp_mult)
+        var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
+        var kill_count: int = int(streaks.kills) if streaks else 0
+        var match_credits: int = Economy.credits_for_match(kill_count,0,0,won,credit_mult)
+        state.add_match_rewards(match_credits,100 if won else 35,1.0,xp_mult)
         if won: state.contracts["wins"] = int(state.contracts.get("wins",0))+1
         state.save_profile()
     var mastery := get_node_or_null("/root/BlackTide/MasterySystem")

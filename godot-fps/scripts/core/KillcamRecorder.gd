@@ -66,11 +66,17 @@ func _play(actor: Node3D) -> void:
         var interval := maxf(0.001,float(b.t)-float(a.t))
         var weight := clampf((target_time-float(a.t))/interval,0.0,1.0)
         if camera:
-            camera.global_transform = (a.camera_transform as Transform3D).interpolate_with(b.camera_transform as Transform3D,weight)
-            camera.fov = lerpf(float(a.camera_fov),float(b.camera_fov),weight)
+            var transform_a: Transform3D = a["camera_transform"]
+            var transform_b: Transform3D = b["camera_transform"]
+            camera.global_transform = transform_a.interpolate_with(transform_b,weight)
+            camera.fov = lerpf(float(a["camera_fov"]),float(b["camera_fov"]),weight)
         else:
-            actor.global_position = a.position.lerp(b.position,weight)
-            actor.global_rotation = a.rotation.lerp(b.rotation,weight)
+            var position_a: Vector3 = a["position"]
+            var position_b: Vector3 = b["position"]
+            var rotation_a: Vector3 = a["rotation"]
+            var rotation_b: Vector3 = b["rotation"]
+            actor.global_position = position_a.lerp(position_b,weight)
+            actor.global_rotation = rotation_a.lerp(rotation_b,weight)
         elapsed += get_process_delta_time()
         await get_tree().process_frame
     if camera:

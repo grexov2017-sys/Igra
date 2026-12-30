@@ -69,9 +69,9 @@ func _build_scene() -> void:
     room.add_child(light)
     var camera := Camera3D.new()
     camera.position = Vector3(0,2.1,7.2)
-    camera.look_at(Vector3(0,1.1,0))
     camera.current = true
     viewport.add_child(camera)
+    camera.look_at(Vector3(0,1.1,0))
     customizer = OperatorCustomizer.new()
     customizer.name = "LobbyOperatorCustomizer"
     customizer.position = Vector3(0,0,0)

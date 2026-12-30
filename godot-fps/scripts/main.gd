@@ -16,6 +16,8 @@ const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
 const Mastery=preload("res://scripts/core/MasterySystem.gd")
 const Glory=preload("res://scripts/core/GloryRoadSystem.gd")
 func _ready() -> void:
+    await get_tree().process_frame
+    await get_tree().process_frame
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
     _environment()
@@ -27,6 +29,7 @@ func _ready() -> void:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
+        await get_tree().process_frame
     var mastery_system=Mastery.new()
     mastery_system.name="MasterySystem"
     add_child(mastery_system)
@@ -41,12 +44,14 @@ func _ready() -> void:
         var osm=OSM.new()
         osm.name="ShlyuzOSM"
         add_child(osm)
+        await get_tree().process_frame
         if not osm.build_snapshot():
             push_warning("OSM snapshot unavailable; loading a compact Shlyuz fallback")
             var fallback=Level.new()
             fallback.name="ShlyuzFallback"
             add_child(fallback)
             fallback.build("shlyuz")
+            await get_tree().process_frame
     else:
         var level=Level.new()
         level.name="Map_"+map_id
@@ -78,6 +83,7 @@ func _ready() -> void:
     hud.name="BattleHUD"
     add_child(hud)
     hud.setup(player,get_node("GameManager"),get_node("StoreSystem"),vehicles)
+    await get_tree().process_frame
     _spawn_trees()
     for i in range(4):
         var bot=Bot.new()

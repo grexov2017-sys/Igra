@@ -84,6 +84,7 @@ func activate(kind: String, operator: Node3D) -> bool:
     if definition.is_empty() or (kills < int(definition["kills"]) and not bonus_unlocks.has(kind)) or used.has(kind):
         return false
     owner_player = operator
+    _play_streak_audio()
     used[kind] = true
     bonus_unlocks.erase(kind)
     match kind:
@@ -420,3 +421,11 @@ func _mat(color: Color, metal: float) -> StandardMaterial3D:
     material.metallic = metal
     material.roughness = 0.42
     return material
+
+func _play_streak_audio() -> void:
+    var root := _root()
+    if root == null:
+        return
+    var audio := root.get_node_or_null("AudioManager")
+    if audio and audio.has_method("play_ui_tone"):
+        audio.call("play_ui_tone",760.0,0.24)

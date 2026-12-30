@@ -288,7 +288,12 @@ func _nickname_dialog() -> void:
 
 func _copy_diagnostics() -> void:
     var fps := Engine.get_frames_per_second()
-    var text_report := "BLACK TIDE diagnostics\nOS: %s\nDevice: %s\nFPS: %d\nRenderer: %s\nPlayer ID: %s" % [OS.get_name(),OS.get_model_name(),fps,RenderingServer.get_video_adapter_name(),_player_id()]
+    var text_report := "BLACK TIDE diagnostics
+OS: %s
+Device: %s
+FPS: %d
+Renderer: %s
+Player ID: %s" % [OS.get_name(),OS.get_model_name(),fps,RenderingServer.get_video_adapter_name(),_player_id()]
     DisplayServer.clipboard_set(text_report)
     _notice("Диагностика скопирована в буфер обмена.")
 
@@ -317,4 +322,16 @@ func _defaults() -> void:
     config.clear()
     _load_settings()
     _notice("Основные настройки возвращены к значениям по умолчанию.")
-\nfunc _request_account_deletion() -> void:\n    var dialog := ConfirmationDialog.new()\n    dialog.title = "УДАЛИТЬ ЛОКАЛЬНЫЙ ПРОФИЛЬ?"\n    dialog.dialog_text = "Будут удалены локальные настройки и идентификатор гостевого профиля. Удаление серверных данных сейчас недоступно: облачный endpoint удаления не настроен."\n    dialog.confirmed.connect(func():\n        DirAccess.remove_absolute("user://settings.cfg")\n        config.clear()\n        _load_settings()\n        _notice("Локальные настройки сброшены. Серверные данные не затронуты.")\n    )\n    add_child(dialog)\n    dialog.popup_centered()\n
+
+func _request_account_deletion() -> void:
+    var dialog := ConfirmationDialog.new()
+    dialog.title = "УДАЛИТЬ ЛОКАЛЬНЫЙ ПРОФИЛЬ?"
+    dialog.dialog_text = "Будут удалены локальные настройки и идентификатор гостевого профиля. Удаление серверных данных сейчас недоступно: облачный endpoint удаления не настроен."
+    dialog.confirmed.connect(func():
+        DirAccess.remove_absolute("user://settings.cfg")
+        config.clear()
+        _load_settings()
+        _notice("Локальные настройки сброшены. Серверные данные не затронуты.")
+    )
+    add_child(dialog)
+    dialog.popup_centered()

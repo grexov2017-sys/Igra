@@ -7,6 +7,7 @@ const MasteryMenuScript = preload("res://scripts/ui/MasteryMenu.gd")
 const GloryMenuScript = preload("res://scripts/ui/GloryRoadMenu.gd")
 const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
 const Economy = preload("res://scripts/core/EconomyBalance.gd")
+const StreakDefinitions = preload("res://scripts/core/KillstreakSystem.gd")
 var player: BlackTidePlayer
 var manager: BlackTideMatch
 var store: BlackTideStore
@@ -276,7 +277,7 @@ func _open_killstreaks() -> void:
         picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         picker.add_item("— не назначено —")
         picker.set_item_metadata(0,"")
-        for entry in streaks.DEFINITIONS:
+        for entry in StreakDefinitions.DEFINITIONS:
             picker.add_item("%s (%d)" % [str(entry["name"]),int(entry["kills"])])
             picker.set_item_metadata(picker.item_count-1,str(entry["id"]))
         var selected: String = str(streaks.selected_streaks[slot]) if slot < streaks.selected_streaks.size() else ""

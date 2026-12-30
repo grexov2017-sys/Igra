@@ -1,6 +1,6 @@
 extends VehicleBody3D
-const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 class_name BlackTideVehicle
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 @export var vehicle_type="suv"
 @export var motor_power=1800.0
 @export var steering_limit=0.42

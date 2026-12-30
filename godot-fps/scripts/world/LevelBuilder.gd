@@ -60,6 +60,12 @@ func _box(label: String,pos: Vector3,size: Vector3,color: Color,solid:=false) ->
     var mat=StandardMaterial3D.new()
     mat.albedo_color=color
     mat.roughness=0.82
+    var asset_loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    if asset_loader:
+        if label.contains("Road") or label=="Ground":
+            mat=asset_loader.load_pbr_material("asphalt_")
+        elif label.contains("ApartmentBlock"):
+            mat=asset_loader.load_pbr_material("anti_slip_concrete")
     if node is MeshInstance3D:
         node.mesh=mesh
         node.material_override=mat

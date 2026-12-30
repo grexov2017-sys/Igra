@@ -47,6 +47,7 @@ func _ready() -> void:
     hud.name="BattleHUD"
     add_child(hud)
     hud.setup(player,get_node("GameManager"),get_node("StoreSystem"),vehicles)
+    _spawn_trees()
     for i in range(4):
         var bot=Bot.new()
         bot.name="Bot_%02d"%i
@@ -57,6 +58,14 @@ func _ready() -> void:
     get_node("AudioManager").play_music("lobby")
     get_node("RadioVoiceManager").set_language("ru")
     get_node("GameManager").start_match("demolition","shlyuz")
+func _spawn_trees() -> void:
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    if not loader: return
+    for at in [Vector3(-92,0,-88),Vector3(92,0,-82),Vector3(-94,0,86),Vector3(94,0,88)]:
+        var tree=loader.instantiate_model_or_fallback("tree")
+        tree.position=at
+        tree.scale=Vector3.ONE*0.7
+        add_child(tree)
 func _add_bomb_site(site: String,at: Vector3) -> void:
     var marker=MeshInstance3D.new()
     marker.name="BombSite_"+site

@@ -18,14 +18,22 @@ func _ready() -> void:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
-    var level=Level.new()
-    level.name="ShlyuzBlockout"
-    add_child(level)
-    level.build("shlyuz")
-    var osm=OSM.new()
-    osm.name="ShlyuzOSM"
-    add_child(osm)
-    osm.build_snapshot()
+    var map_id="shlyuz"
+    if map_id=="shlyuz":
+        var osm=OSM.new()
+        osm.name="ShlyuzOSM"
+        add_child(osm)
+        if not osm.build_snapshot():
+            push_warning("OSM snapshot unavailable; loading a compact Shlyuz fallback")
+            var fallback=Level.new()
+            fallback.name="ShlyuzFallback"
+            add_child(fallback)
+            fallback.build("shlyuz")
+    else:
+        var level=Level.new()
+        level.name="Map_"+map_id
+        add_child(level)
+        level.build(map_id)
     var player: BlackTidePlayer=Player.new()
     var capsule=CapsuleShape3D.new()
     capsule.radius=0.42
@@ -95,14 +103,23 @@ func _environment() -> void:
     material.sky_horizon_color=Color(0.55,0.64,0.66)
     sky.sky_material=material
     env.sky=sky
-    env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+    env.tonemap_mode=Environment.TONE_MAPPER_ACES
+    env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color=Color(0.31,0.39,0.48)
+    env.ambient_light_energy=0.35
     env.glow_enabled=true
-    env.glow_intensity=0.35
+    env.glow_intensity=0.12
     env.ssao_enabled=true
+    env.ssao_intensity=2.2
+    env.ssao_radius=1.5
     world.environment=env
     add_child(world)
     var sun=DirectionalLight3D.new()
     sun.rotation_degrees=Vector3(-48,-32,0)
     sun.light_energy=1.25
     sun.shadow_enabled=true
+    sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    sun.directional_shadow_blend_splits=true
+    sun.directional_shadow_max_distance=180.0
+    sun.shadow_bias=0.035
     add_child(sun)

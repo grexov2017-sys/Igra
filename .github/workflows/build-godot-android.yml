@@ -50,11 +50,16 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+      - name: Install voice synthesis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng sox
       - name: Download original and CC0 assets
         shell: bash
         run: |
           set -euo pipefail
           python3 godot-fps/scripts/fetch_cc0_assets.py
+          python3 godot-fps/scripts/generate_radio_voice.py
           python3 godot-fps/scripts/fetch_shlyuz_data.py
       - name: Commit refreshed Shlyuz geodata
         if: github.event_name != 'pull_request'

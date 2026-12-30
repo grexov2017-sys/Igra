@@ -43,30 +43,49 @@ func instantiate_model_or_fallback(kind: String) -> Node3D:
                         return instance
     return _composite_fallback(kind)
 
-func load_pbr_material(texture_prefix: String) -> StandardMaterial3D:
-    var material = StandardMaterial3D.new()
-    material.roughness = 0.82
-    var dir = DirAccess.open(TEXTURE_DIR)
-    if dir == null:
-        return material
-    dir.list_dir_begin()
-    var file = dir.get_next()
-    while file != "":
-        if not dir.current_is_dir() and file.to_lower().begins_with(texture_prefix.to_lower()):
-            var image = Image.load_from_file(TEXTURE_DIR + "/" + file)
-            if image and not image.is_empty():
-                var texture = ImageTexture.create_from_image(image)
-                if "_diffuse" in file.to_lower() or "_color" in file.to_lower():
-                    material.albedo_texture = texture
-                elif "_nor_gl" in file.to_lower():
-                    material.normal_enabled = true
-                    material.normal_texture = texture
-                elif "_rough" in file.to_lower():
-                    material.roughness_texture = texture
-                elif "_metal" in file.to_lower():
-                    material.metallic_texture = texture
-        file = dir.get_next()
-    dir.list_dir_end()
+func load_pbr_material(texture_prefix: String, base_color: Color = Color.WHITE, roughness_value: float = 0.82, normal_strength: float = 1.0) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = base_color
+    material.roughness = roughness_value
+    material.normal_scale = normal_strength
+    material.uv1_triplanar = true
+    material.uv1_world_triplanar = true
+    material.uv1_scale = Vector3(0.35, 0.35, 0.35)
+    var dir := DirAccess.open(TEXTURE_DIR)
+    var found_albedo := false
+    if dir != null:
+        dir.list_dir_begin()
+        var file := dir.get_next()
+        while file != "":
+            if not dir.current_is_dir() and file.to_lower().begins_with(texture_prefix.to_lower()):
+                var image := Image.load_from_file(TEXTURE_DIR + "/" + file)
+                if image != null and not image.is_empty():
+                    var texture := ImageTexture.create_from_image(image)
+                    var lower := file.to_lower()
+                    if "_diffuse" in lower or "_color" in lower or "_albedo" in lower:
+                        material.albedo_texture = texture
+                        found_albedo = true
+                    elif "_nor_gl" in lower or "_normal" in lower:
+                        material.normal_enabled = true
+                        material.normal_texture = texture
+                    elif "_rough" in lower:
+                        material.roughness_texture = texture
+                    elif "_metal" in lower:
+                        material.metallic_texture = texture
+            file = dir.get_next()
+        dir.list_dir_end()
+    if not found_albedo:
+        var noise := FastNoiseLite.new()
+        noise.seed = abs(hash(texture_prefix))
+        noise.frequency = 0.055
+        noise.fractal_octaves = 4
+        noise.fractal_gain = 0.48
+        var noise_texture := NoiseTexture2D.new()
+        noise_texture.width = 1024
+        noise_texture.height = 1024
+        noise_texture.seamless = true
+        noise_texture.noise = noise
+        material.albedo_texture = noise_texture
     return material
 
 func _composite_fallback(kind: String) -> Node3D:

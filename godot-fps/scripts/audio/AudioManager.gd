@@ -83,3 +83,18 @@ func play_ui_tone(freq: float,duration: float) -> void:
     add_child(p)
     p.finished.connect(p.queue_free)
     p.play()
+
+func play_voice(path: String) -> void:
+    if not FileAccess.file_exists(path):
+        return
+    var stream := load(path) as AudioStream
+    if stream == null:
+        push_warning("Radio voice asset could not be loaded: " + path)
+        return
+    var player := AudioStreamPlayer.new()
+    player.stream = stream
+    player.bus = "Voice"
+    player.volume_db = -2.0
+    add_child(player)
+    player.finished.connect(player.queue_free)
+    player.play()

@@ -9,4 +9,9 @@ func announce(event_id: String) -> void:
     if not lines.has(event_id): return
     callout.emit(lines[event_id][1 if language=="en" else 0])
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
-    if audio: audio.play_ui_tone(880,0.05)
+    if audio:
+        var voice_path="res://assets/audio/radio/%s/%s.wav" % [language,event_id]
+        if FileAccess.file_exists(voice_path):
+            audio.play_voice(voice_path)
+        else:
+            audio.play_ui_tone(880,0.05)

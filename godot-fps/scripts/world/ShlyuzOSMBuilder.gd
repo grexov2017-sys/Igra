@@ -145,13 +145,32 @@ func _polygon_surface(poly: PackedVector2Array, triangles: PackedInt32Array, bas
     var mesh := st.commit()
     var instance := MeshInstance3D.new()
     instance.mesh = mesh
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = color
-    mat.roughness = 0.82 if style != "modern" else 0.35
+    var mat: StandardMaterial3D
+    var loader := get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    var prefix := _surface_prefix(style)
+    if loader:
+        mat = loader.load_pbr_material(prefix, color, 0.82 if style != "modern" else 0.38, 1.6)
+    else:
+        mat = StandardMaterial3D.new()
+        mat.albedo_color = color
+        mat.roughness = 0.82 if style != "modern" else 0.38
+        mat.uv1_triplanar = true
+        mat.uv1_world_triplanar = true
+        mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
     mat.metallic = 0.08 if style == "modern" else 0.0
     instance.material_override = mat
     instance.create_trimesh_collision()
     return instance
+
+func _surface_prefix(style: String) -> String:
+    match style:
+        "brick": return "brick"
+        "panel", "public": return "concrete"
+        "modern": return "plaster"
+        "industrial": return "metal"
+        "green", "playground": return "grass"
+        "water": return "water"
+    return "concrete"
 
 func _add_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
     st.set_color(color)
@@ -285,6 +304,9 @@ func _detail_box(label: String, pos: Vector3, dims: Vector3, color: Color) -> Me
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
     mat.roughness = 0.72
+    mat.uv1_triplanar = true
+    mat.uv1_world_triplanar = true
+    mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
     node.material_override = mat
     node.position = pos
     return node
@@ -305,9 +327,17 @@ func _build_road(coords: Array, props: Dictionary) -> void:
     var road_mesh := _ribbon(points,width,0.025)
     if road_mesh:
         road_mesh.name = "Road_" + str(props.get("name", highway))
-        var mat := StandardMaterial3D.new()
-        mat.albedo_color = Color(0.105,0.12,0.125)
-        mat.roughness = 0.96
+        var mat: StandardMaterial3D
+        var loader := get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+        if loader:
+            mat = loader.load_pbr_material("asphalt", Color(0.16,0.18,0.19), 0.94, 1.25)
+        else:
+            mat = StandardMaterial3D.new()
+            mat.albedo_color = Color(0.105,0.12,0.125)
+            mat.roughness = 0.96
+            mat.uv1_triplanar = true
+            mat.uv1_world_triplanar = true
+            mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
         road_mesh.material_override = mat
         add_child(road_mesh)
         _road_edges(points,width)

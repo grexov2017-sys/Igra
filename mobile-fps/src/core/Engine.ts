@@ -39,7 +39,6 @@ export class GameEngine {
   private yaw = 0;
   private pitch = -0.06;
   private verticalVelocity = 0;
-  private grounded = true;
   private disposed = false;
   private grenadeWasDown = false;
   private resolutionClock = 0;

@@ -158,6 +158,7 @@ jobs:
           godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
           godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
           godot --headless --verbose --path godot-fps --export-debug "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-appgallery.log"
+          godot --headless --verbose --path godot-fps --export-debug "Android_GalaxyStore" build/BLACK-TIDE-GalaxyStore.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-galaxystore.log"
           godot --headless --verbose --path godot-fps --export-debug "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/godot-export-web.log"
           for log in "$RUNNER_TEMP"/godot-export-*.log; do
             if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR: Cannot export" "$log"; then
@@ -167,7 +168,7 @@ jobs:
           done
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
-          for apk in godot-fps/build/BLACK-TIDE.apk godot-fps/build/BLACK-TIDE-GooglePlay.apk godot-fps/build/BLACK-TIDE-AppGallery.apk; do
+          for apk in godot-fps/build/BLACK-TIDE.apk godot-fps/build/BLACK-TIDE-GooglePlay.apk godot-fps/build/BLACK-TIDE-AppGallery.apk godot-fps/build/BLACK-TIDE-GalaxyStore.apk; do
             test -s "$apk"
             "$APKSIGNER" verify --verbose "$apk"
           done
@@ -183,6 +184,7 @@ jobs:
             godot-fps/build/BLACK-TIDE-GooglePlay.aab
             godot-fps/build/BLACK-TIDE-GooglePlay.apk
             godot-fps/build/BLACK-TIDE-AppGallery.apk
+            godot-fps/build/BLACK-TIDE-GalaxyStore.apk
             godot-fps/build/BLACK-TIDE-Web.zip
           if-no-files-found: error
           retention-days: 14

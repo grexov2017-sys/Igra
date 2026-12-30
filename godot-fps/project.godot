@@ -2,8 +2,9 @@ config_version=5
 [application]
 config/name="BLACK TIDE"
 config/description="Original tactical mobile FPS"
-config/icon="res://icon.svg"
-run/main_scene="res://scenes/main.tscn"
+config/icon="res://assets/icon_black_tide.png"
+boot_splash/show_image=false
+run/main_scene="res://scenes/boot_loading.tscn"
 config/features=PackedStringArray("4.4")
 [display]
 window/size/viewport_width=1600

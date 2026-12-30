@@ -49,7 +49,7 @@ func fire() -> void:
     cooldown=0.82 if weapon_type=="sniper" else (0.065 if weapon_type=="minigun" else 0.11)
     ammo-=1
     ammo_changed.emit(ammo,reserve)
-    flash.light_energy=4
+    if is_instance_valid(flash): flash.light_energy=4
     var recoil=create_tween()
     recoil.tween_property(self,"position:y",-0.035,0.035)
     recoil.tween_property(self,"position:y",-0.28,0.11)

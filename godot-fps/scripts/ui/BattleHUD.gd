@@ -245,12 +245,12 @@ func _language() -> void:
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.set_language("en" if radio.language=="ru" else "ru")
 func _case() -> void:
-    if store.credits>=500:
-        store.credits-=500
-        store.gold+=5
-        store.save_local()
-        message.text="CASE DEMO: +5 GOLD"
-    else: message.text="NOT ENOUGH CREDITS"
+    var result: Dictionary = store.open_case(500)
+    if not bool(result.get("ok",false)):
+        message.text = "NOT ENOUGH CREDITS"
+        return
+    var reward: Dictionary = result.get("reward",{})
+    message.text = "CASE: %s  |  +%d CREDITS  +%d GOLD" % [str(reward.get("rarity","?")).to_upper(),int(reward.get("credits",0)),int(reward.get("gold",0))]
 
 func _open_killstreaks() -> void:
     var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")

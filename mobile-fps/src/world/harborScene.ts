@@ -36,12 +36,13 @@ export function createHarborScene(scene:THREE.Scene,renderer:THREE.WebGLRenderer
  for(let lane=-2;lane<=2;lane++){const mark=box(scene,new THREE.MeshStandardMaterial({color:0xd9c69a,roughness:.82}),lane*18,.012,-16, .22,.025,250);mark.userData.nonBlocking=true;}
  // Main warehouse shells with open loading bays and elevated interior walkways.
  for(const [x,z,w,d] of [[-55,-38,30,54],[55,-48,34,60],[-88,28,30,42],[88,30,32,44]] as const){
-  box(scene,brick,x,7,z,w,14,d);
+  box(scene,brick,x,7,z-d/2,w,14,.7);
   box(scene,darkMetal,x,13.8,z,w+1,.5,d+1);
   box(scene,concrete,x-w/2,4,z,.7,8,d);
   box(scene,concrete,x+w/2,4,z,.7,8,d);
-  box(scene,concrete,x,7,z-d/2,w,14,.7);
-  box(scene,concrete,x,7,z+d/2,w,14,.7);
+  const bayWidth=6,wallWidth=(w-bayWidth*3)/4;
+  for(let segment=0;segment<4;segment++)box(scene,brick,x-w/2+wallWidth/2+segment*(wallWidth+bayWidth),7,z+d/2,wallWidth,14,.7);
+  for(let bay=0;bay<3;bay++)box(scene,concrete,x-w/2+wallWidth+bayWidth/2+bay*(wallWidth+bayWidth),10.5,z+d/2,bayWidth,7,.7);
   box(scene,asphalt,x,3.8,z,w-1,.35,d-1);
   box(scene,concrete,x,4.2,z,w-2,.35,d-2);
   box(scene,darkMetal,x,8,z,w-2,.25,d-2);

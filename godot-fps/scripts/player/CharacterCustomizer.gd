@@ -1,6 +1,8 @@
 extends Node3D
 class_name BlackTideCustomizer
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
 const SLOTS={"head":["Helmet","Balaclava","Respirator","NVG","Carbon mask","Hood","Headset","Gas mask"],"vest":["Light rig","Assault vest","Sniper rig","Belt","Plates","Recon rig"],"gloves":["Kevlar","Leather","Carbon","Winter","Assault","Fingerless"],"suit":["Urban","Forest","Desert","Black","Arctic","Gold","Graphite","Grey"]}
 var selected={"head":0,"vest":0,"gloves":0,"suit":1}
 var model: Node3D
@@ -27,7 +29,9 @@ func _ready() -> void:
         render_root.name="LoadoutAttachments"
         model.add_child(render_root)
     else:
-        render_root=model
+        render_root=Node3D.new()
+        render_root.name="LoadoutAttachments"
+        model.add_child(render_root)
     apply_loadout(selected)
 func apply_loadout(loadout: Dictionary) -> void:
     for slot in SLOTS:
@@ -63,3 +67,33 @@ func cycle_slot(slot: String,direction:=1) -> void:
     if SLOTS.has(slot):
         selected[slot]=posmod(int(selected[slot])+direction,SLOTS[slot].size())
         apply_loadout(selected)
+
+func apply_catalog_loadout(mask_index: int, vest_index: int, glove_index: int) -> void:
+    if not is_instance_valid(render_root):
+        return
+    var masks: Array[Dictionary] = GearCatalog.masks()
+    var gloves: Array[Dictionary] = GearCatalog.gloves()
+    if masks.is_empty() or gloves.is_empty():
+        return
+    var mask: Dictionary = masks[posmod(mask_index,masks.size())]
+    var glove: Dictionary = gloves[posmod(glove_index,gloves.size())]
+    for child in render_root.get_children():
+        child.queue_free()
+    var mask_node: Node3D = GearFactory.create_mask(mask)
+    mask_node.name = "SelectedMask"
+    mask_node.position = Vector3(0,1.78,-0.2)
+    mask_node.scale = Vector3.ONE*0.8
+    render_root.add_child(mask_node)
+    var vest_material := MeshGen.material_for("selected_vest_%d" % posmod(vest_index,8),Color(0.08+float(posmod(vest_index,4))*0.025,0.12,0.1),0.48,0.62)
+    var vest := MeshGen.beveled_block(Vector3(0.52,0.5,0.15),vest_material,0.04)
+    vest.name = "SelectedArmorVest"
+    vest.position = Vector3(0,1.2,-0.21)
+    render_root.add_child(vest)
+    var glove_node: Node3D = GearFactory.create_gloves(glove)
+    glove_node.name = "SelectedGloves"
+    glove_node.position = Vector3(0,0.92,-0.02)
+    glove_node.scale = Vector3.ONE*0.9
+    render_root.add_child(glove_node)
+    model.set_meta("equipped_mask",str(mask.get("id","")))
+    model.set_meta("equipped_gloves",str(glove.get("id","")))
+    model.set_meta("equipped_vest",vest_index)

@@ -1,6 +1,7 @@
 extends Node3D
 var current_map_root: Node3D
 var raid_system: Node3D
+var multiplayer_client: Node
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -60,8 +61,7 @@ func _ready() -> void:
     var multiplayer := Multiplayer.new()
     multiplayer.name = "MultiplayerMatchManager"
     add_child(multiplayer)
-    multiplayer.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz","local-"+str(Time.get_ticks_msec()))
-    multiplayer.join_5v5("shlyuz-public")
+    multiplayer_client = multiplayer
     multiplayer.offline_fallback.connect(func(): push_warning("Realtime offline: use local bot match fallback."))
     var clans := Clans.new()
     clans.name = "ClanAndLeaderboardSystem"
@@ -272,5 +272,10 @@ func _connect_cloud(provider: RefCounted) -> void:
     var session: Dictionary = await provider.sign_in_guest()
     if session.is_empty():
         push_warning("BLACK TIDE cloud profile is offline; local save remains active.")
+        if is_instance_valid(multiplayer_client):
+            multiplayer_client.call("close_room")
         return
+    if is_instance_valid(multiplayer_client):
+        multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
+        multiplayer_client.call("join_5v5", "shlyuz-public")
     await provider.load_progress()

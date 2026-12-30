@@ -113,6 +113,7 @@ func _build() -> void:
     _button(row,"ОБЫСК",func(): _search_raid_loot())
     _button(row,"ЭВАКУАЦИЯ",func(): _begin_raid_extraction())
     _button(row,"БОЕВОЙ ПРОПУСК",func(): _open_battle_pass())
+    _button(row,"ОСМОТР",func(): _inspect_weapon())
     _button(row,"СЕРИИ",func(): _open_killstreaks())
     _button(row,"ARSENAL",func(): _open_arsenal())
     _button(row,"МАСТЕРСТВО",func(): _open_mastery())
@@ -350,3 +351,8 @@ func _open_battle_pass() -> void:
     var pass_menu := get_node_or_null("/root/BlackTide/BattlePassMenu")
     if pass_menu:
         pass_menu.open_menu()
+
+func _inspect_weapon() -> void:
+    var cosmetics := get_node_or_null("/root/BlackTide/Blueprints")
+    if cosmetics:
+        cosmetics.inspect_weapon(player.weapon)

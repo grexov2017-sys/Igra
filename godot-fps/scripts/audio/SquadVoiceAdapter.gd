@@ -9,6 +9,8 @@ var transmitting := false
 var native_adapter: Object
 var microphone_player: AudioStreamPlayer
 func _ready() -> void:
+    if OS.has_feature("android"):
+        OS.request_permissions()
     microphone_player = AudioStreamPlayer.new()
     microphone_player.name = "SquadMicrophoneCapture"
     microphone_player.stream = AudioStreamMicrophone.new()

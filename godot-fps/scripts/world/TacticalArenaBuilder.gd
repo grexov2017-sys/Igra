@@ -44,6 +44,7 @@ func build(id: String) -> void:
     _second_floor(Vector3(-34,0,35),theme)
     _second_floor(Vector3(34,0,-35),theme)
     _thematic_landmarks(theme,str(info.name))
+    _unique_landmarks(theme)
 func _environment(theme: Dictionary) -> void:
     var world := WorldEnvironment.new()
     var env := Environment.new()
@@ -151,4 +152,110 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool)
         node.add_child(visual)
         node.add_child(collision)
     node.position = pos
+    add_child(node)
+
+func _unique_landmarks(theme: Dictionary) -> void:
+    match map_id:
+        "harbor":
+            for i in range(3):
+                _box("DockContainer",Vector3(-70.0+i*70.0,2.4,-72),Vector3(26,4.8,9),theme.accent.darkened(0.35),true)
+                _box("CraneMast",Vector3(-72.0+i*70.0,15,-72),Vector3(2,30,2),theme.wall,true)
+                _box("CraneBoom",Vector3(-57.0+i*70.0,29,-72),Vector3(32,1.4,1.4),theme.accent,true)
+        "desert":
+            for x in [-65.0,65.0]:
+                _box("SandstoneArchPillar",Vector3(x,6,-45),Vector3(5,12,5),theme.wall,true)
+            _box("SandstoneArchLintel",Vector3(0,12,-45),Vector3(135,3,5),theme.wall,true)
+            _box("MarketCanopy",Vector3(0,4,70),Vector3(38,0.5,24),theme.accent,true)
+        "snow":
+            _box("IcebreakerHull",Vector3(0,3,-80),Vector3(54,6,14),theme.wall,true)
+            for x in [-20.0,0.0,20.0]:
+                _box("PolarResearchModule",Vector3(x,5,-58),Vector3(16,10,12),theme.accent.darkened(0.3),true)
+        "rooftops":
+            _box("HelipadDeck",Vector3(0,0.25,-75),Vector3(42,0.5,42),theme.wall,true)
+            _box("HelipadH",Vector3(0,0.65,-75),Vector3(12,0.1,3),theme.accent,false)
+            _box("Skybridge",Vector3(0,9,0),Vector3(14,1,62),theme.accent.darkened(0.25),true)
+        "factory":
+            for x in [-55.0,55.0]:
+                _prop_cylinder("FoundryStack",Vector3(x,17,-70),5,34,theme.wall)
+            _box("OverheadCrane",Vector3(0,22,10),Vector3(150,1.4,2),theme.accent,true)
+        "night_dock":
+            for x in [-65.0,65.0]:
+                var light := OmniLight3D.new()
+                light.position = Vector3(x,12,-55)
+                light.light_color = theme.accent
+                light.light_energy = 5.0
+                light.omni_range = 38.0
+                add_child(light)
+        "range":
+            _box("TrainingTrench",Vector3(0,-0.1,0),Vector3(110,1.8,9),theme.wall.darkened(0.25),true)
+            for x in [-75.0,75.0]:
+                _box("WatchTower",Vector3(x,10,0),Vector3(6,20,6),theme.accent.darkened(0.3),true)
+        "bunker":
+            for z in [-60.0,0.0,60.0]:
+                _box("BlastDoor",Vector3(0,5,z),Vector3(18,10,1.2),theme.accent.darkened(0.35),true)
+        "oil_rig":
+            for x in [-55.0,55.0]:
+                for z in [-55.0,55.0]:
+                    _prop_cylinder("OilRigLeg",Vector3(x,13,z),2.2,26,theme.wall)
+            _box("DrillDeck",Vector3(0,26,0),Vector3(145,2,100),theme.accent.darkened(0.3),true)
+        "monastery":
+            _box("BellTower",Vector3(0,18,-65),Vector3(13,36,13),theme.wall,true)
+            _box("StoneBridge",Vector3(0,1,0),Vector3(24,2,100),theme.accent.darkened(0.3),true)
+        "station":
+            for z in [-48.0,0.0,48.0]:
+                _box("RailTrack",Vector3(0,0.15,z),Vector3(160,0.3,4),theme.wall.darkened(0.3),true)
+                _box("TrainCar",Vector3(0,3,z+8),Vector3(66,6,10),theme.accent.darkened(0.25),true)
+            _box("StationConcourse",Vector3(0,13,0),Vector3(130,1,18),theme.wall,true)
+        "jungle":
+            for x in [-70.0,-25.0,25.0,70.0]:
+                _prop_cylinder("PalmTrunk",Vector3(x,7,-60),0.8,14,Color("#725638"))
+                _box("ResearchBunker",Vector3(x,3,50),Vector3(15,6,12),theme.wall,true)
+        "dam":
+            _box("HydroDamWall",Vector3(0,25,-78),Vector3(170,50,12),theme.wall,true)
+            _prop_cylinder("TurbineHall",Vector3(0,7,-55),18,14,theme.accent.darkened(0.25))
+        "cyber_lab":
+            for x in [-45.0,-15.0,15.0,45.0]:
+                for z in [-45.0,45.0]:
+                    _box("ServerRack",Vector3(x,5,z),Vector3(8,10,5),theme.accent.darkened(0.4),true)
+            _box("GlassTestCapsule",Vector3(0,6,0),Vector3(18,12,18),theme.accent.darkened(0.5),false)
+        "old_town":
+            _box("TownSquare",Vector3(0,0.1,0),Vector3(48,0.2,48),theme.accent.darkened(0.3),false)
+            for x in [-60.0,60.0]:
+                _box("CafeAwning",Vector3(x,4,0),Vector3(18,0.6,12),theme.accent,true)
+        "airport":
+            _box("AirportTerminal",Vector3(0,9,-70),Vector3(120,18,24),theme.wall,true)
+            _box("ControlTower",Vector3(70,20,-55),Vector3(12,40,12),theme.accent.darkened(0.25),true)
+            _box("AircraftFuselage",Vector3(-45,5,55),Vector3(62,5,10),theme.wall,true)
+        "chemical":
+            for x in [-65.0,-20.0,25.0,70.0]:
+                _prop_cylinder("ChemicalTank",Vector3(x,7,-55),9,14,theme.wall)
+            _box("PipeRack",Vector3(0,14,30),Vector3(140,2,4),theme.accent,true)
+        "stadium":
+            for side in [-1.0,1.0]:
+                _box("Grandstand",Vector3(side*72.0,10,0),Vector3(22,20,140),theme.wall,true)
+            _box("Pitch",Vector3(0,0.1,0),Vector3(70,0.2,105),Color("#315c43"),false)
+        "sawmill":
+            for i in range(8):
+                _prop_cylinder("LogStack",Vector3(-70.0+float(i)*20.0,2,55),2.0,24,Color("#986b43"))
+            _box("TimberWarehouse",Vector3(0,8,-65),Vector3(90,16,30),theme.wall,true)
+        "citadel":
+            for x in [-75.0,75.0]:
+                for z in [-70.0,70.0]:
+                    _box("CitadelBastion",Vector3(x,13,z),Vector3(20,26,20),theme.wall,true)
+            _box("KeepTower",Vector3(0,20,0),Vector3(28,40,28),theme.accent.darkened(0.3),true)
+func _prop_cylinder(label: String, at: Vector3, radius: float, height: float, color: Color) -> void:
+    var node := MeshInstance3D.new()
+    node.name = label
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    node.mesh = mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = 0.72
+    mat.metallic = 0.28
+    mat.uv1_triplanar = true
+    node.material_override = mat
+    node.position = at
     add_child(node)

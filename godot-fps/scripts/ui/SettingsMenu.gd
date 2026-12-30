@@ -148,13 +148,13 @@ func _build_account_tab() -> void:
 
 func _label(parent: Control, text_value: String) -> void:
     var label := Label.new()
-    label.text = BlackTideLocalization.translate(text_value)
+    label.text = BlackTideLocalization.tr(text_value)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(label)
 
 func _button(parent: Control, text_value: String, action: Callable) -> Button:
     var button := Button.new()
-    button.text = BlackTideLocalization.translate(text_value)
+    button.text = BlackTideLocalization.tr(text_value)
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.08, 0.15, 0.21, 0.94)
@@ -169,7 +169,7 @@ func _button(parent: Control, text_value: String, action: Callable) -> Button:
 
 func _toggle(parent: Control, caption: String, key: String, string_value: bool, labels: Array) -> void:
     _label(parent, caption)
-    var current: Variant = config.get_value("control", key, false if not string_value else "hold")
+    var current = config.get_value("control", key, false if not string_value else "hold")
     var button := Button.new()
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
@@ -218,7 +218,7 @@ func _choice(parent: Control, caption: String, key: String, values: Array, label
     var row := HBoxContainer.new()
     parent.add_child(row)
     for i in range(values.size()):
-        var value: Variant = values[i]
+        var value = values[i]
         _button(row, str(labels[i]), func(): _set_choice(key, value))
 
 func _set_choice(key: String, value) -> void:
@@ -235,7 +235,7 @@ func _set_choice(key: String, value) -> void:
 func _apply_settings() -> void:
     Engine.max_fps = int(config.get_value("media", "fps", 60))
     var quality := str(config.get_value("media", "quality", "high"))
-    var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0))
+    var scale := {"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0)
     get_viewport().scaling_3d_scale = scale
     var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:

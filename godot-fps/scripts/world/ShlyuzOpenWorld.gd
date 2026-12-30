@@ -2,12 +2,15 @@ extends Node3D
 class_name BlackTideShlyuzRaid
 signal extraction_started(seconds: int)
 signal extraction_complete(reward: Dictionary)
+signal loot_search_started(crate: Node)
+signal loot_search_completed(crate: Node, reward: int)
 var loot_credits := 0
 var loot_items: Array[String] = []
 var extraction_seconds := 15.0
 var extracting := false
 var helicopter: Node3D
 var beacon: GPUParticles3D
+var searching := false
 func _ready() -> void:
     _spawn_loot()
     _make_extraction()
@@ -15,6 +18,7 @@ func _spawn_loot() -> void:
     var buildings := get_tree().get_nodes_in_group("shlyuz_buildings")
     for i in range(mini(12,buildings.size())):
         var building := buildings[i] as Node3D
+        if building == null: continue
         var crate := StaticBody3D.new()
         crate.name = "RaidLoot_%02d" % i
         var mesh := MeshInstance3D.new()
@@ -24,6 +28,8 @@ func _spawn_loot() -> void:
         var mat := StandardMaterial3D.new()
         mat.albedo_color = Color(0.22,0.28,0.3)
         mat.metallic = 0.7
+        mat.roughness = 0.45
+        mat.uv1_triplanar = true
         mesh.material_override = mat
         crate.add_child(mesh)
         var shape := CollisionShape3D.new()
@@ -35,8 +41,21 @@ func _spawn_loot() -> void:
         add_child(crate)
         crate.add_to_group("raid_loot")
         crate.set_meta("loot_credits",randi_range(80,240))
+func search_loot(crate: Node) -> void:
+    if searching or crate == null or not crate.is_in_group("raid_loot"): return
+    searching = true
+    loot_search_started.emit(crate)
+    var timer := get_tree().create_timer(1.8)
+    await timer.timeout
+    if is_instance_valid(crate):
+        var reward := int(crate.get_meta("loot_credits",100))
+        loot_credits += reward
+        loot_items.append(crate.name)
+        loot_search_completed.emit(crate,reward)
+        crate.queue_free()
+    searching = false
 func collect_loot(crate: Node) -> bool:
-    if not crate.is_in_group("raid_loot"): return false
+    if crate == null or not crate.is_in_group("raid_loot"): return false
     loot_credits += int(crate.get_meta("loot_credits",100))
     loot_items.append(crate.name)
     crate.queue_free()
@@ -70,12 +89,20 @@ func _make_extraction() -> void:
     body_mesh.size = Vector3(4,0.8,1.3)
     body.mesh = body_mesh
     helicopter.add_child(body)
+    var rotor := MeshInstance3D.new()
+    var rotor_mesh := BoxMesh.new()
+    rotor_mesh.size = Vector3(5.5,0.08,0.18)
+    rotor.mesh = rotor_mesh
+    rotor.position.y = 0.55
+    helicopter.add_child(rotor)
+    var rotor_tween := helicopter.create_tween().set_loops()
+    rotor_tween.tween_property(rotor,"rotation:y",TAU,0.12)
 func begin_extraction() -> void:
     if extracting: return
     extracting = true
     extraction_started.emit(15)
-    var tw := create_tween()
-    tw.tween_property(helicopter,"position",Vector3(0,3,0),4.0)
+    var approach := create_tween()
+    approach.tween_property(helicopter,"position",Vector3(0,3,0),4.0)
     await get_tree().create_timer(extraction_seconds).timeout
     if not extracting: return
     extraction_complete.emit({"credits":loot_credits+500,"items":loot_items.duplicate()})

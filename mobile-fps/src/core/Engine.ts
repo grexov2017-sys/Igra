@@ -60,6 +60,9 @@ export class GameEngine {
   private deaths = 0;
   private xp = Number(localStorage.getItem('black_tide_xp') ?? 0);
   private scoreboardOpen = false;
+  private armor = 100;
+  private readonly recentKills: string[] = [];
+  private menuOperative!: THREE.Group;
   private grenadeWasDown = false;
   private resolutionClock = 0;
   private resolutionFrames = 0;
@@ -82,6 +85,7 @@ export class GameEngine {
       this.pitch = THREE.MathUtils.clamp(this.pitch - dy * GAME_CONFIG.touchLookSensitivity * 0.88 * this.settings.sensitivity, -1.25, 1.1);
     });
     this.weapons = new WeaponSystem(this.camera, this.scene); this.grenades = new GrenadeSystem(this.scene);
+    this.createMenuOperative(root);
     const weaponFill = new THREE.PointLight(0xb8e6ff, 2.2, 4.5); weaponFill.position.set(.35,-.2,-1.1); this.camera.add(weaponFill); const weaponRim = new THREE.PointLight(0xffd49a, 1.2, 3.2); weaponRim.position.set(-.65,.35,-1.5); this.camera.add(weaponRim);
     const mode = this.readMode();
     this.player = new PlayerActor('player', mode === 'free-for-all' ? 'free' : 'alpha', this.scene);
@@ -132,6 +136,7 @@ export class GameEngine {
       const combatants = [this.player, ...this.bots.bots];
       this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
       const previewOpen = root.querySelector('#arsenal-panel')?.classList.contains('visible') ?? false;
+      this.menuOperative.visible = root.querySelector('#menu')?.classList.contains('visible') ?? false;
       this.weapons.viewModel.rotation.y = previewOpen ? Math.sin(this.clock.elapsedTime * 0.65) * 0.48 : THREE.MathUtils.damp(this.weapons.viewModel.rotation.y, 0, 7, delta);
       if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
       this.grenadeWasDown = input.grenade;
@@ -140,6 +145,76 @@ export class GameEngine {
       physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
+  }
+  private createMenuOperative(root: HTMLElement): void {
+    this.menuOperative = new THREE.Group();
+    this.menuOperative.name = 'menu-operative-preview';
+    this.menuOperative.position.set(0, -0.62, -4.25);
+    this.menuOperative.scale.setScalar(1.48);
+    const uniform = new THREE.MeshStandardMaterial({ color: 0x455b52, roughness: .88 });
+    const vest = new THREE.MeshStandardMaterial({ color: 0x273b37, roughness: .82 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0x9a7964, roughness: .9 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x182321, roughness: .92 });
+    const part = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
+      const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.castShadow = true; this.menuOperative.add(mesh); return mesh;
+    };
+    part(new THREE.CapsuleGeometry(.29, .66, 5, 10), vest, 0, .35, 0);
+    part(new THREE.SphereGeometry(.19, 16, 12), skin, 0, 1.03, 0);
+    part(new THREE.BoxGeometry(.37, .13, .32), dark, 0, .88, 0);
+    for (const side of [-1, 1]) {
+      const leg = part(new THREE.CapsuleGeometry(.12, .62, 4, 8), uniform, side * .15, -.35, 0);
+      leg.rotation.z = side * -.035;
+      const arm = part(new THREE.CapsuleGeometry(.095, .48, 4, 8), uniform, side * .31, .35, -.03);
+      arm.rotation.z = side * -.48;
+      part(new THREE.BoxGeometry(.15, .12, .16), dark, side * .36, .05, -.13);
+    }
+    const weapon = this.weapons.createDisplayModel();
+    weapon.name = 'menu-operative-weapon';
+    weapon.position.set(.03, .31, -.2);
+    weapon.rotation.y = -.12;
+    weapon.scale.setScalar(1.18);
+    this.menuOperative.add(weapon);
+    this.camera.add(this.menuOperative);
+    const preview = root.querySelector<HTMLElement>('#operative-preview');
+    if (preview) {
+      let pointer = -1;
+      let previousX = 0;
+      preview.addEventListener('pointerdown', event => {
+        pointer = event.pointerId; previousX = event.clientX; preview.setPointerCapture(pointer);
+      });
+      preview.addEventListener('pointermove', event => {
+        if (event.pointerId !== pointer) return;
+        this.menuOperative.rotation.y += (event.clientX - previousX) * .012;
+        previousX = event.clientX;
+      });
+      const stop = (event: PointerEvent): void => { if (event.pointerId === pointer) pointer = -1; };
+      preview.addEventListener('pointerup', stop);
+      preview.addEventListener('pointercancel', stop);
+    }
+  }
+  private refreshMenuWeapon(): void {
+    const old = this.menuOperative?.getObjectByName('menu-operative-weapon');
+    if (old) this.menuOperative.remove(old);
+    const weapon = this.weapons.createDisplayModel();
+    weapon.name = 'menu-operative-weapon';
+    weapon.position.set(.03, .31, -.2);
+    weapon.rotation.y = -.12;
+    weapon.scale.setScalar(1.18);
+    this.menuOperative.add(weapon);
+  }
+  private pushKillFeed(root: HTMLElement, targetId: string): void {
+    const label = targetId.replace(/^bot-/, '').replace(/-/g, ' ').toUpperCase() || 'ПРОТИВНИК';
+    this.recentKills.unshift(label);
+    this.recentKills.length = Math.min(this.recentKills.length, 3);
+    const feed = root.querySelector<HTMLElement>('#kill-feed');
+    if (!feed) return;
+    feed.replaceChildren();
+    for (const name of this.recentKills) {
+      const row = document.createElement('div');
+      row.className = 'kill-entry';
+      row.textContent = `ВЫ  ✕  ${name}`;
+      feed.append(row);
+    }
   }
   private updateRemoteActors(): void {
     const active = new Set<string>();
@@ -213,6 +288,7 @@ export class GameEngine {
     ctx.save();ctx.translate(center,center);ctx.rotate(-this.yaw);ctx.fillStyle='#f6f2d9';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();ctx.restore();
     const level=Math.floor(this.xp/500)+1,rank=level>=20?'КАПИТАН':level>=10?'СЕРЖАНТ':level>=5?'ЕФРЕЙТОР':'РЯДОВОЙ';
     const rankNode=root.querySelector<HTMLElement>('#rank');if(rankNode)rankNode.textContent=`${rank} · УР. ${level} · ${this.xp} XP`;
+    const profileRank=root.querySelector<HTMLElement>('#profile-rank');if(profileRank)profileRank.textContent=`${rank} · УР. ${level} · ${this.xp} XP`;
   }
   private bindHud(root: HTMLElement): void {
     const onlineStatus = root.querySelector<HTMLElement>('#online-status');
@@ -236,8 +312,30 @@ export class GameEngine {
     root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
     root.querySelector<HTMLElement>('#weapon-next')?.addEventListener('click', () => {
       const order: WeaponId[] = ['ar17', 'pistol9', 'sr50', 'combat-knife'];
-      const index = order.indexOf(this.weapons.definition.id); this.weapons.select(order[(index + 1) % order.length]);
+      const index = order.indexOf(this.weapons.definition.id); this.weapons.select(order[(index + 1) % order.length]); this.refreshMenuWeapon();
     });
+    for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-menu-tab]')) {
+      tab.addEventListener('click', () => {
+        for (const item of root.querySelectorAll<HTMLButtonElement>('[data-menu-tab]')) item.classList.toggle('active', item === tab);
+        const section = tab.dataset.menuTab;
+        if (section === 'arsenal') root.querySelector<HTMLButtonElement>('#arsenal-open')?.click();
+        else {
+          root.querySelector('#arsenal-panel')?.classList.remove('visible');
+          root.querySelector('#menu')?.classList.remove('arsenal-open');
+          if (section === 'controls') root.querySelector('.menu-panel')?.scrollTo({ top: root.querySelector('.menu-panel')?.scrollHeight ?? 0, behavior: 'smooth' });
+          else root.querySelector('.menu-panel')?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-voice-lang]')) {
+      button.addEventListener('click', () => {
+        const select = root.querySelector<HTMLSelectElement>('#voice-language');
+        if (!select) return;
+        select.value = button.dataset.voiceLang === 'en-US' ? 'en-US' : 'ru-RU';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        for (const item of root.querySelectorAll<HTMLButtonElement>('[data-voice-lang]')) item.classList.toggle('active', item === button);
+      });
+    }
     root.querySelector<HTMLButtonElement>('#arsenal-open')?.addEventListener('click', () => {
       root.querySelector('#menu')?.classList.add('arsenal-open');
       root.querySelector('#arsenal-panel')?.classList.add('visible');
@@ -251,7 +349,7 @@ export class GameEngine {
         const id = button.dataset.weapon as WeaponId | undefined;
         if (!id) return;
         if(this.match.state.mode==='sniper-only'&&id!=='sr50'&&id!=='combat-knife')return;
-        this.weapons.select(id);
+        this.weapons.select(id); this.refreshMenuWeapon();
         const selected = root.querySelector<HTMLElement>('#arsenal-selected');
         if (selected) selected.textContent = `ВЫБРАНО: ${this.weapons.definition.label}`;
         for (const item of root.querySelectorAll<HTMLButtonElement>('[data-weapon]')) item.classList.toggle('selected', item === button);
@@ -289,25 +387,28 @@ export class GameEngine {
     document.addEventListener('keydown', onScoreKey); this.unsubscribe.push(() => document.removeEventListener('keydown', onScoreKey));
     root.querySelector<HTMLButtonElement>('#respawn')?.addEventListener('click', () => {
       if (this.player.alive) return;
-      this.player.health = GAME_CONFIG.maxHealth; this.player.alive = true;
+      this.player.health = GAME_CONFIG.maxHealth; this.player.armor = 100; this.armor = 100; this.player.alive = true;
       this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); root.querySelector('#respawn')?.classList.remove('visible'); root.classList.remove('damaged');
     });
     const modeSelect=root.querySelector<HTMLSelectElement>('#mode-select');if(modeSelect)modeSelect.value=this.match.state.mode;
     const mapSelect=root.querySelector<HTMLSelectElement>('#map-select');if(mapSelect)mapSelect.value=this.selectedMap;
     const voiceSelect=root.querySelector<HTMLSelectElement>('#voice-language');if(voiceSelect)voiceSelect.value=localStorage.getItem('black_tide_voice')??'ru-RU';
+    for(const button of root.querySelectorAll<HTMLButtonElement>('[data-voice-lang]'))button.classList.toggle('active',button.dataset.voiceLang===(voiceSelect?.value??'ru-RU'));
     const voiceEnabled=root.querySelector<HTMLInputElement>('#voice-enabled');if(voiceEnabled)voiceEnabled.checked=localStorage.getItem('black_tide_voice_enabled')!=='false';
     const graphics = root.querySelector<HTMLSelectElement>('#graphics'); if (graphics) graphics.value = this.settings.graphics;
     const sensitivity = root.querySelector<HTMLInputElement>('#sensitivity'); if (sensitivity) sensitivity.value = String(this.settings.sensitivity);
     const autoFire = root.querySelector<HTMLInputElement>('#auto-fire'); if (autoFire) autoFire.checked = this.settings.autoFire;
     this.unsubscribe.push(gameEvents.on('combat:damage', event => {
       const health = root.querySelector<HTMLElement>('#health'); if (health) health.textContent = String(Math.ceil(this.player.health));
+      const bottomHealth = root.querySelector<HTMLElement>('#health-bottom'); if (bottomHealth) bottomHealth.textContent = String(Math.ceil(this.player.health));
+      const armor = root.querySelector<HTMLElement>('#armor-bottom'); if (armor) armor.textContent = String(Math.ceil(this.player.armor));
       if (event.targetId === 'player') root.classList.add('damaged');
     }));
     this.unsubscribe.push(gameEvents.on('weapon:reload', () => this.radio.speak('reloading')));
     this.unsubscribe.push(gameEvents.on('match:bomb',event=>{if(event.state==='planted')this.radio.speak('bomb-planted');if(event.state==='defused')this.radio.speak('bomb-defused');}));
     this.unsubscribe.push(gameEvents.on('combat:elimination', event => {
       const score = root.querySelector<HTMLElement>('#score'); if (score) score.textContent = `${this.match.state.scores.alpha} : ${this.match.state.scores.bravo}`;
-      if (event.source === 'player' && event.targetId !== 'player') { this.kills++; this.addExperience(100); this.radio.speak('enemy-down'); if(this.match.state.mode==='gun-game'){const order:WeaponId[]=['ar17','pistol9','sr50','combat-knife'];this.weapons.select(order[Math.min(order.length-1,this.kills%order.length)]);} }
+      if (event.source === 'player' && event.targetId !== 'player') { this.pushKillFeed(root, event.targetId); this.kills++; this.addExperience(100); this.radio.speak('enemy-down'); if(this.match.state.mode==='gun-game'){const order:WeaponId[]=['ar17','pistol9','sr50','combat-knife'];this.weapons.select(order[Math.min(order.length-1,this.kills%order.length)]); this.refreshMenuWeapon();} }
       if (event.targetId === 'player') { this.deaths++; root.querySelector<HTMLElement>('#respawn')?.classList.add('visible'); }
     }));
     this.unsubscribe.push(gameEvents.on('match:ended', event => { this.radio.speak('round-won');
@@ -327,6 +428,7 @@ export class GameEngine {
     const blue = root.querySelector<HTMLElement>('#blue-score'), red = root.querySelector<HTMLElement>('#red-score'); if (blue) blue.textContent = String(this.match.state.scores.alpha); if (red) red.textContent = String(this.match.state.scores.bravo);
     const weaponName = root.querySelector<HTMLElement>('#weapon-name'); if (weaponName) weaponName.textContent = this.weapons.definition.label;
     const bottomHealth = root.querySelector<HTMLElement>('#health-bottom'); if (bottomHealth) bottomHealth.textContent = String(this.player.health);
+    const armorBottom = root.querySelector<HTMLElement>('#armor-bottom'); if (armorBottom) armorBottom.textContent = String(Math.ceil(this.player.armor));
     const definition=GAME_MODES.find(item=>item.id===this.match.state.mode);const mode=root.querySelector<HTMLElement>('#mode-label');if(mode)mode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';
     const progress=root.querySelector<HTMLElement>('#objective-progress');if(progress){const value=this.match.state.bombPlanted?this.match.state.defuseProgress:this.match.state.plantProgress;progress.style.setProperty('--progress',`${value*100}%`);progress.classList.toggle('visible',value>0);}
     const menuMode=root.querySelector<HTMLElement>('#mode-menu-label');if(menuMode)menuMode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';

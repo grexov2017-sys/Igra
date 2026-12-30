@@ -14,6 +14,7 @@ var selected_address=""
 var graph: Array=[]
 var graph_positions: Array[Vector2]=[]
 var route_points: PackedVector2Array=PackedVector2Array()
+var enemy_world_positions: Array[Vector3] = []
 var map_bounds={"south":54.8475,"west":83.0465,"north":54.8635,"east":83.0705}
 var map_center={"lat":54.8555,"lon":83.0585}
 var projected_width=0.0
@@ -125,6 +126,10 @@ func _draw() -> void:
             draw_circle(_to_screen(address.point),6,Color(1.0,0.78,0.16))
     if route_points.size()>1:
         draw_polyline(route_points,Color(0.12,0.86,0.96),maxf(2.0,size.x/100.0),true)
+    for enemy_position in enemy_world_positions:
+        var enemy_norm := _world_to_normalized(enemy_position)
+        draw_circle(_to_screen(enemy_norm),maxf(4.0,size.x/48.0),Color(1.0,0.16,0.12,0.9))
+        draw_arc(_to_screen(enemy_norm),maxf(7.0,size.x/35.0),0.0,TAU,24,Color(1.0,0.35,0.2,0.8),1.5,true)
     var center_norm=Vector2((83.0585-float(map_bounds.west))/maxf(0.000001,float(map_bounds.east)-float(map_bounds.west)),(float(map_bounds.north)-54.8555)/maxf(0.000001,float(map_bounds.north)-float(map_bounds.south)))
     draw_circle(_to_screen(center_norm),5,Color(0.25,0.95,0.48))
     draw_circle(_to_screen(destination),5,Color(1.0,0.62,0.12))
@@ -252,3 +257,18 @@ func _normalized_to_world(point: Vector2) -> Vector3:
     var lon=float(map_bounds.west)+point.x*(float(map_bounds.east)-float(map_bounds.west))
     var lat=float(map_bounds.north)-point.y*(float(map_bounds.north)-float(map_bounds.south))
     return Vector3((lon-83.0585)*111320.0*cos(deg_to_rad(54.8555)),0.0,-(lat-54.8555)*110574.0)
+
+func set_enemy_positions(positions: Array[Vector3]) -> void:
+    enemy_world_positions = positions.duplicate()
+    queue_redraw()
+
+func clear_enemy_positions() -> void:
+    enemy_world_positions.clear()
+    queue_redraw()
+
+func _world_to_normalized(world_position: Vector3) -> Vector2:
+    var longitude: float = 83.0585 + world_position.x / (111320.0*cos(deg_to_rad(54.8555)))
+    var latitude: float = 54.8555 - world_position.z / 110574.0
+    var normalized_x: float = (longitude-float(map_bounds.west))/maxf(0.000001,float(map_bounds.east)-float(map_bounds.west))
+    var normalized_y: float = (float(map_bounds.north)-latitude)/maxf(0.000001,float(map_bounds.north)-float(map_bounds.south))
+    return Vector2(normalized_x,normalized_y)

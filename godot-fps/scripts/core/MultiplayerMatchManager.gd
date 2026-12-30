@@ -10,7 +10,6 @@ var room_id := ""
 var player_id := ""
 var api_key := ""
 var endpoint := ""
-var reconnect_timer := 0.0
 var outbound: Array[Dictionary] = []
 var snapshot := {"blue":[],"red":[],"phase":"waiting"}
 func configure(supabase_url: String, public_key: String, uid: String) -> void:
@@ -26,14 +25,13 @@ func join_5v5(room: String) -> void:
     if err != OK:
         connected = false
         offline_fallback.emit()
-        return
 func _process(_delta: float) -> void:
     socket.poll()
     var state := socket.get_ready_state()
     if state == WebSocketPeer.STATE_OPEN:
         if not connected:
             connected = true
-            _send({"topic":"realtime:public:bt_room_" + room_id,"event":"phx_join","payload":{"config":{"broadcast":{"self":true},"presence":{"key":player_id}}},"ref":"1"})
+            socket.send_text(JSON.stringify({"topic":"realtime:public:bt_room_" + room_id,"event":"phx_join","payload":{"config":{"broadcast":{"self":true},"presence":{"key":player_id}}},"ref":"1"}))
         while socket.get_available_packet_count() > 0:
             var raw := socket.get_packet().get_string_from_utf8()
             var parsed: Variant = JSON.parse_string(raw)
@@ -55,8 +53,7 @@ func _handle_message(message: Dictionary) -> void:
         snapshot["presence"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
 func publish(kind: String, data: Dictionary) -> void:
-    if not connected:
-        return
+    if not connected: return
     outbound.append({"topic":"realtime:public:bt_room_" + room_id,"event":"broadcast","payload":{"type":kind,"payload":{"player_id":player_id,"kind":kind,"data":data}},"ref":str(Time.get_ticks_msec())})
 func publish_transform(position: Vector3, yaw: float) -> void:
     publish("position",{"p":[position.x,position.y,position.z],"yaw":yaw})
@@ -68,7 +65,7 @@ func publish_killstreak(streak_id: String) -> void:
     publish("killstreak",{"id":streak_id})
 func team_slots(team: String) -> int:
     var members: Array = snapshot.get(team,[])
-    return MAXI(0,MAX_TEAM_SIZE-members.size())
+    return maxi(0,MAX_TEAM_SIZE-members.size())
 func close_room() -> void:
     if connected: socket.close()
     connected = false

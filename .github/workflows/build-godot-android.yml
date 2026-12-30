@@ -10,8 +10,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: black-tide-godot-android
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   android:
     runs-on: ubuntu-latest

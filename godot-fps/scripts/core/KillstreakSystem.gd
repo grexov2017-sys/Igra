@@ -84,7 +84,7 @@ func activate(kind: String, operator: Node3D) -> bool:
     if definition.is_empty() or (kills < int(definition["kills"]) and not bonus_unlocks.has(kind)) or used.has(kind):
         return false
     owner_player = operator
-    _play_streak_audio()
+    _play_streak_audio(kind)
     used[kind] = true
     bonus_unlocks.erase(kind)
     match kind:
@@ -328,6 +328,7 @@ func _activate_cerberus() -> void:
             robot.add_child(leg)
     robot.position = owner_player.global_position + Vector3(2,1,1)
     root.add_child(robot)
+    _effect_node(root,robot.global_position,Color(0.25,0.85,0.4),0.45)
     _run_cerberus(robot)
 
 func _run_cerberus(robot: Node3D) -> void:
@@ -360,6 +361,7 @@ func _activate_shark() -> void:
     helicopter.add_child(rotor)
     helicopter.position = owner_player.global_position + Vector3(0,18,-8)
     root.add_child(helicopter)
+    _effect_node(root,helicopter.global_position,Color(0.55,0.68,0.7),0.55)
     _run_shark(helicopter,rotor)
 
 func _run_shark(helicopter: Node3D, rotor: Node3D) -> void:
@@ -383,9 +385,31 @@ func _activate_juggernaut() -> void:
     owner_player.set("armor",300.0)
     owner_player.set("max_health",500.0)
     owner_player.set("max_armor",300.0)
+    var exosuit := Node3D.new()
+    exosuit.name = "JuggernautExosuitArmor"
+    var armor_material := _mat(Color(0.08,0.12,0.13),0.82)
+    for side in [-1.0,1.0]:
+        var shoulder := MeshInstance3D.new()
+        var plate := BoxMesh.new()
+        plate.size = Vector3(0.36,0.28,0.42)
+        shoulder.mesh = plate
+        shoulder.material_override = armor_material
+        shoulder.position = Vector3(side*0.52,1.48,0.0)
+        exosuit.add_child(shoulder)
+    var chest := MeshInstance3D.new()
+    var chest_plate := BoxMesh.new()
+    chest_plate.size = Vector3(0.72,0.62,0.28)
+    chest.mesh = chest_plate
+    chest.material_override = armor_material
+    chest.position = Vector3(0,1.18,-0.18)
+    exosuit.add_child(chest)
+    owner_player.add_child(exosuit)
+    _effect_node(_root(),owner_player.global_position+Vector3.UP*1.2,Color(0.35,0.75,0.9),0.65)
     var weapon: Node = owner_player.get_node_or_null("Head/Camera3D/WeaponSystem")
     if weapon and weapon.has_method("enable_minigun"):
         weapon.call("enable_minigun",45.0)
+    await get_tree().create_timer(45.0).timeout
+    if is_instance_valid(exosuit): exosuit.queue_free()
     streak_activated.emit("juggernaut","Джаггернаут: 500 HP / 300 брони, миниган активен 45 секунд")
 
 func _activate_apogee() -> void:
@@ -422,10 +446,11 @@ func _mat(color: Color, metal: float) -> StandardMaterial3D:
     material.roughness = 0.42
     return material
 
-func _play_streak_audio() -> void:
+func _play_streak_audio(kind: String) -> void:
     var root := _root()
     if root == null:
         return
     var audio := root.get_node_or_null("AudioManager")
     if audio and audio.has_method("play_ui_tone"):
-        audio.call("play_ui_tone",760.0,0.24)
+        var frequencies: Dictionary = {"uav":620.0,"care_package":330.0,"counter_uav":180.0,"sentry":760.0,"fpv":920.0,"mortar":110.0,"cerberus":260.0,"shark":145.0,"juggernaut":480.0,"apogee":70.0}
+        audio.call("play_ui_tone",float(frequencies.get(kind,760.0)),0.32)

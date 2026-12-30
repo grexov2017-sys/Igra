@@ -5,6 +5,7 @@ import { gameEvents } from '../core/EventBus';
 import type { Combatant, CombatZone, InputFrame, WeaponDefinition, WeaponId } from '../core/types';
 interface Projectile { mesh: THREE.Mesh; velocity: THREE.Vector3; life: number; damage: number; penetration: number; gravity: number; source: string; hitIds: Set<number>; }
 interface AmmoState { magazine: number; reserve: number; }
+interface DroppedMagazine { mesh: THREE.Mesh; velocity: THREE.Vector3; life: number; }
 export class WeaponSystem {
   readonly viewModel = new THREE.Group();
   private readonly muzzle = new THREE.PointLight(0xff9a53, 0, 7, 2);
@@ -24,10 +25,15 @@ export class WeaponSystem {
   private magazineMesh: THREE.Mesh | null = null;
   private reloadDuration = 0;
   private previousFire = false;
+  private magazineDetached = false;
+  private readonly droppedMagazines: DroppedMagazine[] = [];
+  private damageMultiplier = 1;
+  private readonly baseFov = this.camera instanceof THREE.PerspectiveCamera ? this.camera.fov : 72;
   private optic: 'standard'|'red-dot'|'4x'='standard';
   private barrel: 'standard'|'suppressor'='standard';
   private skin: 'black'|'desert'|'urban'|'gold'='black';
   configure(options:{optic?:'standard'|'red-dot'|'4x';barrel?:'standard'|'suppressor';skin?:'black'|'desert'|'urban'|'gold'}):void{if(options.optic)this.optic=options.optic;if(options.barrel)this.barrel=options.barrel;if(options.skin)this.skin=options.skin;this.buildViewModel();}
+  setDamageMultiplier(value:number):void{this.damageMultiplier=THREE.MathUtils.clamp(value,.1,4);}
 
   constructor(private readonly camera: THREE.Camera, private readonly scene: THREE.Scene) {
     for (const weapon of Object.values(WEAPONS)) this.ammo.set(weapon.id, { magazine: weapon.magazine, reserve: weapon.reserve });
@@ -126,7 +132,7 @@ export class WeaponSystem {
     if (this.reloadTime > 0) return;
     const state = this.ammo.get(this.current.id);
     if (!state || state.magazine >= this.current.magazine || state.reserve <= 0) return;
-    this.reloadTime = this.current.reloadSeconds; this.reloadDuration = this.current.reloadSeconds; gameEvents.emit('weapon:reload', { weapon: this.current.id, tactical });
+    this.reloadTime = this.current.reloadSeconds; this.reloadDuration = this.current.reloadSeconds; this.magazineDetached = false; gameEvents.emit('weapon:reload', { weapon: this.current.id, tactical });
   }
   inspect(): void { this.inspectTime = 1.1; }
   private hasEnemyInSight(targets: readonly Combatant[]): boolean {
@@ -141,7 +147,7 @@ export class WeaponSystem {
   private spawnProjectile(direction: THREE.Vector3): void {
     const projectile = this.projectilePool.acquire();
     projectile.mesh.visible = true; projectile.mesh.position.copy(this.origin); projectile.velocity.copy(direction).multiplyScalar(this.current.projectileSpeed);
-    projectile.life = GAME_CONFIG.projectileLifetime; projectile.damage = this.current.damage; projectile.penetration = this.current.penetration;
+    projectile.life = GAME_CONFIG.projectileLifetime; projectile.damage = this.current.damage * this.damageMultiplier; projectile.penetration = this.current.penetration;
     projectile.gravity = this.current.gravity; projectile.source = 'player'; projectile.hitIds.clear(); this.projectiles.push(projectile);
   }
   private fire(targets: readonly Combatant[]): void {
@@ -200,12 +206,15 @@ export class WeaponSystem {
         if (state) { const needed = this.current.magazine - state.magazine, loaded = Math.min(needed, state.reserve); state.magazine += loaded; state.reserve -= loaded; }
       }
     }
+    if(this.camera instanceof THREE.PerspectiveCamera){const targetFov=input.aim&&this.optic==='4x'?22:input.aim?52:this.baseFov;this.camera.fov=THREE.MathUtils.damp(this.camera.fov,targetFov,10,delta);this.camera.updateProjectionMatrix();}
     if (this.reloadTime > 0) {
       const phase = this.reloadTime / Math.max(.01, this.reloadDuration);
       this.viewModel.rotation.z = Math.sin((1 - phase) * Math.PI) * .22;
       this.viewModel.position.y = -.3 - Math.sin((1 - phase) * Math.PI) * .12;
-      if (this.magazineMesh) this.magazineMesh.visible = !(phase < .72 && phase > .28);
-    } else if (this.magazineMesh) this.magazineMesh.visible = true;
+      if(this.magazineMesh&&phase<.72&&!this.magazineDetached){const dropped=this.magazineMesh.clone();dropped.geometry=this.magazineMesh.geometry.clone();dropped.material=(this.magazineMesh.material as THREE.Material).clone();this.magazineMesh.getWorldPosition(dropped.position);this.magazineMesh.getWorldQuaternion(dropped.quaternion);this.scene.add(dropped);const velocity=this.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(-.65).add(new THREE.Vector3((Math.random()-.5)*.8,-1.7,(Math.random()-.5)*.8));this.droppedMagazines.push({mesh:dropped,velocity,life:4});this.magazineDetached=true;}
+      if (this.magazineMesh) this.magazineMesh.visible = !this.magazineDetached;
+    } else if (this.magazineMesh) {this.magazineMesh.visible = true;this.magazineDetached=false;}
+    for(let i=this.droppedMagazines.length-1;i>=0;i--){const item=this.droppedMagazines[i];item.life-=delta;item.velocity.y-=9.81*delta;item.mesh.position.addScaledVector(item.velocity,delta);item.mesh.rotation.x+=delta*4;item.mesh.rotation.z+=delta*2;if(item.mesh.position.y<.08){item.mesh.position.y=.08;item.velocity.y=Math.abs(item.velocity.y)*.18;item.velocity.x*=.72;item.velocity.z*=.72;}if(item.life<=0){this.scene.remove(item.mesh);item.mesh.geometry.dispose();(item.mesh.material as THREE.Material).dispose();this.droppedMagazines.splice(i,1);}}
     const assistedFire = autoFire && input.aim && this.hasEnemyInSight(targets), firing = input.fire || assistedFire;
     if (firing && (this.current.automatic || !this.previousFire || assistedFire)) this.fire(targets);
     this.previousFire = firing; this.updateProjectiles(delta, targets);
@@ -220,6 +229,8 @@ export class WeaponSystem {
     else this.viewModel.rotation.z = THREE.MathUtils.damp(this.viewModel.rotation.z, 0, 8, delta);
   }
   dispose(): void {
+    if(this.camera instanceof THREE.PerspectiveCamera){this.camera.fov=this.baseFov;this.camera.updateProjectionMatrix();}
+    for(const item of this.droppedMagazines){this.scene.remove(item.mesh);item.mesh.geometry.dispose();(item.mesh.material as THREE.Material).dispose();}this.droppedMagazines.length=0;
     this.projectilePool.dispose(item => { item.mesh.geometry.dispose(); (item.mesh.material as THREE.Material).dispose(); this.scene.remove(item.mesh); });
     this.camera.remove(this.viewModel); this.viewModel.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(material => material.dispose()); else object.material.dispose(); } });
   }

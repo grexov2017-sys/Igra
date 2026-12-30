@@ -72,10 +72,12 @@ export class GameEngine {
     const mode = this.readMode();
     this.player = new PlayerActor('player', mode === 'free-for-all' ? 'free' : 'alpha', this.scene);
     this.bots = new BotDirector(this.scene);
-    if (mode === 'free-for-all') this.bots.spawn('free', 8);
+    if (mode === 'training') { /* Training keeps the arena clear for weapon testing. */ }
+    else if (mode === 'free-for-all' || mode === 'gun-game' || mode === 'sniper-only') this.bots.spawn('free', 8);
     else { this.bots.spawn('alpha', 4); this.bots.spawn('bravo', 5); }
     this.match = new MatchController(mode); this.audio = new AudioEngine(); this.radio = new RadioVoice((localStorage.getItem('black_tide_voice') as 'ru-RU'|'en-US'|null) ?? 'ru-RU', localStorage.getItem('black_tide_voice_enabled') !== 'false');
     if (mode === 'sniper-only') this.weapons.select('sr50');
+    this.weapons.setDamageMultiplier(mode === 'hardcore' ? 1.8 : 1);
     this.interactions = new HarborInteractions(this.scene); this.effects = new CombatEffects(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
     this.bindHud(root);
     const physics = await this.physicsPromise;
@@ -225,6 +227,7 @@ export class GameEngine {
       button.addEventListener('click', () => {
         const id = button.dataset.weapon as WeaponId | undefined;
         if (!id) return;
+        if(this.match.state.mode==='sniper-only'&&id!=='sr50'&&id!=='combat-knife')return;
         this.weapons.select(id);
         const selected = root.querySelector<HTMLElement>('#arsenal-selected');
         if (selected) selected.textContent = `ВЫБРАНО: ${this.weapons.definition.label}`;

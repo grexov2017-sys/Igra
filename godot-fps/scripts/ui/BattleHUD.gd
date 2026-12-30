@@ -15,6 +15,8 @@ var gas=0.0
 var steer=0.0
 var braking=false
 var horn=false
+var inspector: BlackTideWeaponInspector3D
+var weapon_picker: OptionButton
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
@@ -90,10 +92,27 @@ func _build() -> void:
     _button(row,"GPS",func(): gps.set_full_screen(not gps.full_screen))
     _button(row,"RU/EN",func(): _language())
     _button(row,"CASE",func(): _case())
+    _button(row,"ARSENAL",func(): _open_arsenal())
     gps=BlackTideGPS.new()
     gps.name="TacticalGPS"
     add_child(gps)
     gps.set_full_screen(false)
+    inspector=BlackTideWeaponInspector3D.new()
+    inspector.name="WeaponInspector3D"
+    inspector.visible=false
+    add_child(inspector)
+    weapon_picker=OptionButton.new()
+    weapon_picker.anchor_left=0.28
+    weapon_picker.anchor_right=0.72
+    weapon_picker.anchor_top=0.02
+    weapon_picker.anchor_bottom=0.09
+    weapon_picker.visible=false
+    add_child(weapon_picker)
+    var catalog=BlackTideWeaponCatalog.all()
+    for item in catalog:
+        weapon_picker.add_item(str(item.name))
+        weapon_picker.set_item_metadata(weapon_picker.item_count-1,str(item.id))
+    weapon_picker.item_selected.connect(func(index): inspector.show_weapon(str(weapon_picker.get_item_metadata(index))))
     gps.destination_selected.connect(func(_point): message.text="GPS: маршрут к выбранной точке")
     var controls=HBoxContainer.new()
     controls.anchor_left=0.42
@@ -128,6 +147,12 @@ func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     _style_button(b)
     b.pressed.connect(action)
     row.add_child(b)
+func _open_arsenal() -> void:
+    var opening = not inspector.visible
+    inspector.visible = opening
+    weapon_picker.visible = opening
+    if opening:
+        inspector.show_weapon(str(weapon_picker.get_item_metadata(weapon_picker.selected)))
 func _style_button(button: Button) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.063,0.094,0.149,0.78)

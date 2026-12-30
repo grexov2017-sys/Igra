@@ -1,4 +1,5 @@
 extends Node
+const Economy = preload("res://scripts/core/EconomyBalance.gd")
 signal currency_changed(credits: int, gold: int)
 signal inventory_changed
 signal progression_changed
@@ -30,7 +31,7 @@ func add_currency(kind: String, amount: int) -> void:
 func add_match_rewards(base_credits: int, base_xp: int, credit_mult: float, xp_mult: float) -> void:
     add_currency("credits",roundi(base_credits*credit_mult))
     xp += roundi(base_xp*xp_mult)
-    battle_pass_level = 1 + int(xp/1000)
+    battle_pass_level = Economy.level_from_xp(xp)
     contracts["matches"] = int(contracts.get("matches",0))+1
     progression_changed.emit()
     save_profile()

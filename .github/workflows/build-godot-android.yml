@@ -57,6 +57,7 @@ jobs:
           python3 godot-fps/scripts/fetch_cc0_assets.py
           python3 godot-fps/scripts/fetch_shlyuz_data.py
       - name: Commit refreshed Shlyuz geodata
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail

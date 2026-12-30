@@ -131,18 +131,18 @@ def to_feature(element):
 
 def wikimedia_photos():
     params = {
-        "action": "query", "format": "json", "generator": " geosearch",
+        "action": "query", "format": "json", "generator": "geosearch",
         "ggscoord": f"{LAT0}|{LON0}", "ggsradius": "1500", "ggslimit": "50",
         "ggsnamespace": "6", "prop": "imageinfo", "iiprop": "url|extmetadata",
         "iiurlwidth": "640",
     }
-    params["generator"] = "geosearch"
     url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
     try:
         raw = get_json(url, timeout=35)
         pages = raw.get("query", {}).get("pages", {})
         result = []
         PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+        downloaded_previews = 0
         for page in pages.values():
             info = (page.get("imageinfo") or [{}])[0]
             meta = info.get("extmetadata") or {}
@@ -150,18 +150,19 @@ def wikimedia_photos():
             title = page.get("title", "")
             thumbnail = info.get("thumburl") or info.get("url")
             local_preview = None
-            if thumbnail and any(token in license_name.lower() for token in ("cc0", "cc-by", "cc-by-sa", "public domain", "pd-")):
+            if downloaded_previews < 15 and thumbnail and any(token in license_name.lower() for token in ("cc0", "cc-by", "cc-by-sa", "public domain", "pd-")):
                 try:
                     suffix = Path(urllib.parse.urlparse(thumbnail).path).suffix.lower()
                     if suffix not in (".jpg", ".jpeg", ".png", ".webp"): suffix = ".jpg"
                     target = PHOTO_DIR / (str(page.get("pageid", "photo")) + suffix)
                     req = urllib.request.Request(thumbnail, headers={"User-Agent": UA, "Accept": "image/*"})
                     with urllib.request.urlopen(req, timeout=25) as response:
-                        payload = response.read(8 * 1024 * 1024 + 1)
+                        payload = response.read(2 * 1024 * 1024 + 1)
                         content_type = response.headers.get("Content-Type", "")
                     valid_magic = payload[:3] == b"\xff\xd8\xff" or payload[:4] == b"\x89PNG" or payload[:4] == b"RIFF"
-                    if len(payload) <= 8 * 1024 * 1024 and content_type.startswith("image/") and valid_magic:
+                    if len(payload) <= 2 * 1024 * 1024 and content_type.startswith("image/") and valid_magic:
                         target.write_bytes(payload)
+                        downloaded_previews += 1
                         local_preview = "res://assets/references/wikimedia/" + target.name
                 except Exception as exc:
                     print(f"[Wikimedia preview skipped] {title}: {exc}", file=sys.stderr)

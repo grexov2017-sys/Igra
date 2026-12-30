@@ -35603,7 +35603,7 @@ function initThree(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.replaceChildren(renderer.domElement);
  scene=new T.Scene();scene.background=new T.Color('#172b35');camera=new T.PerspectiveCamera(32,1,.1,3000);
  scene.add(new T.HemisphereLight(0xfff2d8,0x35404a,1.45));
- const key=new T.DirectionalLight(0xffedcf,3.1);key.position.set(-420,560,780);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-700;key.shadow.camera.right=700;key.shadow.camera.top=900;key.shadow.camera.bottom=-900;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
+ const key=new T.DirectionalLight(0xffedcf,3.1);key.position.set(-420,560,780);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-700;key.shadow.camera.right=700;key.shadow.camera.top=900;key.shadow.camera.bottom=-900;key.shadow.camera.far=2000;key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
  const fill=new T.DirectionalLight(0x9ccfff,1);fill.position.set(420,-300,500);scene.add(fill);
  const rim=new T.DirectionalLight(0xffd49a,.8);rim.position.set(0,500,500);scene.add(rim);
  rootGroup=new T.Group();scene.add(rootGroup);raycaster=new T.Raycaster();woodTexture=makeWoodTexture();

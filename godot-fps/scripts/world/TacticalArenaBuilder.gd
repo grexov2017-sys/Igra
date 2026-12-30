@@ -46,7 +46,12 @@ func build(id: String) -> void:
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
 func _environment(theme: Dictionary) -> void:
-    var world := WorldEnvironment.new()
+    var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+    if world == null:
+        world = WorldEnvironment.new()
+        world.name = "WorldEnvironment"
+        world.add_to_group("world_environment")
+        add_child(world)
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
@@ -64,7 +69,6 @@ func _environment(theme: Dictionary) -> void:
     env.ssao_enabled = true
     env.ssao_intensity = 1.8
     world.environment = env
-    add_child(world)
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48,-35,0)
     sun.light_color = theme.accent.lightened(0.2)

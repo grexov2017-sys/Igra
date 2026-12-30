@@ -127,6 +127,8 @@ func _thematic_landmarks(theme: Dictionary, title: String) -> void:
 func _box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool) -> void:
     var node: Node3D = StaticBody3D.new() if solid else MeshInstance3D.new()
     node.name = label
+    if label.contains("Ground") or label.contains("Road") or label.contains("Roof") or label.contains("Deck"):
+        node.add_to_group("winter_surface")
     var mesh := BoxMesh.new()
     mesh.size = size
     var mat := StandardMaterial3D.new()

@@ -56,4 +56,5 @@ export type GameEventMap = {
   'match:ended': { winner: Team | 'draw' };
   'audio:play': { cue: string; position?: THREE.Vector3; volume?: number };
   'hud:changed': { element: string; x: number; y: number };
+  'world:impact': { position: THREE.Vector3; normal: THREE.Vector3; object?: THREE.Object3D };
 };

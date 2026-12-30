@@ -11,6 +11,7 @@ import { PlayerActor } from '../ai/PlayerActor';
 import { MatchController } from '../game/MatchController';
 import { AudioEngine } from '../audio/AudioEngine';
 import { HarborInteractions } from '../world/HarborInteractions';
+import { CombatEffects } from '../world/CombatEffects';
 import { HudLayoutEditor, loadSettings, saveSettings } from '../ui/HudLayoutEditor';
 import { GAME_CONFIG } from './constants';
 import { gameEvents } from './EventBus';
@@ -30,6 +31,7 @@ export class GameEngine {
   private match!: MatchController;
   private audio!: AudioEngine;
   private interactions!: HarborInteractions;
+  private effects!: CombatEffects;
   private editor!: HudLayoutEditor;
   private readonly settings = loadSettings();
   private readonly unsubscribe: Array<() => void> = [];
@@ -61,10 +63,12 @@ export class GameEngine {
     if (mode === 'free-for-all') this.bots.spawn('free', 8);
     else { this.bots.spawn('alpha', 4); this.bots.spawn('bravo', 5); }
     this.match = new MatchController(mode); this.audio = new AudioEngine();
-    this.interactions = new HarborInteractions(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
+    this.interactions = new HarborInteractions(this.scene); this.effects = new CombatEffects(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
     this.bindHud(root);
     const physics = await this.physicsPromise;
-    if (this.disposed) return;
+    if (this.disposed) { physics.dispose(); return; }
+    physics.registerScene(this.scene);
+    const playerCollider = physics.createCharacter(this.camera.position);
     document.getElementById('loading')?.remove();
     const resize = (): void => {
       const width = root.clientWidth, height = root.clientHeight;
@@ -80,18 +84,20 @@ export class GameEngine {
       this.movement.copy(this.forward).multiplyScalar(input.moveY).addScaledVector(this.right, input.moveX);
       if (this.movement.lengthSq() > 1) this.movement.normalize();
       const speed = input.crouch ? GAME_CONFIG.crouchSpeed : input.sprint ? GAME_CONFIG.sprintSpeed : GAME_CONFIG.walkSpeed;
-      this.camera.position.addScaledVector(this.movement, delta * speed);
-      const baseHeight = input.crouch ? 1.12 : GAME_CONFIG.playerHeight;
-      if (input.jump && this.grounded) { this.verticalVelocity = 5.2; this.grounded = false; }
-      this.verticalVelocity -= GAME_CONFIG.gravity * delta; this.camera.position.y += this.verticalVelocity * delta;
-      if (this.camera.position.y <= baseHeight) { this.camera.position.y = baseHeight; this.verticalVelocity = 0; this.grounded = true; }
-      this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -42, 42); this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -62, 42);
+      if (input.jump && physics.isGrounded(playerCollider)) this.verticalVelocity = 5.2;
+      this.verticalVelocity -= GAME_CONFIG.gravity * delta;
+      const displacement = this.movement.clone().multiplyScalar(delta * speed);
+      displacement.y = this.verticalVelocity * delta;
+      this.camera.position.copy(physics.moveCharacter(playerCollider, displacement));
+      this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -42, 42);
+      this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -62, 42);
+      if (physics.isGrounded(playerCollider) && this.verticalVelocity < 0) this.verticalVelocity = 0;
       this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
       const combatants = [this.player, ...this.bots.bots];
       this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
       if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
       this.grenadeWasDown = input.grenade;
-      this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta);
+      this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta); this.effects.update(delta);
       physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
@@ -174,7 +180,7 @@ export class GameEngine {
   dispose(): void {
     this.disposed = true; cancelAnimationFrame(this.frame); for (const unsubscribe of this.unsubscribe) unsubscribe();
     this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
-    this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose();
-    this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera);
+    this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose(); this.effects?.dispose();
+    this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera); void this.physicsPromise.then(physics => physics.dispose());
   }
 }

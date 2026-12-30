@@ -107,6 +107,8 @@ export class WeaponSystem {
           projectile.damage *= 0.72; projectile.penetration -= 0.28;
           if (projectile.penetration <= 0) consumed = true;
         } else {
+          const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+          gameEvents.emit('world:impact', { position: hit.point.clone(), normal, object: hit.object });
           projectile.penetration -= Number(hit.object.userData.penetrationResistance ?? 1);
           if (projectile.penetration <= 0) consumed = true;
         }

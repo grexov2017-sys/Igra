@@ -33,8 +33,8 @@ export function createHarborScene(scene: THREE.Scene, renderer: THREE.WebGLRende
   addBox(scene, concrete, 19.7, 4.2, -28, 0.28, 8, 22);
   addStaircase(scene, yellow, 14.8, -17, 16, 0.25, 0.45);
   // Glass office frontage, barriers and cargo cover.
-  addBox(scene, glass, -13, 3.5, -12.8, 0.08, 2.2, 4.5);
-  addBox(scene, glass, 15, 2.8, -16.8, 5.5, 2.3, 0.08);
+  const westGlass = addBox(scene, glass, -13, 3.5, -12.8, 0.08, 2.2, 4.5); westGlass.userData.breakableGlass = true; westGlass.userData.penetrationResistance = 0.08;
+  const eastGlass = addBox(scene, glass, 15, 2.8, -16.8, 5.5, 2.3, 0.08); eastGlass.userData.breakableGlass = true; eastGlass.userData.penetrationResistance = 0.08;
   addBox(scene, rust, -2, 1.25, -13, 5, 2.5, 3);
   addBox(scene, rust, 5, 1.25, -19, 5, 2.5, 3);
   addBox(scene, concrete, -5, 0.7, -5, 3.2, 1.4, 1.1);

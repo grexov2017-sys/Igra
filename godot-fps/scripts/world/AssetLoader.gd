@@ -57,7 +57,7 @@ func load_pbr_material(texture_prefix: String, base_color: Color = Color.WHITE, 
         dir.list_dir_begin()
         var file := dir.get_next()
         while file != "":
-            if not dir.current_is_dir() and file.to_lower().contains(texture_prefix.to_lower()):
+            if not dir.current_is_dir() and not file.to_lower().ends_with(".import") and file.to_lower().contains(texture_prefix.to_lower()):
                 var texture_path := TEXTURE_DIR + "/" + file
                 var texture := ResourceLoader.load(texture_path) as Texture2D
                 if texture != null:

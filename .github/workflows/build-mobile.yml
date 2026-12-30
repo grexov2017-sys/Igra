@@ -43,6 +43,17 @@ jobs:
         run: npm run lint
       - name: Build web runtime
         run: npm run build
+      - name: Publish mobile FPS web build while preserving portal files
+        if: github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./mobile-fps/dist
+          publish_branch: gh-pages
+          destination_dir: mobile-fps
+          keep_files: true
+          force_orphan: false
+          commit_message: 'deploy mobile-fps: ${{ github.sha }}'
       - name: Add Android platform
         run: npx cap add android
       - name: Lock Android orientation to landscape
@@ -61,18 +72,3 @@ jobs:
           path: mobile-fps/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-  publish-web:
-    if: github.event_name != 'pull_request'
-    needs: verify-and-build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish mobile FPS web build while preserving portal files
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./mobile-fps/dist
-          publish_branch: gh-pages
-          destination_dir: mobile-fps
-          keep_files: true
-          force_orphan: false
-          commit_message: 'deploy mobile-fps: ${{ github.sha }}'

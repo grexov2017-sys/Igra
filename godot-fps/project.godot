@@ -25,6 +25,7 @@ vehicle_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":
 [rendering]
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.035,0.055,0.075,1)
 [physics]
 3d/default_gravity=18.0

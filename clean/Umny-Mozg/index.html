@@ -35665,7 +35665,8 @@ function resize(){
  render();
 }
 function sidePoint(side,t,n,sign,w,h,stamp){
- const along=t+(stamp?stamp.lean*n*sign:0);
+ const lean=stamp?stamp.lean:0;
+ const along=t+lean*n*sign;
  if(side===0)return{x:-w/2+along*w,y:h/2+n*sign*h};
  if(side===1)return{x:w/2+n*sign*w,y:h/2-along*h};
  if(side===2)return{x:w/2-along*w,y:-h/2-n*sign*h};
@@ -35673,17 +35674,24 @@ function sidePoint(side,t,n,sign,w,h,stamp){
 }
 function cubicPoint(a,b,c,d,t){const u=1-t;return{x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y}}
 function appendSide(path,side,sign,w,h,stamp){
- const end=sidePoint(side,1,0,sign,w,h,stamp);if(!sign){path.lineTo(end.x,end.y);return}
- const center=stamp?stamp.center:.5,half=stamp?stamp.halfWidth:.17,height=stamp?stamp.height:.17;
- const a=sidePoint(side,center-half,0,sign,w,h,stamp);
- const b=sidePoint(side,center-half*.62,.018,sign,w,h,stamp);
- const c=sidePoint(side,center-half*.76,height*.82,sign,w,h,stamp);
- const d=sidePoint(side,center,height,sign,w,h,stamp);
- const e=sidePoint(side,center+half*.76,height*.82,sign,w,h,stamp);
- const f=sidePoint(side,center+half*.62,.018,sign,w,h,stamp);
- const g=sidePoint(side,center+half,0,sign,w,h,stamp);
- for(let i=1;i<=24;i++){const q=cubicPoint(a,b,c,d,i/24);path.lineTo(q.x,q.y)}
- for(let i=1;i<=24;i++){const q=cubicPoint(d,e,f,g,i/24);path.lineTo(q.x,q.y)}
+ const end=sidePoint(side,1,0,sign,w,h,stamp);
+ if(!sign){path.lineTo(end.x,end.y);return}
+ const center=stamp?stamp.center:.5;
+ const points=[
+  [[center-.13,0],[center-.13,.028],[center-.065,.055],[center-.065,.055]],
+  [[center-.065,.055],[center-.065,.125],[center-.115,.155],[center-.115,.245]],
+  [[center-.115,.245],[center-.055,.245],[center+.055,.245],[center+.115,.245]],
+  [[center+.115,.245],[center+.115,.155],[center+.065,.125],[center+.065,.055]]
+ ];
+ for(const segment of points){
+  const a=sidePoint(side,segment[0][0],segment[0][1],sign,w,h,stamp);
+  const b=sidePoint(side,segment[1][0],segment[1][1],sign,w,h,stamp);
+  const c=sidePoint(side,segment[2][0],segment[2][1],sign,w,h,stamp);
+  const d=sidePoint(side,segment[3][0],segment[3][1],sign,w,h,stamp);
+  for(let i=1;i<=16;i++){const q=cubicPoint(a,b,c,d,i/16);path.lineTo(q.x,q.y)}
+ }
+ const tail=sidePoint(side,center+.13,0,sign,w,h,stamp);
+ path.lineTo(tail.x,tail.y);
  path.lineTo(end.x,end.y);
 }
 function makeShape(p){
@@ -35728,12 +35736,12 @@ function validateContour(p){
  return true;
 }
 function createMesh(p){
- const edge=Math.min(p.w,p.h),depth=edge*.16,bevel=depth*.30;
- const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:bevel,bevelSize:edge*.011,bevelSegments:6,curveSegments:48,UVGenerator:uvGenerator(p)});
+ const edge=Math.min(p.w,p.h),depth=edge*.11,bevel=depth*.28;
+ const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:bevel,bevelSize:edge*.022,bevelSegments:5,curveSegments:64,UVGenerator:uvGenerator(p)});
  geometry.translate(0,0,-.90+bevel);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
- const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.52,roughnessMap:linenRoughness,metalness:0,clearcoat:.28,clearcoatRoughness:.34});
- const side=new T.MeshStandardMaterial({color:0x3c3b3b,roughness:.84,metalness:0});
+ const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.38,roughnessMap:linenRoughness,metalness:0,clearcoat:.25,clearcoatRoughness:.3});
+ const side=new T.MeshStandardMaterial({color:0xe6e2d8,bumpMap:linenBump,bumpScale:.035,roughness:.78,metalness:0});
  const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+bevel;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
  const contour=makeShape(p).extractPoints(48).shape;
  const seamGeometry=new T.BufferGeometry().setFromPoints(contour.map(point=>new T.Vector3(point.x,point.y,depth-.90+bevel+.012)));
@@ -35939,7 +35947,7 @@ async function start(id){
  const stamps=Array.from({length:grid},()=>Array.from({length:grid},()=>[null,null,null,null]));
  const horizontalEdges=Array.from({length:grid+1},()=>Array(grid).fill(null));
  const verticalEdges=Array.from({length:grid},()=>Array(grid+1).fill(null));
- const makeStamp=()=>({sign:Math.random()<.5?1:-1,center:.44+Math.random()*.12,halfWidth:.15+Math.random()*.04,height:.15+Math.random()*.04,lean:(Math.random()-.5)*.11});
+ const makeStamp=()=>({sign:Math.random()<.5?1:-1,center:.46+Math.random()*.08,lean:(Math.random()-.5)*Math.tan(8*Math.PI/180)});
  for(let row=1;row<grid;row++)for(let col=0;col<grid;col++){
   const edge=makeStamp();horizontalEdges[row][col]=edge;
   tabs[row-1][col][2]=edge.sign;tabs[row][col][0]=-edge.sign;

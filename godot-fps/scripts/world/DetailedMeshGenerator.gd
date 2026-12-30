@@ -198,6 +198,7 @@ static func make_operator(mask_material: Material = null, armor_material: Materi
     var armor := armor_material if armor_material != null else material_for("operator_armor",Color(0.075,0.1,0.095),0.58,0.52)
     var skin := material_for("operator_skin",Color(0.48,0.32,0.24),0.0,0.8)
     var helmet := mask_material if mask_material != null else material_for("operator_helmet",Color(0.08,0.12,0.11),0.7,0.38)
+    var glass := glass_material()
     _sphere(root,Vector3(0,1.72,0),0.19,0.32,skin)
     var torso := beveled_block(Vector3(0.62,0.72,0.32),fabric,0.07)
     torso.position.y = 1.15

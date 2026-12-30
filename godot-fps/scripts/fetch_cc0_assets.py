@@ -123,7 +123,7 @@ def fetch_textures():
     ids = asset_ids("textures")
     # A small balanced set of CC0 2K PBR surfaces; Poly Haven assets are CC0.
     preferred = []
-    for keyword in ("concrete", "asphalt", "metal", "road", "gravel", "plaster"):
+    for keyword in ("concrete", "asphalt", "brick", "plaster", "metal", "grass", "roof", "gravel"):
         match = next((x for x in ids if keyword in x.lower() and x not in preferred), None)
         if match:
             preferred.append(match)

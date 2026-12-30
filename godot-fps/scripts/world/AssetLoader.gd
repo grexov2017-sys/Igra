@@ -57,7 +57,7 @@ func load_pbr_material(texture_prefix: String, base_color: Color = Color.WHITE, 
         dir.list_dir_begin()
         var file := dir.get_next()
         while file != "":
-            if not dir.current_is_dir() and file.to_lower().begins_with(texture_prefix.to_lower()):
+            if not dir.current_is_dir() and file.to_lower().contains(texture_prefix.to_lower()):
                 var image := Image.load_from_file(TEXTURE_DIR + "/" + file)
                 if image != null and not image.is_empty():
                     var texture := ImageTexture.create_from_image(image)

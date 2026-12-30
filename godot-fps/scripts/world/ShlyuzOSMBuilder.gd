@@ -255,6 +255,9 @@ func _facade_windows(root: Node3D, center: Vector2, size: Vector2, height: float
         for col in range(count):
             var x := center.x - size.x * 0.5 + (col + 0.5) * size.x / count
             var window := _detail_box("Window",Vector3(x,y,center.y+size.y*0.5+0.035),Vector3(1.25,1.35,0.07),glass_color)
+            var glass_material := window.material_override as StandardMaterial3D
+            glass_material.metallic = 0.85
+            glass_material.roughness = 0.08
             root.add_child(window)
             if panel_grid:
                 var seam := _detail_box("PanelSeam",Vector3(x+size.x/(count*2.0),y,center.y+size.y*0.5+0.02),Vector3(0.035,2.7,0.025),Color(0.37,0.39,0.38))

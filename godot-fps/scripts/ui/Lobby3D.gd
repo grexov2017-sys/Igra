@@ -195,8 +195,8 @@ func _refresh_loadout() -> void:
     var glove: Dictionary = gloves[glove_index]
     var weapon: Dictionary = weapons[weapon_index]
     info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  БРОНЕЖИЛЕТ BT-V%02d\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s" % [str(mask.get("name","Маска")),vest_index+1,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01")))]
-    if is_instance_valid(customizer) and customizer.has_method("apply_loadout"):
-        customizer.call("apply_loadout",{"head":mask_index%8,"vest":vest_index%6,"gloves":glove_index%6,"suit":1})
+    if is_instance_valid(customizer) and customizer.has_method("apply_catalog_loadout"):
+        customizer.call("apply_catalog_loadout",mask_index,vest_index,glove_index)
     var state := get_node_or_null("/root/BlackTideGameState")
     if state:
         state.unlock_item("masks",str(mask.get("id","")))

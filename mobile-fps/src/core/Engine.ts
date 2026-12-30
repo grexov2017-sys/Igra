@@ -200,6 +200,7 @@ export class GameEngine {
 
     root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); this.editor.setEditing(true); });
     root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
+    const applyWeaponOptions=():void=>this.weapons.configure({optic:(root.querySelector<HTMLSelectElement>('#optic')?.value??'standard') as 'standard'|'red-dot'|'4x',barrel:(root.querySelector<HTMLSelectElement>('#barrel')?.value??'standard') as 'standard'|'suppressor',skin:(root.querySelector<HTMLSelectElement>('#skin')?.value??'black') as 'black'|'desert'|'urban'|'gold'});for(const selector of ['#optic','#barrel','#skin'])root.querySelector<HTMLSelectElement>(selector)?.addEventListener('change',applyWeaponOptions);
     root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
     root.querySelector<HTMLElement>('#weapon-next')?.addEventListener('click', () => {
       const order: WeaponId[] = ['ar17', 'pistol9', 'sr50', 'combat-knife'];

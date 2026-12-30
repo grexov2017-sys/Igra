@@ -35541,7 +35541,7 @@ const RAW='https://raw.githubusercontent.com/'+REPO+'/'+encodeURIComponent(REF)+
 const LOCAL='./puzzles/';
 const THEMES=['Солнечные водопады и бирюзовые лагуны','Сказочные замки и дворцы','Яркие подводные коралловые рифы','Цветущие сады сакуры и розарии','Космические туманности и планеты','Парусники в лазурном море','Воздушные шары над долиной','Альпийские луга и снежные вершины','Драгоценные витражи и калейдоскоп','Тропические острова и пальмы','Райские птицы и бабочки в джунглях','Зимняя сказка и северное сияние','Фруктовый натюрморт и сочные ягоды','Вечерняя набережная и фейерверки','Волшебный лес и солнечные лучи'];
 const BALANCE='um_coins_balance',DONE='um_puzzles_done_v1',LEVEL='um_puzzles_level_v1';
-let T=window.UM_THREE||window.THREE,manifest=null,level=1,grid=3,image=null,texture=null,woodTexture=null,linenBump=null,linenRoughness=null,pieces=[],activeDrag=null,underlay=false,edges=false,rotate=false,sound=true,audio=null,elapsed=0,timer=0,finished=false,progress={},board={x:0,y:0,w:0,h:0},victoryTimer=0,renderer=null,scene=null,camera=null,rootGroup=null,resizeObserver=null,resizeQueued=false,raycaster=null,pointerBound=false;
+let T=window.UM_THREE||window.THREE,manifest=null,level=1,grid=3,image=null,texture=null,woodTexture=null,linenBump=null,linenRoughness=null,pieces=[],activeDrag=null,underlay=false,edges=false,rotate=false,sound=true,audio=null,elapsed=0,timer=0,finished=false,progress={},board={x:0,y:0,w:0,h:0},victoryTimer=0,renderer=null,trayPreviewRenderer=null,scene=null,camera=null,rootGroup=null,resizeObserver=null,resizeQueued=false,raycaster=null,pointerBound=false;
 try{progress=JSON.parse(localStorage.getItem(DONE)||'{}')||{}}catch(_){}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fileName=id=>String(id).padStart(4,'0')+'.webp';
@@ -35746,8 +35746,8 @@ function trayRender(){
  for(let i=waiting.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[waiting[i],waiting[j]]=[waiting[j],waiting[i]]}
  $('pz-tray-title').textContent='Детали · '+pieces.filter(p=>p.state!=='placed').length;
  if(!waiting.length)return;
- const previewRenderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
- previewRenderer.setClearColor(0x000000,0);previewRenderer.setPixelRatio(1);previewRenderer.setSize(150,112,false);previewRenderer.outputColorSpace=T.SRGBColorSpace;
+ if(!trayPreviewRenderer){trayPreviewRenderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});trayPreviewRenderer.setClearColor(0x000000,0);trayPreviewRenderer.setPixelRatio(1);trayPreviewRenderer.outputColorSpace=T.SRGBColorSpace}
+ const previewRenderer=trayPreviewRenderer;previewRenderer.setSize(150,112,false);
  previewRenderer.toneMapping=T.ACESFilmicToneMapping;previewRenderer.toneMappingExposure=1.12;
  const previewScene=new T.Scene();previewScene.background=null;
  previewScene.add(new T.HemisphereLight(0xfff2dc,0x34404b,1.55));
@@ -35782,7 +35782,7 @@ function trayRender(){
    button.append(thumb);tray.append(button);previewScene.remove(mesh);
   });
  }finally{
-  previewRenderer.dispose();shadow.geometry.dispose();shadowMaterial.dispose();shadowTexture.dispose();
+  shadow.geometry.dispose();shadowMaterial.dispose();shadowTexture.dispose();
  }
 }
 function drawBoard(){

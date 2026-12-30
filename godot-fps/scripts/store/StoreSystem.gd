@@ -2,12 +2,15 @@ extends Node
 class_name BlackTideStore
 const Local=preload("res://scripts/store/LocalAuthProvider.gd")
 const Billing=preload("res://scripts/store/MockBillingProvider.gd")
+const Economy=preload("res://scripts/core/EconomyBalance.gd")
+var case_rng := RandomNumberGenerator.new()
 var credits=1200
 var gold=50
 var owned=["bt04_carbine"]
 var auth: RefCounted
 var billing: RefCounted
 func _ready() -> void:
+    case_rng.randomize()
     auth=Local.new()
     billing=Billing.new()
     var save: Dictionary=auth.load_progress()
@@ -28,3 +31,20 @@ func buy_gold_demo(sku: String) -> Dictionary:
     return result
 func save_local() -> void:
     auth.save_progress({"credits":credits,"gold":gold,"owned":owned})
+
+func open_case(cost: int = 500) -> Dictionary:
+    if cost < 0 or credits < cost:
+        return {"ok":false,"reason":"insufficient_credits"}
+    credits -= cost
+    var rarity: String = Economy.roll_case(case_rng)
+    var reward: Dictionary = {"rarity":rarity,"credits":0,"gold":0}
+    match rarity:
+        "common": reward.credits = 150
+        "rare": reward.credits = 350
+        "epic": reward.gold = 8
+        "legendary": reward.gold = 20
+        "mythic": reward.gold = 75
+    credits += int(reward.credits)
+    gold += int(reward.gold)
+    save_local()
+    return {"ok":true,"reward":reward,"probabilities":Economy.CASE_DROP_RATES}

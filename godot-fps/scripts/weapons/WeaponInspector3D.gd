@@ -106,8 +106,8 @@ func show_weapon(weapon_id: String) -> void:
     weapon_model = WeaponBuilder.build(data, int(data.get("skin_index",0)))
     var loader := get_node_or_null("/root/BlackTide/AssetLoader") as Node
     if loader:
-        var candidate := loader.instantiate_model_or_fallback("assault_rifle")
-        if candidate.has_meta("external_asset"): weapon_model = candidate
+        var candidate: Node3D = loader.instantiate_model_or_fallback("assault_rifle") as Node3D
+        if is_instance_valid(candidate) and candidate.has_meta("external_asset"): weapon_model = candidate
     weapon_model.scale = Vector3.ONE*0.72
     pivot.add_child(weapon_model)
     title_label.text = str(data.name)

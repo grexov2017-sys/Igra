@@ -26,7 +26,7 @@ export async function createPhysicsWorld(): Promise<PhysicsWorld> {
     const bounds = new THREE.Box3().setFromObject(mesh);
     if (bounds.isEmpty()) return;
     const size = new THREE.Vector3(); bounds.getSize(size);
-    if (size.x < 0.12 || size.y < 0.12 || size.z < 0.12 || size.length() > 180) return;
+    if (size.x < 0.12 || size.y < 0.12 || size.z < 0.12 || size.length() > 520) return;
     const center = new THREE.Vector3(); bounds.getCenter(center);
     const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(center.x, center.y, center.z));
     world.createCollider(RAPIER.ColliderDesc.cuboid(Math.max(0.06, size.x / 2), Math.max(0.06, size.y / 2), Math.max(0.06, size.z / 2)).setFriction(0.82), body);

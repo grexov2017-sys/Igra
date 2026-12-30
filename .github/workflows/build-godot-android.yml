@@ -107,13 +107,24 @@ jobs:
           mkdir -p godot-fps/build
           test -s /tmp/debug.keystore
       - name: Import project and parse scripts
-        run: godot --headless --editor --path godot-fps --quit
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path godot-fps --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot script import reported errors"
+            exit 1
+          fi
       - name: Export Android APK
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p godot-fps/build
-          godot --headless --verbose --path godot-fps --export-debug "Android" build/BLACK-TIDE.apk
+          godot --headless --verbose --path godot-fps --export-debug "Android" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$RUNNER_TEMP/godot-export.log"; then
+            echo "Godot Android export reported script errors"
+            exit 1
+          fi
           test -s godot-fps/build/BLACK-TIDE.apk
           ls -lh godot-fps/build/BLACK-TIDE.apk
       - uses: actions/upload-artifact@v4

@@ -330,8 +330,8 @@ func _road_edges(points: PackedVector2Array,width: float) -> void:
     for side in [-1.0,1.0]:
         var edge_points := PackedVector2Array()
         for i in range(points.size()):
-            var tangent := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
-            var normal := Vector2(-tangent.y,tangent.x)*side*(width*0.5+0.16)
+            var tangent: Vector2 = (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
+            var normal: Vector2 = Vector2(-tangent.y,tangent.x)*side*(width*0.5+0.16)
             edge_points.append(points[i]+normal)
         for i in range(edge_points.size()-1):
             _line_box("Curb",edge_points[i],edge_points[i+1],0.22,0.16,Color(0.48,0.49,0.46))

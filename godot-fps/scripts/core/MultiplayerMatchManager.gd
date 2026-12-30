@@ -14,18 +14,20 @@ var joined := false
 var room_id := ""
 var player_id := ""
 var endpoint := ""
+var access_token := ""
 var outbound: Array[Dictionary] = []
 var snapshot: Dictionary = {"blue": [], "red": [], "phase": "waiting"}
 var heartbeat_elapsed := 0.0
 
-func configure(supabase_url: String, public_key: String, uid: String) -> void:
+func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
     endpoint = ws_url + "/realtime/v1/websocket?apikey=" + public_key.uri_encode() + "&vsn=1.0.0"
     player_id = uid
+    access_token = jwt_access_token
 
 func join_5v5(room: String) -> void:
     room_id = room.strip_edges()
-    if endpoint.is_empty() or room_id.is_empty():
+    if endpoint.is_empty() or room_id.is_empty() or access_token.is_empty():
         offline_fallback.emit()
         return
     var error_code: Error = socket.connect_to_url(endpoint)
@@ -60,7 +62,7 @@ func _join_room() -> void:
         "event": "phx_join",
         "payload": {
             "config": {"broadcast": {"self": true}, "presence": {"key": player_id}},
-            "access_token": ""
+            "access_token": access_token
         },
         "ref": "1"
     })

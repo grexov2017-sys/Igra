@@ -26,9 +26,7 @@ func _ready() -> void:
     osm.name="ShlyuzOSM"
     add_child(osm)
     osm.build_snapshot()
-    var player=CharacterBody3D.new()
-    player.name="Player"
-    player.set_script(Player)
+    var player: BlackTidePlayer=Player.new()
     var capsule=CapsuleShape3D.new()
     capsule.radius=0.42
     capsule.height=1.8
@@ -54,9 +52,30 @@ func _ready() -> void:
         bot.name="Bot_%02d"%i
         bot.position=Vector3(-28+i*18,1,-22-(i%2)*12)
         add_child(bot)
+    _add_bomb_site("A",Vector3(-32,0.12,-16))
+    _add_bomb_site("B",Vector3(32,0.12,-16))
     get_node("AudioManager").play_music("lobby")
     get_node("RadioVoiceManager").set_language("ru")
     get_node("GameManager").start_match("demolition","shlyuz")
+func _add_bomb_site(site: String,at: Vector3) -> void:
+    var marker=MeshInstance3D.new()
+    marker.name="BombSite_"+site
+    var mesh=CylinderMesh.new()
+    mesh.top_radius=2.2
+    mesh.bottom_radius=2.2
+    mesh.height=0.16
+    marker.mesh=mesh
+    var mat=StandardMaterial3D.new()
+    mat.albedo_color=Color(0.9,0.52,0.12)
+    mat.emission_enabled=true
+    mat.emission=Color(0.8,0.22,0.03)
+    marker.material_override=mat
+    marker.position=at
+    add_child(marker)
+    var label=Label3D.new()
+    label.text="SITE "+site
+    label.position=at+Vector3(0,1.2,0)
+    add_child(label)
 func _environment() -> void:
     var world=WorldEnvironment.new()
     var env=Environment.new()

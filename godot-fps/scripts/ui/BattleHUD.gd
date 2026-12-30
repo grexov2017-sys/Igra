@@ -100,10 +100,10 @@ func _build() -> void:
     controls.anchor_top=0.65
     controls.anchor_bottom=0.77
     add_child(controls)
-    _button(controls,"ГАЗ",func(): gas=1)
-    _button(controls,"ТОРМОЗ",func(): braking=true)
-    _button(controls,"РУЛЬ ◀",func(): steer=-1)
-    _button(controls,"РУЛЬ ▶",func(): steer=1)
+    _hold_button(controls,"ГАЗ",func(): gas=1.0,func(): gas=0.0)
+    _hold_button(controls,"ТОРМОЗ",func(): braking=true,func(): braking=false)
+    _hold_button(controls,"РУЛЬ ◀",func(): steer=-1.0,func(): steer=0.0)
+    _hold_button(controls,"РУЛЬ ▶",func(): steer=1.0,func(): steer=0.0)
     _button(controls,"СИГНАЛ",func(): horn=true)
 func _process(_delta: float) -> void:
     health_label.text="HP %d  ARM %d"%[int(player.health),int(player.armor)]
@@ -111,10 +111,14 @@ func _process(_delta: float) -> void:
     speed_label.visible=vehicles.is_driving()
     speed_label.text="KM/H %03d"%int(vehicles.get_vehicle_speed())
     vehicles.set_controls(gas,steer,braking,horn)
-    gas=0
-    steer=0
-    braking=false
     horn=false
+func _hold_button(row: HBoxContainer,label: String,down: Callable,up: Callable) -> void:
+    var b=Button.new()
+    b.text=label
+    b.custom_minimum_size=Vector2(76,58)
+    b.button_down.connect(down)
+    b.button_up.connect(up)
+    row.add_child(b)
 func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     var b=Button.new()
     b.text=label

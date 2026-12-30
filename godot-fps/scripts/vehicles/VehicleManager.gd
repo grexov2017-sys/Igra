@@ -14,7 +14,7 @@ func setup(p: CharacterBody3D) -> void:
     _spawn("suv",Vector3(12,1.1,16))
     _spawn("motorcycle",Vector3(-12,0.8,16))
 func _spawn(kind: String,at: Vector3) -> void:
-    var vehicle=Vehicle.new()
+    var vehicle: BlackTideVehicle=Vehicle.new()
     vehicle.vehicle_type=kind
     vehicle.name="Vehicle_"+kind
     vehicle.position=at

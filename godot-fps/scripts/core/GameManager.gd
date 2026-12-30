@@ -68,6 +68,9 @@ func _process(delta: float) -> void:
         if bomb_seconds<=0: _finish_round("red")
 func interact_bomb() -> String:
     if mode!="demolition": return "Режим бомбы не активен"
+    var player=get_node_or_null("/root/BlackTide/Player")
+    var site_position=Vector3(-32,0,-16) if bomb_site=="A" else Vector3(32,0,-16)
+    if is_instance_valid(player) and player.global_position.distance_to(site_position)>8.0: return "Подойдите ближе к точке "+bomb_site
     if bomb_state=="idle" and action_seconds<=0:
         action_kind="plant"
         action_seconds=4

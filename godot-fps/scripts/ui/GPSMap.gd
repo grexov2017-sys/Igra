@@ -66,8 +66,12 @@ func _draw() -> void:
     draw_circle(destination*size,5,Color(1.0,0.62,0.12))
     draw_string(ThemeDB.fallback_font,Vector2(7,size.y-7),"© OpenStreetMap contributors",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(0.9,0.93,0.9))
 func _gui_input(event: InputEvent) -> void:
-    if event is InputEventMouseButton and event.pressed: _select_point(event.position)
-    elif event is InputEventScreenTouch and event.pressed: _select_point(event.position)
+    if event is InputEventMouseButton and event.pressed:
+        if not full_screen: set_full_screen(true)
+        else: _select_point(event.position)
+    elif event is InputEventScreenTouch and event.pressed:
+        if not full_screen: set_full_screen(true)
+        else: _select_point(event.position)
 func _select_point(point: Vector2) -> void:
     destination=Vector2(clampf(point.x/maxf(size.x,1),0,1),clampf(point.y/maxf(size.y,1),0,1))
     _build_route()

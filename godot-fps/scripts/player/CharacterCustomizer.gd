@@ -4,7 +4,7 @@ const SLOTS={"head":["Helmet","Balaclava","Respirator","NVG","Carbon mask","Hood
 var selected={"head":0,"vest":0,"gloves":0,"suit":1}
 var model: Node3D
 func _ready() -> void:
-    var loader=get_node_or_null("/root/BlackTide/AssetLoader")
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     model=loader.instantiate_model_or_fallback("operator") if loader else Node3D.new()
     model.name="OperatorModel"
     add_child(model)

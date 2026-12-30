@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 godot-fps/scripts/fetch_cc0_assets.py
-          node godot-fps/scripts/fetch-shlyuz-osm.mjs
+          python3 godot-fps/scripts/fetch_shlyuz_data.py
       - name: Normalize CC0 GLB files for Godot 4.4
         shell: bash
         run: |

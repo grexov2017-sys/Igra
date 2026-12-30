@@ -125,6 +125,7 @@ func _build_ui() -> void:
     _menu_button(menu,"ПУТЬ К СЛАВЕ","glory")
     _menu_button(menu,"МАГАЗИН И КЕЙСЫ","store")
     _menu_button(menu,"НАСТРОЙКИ","settings")
+    _menu_button(menu,"БОЕВЫЕ СЕРИИ","series")
     var gear_row := HBoxContainer.new()
     gear_row.anchor_left = 0.035
     gear_row.anchor_top = 0.72

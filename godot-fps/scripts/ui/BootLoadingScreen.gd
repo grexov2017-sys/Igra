@@ -98,9 +98,9 @@ func _build_world() -> void:
 
     var camera := Camera3D.new()
     camera.position = Vector3(0, 2.7, 9.5)
-    camera.look_at(Vector3(0, 1.05, -1.0))
     camera.current = true
     add_child(camera)
+    camera.look_at(Vector3(0, 1.05, -1.0))
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-36, -25, 0)

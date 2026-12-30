@@ -134,21 +134,38 @@ jobs:
           set -euo pipefail
           godot --headless --path godot-fps --script res://tests/balance_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-balance-test.log"
           grep -q "BLACK TIDE BALANCE TESTS PASSED" "$RUNNER_TEMP/godot-balance-test.log"
-      - name: Export Android APK
+      - name: Export store packages and browser build
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p godot-fps/build
-          godot --headless --verbose --path godot-fps --export-debug "Android" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export.log"
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$RUNNER_TEMP/godot-export.log"; then
-            echo "Godot Android export reported script errors"
-            exit 1
-          fi
-          test -s godot-fps/build/BLACK-TIDE.apk
-          ls -lh godot-fps/build/BLACK-TIDE.apk
+          mkdir -p godot-fps/build/web
+          godot --headless --verbose --path godot-fps --export-debug "Android_RuStore" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-rustore.log"
+          godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
+          godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
+          godot --headless --verbose --path godot-fps --export-debug "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-appgallery.log"
+          godot --headless --verbose --path godot-fps --export-debug "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/godot-export-web.log"
+          for log in "$RUNNER_TEMP"/godot-export-*.log; do
+            if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR: Cannot export" "$log"; then
+              echo "Godot export reported script errors"
+              exit 1
+            fi
+          done
+          for apk in godot-fps/build/BLACK-TIDE.apk godot-fps/build/BLACK-TIDE-GooglePlay.apk godot-fps/build/BLACK-TIDE-AppGallery.apk; do
+            test -s "$apk"
+            apksigner verify --verbose "$apk"
+          done
+          test -s godot-fps/build/BLACK-TIDE-GooglePlay.aab
+          test -s godot-fps/build/web/index.html
+          (cd godot-fps/build && zip -qr BLACK-TIDE-Web.zip web)
+          ls -lh godot-fps/build/*
       - uses: actions/upload-artifact@v4
         with:
-          name: black-tide-godot-android
-          path: godot-fps/build/BLACK-TIDE.apk
+          name: black-tide-store-release-candidates
+          path: |
+            godot-fps/build/BLACK-TIDE.apk
+            godot-fps/build/BLACK-TIDE-GooglePlay.aab
+            godot-fps/build/BLACK-TIDE-GooglePlay.apk
+            godot-fps/build/BLACK-TIDE-AppGallery.apk
+            godot-fps/build/BLACK-TIDE-Web.zip
           if-no-files-found: error
           retention-days: 14

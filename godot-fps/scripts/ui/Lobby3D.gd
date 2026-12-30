@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name BlackTideLobby
 signal section_selected(section: String)
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
@@ -20,6 +21,7 @@ var dragging := false
 var last_pointer := Vector2.ZERO
 var yaw := 0.0
 var info: Label
+var selected_map_id := "shlyuz"
 
 func _ready() -> void:
     layer = 80
@@ -109,6 +111,22 @@ func _build_ui() -> void:
     info.text = "ОПЕРАТИВНИК: BT-01   •   МАСКА: M-01   •   БРОНЕЖИЛЕТ: V-01\nПЕРЧАТКИ: G-01   •   ОРУЖИЕ: BT-AR01"
     info.add_theme_font_size_override("font_size",16)
     header.add_child(info)
+    var map_label := Label.new()
+    map_label.text = "ВЫБОР ЛОКАЦИИ / 21 КАРТА"
+    header.add_child(map_label)
+    var map_picker := OptionButton.new()
+    map_picker.custom_minimum_size = Vector2(360,46)
+    var map_index := 0
+    for map_info in MapCatalog.all_maps():
+        map_picker.add_item(str(map_info.name))
+        map_picker.set_item_metadata(map_index,str(map_info.id))
+        if str(map_info.id) == selected_map_id:
+            map_picker.select(map_index)
+        map_index += 1
+    map_picker.item_selected.connect(func(index: int):
+        selected_map_id = str(map_picker.get_item_metadata(index))
+    )
+    header.add_child(map_picker)
     var menu := VBoxContainer.new()
     menu.anchor_left = 0.73
     menu.anchor_top = 0.16

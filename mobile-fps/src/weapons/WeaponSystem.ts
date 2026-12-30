@@ -89,7 +89,7 @@ export class WeaponSystem {
     } else if (this.current.id === 'combat-knife') {
       add(new THREE.BoxGeometry(.09, .08, .22), rubber, 0, -.02, .16);
       add(new THREE.BoxGeometry(.22, .035, .07), edge, 0, .03, .02);
-      const blade = new THREE.Shape(); blade.moveTo(-.055, 0); blade.lineTo(.055, 0); blade.lineTo(.035, .48); blade.lineTo(0, .57); blade.lineTo(-.045, .48); blade.close();
+      const blade = new THREE.Shape(); blade.moveTo(-.055, 0); blade.lineTo(.055, 0); blade.lineTo(.035, .48); blade.lineTo(0, .57); blade.lineTo(-.045, .48); blade.closePath();
       const bladeMesh = add(new THREE.ShapeGeometry(blade), edge, 0, .05, -.02); bladeMesh.rotation.x = Math.PI / 2;
     } else {
       add(new THREE.CylinderGeometry(.09, .09, .28, 16), metal, 0, 0, .02);

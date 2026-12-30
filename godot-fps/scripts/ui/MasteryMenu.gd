@@ -1,6 +1,6 @@
 extends CanvasLayer
 const SystemScript=preload("res://scripts/core/MasterySystem.gd")
-var system: Node
+var system
 var panel: PanelContainer
 var body: VBoxContainer
 func _ready() -> void:

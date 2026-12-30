@@ -108,6 +108,12 @@ jobs:
             echo "Godot script import reported errors"
             exit 1
           fi
+      - name: Run combat and economy formula tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/balance_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-balance-test.log"
+          grep -q "BLACK TIDE BALANCE TESTS PASSED" "$RUNNER_TEMP/godot-balance-test.log"
       - name: Export Android APK
         shell: bash
         run: |

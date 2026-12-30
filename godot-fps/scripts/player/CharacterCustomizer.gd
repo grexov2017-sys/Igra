@@ -1,5 +1,6 @@
 extends Node3D
 class_name BlackTideCustomizer
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const SLOTS={"head":["Helmet","Balaclava","Respirator","NVG","Carbon mask","Hood","Headset","Gas mask"],"vest":["Light rig","Assault vest","Sniper rig","Belt","Plates","Recon rig"],"gloves":["Kevlar","Leather","Carbon","Winter","Assault","Fingerless"],"suit":["Urban","Forest","Desert","Black","Arctic","Gold","Graphite","Grey"]}
 var selected={"head":0,"vest":0,"gloves":0,"suit":1}
 var model: Node3D
@@ -9,6 +10,9 @@ func _ready() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     model=loader.instantiate_model_or_fallback("operator") if loader else Node3D.new()
     external_model=bool(model.get_meta("external_asset",false))
+    if not external_model:
+        model.queue_free()
+        model = MeshGen.make_operator()
     model.name="OperatorModel"
     if external_model: model.scale=Vector3.ONE*0.55
     add_child(model)
@@ -29,6 +33,9 @@ func apply_loadout(loadout: Dictionary) -> void:
     for slot in SLOTS:
         if loadout.has(slot): selected[slot]=clampi(int(loadout[slot]),0,SLOTS[slot].size()-1)
     if not is_instance_valid(render_root): return
+    if not external_model:
+        model.set_meta("selected_loadout",selected.duplicate(true))
+        return
     for child in render_root.get_children(): child.queue_free()
     var colors=[Color(0.16,0.22,0.18),Color(0.25,0.29,0.27),Color(0.48,0.38,0.24),Color(0.07,0.09,0.1),Color(0.68,0.72,0.72),Color(0.56,0.42,0.19),Color(0.18,0.2,0.22),Color(0.35,0.38,0.33)]
     if not external_model:

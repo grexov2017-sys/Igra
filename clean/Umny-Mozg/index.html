@@ -35493,7 +35493,7 @@ document.addEventListener('keydown',e=>{if(!root.classList.contains('open'))retu
 #um-puzzles .pz-tray{width:min(100%,900px);height:clamp(82px,14dvh,118px);flex:0 0 auto;display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid #b89451;border-radius:9px;background:linear-gradient(145deg,#244963,#10283c);overflow:hidden}
 #um-puzzles .pz-tray h3{margin:0;padding:5px 4px;font-size:11px;text-align:center;border-bottom:1px solid #b89451;flex:none}
 #um-puzzles .pz-tray-list{height:calc(100% - 21px);overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:7px;padding:4px;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:smooth}
-#um-puzzles .pz-tray-item{width:clamp(66px,10vw,94px);height:calc(100% - 6px);aspect-ratio:1;flex:0 0 auto;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));touch-action:pan-x;overflow:visible}
+#um-puzzles .pz-tray-item{width:clamp(66px,10vw,94px);height:calc(100% - 6px);aspect-ratio:1;flex:0 0 auto;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 5px 6px rgba(0,0,0,0.65));touch-action:pan-x;overflow:visible}
 #um-puzzles .pz-tray-item img{width:100%;height:100%;display:block;object-fit:contain;filter:none}
 #um-puzzles .pz-tools{flex:none;display:flex;justify-content:center;gap:4px;overflow-x:auto;padding:4px;background:#0a1c2c;border-top:1px solid #9f814c}
 #um-puzzles .pz-tools button,#um-puzzles .pz-tools select{font-size:10px;white-space:nowrap;padding:5px 7px}
@@ -35664,41 +35664,41 @@ function resize(){
  }
  render();
 }
-function sidePoint(side,t,n,sign,w,h,stamp){
- const lean=stamp?stamp.lean:0;
- const along=t+lean*n*sign;
- if(side===0)return{x:-w/2+along*w,y:h/2+n*sign*h};
- if(side===1)return{x:w/2+n*sign*w,y:h/2-along*h};
- if(side===2)return{x:w/2-along*w,y:-h/2-n*sign*h};
- return{x:-w/2-n*sign*w,y:-h/2+along*h};
-}
-function cubicPoint(a,b,c,d,t){const u=1-t;return{x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y}}
-function appendSide(path,side,sign,w,h,stamp){
- const end=sidePoint(side,1,0,sign,w,h,stamp);
- if(!sign){path.lineTo(end.x,end.y);return}
- const center=stamp?stamp.center:.5;
- const points=[
-  [[center-.13,0],[center-.13,.028],[center-.065,.055],[center-.065,.055]],
-  [[center-.065,.055],[center-.065,.16],[center-.115,.245],[center,.245]],
-  [[center,.245],[center+.115,.245],[center+.065,.16],[center+.065,.055]],
-  [[center+.065,.055],[center+.065,.055],[center+.13,.028],[center+.13,0]]
- ];
- for(const segment of points){
-  const a=sidePoint(side,segment[0][0],segment[0][1],sign,w,h,stamp);
-  const b=sidePoint(side,segment[1][0],segment[1][1],sign,w,h,stamp);
-  const c=sidePoint(side,segment[2][0],segment[2][1],sign,w,h,stamp);
-  const d=sidePoint(side,segment[3][0],segment[3][1],sign,w,h,stamp);
-  for(let i=1;i<=16;i++){const q=cubicPoint(a,b,c,d,i/16);path.lineTo(q.x,q.y)}
+function makeEdgePoints(){
+ const points=[];
+ const bezier=(a,b,c,d,t)=>{
+  const u=1-t;
+  return{x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y};
+ };
+ const left=[{x:0,y:0},{x:.08,y:0},{x:.28,y:-.018},{x:.4,y:.17}];
+ for(let i=1;i<=24;i++)points.push(bezier(left[0],left[1],left[2],left[3],i/24));
+ const radius=.10,centerY=.17;
+ for(let i=1;i<=32;i++){
+  const angle=Math.PI-(Math.PI*i/32);
+  points.push({x:.5+radius*Math.cos(angle),y:centerY+radius*Math.sin(angle)});
  }
- path.lineTo(end.x,end.y);
+ const right=[{x:.6,y:.17},{x:.6,y:.11},{x:.92,y:0},{x:1,y:0}];
+ for(let i=1;i<=24;i++)points.push(bezier(right[0],right[1],right[2],right[3],i/24));
+ return points;
+}
+function appendEdgePoints(path,side,sign,w,h,stamp){
+ const length=side%2===0?w:h;
+ let points=stamp&&stamp.points?stamp.points:[{x:0,y:0},{x:1,y:0}];
+ if(side===2||side===3)points=points.slice().reverse();
+ for(const point of points){
+  const along=point.x*length,normal=point.y*length*sign;
+  let x,y;
+  if(side===0){x=-w/2+along;y=h/2+normal}
+  else if(side===1){x=w/2+normal;y=h/2-along}
+  else if(side===2){x=w/2-along;y=-h/2-normal}
+  else{x=-w/2-normal;y=-h/2+along}
+  path.lineTo(x,y);
+ }
 }
 function makeShape(p){
  const shape=new T.Shape(),w=p.w,h=p.h;
  shape.moveTo(-w/2,h/2);
- appendSide(shape,0,p.tabs[0],w,h,p.stamps&&p.stamps[0]);
- appendSide(shape,1,p.tabs[1],w,h,p.stamps&&p.stamps[1]);
- appendSide(shape,2,p.tabs[2],w,h,p.stamps&&p.stamps[2]);
- appendSide(shape,3,p.tabs[3],w,h,p.stamps&&p.stamps[3]);
+ for(let side=0;side<4;side++)appendEdgePoints(shape,side,p.tabs[side],w,h,p.stamps&&p.stamps[side]);
  shape.closePath();
  return shape;
 }
@@ -35734,26 +35734,25 @@ function validateContour(p){
  return true;
 }
 function createMesh(p){
- const edge=Math.min(p.w,p.h),depth=edge*.11,bevel=depth*.28;
- const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:bevel,bevelSize:edge*.022,bevelSegments:5,curveSegments:64,UVGenerator:uvGenerator(p)});
+ const edge=Math.min(p.w,p.h),depth=edge*.09,bevel=depth*.22;
+ const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:bevel,bevelSize:edge*.009,bevelSegments:4,curveSegments:64,UVGenerator:uvGenerator(p)});
  geometry.translate(0,0,-.90+bevel);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
  const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.38,roughnessMap:linenRoughness,metalness:0,clearcoat:.25,clearcoatRoughness:.3});
- const side=new T.MeshStandardMaterial({color:0xe6e2d8,bumpMap:linenBump,bumpScale:.035,roughness:.78,metalness:0});
+ const side=new T.MeshStandardMaterial({color:0xebe7dd,bumpMap:linenBump,bumpScale:.022,roughness:.75,metalness:0});
  const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+bevel;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
- const contour=makeShape(p).extractPoints(48).shape;
- const seamGeometry=new T.BufferGeometry().setFromPoints(contour.map(point=>new T.Vector3(point.x,point.y,depth-.90+bevel+.012)));
- const seam=new T.LineLoop(seamGeometry,new T.LineBasicMaterial({color:0x242a31,transparent:true,opacity:.62,depthTest:true}));seam.renderOrder=3;mesh.add(seam);
  mesh.userData.piece=p;rootGroup.add(mesh);p.mesh=mesh;
 }
 function traceCanvasPath(ctx,p,w,h){
- ctx.beginPath();const start=sidePoint(0,0,0,0,w,h);ctx.moveTo(start.x,start.y);
- for(let side=0;side<4;side++)appendSide(ctx,side,p.tabs[side],w,h,p.stamps&&p.stamps[side]);
+ const shape=makeShape({...p,w,h}),points=shape.getPoints(80);
+ ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
  ctx.closePath();
 }
 function trayRender(){
  tray.replaceChildren();
  const waiting=pieces.filter(p=>p.state==='tray'&&(!edges||p.row===0||p.col===0||p.row===grid-1||p.col===grid-1));
+ for(let i=waiting.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[waiting[i],waiting[j]]=[waiting[j],waiting[i]]}
  $('pz-tray-title').textContent='Детали · '+pieces.filter(p=>p.state!=='placed').length;
  if(!waiting.length)return;
  const previewRenderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -35783,7 +35782,7 @@ function trayRender(){
    previewScene.add(mesh);
    previewCamera.position.set(0,-distance*Math.sin(angle),distance*Math.cos(angle)+maxDim*.025);previewCamera.lookAt(0,0,maxDim*.025);previewCamera.updateProjectionMatrix();
    previewRenderer.render(previewScene,previewCamera);
-   const thumb=document.createElement('img');thumb.alt='Объёмная деталь пазла '+(p.id+1);thumb.src=previewRenderer.domElement.toDataURL('image/png');
+   const thumb=document.createElement('img');thumb.alt='Объёмная деталь пазла '+(p.id+1);thumb.src=previewRenderer.domElement.toDataURL('image/png');thumb.style.filter='drop-shadow(0 5px 6px rgba(0,0,0,0.65))';
    button.append(thumb);tray.append(button);previewScene.remove(mesh);
   });
  }finally{
@@ -35945,18 +35944,18 @@ async function start(id){
  const stamps=Array.from({length:grid},()=>Array.from({length:grid},()=>[null,null,null,null]));
  const horizontalEdges=Array.from({length:grid+1},()=>Array(grid).fill(null));
  const verticalEdges=Array.from({length:grid},()=>Array(grid+1).fill(null));
- const makeStamp=()=>({sign:Math.random()<.5?1:-1,center:.46+Math.random()*.08,lean:(Math.random()-.5)*Math.tan(8*Math.PI/180)});
+ const makeStamp=()=>({sign:Math.random()<.5?1:-1,points:makeEdgePoints()});
  for(let row=1;row<grid;row++)for(let col=0;col<grid;col++){
   const edge=makeStamp();horizontalEdges[row][col]=edge;
   tabs[row-1][col][2]=edge.sign;tabs[row][col][0]=-edge.sign;
-  stamps[row-1][col][2]={...edge,center:1-edge.center};
-  stamps[row][col][0]={...edge,center:edge.center};
+  stamps[row-1][col][2]={...edge,reverse:true};
+  stamps[row][col][0]={...edge,reverse:false};
  }
  for(let row=0;row<grid;row++)for(let col=1;col<grid;col++){
   const edge=makeStamp();verticalEdges[row][col]=edge;
   tabs[row][col-1][1]=edge.sign;tabs[row][col][3]=-edge.sign;
-  stamps[row][col-1][1]={...edge,center:edge.center};
-  stamps[row][col][3]={...edge,center:1-edge.center};
+  stamps[row][col-1][1]={...edge,reverse:false};
+  stamps[row][col][3]={...edge,reverse:true};
  }
  const cellW=board.w/grid,cellH=board.h/grid;
  for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){

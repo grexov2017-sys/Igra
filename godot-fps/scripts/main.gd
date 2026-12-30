@@ -15,7 +15,6 @@ const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
 const Mastery=preload("res://scripts/core/MasterySystem.gd")
 const Glory=preload("res://scripts/core/GloryRoadSystem.gd")
-const GameStateScript=preload("res://scripts/core/GameState.gd")
 func _ready() -> void:
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
@@ -24,9 +23,6 @@ func _ready() -> void:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
-    var game_state=GameStateScript.new()
-    game_state.name="GameState"
-    add_child(game_state)
     var mastery_system=Mastery.new()
     mastery_system.name="MasterySystem"
     add_child(mastery_system)

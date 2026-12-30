@@ -169,9 +169,16 @@ func _button(parent: Control, text_value: String, action: Callable) -> Button:
 func _toggle(parent: Control, caption: String, key: String, string_value: bool, labels: Array) -> void:
     _label(parent, caption)
     var current = config.get_value("control", key, false if not string_value else "hold")
-    var button := _button(parent, "", func(): pass)
+    var button := Button.new()
+    button.custom_minimum_size = Vector2(0, 42)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.08, 0.15, 0.21, 0.94)
+    style.border_color = Color(0.2, 0.52, 0.66, 0.9)
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(12)
+    button.add_theme_stylebox_override("normal", style)
+    button.add_theme_stylebox_override("hover", style)
     button.text = labels[1] if (current == true or current == "tap") else labels[0]
-    button.pressed.disconnect_all()
     button.pressed.connect(func():
         if string_value:
             var next := "hold" if config.get_value("control", key, "hold") == "tap" else "tap"
@@ -182,6 +189,7 @@ func _toggle(parent: Control, caption: String, key: String, string_value: bool, 
             config.set_value("control", key, next)
             button.text = labels[1] if next else labels[0]
         _save())
+    parent.add_child(button)
 
 func _slider(parent: Control, caption: String, key: String, low: int, high: int, fallback: int) -> void:
     _label(parent, caption)
@@ -227,7 +235,7 @@ func _apply_settings() -> void:
     var quality := str(config.get_value("media", "quality", "high"))
     var scale := {"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0)
     get_viewport().scaling_3d_scale = scale
-    var world := get_tree().current_scene.find_child("WorldEnvironment", true, false) if get_tree().current_scene else null
+    var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:
         world.environment.ssao_enabled = quality in ["high","ultra"]
         world.environment.glow_enabled = quality == "ultra"

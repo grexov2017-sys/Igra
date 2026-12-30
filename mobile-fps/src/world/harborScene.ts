@@ -36,7 +36,7 @@ export function createHarborScene(scene:THREE.Scene,renderer:THREE.WebGLRenderer
  for(let lane=-2;lane<=2;lane++){const mark=box(scene,new THREE.MeshStandardMaterial({color:0xd9c69a,roughness:.82}),lane*18,.012,-16, .22,.025,250);mark.userData.nonBlocking=true;}
  // Main warehouse shells with open loading bays and elevated interior walkways.
  for(const [x,z,w,d] of [[-55,-38,30,54],[55,-48,34,60],[-88,28,30,42],[88,30,32,44]] as const){
-  box(scene,concrete,x,7,z,w,14,d);
+  box(scene,brick,x,7,z,w,14,d);
   box(scene,darkMetal,x,13.8,z,w+1,.5,d+1);
   box(scene,concrete,x-w/2,4,z,.7,8,d);
   box(scene,concrete,x+w/2,4,z,.7,8,d);

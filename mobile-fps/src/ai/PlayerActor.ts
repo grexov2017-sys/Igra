@@ -5,6 +5,7 @@ import type { Combatant, CombatZone, Team } from '../core/types';
 export class PlayerActor implements Combatant {
   readonly root = new THREE.Group();
   health: number = GAME_CONFIG.maxHealth;
+  armor = 100;
   alive = true;
   private readonly hitMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0, depthWrite: false });
   constructor(readonly id: string, readonly team: Team, private readonly scene: THREE.Scene) {
@@ -16,7 +17,9 @@ export class PlayerActor implements Combatant {
   sync(position: THREE.Vector3): void { this.root.position.copy(position); this.root.position.y -= GAME_CONFIG.playerHeight; }
   applyDamage(amount: number, zone: CombatZone, source: string): void {
     if (!this.alive) return;
-    this.health = Math.max(0, this.health - amount); gameEvents.emit('combat:damage', { targetId: this.id, amount, zone, source });
+    const absorbed = Math.min(this.armor, amount * 0.65); this.armor = Math.max(0, this.armor - absorbed);
+    const healthDamage = amount - absorbed; this.health = Math.max(0, this.health - healthDamage);
+    gameEvents.emit('combat:damage', { targetId: this.id, amount: healthDamage, zone, source });
     if (this.health <= 0) { this.alive = false; gameEvents.emit('combat:elimination', { targetId: this.id, source }); }
   }
   dispose(): void {

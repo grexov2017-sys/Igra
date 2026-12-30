@@ -8,7 +8,7 @@ on:
     paths: ['godot-fps/**', '.github/workflows/build-godot-android.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: black-tide-godot-android
   cancel-in-progress: true
@@ -56,6 +56,19 @@ jobs:
           set -euo pipefail
           python3 godot-fps/scripts/fetch_cc0_assets.py
           python3 godot-fps/scripts/fetch_shlyuz_data.py
+      - name: Commit refreshed Shlyuz geodata
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot-fps/data/shlyuz-novosibirsk.json godot-fps/data/shlyuz-photo-references.json godot-fps/assets/references/wikimedia/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Shlyuz OSM and Wikimedia snapshot [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Shlyuz geodata snapshot unchanged"
+          fi
       - name: Normalize CC0 GLB files for Godot 4.4
         shell: bash
         run: |

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import mimetypes
 import time
 import urllib.parse
 import urllib.request
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "shlyuz-novosibirsk.json"
 PHOTOS = ROOT / "data" / "shlyuz-photo-references.json"
+PHOTO_DIR = ROOT / "assets" / "references" / "wikimedia"
 LAT0, LON0 = 54.8555, 83.0585
 SOUTH, WEST, NORTH, EAST = 54.847, 83.042, 54.864, 83.075
 BBOX = f"{SOUTH},{WEST},{NORTH},{EAST}"
@@ -140,14 +142,34 @@ def wikimedia_photos():
         raw = get_json(url, timeout=35)
         pages = raw.get("query", {}).get("pages", {})
         result = []
+        PHOTO_DIR.mkdir(parents=True, exist_ok=True)
         for page in pages.values():
             info = (page.get("imageinfo") or [{}])[0]
             meta = info.get("extmetadata") or {}
             license_name = (meta.get("LicenseShortName") or {}).get("value", "")
+            title = page.get("title", "")
+            thumbnail = info.get("thumburl") or info.get("url")
+            local_preview = None
+            if thumbnail and any(token in license_name.lower() for token in ("cc0", "cc-by", "cc-by-sa", "public domain", "pd-")):
+                try:
+                    suffix = Path(urllib.parse.urlparse(thumbnail).path).suffix.lower()
+                    if suffix not in (".jpg", ".jpeg", ".png", ".webp"): suffix = ".jpg"
+                    target = PHOTO_DIR / (str(page.get("pageid", "photo")) + suffix)
+                    req = urllib.request.Request(thumbnail, headers={"User-Agent": UA, "Accept": "image/*"})
+                    with urllib.request.urlopen(req, timeout=25) as response:
+                        payload = response.read(8 * 1024 * 1024 + 1)
+                        content_type = response.headers.get("Content-Type", "")
+                    valid_magic = payload[:3] == b"\xff\xd8\xff" or payload[:4] == b"\x89PNG" or payload[:4] == b"RIFF"
+                    if len(payload) <= 8 * 1024 * 1024 and content_type.startswith("image/") and valid_magic:
+                        target.write_bytes(payload)
+                        local_preview = "res://assets/references/wikimedia/" + target.name
+                except Exception as exc:
+                    print(f"[Wikimedia preview skipped] {title}: {exc}", file=sys.stderr)
             result.append({
-                "title": page.get("title", ""),
+                "title": title,
                 "page_url": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(page.get("title", "").replace(" ", "_")),
-                "thumbnail": info.get("thumburl") or info.get("url"),
+                "thumbnail": thumbnail,
+                "local_preview": local_preview,
                 "original": info.get("url"),
                 "license": license_name,
                 "artist": (meta.get("Artist") or {}).get("value", ""),

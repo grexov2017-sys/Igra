@@ -52,10 +52,7 @@ func _ready() -> void:
     var grenade_system=Grenades.new()
     grenade_system.name="GrenadeArsenal"
     add_child(grenade_system)
-    var map_id=OS.get_environment("BLACK_TIDE_MAP")
-    if map_id.is_empty() or not MapCatalog.is_valid_map(map_id): map_id="shlyuz"
-    _load_map(map_id)
-    await get_tree().process_frame
+    # Heavy OSM geometry is deferred until the player starts a battle.
     var streak_script = preload("res://scripts/core/KillstreakSystem.gd")
     var streak_system = streak_script.new()
     streak_system.name = "KillstreakSystem"
@@ -117,7 +114,6 @@ func _ready() -> void:
     add_child(hud)
     hud.setup(player,get_node("GameManager"),get_node("StoreSystem"),vehicles)
     await get_tree().process_frame
-    _spawn_trees()
     var transform_timer := Timer.new()
     transform_timer.wait_time = 0.1
     transform_timer.timeout.connect(func():
@@ -126,13 +122,6 @@ func _ready() -> void:
     )
     add_child(transform_timer)
     transform_timer.start()
-    for i in range(4):
-        var bot=Bot.new()
-        bot.name="Bot_%02d"%i
-        bot.position=Vector3(-28+i*18,1,-22-(i%2)*12)
-        add_child(bot)
-    _add_bomb_site("A",Vector3(-32,0.12,-16))
-    _add_bomb_site("B",Vector3(32,0.12,-16))
     get_node("AudioManager").play_music("lobby")
     get_node("RadioVoiceManager").set_language("ru")
     hud.visible = false
@@ -172,6 +161,18 @@ func _load_map(map_id: String) -> void:
         add_child(arena)
         arena.build(map_id)
         current_map_root = arena
+
+func _spawn_battle_entities() -> void:
+    for child in get_children():
+        if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_"):
+            child.queue_free()
+    for index in range(4):
+        var bot: Node = Bot.new()
+        bot.name = "Bot_%02d" % index
+        bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
+        add_child(bot)
+    _add_bomb_site("A", Vector3(-32, 0.12, -16))
+    _add_bomb_site("B", Vector3(32, 0.12, -16))
 
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
@@ -236,6 +237,8 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
     match section:
         "battle":
             _load_map(lobby.selected_map_id)
+            _spawn_trees()
+            _spawn_battle_entities()
             get_node("Lobby3D").visible = false
             hud.visible = true
             get_node("GameManager").start_match("demolition",lobby.selected_map_id)

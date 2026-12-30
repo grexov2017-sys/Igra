@@ -23,11 +23,11 @@ func instantiate_model_or_fallback(kind: String) -> Node3D:
     var models = available_models()
     var keywords = {
         "operator": ["soldier", "character", "human", "cesium"],
-        "vehicle_suv": ["electric-suv", "suv", "car"],
+        "vehicle_suv": ["suv", "car"],
         "motorcycle": ["motorbike", "motorcycle"],
         "assault_rifle": ["assault-rifle", "rifle"],
         "sniper_rifle": ["marksman-rifle", "sniper"],
-        "tree": ["ash-tree", "tree"],
+        "tree": ["tree"],
         "environment": ["tree", "building", "crate", "rock", "bottle"]
     }
     for path in models:

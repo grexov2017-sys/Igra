@@ -96,12 +96,11 @@ def fetch_models():
 
 def fetch_curated_glbs():
     curated = [
-        ("soldier-male.glb", "https://models.codelove.in/library/q-animated-characters/soldier-male.glb", "https://models.codelove.in/models/q-animated-characters-soldier-male/", "CC0 1.0"),
-        ("assault-rifle.glb", "https://cdn.3dassets.dev/assets/27550/v1/model.glb", "https://3dassets.dev/assets/tactical-shooter-hill-town-attacker-assault-rifle-b84190ac", "CC0 1.0 Universal"),
-        ("marksman-rifle.glb", "https://cdn.3dassets.dev/assets/27551/v1/model.glb", "https://3dassets.dev/assets/tactical-shooter-hill-town-marksman-rifle-44d21155", "CC0 1.0 Universal"),
-        ("electric-suv.glb", "https://cdn.3dassets.dev/assets/32502/v1/model.glb", "https://3dassets.dev/assets/car-park-and-road-vehicle-fleet-electric-suv-5b8ca4e5", "CC0 1.0 Universal"),
-        ("motorbike.glb", "https://cdn.3dassets.dev/assets/32542/v1/model.glb", "https://3dassets.dev/assets/car-park-and-road-vehicle-fleet-motorbike-8abc1635", "CC0 1.0 Universal"),
-        ("ash-tree.glb", "https://cdn.3dassets.dev/assets/28324/v1/model.glb", "https://3dassets.dev/assets/dense-temperate-forest-flora-ash-old-0214e9a7", "CC0 1.0 Universal"),
+        ("soldier-male.glb", "https://models.codelove.in/library/q-animated-characters/blue-soldier-male.glb", "https://models.codelove.in/models/q-animated-characters-blue-soldier-male/", "CC0 1.0"),
+        ("assault-rifle.glb", "https://models.codelove.in/library/q-guns/assault-rifle-1.glb", "https://models.codelove.in/models/q-guns-assault-rifle-1/", "CC0 1.0"),
+        ("sniper-rifle.glb", "https://models.codelove.in/library/q-fps-guns/sniper-rifle.glb", "https://models.codelove.in/models/q-fps-guns-sniper-rifle/", "CC0 1.0"),
+        ("suv.glb", "https://models.codelove.in/library/car-kit/suv.glb", "https://models.codelove.in/models/car-kit-suv/", "CC0 1.0"),
+        ("motorbike.glb", "https://models.codelove.in/library/bikes/chopper-motorcycle.glb", "https://models.codelove.in/models/bikes-chopper-motorcycle/", "CC0 1.0"),
     ]
     for filename, url, license_page, marker in curated:
         try:

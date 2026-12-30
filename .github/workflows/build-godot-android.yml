@@ -56,6 +56,21 @@ jobs:
           set -euo pipefail
           python3 godot-fps/scripts/fetch_cc0_assets.py
           node godot-fps/scripts/fetch-shlyuz-osm.mjs
+      - name: Normalize CC0 GLB files for Godot 4.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global @gltf-transform/cli@4.5.0
+          shopt -s nullglob
+          for model in godot-fps/assets/models/*.glb; do
+            unpacked="${model%.glb}.unpacked.glb"
+            compatible="${model%.glb}.godot.glb"
+            gltf-transform copy "$model" "$unpacked"
+            gltf-transform dequantize "$unpacked" "$compatible"
+            test -s "$compatible"
+            mv "$compatible" "$model"
+            rm -f "$unpacked"
+          done
       - name: Configure headless Godot Android signing
         shell: bash
         run: |

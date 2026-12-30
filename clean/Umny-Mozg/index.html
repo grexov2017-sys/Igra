@@ -35627,7 +35627,10 @@ function resize(){
    p.homeX=board.x+(p.col+.5)*p.w;
    p.homeY=board.y+bh-(p.row+.5)*p.h;
    if(p.state==='placed'){p.x=p.homeX;p.y=p.homeY}
-   if(p.mesh){p.mesh.position.set(p.x,p.y,p.state==='placed'?.12:(p.state==='board'?.08:0))}
+   if(p.mesh){rootGroup.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material[0].dispose();p.mesh.material[1].dispose()}
+   createMesh(p);
+   p.mesh.visible=p.state!=='tray';
+   p.mesh.position.set(p.x,p.y,p.state==='placed'?.12:(p.state==='board'?.08:.0))
   });
   drawBoard();trayRender();
  }

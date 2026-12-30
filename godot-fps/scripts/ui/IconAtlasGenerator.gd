@@ -20,6 +20,7 @@ static func icon_texture(key: String, tint: Color=Color(0.9,0.7,0.3)) -> Texture
         var p1=center+Vector2(cos(a),sin(a))*32
         var p2=center+Vector2(cos(a),sin(a))*78
         _line(image,p1,p2,Color(0.04,0.08,0.12,0.95),5)
+    image.generate_mipmaps()
     var texture=ImageTexture.create_from_image(image)
     cache[cache_key]=texture
     return texture

@@ -21,6 +21,8 @@ var used: Dictionary = {}
 var selected_streaks: Array[String] = ["uav","sentry","mortar"]
 var active_timers: Dictionary = {}
 var rng := RandomNumberGenerator.new()
+var bonus_unlocks: Dictionary = {}
+var uav_node: Node3D
 var owner_player: Node3D
 var uav_clock: float = 0.0
 
@@ -39,6 +41,8 @@ func _process(delta: float) -> void:
         if float(active_timers[key]) <= 0.0:
             active_timers.erase(key)
             if key == "uav":
+                if is_instance_valid(uav_node): uav_node.queue_free()
+                uav_node = null
                 streak_activated.emit("uav","БПЛА: разведка завершена")
             elif key == "counter_uav":
                 _set_enemy_jamming(false)
@@ -51,7 +55,7 @@ func get_available() -> Array[String]:
     var result: Array[String] = []
     for entry in DEFINITIONS:
         var kind: String = str(entry["id"])
-        if kills >= int(entry["kills"]) and not used.has(kind):
+        if (kills >= int(entry["kills"]) or bonus_unlocks.has(kind)) and not used.has(kind):
             result.append(kind)
     return result
 
@@ -59,11 +63,12 @@ func set_loadout(first: String, second: String, third: String) -> bool:
     var requested: Array[String] = [first,second,third]
     var unique: Dictionary = {}
     for kind in requested:
-        if not _definition(kind).is_empty() or kind == "":
-            if kind != "" and unique.has(kind):
-                return false
-            if kind != "":
-                unique[kind] = true
+        if kind != "" and _definition(kind).is_empty():
+            return false
+        if kind != "" and unique.has(kind):
+            return false
+        if kind != "":
+            unique[kind] = true
     if requested.size() != 3:
         return false
     selected_streaks = requested
@@ -76,10 +81,11 @@ func activate_selected(slot: int, operator: Node3D) -> bool:
 
 func activate(kind: String, operator: Node3D) -> bool:
     var definition: Dictionary = _definition(kind)
-    if definition.is_empty() or kills < int(definition["kills"]) or used.has(kind):
+    if definition.is_empty() or (kills < int(definition["kills"]) and not bonus_unlocks.has(kind)) or used.has(kind):
         return false
     owner_player = operator
     used[kind] = true
+    bonus_unlocks.erase(kind)
     match kind:
         "uav": _activate_uav()
         "care_package": _activate_care_package()
@@ -157,6 +163,7 @@ func _activate_uav() -> void:
     var root := _root()
     if root == null: return
     var drone := Node3D.new()
+    uav_node = drone
     drone.name = "UAV_Recon"
     var body := MeshInstance3D.new()
     var mesh := BoxMesh.new()
@@ -196,8 +203,9 @@ func _activate_care_package() -> void:
     root.add_child(drop)
     var tween := create_tween()
     tween.tween_property(drop,"position:y",0.9,3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-    var reward_ids: Array[String] = ["sentry","fpv","mortar","cerberus","shark"]
+    var reward_ids: Array[String] = ["fpv","mortar","cerberus","shark","juggernaut","apogee"]
     var reward: String = reward_ids[rng.randi_range(0,reward_ids.size()-1)]
+    bonus_unlocks[reward] = true
     var beacon := _effect_node(root,owner_player.global_position + Vector3(5,1,-4),Color(1.0,0.24,0.08),0.8)
     beacon.name = "CarePackageSmokeBeacon"
     streak_activated.emit("care_package","Груз доставлен. Контейнер содержит: " + str(_definition(reward).get("name",reward)))

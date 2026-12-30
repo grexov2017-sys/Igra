@@ -1,6 +1,7 @@
 extends Node3D
 class_name BlackTideWeapon
 signal ammo_changed(current: int,reserve: int)
+signal kill_confirmed(target: Node3D)
 var ammo=30
 var reserve=120
 var cooldown=0.0
@@ -70,9 +71,13 @@ func fire() -> void:
     query.exclude=[camera.get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
     if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
+        var target := hit.collider as Node3D
+        var was_alive := bool(target.get("alive"))
         var damage: float = 88.0 if weapon_type=="sniper" else 26.0
         if mastery and weapon_type=="assault": damage *= 1.0 + float(mastery.get_modifier("assault_damage"))
-        hit.collider.apply_damage(damage)
+        target.apply_damage(damage)
+        if was_alive and not bool(target.get("alive")):
+            kill_confirmed.emit(target)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_weapon_shot(start,false)
 func reload() -> void:

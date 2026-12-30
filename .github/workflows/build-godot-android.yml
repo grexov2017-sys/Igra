@@ -129,6 +129,12 @@ jobs:
             echo "Godot script import reported errors"
             exit 1
           fi
+      - name: Run Shlyuz OSM and PBR resource regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/world_asset_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-world-assets-test.log"
+          grep -q "BLACK TIDE OSM AND PBR RESOURCE TESTS PASSED" "$RUNNER_TEMP/godot-world-assets-test.log"
       - name: Run boot-to-lobby startup smoke test
         shell: bash
         run: |

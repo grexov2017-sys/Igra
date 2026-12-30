@@ -45,6 +45,8 @@ def overpass_snapshot():
   way["leisure"~"park|playground|pitch"]({BBOX});
   way["amenity"~"school|kindergarten|bus_station"]({BBOX});
   node["highway"="bus_stop"]({BBOX});
+  node["highway"="crossing"]({BBOX});
+  node["natural"="tree"]({BBOX});
   node["public_transport"="platform"]({BBOX});
 );
 out body geom;"""
@@ -67,6 +69,11 @@ def close_ring(points):
     if ring[0] != ring[-1]:
         ring.append(ring[0])
     return ring
+
+def ring_area_m2(ring):
+    projected = [((lon-LON0)*111320.0*__import__("math").cos(__import__("math").radians(LAT0)), -(lat-LAT0)*110574.0) for lon, lat in ring]
+    if len(projected) < 4: return 0.0
+    return abs(sum(projected[i][0]*projected[i+1][1]-projected[i+1][0]*projected[i][1] for i in range(len(projected)-1))) * 0.5
 
 def stitch_relation_outer(members):
     segments = []
@@ -108,6 +115,7 @@ def to_feature(element):
         props["height_m"] = float(str(tags.get("height", "")).replace(" m", "").replace("m", "")) or None
     except (TypeError, ValueError):
         props["height_m"] = None
+    props["height_source"] = "height" if props["height_m"] else ("building:levels" if props["levels"] else "estimated_fallback")
 
     if typ == "node":
         return {"type": "Feature", "id": props["osm_key"], "properties": props,
@@ -115,6 +123,7 @@ def to_feature(element):
     if typ == "relation":
         rings = stitch_relation_outer(element.get("members"))
         if rings:
+            props["footprint_area_m2"] = round(sum(ring_area_m2(ring) for ring in rings), 2)
             return {"type": "Feature", "id": props["osm_key"], "properties": props,
                     "geometry": {"type": "MultiPolygon", "coordinates": [[r] for r in rings]}}
         return None
@@ -124,6 +133,7 @@ def to_feature(element):
     coords = [[float(p["lon"]), float(p["lat"])] for p in points]
     closed = len(coords) >= 4 and coords[0] == coords[-1]
     if closed and (tags.get("building") or tags.get("landuse") or tags.get("natural") in ("water", "wood", "scrub", "beach") or tags.get("leisure") or tags.get("amenity")):
+        if tags.get("building"): props["footprint_area_m2"] = round(ring_area_m2(coords), 2)
         return {"type": "Feature", "id": props["osm_key"], "properties": props,
                 "geometry": {"type": "Polygon", "coordinates": [coords]}}
     return {"type": "Feature", "id": props["osm_key"], "properties": props,

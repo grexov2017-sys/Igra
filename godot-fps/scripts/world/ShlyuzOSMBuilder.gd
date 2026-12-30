@@ -47,8 +47,13 @@ func build_snapshot() -> bool:
             _build_waterway(coords, props)
         elif kind == "Polygon" or kind == "MultiPolygon":
             _build_land_feature(feature)
-        elif kind == "Point" and (props.has("highway") or props.has("public_transport")):
-            _build_bus_stop(coords, props)
+        elif kind == "Point":
+            if props.get("highway") == "crossing":
+                _build_crossing(coords, props)
+            elif props.get("natural") == "tree":
+                _build_tree(coords, props)
+            elif props.has("highway") or props.has("public_transport"):
+                _build_bus_stop(coords, props)
     print("Shlyuz geospatial build: ", building_count, " OSM footprints / ", road_count,
         " street ways; exact local projection; © OpenStreetMap contributors")
     return building_count > 0 and road_count > 0
@@ -190,6 +195,9 @@ func _style_color(style: String) -> Color:
         "modern": return Color(0.55,0.48,0.38)
         "public": return Color(0.70,0.66,0.55)
         "industrial": return Color(0.34,0.38,0.38)
+        "playground": return Color(0.26,0.42,0.24)
+        "green": return Color(0.20,0.34,0.22)
+        "water": return Color(0.045,0.22,0.31)
     return Color(0.5,0.5,0.5)
 
 func _roof(root: Node3D, center: Vector2, size: Vector2, height: float, shape: String) -> void:
@@ -303,6 +311,7 @@ func _build_road(coords: Array, props: Dictionary) -> void:
         road_mesh.material_override = mat
         add_child(road_mesh)
         _road_edges(points,width)
+        _sidewalks(points,width)
         if highway in ["primary","secondary","trunk"]:
             _road_markings(points,width)
 
@@ -335,6 +344,22 @@ func _road_edges(points: PackedVector2Array,width: float) -> void:
             edge_points.append(points[i]+normal)
         for i in range(edge_points.size()-1):
             _line_box("Curb",edge_points[i],edge_points[i+1],0.22,0.16,Color(0.48,0.49,0.46))
+
+func _sidewalks(points: PackedVector2Array,width: float) -> void:
+    for side in [-1.0,1.0]:
+        var sidewalk_points:=PackedVector2Array()
+        for i in range(points.size()):
+            var tangent: Vector2=(points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
+            var normal: Vector2=Vector2(-tangent.y,tangent.x)*side*(width*0.5+0.95)
+            sidewalk_points.append(points[i]+normal)
+        var sidewalk=_ribbon(sidewalk_points,1.25,0.018)
+        if sidewalk:
+            var mat:=StandardMaterial3D.new()
+            mat.albedo_color=Color(0.42,0.43,0.40)
+            mat.roughness=0.95
+            sidewalk.material_override=mat
+            sidewalk.name="Sidewalk"
+            add_child(sidewalk)
 
 func _road_markings(points: PackedVector2Array,width: float) -> void:
     if width < 7.0: return
@@ -369,8 +394,34 @@ func _build_waterway(coords: Array, props: Dictionary) -> void:
 func _build_land_feature(feature: Dictionary) -> void:
     var props: Dictionary = feature.get("properties",{})
     var geom: Dictionary = feature.get("geometry",{})
+    var coords=geom.get("coordinates",[])
+    if props.get("leisure") == "playground":
+        if geom.get("type") == "Polygon" and not coords.is_empty():
+            var playground_poly:=PackedVector2Array()
+            var center:=Vector2.ZERO
+            for c in coords[0]:
+                var p:=gps_to_world(float(c[0]),float(c[1]))
+                playground_poly.append(Vector2(p.x,p.z))
+                center+=Vector2(p.x,p.z)
+            if playground_poly.size()>3 and playground_poly[0].distance_to(playground_poly[-1])<0.01: playground_poly.remove_at(playground_poly.size()-1)
+            center/=maxf(1.0,float(playground_poly.size()))
+            var triangles=Geometry2D.triangulate_polygon(playground_poly)
+            if not triangles.is_empty():
+                add_child(_polygon_surface(playground_poly,triangles,0.015,0.03,"playground"))
+                add_child(_detail_box("PlaygroundClimber",Vector3(center.x,0.8,center.y),Vector3(3.0,1.6,2.2),Color(0.82,0.42,0.12)))
+        return
+    if props.get("landuse") in ["grass","forest"] or props.get("natural") in ["wood","scrub"]:
+        if geom.get("type") == "Polygon" and not coords.is_empty():
+            var green_poly:=PackedVector2Array()
+            for c in coords[0]:
+                var p:=gps_to_world(float(c[0]),float(c[1]))
+                green_poly.append(Vector2(p.x,p.z))
+            if green_poly.size()>3 and green_poly[0].distance_to(green_poly[-1])<0.01: green_poly.remove_at(green_poly.size()-1)
+            var green_triangles=Geometry2D.triangulate_polygon(green_poly)
+            if not green_triangles.is_empty(): add_child(_polygon_surface(green_poly,green_triangles,0.012,0.025,"green"))
+        return
     if props.get("natural") == "water" or props.has("water"):
-        var coords=geom.get("coordinates",[])
+        
         if geom.get("type")=="Polygon" and not coords.is_empty():
             var poly:=PackedVector2Array()
             for c in coords[0]:
@@ -381,6 +432,25 @@ func _build_land_feature(feature: Dictionary) -> void:
             if not tris.is_empty():
                 var water_mesh=_polygon_surface(poly,tris,-0.25,-0.15,"water")
                 add_child(water_mesh)
+
+func _build_crossing(coords: Array,props: Dictionary) -> void:
+    if coords.size()<2: return
+    var p:=gps_to_world(float(coords[0]),float(coords[1]))
+    for i in range(6):
+        var stripe=_detail_box("PedestrianCrossing",p+Vector3((i-2.5)*0.72,0.045,0),Vector3(0.42,0.035,4.0),Color(0.88,0.88,0.82))
+        add_child(stripe)
+
+func _build_tree(coords: Array,props: Dictionary) -> void:
+    if coords.size()<2: return
+    var p:=gps_to_world(float(coords[0]),float(coords[1]))
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    var tree: Node3D
+    if loader: tree=loader.instantiate_model_or_fallback("tree")
+    else: tree=Node3D.new()
+    tree.name="OSM_Tree_"+str(props.get("osm_id",""))
+    tree.position=p
+    tree.scale=Vector3.ONE*0.72
+    add_child(tree)
 
 func _build_bus_stop(coords: Array,props: Dictionary) -> void:
     if coords.size()<2: return

@@ -35578,9 +35578,9 @@ function resize(){if(!stage||!stage.clientWidth||!stage.clientHeight)return;cons
 function edgePoints(length,tabSign){
  const L=length,sign=Math.sign(tabSign),points=[];
  const curves=[
-  [[.30,0],[.37,0],[.37,.065],[.38,.065]],
-  [[.38,.065],[.42,.19],[.58,.19],[.62,.065]],
-  [[.62,.065],[.63,.065],[.63,0],[.70,0]]
+  [[.30,0],[.37,0],[.38,.065],[.42,.13]],
+  [[.42,.13],[.46,.195],[.54,.195],[.58,.13]],
+  [[.58,.13],[.62,.065],[.63,0],[.70,0]]
  ];
  if(!sign){for(let i=0;i<=24;i++)points.push({t:L*i/24,n:0});return points}
  curves.forEach((curve,index)=>{

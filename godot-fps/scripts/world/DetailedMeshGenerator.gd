@@ -17,8 +17,8 @@ static func _build_pbr_textures() -> void:
     albedo_noise.frequency = 0.035
     albedo_noise.fractal_octaves = 4
     pbr_albedo = NoiseTexture2D.new()
-    pbr_albedo.width = 2048
-    pbr_albedo.height = 2048
+    pbr_albedo.width = 512
+    pbr_albedo.height = 512
     pbr_albedo.seamless = true
     pbr_albedo.noise = albedo_noise
     var ramp := Gradient.new()
@@ -29,8 +29,8 @@ static func _build_pbr_textures() -> void:
     normal_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
     normal_noise.frequency = 0.11
     pbr_normal = NoiseTexture2D.new()
-    pbr_normal.width = 2048
-    pbr_normal.height = 2048
+    pbr_normal.width = 512
+    pbr_normal.height = 512
     pbr_normal.seamless = true
     pbr_normal.noise = normal_noise
     pbr_normal.as_normal_map = true
@@ -39,8 +39,8 @@ static func _build_pbr_textures() -> void:
     rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
     rough_noise.frequency = 0.045
     pbr_roughness = NoiseTexture2D.new()
-    pbr_roughness.width = 2048
-    pbr_roughness.height = 2048
+    pbr_roughness.width = 512
+    pbr_roughness.height = 512
     pbr_roughness.seamless = true
     pbr_roughness.noise = rough_noise
     var rough_ramp := Gradient.new()
@@ -51,8 +51,8 @@ static func _build_pbr_textures() -> void:
     metal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
     metal_noise.frequency = 0.02
     pbr_metallic = NoiseTexture2D.new()
-    pbr_metallic.width = 2048
-    pbr_metallic.height = 2048
+    pbr_metallic.width = 512
+    pbr_metallic.height = 512
     pbr_metallic.seamless = true
     pbr_metallic.noise = metal_noise
     var metal_ramp := Gradient.new()

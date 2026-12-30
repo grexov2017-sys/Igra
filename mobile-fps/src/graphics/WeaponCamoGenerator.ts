@@ -19,7 +19,6 @@ const palettes: Record<WeaponCamoId, string[]> = {
 function seeded(seed: number): () => number { let value = seed >>> 0; return () => { value = (value * 1664525 + 1013904223) >>> 0; return value / 4294967296; }; }
 function drawPattern(ctx: CanvasRenderingContext2D, skin: WeaponCamoId, size: number, layer: 'albedo'|'roughness'|'metalness'): void {
   const colors = palettes[skin], random = seeded(skin.split('').reduce((n,c)=>n+c.charCodeAt(0),0) + size);
-  const gray = (hex: string): string => { const n=parseInt(hex.slice(1),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;const v=Math.round(r*.3+g*.59+b*.11);return `rgb(${v},${v},${v})`; };
   ctx.fillStyle = layer==='albedo' ? colors[0] : layer==='roughness' ? '#b8b8b8' : '#303030'; ctx.fillRect(0,0,size,size);
   const fill = (index:number):string => layer==='albedo' ? colors[index%colors.length] : layer==='roughness' ? (skin==='gold'?'#292929':skin==='carbon'?'#626262':skin==='neon'?'#454545':'#bcbcbc') : (skin==='gold'?'#f2f2f2':skin==='platinum'?'#e4e4e4':skin==='tiger'?'#b0b0b0':skin==='neon'?'#c8c8c8':skin==='carbon'?'#888888':'#252525');
   if (skin==='urban') {

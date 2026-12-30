@@ -35856,7 +35856,8 @@ async function start(id){
  for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
   const p={id:row*grid+col,row,col,tabs:tabs[row][col],w:cellW,h:cellH,state:'tray',rot:0};
   p.homeX=board.x+(col+.5)*cellW;p.homeY=board.y+board.h-(row+.5)*cellH;p.x=p.homeX;p.y=p.homeY;
-  if(!validateContour(p))throw new Error('Самопересечение контура детали '+p.id);\n  createMesh(p);pieces.push(p);
+  if(!validateContour(p))throw new Error('Самопересечение контура детали '+p.id);
+  createMesh(p);pieces.push(p);
  }
  drawBoard();trayRender();bindBoardPointer();
  $('pz-underlay').classList.toggle('active',underlay);$('pz-edges').classList.toggle('active',edges);

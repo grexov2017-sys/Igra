@@ -35679,9 +35679,9 @@ function appendSide(path,side,sign,w,h,stamp){
  const center=stamp?stamp.center:.5;
  const points=[
   [[center-.13,0],[center-.13,.028],[center-.065,.055],[center-.065,.055]],
-  [[center-.065,.055],[center-.065,.125],[center-.115,.155],[center-.115,.245]],
-  [[center-.115,.245],[center-.055,.245],[center+.055,.245],[center+.115,.245]],
-  [[center+.115,.245],[center+.115,.155],[center+.065,.125],[center+.065,.055]]
+  [[center-.065,.055],[center-.065,.16],[center-.115,.245],[center,.245]],
+  [[center,.245],[center+.115,.245],[center+.065,.16],[center+.065,.055]],
+  [[center+.065,.055],[center+.065,.055],[center+.13,.028],[center+.13,0]]
  ];
  for(const segment of points){
   const a=sidePoint(side,segment[0][0],segment[0][1],sign,w,h,stamp);
@@ -35690,8 +35690,6 @@ function appendSide(path,side,sign,w,h,stamp){
   const d=sidePoint(side,segment[3][0],segment[3][1],sign,w,h,stamp);
   for(let i=1;i<=16;i++){const q=cubicPoint(a,b,c,d,i/16);path.lineTo(q.x,q.y)}
  }
- const tail=sidePoint(side,center+.13,0,sign,w,h,stamp);
- path.lineTo(tail.x,tail.y);
  path.lineTo(end.x,end.y);
 }
 function makeShape(p){

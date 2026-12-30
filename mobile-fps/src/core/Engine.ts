@@ -60,7 +60,6 @@ export class GameEngine {
   private deaths = 0;
   private xp = Number(localStorage.getItem('black_tide_xp') ?? 0);
   private scoreboardOpen = false;
-  private armor = 100;
   private readonly recentKills: string[] = [];
   private menuOperative!: THREE.Group;
   private grenadeWasDown = false;
@@ -318,8 +317,10 @@ export class GameEngine {
       tab.addEventListener('click', () => {
         for (const item of root.querySelectorAll<HTMLButtonElement>('[data-menu-tab]')) item.classList.toggle('active', item === tab);
         const section = tab.dataset.menuTab;
-        if (section === 'arsenal') root.querySelector<HTMLButtonElement>('#arsenal-open')?.click();
-        else {
+        if (section === 'arsenal') {
+          root.querySelector('#menu')?.classList.add('arsenal-open');
+          root.querySelector('#arsenal-panel')?.classList.add('visible');
+        } else {
           root.querySelector('#arsenal-panel')?.classList.remove('visible');
           root.querySelector('#menu')?.classList.remove('arsenal-open');
           if (section === 'controls') root.querySelector('.menu-panel')?.scrollTo({ top: root.querySelector('.menu-panel')?.scrollHeight ?? 0, behavior: 'smooth' });
@@ -387,7 +388,7 @@ export class GameEngine {
     document.addEventListener('keydown', onScoreKey); this.unsubscribe.push(() => document.removeEventListener('keydown', onScoreKey));
     root.querySelector<HTMLButtonElement>('#respawn')?.addEventListener('click', () => {
       if (this.player.alive) return;
-      this.player.health = GAME_CONFIG.maxHealth; this.player.armor = 100; this.armor = 100; this.player.alive = true;
+      this.player.health = GAME_CONFIG.maxHealth; this.player.armor = 100; this.player.alive = true;
       this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); root.querySelector('#respawn')?.classList.remove('visible'); root.classList.remove('damaged');
     });
     const modeSelect=root.querySelector<HTMLSelectElement>('#mode-select');if(modeSelect)modeSelect.value=this.match.state.mode;

@@ -9,9 +9,9 @@ const fallback = { type: "FeatureCollection", name: "shlyuz-novosibirsk", source
 
 try {
   let data;
-  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
     try {
-      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(42000) });
+      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": "BLACK-TIDE-Godot-MapFetcher/1.0 (https://github.com/grexov2017-sys/Igra)", "Accept": "application/json" }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(42000) });
       if (!response.ok) throw new Error("Overpass HTTP " + response.status);
       data = await response.json();
       break;

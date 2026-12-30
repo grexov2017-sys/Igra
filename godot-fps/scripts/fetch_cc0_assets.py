@@ -54,13 +54,14 @@ def asset_ids(kind: str) -> list[str]:
 
 def flatten_files(node, prefix=""):
     if isinstance(node, dict):
-        if isinstance(node.get("url"), str) and isinstance(node.get("name"), str):
-            yield node
+        if isinstance(node.get("url"), str):
+            yield {**node, "name": str(node.get("name") or prefix or "file")}
         for key, value in node.items():
-            yield from flatten_files(value, f"{prefix}/{key}")
+            if key not in ("url", "md5", "size"):
+                yield from flatten_files(value, f"{prefix}/{key}".strip("/"))
     elif isinstance(node, list):
-        for value in node:
-            yield from flatten_files(value, prefix)
+        for index, value in enumerate(node):
+            yield from flatten_files(value, f"{prefix}/{index}".strip("/"))
 
 def fetch_models():
     ids = asset_ids("models")
@@ -78,7 +79,20 @@ def fetch_models():
                 return
         except Exception as exc:
             print(f"[asset fallback] model {asset_id}: {exc}", file=sys.stderr)
-    print("[asset fallback] no binary GLB found in Poly Haven catalog; procedural scene assets remain enabled")
+    # A verified CC0 binary glTF sample keeps the GLB import path exercised even
+    # when Poly Haven currently exposes its models only as .blend/.gltf.
+    sample = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/WaterBottle/glTF-Binary/WaterBottle.glb"
+    license_url = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/WaterBottle/README.md"
+    try:
+        license_text = request(license_url).decode("utf-8", "replace")
+        if "Creative Commons Zero v1.0 Universal" in license_text:
+            if cached_download(sample, MODELS / "cc0-water-bottle.glb"):
+                print("[CC0 GLB] Khronos WaterBottle (CC0; import smoke-test asset)")
+        else:
+            print("[asset fallback] Khronos sample license not verified; skipping GLB")
+    except Exception as exc:
+        print(f"[asset fallback] Khronos GLB unavailable: {exc}")
+    print("[asset fallback] no rigged operator/weapon/vehicle GLBs found; detailed procedural fallbacks remain enabled")
 
 def fetch_textures():
     ids = asset_ids("textures")

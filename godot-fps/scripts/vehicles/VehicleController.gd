@@ -4,7 +4,7 @@ class_name BlackTideVehicle
 @export var motor_power=1800.0
 @export var steering_limit=0.42
 var speed_kmh=0.0
-var occupant: CharacterBody3D
+var occupant
 var vehicle_camera: Camera3D
 var mobile_throttle=0.0
 var mobile_steer=0.0
@@ -66,7 +66,7 @@ func _build_wheels() -> void:
         wheel.use_as_traction=true
         wheel.use_as_steering=(i<2) if vehicle_type=="suv" else (i==1)
         add_child(wheel)
-func enter(player: CharacterBody3D) -> void:
+func enter(player) -> void:
     if is_instance_valid(occupant): return
     occupant=player
     player.set_physics_process(false)

@@ -58,9 +58,9 @@ func _footsteps(delta: float,moving: float) -> void:
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
         if audio: audio.play_footstep(global_position,surface)
 func fire() -> void:
-    weapon.fire()
+    weapon.call("fire")
 func reload() -> void:
-    weapon.reload()
+    weapon.call("reload")
 func jump() -> void:
     if is_on_floor(): velocity.y=6
 func toggle_ads() -> void:

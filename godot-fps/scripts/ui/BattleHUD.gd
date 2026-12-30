@@ -193,7 +193,7 @@ func _on_round_finished(winner: String, _a: int, _b: int) -> void:
     var won := winner == "blue"
     var glory := get_node_or_null("/root/BlackTide/GloryRoadSystem")
     if glory: glory.record_match(won)
-    var state := get_node_or_null("/root/BlackTide/GameState")
+    var state := get_node_or_null("/root/BlackTideGameState")
     if state:
         var credit_mult := float(glory.credit_multiplier()) if glory else 1.0
         var xp_mult := float(glory.xp_multiplier()) if glory else 1.0

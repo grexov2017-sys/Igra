@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="screen-orientation" content="landscape"><title>BLACK TIDE: EXTRACTION</title>  <script type="module" crossorigin src="./assets/index-O0IzUF86.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B3D8zV10.css">
+</head>
+<body><main id="game-root">
+  <div id="loading">ЗАГРУЗКА ТАКТИЧЕСКОЙ СИМУЛЯЦИИ</div>
+  <section id="menu" class="menu visible"><div class="menu-panel">
+    <div class="eyebrow">ОТРЯД СПЕЦИАЛЬНЫХ ОПЕРАЦИЙ</div><h1>BLACK TIDE</h1><p>ЗОНА ВЫСАДКИ 04 · ПОРТОВЫЙ ТЕРМИНАЛ</p>
+    <button id="deploy" class="deploy">В БОЙ</button>
+    <button id="arsenal-open" class="menu-button">АРСЕНАЛ</button><button id="mode" class="menu-button">РЕЖИМ: <span id="mode-menu-label">КОМАНДНЫЙ БОЙ</span></button>
+    <button id="edit-hud" class="menu-button">НАСТРОЙКА КНОПОК</button>
+    <label class="setting">ГРАФИКА <select id="graphics"><option value="low">НИЗКАЯ</option><option value="medium">СРЕДНЯЯ</option><option value="ultra">УЛЬТРА</option></select></label>
+    <label class="setting">ЧУВСТВИТЕЛЬНОСТЬ <input id="sensitivity" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+    <label class="setting">АВТОСТРЕЛЬБА <input id="auto-fire" type="checkbox"></label>
+  </div></section>
+  <section id="arsenal-panel" class="arsenal-panel"><div class="arsenal-card"><button id="arsenal-close" class="arsenal-close">НАЗАД</button><div class="eyebrow">ПОДГОТОВКА К ОПЕРАЦИИ</div><h2>АРСЕНАЛ</h2><p>ВЫБЕРИТЕ СНАРЯЖЕНИЕ · МОДЕЛЬ ОРУЖИЯ ОТОБРАЖАЕТСЯ В 3D</p><div class="arsenal-grid"><button class="menu-button" data-weapon="ar17">AR-17 · АВТОМАТ</button><button class="menu-button" data-weapon="sr50">SR-50 · СНАЙПЕРСКАЯ</button><button class="menu-button" data-weapon="pistol9">PX-9 · ПИСТОЛЕТ</button><button class="menu-button" data-weapon="combat-knife">M9 · НОЖ</button><button class="menu-button" data-weapon="frag">M67 · ОСКОЛОЧНАЯ</button><button class="menu-button" data-weapon="flash">M84 · СВЕТОШУМОВАЯ</button></div><div class="arsenal-selected" id="arsenal-selected">ВЫБРАНО: AR-17</div></div></section>
+  <div id="hud">
+    <div class="brand">BLACK TIDE <span>/ ЗОНА 04</span></div>
+    <div class="mission"><span id="mode-label">КОМАНДНЫЙ БОЙ</span> · <span id="timer">10:00</span> · <span id="score">0 : 0</span></div>
+    <div class="status">ЗДОРОВЬЕ <strong id="health">100</strong> · <span id="rank">РЯДОВОЙ · УР. 1</span></div><canvas id="radar" width="160" height="160" aria-label="Тактический радар"></canvas><button id="scoreboard-toggle" class="scoreboard-toggle" type="button" aria-label="Открыть таблицу боя">СЧЁТ</button><div id="scoreboard"><h2>ТАБЛИЦА БОЯ</h2><div class="score-head">ОПЕРАТИВНИК · СЧЁТ · УБИЙСТВА · СМЕРТИ</div><div id="scoreboard-body"></div></div>
+    <div class="reticle"><i></i><b></b></div>
+    <div class="weapon" id="weapon-next">AR-17 <small id="ammo">30 / 120</small></div>
+    <div class="touch-help">СЛЕВА: ДВИЖЕНИЕ · СПРАВА: ОБЗОР · ОГОНЬ: УДЕРЖИВАЙТЕ</div>
+    <div id="result"></div><button id="respawn">ВОЗРОДИТЬСЯ</button>
+  </div>
+  <div id="controls">
+    <div id="move-zone" class="touch-zone"><div id="stick"><div></div></div></div><div id="look-zone" class="touch-zone"></div>
+    <button id="fire" data-hud="fire" aria-label="Стрелять">ОГОНЬ</button><button id="aim" data-hud="aim" aria-label="Прицелиться">ПРИЦЕЛ</button>
+    <button id="jump" data-hud="jump" aria-label="Прыжок">ПРЫЖОК</button><button id="reload" data-hud="reload" aria-label="Перезарядить">R</button>
+    <button id="grenade" data-hud="grenade" aria-label="Осколочная граната">ОСКОЛ.</button><button id="flash" aria-label="Светошумовая граната">СВЕТОШ.</button>
+    <button id="crouch" aria-label="Присесть">ПРИСЕСТЬ</button><button id="inspect" aria-label="Осмотреть оружие">ОСМОТР</button>
+    <button id="objective" aria-label="Установить или обезвредить бомбу">ЗАДАЧА</button>
+  </div>
+</main></body></html>

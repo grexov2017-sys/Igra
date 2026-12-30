@@ -20,6 +20,9 @@ export class WeaponSystem {
   private recoil = 0;
   private bobTime = 0;
   private inspectTime = 0;
+  private readonly modelRoot = new THREE.Group();
+  private magazineMesh: THREE.Mesh | null = null;
+  private reloadDuration = 0;
   private previousFire = false;
   constructor(private readonly camera: THREE.Camera, private readonly scene: THREE.Scene) {
     for (const weapon of Object.values(WEAPONS)) this.ammo.set(weapon.id, { magazine: weapon.magazine, reserve: weapon.reserve });
@@ -28,31 +31,96 @@ export class WeaponSystem {
       mesh.visible = false; mesh.userData.projectile = true; scene.add(mesh);
       return { mesh, velocity: new THREE.Vector3(), life: 0, damage: 0, penetration: 0, gravity: 9.81, source: 'player', hitIds: new Set<number>() };
     }, GAME_CONFIG.maxProjectiles, item => { item.mesh.visible = false; item.velocity.set(0, 0, 0); item.hitIds.clear(); });
-    this.buildViewModel(); this.viewModel.add(this.muzzle); camera.add(this.viewModel); this.viewModel.position.set(0.32, -0.3, -0.62);
+    this.buildViewModel(); this.viewModel.add(this.modelRoot, this.muzzle); camera.add(this.viewModel); this.viewModel.position.set(0.32, -0.3, -0.62);
   }
   private buildViewModel(): void {
-    const metal = new THREE.MeshStandardMaterial({ color: 0x343b40, metalness: 0.88, roughness: 0.28 });
-    const polymer = new THREE.MeshStandardMaterial({ color: 0x20272a, metalness: 0.12, roughness: 0.72 });
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.62, 12), metal); barrel.rotation.x = Math.PI / 2; barrel.position.z = -0.25;
-    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.34), metal);
-    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.34), polymer); stock.position.z = 0.28;
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.2, 0.1), polymer); grip.position.set(0, -0.15, 0.08); grip.rotation.x = -0.2;
-    const handguard = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.32, 8), polymer); handguard.rotation.x = Math.PI / 2; handguard.position.z = -0.16;
-    this.viewModel.add(barrel, receiver, stock, grip, handguard);
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.08), metal); sight.position.set(0, 0.1, -0.08); this.viewModel.add(sight);
-    this.viewModel.traverse(object => { if (object instanceof THREE.Mesh) { object.castShadow = true; object.frustumCulled = true; } });
+    this.modelRoot.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+        else object.material.dispose();
+      }
+    });
+    this.modelRoot.clear(); this.magazineMesh = null;
+    const metal = new THREE.MeshStandardMaterial({ color: 0x303a3d, metalness: 0.9, roughness: 0.24 });
+    const edge = new THREE.MeshStandardMaterial({ color: 0x788184, metalness: 0.94, roughness: 0.2 });
+    const polymer = new THREE.MeshStandardMaterial({ color: 0x171f22, metalness: 0.12, roughness: 0.7 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x111719, roughness: 0.96 });
+    const lens = new THREE.MeshPhysicalMaterial({ color: 0x8bc4d5, metalness: 0.35, roughness: 0.08, transmission: 0.18, transparent: true, opacity: 0.82 });
+    const red = new THREE.MeshBasicMaterial({ color: 0xff3434 });
+    const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, group = this.modelRoot): THREE.Mesh => {
+      const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
+    };
+    const rail = (x: number, y: number, z: number, length: number): void => {
+      add(new THREE.BoxGeometry(.045, .045, length), edge, x, y, z);
+      for (let i = 0; i < Math.floor(length / .055); i++) add(new THREE.BoxGeometry(.06, .018, .025), metal, x, y + .027, z - length / 2 + i * .055);
+    };
+    if (this.current.id === 'ar17' || this.current.id === 'sr50') {
+      const sniper = this.current.id === 'sr50', barrelLength = sniper ? .9 : .58;
+      add(new THREE.BoxGeometry(.2, .17, sniper ? .52 : .35), metal, 0, 0, .02);
+      add(new THREE.CylinderGeometry(.035, .043, barrelLength, 16), edge, 0, .01, -barrelLength / 2 - .18).rotation.x = Math.PI / 2;
+      add(new THREE.CylinderGeometry(.052, .052, .13, 16), metal, 0, .01, -barrelLength - .2).rotation.x = Math.PI / 2;
+      add(new THREE.BoxGeometry(.14, .14, .36), polymer, 0, -.01, .31);
+      add(new THREE.BoxGeometry(.11, .22, .13), rubber, 0, -.16, .12);
+      this.magazineMesh = add(new THREE.BoxGeometry(.13, .27, .16), polymer, 0, -.2, -.02); this.magazineMesh.rotation.x = -.12;
+      add(new THREE.BoxGeometry(.24, .12, .3), polymer, 0, -.02, -.36);
+      rail(0, .11, -.12, .74);
+      add(new THREE.BoxGeometry(.22, .055, .12), metal, 0, .17, -.22);
+      if (sniper) {
+        add(new THREE.CylinderGeometry(.09, .09, .34, 20), metal, 0, .27, -.23).rotation.x = Math.PI / 2;
+        add(new THREE.CylinderGeometry(.073, .073, .018, 20), lens, 0, .27, -.405).rotation.x = Math.PI / 2;
+        add(new THREE.CylinderGeometry(.073, .073, .018, 20), lens, 0, .27, -.055).rotation.x = Math.PI / 2;
+        add(new THREE.BoxGeometry(.28, .04, .08), metal, 0, .14, -.23);
+        add(new THREE.BoxGeometry(.025, .02, .08), red, 0, .32, -.23);
+      } else {
+        add(new THREE.BoxGeometry(.16, .11, .13), metal, 0, .2, -.18);
+        add(new THREE.BoxGeometry(.09, .065, .07), lens, 0, .25, -.18);
+        add(new THREE.SphereGeometry(.018, 8, 8), red, 0, .25, -.18);
+        add(new THREE.CylinderGeometry(.055, .055, .12, 12), metal, 0, -.12, -.37).rotation.x = Math.PI / 2;
+      }
+    } else if (this.current.id === 'pistol9') {
+      add(new THREE.BoxGeometry(.16, .13, .4), metal, 0, .04, -.04);
+      add(new THREE.BoxGeometry(.12, .1, .24), edge, 0, .11, -.06);
+      add(new THREE.CylinderGeometry(.025, .025, .23, 12), metal, 0, .04, -.35).rotation.x = Math.PI / 2;
+      add(new THREE.BoxGeometry(.11, .25, .15), rubber, 0, -.13, .12);
+      this.magazineMesh = add(new THREE.BoxGeometry(.1, .24, .12), metal, 0, -.19, .12);
+      add(new THREE.BoxGeometry(.025, .035, .08), edge, 0, .12, -.18);
+      add(new THREE.BoxGeometry(.025, .035, .08), edge, 0, .12, .12);
+    } else if (this.current.id === 'combat-knife') {
+      add(new THREE.BoxGeometry(.09, .08, .22), rubber, 0, -.02, .16);
+      add(new THREE.BoxGeometry(.22, .035, .07), edge, 0, .03, .02);
+      const blade = new THREE.Shape(); blade.moveTo(-.055, 0); blade.lineTo(.055, 0); blade.lineTo(.035, .48); blade.lineTo(0, .57); blade.lineTo(-.045, .48); blade.close();
+      const bladeMesh = add(new THREE.ShapeGeometry(blade), edge, 0, .05, -.02); bladeMesh.rotation.x = Math.PI / 2;
+    } else {
+      add(new THREE.CylinderGeometry(.09, .09, .28, 16), metal, 0, 0, .02);
+      for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(.09, .012, 6, 16), edge, 0, -.1 + i * .05, .02).rotation.x = Math.PI / 2;
+      add(new THREE.BoxGeometry(.13, .04, .22), edge, 0, .17, .02);
+      add(new THREE.CylinderGeometry(.018, .018, .16, 8), edge, .11, .16, .12);
+      add(new THREE.TorusGeometry(.045, .008, 6, 12), edge, .11, .26, .12);
+    }
+    // Sleeves and padded tactical gloves frame the weapon from the first-person camera.
+    const sleeve = new THREE.MeshStandardMaterial({ color: 0x4c5546, roughness: .96 });
+    const glove = new THREE.MeshStandardMaterial({ color: 0x202925, roughness: .92 });
+    for (const side of [-1, 1]) {
+      const arm = add(new THREE.CapsuleGeometry(.085, .34, 4, 8), sleeve, side * .24, -.3, -.12);
+      arm.rotation.z = side * -.72;
+      const palm = add(new THREE.BoxGeometry(.16, .105, .17), glove, side * .15, -.17, -.34);
+      palm.rotation.z = side * -.18;
+      add(new THREE.BoxGeometry(.055, .07, .13), rubber, side * .15, -.12, -.4);
+    }
+    this.modelRoot.traverse(object => { if (object instanceof THREE.Mesh) object.frustumCulled = true; });
   }
   get definition(): WeaponDefinition { return this.current; }
   get ammoState(): Readonly<AmmoState> { return this.ammo.get(this.current.id) as AmmoState; }
   select(id: WeaponId): void {
-    this.current = WEAPONS[id]; this.reloadTime = 0; this.viewModel.visible = id !== 'frag' && id !== 'flash';
+    this.current = WEAPONS[id]; this.reloadTime = 0; this.viewModel.visible = true; this.buildViewModel();
     this.viewModel.scale.setScalar(id === 'sr50' ? 1.18 : id === 'pistol9' ? 0.78 : id === 'combat-knife' ? 0.82 : 1);
   }
   reload(tactical = true): void {
     if (this.reloadTime > 0) return;
     const state = this.ammo.get(this.current.id);
     if (!state || state.magazine >= this.current.magazine || state.reserve <= 0) return;
-    this.reloadTime = this.current.reloadSeconds; gameEvents.emit('weapon:reload', { weapon: this.current.id, tactical });
+    this.reloadTime = this.current.reloadSeconds; this.reloadDuration = this.current.reloadSeconds; gameEvents.emit('weapon:reload', { weapon: this.current.id, tactical });
   }
   inspect(): void { this.inspectTime = 1.1; }
   private hasEnemyInSight(targets: readonly Combatant[]): boolean {
@@ -126,13 +194,19 @@ export class WeaponSystem {
         if (state) { const needed = this.current.magazine - state.magazine, loaded = Math.min(needed, state.reserve); state.magazine += loaded; state.reserve -= loaded; }
       }
     }
+    if (this.reloadTime > 0) {
+      const phase = this.reloadTime / Math.max(.01, this.reloadDuration);
+      this.viewModel.rotation.z = Math.sin((1 - phase) * Math.PI) * .22;
+      this.viewModel.position.y = -.3 - Math.sin((1 - phase) * Math.PI) * .12;
+      if (this.magazineMesh) this.magazineMesh.visible = !(phase < .72 && phase > .28);
+    } else if (this.magazineMesh) this.magazineMesh.visible = true;
     const assistedFire = autoFire && input.aim && this.hasEnemyInSight(targets), firing = input.fire || assistedFire;
     if (firing && (this.current.automatic || !this.previousFire || assistedFire)) this.fire(targets);
     this.previousFire = firing; this.updateProjectiles(delta, targets);
     this.bobTime += delta * (Math.abs(input.moveX) + Math.abs(input.moveY)) * 7;
     const aiming = input.aim ? 0.12 : 1, bob = Math.sin(this.bobTime) * 0.009;
     this.viewModel.position.x = THREE.MathUtils.damp(this.viewModel.position.x, 0.32 * aiming + bob, 12, delta);
-    this.viewModel.position.y = THREE.MathUtils.damp(this.viewModel.position.y, -0.3 + Math.abs(Math.cos(this.bobTime)) * 0.008 + this.recoil, 14, delta);
+    this.viewModel.position.y = THREE.MathUtils.damp(this.viewModel.position.y, -0.3 + Math.abs(Math.cos(this.bobTime)) * 0.008 + this.recoil + (this.reloadTime > 0 ? -0.1 : 0), 14, delta);
     this.viewModel.position.z = THREE.MathUtils.damp(this.viewModel.position.z, -0.62 * aiming, 12, delta);
     this.viewModel.rotation.x = THREE.MathUtils.damp(this.viewModel.rotation.x, -this.recoil * 1.8, 15, delta);
     this.recoil = THREE.MathUtils.damp(this.recoil, 0, 9, delta); this.muzzle.intensity = THREE.MathUtils.damp(this.muzzle.intensity, 0, 22, delta);

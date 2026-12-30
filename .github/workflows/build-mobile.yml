@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: black-tide-mobile-${{ github.ref }}
   cancel-in-progress: true
@@ -56,16 +57,38 @@ jobs:
           rm -rf "$temp_dir/site/mobile-fps"
           mkdir -p "$temp_dir/site/mobile-fps"
           cp -a dist/. "$temp_dir/site/mobile-fps/"
+          # Read the actual Pages source before deciding whether a /docs mirror is needed.
+          pages_json="$(curl --fail-with-body --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages")"
+          pages_path="$(printf '%s' "$pages_json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=JSON.parse(s);process.stdout.write(p.source?.path ?? '/')})")"
+          echo "GitHub Pages source path: $pages_path"
+          if [ "$pages_path" = "/docs" ]; then
+            rm -rf "$temp_dir/site/docs/mobile-fps"
+            mkdir -p "$temp_dir/site/docs/mobile-fps"
+            cp -a dist/. "$temp_dir/site/docs/mobile-fps/"
+          elif [ "$pages_path" != "/" ]; then
+            echo "Unsupported GitHub Pages source path: $pages_path" >&2
+            exit 1
+          fi
           cd "$temp_dir/site"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- mobile-fps
-          if git diff --cached --quiet; then
+          git add -A -- mobile-fps docs/mobile-fps
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pages): deploy mobile-fps web build"
+            git push origin HEAD:main
+          else
             echo "GitHub Pages mobile-fps output is already up to date."
-            exit 0
           fi
-          git commit -m "chore(pages): deploy mobile-fps web build"
-          git push origin HEAD:main
+          # GITHUB_TOKEN pushes do not fan out to other workflows. Request a Pages build explicitly.
+          build_response="$(curl --fail-with-body --silent --show-error -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds")"
+          echo "GitHub Pages build request: $build_response"
+          echo "$build_response" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"(queued|building|built)"'
       - name: Add Android platform
         run: npx cap add android
       - name: Lock Android orientation to landscape

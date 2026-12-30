@@ -18,7 +18,7 @@ import { gameEvents } from './EventBus';
 import type { GameMode, GraphicsPreset, WeaponId } from './types';
 export class GameEngine {
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(72, 1, 0.08, 260);
+  private readonly camera = new THREE.PerspectiveCamera(72, 1, 0.08, 900);
   private readonly renderer = createRenderer();
   private composer!: EffectComposer;
   private readonly clock = new THREE.Clock();
@@ -88,18 +88,29 @@ export class GameEngine {
       const displacement = this.movement.clone().multiplyScalar(delta * speed);
       displacement.y = this.verticalVelocity * delta;
       this.camera.position.copy(physics.moveCharacter(playerCollider, displacement));
-      this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -42, 42);
-      this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -62, 42);
+      this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -135, 135);
+      this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -145, 125);
       if (physics.isGrounded(playerCollider) && this.verticalVelocity < 0) this.verticalVelocity = 0;
       this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
       const combatants = [this.player, ...this.bots.bots];
       this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
       if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
       this.grenadeWasDown = input.grenade;
-      this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta); this.effects.update(delta);
+      this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta); this.effects.update(delta); this.animateAtmosphere(delta);
       physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
+  }
+  private animateAtmosphere(delta: number): void {
+    const dust = this.scene.getObjectByName('atmospheric-dust') as THREE.Points | null;
+    if (!dust) return;
+    const positions = dust.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const speeds = dust.userData.speeds as Float32Array;
+    for (let i = 0; i < positions.count; i++) {
+      const y = positions.getY(i) + speeds[i] * delta;
+      positions.setY(i, y > 20 ? 0.8 : y);
+    }
+    positions.needsUpdate = true;
   }
   private readMode(): GameMode {
     const value = new URLSearchParams(window.location.search).get('mode');

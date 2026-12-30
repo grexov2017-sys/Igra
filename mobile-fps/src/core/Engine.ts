@@ -98,6 +98,8 @@ export class GameEngine {
       this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
       const combatants = [this.player, ...this.bots.bots];
       this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
+      const previewOpen = root.querySelector('#arsenal-panel')?.classList.contains('visible') ?? false;
+      this.weapons.viewModel.rotation.y = previewOpen ? Math.sin(this.clock.elapsedTime * 0.65) * 0.48 : THREE.MathUtils.damp(this.weapons.viewModel.rotation.y, 0, 7, delta);
       if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
       this.grenadeWasDown = input.grenade;
       this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta); this.effects.update(delta); this.animateAtmosphere(delta);
@@ -168,6 +170,24 @@ export class GameEngine {
       const order: WeaponId[] = ['ar17', 'pistol9', 'sr50', 'combat-knife'];
       const index = order.indexOf(this.weapons.definition.id); this.weapons.select(order[(index + 1) % order.length]);
     });
+    root.querySelector<HTMLButtonElement>('#arsenal-open')?.addEventListener('click', () => {
+      root.querySelector('#menu')?.classList.add('arsenal-open');
+      root.querySelector('#arsenal-panel')?.classList.add('visible');
+    });
+    root.querySelector<HTMLButtonElement>('#arsenal-close')?.addEventListener('click', () => {
+      root.querySelector('#arsenal-panel')?.classList.remove('visible');
+      root.querySelector('#menu')?.classList.remove('arsenal-open');
+    });
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-weapon]')) {
+      button.addEventListener('click', () => {
+        const id = button.dataset.weapon as WeaponId | undefined;
+        if (!id) return;
+        this.weapons.select(id);
+        const selected = root.querySelector<HTMLElement>('#arsenal-selected');
+        if (selected) selected.textContent = `ВЫБРАНО: ${this.weapons.definition.label}`;
+        for (const item of root.querySelectorAll<HTMLButtonElement>('[data-weapon]')) item.classList.toggle('selected', item === button);
+      });
+    }
     root.querySelector<HTMLButtonElement>('#mode')?.addEventListener('click', () => {
       const order: GameMode[] = ['team-deathmatch', 'free-for-all', 'bomb'];
       const next = order[(order.indexOf(this.match.state.mode) + 1) % order.length]; window.location.search = `?mode=${next}`;

@@ -145,6 +145,10 @@ jobs:
           mkdir -p godot-fps/android/build
           unzip -q "$ANDROID_SOURCE" -d godot-fps/android/build
           test -f godot-fps/android/build/build.gradle
+          TEMPLATE_VERSION="$(tr -d '\r\n' < "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt")"
+          test -n "$TEMPLATE_VERSION"
+          printf '%s\n' "$TEMPLATE_VERSION" > godot-fps/android/.build_version
+          test -s godot-fps/android/.build_version
       - name: Export store packages and browser build
         shell: bash
         run: |

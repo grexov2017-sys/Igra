@@ -7,6 +7,12 @@ var mode := Mode.PUSH_TO_TALK
 var muted := false
 var transmitting := false
 var native_adapter: Object
+var microphone_player: AudioStreamPlayer
+func _ready() -> void:
+    microphone_player = AudioStreamPlayer.new()
+    microphone_player.name = "SquadMicrophoneCapture"
+    microphone_player.stream = AudioStreamMicrophone.new()
+    add_child(microphone_player)
 func configure(adapter: Object = null) -> void:
     native_adapter = adapter
 func set_mode(value: int) -> void:
@@ -20,6 +26,9 @@ func set_muted(value: bool) -> void:
     _set_transmitting(mode == Mode.OPEN_MIC and not muted)
 func _set_transmitting(value: bool) -> void:
     transmitting = value
+    if microphone_player:
+        if transmitting and not microphone_player.playing: microphone_player.play()
+        elif not transmitting and microphone_player.playing: microphone_player.stop()
     microphone_state_changed.emit(transmitting,"OPEN MIC" if mode == Mode.OPEN_MIC else "PUSH-TO-TALK")
     if native_adapter and native_adapter.has_method("set_transmitting"):
         native_adapter.call("set_transmitting",transmitting)

@@ -250,24 +250,58 @@ func _case() -> void:
 
 func _open_killstreaks() -> void:
     var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
-    if not streaks:
+    if streaks == null:
         return
     var dialog := AcceptDialog.new()
-    dialog.title = "БОЕВЫЕ СЕРИИ  /  KILLSTREAKS"
-    var list := VBoxContainer.new()
-    dialog.add_child(list)
+    dialog.title = "ВЫБОР 3 БОЕВЫХ СЕРИЙ"
+    dialog.min_size = Vector2i(560,560)
+    var panel := VBoxContainer.new()
+    panel.add_theme_constant_override("separation",10)
+    dialog.add_child(panel)
     var status := Label.new()
-    status.text = "Подтверждённые устранения: %d" % int(streaks.kills)
-    list.add_child(status)
-    for entry in [{"id":"radar","label":"РАДАР — 3 устранения"},{"id":"turret","label":"ТУРЕЛЬ — 5 устранений"},{"id":"missile","label":"РАКЕТНЫЙ УДАР — 7 устранений"},{"id":"drone","label":"ДРОН — 9 устранений"}]:
-        var item: Dictionary = entry
-        var button := Button.new()
-        button.text = str(item.label)
-        button.disabled = not streaks.get_available().has(str(item.id))
-        button.pressed.connect(func():
-            if streaks.activate(str(item.id),player):
-                message.text = "СЕРИЯ АКТИВИРОВАНА: " + str(item.label)
-            dialog.hide())
-        list.add_child(button)
+    status.text = "Устранения: %d  |  Выберите три награды до боя" % int(streaks.kills)
+    panel.add_child(status)
+    var options: Array[OptionButton] = []
+    for slot in range(3):
+        var row := HBoxContainer.new()
+        var label := Label.new()
+        label.text = "Слот %d" % (slot+1)
+        label.custom_minimum_size.x = 70
+        row.add_child(label)
+        var picker := OptionButton.new()
+        picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        picker.add_item("— не назначено —")
+        picker.set_item_metadata(0,"")
+        for entry in streaks.DEFINITIONS:
+            picker.add_item("%s (%d)" % [str(entry["name"]),int(entry["kills"])])
+            picker.set_item_metadata(picker.item_count-1,str(entry["id"]))
+        var selected: String = str(streaks.selected_streaks[slot]) if slot < streaks.selected_streaks.size() else ""
+        for index in range(picker.item_count):
+            if str(picker.get_item_metadata(index)) == selected:
+                picker.select(index)
+                break
+        row.add_child(picker)
+        options.append(picker)
+        panel.add_child(row)
+    var save := Button.new()
+    save.text = "СОХРАНИТЬ НАБОР"
+    save.pressed.connect(func():
+        var values: Array[String] = []
+        for picker in options:
+            values.append(str(picker.get_item_metadata(picker.selected)))
+        if streaks.set_loadout(values[0],values[1],values[2]):
+            status.text = "Набор сохранён. Активируйте доступные серии кнопками ниже."
+        else:
+            status.text = "Выберите разные киллстрики в трёх слотах.")
+    panel.add_child(save)
+    for slot in range(3):
+        var activate := Button.new()
+        activate.text = "АКТИВИРОВАТЬ СЛОТ %d" % (slot+1)
+        activate.disabled = not streaks.get_available().has(str(streaks.selected_streaks[slot]))
+        activate.pressed.connect(func():
+            if streaks.activate_selected(slot,player):
+                message.text = "АКТИВИРОВАНО: " + str(streaks.selected_streaks[slot])
+                dialog.hide())
+        panel.add_child(activate)
     add_child(dialog)
     dialog.popup_centered()

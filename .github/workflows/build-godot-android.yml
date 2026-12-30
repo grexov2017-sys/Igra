@@ -23,7 +23,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: godot-fps/.asset-cache
-          key: black-tide-cc0-assets-v1-${{ runner.os }}
+          key: black-tide-cc0-assets-v2-${{ runner.os }}
       - name: Install Godot 4.4.1 and export templates
         shell: bash
         run: |
@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm install --global @gltf-transform/cli@4.5.0
+          sudo npm install --global @gltf-transform/cli@4.5.0
           shopt -s nullglob
           for model in godot-fps/assets/models/*.glb; do
             unpacked="${model%.glb}.unpacked.glb"

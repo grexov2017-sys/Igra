@@ -2,6 +2,7 @@
 """Fetch CC0 assets from Poly Haven; cache downloads and keep the game runnable offline."""
 from __future__ import annotations
 import json
+import hashlib
 import os
 import re
 import shutil
@@ -29,7 +30,8 @@ def safe_name(value: str) -> str:
 
 def cached_download(url: str, target: Path) -> bool:
     target.parent.mkdir(parents=True, exist_ok=True)
-    cache_file = CACHE / (safe_name(target.name) + ".download")
+    cache_key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+    cache_file = CACHE / (safe_name(target.stem) + "_" + cache_key + target.suffix + ".download")
     try:
         if not cache_file.exists() or cache_file.stat().st_size == 0:
             data = request(url)
@@ -120,7 +122,11 @@ def fetch_curated_glbs():
 def fetch_textures():
     ids = asset_ids("textures")
     # A small balanced set of CC0 2K PBR surfaces; Poly Haven assets are CC0.
-    preferred = [x for x in ids if any(k in x.lower() for k in ("concrete", "asphalt", "metal", "road", "plaster", "gravel"))]
+    preferred = []
+    for keyword in ("concrete", "asphalt", "metal", "road", "gravel", "plaster"):
+        match = next((x for x in ids if keyword in x.lower() and x not in preferred), None)
+        if match:
+            preferred.append(match)
     for asset_id in preferred[:8]:
         try:
             files = json.loads(request(f"{API}/files/{asset_id}"))

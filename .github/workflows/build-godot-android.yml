@@ -20,6 +20,10 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: godot-fps/.asset-cache
+          key: black-tide-cc0-assets-v1-${{ runner.os }}
       - name: Install Godot 4.4.1 and export templates
         shell: bash
         run: |
@@ -46,27 +50,41 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
-      - name: Configure debug signing
+      - name: Download original and CC0 assets
         shell: bash
         run: |
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=BLACK TIDE,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          set -euo pipefail
+          python3 godot-fps/scripts/fetch_cc0_assets.py
+          node godot-fps/scripts/fetch-shlyuz-osm.mjs
+      - name: Configure headless Godot Android signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -keystore /tmp/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=BLACK TIDE,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          mkdir -p "$HOME/.config/godot" /root/.config/godot
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore = "/tmp/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          cp "$HOME/.config/godot/editor_settings-4.4.tres" "$HOME/.config/godot/editor_settings-4.tres"
+          sudo cp "$HOME/.config/godot/editor_settings-4.4.tres" /root/.config/godot/editor_settings-4.4.tres
+          sudo cp "$HOME/.config/godot/editor_settings-4.tres" /root/.config/godot/editor_settings-4.tres
+          mkdir -p godot-fps/build
+          test -s /tmp/debug.keystore
       - name: Import project and parse scripts
         run: godot --headless --editor --path godot-fps --quit
       - name: Export Android APK
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p godot-fps/build
-          godot --headless --path godot-fps --export-debug "Android" godot-fps/build/BLACK-TIDE.apk
+          godot --headless --verbose --path godot-fps --export-debug "Android" build/BLACK-TIDE.apk
           test -s godot-fps/build/BLACK-TIDE.apk
+          ls -lh godot-fps/build/BLACK-TIDE.apk
       - uses: actions/upload-artifact@v4
         with:
           name: black-tide-godot-android

@@ -1,0 +1,88 @@
+extends Node
+class_name BlackTideAssetLoader
+
+const MODEL_DIR = "res://assets/models"
+const TEXTURE_DIR = "res://assets/textures"
+
+func available_models() -> Array[String]:
+    var result: Array[String] = []
+    var dir = DirAccess.open(MODEL_DIR)
+    if dir == null:
+        return result
+    dir.list_dir_begin()
+    var file = dir.get_next()
+    while file != "":
+        if not dir.current_is_dir() and (file.to_lower().ends_with(".glb") or file.to_lower().ends_with(".gltf")):
+            result.append(MODEL_DIR + "/" + file)
+        file = dir.get_next()
+    dir.list_dir_end()
+    result.sort()
+    return result
+
+func instantiate_model_or_fallback(kind: String) -> Node3D:
+    var models = available_models()
+    var keywords = {
+        "operator": ["soldier", "character", "human", "cesium"],
+        "vehicle": ["vehicle", "car", "truck", "motor"],
+        "weapon": ["rifle", "weapon", "gun"],
+        "environment": ["tree", "building", "crate", "rock"]
+    }
+    for path in models:
+        var name = path.get_file().to_lower()
+        for keyword in keywords.get(kind, []):
+            if name.contains(keyword):
+                var packed = load(path) as PackedScene
+                if packed:
+                    return packed.instantiate() as Node3D
+    return _composite_fallback(kind)
+
+func load_pbr_material(texture_prefix: String) -> StandardMaterial3D:
+    var material = StandardMaterial3D.new()
+    material.roughness = 0.82
+    var dir = DirAccess.open(TEXTURE_DIR)
+    if dir == null:
+        return material
+    dir.list_dir_begin()
+    var file = dir.get_next()
+    while file != "":
+        if not dir.current_is_dir() and file.to_lower().begins_with(texture_prefix.to_lower()):
+            var image = Image.load_from_file(TEXTURE_DIR + "/" + file)
+            if image and not image.is_empty():
+                var texture = ImageTexture.create_from_image(image)
+                if "_diffuse" in file.to_lower() or "_color" in file.to_lower():
+                    material.albedo_texture = texture
+                elif "_nor_gl" in file.to_lower():
+                    material.normal_enabled = true
+                    material.normal_texture = texture
+                elif "_rough" in file.to_lower():
+                    material.roughness_texture = texture
+                elif "_metal" in file.to_lower():
+                    material.metallic_texture = texture
+        file = dir.get_next()
+    dir.list_dir_end()
+    return material
+
+func _composite_fallback(kind: String) -> Node3D:
+    var root = Node3D.new()
+    root.name = "DetailedFallback_" + kind
+    var pieces = []
+    if kind == "operator":
+        pieces = [[Vector3(0, 1.05, 0), Vector3(0.52, 0.72, 0.3), Color(0.19, 0.24, 0.20)], [Vector3(0, 1.62, 0), Vector3(0.38, 0.42, 0.36), Color(0.64, 0.48, 0.35)], [Vector3(0, 1.78, 0), Vector3(0.42, 0.2, 0.4), Color(0.12, 0.15, 0.15)], [Vector3(-0.34, 1.1, 0), Vector3(0.18, 0.68, 0.2), Color(0.17, 0.21, 0.18)], [Vector3(0.34, 1.1, 0), Vector3(0.18, 0.68, 0.2), Color(0.17, 0.21, 0.18)], [Vector3(-0.15, 0.38, 0), Vector3(0.2, 0.7, 0.22), Color(0.15, 0.18, 0.16)], [Vector3(0.15, 0.38, 0), Vector3(0.2, 0.7, 0.22), Color(0.15, 0.18, 0.16)]]
+    elif kind == "vehicle":
+        pieces = [[Vector3(0, 0.65, 0), Vector3(2.2, 0.65, 4.0), Color(0.19, 0.25, 0.19)], [Vector3(0, 1.25, -0.3), Vector3(1.7, 0.72, 1.9), Color(0.13, 0.18, 0.17)]]
+    elif kind == "weapon":
+        pieces = [[Vector3(0, 0, 0), Vector3(0.16, 0.16, 1.15), Color(0.12, 0.14, 0.14)], [Vector3(0, -0.14, 0.16), Vector3(0.13, 0.3, 0.22), Color(0.18, 0.2, 0.18)]]
+    else:
+        pieces = [[Vector3(0, 1, 0), Vector3(1.2, 2.0, 1.2), Color(0.26, 0.32, 0.27)]]
+    for piece in pieces:
+        var mesh = MeshInstance3D.new()
+        var box = BoxMesh.new()
+        box.size = piece[1]
+        var mat = StandardMaterial3D.new()
+        mat.albedo_color = piece[2]
+        mat.roughness = 0.76
+        mesh.mesh = box
+        mesh.material_override = mat
+        mesh.position = piece[0]
+        root.add_child(mesh)
+    return root

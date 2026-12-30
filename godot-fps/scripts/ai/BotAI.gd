@@ -1,0 +1,126 @@
+extends CharacterBody3D
+class_name BlackTideBot
+
+signal eliminated(bot: Node3D)
+
+@export var patrol_radius = 18.0
+@export var health = 100.0
+@export var fire_interval = 1.15
+var target: Node3D
+var agent: NavigationAgent3D
+var fire_clock = 0.0
+var patrol_clock = 0.0
+var alive = true
+var rng = RandomNumberGenerator.new()
+
+func _ready() -> void:
+    rng.randomize()
+    var capsule = CapsuleShape3D.new()
+    capsule.radius = 0.38
+    capsule.height = 1.8
+    var collision = CollisionShape3D.new()
+    collision.shape = capsule
+    collision.position.y = 0.9
+    add_child(collision)
+    var visual = CapsuleMesh.new()
+    visual.radius = 0.38
+    visual.height = 1.8
+    var mesh = MeshInstance3D.new()
+    mesh.mesh = visual
+    var mat = StandardMaterial3D.new()
+    mat.albedo_color = Color(0.22, 0.29, 0.23)
+    mesh.material_override = mat
+    mesh.position.y = 0.9
+    add_child(mesh)
+    agent = NavigationAgent3D.new()
+    agent.path_desired_distance = 1.2
+    agent.target_desired_distance = 1.5
+    add_child(agent)
+    target = get_node_or_null("/root/BlackTide/Player")
+
+func _physics_process(delta: float) -> void:
+    if not alive:
+        return
+    patrol_clock -= delta
+    fire_clock -= delta
+    if is_instance_valid(target):
+        var distance = global_position.distance_to(target.global_position)
+        if distance < 30.0:
+            if distance > 10.0 and patrol_clock <= 0.0:
+                _choose_cover_or_flank()
+            elif distance <= 10.0:
+                velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
+                velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
+                look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+                if fire_clock <= 0.0:
+                    _shoot()
+        elif patrol_clock <= 0.0:
+            _patrol()
+    if not is_on_floor():
+        velocity.y -= 18.0 * delta
+    var next = agent.get_next_path_position()
+    if agent.is_navigation_finished() or agent.is_target_reached():
+        velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+        velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+    else:
+        var direction = global_position.direction_to(next)
+        velocity.x = direction.x * 3.2
+        velocity.z = direction.z * 3.2
+        look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)
+    move_and_slide()
+
+func _patrol() -> void:
+    var offset = Vector3(rng.randf_range(-patrol_radius, patrol_radius), 0, rng.randf_range(-patrol_radius, patrol_radius))
+    agent.target_position = global_position + offset
+    patrol_clock = rng.randf_range(3.0, 6.0)
+
+func _choose_cover_or_flank() -> void:
+    var offset = Vector3(rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-9.0, 9.0))
+    agent.target_position = global_position + offset
+    patrol_clock = rng.randf_range(2.0, 3.5)
+
+func _shoot() -> void:
+    fire_clock = fire_interval
+    if not is_instance_valid(target):
+        return
+    var origin = global_position + Vector3.UP * 1.45
+    var end = target.global_position + Vector3.UP
+    var query = PhysicsRayQueryParameters3D.create(origin, end)
+    var hit = get_world_3d().direct_space_state.intersect_ray(query)
+    if hit and hit.collider == target:
+        target.call("apply_damage", 8.0)
+    var flash = OmniLight3D.new()
+    flash.light_color = Color(1.0, 0.55, 0.18)
+    flash.light_energy = 2.5
+    flash.omni_range = 4.0
+    flash.position = Vector3(0, 1.5, -0.45)
+    add_child(flash)
+    get_tree().create_timer(0.06).timeout.connect(flash.queue_free)
+
+func apply_damage(amount: float) -> void:
+    if not alive:
+        return
+    health -= amount
+    if health <= 0.0:
+        _ragdoll()
+
+func _ragdoll() -> void:
+    alive = false
+    eliminated.emit(self)
+    var impulse = Vector3(rng.randf_range(-2.0, 2.0), 4.5, rng.randf_range(-2.0, 2.0))
+    for index in range(5):
+        var body = RigidBody3D.new()
+        var shape = BoxShape3D.new()
+        shape.size = Vector3(0.24, 0.42, 0.22)
+        var collision = CollisionShape3D.new()
+        collision.shape = shape
+        body.add_child(collision)
+        var mesh = MeshInstance3D.new()
+        var box = BoxMesh.new()
+        box.size = shape.size
+        mesh.mesh = box
+        body.add_child(mesh)
+        body.position = global_position + Vector3(rng.randf_range(-0.25, 0.25), 0.35 + index * 0.22, 0)
+        get_parent().add_child(body)
+        body.apply_impulse(impulse * rng.randf_range(0.5, 1.2))
+    queue_free()

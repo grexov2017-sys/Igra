@@ -1,38 +1,255 @@
 extends RefCounted
 class_name BlackTideDetailedMeshGenerator
-static var mesh_cache: Dictionary={}
-static var material_cache: Dictionary={}
-static func beveled_block(size: Vector3, material: Material=null, bevel: float=0.08) -> MeshInstance3D:
-    var key="block_%s_%s"%[str(size),str(bevel)]
-    var mesh: ArrayMesh=mesh_cache.get(key)
-    if mesh==null:
-        var h=size*0.5
-        var b=minf(bevel,minf(size.x,minf(size.y,size.z))*0.2)
-        var v=[Vector3(-h.x+b,-h.y,-h.z+b),Vector3(h.x-b,-h.y,-h.z+b),Vector3(h.x-b,h.y,-h.z+b),Vector3(-h.x+b,h.y,-h.z+b),Vector3(-h.x+b,-h.y,h.z-b),Vector3(h.x-b,-h.y,h.z-b),Vector3(h.x-b,h.y,h.z-b),Vector3(-h.x+b,h.y,h.z-b)]
-        var st=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-        var faces=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]
-        for f in faces:
-            for ix in [0,1,2,0,2,3]: st.add_vertex(v[f[ix]])
-        st.generate_normals()
-        mesh=st.commit()
-        mesh_cache[key]=mesh
-    var node=MeshInstance3D.new(); node.mesh=mesh
-    if material: node.material_override=material
+
+static var mesh_cache: Dictionary = {}
+static var material_cache: Dictionary = {}
+static var pbr_textures_ready: bool = false
+static var pbr_albedo: NoiseTexture2D
+static var pbr_normal: NoiseTexture2D
+static var pbr_roughness: NoiseTexture2D
+static var pbr_metallic: NoiseTexture2D
+
+static func _build_pbr_textures() -> void:
+    if pbr_textures_ready:
+        return
+    var albedo_noise := FastNoiseLite.new()
+    albedo_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    albedo_noise.frequency = 0.035
+    albedo_noise.fractal_octaves = 4
+    pbr_albedo = NoiseTexture2D.new()
+    pbr_albedo.width = 2048
+    pbr_albedo.height = 2048
+    pbr_albedo.seamless = true
+    pbr_albedo.noise = albedo_noise
+    var ramp := Gradient.new()
+    ramp.set_color(0,Color(0.055,0.07,0.065))
+    ramp.set_color(1,Color(0.32,0.36,0.31))
+    pbr_albedo.color_ramp = ramp
+    var normal_noise := FastNoiseLite.new()
+    normal_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+    normal_noise.frequency = 0.11
+    pbr_normal = NoiseTexture2D.new()
+    pbr_normal.width = 2048
+    pbr_normal.height = 2048
+    pbr_normal.seamless = true
+    pbr_normal.noise = normal_noise
+    pbr_normal.as_normal_map = true
+    pbr_normal.bump_strength = 0.32
+    var rough_noise := FastNoiseLite.new()
+    rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    rough_noise.frequency = 0.045
+    pbr_roughness = NoiseTexture2D.new()
+    pbr_roughness.width = 2048
+    pbr_roughness.height = 2048
+    pbr_roughness.seamless = true
+    pbr_roughness.noise = rough_noise
+    var rough_ramp := Gradient.new()
+    rough_ramp.set_color(0,Color(0.28,0.28,0.28))
+    rough_ramp.set_color(1,Color(0.92,0.92,0.92))
+    pbr_roughness.color_ramp = rough_ramp
+    var metal_noise := FastNoiseLite.new()
+    metal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    metal_noise.frequency = 0.02
+    pbr_metallic = NoiseTexture2D.new()
+    pbr_metallic.width = 2048
+    pbr_metallic.height = 2048
+    pbr_metallic.seamless = true
+    pbr_metallic.noise = metal_noise
+    var metal_ramp := Gradient.new()
+    metal_ramp.set_color(0,Color(0.55,0.55,0.55))
+    metal_ramp.set_color(1,Color(0.9,0.9,0.9))
+    pbr_metallic.color_ramp = metal_ramp
+    pbr_textures_ready = true
+
+static func material_for(key: String, color: Color, metallic: float = 0.3, roughness: float = 0.65) -> StandardMaterial3D:
+    if material_cache.has(key):
+        return material_cache[key] as StandardMaterial3D
+    _build_pbr_textures()
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.albedo_texture = pbr_albedo
+    material.normal_enabled = true
+    material.normal_texture = pbr_normal
+    material.roughness_texture = pbr_roughness
+    material.metallic_texture = pbr_metallic
+    material.metallic = metallic
+    material.roughness = roughness
+    material.uv1_triplanar = true
+    material.uv1_triplanar_sharpness = 4.0
+    material_cache[key] = material
+    return material
+
+static func beveled_block(size: Vector3, material: Material = null, bevel: float = 0.08) -> MeshInstance3D:
+    var key: String = "block_%s_%s" % [str(size),str(bevel)]
+    var mesh: ArrayMesh = mesh_cache.get(key) as ArrayMesh
+    if mesh == null:
+        var half: Vector3 = size * 0.5
+        var inset: float = minf(bevel,minf(size.x,minf(size.y,size.z))*0.2)
+        var vertices: Array[Vector3] = [
+            Vector3(-half.x+inset,-half.y,-half.z+inset),Vector3(half.x-inset,-half.y,-half.z+inset),
+            Vector3(half.x-inset,half.y,-half.z+inset),Vector3(-half.x+inset,half.y,-half.z+inset),
+            Vector3(-half.x+inset,-half.y,half.z-inset),Vector3(half.x-inset,-half.y,half.z-inset),
+            Vector3(half.x-inset,half.y,half.z-inset),Vector3(-half.x+inset,half.y,half.z-inset)
+        ]
+        var faces: Array = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]
+        var surface := SurfaceTool.new()
+        surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+        for face_variant in faces:
+            var face: Array = face_variant
+            for index in [0,1,2,0,2,3]:
+                var vertex: Vector3 = vertices[int(face[index])]
+                surface.set_uv(Vector2(vertex.x,vertex.z))
+                surface.add_vertex(vertex)
+        surface.generate_normals()
+        mesh = surface.commit() as ArrayMesh
+        mesh_cache[key] = mesh
+    var node := MeshInstance3D.new()
+    node.mesh = mesh
+    if material != null:
+        node.material_override = material
     return node
-static func material_for(key: String, color: Color, metallic: float=0.3, roughness: float=0.65) -> StandardMaterial3D:
-    if material_cache.has(key): return material_cache[key]
-    var mat=StandardMaterial3D.new(); mat.albedo_color=color; mat.metallic=metallic; mat.roughness=roughness; mat.uv1_triplanar=true
-    material_cache[key]=mat
-    return mat
-static func make_weapon(data: Dictionary, skin: int=0) -> Node3D:
-    var root=Node3D.new()
-    var body_mat=material_for("weapon_%d"%posmod(skin,6),[Color(0.12,0.16,0.15),Color(0.25,0.27,0.2),Color(0.08,0.2,0.24),Color(0.28,0.12,0.09),Color(0.45,0.43,0.34),Color(0.08,0.09,0.11)][posmod(skin,6)],0.72,0.38)
-    var receiver=beveled_block(Vector3(0.18,0.17,0.72),body_mat,0.035); root.add_child(receiver)
-    var barrel=MeshInstance3D.new(); var tube=CylinderMesh.new(); tube.top_radius=0.018; tube.bottom_radius=0.023; tube.height=0.48; barrel.mesh=tube; barrel.rotation.x=PI/2; barrel.position.z=-0.57; barrel.material_override=body_mat; root.add_child(barrel)
-    var handguard=beveled_block(Vector3(0.14,0.13,0.38),body_mat,0.025); handguard.position.z=-0.28; root.add_child(handguard)
-    for i in range(7):
-        var rail=beveled_block(Vector3(0.16,0.012,0.035),body_mat,0.003); rail.position=Vector3(0,0.085,-0.42+i*0.045); root.add_child(rail)
-    var mag=beveled_block(Vector3(0.11,0.23,0.15),body_mat,0.018); mag.position=Vector3(0,-0.18,0.08); root.add_child(mag)
-    var optic=MeshInstance3D.new(); var lens=CylinderMesh.new(); lens.top_radius=0.043; lens.bottom_radius=0.043; lens.height=0.11; optic.mesh=lens; optic.position=Vector3(0,0.16,0.02); optic.material_override=material_for("optic",Color(0.05,0.38,0.48,0.8),0.8,0.12); root.add_child(optic)
+
+static func _sphere(parent: Node3D, at: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
+    mesh.radius = radius
+    mesh.height = height
+    mesh.radial_segments = 24
+    mesh.rings = 12
+    node.mesh = mesh
+    node.position = at
+    node.material_override = material
+    parent.add_child(node)
+    return node
+
+static func _cylinder(parent: Node3D, at: Vector3, radius: float, height: float, material: Material, sides: int = 24) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    mesh.radial_segments = sides
+    node.mesh = mesh
+    node.position = at
+    node.material_override = material
+    parent.add_child(node)
+    return node
+
+static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
+    var root := Node3D.new()
+    var palette: Array[Color] = [Color(0.12,0.16,0.15),Color(0.25,0.27,0.2),Color(0.08,0.2,0.24),Color(0.28,0.12,0.09),Color(0.45,0.43,0.34),Color(0.08,0.09,0.11)]
+    var color: Color = palette[posmod(skin,palette.size())]
+    var body_material := material_for("weapon_body_%d" % posmod(skin,6),color,0.72,0.38)
+    var polymer := material_for("weapon_polymer",Color(0.035,0.045,0.043),0.08,0.82)
+    var steel := material_for("weapon_steel",Color(0.16,0.18,0.19),0.88,0.26)
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.05,0.32,0.48,0.72)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.metallic = 0.35
+    glass.roughness = 0.08
+    var receiver := beveled_block(Vector3(0.19,0.18,0.76),body_material,0.035)
+    root.add_child(receiver)
+    var handguard := beveled_block(Vector3(0.15,0.145,0.42),body_material,0.025)
+    handguard.position.z = -0.34
+    root.add_child(handguard)
+    var barrel := _cylinder(root,Vector3(0,-0.005,-0.66),0.025,0.58,steel,32)
+    barrel.rotation.x = PI/2
+    var muzzle := _cylinder(root,Vector3(0,-0.005,-0.98),0.04,0.12,steel,32)
+    muzzle.rotation.x = PI/2
+    for vent in range(8):
+        var slot := beveled_block(Vector3(0.012,0.025,0.045),polymer,0.002)
+        slot.position = Vector3(0.079,0.0,-0.49+float(vent)*0.045)
+        root.add_child(slot)
+    for rail_index in range(9):
+        var rail := beveled_block(Vector3(0.18,0.014,0.035),steel,0.003)
+        rail.position = Vector3(0,0.102,-0.51+float(rail_index)*0.045)
+        root.add_child(rail)
+    var grip := beveled_block(Vector3(0.115,0.26,0.16),polymer,0.018)
+    grip.position = Vector3(0,-0.205,0.16)
+    grip.rotation.x = deg_to_rad(-12)
+    root.add_child(grip)
+    var magazine := beveled_block(Vector3(0.115,0.25,0.16),glass,0.012)
+    magazine.position = Vector3(0,-0.19,-0.02)
+    root.add_child(magazine)
+    for round_index in range(8):
+        var cartridge := _cylinder(root,Vector3(0.0,-0.1-float(round_index)*0.022,-0.02),0.018,0.045,steel,12)
+        cartridge.rotation.x = PI/2
+    var optic_mount := beveled_block(Vector3(0.11,0.06,0.16),steel,0.008)
+    optic_mount.position = Vector3(0,0.15,0.02)
+    root.add_child(optic_mount)
+    var optic := MeshInstance3D.new()
+    var optic_mesh := CylinderMesh.new()
+    optic_mesh.top_radius = 0.052
+    optic_mesh.bottom_radius = 0.052
+    optic_mesh.height = 0.12
+    optic.mesh = optic_mesh
+    optic.position = Vector3(0,0.22,0.02)
+    optic.material_override = glass
+    root.add_child(optic)
+    for bolt_index in range(8):
+        var bolt := _sphere(root,Vector3(0.102,0.035-float(bolt_index%4)*0.025,-0.25+float(bolt_index/4)*0.34),0.012,0.024,steel)
+        bolt.scale = Vector3(1,1,0.5)
     root.set_meta("weapon_id",str(data.get("id","")))
     return root
+
+static func make_operator(mask_material: Material = null, armor_material: Material = null) -> Node3D:
+    var root := Node3D.new()
+    var fabric := material_for("operator_fabric",Color(0.13,0.18,0.15),0.05,0.92)
+    var armor := armor_material if armor_material != null else material_for("operator_armor",Color(0.075,0.1,0.095),0.58,0.52)
+    var skin := material_for("operator_skin",Color(0.48,0.32,0.24),0.0,0.8)
+    var helmet := mask_material if mask_material != null else material_for("operator_helmet",Color(0.08,0.12,0.11),0.7,0.38)
+    _sphere(root,Vector3(0,1.72,0),0.19,0.32,skin)
+    var torso := beveled_block(Vector3(0.62,0.72,0.32),fabric,0.07)
+    torso.position.y = 1.15
+    root.add_child(torso)
+    var plate := beveled_block(Vector3(0.48,0.48,0.12),armor,0.045)
+    plate.position = Vector3(0,1.2,-0.2)
+    root.add_child(plate)
+    var helmet_shell := _sphere(root,Vector3(0,1.91,0),0.25,0.3,helmet)
+    helmet_shell.scale = Vector3(1.0,0.82,1.0)
+    var visor := beveled_block(Vector3(0.34,0.13,0.035),glass_material(),0.012)
+    visor.position = Vector3(0,1.83,-0.22)
+    root.add_child(visor)
+    for side in [-1.0,1.0]:
+        var arm := _sphere(root,Vector3(side*0.43,1.2,0),0.14,0.58,fabric)
+        arm.rotation.z = side*deg_to_rad(12)
+        var glove := _sphere(root,Vector3(side*0.48,0.91,-0.02),0.105,0.16,armor)
+        for pouch in range(3):
+            var pouch_node := beveled_block(Vector3(0.11,0.13,0.07),fabric,0.012)
+            pouch_node.position = Vector3((float(pouch)-1.0)*0.14,1.13,-0.28)
+            root.add_child(pouch_node)
+        var leg := _sphere(root,Vector3(side*0.17,0.48,0),0.15,0.72,fabric)
+        leg.rotation.z = side*deg_to_rad(-3)
+    var radio := beveled_block(Vector3(0.1,0.2,0.08),steel_material(),0.01)
+    radio.position = Vector3(-0.3,1.37,-0.12)
+    root.add_child(radio)
+    return root
+
+static func glass_material() -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.1,0.42,0.55,0.48)
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    material.metallic = 0.35
+    material.roughness = 0.1
+    return material
+
+static func steel_material() -> StandardMaterial3D:
+    return material_for("operator_steel",Color(0.2,0.23,0.24),0.9,0.25)
+
+static func decorate_vehicle(vehicle: Node3D, vehicle_type: String) -> void:
+    var rubber := material_for("vehicle_rubber",Color(0.025,0.03,0.028),0.02,0.96)
+    var steel := steel_material()
+    var count: int = 4 if vehicle_type == "suv" else 2
+    for index in range(count):
+        var wheel := _cylinder(vehicle,Vector3(-0.88 if index%2==0 else 0.88,0.0,-1.35 if index<2 else 1.35),0.42 if vehicle_type=="suv" else 0.34,0.24,rubber,32)
+        wheel.rotation.z = PI/2
+        for tread in range(12):
+            var block := beveled_block(Vector3(0.08,0.035,0.12),steel,0.004)
+            block.position = wheel.position + Vector3(0,0.0,float(tread)*0.02-0.11)
+            vehicle.add_child(block)
+    var grille := beveled_block(Vector3(1.1,0.32,0.06),steel,0.02)
+    grille.position = Vector3(0,0.62,-2.08)
+    vehicle.add_child(grille)
+    for side in [-1.0,1.0]:
+        var lamp := _sphere(vehicle,Vector3(side*0.72,0.68,-2.1),0.13,0.13,glass_material())
+        lamp.scale = Vector3(1.2,0.65,0.3)

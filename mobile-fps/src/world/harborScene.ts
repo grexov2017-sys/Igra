@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createConcreteMaterial, createContainerMaterial, generateBrickPbr, generateWoodPbr } from '../graphics/proceduralPbr';
+import { enhancePbrMaterial, enhanceEnvironment } from '../graphics/HybridAssetLoader';
 function box(scene:THREE.Scene,material:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number):THREE.Mesh{
  const g=new THREE.BoxGeometry(sx,sy,sz);g.setAttribute('uv2',g.attributes.uv);const m=new THREE.Mesh(g,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
 }

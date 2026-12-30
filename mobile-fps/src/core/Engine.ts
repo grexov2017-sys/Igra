@@ -1,63 +1,180 @@
 import * as THREE from 'three';
+import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { createHarborScene } from '../world/harborScene';
-import { createRenderer } from '../graphics/renderer';
+import { createRenderer, createPostProcessing } from '../graphics/renderer';
 import { createPhysicsWorld } from '../physics/world';
 import { MobileControls } from '../ui/mobileControls';
-
+import { WeaponSystem } from '../weapons/WeaponSystem';
+import { GrenadeSystem } from '../weapons/GrenadeSystem';
+import { BotDirector } from '../ai/TacticalAI';
+import { PlayerActor } from '../ai/PlayerActor';
+import { MatchController } from '../game/MatchController';
+import { AudioEngine } from '../audio/AudioEngine';
+import { HarborInteractions } from '../world/HarborInteractions';
+import { HudLayoutEditor, loadSettings, saveSettings } from '../ui/HudLayoutEditor';
+import { GAME_CONFIG } from './constants';
+import { gameEvents } from './EventBus';
+import type { GameMode, GraphicsPreset, WeaponId } from './types';
 export class GameEngine {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(72, 1, 0.08, 260);
   private readonly renderer = createRenderer();
+  private composer!: EffectComposer;
   private readonly clock = new THREE.Clock();
   private readonly physicsPromise = createPhysicsWorld();
   private controls!: MobileControls;
+  private weapons!: WeaponSystem;
+  private grenades!: GrenadeSystem;
+  private bots!: BotDirector;
+  private player!: PlayerActor;
+  private match!: MatchController;
+  private audio!: AudioEngine;
+  private interactions!: HarborInteractions;
+  private editor!: HudLayoutEditor;
+  private readonly settings = loadSettings();
+  private readonly unsubscribe: Array<() => void> = [];
   private frame = 0;
   private yaw = 0;
   private pitch = -0.06;
+  private verticalVelocity = 0;
+  private grounded = true;
   private disposed = false;
-
+  private grenadeWasDown = false;
+  private resolutionClock = 0;
+  private resolutionFrames = 0;
+  private readonly movement = new THREE.Vector3();
+  private readonly forward = new THREE.Vector3();
+  private readonly right = new THREE.Vector3();
   async start(root: HTMLElement): Promise<void> {
-    root.prepend(this.renderer.domElement);
-    this.renderer.domElement.className = 'game-canvas';
-    this.camera.position.set(0, 1.72, 8);
-    this.camera.rotation.order = 'YXZ';
-    createHarborScene(this.scene, this.renderer);
+    root.prepend(this.renderer.domElement); this.renderer.domElement.className = 'game-canvas';
+    this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera);
+    createHarborScene(this.scene, this.renderer); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
+    this.applyGraphicsPreset();
     this.controls = new MobileControls(root, (dx, dy) => {
-      this.yaw -= dx * 0.0022;
-      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * 0.0019, -1.25, 1.1);
+      this.yaw -= dx * GAME_CONFIG.touchLookSensitivity * this.settings.sensitivity;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * GAME_CONFIG.touchLookSensitivity * 0.88 * this.settings.sensitivity, -1.25, 1.1);
     });
+    this.weapons = new WeaponSystem(this.camera, this.scene); this.grenades = new GrenadeSystem(this.scene);
+    const mode = this.readMode();
+    this.player = new PlayerActor('player', mode === 'free-for-all' ? 'free' : 'alpha', this.scene);
+    this.bots = new BotDirector(this.scene);
+    if (mode === 'free-for-all') this.bots.spawn('free', 8);
+    else { this.bots.spawn('alpha', 4); this.bots.spawn('bravo', 5); }
+    this.match = new MatchController(mode); this.audio = new AudioEngine();
+    this.interactions = new HarborInteractions(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
+    this.bindHud(root);
     const physics = await this.physicsPromise;
+    if (this.disposed) return;
     document.getElementById('loading')?.remove();
     const resize = (): void => {
-      const width = root.clientWidth;
-      const height = root.clientHeight;
-      this.camera.aspect = width / Math.max(1, height);
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(width, height);
+      const width = root.clientWidth, height = root.clientHeight;
+      this.camera.aspect = width / Math.max(1, height); this.camera.updateProjectionMatrix();
+      this.renderer.setSize(width, height); this.composer.setSize(width, height);
     };
-    new ResizeObserver(resize).observe(root);
-    resize();
+    const observer = new ResizeObserver(resize); observer.observe(root); this.unsubscribe.push(() => observer.disconnect()); resize();
     const tick = (): void => {
       if (this.disposed) return;
       this.frame = requestAnimationFrame(tick);
-      const delta = Math.min(this.clock.getDelta(), 0.05);
-      const move = this.controls.movement;
-      const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-      const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-      const velocity = forward.multiplyScalar(move.y).add(right.multiplyScalar(move.x));
-      if (velocity.lengthSq() > 1) velocity.normalize();
-      this.camera.position.addScaledVector(velocity, delta * (move.y > 0.82 ? 5.2 : 3.1));
-      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
-      physics.step(delta);
-      this.renderer.render(this.scene, this.camera);
+      const delta = Math.min(this.clock.getDelta(), GAME_CONFIG.maxDelta), input = this.controls.input;
+      this.forward.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+      this.movement.copy(this.forward).multiplyScalar(input.moveY).addScaledVector(this.right, input.moveX);
+      if (this.movement.lengthSq() > 1) this.movement.normalize();
+      const speed = input.crouch ? GAME_CONFIG.crouchSpeed : input.sprint ? GAME_CONFIG.sprintSpeed : GAME_CONFIG.walkSpeed;
+      this.camera.position.addScaledVector(this.movement, delta * speed);
+      const baseHeight = input.crouch ? 1.12 : GAME_CONFIG.playerHeight;
+      if (input.jump && this.grounded) { this.verticalVelocity = 5.2; this.grounded = false; }
+      this.verticalVelocity -= GAME_CONFIG.gravity * delta; this.camera.position.y += this.verticalVelocity * delta;
+      if (this.camera.position.y <= baseHeight) { this.camera.position.y = baseHeight; this.verticalVelocity = 0; this.grounded = true; }
+      this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -42, 42); this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -62, 42);
+      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
+      const combatants = [this.player, ...this.bots.bots];
+      this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
+      if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
+      this.grenadeWasDown = input.grenade;
+      this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta);
+      physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
   }
-
+  private readMode(): GameMode {
+    const value = new URLSearchParams(window.location.search).get('mode');
+    return value === 'free-for-all' || value === 'bomb' ? value : 'team-deathmatch';
+  }
+  private applyGraphicsPreset(): void {
+    const ratios: Record<GraphicsPreset, number> = { low: 0.82, medium: 1.12, ultra: 1.35 };
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratios[this.settings.graphics]));
+  }
+  private updateDynamicResolution(delta: number): void {
+    this.resolutionClock += delta; this.resolutionFrames++;
+    if (this.resolutionClock < 2) return;
+    const fps = this.resolutionFrames / this.resolutionClock;
+    const current = this.renderer.getPixelRatio(), minimum = this.settings.graphics === 'low' ? 0.65 : 0.82;
+    const maximum = Math.min(window.devicePixelRatio, this.settings.graphics === 'ultra' ? 1.55 : this.settings.graphics === 'medium' ? 1.25 : 0.95);
+    const next = fps < 48 ? Math.max(minimum, current - 0.1) : fps > 58 ? Math.min(maximum, current + 0.05) : current;
+    if (Math.abs(next - current) > 0.01) { this.renderer.setPixelRatio(next); this.renderer.setSize(this.renderer.domElement.clientWidth, this.renderer.domElement.clientHeight); this.composer.setSize(this.renderer.domElement.clientWidth, this.renderer.domElement.clientHeight); }
+    this.resolutionClock = 0; this.resolutionFrames = 0;
+  }
+  private bindHud(root: HTMLElement): void {
+    root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => this.editor.setEditing(!root.classList.contains('hud-editing')));
+    root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
+    root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
+    root.querySelector<HTMLElement>('#weapon-next')?.addEventListener('click', () => {
+      const order: WeaponId[] = ['ar17', 'pistol9', 'sr50', 'combat-knife'];
+      const index = order.indexOf(this.weapons.definition.id); this.weapons.select(order[(index + 1) % order.length]);
+    });
+    root.querySelector<HTMLButtonElement>('#mode')?.addEventListener('click', () => {
+      const order: GameMode[] = ['team-deathmatch', 'free-for-all', 'bomb'];
+      const next = order[(order.indexOf(this.match.state.mode) + 1) % order.length]; window.location.search = `?mode=${next}`;
+    });
+    root.querySelector<HTMLButtonElement>('#objective')?.addEventListener('click', () => {
+      if (this.match.state.bombPlanted) this.match.defuseBomb(); else this.match.plantBomb();
+    });
+    root.querySelector<HTMLSelectElement>('#graphics')?.addEventListener('change', event => {
+      const value = (event.target as HTMLSelectElement).value;
+      if (value === 'low' || value === 'medium' || value === 'ultra') { this.settings.graphics = value; this.applyGraphicsPreset(); saveSettings(this.settings); }
+    });
+    root.querySelector<HTMLInputElement>('#sensitivity')?.addEventListener('input', event => {
+      this.settings.sensitivity = Number((event.target as HTMLInputElement).value); saveSettings(this.settings);
+    });
+    root.querySelector<HTMLInputElement>('#auto-fire')?.addEventListener('change', event => {
+      this.settings.autoFire = (event.target as HTMLInputElement).checked; saveSettings(this.settings);
+    });
+    root.querySelector<HTMLButtonElement>('#deploy')?.addEventListener('click', () => root.querySelector('#menu')?.classList.remove('visible'));
+    root.querySelector<HTMLButtonElement>('#respawn')?.addEventListener('click', () => {
+      if (this.player.alive) return;
+      this.player.health = GAME_CONFIG.maxHealth; this.player.alive = true;
+      this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); root.querySelector('#respawn')?.classList.remove('visible'); root.classList.remove('damaged');
+    });
+    const graphics = root.querySelector<HTMLSelectElement>('#graphics'); if (graphics) graphics.value = this.settings.graphics;
+    const sensitivity = root.querySelector<HTMLInputElement>('#sensitivity'); if (sensitivity) sensitivity.value = String(this.settings.sensitivity);
+    const autoFire = root.querySelector<HTMLInputElement>('#auto-fire'); if (autoFire) autoFire.checked = this.settings.autoFire;
+    this.unsubscribe.push(gameEvents.on('combat:damage', event => {
+      const health = root.querySelector<HTMLElement>('#health'); if (health) health.textContent = String(Math.ceil(this.player.health));
+      if (event.targetId === 'player') root.classList.add('damaged');
+    }));
+    this.unsubscribe.push(gameEvents.on('combat:elimination', event => {
+      const score = root.querySelector<HTMLElement>('#score'); if (score) score.textContent = `${this.match.state.scores.alpha} : ${this.match.state.scores.bravo}`;
+      if (event.targetId === 'player') root.querySelector<HTMLElement>('#respawn')?.classList.add('visible');
+    }));
+    this.unsubscribe.push(gameEvents.on('match:ended', event => {
+      const result = root.querySelector<HTMLElement>('#result');
+      if (result) { result.textContent = event.winner === 'draw' ? 'DRAW' : `${event.winner.toUpperCase()} VICTORY`; result.classList.add('visible'); }
+    }));
+  }
+  private updateHud(root: HTMLElement): void {
+    const ammo = root.querySelector<HTMLElement>('#ammo');
+    if (ammo) { const state = this.weapons.ammoState; ammo.textContent = `${state.magazine} / ${state.reserve}`; }
+    const timer = root.querySelector<HTMLElement>('#timer');
+    if (timer) { const seconds = Math.ceil(this.match.state.timeRemaining); timer.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
+    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.mode.replaceAll('-', ' ').toUpperCase();
+    const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = this.match.state.mode.replaceAll('-', ' ').toUpperCase();
+    const weapon = root.querySelector<HTMLElement>('#weapon-next'); if (weapon?.firstChild) weapon.firstChild.textContent = this.weapons.definition.label;
+    root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55);
+  }
   dispose(): void {
-    this.disposed = true;
-    cancelAnimationFrame(this.frame);
-    this.controls?.dispose();
-    this.renderer.dispose();
+    this.disposed = true; cancelAnimationFrame(this.frame); for (const unsubscribe of this.unsubscribe) unsubscribe();
+    this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
+    this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose();
+    this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera);
   }
 }

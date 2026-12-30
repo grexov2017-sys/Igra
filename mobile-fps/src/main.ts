@@ -9,7 +9,3 @@ void engine.start(root).catch((error: unknown) => {
   console.error(error);
 });
 window.addEventListener('pagehide', () => engine.dispose(), { once: true });
-document.getElementById('fire')?.addEventListener('pointerdown', () => {
-  const reticle = document.querySelector('.reticle'); reticle?.classList.add('hit');
-  window.setTimeout(() => reticle?.classList.remove('hit'), 90);
-});

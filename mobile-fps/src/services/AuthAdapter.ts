@@ -9,6 +9,7 @@ export interface IAuthProvider {
   signOut():Promise<void>;
   getProfile():Promise<AuthProfile|null>;
   syncProgress(progress:Record<string,unknown>):Promise<void>;
+  loadProgress():Promise<{profile?:AuthProfile;progress:Record<string,unknown>}|null>;
 }
 const PROFILE_KEY='black_tide_profile',PROGRESS_KEY='black_tide_progress';
 const supabaseUrl=import.meta.env.VITE_SUPABASE_URL as string|undefined;
@@ -28,6 +29,16 @@ export class LocalGuestAuthProvider implements IAuthProvider {
   }
   async signOut():Promise<void>{if(cloudClient)await cloudClient.auth.signOut();localStorage.removeItem(PROFILE_KEY);}
   async getProfile():Promise<AuthProfile|null>{try{const value=localStorage.getItem(PROFILE_KEY);if(!value)return null;const profile=JSON.parse(value) as AuthProfile;return profile.playerId&&profile.nickname?profile:null;}catch{return null;}}
+  async loadProgress():Promise<{profile?:AuthProfile;progress:Record<string,unknown>}|null>{
+    if(!cloudClient)return null;
+    try{const {data:{user},error:userError}=await cloudClient.auth.getUser();if(userError||!user)return null;
+      const {data,error}=await cloudClient.from('black_tide_progress').select('profile,progress').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data)return null;
+      const profile=data.profile&&typeof data.profile==='object'?data.profile as AuthProfile:undefined;
+      const progress=data.progress&&typeof data.progress==='object'?data.progress as Record<string,unknown>:{};
+      if(profile)localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+      return {profile,progress};
+    }catch(error){console.warn('[Black Tide] cloud progress restore failed; local save remains active',error);return null;}
+  }
   async syncProgress(progress:Record<string,unknown>):Promise<void>{
     const profile=await this.getProfile();const snapshot={...progress,syncedAt:Date.now(),provider:cloudClient?'supabase+local-guest':'local-guest'};
     localStorage.setItem(PROGRESS_KEY,JSON.stringify(snapshot));

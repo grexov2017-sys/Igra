@@ -54,6 +54,20 @@ export class StoreSystem {
   }
   private async initialize(): Promise<void> {
     this.profile=await this.auth.signInGuest();
+    const hasLocalProgress=Boolean(localStorage.getItem('black_tide_progress'));
+    const cloud=await this.auth.loadProgress();
+    if(cloud&&!hasLocalProgress){
+      const remote=cloud.progress;
+      const wallet=remote.wallet as Partial<Wallet>|undefined;
+      if(wallet)this.wallet={credits:Math.max(0,Number(wallet.credits??this.wallet.credits)),gold:Math.max(0,Number(wallet.gold??this.wallet.gold))};
+      if(Array.isArray(remote.owned))this.owned=new Set(remote.owned.filter((id):id is string=>typeof id==='string'));
+      const selected=remote.selected as Partial<typeof this.selected>|undefined;
+      if(selected)this.selected={...this.selected,...selected};
+      localStorage.setItem('black_tide_progress',JSON.stringify(remote));
+      localStorage.setItem('black_tide_wallet',JSON.stringify(this.wallet));
+      localStorage.setItem('black_tide_owned',JSON.stringify([...this.owned]));
+      localStorage.setItem('black_tide_selected',JSON.stringify(this.selected));
+    }
     this.renderWallet();
     this.onWeaponSelect(this.selected.weapon, this.selected.skin, this.selected.operator);
     const name=this.root.querySelector<HTMLElement>('#profile-nickname'); if(name)name.textContent=this.profile.nickname;
@@ -103,7 +117,7 @@ export class StoreSystem {
       const action=document.createElement('button');action.className='store-action';const isOwned=this.owned.has(item.id);action.textContent=isOwned?(this.isSelected(item.id)?'ВЫБРАНО':'ВЫБРАТЬ'):'КУПИТЬ';action.disabled=item.level>this.level();action.addEventListener('click',()=>this.buyOrSelect(item));card.append(heading,meta,desc,price,action);host.append(card);}
   }
   private level(): number {return Math.max(1,Math.floor(Math.sqrt(Math.max(0,Number(localStorage.getItem('black_tide_xp')??0))/500))+1);}
-  private isSelected(id:string):boolean{return this.selected.weapon===id||this.selected.skin===id||this.selected.operator===id;}
+  private isSelected(id:string):boolean{const item=ITEMS.find(entry=>entry.id===id);return this.selected.weapon===(item?.weapon??id)||this.selected.skin===id||this.selected.operator===id;}
   private buyOrSelect(item:StoreItem):void {
     if(item.level>this.level())return;
     if(!this.owned.has(item.id)){
@@ -112,7 +126,7 @@ export class StoreSystem {
       if(item.id==='assault-kit'){this.wallet.credits+=600;this.owned.add('ar17');this.owned.add('forest');}
       if(item.id==='elite-kit'){this.wallet.gold+=80;this.owned.add('gold');}
     }
-    if(item.weapon)this.selected.weapon=item.id;
+    if(item.weapon)this.selected.weapon=item.weapon;
     else if(['forest','desert','urban','tiger','geometry','carbon','gold','platinum','crystal','neon'].includes(item.id))this.selected.skin=item.id;
     else this.selected.operator=item.id;
     this.persist();this.onWeaponSelect(this.selected.weapon,this.selected.skin,this.selected.operator);this.render();

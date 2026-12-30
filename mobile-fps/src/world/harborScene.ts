@@ -30,12 +30,13 @@ export function createHarborScene(scene:THREE.Scene,renderer:THREE.WebGLRenderer
  const brick=new THREE.MeshStandardMaterial({...brickMaps,color:0xffffff,roughness:.88}),wood=new THREE.MeshStandardMaterial({...woodMaps,color:0xffffff,roughness:.86});
  const asphalt=new THREE.MeshStandardMaterial({color:0x343b3c,roughness:.9,metalness:.08});
  const env=(import.meta as ImportMeta & {env?:Record<string,string|undefined>}).env ?? {};
- void enhancePbrMaterial(asphalt,{albedo:env.VITE_ASPHALT_ALBEDO_URL,normal:env.VITE_ASPHALT_NORMAL_URL,roughness:env.VITE_ASPHALT_ROUGHNESS_URL,ao:env.VITE_ASPHALT_AO_URL});
- void enhanceEnvironment(renderer,scene,{hdri:env.VITE_ENVIRONMENT_HDR_URL});
+ void enhancePbrMaterial(asphalt,{albedo:env.VITE_ASPHALT_ALBEDO_URL || 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/terrain/grasslight-big.jpg',normal:env.VITE_ASPHALT_NORMAL_URL,roughness:env.VITE_ASPHALT_ROUGHNESS_URL,ao:env.VITE_ASPHALT_AO_URL});
+ void enhanceEnvironment(renderer,scene,{hdri:env.VITE_ENVIRONMENT_HDR_URL || 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/equirectangular/venice_sunset_1k.hdr'});
  const darkMetal=new THREE.MeshStandardMaterial({color:0x29383c,roughness:.48,metalness:.82});
  const safety=new THREE.MeshStandardMaterial({color:0xb68b45,roughness:.65,metalness:.42});
  const glass=new THREE.MeshPhysicalMaterial({color:0x8dbac4,roughness:.1,metalness:.15,transmission:.22,transparent:true,opacity:.76,envMapIntensity:1.5});
  box(scene,asphalt,0,-.18,-16,300,.35,300);
+ const puddleMat=new THREE.MeshStandardMaterial({color:0x71858a,metalness:.25,roughness:.06,envMapIntensity:1.8,transparent:true,opacity:.78,depthWrite:false});for(let i=0;i<18;i++){const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,32),puddleMat);puddle.rotation.x=-Math.PI/2;puddle.scale.set(1.2+(i%4)*.7,.45+(i%3)*.28,1);puddle.position.set(-118+(i*37)%235,.006,-118+(i*53)%220);puddle.userData.nonBlocking=true;scene.add(puddle);}const shaftMat=new THREE.MeshBasicMaterial({color:0xffdca2,transparent:true,opacity:.075,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<9;i++){const shaft=new THREE.Mesh(new THREE.PlaneGeometry(7,28),shaftMat);shaft.position.set(-74+i*18,10,-35+(i%3)*30);shaft.rotation.y=-.32;shaft.userData.nonBlocking=true;scene.add(shaft);}
  // Broad industrial apron, service lanes, painted lane separators.
  for(let lane=-2;lane<=2;lane++){const mark=box(scene,new THREE.MeshStandardMaterial({color:0xd9c69a,roughness:.82}),lane*18,.012,-16, .22,.025,250);mark.userData.nonBlocking=true;}
  // Main warehouse shells with open loading bays and elevated interior walkways.

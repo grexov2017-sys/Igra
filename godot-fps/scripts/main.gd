@@ -48,6 +48,10 @@ func _ready() -> void:
         level.name="Map_"+map_id
         add_child(level)
         level.build(map_id)
+    var streak_script = preload("res://scripts/core/KillstreakSystem.gd")
+    var streak_system = streak_script.new()
+    streak_system.name = "KillstreakSystem"
+    add_child(streak_system)
     var player: BlackTidePlayer=Player.new()
     var capsule=CapsuleShape3D.new()
     capsule.radius=0.42
@@ -61,6 +65,7 @@ func _ready() -> void:
     player.add_child(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
+    player.weapon.kill_confirmed.connect(func(_target): streak_system.register_kill())
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"
     add_child(vehicles)

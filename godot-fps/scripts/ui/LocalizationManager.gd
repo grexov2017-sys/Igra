@@ -7,6 +7,6 @@ const TEXT := {
 }
 static func set_language(value: String) -> void:
     language = "en" if value == "en" else "ru"
-static func tr(value: String) -> String:
+static func translate_text(value: String) -> String:
     var dictionary: Dictionary = TEXT.get(language,TEXT.ru)
     return str(dictionary.get(value,value))

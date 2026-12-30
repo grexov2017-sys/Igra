@@ -23,9 +23,12 @@ func instantiate_model_or_fallback(kind: String) -> Node3D:
     var models = available_models()
     var keywords = {
         "operator": ["soldier", "character", "human", "cesium"],
-        "vehicle": ["vehicle", "car", "truck", "motor"],
-        "weapon": ["rifle", "weapon", "gun"],
-        "environment": ["tree", "building", "crate", "rock"]
+        "vehicle_suv": ["electric-suv", "suv", "car"],
+        "motorcycle": ["motorbike", "motorcycle"],
+        "assault_rifle": ["assault-rifle", "rifle"],
+        "sniper_rifle": ["marksman-rifle", "sniper"],
+        "tree": ["ash-tree", "tree"],
+        "environment": ["tree", "building", "crate", "rock", "bottle"]
     }
     for path in models:
         var name = path.get_file().to_lower()
@@ -33,7 +36,11 @@ func instantiate_model_or_fallback(kind: String) -> Node3D:
             if name.contains(keyword):
                 var packed = load(path) as PackedScene
                 if packed:
-                    return packed.instantiate() as Node3D
+                    var instance = packed.instantiate() as Node3D
+                    if instance:
+                        instance.set_meta("external_asset", true)
+                        instance.set_meta("asset_source", path)
+                        return instance
     return _composite_fallback(kind)
 
 func load_pbr_material(texture_prefix: String) -> StandardMaterial3D:

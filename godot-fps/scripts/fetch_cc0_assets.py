@@ -16,7 +16,7 @@ CACHE = ROOT / ".asset-cache"
 MODELS = ROOT / "assets" / "models"
 TEXTURES = ROOT / "assets" / "textures"
 API = "https://api.polyhaven.com"
-UA = "BLACK-TIDE-CC0-AssetFetcher/1.0 (GitHub Actions)"
+UA = "BLACK-TIDE-CC0-AssetFetcher/1.1 (https://github.com/grexov2017-sys/Igra)"
 TIMEOUT = 35
 
 def request(url: str):
@@ -94,6 +94,30 @@ def fetch_models():
         print(f"[asset fallback] Khronos GLB unavailable: {exc}")
     print("[asset fallback] no rigged operator/weapon/vehicle GLBs found; detailed procedural fallbacks remain enabled")
 
+def fetch_curated_glbs():
+    curated = [
+        ("soldier-male.glb", "https://models.codelove.in/library/q-animated-characters/soldier-male.glb", "https://models.codelove.in/models/q-animated-characters-soldier-male/", "CC0 1.0"),
+        ("assault-rifle.glb", "https://cdn.3dassets.dev/assets/27550/v1/model.glb", "https://3dassets.dev/assets/tactical-shooter-hill-town-attacker-assault-rifle-b84190ac", "CC0 1.0 Universal"),
+        ("marksman-rifle.glb", "https://cdn.3dassets.dev/assets/27551/v1/model.glb", "https://3dassets.dev/assets/tactical-shooter-hill-town-marksman-rifle-44d21155", "CC0 1.0 Universal"),
+        ("electric-suv.glb", "https://cdn.3dassets.dev/assets/32502/v1/model.glb", "https://3dassets.dev/assets/car-park-and-road-vehicle-fleet-electric-suv-5b8ca4e5", "CC0 1.0 Universal"),
+        ("motorbike.glb", "https://cdn.3dassets.dev/assets/32542/v1/model.glb", "https://3dassets.dev/assets/car-park-and-road-vehicle-fleet-motorbike-8abc1635", "CC0 1.0 Universal"),
+        ("ash-tree.glb", "https://cdn.3dassets.dev/assets/28324/v1/model.glb", "https://3dassets.dev/assets/dense-temperate-forest-flora-ash-old-0214e9a7", "CC0 1.0 Universal"),
+    ]
+    for filename, url, license_page, marker in curated:
+        try:
+            page = request(license_page).decode("utf-8", "replace")
+            if marker not in page:
+                print(f"[license fallback] {filename}: CC0 marker not found; skipped")
+                continue
+            if cached_download(url, MODELS / filename):
+                target = MODELS / filename
+                if target.read_bytes()[:4] == b"glTF":
+                    print(f"[CC0 GLB] {filename}")
+                else:
+                    target.unlink(missing_ok=True)
+        except Exception as exc:
+            print(f"[asset fallback] {filename}: {exc}", file=sys.stderr)
+
 def fetch_textures():
     ids = asset_ids("textures")
     # A small balanced set of CC0 2K PBR surfaces; Poly Haven assets are CC0.
@@ -108,7 +132,9 @@ def fetch_textures():
                     options = [x for x in flattened if role.lower() in (str(x.get("name", "")) + str(x.get("url", ""))).lower()]
                 if options:
                     item = sorted(options, key=lambda x: len(x.get("url", "")))[0]
-                    ext = Path(item["url"].split("?")[0]).suffix or ".png"
+                    ext = Path(item["url"].split("?")[0]).suffix.lower() or ".png"
+                    if ext not in (".png", ".jpg", ".jpeg", ".webp"):
+                        continue
                     cached_download(item["url"], TEXTURES / f"{safe_name(asset_id)}_{role.lower()}{ext}")
             print(f"[CC0 PBR] {asset_id} (2K where offered)")
         except Exception as exc:
@@ -118,6 +144,7 @@ def main():
     MODELS.mkdir(parents=True, exist_ok=True)
     TEXTURES.mkdir(parents=True, exist_ok=True)
     fetch_models()
+    fetch_curated_glbs()
     fetch_textures()
     print(f"Asset scan: {len(list(MODELS.glob('*.glb')))} GLB, {len(list(TEXTURES.iterdir()))} texture files")
     # Asset availability is optional; the procedural fallback is part of the game.

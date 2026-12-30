@@ -175,6 +175,7 @@ func _begin_loading() -> void:
 
     progress_bar.value = 100
     status_label.text = "ОПЕРАТИВНИКИ ГОТОВЫ  •  ВХОД В BLACK TIDE"
+    print("BLACK TIDE BOOT: MAIN_SCENE_LOADED")
     await get_tree().create_timer(0.25).timeout
     get_tree().change_scene_to_packed(packed_scene)
 

@@ -10,6 +10,8 @@ const Progression=preload("res://scripts/core/ProgressionSystem.gd")
 const Vehicles=preload("res://scripts/vehicles/VehicleManager.gd")
 const Bot=preload("res://scripts/ai/BotAI.gd")
 const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
+const Arena=preload("res://scripts/world/TacticalArenaBuilder.gd")
+const MapCatalog=preload("res://scripts/world/MapCatalog.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
@@ -47,7 +49,8 @@ func _ready() -> void:
     var grenade_system=Grenades.new()
     grenade_system.name="GrenadeArsenal"
     add_child(grenade_system)
-    var map_id="shlyuz"
+    var map_id=OS.get_environment("BLACK_TIDE_MAP")
+    if map_id.is_empty() or not MapCatalog.is_valid_map(map_id): map_id="shlyuz"
     if map_id=="shlyuz":
         var osm=OSM.new()
         osm.name="ShlyuzOSM"
@@ -61,7 +64,7 @@ func _ready() -> void:
             fallback.build("shlyuz")
             await get_tree().process_frame
     else:
-        var level=Level.new()
+        var level=Arena.new()
         level.name="Map_"+map_id
         add_child(level)
         level.build(map_id)

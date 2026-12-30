@@ -13,6 +13,12 @@ func _ready() -> void:
     if external_model: model.scale=Vector3.ONE*0.55
     add_child(model)
     if external_model:
+        var animation_player=model.find_child("AnimationPlayer",true,false) as AnimationPlayer
+        if animation_player:
+            var animations=animation_player.get_animation_list()
+            if animations.size()>0:
+                animation_player.play("Idle" if animation_player.has_animation("Idle") else animations[0])
+    if external_model:
         render_root=Node3D.new()
         render_root.name="LoadoutAttachments"
         model.add_child(render_root)

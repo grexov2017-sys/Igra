@@ -7,13 +7,17 @@ var cooldown=0.0
 var reloading=false
 var camera: Camera3D
 var flash: OmniLight3D
+var imported_model: Node3D
+var weapon_type="assault"
+var magazine_size=30
 func _ready() -> void:
     camera=get_parent() as Camera3D
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var imported=loader.instantiate_model_or_fallback("assault_rifle")
         if imported.has_meta("external_asset"):
-            imported.scale=Vector3.ONE*0.55
+            imported_model=imported
+            imported.scale=Vector3.ONE*0.2
             imported.rotation.y=PI
             imported.position=Vector3(0,-0.05,-0.35)
             add_child(imported)
@@ -52,7 +56,7 @@ func fire() -> void:
     if cooldown>0 or ammo<=0 or reloading:
         if ammo<=0: reload()
         return
-    cooldown=0.11
+    cooldown=0.82 if weapon_type=="sniper" else 0.11
     ammo-=1
     ammo_changed.emit(ammo,reserve)
     flash.light_energy=4
@@ -63,20 +67,41 @@ func fire() -> void:
     var query=PhysicsRayQueryParameters3D.create(start,start-camera.global_transform.basis.z*150)
     query.exclude=[camera.get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
-    if hit and hit.collider is Node and hit.collider.has_method("apply_damage"): hit.collider.apply_damage(26)
+    if hit and hit.collider is Node and hit.collider.has_method("apply_damage"): hit.collider.apply_damage(88 if weapon_type=="sniper" else 26)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_weapon_shot(start,false)
 func reload() -> void:
-    if reloading or ammo==30 or reserve<=0: return
+    if reloading or ammo==magazine_size or reserve<=0: return
     reloading=true
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_reload_stage(0)
     await get_tree().create_timer(0.6).timeout
     if audio: audio.play_reload_stage(1)
     await get_tree().create_timer(0.55).timeout
-    var loaded=mini(30-ammo,reserve)
+    var loaded=mini(magazine_size-ammo,reserve)
     ammo+=loaded
     reserve-=loaded
     if audio: audio.play_reload_stage(2)
     reloading=false
+    ammo_changed.emit(ammo,reserve)
+
+func toggle_weapon() -> void:
+    weapon_type="sniper" if weapon_type=="assault" else "assault"
+    if is_instance_valid(imported_model):
+        imported_model.queue_free()
+        imported_model=null
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    if loader:
+        var kind="sniper_rifle" if weapon_type=="sniper" else "assault_rifle"
+        var model=loader.instantiate_model_or_fallback(kind)
+        if model.has_meta("external_asset"):
+            imported_model=model
+            model.scale=Vector3.ONE*(0.07 if weapon_type=="sniper" else 0.2)
+            model.rotation.y=PI
+            model.position=Vector3(0,-0.05,-0.35)
+            add_child(model)
+    magazine_size=5 if weapon_type=="sniper" else 30
+    ammo=magazine_size
+    reserve=25 if weapon_type=="sniper" else 120
+    cooldown=0.0
     ammo_changed.emit(ammo,reserve)

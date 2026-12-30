@@ -81,6 +81,7 @@ func _build() -> void:
     _button(row,"ОГОНЬ",func(): player.fire())
     _button(row,"ADS",func(): player.toggle_ads())
     _button(row,"RELOAD",func(): player.reload())
+    _button(row,"SNIPER",func(): player.weapon.call("toggle_weapon"))
     _button(row,"JUMP",func(): player.jump())
     _button(row,"CROUCH",func(): player.toggle_crouch())
     _button(row,"BOMB A/B",func(): _select_site())

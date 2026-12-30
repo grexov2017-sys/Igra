@@ -1,5 +1,6 @@
 extends CharacterBody3D
 class_name BlackTideBot
+const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 
 signal eliminated(bot: Node3D)
 
@@ -31,7 +32,11 @@ func _ready() -> void:
     mat.albedo_color = Color(0.22, 0.29, 0.23)
     mesh.material_override = mat
     mesh.position.y = 0.9
+    mesh.visible = false
     add_child(mesh)
+    var operator_model=Customizer.new()
+    operator_model.name="BotOperator"
+    add_child(operator_model)
     agent = NavigationAgent3D.new()
     agent.path_desired_distance = 1.2
     agent.target_desired_distance = 1.5

@@ -13,6 +13,8 @@ const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
+const Mastery=preload("res://scripts/core/MasterySystem.gd")
+const Glory=preload("res://scripts/core/GloryRoadSystem.gd")
 func _ready() -> void:
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
@@ -21,6 +23,12 @@ func _ready() -> void:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
+    var mastery_system=Mastery.new()
+    mastery_system.name="MasterySystem"
+    add_child(mastery_system)
+    var glory_system=Glory.new()
+    glory_system.name="GloryRoadSystem"
+    add_child(glory_system)
     var grenade_system=Grenades.new()
     grenade_system.name="GrenadeArsenal"
     add_child(grenade_system)

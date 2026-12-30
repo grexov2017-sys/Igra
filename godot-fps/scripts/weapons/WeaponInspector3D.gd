@@ -2,6 +2,7 @@ extends Control
 class_name BlackTideWeaponInspector3D
 signal weapon_selected(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 var selected_id := "ar17"
 var yaw := 0.0
 var pitch := -0.12
@@ -102,8 +103,8 @@ func show_weapon(weapon_id: String) -> void:
     if data.is_empty(): return
     selected_id = weapon_id
     if is_instance_valid(weapon_model): weapon_model.queue_free()
-    weapon_model = BlackTideProceduralWeaponBuilder.build(data, int(data.get("skin_index",0)))
-    var loader := get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    weapon_model = WeaponBuilder.build(data, int(data.get("skin_index",0)))
+    var loader := get_node_or_null("/root/BlackTide/AssetLoader") as Node
     if loader:
         var candidate := loader.instantiate_model_or_fallback("assault_rifle")
         if candidate.has_meta("external_asset"): weapon_model = candidate

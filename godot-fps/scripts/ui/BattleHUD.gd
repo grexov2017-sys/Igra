@@ -1,5 +1,10 @@
 extends CanvasLayer
 class_name BlackTideHUD
+const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
+const InspectorScript = preload("res://scripts/weapons/WeaponInspector3D.gd")
+const SettingsScript = preload("res://scripts/ui/SettingsMenu.gd")
+const MasteryMenuScript = preload("res://scripts/ui/MasteryMenu.gd")
+const GloryMenuScript = preload("res://scripts/ui/GloryRoadMenu.gd")
 var player: BlackTidePlayer
 var manager: BlackTideMatch
 var store: BlackTideStore
@@ -15,9 +20,11 @@ var gas=0.0
 var steer=0.0
 var braking=false
 var horn=false
-var inspector: BlackTideWeaponInspector3D
+var inspector: Control
 var weapon_picker: OptionButton
-var settings_menu: BlackTideSettingsMenu
+var settings_menu: CanvasLayer
+var mastery_menu: CanvasLayer
+var glory_menu: CanvasLayer
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
@@ -28,6 +35,7 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     manager.score_changed.connect(_score)
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
     manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
+    manager.round_finished.connect(_on_round_finished)
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.callout.connect(func(t): message.text=t)
 func _build() -> void:
@@ -96,15 +104,17 @@ func _build() -> void:
     _button(row,"GRENADE",func(): _throw_grenade())
     _button(row,"C4",func(): _detonate_c4())
     _button(row,"ARSENAL",func(): _open_arsenal())
+    _button(row,"МАСТЕРСТВО",func(): _open_mastery())
+    _button(row,"ПУТЬ К СЛАВЕ",func(): _open_glory())
     _button(row,"⚙",func(): _open_settings())
     gps=BlackTideGPS.new()
     gps.name="TacticalGPS"
     add_child(gps)
     gps.set_full_screen(false)
-    settings_menu=BlackTideSettingsMenu.new()
+    settings_menu=SettingsScript.new()
     settings_menu.name="SettingsMenu"
     add_child(settings_menu)
-    inspector=BlackTideWeaponInspector3D.new()
+    inspector=InspectorScript.new()
     inspector.name="WeaponInspector3D"
     inspector.visible=false
     add_child(inspector)
@@ -115,7 +125,7 @@ func _build() -> void:
     weapon_picker.anchor_bottom=0.09
     weapon_picker.visible=false
     add_child(weapon_picker)
-    var catalog=BlackTideWeaponCatalog.all()
+    var catalog=WeaponCatalogScript.all()
     for item in catalog:
         weapon_picker.add_item(str(item.name))
         weapon_picker.set_item_metadata(weapon_picker.item_count-1,str(item.id))
@@ -166,6 +176,29 @@ func _detonate_c4() -> void:
         message.text="C4 DETONATED"
 func _open_settings() -> void:
     settings_menu.open_for(player)
+func _open_mastery() -> void:
+    if mastery_menu == null:
+        mastery_menu = MasteryMenuScript.new()
+        mastery_menu.name = "MasteryMenu"
+        add_child(mastery_menu)
+    mastery_menu.open_menu()
+func _open_glory() -> void:
+    if glory_menu == null:
+        glory_menu = GloryMenuScript.new()
+        glory_menu.name = "GloryRoadMenu"
+        add_child(glory_menu)
+    glory_menu.open_menu()
+func _on_round_finished(winner: String, _a: int, _b: int) -> void:
+    var won := winner == "blue"
+    var glory := get_node_or_null("/root/BlackTide/GloryRoadSystem")
+    if glory: glory.record_match(won)
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression:
+        progression.add_match_xp(100 if won else 35)
+        progression.add_currency("credits", 150 if won else 50)
+        progression.record_event("wins" if won else "losses")
+    var mastery := get_node_or_null("/root/BlackTide/MasterySystem")
+    if mastery and won: mastery.add_points(1)
 func _open_arsenal() -> void:
     var opening = not inspector.visible
     inspector.visible = opening

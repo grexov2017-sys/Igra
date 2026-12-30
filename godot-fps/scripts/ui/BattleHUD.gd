@@ -117,6 +117,7 @@ func _hold_button(row: HBoxContainer,label: String,down: Callable,up: Callable) 
     var b=Button.new()
     b.text=label
     b.custom_minimum_size=Vector2(76,58)
+    _style_button(b)
     b.button_down.connect(down)
     b.button_up.connect(up)
     row.add_child(b)
@@ -124,8 +125,29 @@ func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     var b=Button.new()
     b.text=label
     b.custom_minimum_size=Vector2(76,58)
+    _style_button(b)
     b.pressed.connect(action)
     row.add_child(b)
+func _style_button(button: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.063,0.094,0.149,0.78)
+    normal.border_color = Color(0.20,0.48,0.62,0.82)
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(16)
+    normal.content_margin_left = 12
+    normal.content_margin_right = 12
+    normal.content_margin_top = 8
+    normal.content_margin_bottom = 8
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.11,0.18,0.25,0.94)
+    hover.border_color = Color(0.95,0.58,0.20,1.0)
+    var pressed := hover.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color(0.16,0.22,0.28,1.0)
+    button.add_theme_stylebox_override("normal",normal)
+    button.add_theme_stylebox_override("hover",hover)
+    button.add_theme_stylebox_override("pressed",pressed)
+    button.add_theme_color_override("font_color",Color(0.88,0.94,1.0))
+    button.add_theme_color_override("font_hover_color",Color(1.0,0.78,0.42))
 func _ammo(a: int,r: int) -> void: ammo_label.text="BT-04 %d / %d"%[a,r]
 func _score(a: int,b: int) -> void: score_label.text="BLUE %d | %s | %d RED"%[a,manager.get_time_label(),b]
 func _select_site() -> void:

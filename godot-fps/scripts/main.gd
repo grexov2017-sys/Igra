@@ -6,6 +6,7 @@ const Audio=preload("res://scripts/audio/AudioManager.gd")
 const Radio=preload("res://scripts/audio/RadioVoiceManager.gd")
 const Match=preload("res://scripts/core/GameManager.gd")
 const Store=preload("res://scripts/store/StoreSystem.gd")
+const Progression=preload("res://scripts/core/ProgressionSystem.gd")
 const Vehicles=preload("res://scripts/vehicles/VehicleManager.gd")
 const Bot=preload("res://scripts/ai/BotAI.gd")
 const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
@@ -13,8 +14,9 @@ const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 func _ready() -> void:
     name="BlackTide"
+    DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
     _environment()
-    for pair in [[Audio,"AudioManager"],[Radio,"RadioVoiceManager"],[Match,"GameManager"],[Store,"StoreSystem"],[AssetLoader,"AssetLoader"]]:
+    for pair in [[Audio,"AudioManager"],[Radio,"RadioVoiceManager"],[Match,"GameManager"],[Store,"StoreSystem"],[Progression,"ProgressionSystem"],[AssetLoader,"AssetLoader"]]:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)

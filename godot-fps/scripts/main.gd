@@ -19,6 +19,10 @@ func _ready() -> void:
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
     _environment()
+    var cloud_auth_script = preload("res://scripts/store/SupabaseAuthProvider.gd")
+    var cloud_auth = cloud_auth_script.new()
+    cloud_auth.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz")
+    _connect_cloud.call_deferred(cloud_auth)
     for pair in [[Audio,"AudioManager"],[Radio,"RadioVoiceManager"],[Match,"GameManager"],[Store,"StoreSystem"],[Progression,"ProgressionSystem"],[AssetLoader,"AssetLoader"]]:
         var node=pair[0].new()
         node.name=pair[1]
@@ -176,3 +180,10 @@ func _on_lobby_section(section: String, hud: BlackTideHUD) -> void:
             dialog.dialog_text = "Раздел находится в разработке и будет подключён к инвентарю профиля."
             add_child(dialog)
             dialog.popup_centered()
+
+func _connect_cloud(provider: RefCounted) -> void:
+    var session: Dictionary = await provider.sign_in_guest()
+    if session.is_empty():
+        push_warning("BLACK TIDE cloud profile is offline; local save remains active.")
+        return
+    await provider.load_progress()

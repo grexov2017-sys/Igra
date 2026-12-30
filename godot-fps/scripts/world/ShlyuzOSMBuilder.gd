@@ -115,6 +115,8 @@ func _extruded_building(poly: PackedVector2Array, height: float, style: String, 
     if triangles.is_empty(): return
     var root := Node3D.new()
     root.name = "OSM_%s_%s" % [style, str(props.get("addr:housenumber", props.get("osm_id", "building")))]
+    root.add_to_group("shlyuz_buildings")
+    root.add_to_group("winter_surface")
     root.set_meta("osm_properties", props)
     root.set_meta("architecture_style", style)
     add_child(root)
@@ -330,6 +332,7 @@ func _build_road(coords: Array, props: Dictionary) -> void:
     var road_mesh := _ribbon(points,width,0.025)
     if road_mesh:
         road_mesh.name = "Road_" + str(props.get("name", highway))
+        road_mesh.add_to_group("winter_surface")
         var mat: StandardMaterial3D
         var loader := get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
         if loader:

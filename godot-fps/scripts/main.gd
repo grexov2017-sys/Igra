@@ -25,6 +25,7 @@ const Raid=preload("res://scripts/world/ShlyuzOpenWorld.gd")
 const Blueprints=preload("res://scripts/weapons/BlueprintAndWeaponCosmetics.gd")
 const SquadVoice=preload("res://scripts/audio/SquadVoiceAdapter.gd")
 const BattlePass=preload("res://scripts/ui/BattlePassMenu.gd")
+const PlatformStore=preload("res://scripts/store/StorePlatformManager.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
@@ -96,6 +97,9 @@ func _ready() -> void:
     var voice := SquadVoice.new()
     voice.name = "SquadVoiceAdapter"
     add_child(voice)
+    var platform_store := PlatformStore.new()
+    platform_store.name = "StorePlatformManager"
+    add_child(platform_store)
     var battle_pass := BattlePass.new()
     battle_pass.name = "BattlePassMenu"
     add_child(battle_pass)
@@ -112,6 +116,7 @@ func _ready() -> void:
     player.add_child(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
+    get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
     player.weapon.kill_confirmed.connect(func(_target):
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))

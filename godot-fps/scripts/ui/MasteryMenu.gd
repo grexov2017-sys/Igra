@@ -39,4 +39,7 @@ func _refresh() -> void:
             var key=str(perk[0]); var level=system.get_level(key)
             var line=HBoxContainer.new(); section.add_child(line)
             var label=Label.new(); label.text="%s  %s"%[str(perk[1]),"★".repeat(level)+"☆".repeat(5-level)]; label.size_flags_horizontal=Control.SIZE_EXPAND_FILL; line.add_child(label)
-            var buy=Button.new(); buy.text="УЛУЧШИТЬ"; buy.disabled=level>=5; buy.pressed.connect(func(t=tab,n=i): if system.upgrade(t,n): _refresh()); line.add_child(buy)
+            var buy=Button.new(); buy.text="УЛУЧШИТЬ"; buy.disabled=level>=5; buy.pressed.connect(_on_upgrade.bind(tab,i)); line.add_child(buy)
+
+func _on_upgrade(tab: String,index: int) -> void:
+    if system.upgrade(tab,index): _refresh()

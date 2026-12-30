@@ -35492,9 +35492,9 @@ document.addEventListener('keydown',e=>{if(!root.classList.contains('open'))retu
 #um-puzzles #pz-three-stage canvas{display:block;width:100%;height:100%}
 #um-puzzles .pz-tray{width:min(100%,900px);height:clamp(82px,14dvh,118px);flex:0 0 auto;display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid #b89451;border-radius:9px;background:linear-gradient(145deg,#244963,#10283c);overflow:hidden}
 #um-puzzles .pz-tray h3{margin:0;padding:5px 4px;font-size:11px;text-align:center;border-bottom:1px solid #b89451;flex:none}
-#um-puzzles .pz-tray-list{height:calc(100% - 21px);overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:7px;padding:4px;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:smooth}
-#um-puzzles .pz-tray-item{width:clamp(66px,10vw,94px);height:calc(100% - 6px);aspect-ratio:1;flex:0 0 auto;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 5px 6px rgba(0,0,0,0.65));touch-action:pan-x;overflow:visible}
-#um-puzzles .pz-tray-item img{width:100%;height:100%;display:block;object-fit:contain;filter:none}
+#um-puzzles .pz-tray-list{height:calc(100% - 21px);min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:0;margin:0;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:smooth}
+#um-puzzles .pz-tray-item{width:auto;height:calc(100% - 4px);aspect-ratio:1 / 1;flex:0 0 auto;align-self:center;margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));touch-action:pan-x;overflow:visible}
+#um-puzzles .pz-tray-item img{width:auto;height:calc(100% - 4px);aspect-ratio:1 / 1;max-width:none;display:block;object-fit:contain;margin:0;padding:0;filter:none}
 #um-puzzles .pz-tools{flex:none;display:flex;justify-content:center;gap:4px;overflow-x:auto;padding:4px;background:#0a1c2c;border-top:1px solid #9f814c}
 #um-puzzles .pz-tools button,#um-puzzles .pz-tools select{font-size:10px;white-space:nowrap;padding:5px 7px}
 #um-puzzles .pz-tools .active{background:linear-gradient(#f6d58a,#ad752f);color:#2c1b0c}
@@ -35664,27 +35664,20 @@ function resize(){
  }
  render();
 }
-function makeEdgePoints(){
- const controls=[
-  [0.00,0.000],
-  [0.22,-0.012],
-  [0.37,0.015],
-  [0.415,0.065],
-  [0.385,0.145],
-  [0.50,0.195],
-  [0.615,0.145],
-  [0.585,0.065],
-  [0.63,0.015],
-  [0.78,-0.012],
-  [1.00,0.000]
- ].map(([t,n])=>new T.Vector2(t,n));
- const curve=new T.SplineCurve(controls);
- return curve.getPoints(48).map(point=>({x:point.x,y:point.y}));
+function makeEdgePoints(seed,row,col,axis){
+ let state=(Math.imul(seed|0,0x45d9f3b)^Math.imul((row+1)|0,0x27d4eb2d)^Math.imul((col+1)|0,0x165667b1)^(axis==='h'?0x51ed270b:0x6d2b79f5))>>>0;
+ const random=()=>{state=(state+0x6d2b79f5)>>>0;let z=state;z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);return((z^(z>>>14))>>>0)/4294967296};
+ const center=.38+random()*.24,tilt=(-12+random()*24)*Math.PI/180,depth=.17+random()*.07,width=.20+random()*.07;
+ const left=center-width/2,right=center+width/2,neck=width*(.43+random()*.10),neckL=center-neck/2,neckR=center+neck/2;
+ const shoulderL=depth*(.34+random()*.12),shoulderR=depth*(.31+random()*.15),bulgeL=depth*(.91+random()*.08),bulgeR=depth*(.91+random()*.08);
+ const skew=n=>Math.tan(tilt)*n;
+ const controls=[[0,0],[Math.max(.12,left-width*.72),-.012],[left-width*.16,.008],[left,shoulderL*.42],[neckL,shoulderL],[neckL-width*.06,depth*.76],[center-width*.20,bulgeL],[center+width*.18,bulgeR],[neckR+width*.05,depth*.77],[neckR,shoulderR],[right,shoulderR*.40],[right+width*.18,.012],[Math.min(.88,right+width*.72),-.012],[1,0]].map(([t,n])=>new T.Vector2(t+skew(n),n));
+ return new T.SplineCurve(controls).getPoints(64).map(point=>({x:point.x,y:point.y}));
 }
 function appendEdgePoints(path,side,sign,w,h,stamp){
  const length=side%2===0?w:h;
  let points=stamp&&stamp.points?stamp.points:[{x:0,y:0},{x:1,y:0}];
- if(side===2||side===3)points=points.slice().reverse();
+ 
  for(let i=1;i<points.length;i++){
   const point=points[i];
   const along=point.x*length,normal=point.y*length*sign;
@@ -35722,8 +35715,10 @@ function createMesh(p){
  geometry.translate(0,0,-.90+depth*.22);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
  const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.38,roughnessMap:linenRoughness,metalness:0,clearcoat:.25,clearcoatRoughness:.3});
- const side=new T.MeshStandardMaterial({color:0xebe7dd,bumpMap:linenBump,bumpScale:.022,roughness:.75,metalness:0});
+ const side=new T.MeshStandardMaterial({color:0xf0ece1,bumpMap:linenBump,bumpScale:.035,roughness:.72,metalness:0});
  const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+depth*.22;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
+ const seamGeometry=new T.EdgesGeometry(geometry,18),seamMaterial=new T.LineBasicMaterial({color:0x4b3828,transparent:true,opacity:.58,depthTest:true});
+ const seam=new T.LineSegments(seamGeometry,seamMaterial);seam.position.z=.006;seam.renderOrder=mesh.renderOrder+1;mesh.add(seam);p.seam=seam;
  mesh.userData.piece=p;rootGroup.add(mesh);p.mesh=mesh;
 }
 function traceCanvasPath(ctx,p,w,h){
@@ -35759,9 +35754,10 @@ function trayRender(){
    const mesh=new T.Mesh(p.mesh.geometry,p.mesh.material);mesh.rotation.copy(p.mesh.rotation);mesh.castShadow=true;mesh.receiveShadow=true;
    const bounds=new T.Box3().setFromObject(mesh),center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
    mesh.position.set(-center.x,-center.y,-bounds.min.z+.35);
-   const maxDim=Math.max(size.x,size.y,size.z,1),fit=maxDim*1.18,angle=18*Math.PI/180,fov=previewCamera.fov*Math.PI/180;
-   const distance=Math.max(fit/(2*Math.tan(fov/2)),fit/(2*Math.tan(fov/2)*(150/112)))*1.12;
-   shadow.position.set(0,0,.01);shadow.scale.set(maxDim*1.18,maxDim*.78,1);
+   const maxDim=Math.max(size.x,size.y,size.z,1),fit=maxDim*1.04,angle=18*Math.PI/180,fov=previewCamera.fov*Math.PI/180;
+   const projectedHeight=size.y*Math.cos(angle)+size.z*Math.sin(angle),projectedWidth=size.x;
+   const distance=Math.max(fit/(2*Math.tan(fov/2)),fit/(2*Math.tan(fov/2)*(150/112)),projectedHeight/(2*Math.tan(fov/2)),projectedWidth/(2*Math.tan(fov/2)*(150/112)));
+   shadow.position.set(0,0,.01);shadow.scale.set(maxDim*1.04,maxDim*.70,1);
    previewScene.add(mesh);
    previewCamera.position.set(0,-distance*Math.sin(angle),distance*Math.cos(angle)+maxDim*.025);previewCamera.lookAt(0,0,maxDim*.025);previewCamera.updateProjectionMatrix();
    previewRenderer.render(previewScene,previewCamera);
@@ -35927,18 +35923,19 @@ async function start(id){
  const stamps=Array.from({length:grid},()=>Array.from({length:grid},()=>[null,null,null,null]));
  const horizontalEdges=Array.from({length:grid+1},()=>Array(grid).fill(null));
  const verticalEdges=Array.from({length:grid},()=>Array(grid+1).fill(null));
- const makeStamp=()=>({sign:Math.random()<.5?1:-1,points:makeEdgePoints()});
+ const edgeSeed=level|0;
+ const makeStamp=(row,col,axis)=>({sign:((Math.imul(row+1,0x27d4eb2d)^Math.imul(col+1,0x165667b1)^(axis==='h'?edgeSeed:~edgeSeed))&1)?1:-1,points:makeEdgePoints(edgeSeed,row,col,axis)});
  for(let row=1;row<grid;row++)for(let col=0;col<grid;col++){
-  const edge=makeStamp();horizontalEdges[row][col]=edge;
+  const edge=makeStamp(row,col,'h');horizontalEdges[row][col]=edge;
   tabs[row-1][col][2]=edge.sign;tabs[row][col][0]=-edge.sign;
-  stamps[row-1][col][2]={...edge,reverse:true};
-  stamps[row][col][0]={...edge,reverse:false};
+  stamps[row-1][col][2]={...edge,points:edge.points.slice().reverse(),reverse:true};
+  stamps[row][col][0]={...edge,points:edge.points.slice(),reverse:false};
  }
  for(let row=0;row<grid;row++)for(let col=1;col<grid;col++){
-  const edge=makeStamp();verticalEdges[row][col]=edge;
+  const edge=makeStamp(row,col,'v');verticalEdges[row][col]=edge;
   tabs[row][col-1][1]=edge.sign;tabs[row][col][3]=-edge.sign;
-  stamps[row][col-1][1]={...edge,reverse:false};
-  stamps[row][col][3]={...edge,reverse:true};
+  stamps[row][col-1][1]={...edge,points:edge.points.slice(),reverse:false};
+  stamps[row][col][3]={...edge,points:edge.points.slice().reverse(),reverse:true};
  }
  const cellW=board.w/grid,cellH=board.h/grid;
  try{

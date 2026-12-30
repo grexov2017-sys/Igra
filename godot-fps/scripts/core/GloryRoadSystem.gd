@@ -26,11 +26,16 @@ func claim_reward(reward_id: String) -> bool:
             var state=get_node_or_null("/root/BlackTide/GameState")
             var mastery=get_node_or_null("/root/BlackTide/MasterySystem")
             match str(reward.type):
-                "gold": if state: state.add_currency("gold",int(reward.amount))
-                "key","case": if state: state.unlock_item("cases",reward_id)
-                "mastery": if mastery: mastery.add_points(int(reward.amount))
-                "skin": if state: state.unlock_item("skins","bt_skin_glory_01")
-                "mask": if state: state.unlock_item("masks","bt_mask_glory_01")
+                "gold":
+                    if state: state.add_currency("gold",int(reward.amount))
+                "key","case":
+                    if state: state.unlock_item("cases",reward_id)
+                "mastery":
+                    if mastery: mastery.add_points(int(reward.amount))
+                "skin":
+                    if state: state.unlock_item("skins","bt_skin_glory_01")
+                "mask":
+                    if state: state.unlock_item("masks","bt_mask_glory_01")
             reward_unlocked.emit(reward_id)
             _save()
             return true

@@ -3,7 +3,7 @@ class_name BlackTideWeaponInspector3D
 signal weapon_selected(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
-var selected_id := "ar17"
+var selected_id := "bt_ar01"
 var yaw := 0.0
 var pitch := -0.12
 var camera_distance := 3.2

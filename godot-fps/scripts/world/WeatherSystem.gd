@@ -11,9 +11,9 @@ func _ready() -> void:
     world = get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
     if world == null:
         world = WorldEnvironment.new()
-        world.add_to_group("world_environment")
         world.environment = Environment.new()
         add_child(world)
+        world.add_to_group("world_environment")
     sun = DirectionalLight3D.new()
     add_child(sun)
     snow = GPUParticles3D.new()
@@ -70,6 +70,5 @@ func set_weather(value: int) -> void:
     _tween_environment()
 func _tween_environment() -> void:
     var target := sun.light_energy
-    sun.light_energy = 0.0
     var tw := create_tween()
     tw.tween_property(sun,"light_energy",target,2.0)

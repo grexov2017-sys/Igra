@@ -6,9 +6,14 @@ const Audio=preload("res://scripts/audio/AudioManager.gd")
 const Radio=preload("res://scripts/audio/RadioVoiceManager.gd")
 const Match=preload("res://scripts/core/GameManager.gd")
 const Store=preload("res://scripts/store/StoreSystem.gd")
+const Vehicles=preload("res://scripts/vehicles/VehicleManager.gd")
+const Bot=preload("res://scripts/ai/BotAI.gd")
+const OSM=preload("res://scripts/world/ShlyuzOSMBuilder.gd")
+const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 func _ready() -> void:
+    name="BlackTide"
     _environment()
-    for pair in [[Audio,"AudioManager"],[Radio,"RadioVoiceManager"],[Match,"GameManager"],[Store,"StoreSystem"]]:
+    for pair in [[Audio,"AudioManager"],[Radio,"RadioVoiceManager"],[Match,"GameManager"],[Store,"StoreSystem"],[AssetLoader,"AssetLoader"]]:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
@@ -16,6 +21,10 @@ func _ready() -> void:
     level.name="ShlyuzBlockout"
     add_child(level)
     level.build("shlyuz")
+    var osm=OSM.new()
+    osm.name="ShlyuzOSM"
+    add_child(osm)
+    osm.build_snapshot()
     var player=CharacterBody3D.new()
     player.name="Player"
     player.set_script(Player)
@@ -28,13 +37,22 @@ func _ready() -> void:
     player.add_child(collision)
     player.position=Vector3(0,2,8)
     add_child(player)
+    var vehicles=Vehicles.new()
+    vehicles.name="VehicleManager"
+    add_child(vehicles)
+    vehicles.setup(player)
     var hud=HUD.new()
     hud.name="BattleHUD"
     add_child(hud)
-    hud.setup(player,get_node("GameManager"),get_node("StoreSystem"))
+    hud.setup(player,get_node("GameManager"),get_node("StoreSystem"),vehicles)
+    for i in range(4):
+        var bot=Bot.new()
+        bot.name="Bot_%02d"%i
+        bot.position=Vector3(-28+i*18,1,-22-(i%2)*12)
+        add_child(bot)
     get_node("AudioManager").play_music("lobby")
     get_node("RadioVoiceManager").set_language("ru")
-    get_node("GameManager").start_match("team_deathmatch","shlyuz")
+    get_node("GameManager").start_match("demolition","shlyuz")
 func _environment() -> void:
     var world=WorldEnvironment.new()
     var env=Environment.new()
@@ -49,7 +67,6 @@ func _environment() -> void:
     env.glow_enabled=true
     env.glow_intensity=0.35
     env.ssao_enabled=true
-    env.volumetric_fog_enabled=false
     world.environment=env
     add_child(world)
     var sun=DirectionalLight3D.new()

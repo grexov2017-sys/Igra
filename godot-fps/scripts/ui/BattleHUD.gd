@@ -3,19 +3,28 @@ class_name BlackTideHUD
 var player: BlackTidePlayer
 var manager: BlackTideMatch
 var store: BlackTideStore
+var vehicles: BlackTideVehicleManager
 var ammo_label: Label
 var health_label: Label
 var score_label: Label
 var message: Label
 var wallet: Label
-func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore) -> void:
+var speed_label: Label
+var gps: BlackTideGPS
+var gas=0.0
+var steer=0.0
+var braking=false
+var horn=false
+func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
     store=s
+    vehicles=v
     _build()
     player.weapon.connect("ammo_changed",_ammo)
     manager.score_changed.connect(_score)
-    manager.time_changed.connect(func(_s): _score(manager.team_a,manager.team_b))
+    manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
+    manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.callout.connect(func(t): message.text=t)
 func _build() -> void:
@@ -52,13 +61,19 @@ func _build() -> void:
     message.anchor_bottom=0.19
     message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     add_child(message)
+    speed_label=Label.new()
+    speed_label.anchor_left=0.76
+    speed_label.anchor_right=0.98
+    speed_label.anchor_top=0.2
+    speed_label.anchor_bottom=0.25
+    speed_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+    add_child(speed_label)
     var row=HBoxContainer.new()
     row.anchor_left=0.01
     row.anchor_right=0.99
     row.anchor_top=0.78
     row.anchor_bottom=0.99
     row.alignment=BoxContainer.ALIGNMENT_CENTER
-    row.add_theme_constant_override("separation",4)
     add_child(row)
     _button(row,"◀",func(): player.move_input=Vector2(-1,0))
     _button(row,"▲",func(): player.move_input=Vector2(0,-1))
@@ -68,22 +83,51 @@ func _build() -> void:
     _button(row,"RELOAD",func(): player.reload())
     _button(row,"JUMP",func(): player.jump())
     _button(row,"CROUCH",func(): player.toggle_crouch())
-    _button(row,"GRENADE",func(): player.throw_grenade())
+    _button(row,"BOMB A/B",func(): _select_site())
+    _button(row,"PLANT / DEFUSE",func(): message.text=manager.interact_bomb())
+    _button(row,"СЕСТЬ / ВЫЙТИ",func(): _vehicle())
+    _button(row,"GPS",func(): gps.set_full_screen(not gps.full_screen))
     _button(row,"RU/EN",func(): _language())
     _button(row,"CASE",func(): _case())
+    gps=BlackTideGPS.new()
+    gps.name="TacticalGPS"
+    add_child(gps)
+    gps.set_full_screen(false)
+    gps.destination_selected.connect(func(_point): message.text="GPS: маршрут к выбранной точке")
+    var controls=HBoxContainer.new()
+    controls.anchor_left=0.42
+    controls.anchor_right=0.99
+    controls.anchor_top=0.65
+    controls.anchor_bottom=0.77
+    add_child(controls)
+    _button(controls,"ГАЗ",func(): gas=1)
+    _button(controls,"ТОРМОЗ",func(): braking=true)
+    _button(controls,"РУЛЬ ◀",func(): steer=-1)
+    _button(controls,"РУЛЬ ▶",func(): steer=1)
+    _button(controls,"СИГНАЛ",func(): horn=true)
+func _process(_delta: float) -> void:
+    health_label.text="HP %d  ARM %d"%[int(player.health),int(player.armor)]
+    wallet.text="CREDITS %d  GOLD %d"%[store.credits,store.gold]
+    speed_label.visible=vehicles.is_driving()
+    speed_label.text="KM/H %03d"%int(vehicles.get_vehicle_speed())
+    vehicles.set_controls(gas,steer,braking,horn)
+    gas=0
+    steer=0
+    braking=false
+    horn=false
 func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     var b=Button.new()
     b.text=label
-    b.custom_minimum_size=Vector2(70,60)
+    b.custom_minimum_size=Vector2(76,58)
     b.pressed.connect(action)
     row.add_child(b)
-func _process(_delta: float) -> void:
-    health_label.text="HP %d  ARM %d" % [int(player.health),int(player.armor)]
-    wallet.text="CREDITS %d  GOLD %d" % [store.credits,store.gold]
-func _ammo(a: int,r: int) -> void:
-    ammo_label.text="BT-04 %d / %d" % [a,r]
-func _score(a: int,b: int) -> void:
-    score_label.text="BLUE %d | %s | %d RED" % [a,manager.get_time_label(),b]
+func _ammo(a: int,r: int) -> void: ammo_label.text="BT-04 %d / %d"%[a,r]
+func _score(a: int,b: int) -> void: score_label.text="BLUE %d | %s | %d RED"%[a,manager.get_time_label(),b]
+func _select_site() -> void:
+    manager.select_bomb_site("B" if manager.bomb_site=="A" else "A")
+    message.text="BOMB SITE "+manager.bomb_site
+func _vehicle() -> void:
+    message.text="В транспорте" if vehicles.interact() else "Вышли из транспорта"
 func _language() -> void:
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.set_language("en" if radio.language=="ru" else "ru")

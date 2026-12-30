@@ -35599,7 +35599,7 @@ function makeShape(tabs){
  const add=(pts,map)=>pts.forEach((point,index)=>{const v=map(point);if(index===0&&shape.currentPoint===null)shape.moveTo(v.x,v.y);else shape.lineTo(v.x,v.y)});
  const bottom=edgePoints(1,tabs[2]||0);
  shape.moveTo(0,0);
- bottom.forEach(p=>shape.lineTo(p.t,p.n));
+ bottom.forEach(p=>shape.lineTo(p.t,-p.n));
  const right=edgePoints(1,tabs[1]||0);right.forEach(p=>shape.lineTo(1+p.n,p.t));
  const top=edgePoints(1,tabs[0]||0).reverse();top.forEach(p=>shape.lineTo(1-p.t,1+p.n));
  const left=edgePoints(1,tabs[3]||0).reverse();left.forEach(p=>shape.lineTo(-p.n,1-p.t));

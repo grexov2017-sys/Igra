@@ -1,0 +1,149 @@
+extends CanvasLayer
+class_name BlackTideLobby
+signal section_selected(section: String)
+var viewport: SubViewport
+var operator: Node3D
+var dragging := false
+var last_pointer := Vector2.ZERO
+var yaw := 0.0
+var info: Label
+
+func _ready() -> void:
+    layer = 80
+    _build_scene()
+    _build_ui()
+
+func _build_scene() -> void:
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(root)
+    var studio := SubViewportContainer.new()
+    studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    studio.stretch = true
+    root.add_child(studio)
+    viewport = SubViewport.new()
+    viewport.size = Vector2i(1280,720)
+    viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    viewport.own_world_3d = true
+    studio.add_child(viewport)
+    var world := WorldEnvironment.new()
+    var env := Environment.new()
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color(0.018,0.035,0.055)
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.42,0.53,0.62)
+    env.ambient_light_energy = 0.7
+    world.environment = env
+    viewport.add_child(world)
+    var room := Node3D.new()
+    viewport.add_child(room)
+    _box(room,Vector3(0,-0.2,0),Vector3(16,0.4,12),Color(0.055,0.075,0.09))
+    _box(room,Vector3(0,3,-5.8),Vector3(16,6,0.3),Color(0.08,0.12,0.15))
+    _box(room,Vector3(-7.8,3,0),Vector3(0.3,6,12),Color(0.07,0.1,0.13))
+    _box(room,Vector3(7.8,3,0),Vector3(0.3,6,12),Color(0.07,0.1,0.13))
+    for i in range(5):
+        _box(room,Vector3(-5.5+i*2.7,1.3,-4.8),Vector3(1.9,0.12,0.7),Color(0.12,0.17,0.2))
+    var light := OmniLight3D.new()
+    light.position = Vector3(0,4,0)
+    light.light_energy = 4.0
+    light.omni_range = 15
+    room.add_child(light)
+    var camera := Camera3D.new()
+    camera.position = Vector3(0,2.1,7.2)
+    camera.look_at(Vector3(0,1.1,0))
+    camera.current = true
+    viewport.add_child(camera)
+    operator = Node3D.new()
+    operator.position = Vector3(0,0,0)
+    room.add_child(operator)
+    _box(operator,Vector3(0,1.05,0),Vector3(0.72,1.0,0.38),Color(0.13,0.2,0.19))
+    _box(operator,Vector3(0,1.8,0),Vector3(0.42,0.48,0.42),Color(0.12,0.16,0.17))
+    _box(operator,Vector3(0,1.83,-0.23),Vector3(0.44,0.23,0.08),Color(0.035,0.045,0.05))
+    _box(operator,Vector3(-0.49,1.08,0),Vector3(0.22,0.92,0.24),Color(0.12,0.18,0.17))
+    _box(operator,Vector3(0.49,1.08,0),Vector3(0.22,0.92,0.24),Color(0.12,0.18,0.17))
+    _box(operator,Vector3(-0.2,0.32,0),Vector3(0.28,0.7,0.3),Color(0.08,0.12,0.13))
+    _box(operator,Vector3(0.2,0.32,0),Vector3(0.28,0.7,0.3),Color(0.08,0.12,0.13))
+    _box(operator,Vector3(0.66,1.1,-0.28),Vector3(0.16,0.16,0.9),Color(0.15,0.18,0.16))
+    studio.gui_input.connect(_on_studio_input)
+
+func _box(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    mesh_instance.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.metallic = 0.28
+    material.roughness = 0.72
+    mesh_instance.material_override = material
+    mesh_instance.position = at
+    parent.add_child(mesh_instance)
+
+func _build_ui() -> void:
+    var shade := ColorRect.new()
+    shade.color = Color(0.01,0.02,0.035,0.28)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(shade)
+    var header := VBoxContainer.new()
+    header.anchor_left = 0.035
+    header.anchor_top = 0.035
+    header.anchor_right = 0.55
+    header.anchor_bottom = 0.3
+    add_child(header)
+    var title := Label.new()
+    title.text = "BLACK TIDE  /  ОПЕРАТИВНАЯ БАЗА"
+    title.add_theme_font_size_override("font_size",28)
+    header.add_child(title)
+    info = Label.new()
+    info.text = "ОПЕРАТИВНИК: BT-01   •   МАСКА: M-01   •   БРОНЕЖИЛЕТ: V-01\nПЕРЧАТКИ: G-01   •   ОРУЖИЕ: BT-AR01"
+    info.add_theme_font_size_override("font_size",16)
+    header.add_child(info)
+    var menu := VBoxContainer.new()
+    menu.anchor_left = 0.73
+    menu.anchor_top = 0.16
+    menu.anchor_right = 0.965
+    menu.anchor_bottom = 0.88
+    menu.add_theme_constant_override("separation",10)
+    add_child(menu)
+    _menu_button(menu,"В БОЙ","battle")
+    _menu_button(menu,"АРСЕНАЛ","arsenal")
+    _menu_button(menu,"ЭКИПИРОВКА","equipment")
+    _menu_button(menu,"МАСТЕРСТВО","mastery")
+    _menu_button(menu,"ПУТЬ К СЛАВЕ","glory")
+    _menu_button(menu,"МАГАЗИН И КЕЙСЫ","store")
+    _menu_button(menu,"НАСТРОЙКИ","settings")
+    var footer := Label.new()
+    footer.anchor_left = 0.035
+    footer.anchor_top = 0.91
+    footer.anchor_right = 0.68
+    footer.anchor_bottom = 0.98
+    footer.text = "СВАЙП ПО ОПЕРАТИВНИКУ — ВРАЩЕНИЕ МОДЕЛИ"
+    add_child(footer)
+
+func _menu_button(parent: VBoxContainer, caption: String, section: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(0,54)
+    button.pressed.connect(func(): section_selected.emit(section))
+    var skin := StyleBoxFlat.new()
+    skin.bg_color = Color(0.035,0.085,0.12,0.9)
+    skin.border_color = Color(0.18,0.58,0.72,0.95)
+    skin.set_border_width_all(1)
+    skin.set_corner_radius_all(12)
+    button.add_theme_stylebox_override("normal",skin)
+    parent.add_child(button)
+
+func _on_studio_input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        dragging = event.pressed
+        last_pointer = event.position
+    elif event is InputEventScreenDrag and dragging:
+        yaw += (event.position.x-last_pointer.x)*0.012
+        operator.rotation.y = yaw
+        last_pointer = event.position
+    elif event is InputEventMouseButton:
+        dragging = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+        last_pointer = event.position
+    elif event is InputEventMouseMotion and dragging:
+        yaw += event.relative.x*0.012
+        operator.rotation.y = yaw

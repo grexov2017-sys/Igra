@@ -169,9 +169,11 @@ jobs:
               exit 1
             fi
           done
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
           for apk in godot-fps/build/BLACK-TIDE.apk godot-fps/build/BLACK-TIDE-GooglePlay.apk godot-fps/build/BLACK-TIDE-AppGallery.apk; do
             test -s "$apk"
-            apksigner verify --verbose "$apk"
+            "$APKSIGNER" verify --verbose "$apk"
           done
           test -s godot-fps/build/BLACK-TIDE-GooglePlay.aab
           test -s godot-fps/build/web/index.html

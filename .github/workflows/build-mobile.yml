@@ -8,7 +8,8 @@ on:
     paths: ['mobile-fps/**', '.github/workflows/build-mobile.yml', 'PROGRESS.md']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+  pages: write
 concurrency:
   group: black-tide-mobile-${{ github.ref }}
   cancel-in-progress: true
@@ -48,8 +49,109 @@ jobs:
       - name: Build web runtime
         env:
           VITE_SUPABASE_URL: https://imlhbhmnmitryhonbqhl.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjy_fPsz
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz
         run: npm run build
+      - name: Verify web output
+        shell: bash
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          echo "Web output verified: dist/index.html and dist/assets/"
+      - name: Read GitHub Pages source configuration
+        if: github.event_name != 'pull_request'
+        id: pages
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages")"
+          branch="$(jq -r '.source.branch // empty' <<< "$response")"
+          source_path="$(jq -r '.source.path // empty' <<< "$response")"
+          html_url="$(jq -r '.html_url // empty' <<< "$response")"
+          if [[ -z "$branch" || -z "$html_url" ]]; then
+            echo "GitHub Pages source branch or html_url is missing; refusing to guess deployment target." >&2
+            jq '{build_type, source, html_url, status}' <<< "$response"
+            exit 1
+          fi
+          case "$source_path" in
+            /) deploy_root="" ;;
+            /docs) deploy_root="docs" ;;
+            *) echo "Unsupported Pages source.path: $source_path" >&2; exit 1 ;;
+          esac
+          printf 'branch=%s\n' "$branch" >> "$GITHUB_OUTPUT"
+          printf 'source_path=%s\n' "$source_path" >> "$GITHUB_OUTPUT"
+          printf 'deploy_root=%s\n' "$deploy_root" >> "$GITHUB_OUTPUT"
+          printf 'html_url=%s\n' "$html_url" >> "$GITHUB_OUTPUT"
+          echo "Pages source: branch=$branch path=$source_path url=$html_url"
+      - name: Checkout configured GitHub Pages source branch
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pages.outputs.branch }}
+          path: pages-source
+          token: ${{ github.token }}
+          persist-credentials: true
+      - name: Publish web runtime to configured Pages folder
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          DEPLOY_ROOT: ${{ steps.pages.outputs.deploy_root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="pages-source"
+          [[ -z "$DEPLOY_ROOT" ]] || source_dir="$source_dir/$DEPLOY_ROOT"
+          target="$source_dir/mobile-fps"
+          test -s mobile-fps/dist/index.html
+          test -d mobile-fps/dist/assets
+          mkdir -p "$source_dir"
+          rm -rf "$target"
+          mkdir -p "$target"
+          cp -a mobile-fps/dist/. "$target/"
+          test -s "$target/index.html"
+          test -d "$target/assets"
+          cd pages-source
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DEPLOY_ROOT:+$DEPLOY_ROOT/}mobile-fps"
+          if git diff --cached --quiet; then
+            echo "Published files are already current; no deployment commit is needed."
+          else
+            git commit -m "Deploy Black Tide web runtime"
+            git push origin HEAD:${{ steps.pages.outputs.branch }}
+          fi
+      - name: Request GitHub Pages rebuild and verify HTTP 200
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_URL: ${{ steps.pages.outputs.html_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds"
+          game_url="${PAGES_URL%/}/mobile-fps/"
+          echo "Checking published game: $game_url"
+          sleep 25
+          for attempt in 1 2 3 4 5 6; do
+            status="$(curl --silent --show-error -L -o /dev/null -w '%{http_code}' -I "$game_url" || true)"
+            echo "HTTP check $attempt: $status"
+            if [[ "$status" == "200" ]]; then
+              echo "Verified playable site URL: $game_url"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "GitHub Pages did not return HTTP 200 for $game_url" >&2
+          exit 1
       - name: Add Android platform
         run: npx cap add android
       - name: Lock Android orientation to landscape

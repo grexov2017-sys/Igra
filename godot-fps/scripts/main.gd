@@ -1,4 +1,6 @@
 extends Node3D
+var current_map_root: Node3D
+var raid_system: Node3D
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -52,23 +54,8 @@ func _ready() -> void:
     add_child(grenade_system)
     var map_id=OS.get_environment("BLACK_TIDE_MAP")
     if map_id.is_empty() or not MapCatalog.is_valid_map(map_id): map_id="shlyuz"
-    if map_id=="shlyuz":
-        var osm=OSM.new()
-        osm.name="ShlyuzOSM"
-        add_child(osm)
-        await get_tree().process_frame
-        if not osm.build_snapshot():
-            push_warning("OSM snapshot unavailable; loading a compact Shlyuz fallback")
-            var fallback=Level.new()
-            fallback.name="ShlyuzFallback"
-            add_child(fallback)
-            fallback.build("shlyuz")
-            await get_tree().process_frame
-    else:
-        var level=Arena.new()
-        level.name="Map_"+map_id
-        add_child(level)
-        level.build(map_id)
+    _load_map(map_id)
+    await get_tree().process_frame
     var streak_script = preload("res://scripts/core/KillstreakSystem.gd")
     var streak_system = streak_script.new()
     streak_system.name = "KillstreakSystem"
@@ -88,9 +75,6 @@ func _ready() -> void:
     var weather := Weather.new()
     weather.name = "WeatherSystem"
     add_child(weather)
-    var raid := Raid.new()
-    raid.name = "ShlyuzOpenWorld"
-    add_child(raid)
     var blueprints := Blueprints.new()
     blueprints.name = "Blueprints"
     add_child(blueprints)
@@ -156,7 +140,38 @@ func _ready() -> void:
     var lobby = lobby_script.new()
     lobby.name = "Lobby3D"
     add_child(lobby)
-    lobby.section_selected.connect(_on_lobby_section.bind(hud))
+    lobby.section_selected.connect(_on_lobby_section.bind(hud,lobby))
+func _load_map(map_id: String) -> void:
+    if is_instance_valid(current_map_root):
+        current_map_root.queue_free()
+    current_map_root = null
+    if is_instance_valid(raid_system):
+        raid_system.queue_free()
+    raid_system = null
+    if map_id == "shlyuz":
+        var osm = OSM.new()
+        osm.name = "ShlyuzOSM"
+        add_child(osm)
+        current_map_root = osm
+        if not osm.build_snapshot():
+            push_warning("OSM snapshot unavailable; loading a compact Shlyuz fallback")
+            osm.queue_free()
+            var fallback = Level.new()
+            fallback.name = "ShlyuzFallback"
+            add_child(fallback)
+            fallback.build("shlyuz")
+            current_map_root = fallback
+        var raid = Raid.new()
+        raid.name = "ShlyuzOpenWorld"
+        add_child(raid)
+        raid_system = raid
+    else:
+        var arena = Arena.new()
+        arena.name = "Map_" + map_id
+        add_child(arena)
+        arena.build(map_id)
+        current_map_root = arena
+
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if not loader: return
@@ -215,12 +230,13 @@ func _environment() -> void:
     sun.shadow_bias=0.035
     add_child(sun)
 
-func _on_lobby_section(section: String, hud: BlackTideHUD) -> void:
+func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby) -> void:
     match section:
         "battle":
+            _load_map(lobby.selected_map_id)
             get_node("Lobby3D").visible = false
             hud.visible = true
-            get_node("GameManager").start_match("demolition","shlyuz")
+            get_node("GameManager").start_match("demolition",lobby.selected_map_id)
         "arsenal":
             get_node("Lobby3D").visible = false
             hud.visible = true

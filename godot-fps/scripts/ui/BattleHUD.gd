@@ -17,6 +17,7 @@ var braking=false
 var horn=false
 var inspector: BlackTideWeaponInspector3D
 var weapon_picker: OptionButton
+var settings_menu: BlackTideSettingsMenu
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
@@ -93,10 +94,14 @@ func _build() -> void:
     _button(row,"RU/EN",func(): _language())
     _button(row,"CASE",func(): _case())
     _button(row,"ARSENAL",func(): _open_arsenal())
+    _button(row,"⚙",func(): _open_settings())
     gps=BlackTideGPS.new()
     gps.name="TacticalGPS"
     add_child(gps)
     gps.set_full_screen(false)
+    settings_menu=BlackTideSettingsMenu.new()
+    settings_menu.name="SettingsMenu"
+    add_child(settings_menu)
     inspector=BlackTideWeaponInspector3D.new()
     inspector.name="WeaponInspector3D"
     inspector.visible=false
@@ -147,6 +152,8 @@ func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     _style_button(b)
     b.pressed.connect(action)
     row.add_child(b)
+func _open_settings() -> void:
+    settings_menu.open_for(player)
 func _open_arsenal() -> void:
     var opening = not inspector.visible
     inspector.visible = opening

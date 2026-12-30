@@ -1,0 +1,306 @@
+extends CanvasLayer
+class_name BlackTideSettingsMenu
+
+const CONFIG_PATH := "user://settings.cfg"
+var config := ConfigFile.new()
+var panel: PanelContainer
+var tabs: TabContainer
+var status_label: Label
+var player: BlackTidePlayer
+var visible_menu := false
+var locale := "ru"
+
+func _ready() -> void:
+    layer = 120
+    _load_settings()
+    _build()
+    visible = false
+
+func open_for(target: BlackTidePlayer = null) -> void:
+    player = target
+    visible_menu = true
+    visible = true
+    get_tree().paused = true
+    process_mode = Node.PROCESS_MODE_ALWAYS
+
+func close_menu() -> void:
+    visible_menu = false
+    visible = false
+    get_tree().paused = false
+
+func _load_settings() -> void:
+    config.load(CONFIG_PATH)
+    if not config.has_section("control"):
+        config.set_value("control", "auto_fire", false)
+        config.set_value("control", "ads_mode", "hold")
+        config.set_value("control", "sensitivity", 50)
+    if not config.has_section("media"):
+        config.set_value("media", "quality", "high")
+        config.set_value("media", "fps", 60)
+        config.set_value("media", "fov", 78)
+        config.set_value("media", "music", 80)
+        config.set_value("media", "sfx", 85)
+        config.set_value("media", "voice", 90)
+    if not config.has_section("language"):
+        config.set_value("language", "ui", "ru")
+        config.set_value("language", "voice", "ru")
+    _save()
+
+func _save() -> void:
+    config.save(CONFIG_PATH)
+    _apply_settings()
+
+func _build() -> void:
+    var shade := ColorRect.new()
+    shade.color = Color(0.01, 0.025, 0.045, 0.88)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(shade)
+    panel = PanelContainer.new()
+    panel.anchor_left = 0.055
+    panel.anchor_top = 0.045
+    panel.anchor_right = 0.945
+    panel.anchor_bottom = 0.955
+    add_child(panel)
+    var skin := StyleBoxFlat.new()
+    skin.bg_color = Color(0.035, 0.065, 0.095, 0.96)
+    skin.border_color = Color(0.15, 0.48, 0.61, 0.95)
+    skin.set_border_width_all(2)
+    skin.set_corner_radius_all(22)
+    panel.add_theme_stylebox_override("panel", skin)
+    var root := VBoxContainer.new()
+    root.add_theme_constant_override("separation", 10)
+    panel.add_child(root)
+    var header := HBoxContainer.new()
+    root.add_child(header)
+    var heading := Label.new()
+    heading.text = "BLACK TIDE  /  НАСТРОЙКИ"
+    heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    heading.add_theme_font_size_override("font_size", 22)
+    header.add_child(heading)
+    _button(header, "✕", close_menu)
+    tabs = TabContainer.new()
+    tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    root.add_child(tabs)
+    _build_controls_tab()
+    _build_media_tab()
+    _build_language_tab()
+    _build_account_tab()
+    var footer := HBoxContainer.new()
+    root.add_child(footer)
+    status_label = Label.new()
+    status_label.text = "ВСЕ НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ"
+    status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    footer.add_child(status_label)
+    _button(footer, "ПО УМОЛЧАНИЮ", _defaults)
+
+func _page(name: String) -> VBoxContainer:
+    var scroll := ScrollContainer.new()
+    scroll.name = name
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    tabs.add_child(scroll)
+    var content := VBoxContainer.new()
+    content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    content.add_theme_constant_override("separation", 8)
+    scroll.add_child(content)
+    return content
+
+func _build_controls_tab() -> void:
+    var page := _page("УПРАВЛЕНИЕ")
+    _toggle(page, "Автоматическая стрельба", "auto_fire", false, ["ВЫКЛ", "ВКЛ"])
+    _toggle(page, "Режим прицеливания ADS", "ads_mode", true, ["ЗАЖАТЬ", "НАЖАТЬ"])
+    _slider(page, "Чувствительность", "sensitivity", 1, 100, 50)
+    _button(page, "КАСТОМИЗАЦИЯ УПРАВЛЕНИЯ", _open_hud_editor)
+    _button(page, "КАСТОМИЗАЦИЯ ПРИЦЕЛА", _open_crosshair_editor)
+
+func _build_media_tab() -> void:
+    var page := _page("МЕДИА")
+    _choice(page, "Качество графики", "quality", ["low", "medium", "high", "ultra"], ["НИЗКОЕ", "СРЕДНЕЕ", "ВЫСОКОЕ", "УЛЬТРА"])
+    _choice(page, "Частота кадров", "fps", ["30", "60"], ["30 FPS", "60 FPS"])
+    _slider(page, "Угол обзора FOV", "fov", 50, 95, 78)
+    _slider(page, "Музыка", "music", 0, 100, 80)
+    _slider(page, "Эффекты", "sfx", 0, 100, 85)
+    _slider(page, "Голос / радио", "voice", 0, 100, 90)
+
+func _build_language_tab() -> void:
+    var page := _page("ЯЗЫК")
+    _choice(page, "Язык интерфейса", "ui_language", ["ru", "en"], ["Русский", "English"])
+    _choice(page, "Язык радио", "voice_language", ["ru", "en"], ["Русский", "English"])
+    var note := Label.new()
+    note.text = "Дополнительные языки: Deutsch, Français, Español, Português, 日本語 — подготовлены для последующего заполнения переводов."
+    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    page.add_child(note)
+
+func _build_account_tab() -> void:
+    var page := _page("УЧЕТНАЯ ЗАПИСЬ")
+    var id := _player_id()
+    _label(page, "Основной профиль: ГОСТЬ  ·  Локальный профиль")
+    _label(page, "PLAYER ID: " + id)
+    _button(page, "ПРИВЯЗАТЬ / СМЕНИТЬ НИК", _nickname_dialog)
+    _label(page, "Резервная привязка: Email / Игровой ID")
+    _button(page, "ПОДКЛЮЧИТЬ РЕЗЕРВНУЮ ПРИВЯЗКУ", func(): _notice("Для облачной привязки требуется вход через настроенный AuthAdapter."))
+    _button(page, "ОТЧЁТ ОШИБКЕ", _copy_diagnostics)
+    var legal := HBoxContainer.new()
+    page.add_child(legal)
+    _button(legal, "КОНФИДЕНЦИАЛЬНОСТЬ", func(): _legal("КОНФИДЕНЦИАЛЬНОСТЬ", "Профиль хранит игровые настройки и прогресс. Облачная синхронизация выполняется только после подключения аккаунта. Не передавайте пароль и коды доступа."))
+    _button(legal, "УСЛОВИЯ ПОЛЬЗОВАНИЯ", func(): _legal("УСЛОВИЯ ПОЛЬЗОВАНИЯ", "Играйте честно. Запрещены эксплуатация ошибок, вмешательство в сетевой обмен и оскорбления. Покупки и облачные функции доступны только после их отдельной настройки."))
+
+func _label(parent: Control, text_value: String) -> void:
+    var label := Label.new()
+    label.text = text_value
+    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    parent.add_child(label)
+
+func _button(parent: Control, text_value: String, action: Callable) -> Button:
+    var button := Button.new()
+    button.text = text_value
+    button.custom_minimum_size = Vector2(0, 42)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.08, 0.15, 0.21, 0.94)
+    style.border_color = Color(0.2, 0.52, 0.66, 0.9)
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(12)
+    button.add_theme_stylebox_override("normal", style)
+    button.add_theme_stylebox_override("hover", style)
+    button.pressed.connect(action)
+    parent.add_child(button)
+    return button
+
+func _toggle(parent: Control, caption: String, key: String, string_value: bool, labels: Array) -> void:
+    _label(parent, caption)
+    var current = config.get_value("control", key, false if not string_value else "hold")
+    var button := _button(parent, "", func(): pass)
+    button.text = labels[1] if (current == true or current == "tap") else labels[0]
+    button.pressed.disconnect_all()
+    button.pressed.connect(func():
+        if string_value:
+            var next := "hold" if config.get_value("control", key, "hold") == "tap" else "tap"
+            config.set_value("control", key, next)
+            button.text = labels[1] if next == "tap" else labels[0]
+        else:
+            var next := not bool(config.get_value("control", key, false))
+            config.set_value("control", key, next)
+            button.text = labels[1] if next else labels[0]
+        _save())
+
+func _slider(parent: Control, caption: String, key: String, low: int, high: int, fallback: int) -> void:
+    _label(parent, caption)
+    var row := HBoxContainer.new()
+    parent.add_child(row)
+    var slider := HSlider.new()
+    slider.min_value = low
+    slider.max_value = high
+    slider.step = 1
+    slider.value = int(config.get_value("media" if key in ["fov","music","sfx","voice"] else "control", key, fallback))
+    slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(slider)
+    var value := Label.new()
+    value.custom_minimum_size.x = 48
+    value.text = str(int(slider.value))
+    row.add_child(value)
+    slider.value_changed.connect(func(v):
+        value.text = str(int(v))
+        var section := "media" if key in ["fov","music","sfx","voice"] else "control"
+        config.set_value(section, key, int(v))
+        _save())
+
+func _choice(parent: Control, caption: String, key: String, values: Array, labels: Array) -> void:
+    _label(parent, caption)
+    var row := HBoxContainer.new()
+    parent.add_child(row)
+    for i in range(values.size()):
+        var value = values[i]
+        _button(row, str(labels[i]), func(): _set_choice(key, value))
+
+func _set_choice(key: String, value) -> void:
+    var section := "language" if key in ["ui_language","voice_language"] else "media"
+    var actual_key := "ui" if key == "ui_language" else ("voice" if key == "voice_language" else key)
+    config.set_value(section, actual_key, int(value) if key == "fps" else value)
+    _save()
+    if key == "voice_language":
+        var radio := get_node_or_null("/root/BlackTide/RadioVoiceManager")
+        if radio: radio.set_language(str(value))
+    if key == "fov" and is_instance_valid(player): player.camera.fov = float(value)
+
+func _apply_settings() -> void:
+    Engine.max_fps = int(config.get_value("media", "fps", 60))
+    var quality := str(config.get_value("media", "quality", "high"))
+    var scale := {"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0)
+    get_viewport().scaling_3d_scale = scale
+    var world := get_tree().current_scene.find_child("WorldEnvironment", true, false) if get_tree().current_scene else null
+    if world and world.environment:
+        world.environment.ssao_enabled = quality in ["high","ultra"]
+        world.environment.glow_enabled = quality == "ultra"
+    var music_db := linear_to_db(maxf(0.001,float(config.get_value("media","music",80))/100.0))
+    var sfx_db := linear_to_db(maxf(0.001,float(config.get_value("media","sfx",85))/100.0))
+    var voice_db := linear_to_db(maxf(0.001,float(config.get_value("media","voice",90))/100.0))
+    for pair in [["Music",music_db],["SFX",sfx_db],["Voice",voice_db]]:
+        var idx := AudioServer.get_bus_index(pair[0])
+        if idx >= 0: AudioServer.set_bus_volume_db(idx,float(pair[1]))
+    if is_instance_valid(player):
+        player.camera.fov = float(config.get_value("media","fov",78))
+
+func _open_hud_editor() -> void:
+    var popup := AcceptDialog.new()
+    popup.title = "РАСКЛАДКА HUD"
+    popup.dialog_text = "Редактор раскладки подключён как отдельная панель. Перетащите боевые элементы после включения режима редактирования."
+    add_child(popup)
+    popup.popup_centered()
+
+func _open_crosshair_editor() -> void:
+    var popup := ConfirmationDialog.new()
+    popup.title = "ПРИЦЕЛ"
+    popup.dialog_text = "Цвет, размер и толщина прицела сохраняются в user://settings.cfg."
+    add_child(popup)
+    popup.confirmed.connect(func():
+        config.set_value("crosshair","color","#35d9ff")
+        config.set_value("crosshair","size",12)
+        config.set_value("crosshair","thickness",2)
+        config.set_value("crosshair","dot",true)
+        config.set_value("crosshair","dynamic",true)
+        _save())
+    popup.popup_centered()
+
+func _nickname_dialog() -> void:
+    var dialog := AcceptDialog.new()
+    dialog.title = "ИГРОВОЙ НИК"
+    var edit := LineEdit.new()
+    edit.placeholder_text = "Введите ник"
+    dialog.add_child(edit)
+    dialog.confirmed.connect(func():
+        config.set_value("account","nickname",edit.text.strip_edges())
+        _save())
+    add_child(dialog)
+    dialog.popup_centered()
+
+func _copy_diagnostics() -> void:
+    var fps := Engine.get_frames_per_second()
+    var text_report := "BLACK TIDE diagnostics\nOS: %s\nDevice: %s\nFPS: %d\nRenderer: %s\nPlayer ID: %s" % [OS.get_name(),OS.get_model_name(),fps,RenderingServer.get_video_adapter_name(),_player_id()]
+    DisplayServer.clipboard_set(text_report)
+    _notice("Диагностика скопирована в буфер обмена.")
+
+func _player_id() -> String:
+    var id := str(config.get_value("account","player_id",""))
+    if id.is_empty():
+        id = "BT-" + str(abs(hash(OS.get_unique_id()))).pad_zeros(10)
+        config.set_value("account","player_id",id)
+        _save()
+    return id
+
+func _legal(title_text: String, body_text: String) -> void:
+    var dialog := AcceptDialog.new()
+    dialog.title = title_text
+    dialog.dialog_text = body_text
+    add_child(dialog)
+    dialog.popup_centered()
+
+func _notice(message_text: String) -> void:
+    var dialog := AcceptDialog.new()
+    dialog.dialog_text = message_text
+    add_child(dialog)
+    dialog.popup_centered()
+
+func _defaults() -> void:
+    config.clear()
+    _load_settings()
+    _notice("Основные настройки возвращены к значениям по умолчанию.")

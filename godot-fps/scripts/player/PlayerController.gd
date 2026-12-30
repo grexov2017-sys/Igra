@@ -36,8 +36,11 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode==KEY_CTRL: toggle_crouch()
 func _physics_process(delta: float) -> void:
     var axis=move_input if move_input.length()>0.05 else Input.get_vector("move_left","move_right","move_forward","move_back")
-    rotate_y(-look_delta.x*0.0022)
-    head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022,deg_to_rad(-82),deg_to_rad(82))
+    var settings := ConfigFile.new()
+    settings.load("user://settings.cfg")
+    var sensitivity := float(settings.get_value("control","sensitivity",50))/50.0
+    rotate_y(-look_delta.x*0.0022*sensitivity)
+    head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022*sensitivity,deg_to_rad(-82),deg_to_rad(82))
     look_delta=Vector2.ZERO
     var speed=3.0 if crouched else 5.2
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()

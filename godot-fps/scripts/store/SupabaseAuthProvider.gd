@@ -41,13 +41,13 @@ func load_progress() -> Dictionary:
         if game_state:
             var profile: Dictionary = saved.get("profile",{})
             var progress: Dictionary = saved.get("progress",{})
-            game_state.credits = int(profile.get("credits",game_state.credits))
-            game_state.gold = int(profile.get("gold",game_state.gold))
-            game_state.xp = int(progress.get("xp",game_state.xp))
-            game_state.battle_pass_level = int(progress.get("battle_pass_level",game_state.battle_pass_level))
-            game_state.contracts = progress.get("contracts",game_state.contracts)
-            game_state.inventory = progress.get("inventory",game_state.inventory)
-            game_state.save_profile()
+            game_state.set("credits",int(profile.get("credits",game_state.get("credits"))))
+            game_state.set("gold",int(profile.get("gold",game_state.get("gold"))))
+            game_state.set("xp",int(progress.get("xp",game_state.get("xp"))))
+            game_state.set("battle_pass_level",int(progress.get("battle_pass_level",game_state.get("battle_pass_level"))))
+            game_state.set("contracts",progress.get("contracts",game_state.get("contracts")))
+            game_state.set("inventory",progress.get("inventory",game_state.get("inventory")))
+            game_state.call("save_profile")
         return saved
     return {}
 func save_progress(data: Dictionary) -> bool:

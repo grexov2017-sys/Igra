@@ -229,6 +229,9 @@ export class GameEngine {
 
     root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); this.editor.setEditing(true); });
     root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
+    root.querySelector<HTMLButtonElement>('#inspect-top')?.addEventListener('click', () => this.weapons.inspect());
+    root.querySelector<HTMLButtonElement>('#match-strip')?.addEventListener('click', () => { this.scoreboardOpen = !this.scoreboardOpen; root.querySelector('#scoreboard')?.classList.toggle('visible', this.scoreboardOpen); if (this.scoreboardOpen) this.updateScoreboard(root); });
+    root.querySelector<HTMLButtonElement>('#pause-menu')?.addEventListener('click', () => { root.querySelector('#menu')?.classList.toggle('visible'); root.classList.toggle('deployed'); });
     const applyWeaponOptions=():void=>this.weapons.configure({optic:(root.querySelector<HTMLSelectElement>('#optic')?.value??'standard') as 'standard'|'red-dot'|'4x',barrel:(root.querySelector<HTMLSelectElement>('#barrel')?.value??'standard') as 'standard'|'suppressor',skin:(root.querySelector<HTMLSelectElement>('#skin')?.value??'black') as 'black'|'desert'|'urban'|'gold'});for(const selector of ['#optic','#barrel','#skin'])root.querySelector<HTMLSelectElement>(selector)?.addEventListener('change',applyWeaponOptions);
     root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
     root.querySelector<HTMLElement>('#weapon-next')?.addEventListener('click', () => {
@@ -315,9 +318,15 @@ export class GameEngine {
   }
   private updateHud(root: HTMLElement): void {
     const ammo = root.querySelector<HTMLElement>('#ammo');
-    if (ammo) { const state = this.weapons.ammoState; ammo.textContent = `${state.magazine} / ${state.reserve}`; }
+    const ammoTop = root.querySelector<HTMLElement>('#ammo-top');
+    if (ammo || ammoTop) { const state = this.weapons.ammoState; const value = `${state.magazine} / ${state.reserve}`; if (ammo) ammo.textContent = value; if (ammoTop) ammoTop.textContent = value; }
     const timer = root.querySelector<HTMLElement>('#timer');
     if (timer) { const seconds = Math.ceil(this.match.state.timeRemaining); timer.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
+    const secondsNow = Math.ceil(this.match.state.timeRemaining), clockText = `${Math.floor(secondsNow / 60).toString().padStart(2, '0')}:${(secondsNow % 60).toString().padStart(2, '0')}`;
+    const matchClock = root.querySelector<HTMLElement>('#match-clock'); if (matchClock) matchClock.textContent = clockText;
+    const blue = root.querySelector<HTMLElement>('#blue-score'), red = root.querySelector<HTMLElement>('#red-score'); if (blue) blue.textContent = String(this.match.state.scores.alpha); if (red) red.textContent = String(this.match.state.scores.bravo);
+    const weaponName = root.querySelector<HTMLElement>('#weapon-name'); if (weaponName) weaponName.textContent = this.weapons.definition.label;
+    const bottomHealth = root.querySelector<HTMLElement>('#health-bottom'); if (bottomHealth) bottomHealth.textContent = String(this.player.health);
     const definition=GAME_MODES.find(item=>item.id===this.match.state.mode);const mode=root.querySelector<HTMLElement>('#mode-label');if(mode)mode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';
     const progress=root.querySelector<HTMLElement>('#objective-progress');if(progress){const value=this.match.state.bombPlanted?this.match.state.defuseProgress:this.match.state.plantProgress;progress.style.setProperty('--progress',`${value*100}%`);progress.classList.toggle('visible',value>0);}
     const menuMode=root.querySelector<HTMLElement>('#mode-menu-label');if(menuMode)menuMode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';

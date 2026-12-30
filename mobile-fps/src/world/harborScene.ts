@@ -28,6 +28,9 @@ export function createHarborScene(scene:THREE.Scene,renderer:THREE.WebGLRenderer
  const brickMaps=generateBrickPbr(1024,113),woodMaps=generateWoodPbr(1024,227);
  const brick=new THREE.MeshStandardMaterial({...brickMaps,color:0xffffff,roughness:.88}),wood=new THREE.MeshStandardMaterial({...woodMaps,color:0xffffff,roughness:.86});
  const asphalt=new THREE.MeshStandardMaterial({color:0x343b3c,roughness:.9,metalness:.08});
+ const env=(import.meta as ImportMeta & {env?:Record<string,string|undefined>}).env ?? {};
+ void enhancePbrMaterial(asphalt,{albedo:env.VITE_ASPHALT_ALBEDO_URL,normal:env.VITE_ASPHALT_NORMAL_URL,roughness:env.VITE_ASPHALT_ROUGHNESS_URL,ao:env.VITE_ASPHALT_AO_URL});
+ void enhanceEnvironment(renderer,scene,{hdri:env.VITE_ENVIRONMENT_HDR_URL});
  const darkMetal=new THREE.MeshStandardMaterial({color:0x29383c,roughness:.48,metalness:.82});
  const safety=new THREE.MeshStandardMaterial({color:0xb68b45,roughness:.65,metalness:.42});
  const glass=new THREE.MeshPhysicalMaterial({color:0x8dbac4,roughness:.1,metalness:.15,transmission:.22,transparent:true,opacity:.76,envMapIntensity:1.5});

@@ -14,6 +14,7 @@ import { HarborInteractions } from '../world/HarborInteractions';
 import { CombatEffects } from '../world/CombatEffects';
 import { HudLayoutEditor, loadSettings, saveSettings } from '../ui/HudLayoutEditor';
 import { GAME_CONFIG } from './constants';
+import { SupabaseRealtimeSession } from '../network/RealtimeSession';
 import { gameEvents } from './EventBus';
 import type { GameMode, GraphicsPreset, WeaponId } from './types';
 export class GameEngine {
@@ -34,6 +35,8 @@ export class GameEngine {
   private effects!: CombatEffects;
   private editor!: HudLayoutEditor;
   private readonly settings = loadSettings();
+  private readonly network = new SupabaseRealtimeSession();
+  private readonly remoteActors = new Map<string, THREE.Group>();
   private readonly unsubscribe: Array<() => void> = [];
   private frame = 0;
   private yaw = 0;
@@ -96,6 +99,8 @@ export class GameEngine {
       this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -145, 125);
       if (physics.isGrounded(playerCollider) && this.verticalVelocity < 0) this.verticalVelocity = 0;
       this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
+      this.network.publishState({ position: [this.camera.position.x, this.camera.position.y, this.camera.position.z], yaw: this.yaw, pitch: this.pitch, health: this.player.health, weapon: this.weapons.definition.id, animation: this.movement.lengthSq() > 0.02 ? 'move' : input.fire ? 'fire' : 'idle' });
+      this.updateRemoteActors();
       const combatants = [this.player, ...this.bots.bots];
       this.bots.update(delta, this.player); this.weapons.update(delta, input, combatants, this.settings.autoFire);
       const previewOpen = root.querySelector('#arsenal-panel')?.classList.contains('visible') ?? false;
@@ -106,6 +111,24 @@ export class GameEngine {
       physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
+  }
+  private updateRemoteActors(): void {
+    const active = new Set<string>();
+    for (const player of this.network.getRemotePlayers()) {
+      active.add(player.id);
+      let actor = this.remoteActors.get(player.id);
+      if (!actor) {
+        actor = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(.28, .62, 4, 8), new THREE.MeshStandardMaterial({ color: player.team === 'alpha' ? 0x4c9a78 : 0xa85c4c, roughness: .82 }));
+        body.position.y = .92; body.castShadow = true;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshStandardMaterial({ color: 0x9a7a65, roughness: .9 }));
+        head.position.y = 1.48; head.castShadow = true; actor.add(body, head); actor.userData.remoteId = player.id;
+        this.scene.add(actor); this.remoteActors.set(player.id, actor);
+      }
+      actor.position.set(player.position[0], player.position[1] - GAME_CONFIG.playerHeight, player.position[2]);
+      actor.rotation.y = player.yaw;
+    }
+    for (const [id, actor] of this.remoteActors) if (!active.has(id)) { this.scene.remove(actor); actor.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else object.material.dispose(); } }); this.remoteActors.delete(id); }
   }
   private animateAtmosphere(delta: number): void {
     const dust = this.scene.getObjectByName('atmospheric-dust') as THREE.Points | null;
@@ -163,6 +186,18 @@ export class GameEngine {
     const rankNode=root.querySelector<HTMLElement>('#rank');if(rankNode)rankNode.textContent=`${rank} · УР. ${level} · ${this.xp} XP`;
   }
   private bindHud(root: HTMLElement): void {
+    const onlineStatus = root.querySelector<HTMLElement>('#online-status');
+    this.unsubscribe.push(this.network.onStatus((online, message) => { if (onlineStatus) { onlineStatus.textContent = message; onlineStatus.dataset.online = String(online); } }));
+    root.querySelector<HTMLButtonElement>('#online-match')?.addEventListener('click', () => {
+      const button = root.querySelector<HTMLButtonElement>('#online-match');
+      if (button) button.disabled = true;
+      void this.network.quickMatch().then(room => { if (onlineStatus) onlineStatus.textContent = `ОНЛАЙН · КОМНАТА ${room.code}`; }).catch(error => {
+        if (onlineStatus) { onlineStatus.textContent = 'ОФЛАЙН · УМНЫЕ БОТЫ'; onlineStatus.dataset.online = 'false'; }
+        console.warn('[Black Tide] online matchmaking unavailable; bots remain active', error);
+      }).finally(() => { if (button) button.disabled = false; });
+    });
+    this.unsubscribe.push(gameEvents.on('weapon:fired', event => this.network.sendEvent('weapon:fired', { weapon: event.weapon, position: event.position.toArray() })));
+
     root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); this.editor.setEditing(true); });
     root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
     root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
@@ -253,6 +288,9 @@ export class GameEngine {
   }
   dispose(): void {
     this.disposed = true; cancelAnimationFrame(this.frame); for (const unsubscribe of this.unsubscribe) unsubscribe();
+    void this.network.dispose();
+    for (const actor of this.remoteActors.values()) { this.scene.remove(actor); actor.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else object.material.dispose(); } }); }
+    this.remoteActors.clear();
     this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
     this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose(); this.effects?.dispose();
     this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera); void this.physicsPromise.then(physics => physics.dispose());

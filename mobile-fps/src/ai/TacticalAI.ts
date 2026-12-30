@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GAME_CONFIG } from '../core/constants';
 import { gameEvents } from '../core/EventBus';
 import type { Combatant, CombatZone, CoverPoint, Team } from '../core/types';
+import { NavGraph } from './NavGraph';
 type BotState = 'advance' | 'seek-cover' | 'hold' | 'flank' | 'engage' | 'dead';
 export class TacticalBot implements Combatant {
   readonly root = new THREE.Group();
@@ -16,7 +17,10 @@ export class TacticalBot implements Combatant {
   private stunTimer = 0;
   private readonly raycaster = new THREE.Raycaster();
   private readonly direction = new THREE.Vector3();
-  constructor(readonly id: string, readonly team: Team, position: THREE.Vector3, private readonly scene: THREE.Scene, private readonly covers: readonly CoverPoint[]) {
+  private route: THREE.Vector3[] = [];
+  private routeIndex = 0;
+  private routeTimer = 0;
+  constructor(readonly id: string, readonly team: Team, position: THREE.Vector3, private readonly scene: THREE.Scene, private readonly covers: readonly CoverPoint[], private readonly nav: NavGraph) {
     this.root.position.copy(position);
     const uniform = new THREE.MeshStandardMaterial({ color: team === 'alpha' ? 0x647b6c : 0x856052, roughness: 0.84 });
     const vest = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.55, 4, 8), uniform); vest.position.y = 0.95; vest.castShadow = true; vest.userData.zone = 'torso';
@@ -82,7 +86,13 @@ export class TacticalBot implements Combatant {
         destination = this.cover.position.clone();
         if (this.state === 'flank') destination.add(new THREE.Vector3(this.strafe * 5, 0, -this.strafe * 4));
       }
-      const movement = destination.sub(this.root.position); movement.y = 0;
+      this.routeTimer -= delta;
+      if (this.routeTimer <= 0 || this.routeIndex >= this.route.length || (this.route[this.routeIndex]?.distanceTo(this.root.position) ?? 99) < 1.8) {
+        this.route = this.nav.findPath(this.root.position, destination); this.routeIndex = 0; this.routeTimer = .8;
+      }
+      const waypoint = this.route[this.routeIndex] ?? destination;
+      const movement = waypoint.clone().sub(this.root.position); movement.y = 0;
+      if (movement.length() < 1.8 && this.routeIndex < this.route.length - 1) { this.routeIndex++; movement.copy(this.route[this.routeIndex]).sub(this.root.position); movement.y = 0; }
       if (movement.length() > 0.7) {
         movement.normalize(); this.root.position.addScaledVector(movement, delta * (this.state === 'flank' ? 3.5 : 2.6)); this.root.lookAt(this.root.position.clone().add(movement));
       } else if (this.state === 'seek-cover') this.state = 'hold';
@@ -92,7 +102,9 @@ export class TacticalBot implements Combatant {
 export class BotDirector {
   readonly bots: TacticalBot[] = [];
   readonly covers: CoverPoint[] = [];
+  private readonly nav: NavGraph;
   constructor(private readonly scene: THREE.Scene) {
+    this.nav = new NavGraph(scene);
     for (const [x, z] of [[-5,-8],[8,-11],[-16,-19],[14,-24],[-3,-31],[22,-17],[-21,-8],[2,-43]] as const) {
       this.covers.push({ position: new THREE.Vector3(x, 0, z), normal: new THREE.Vector3(x > 0 ? -1 : 1, 0, 0), capacity: 2 });
     }
@@ -101,7 +113,7 @@ export class BotDirector {
     for (let i = 0; i < count; i++) {
       const angle = (i / Math.max(1, count)) * Math.PI * 2, side = team === 'alpha' ? -1 : team === 'bravo' ? 1 : 0;
       const position = new THREE.Vector3(Math.cos(angle) * 11 + side * 10, 0, -22 + Math.sin(angle) * 12);
-      this.bots.push(new TacticalBot(`bot-${team}-${i}`, team, position, this.scene, this.covers));
+      this.bots.push(new TacticalBot(`bot-${team}-${i}`, team, position, this.scene, this.covers, this.nav));
     }
   }
   flash(position: THREE.Vector3, radius: number, duration: number): void { for (const bot of this.bots) if (bot.alive && bot.root.position.distanceTo(position) <= radius) bot.stun(duration); }

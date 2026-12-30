@@ -26,5 +26,8 @@ func _refresh() -> void:
         var label=Label.new(); label.text="%s  (%d)"%[reward.label,reward.cups]; label.size_flags_horizontal=Control.SIZE_EXPAND_FILL; row.add_child(label)
         var button=Button.new(); button.text="ЗАБРАТЬ" if system.cups>=reward.cups and not system.claimed.has(reward.id) else ("ПОЛУЧЕНО" if system.claimed.has(reward.id) else "ЗАКРЫТО")
         button.disabled=system.cups<reward.cups or system.claimed.has(reward.id)
-        button.pressed.connect(func(id=reward.id): if system.claim_reward(id): _refresh())
+        button.pressed.connect(_on_claim.bind(str(reward.id)))
         row.add_child(button)
+
+func _on_claim(reward_id: String) -> void:
+    if system.claim_reward(reward_id): _refresh()

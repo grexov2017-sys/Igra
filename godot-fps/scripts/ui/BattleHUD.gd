@@ -13,7 +13,7 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore) -> void:
     manager=m
     store=s
     _build()
-    player.weapon.ammo_changed.connect(_ammo)
+    player.weapon.connect("ammo_changed",_ammo)
     manager.score_changed.connect(_score)
     manager.time_changed.connect(func(_s): _score(manager.team_a,manager.team_b))
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")

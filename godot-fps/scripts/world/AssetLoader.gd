@@ -58,9 +58,9 @@ func load_pbr_material(texture_prefix: String, base_color: Color = Color.WHITE, 
         var file := dir.get_next()
         while file != "":
             if not dir.current_is_dir() and file.to_lower().contains(texture_prefix.to_lower()):
-                var image := Image.load_from_file(TEXTURE_DIR + "/" + file)
-                if image != null and not image.is_empty():
-                    var texture := ImageTexture.create_from_image(image)
+                var texture_path := TEXTURE_DIR + "/" + file
+                var texture := ResourceLoader.load(texture_path) as Texture2D
+                if texture != null:
                     var lower := file.to_lower()
                     if "_diffuse" in lower or "_color" in lower or "_albedo" in lower:
                         material.albedo_texture = texture

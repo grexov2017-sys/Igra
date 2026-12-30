@@ -1,6 +1,6 @@
 extends Node
 class_name BlackTideKillcamRecorder
-@export_range(1.0,10.0,0.5) var duration := 5.0
+@export_range(1.0,10.0,0.5) var duration := 4.0
 var samples: Array[Dictionary] = []
 var recording := true
 var playback := false

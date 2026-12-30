@@ -259,7 +259,9 @@ func _normalized_to_world(point: Vector2) -> Vector3:
     return Vector3((lon-83.0585)*111320.0*cos(deg_to_rad(54.8555)),0.0,-(lat-54.8555)*110574.0)
 
 func set_enemy_positions(positions: Array[Vector3]) -> void:
-    enemy_world_positions = positions.duplicate()
+    enemy_world_positions.clear()
+    for position in positions:
+        enemy_world_positions.append(position)
     queue_redraw()
 
 func clear_enemy_positions() -> void:

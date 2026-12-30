@@ -14,3 +14,8 @@ Scope honesty: the CC0 GLBs are optimized low-poly assets, not high-poly militar
 - Concrete, asphalt, metal, gravel and plaster 2K PBR surfaces: Poly Haven API (CC0).
 - Shlyuz roads and buildings: OpenStreetMap via Overpass API; in-game GPS credits © OpenStreetMap contributors (ODbL-1.0).
 - The workflow verifies the CC0 marker, caches source files, normalizes meshopt/quantized GLBs for Godot 4.4, and keeps procedural fallbacks when a source is unavailable.
+
+
+## Release asset
+
+The committed launcher icon is `assets/icon_black_tide.png` (512×512 RGBA). The CI workflow regenerates it deterministically before import as a build safeguard.

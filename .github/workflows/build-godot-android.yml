@@ -99,6 +99,26 @@ jobs:
           sudo cp "$HOME/.config/godot/editor_settings-4.tres" /root/.config/godot/editor_settings-4.tres
           mkdir -p godot-fps/build
           test -s /tmp/debug.keystore
+      - name: Generate BLACK TIDE 512x512 RGBA launcher icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user pillow
+          mkdir -p godot-fps/assets
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          im=Image.new("RGBA",(512,512),(10,22,32,255)); d=ImageDraw.Draw(im)
+          d.rounded_rectangle((62,38,450,474),radius=72,fill=(24,43,55,255),outline=(190,137,45,255),width=18)
+          d.polygon([(256,82),(390,132),(374,322),(256,420),(138,322),(122,132)],fill=(34,55,67,255),outline=(219,164,64,255),width=8)
+          d.rounded_rectangle((190,300,322,382),radius=24,fill=(8,15,22,255),outline=(190,137,45,255),width=7)
+          d.pieslice((155,145,357,345),180,360,fill=(7,14,21,255),outline=(222,170,70,255),width=9)
+          d.rounded_rectangle((169,235,343,294),radius=22,fill=(14,32,43,255),outline=(205,151,53,255),width=8)
+          d.rounded_rectangle((187,247,325,278),radius=12,fill=(35,99,124,255),outline=(110,191,209,255),width=4)
+          d.line((256,100,256,140),fill=(255,190,75,255),width=8); d.line((256,365,256,405),fill=(255,190,75,255),width=8)
+          d.line((110,256,150,256),fill=(255,190,75,255),width=8); d.line((362,256,402,256),fill=(255,190,75,255),width=8)
+          im.save("godot-fps/assets/icon_black_tide.png",optimize=True)
+          assert im.size==(512,512) and im.mode=="RGBA"
+          PY
       - name: Import project and parse scripts
         shell: bash
         run: |

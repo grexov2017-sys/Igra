@@ -35490,11 +35490,11 @@ document.addEventListener('keydown',e=>{if(!root.classList.contains('open'))retu
 #um-puzzles .pz-board-wrap{position:relative;flex:0 1 auto;width:min(100%,calc((100dvh - 150px)*.75));height:auto;aspect-ratio:3/4;min-width:0;min-height:0;max-height:calc(100% - 104px);border:1px solid #b89451;border-radius:7px;background:#10283b;overflow:hidden}
 #um-puzzles #pz-three-stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #um-puzzles #pz-three-stage canvas{display:block;width:100%;height:100%}
-#um-puzzles .pz-tray{width:min(100%,900px);height:clamp(82px,14dvh,118px);flex:0 0 auto;display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid #b89451;border-radius:9px;background:linear-gradient(145deg,#244963,#10283c);overflow:hidden}
-#um-puzzles .pz-tray h3{margin:0;padding:5px 4px;font-size:11px;text-align:center;border-bottom:1px solid #b89451;flex:none}
-#um-puzzles .pz-tray-list{height:calc(100% - 21px);min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:0;margin:0;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:smooth}
-#um-puzzles .pz-tray-item{width:auto;height:calc(100% - 4px);aspect-ratio:1 / 1;flex:0 0 auto;align-self:center;margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));touch-action:pan-x;overflow:visible}
-#um-puzzles .pz-tray-item img{width:auto;height:calc(100% - 4px);aspect-ratio:1 / 1;max-width:none;display:block;object-fit:contain;margin:0;padding:0;filter:none}
+#um-puzzles .pz-tray{width:min(100%,900px);height:clamp(82px,14dvh,118px);flex:0 0 auto;display:flex;flex-direction:column;min-height:0;min-width:0;padding:0;border:1px solid #b89451;border-radius:9px;background:linear-gradient(145deg,#244963,#10283c);overflow:hidden}
+#um-puzzles .pz-tray h3{margin:0;padding:2px 4px;font-size:11px;line-height:17px;text-align:center;border-bottom:1px solid #b89451;flex:none}
+#um-puzzles .pz-tray-list{height:auto;flex:1 1 0;min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:0;margin:0;touch-action:pan-x;overscroll-behavior-x:contain;scroll-behavior:smooth}
+#um-puzzles .pz-tray-item{width:auto;height:100%;aspect-ratio:1 / 1;flex:0 0 auto;align-self:stretch;margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));touch-action:pan-x;overflow:visible}
+#um-puzzles .pz-tray-item img{width:auto;height:100%;aspect-ratio:1 / 1;max-width:none;display:block;object-fit:contain;margin:0;padding:0;filter:none}
 #um-puzzles .pz-tools{flex:none;display:flex;justify-content:center;gap:4px;overflow-x:auto;padding:4px;background:#0a1c2c;border-top:1px solid #9f814c}
 #um-puzzles .pz-tools button,#um-puzzles .pz-tools select{font-size:10px;white-space:nowrap;padding:5px 7px}
 #um-puzzles .pz-tools .active{background:linear-gradient(#f6d58a,#ad752f);color:#2c1b0c}
@@ -35665,14 +35665,26 @@ function resize(){
  render();
 }
 function makeEdgePoints(seed,row,col,axis){
- let state=(Math.imul(seed|0,0x45d9f3b)^Math.imul((row+1)|0,0x27d4eb2d)^Math.imul((col+1)|0,0x165667b1)^(axis==='h'?0x51ed270b:0x6d2b79f5))>>>0;
- const random=()=>{state=(state+0x6d2b79f5)>>>0;let z=state;z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);return((z^(z>>>14))>>>0)/4294967296};
- const center=.38+random()*.24,tilt=(-12+random()*24)*Math.PI/180,depth=.17+random()*.07,width=.20+random()*.07;
- const left=center-width/2,right=center+width/2,neck=width*(.43+random()*.10),neckL=center-neck/2,neckR=center+neck/2;
- const shoulderL=depth*(.34+random()*.12),shoulderR=depth*(.31+random()*.15),bulgeL=depth*(.91+random()*.08),bulgeR=depth*(.91+random()*.08);
- const skew=n=>Math.tan(tilt)*n;
- const controls=[[0,0],[Math.max(.12,left-width*.72),-.012],[left-width*.16,.008],[left,shoulderL*.42],[neckL,shoulderL],[neckL-width*.06,depth*.76],[center-width*.20,bulgeL],[center+width*.18,bulgeR],[neckR+width*.05,depth*.77],[neckR,shoulderR],[right,shoulderR*.40],[right+width*.18,.012],[Math.min(.88,right+width*.72),-.012],[1,0]].map(([t,n])=>new T.Vector2(t+skew(n),n));
- return new T.SplineCurve(controls).getPoints(64).map(point=>({x:point.x,y:point.y}));
+ const points=[{x:0,y:0},{x:.36,y:0}];
+ const curves=[
+  [[.360,0],[.405,0],[.440,.025],[.435,.055]],
+  [[.435,.055],[.425,.095],[.375,.125],[.375,.165]],
+  [[.375,.165],[.375,.215],[.625,.215],[.625,.165]],
+  [[.625,.165],[.625,.125],[.575,.095],[.565,.055]],
+  [[.565,.055],[.560,.025],[.595,0],[.640,0]]
+ ];
+ const cubic=(p0,p1,p2,p3,t)=>{
+  const u=1-t;
+  return {
+   x:u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+   y:u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]
+  };
+ };
+ curves.forEach(curve=>{
+  for(let step=1;step<=20;step++)points.push(cubic(curve[0],curve[1],curve[2],curve[3],step/20));
+ });
+ points.push({x:1,y:0});
+ return points;
 }
 function appendEdgePoints(path,side,sign,w,h,stamp){
  const length=side%2===0?w:h;
@@ -35710,13 +35722,14 @@ function uvGenerator(p){
  };
 }
 function createMesh(p){
- const edge=Math.min(p.w,p.h),depth=edge*.09,bevel=depth*.22;
- const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:depth*.22,bevelSize:edge*.009,bevelSegments:4,curveSegments:48,UVGenerator:uvGenerator(p)});
- geometry.translate(0,0,-.90+depth*.22);
+ const edge=Math.min(p.w,p.h),depth=edge*.10;
+ const bevelThickness=depth*.26,bevelSize=edge*.013;
+ const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness,bevelSize,bevelSegments:5,curveSegments:48,UVGenerator:uvGenerator(p)});
+ geometry.translate(0,0,-.90+bevelThickness);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
  const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.38,roughnessMap:linenRoughness,metalness:0,clearcoat:.25,clearcoatRoughness:.3});
- const side=new T.MeshStandardMaterial({color:0xf0ece1,bumpMap:linenBump,bumpScale:.035,roughness:.72,metalness:0});
- const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+depth*.22;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
+ const side=new T.MeshStandardMaterial({color:0xf3f0e8,bumpMap:linenBump,bumpScale:.035,roughness:.72,metalness:0});
+ const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+bevelThickness*2;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
  const seamGeometry=new T.EdgesGeometry(geometry,18),seamMaterial=new T.LineBasicMaterial({color:0x4b3828,transparent:true,opacity:.58,depthTest:true});
  const seam=new T.LineSegments(seamGeometry,seamMaterial);seam.position.z=.006;seam.renderOrder=mesh.renderOrder+1;mesh.add(seam);p.seam=seam;
  mesh.userData.piece=p;rootGroup.add(mesh);p.mesh=mesh;
@@ -35753,13 +35766,17 @@ function trayRender(){
    const button=document.createElement('button');button.type='button';button.className='pz-tray-item';button.dataset.piece=String(p.id);button.setAttribute('aria-label','Перетащить деталь '+(p.id+1));
    const mesh=new T.Mesh(p.mesh.geometry,p.mesh.material);mesh.rotation.copy(p.mesh.rotation);mesh.castShadow=true;mesh.receiveShadow=true;
    const bounds=new T.Box3().setFromObject(mesh),center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
-   mesh.position.set(-center.x,-center.y,-bounds.min.z+.35);
-   const maxDim=Math.max(size.x,size.y,size.z,1),fit=maxDim*1.04,angle=18*Math.PI/180,fov=previewCamera.fov*Math.PI/180;
-   const projectedHeight=size.y*Math.cos(angle)+size.z*Math.sin(angle),projectedWidth=size.x;
-   const distance=Math.max(fit/(2*Math.tan(fov/2)),fit/(2*Math.tan(fov/2)*(150/112)),projectedHeight/(2*Math.tan(fov/2)),projectedWidth/(2*Math.tan(fov/2)*(150/112)));
-   shadow.position.set(0,0,.01);shadow.scale.set(maxDim*1.04,maxDim*.70,1);
+   mesh.position.set(-center.x,-center.y,-center.z);
+   const margin=.97,aspect=150/112,angle=18*Math.PI/180,fov=previewCamera.fov*Math.PI/180;
+   const projectedHeight=size.y*Math.cos(angle)+size.z*Math.sin(angle);
+   const projectedWidth=size.x;
+   const verticalDistance=projectedHeight/(2*Math.tan(fov/2)*margin);
+   const horizontalDistance=projectedWidth/(2*Math.tan(fov/2)*aspect*margin);
+   const distance=Math.max(verticalDistance,horizontalDistance,.1);
+   const maxDim=Math.max(size.x,size.y,size.z,1);
+   shadow.position.set(0,0,-size.z*.52-.015);shadow.scale.set(size.x*1.08,size.y*.78,1);
    previewScene.add(mesh);
-   previewCamera.position.set(0,-distance*Math.sin(angle),distance*Math.cos(angle)+maxDim*.025);previewCamera.lookAt(0,0,maxDim*.025);previewCamera.updateProjectionMatrix();
+   previewCamera.position.set(0,-distance*Math.sin(angle),distance*Math.cos(angle));previewCamera.lookAt(0,0,0);previewCamera.updateProjectionMatrix();
    previewRenderer.render(previewScene,previewCamera);
    const thumb=document.createElement('img');thumb.alt='Объёмная деталь пазла '+(p.id+1);thumb.src=previewRenderer.domElement.toDataURL('image/png');thumb.style.filter='drop-shadow(0 5px 6px rgba(0,0,0,0.65))';
    button.append(thumb);tray.append(button);previewScene.remove(mesh);

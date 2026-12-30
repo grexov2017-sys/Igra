@@ -23,6 +23,20 @@ func _ready() -> void:
     _build_body()
     _build_wheels()
 func _build_body() -> void:
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    if loader:
+        var model=loader.instantiate_model_or_fallback("vehicle_suv" if vehicle_type=="suv" else "motorcycle")
+        if model.has_meta("external_asset"):
+            model.rotation.y=PI
+            model.scale=Vector3.ONE
+            add_child(model)
+            var imported_collision=CollisionShape3D.new()
+            var imported_box=BoxShape3D.new()
+            imported_box.size=Vector3(2.0,1.5,4.5) if vehicle_type=="suv" else Vector3(0.8,1.0,2.2)
+            imported_collision.shape=imported_box
+            imported_collision.position.y=0.75
+            add_child(imported_collision)
+            return
     var mesh=MeshInstance3D.new()
     var shape=BoxMesh.new()
     shape.size=Vector3(2,0.75,4.1) if vehicle_type=="suv" else Vector3(0.8,0.42,2.1)

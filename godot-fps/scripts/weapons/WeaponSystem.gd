@@ -9,6 +9,16 @@ var camera: Camera3D
 var flash: OmniLight3D
 func _ready() -> void:
     camera=get_parent() as Camera3D
+    var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
+    if loader:
+        var imported=loader.instantiate_model_or_fallback("assault_rifle")
+        if imported.has_meta("external_asset"):
+            imported.scale=Vector3.ONE*0.55
+            imported.rotation.y=PI
+            imported.position=Vector3(0,-0.05,-0.35)
+            add_child(imported)
+            ammo_changed.emit(ammo,reserve)
+            return
     var mat=StandardMaterial3D.new()
     mat.albedo_color=Color(0.12,0.17,0.16)
     mat.metallic=0.72

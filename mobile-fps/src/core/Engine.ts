@@ -171,7 +171,7 @@ export class GameEngine {
     if (ammo) { const state = this.weapons.ammoState; ammo.textContent = `${state.magazine} / ${state.reserve}`; }
     const timer = root.querySelector<HTMLElement>('#timer');
     if (timer) { const seconds = Math.ceil(this.match.state.timeRemaining); timer.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
-    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.(mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
+    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ';
     const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = (this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
     const weapon = root.querySelector<HTMLElement>('#weapon-next'); if (weapon?.firstChild) weapon.firstChild.textContent = this.weapons.definition.label;
     root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55);

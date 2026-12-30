@@ -78,7 +78,8 @@ func fire() -> void:
         var hitbox: String = str(target.get_meta("hitbox","chest"))
         var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
         var distance_m: float = start.distance_to(hit.position)
-        var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus,0.0)
+        var armor_mitigation: float = float(target.get_meta("armor_mitigation",0.0))
+        var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus,armor_mitigation)
         target.call("apply_damage",damage)
         if was_alive and not bool(target.get("alive")):
             kill_confirmed.emit(target)

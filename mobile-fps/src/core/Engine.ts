@@ -25,6 +25,7 @@ import { HudLayoutEditor, loadSettings, saveSettings } from '../ui/HudLayoutEdit
 import { GAME_CONFIG } from './constants';
 import { SupabaseRealtimeSession } from '../network/RealtimeSession';
 import { gameEvents } from './EventBus';
+import { StoreSystem } from '../economy/StoreSystem';
 import type { GameMode, GraphicsPreset, WeaponId } from './types';
 export class GameEngine {
   private readonly scene = new THREE.Scene();
@@ -62,6 +63,7 @@ export class GameEngine {
   private scoreboardOpen = false;
   private readonly recentKills: string[] = [];
   private menuOperative!: THREE.Group;
+  private store!: StoreSystem;
   private grenadeWasDown = false;
   private resolutionClock = 0;
   private resolutionFrames = 0;
@@ -85,6 +87,13 @@ export class GameEngine {
     });
     this.weapons = new WeaponSystem(this.camera, this.scene); this.grenades = new GrenadeSystem(this.scene);
     this.createMenuOperative(root);
+    this.store = new StoreSystem(root, (weapon, skin) => {
+      const allowed: WeaponId[] = ['ar17','sr50','pistol9','combat-knife'];
+      if (allowed.includes(weapon as WeaponId)) this.weapons.select(weapon as WeaponId);
+      const mappedSkin = skin === 'desert' ? 'desert' : skin === 'urban' ? 'urban' : skin === 'gold' ? 'gold' : 'black';
+      this.weapons.configure({ skin: mappedSkin });
+      this.refreshMenuWeapon();
+    });
     const weaponFill = new THREE.PointLight(0xb8e6ff, 2.2, 4.5); weaponFill.position.set(.35,-.2,-1.1); this.camera.add(weaponFill); const weaponRim = new THREE.PointLight(0xffd49a, 1.2, 3.2); weaponRim.position.set(-.65,.35,-1.5); this.camera.add(weaponRim);
     const mode = this.readMode();
     this.player = new PlayerActor('player', mode === 'free-for-all' ? 'free' : 'alpha', this.scene);
@@ -263,7 +272,11 @@ export class GameEngine {
     this.resolutionClock = 0; this.resolutionFrames = 0;
   }
   private addExperience(amount: number): void {
+    const oldLevel = Math.max(1, Math.floor(Math.sqrt(Math.max(0, this.xp) / 500)) + 1);
     this.xp += amount; localStorage.setItem('black_tide_xp', String(this.xp));
+    const newLevel = Math.max(1, Math.floor(Math.sqrt(Math.max(0, this.xp) / 500)) + 1);
+    const rank = document.querySelector<HTMLElement>('#profile-rank'); if (rank) rank.textContent = `РЯДОВОЙ · УР. ${newLevel} · ${this.xp} XP`;
+    if (newLevel > oldLevel) this.store?.awardGold(10 * (newLevel - oldLevel));
   }
   private updateScoreboard(root: HTMLElement): void {
     const body = root.querySelector<HTMLElement>('#scoreboard-body');
@@ -409,11 +422,11 @@ export class GameEngine {
     this.unsubscribe.push(gameEvents.on('match:bomb',event=>{if(event.state==='planted')this.radio.speak('bomb-planted');if(event.state==='defused')this.radio.speak('bomb-defused');}));
     this.unsubscribe.push(gameEvents.on('combat:elimination', event => {
       const score = root.querySelector<HTMLElement>('#score'); if (score) score.textContent = `${this.match.state.scores.alpha} : ${this.match.state.scores.bravo}`;
-      if (event.source === 'player' && event.targetId !== 'player') { this.pushKillFeed(root, event.targetId); this.kills++; this.addExperience(100); this.radio.speak('enemy-down'); if(this.match.state.mode==='gun-game'){const order:WeaponId[]=['ar17','pistol9','sr50','combat-knife'];this.weapons.select(order[Math.min(order.length-1,this.kills%order.length)]); this.refreshMenuWeapon();} }
+      if (event.source === 'player' && event.targetId !== 'player') { this.pushKillFeed(root, event.targetId); this.kills++; this.addExperience(100); this.store.awardCredits(80); this.radio.speak('enemy-down'); if(this.match.state.mode==='gun-game'){const order:WeaponId[]=['ar17','pistol9','sr50','combat-knife'];this.weapons.select(order[Math.min(order.length-1,this.kills%order.length)]); this.refreshMenuWeapon();} }
       if (event.targetId === 'player') { this.deaths++; root.querySelector<HTMLElement>('#respawn')?.classList.add('visible'); }
     }));
     this.unsubscribe.push(gameEvents.on('match:ended', event => { this.radio.speak('round-won');
-      if (event.winner === this.player.team) this.addExperience(250);
+      if (event.winner === this.player.team) { this.addExperience(250); this.store.awardCredits(300); }
       const result = root.querySelector<HTMLElement>('#result');
       if (result) { result.textContent = event.winner === 'draw' ? 'НИЧЬЯ' : event.winner === 'alpha' ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'; result.classList.add('visible'); }
     }));

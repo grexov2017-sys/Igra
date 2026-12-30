@@ -139,8 +139,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --editor --path godot-fps --install-android-build-template --quit
-          test -d godot-fps/android/build
+          ANDROID_SOURCE="$(find "$HOME/.local/share/godot/export_templates/4.4.1.stable" -maxdepth 1 -type f -name "android_source.zip" -print -quit)"
+          test -n "$ANDROID_SOURCE"
+          test -s "$ANDROID_SOURCE"
+          mkdir -p godot-fps/android/build
+          unzip -q "$ANDROID_SOURCE" -d godot-fps/android/build
+          test -f godot-fps/android/build/build.gradle
       - name: Export store packages and browser build
         shell: bash
         run: |

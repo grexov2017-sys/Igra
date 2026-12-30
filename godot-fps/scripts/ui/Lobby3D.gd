@@ -3,6 +3,7 @@ class_name BlackTideLobby
 signal section_selected(section: String)
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
 var masks: Array[Dictionary] = []
 var gloves: Array[Dictionary] = []
 var weapons: Array[Dictionary] = []
@@ -12,6 +13,7 @@ var weapon_index := 0
 var vest_index := 0
 var viewport: SubViewport
 var operator: Node3D
+var customizer: Node3D
 var dragging := false
 var last_pointer := Vector2.ZERO
 var yaw := 0.0
@@ -66,17 +68,11 @@ func _build_scene() -> void:
     camera.look_at(Vector3(0,1.1,0))
     camera.current = true
     viewport.add_child(camera)
-    operator = Node3D.new()
-    operator.position = Vector3(0,0,0)
-    room.add_child(operator)
-    _box(operator,Vector3(0,1.05,0),Vector3(0.72,1.0,0.38),Color(0.13,0.2,0.19))
-    _box(operator,Vector3(0,1.8,0),Vector3(0.42,0.48,0.42),Color(0.12,0.16,0.17))
-    _box(operator,Vector3(0,1.83,-0.23),Vector3(0.44,0.23,0.08),Color(0.035,0.045,0.05))
-    _box(operator,Vector3(-0.49,1.08,0),Vector3(0.22,0.92,0.24),Color(0.12,0.18,0.17))
-    _box(operator,Vector3(0.49,1.08,0),Vector3(0.22,0.92,0.24),Color(0.12,0.18,0.17))
-    _box(operator,Vector3(-0.2,0.32,0),Vector3(0.28,0.7,0.3),Color(0.08,0.12,0.13))
-    _box(operator,Vector3(0.2,0.32,0),Vector3(0.28,0.7,0.3),Color(0.08,0.12,0.13))
-    _box(operator,Vector3(0.66,1.1,-0.28),Vector3(0.16,0.16,0.9),Color(0.15,0.18,0.16))
+    customizer = OperatorCustomizer.new()
+    customizer.name = "LobbyOperatorCustomizer"
+    customizer.position = Vector3(0,0,0)
+    room.add_child(customizer)
+    operator = customizer
     studio.gui_input.connect(_on_studio_input)
 
 func _box(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color) -> void:

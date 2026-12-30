@@ -155,13 +155,9 @@ jobs:
           set -euo pipefail
           mkdir -p godot-fps/build/web
           godot --headless --verbose --path godot-fps --export-debug "Android_RuStore" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-rustore.log"
-          rm -rf godot-fps/android/build/assetPacks
           godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
-          rm -rf godot-fps/android/build/assetPacks
           godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
-          rm -rf godot-fps/android/build/assetPacks
           godot --headless --verbose --path godot-fps --export-debug "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-appgallery.log"
-          rm -rf godot-fps/android/build/assetPacks
           godot --headless --verbose --path godot-fps --export-debug "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/godot-export-web.log"
           for log in "$RUNNER_TEMP"/godot-export-*.log; do
             if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR: Cannot export" "$log"; then

@@ -1,5 +1,5 @@
 extends CanvasLayer
-var system: Node
+var system
 var panel: PanelContainer
 var list: VBoxContainer
 func _ready() -> void:

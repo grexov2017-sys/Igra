@@ -63,8 +63,21 @@ func open_menu() -> void:
         var free_button := Button.new()
         free_button.text = "ЗАБРАТЬ"
         free_button.disabled = tier.level > level() or claimed.has(tier.level*10)
-        free_button.pressed.connect(func(): claim(tier.level,false); info.text = "Награда получена")
+        free_button.pressed.connect(func():
+            var result := claim(tier.level,false)
+            info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Награда пока недоступна"
+            free_button.disabled = true
+        )
         row.add_child(free_button)
+        var premium_button := Button.new()
+        premium_button.text = "PREMIUM"
+        premium_button.disabled = not premium or tier.level > level() or claimed.has(tier.level*10+1)
+        premium_button.pressed.connect(func():
+            var result := claim(tier.level,true)
+            info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Нужен PREMIUM"
+            premium_button.disabled = true
+        )
+        row.add_child(premium_button)
         list.add_child(row)
     add_child(dialog)
     dialog.popup_centered()

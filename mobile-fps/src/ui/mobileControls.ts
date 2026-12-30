@@ -15,7 +15,7 @@ export class MobileControls {
   constructor(root: HTMLElement, private readonly onLook: (dx: number, dy: number) => void) {
     this.moveZone = root.querySelector('#move-zone') as HTMLElement; this.lookZone = root.querySelector('#look-zone') as HTMLElement; this.stick = root.querySelector('#stick') as HTMLElement;
     for (const zone of [this.moveZone, this.lookZone]) { zone.addEventListener('pointerdown', this.pointerDown); zone.addEventListener('pointermove', this.pointerMove); zone.addEventListener('pointerup', this.pointerUp); zone.addEventListener('pointercancel', this.pointerUp); }
-    this.bindButton(root, 'fire', 'fire'); this.bindButton(root, 'aim', 'aim'); this.bindButton(root, 'jump', 'jump');
+    this.bindButton(root, 'fire', 'fire'); this.bindButton(root, 'fire-left', 'fire'); this.bindButton(root, 'aim', 'aim'); this.bindButton(root, 'jump', 'jump');
     this.bindButton(root, 'reload', 'reload'); this.bindButton(root, 'grenade', 'grenade'); this.bindButton(root, 'crouch', 'crouch');
     root.querySelector('#fire')?.addEventListener('contextmenu', event => event.preventDefault());
   }

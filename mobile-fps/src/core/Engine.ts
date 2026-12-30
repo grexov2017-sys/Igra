@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LoadingScreen } from '../ui/LoadingScreen';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { createHarborScene } from '../world/harborScene';
 import { createShlyuzMap } from '../maps/ShlyuzMapBuilder';
@@ -65,16 +67,22 @@ export class GameEngine {
   private readonly forward = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
   async start(root: HTMLElement): Promise<void> {
+    const loading = new LoadingScreen(root);
+    loading.setProgress(4, 'Компиляция PBR-шейдеров...');
     root.prepend(this.renderer.domElement); this.renderer.domElement.className = 'game-canvas';
     this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera);
-    if (this.selectedMap === 'shlyuz') createShlyuzMap(this.scene); else if (this.selectedMap === 'harbor') createHarborScene(this.scene, this.renderer); else createThemedMap(this.scene, this.selectedMap); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
+    const pmrem = new THREE.PMREMGenerator(this.renderer); pmrem.compileEquirectangularShader(); const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; this.scene.environment = environment; pmrem.dispose();
+    loading.setProgress(18, 'Построение 3D-геометрии карты...');
+    if (this.selectedMap === 'shlyuz') { const mapData = createShlyuzMap(this.scene); this.camera.position.set(0, GAME_CONFIG.playerHeight, 38); this.camera.lookAt(0, 1.4, -35); void mapData; } else if (this.selectedMap === 'harbor') createHarborScene(this.scene, this.renderer); else createThemedMap(this.scene, this.selectedMap); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
     this.applyGraphicsPreset();
+    loading.setProgress(38, 'Подготовка тактического ИИ...');
     this.controls = new MobileControls(root, (dx, dy) => {
       if (this.vehicles?.driving) { this.vehicles.look(dx, dy); return; }
       this.yaw -= dx * GAME_CONFIG.touchLookSensitivity * this.settings.sensitivity;
       this.pitch = THREE.MathUtils.clamp(this.pitch - dy * GAME_CONFIG.touchLookSensitivity * 0.88 * this.settings.sensitivity, -1.25, 1.1);
     });
     this.weapons = new WeaponSystem(this.camera, this.scene); this.grenades = new GrenadeSystem(this.scene);
+    const weaponFill = new THREE.PointLight(0xb8e6ff, 2.2, 4.5); weaponFill.position.set(.35,-.2,-1.1); this.camera.add(weaponFill); const weaponRim = new THREE.PointLight(0xffd49a, 1.2, 3.2); weaponRim.position.set(-.65,.35,-1.5); this.camera.add(weaponRim);
     const mode = this.readMode();
     this.player = new PlayerActor('player', mode === 'free-for-all' ? 'free' : 'alpha', this.scene);
     this.bots = new BotDirector(this.scene);
@@ -87,11 +95,14 @@ export class GameEngine {
     this.interactions = new HarborInteractions(this.scene); this.effects = new CombatEffects(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
     if (this.selectedMap === 'shlyuz') { this.vehicles = new VehicleSystem(this.scene, this.camera, root); this.vehicles.spawn(); this.gps = new TacticalGpsMap(root, this.scene, () => this.camera.position); }
     this.bindHud(root);
+    loading.setProgress(58, 'Инициализация физики Rapier3D...');
     const physics = await this.physicsPromise;
     if (this.disposed) { physics.dispose(); return; }
     physics.registerScene(this.scene);
     const playerCollider = physics.createCharacter(this.camera.position);
-    document.getElementById('loading')?.remove();
+    loading.setProgress(92, 'Синхронизация боевого интерфейса...');
+    await loading.finish();
+    loading.setProgress(100, 'Боевая система готова');
     const resize = (): void => {
       const width = root.clientWidth, height = root.clientHeight;
       this.camera.aspect = width / Math.max(1, height); this.camera.updateProjectionMatrix();

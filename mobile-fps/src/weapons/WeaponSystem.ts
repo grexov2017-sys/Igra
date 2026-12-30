@@ -55,8 +55,8 @@ export class WeaponSystem {
     });
     this.modelRoot.clear(); this.magazineMesh = null;
     const skinColor=this.skin==='desert'?0x9b805b:this.skin==='urban'?0x59636a:this.skin==='gold'?0xb58a28:0x303a3d;
-    const metal = new THREE.MeshStandardMaterial({ color: skinColor, metalness: this.skin==='gold'?.94:.9, roughness: this.skin==='gold'?.18:.24 });
-    const edge = new THREE.MeshStandardMaterial({ color: 0x788184, metalness: 0.94, roughness: 0.2 });
+    const metal = new THREE.MeshStandardMaterial({ color: skinColor, metalness: this.skin==='gold'?.82:.55, roughness: this.skin==='gold'?.18:.24 });
+    const edge = new THREE.MeshStandardMaterial({ color: 0x8e9aaf, metalness: 0.72, roughness: 0.22, envMapIntensity: 1.5 });
     const polymer = new THREE.MeshStandardMaterial({ color: 0x171f22, metalness: 0.12, roughness: 0.7 });
     const rubber = new THREE.MeshStandardMaterial({ color: 0x111719, roughness: 0.96 });
     const lens = new THREE.MeshPhysicalMaterial({ color: 0x8bc4d5, metalness: 0.35, roughness: 0.08, transmission: 0.18, transparent: true, opacity: 0.82 });

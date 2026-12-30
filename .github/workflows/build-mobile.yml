@@ -48,11 +48,13 @@ jobs:
           timeout 100s npm run map:shlyuz:osm || echo 'Overpass unavailable; build continues with the checked-in Shlyuz snapshot.'
       - name: Build web runtime
         run: npm run build
-      - name: Publish mobile FPS to the GitHub Pages main-branch folder
+      - name: Publish mobile FPS to GitHub Pages (disabled: preserve main branch)
         if: github.event_name != 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: false
+
         run: |
           set -euo pipefail
           temp_dir="$(mktemp -d)"

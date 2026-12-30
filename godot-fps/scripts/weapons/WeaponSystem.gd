@@ -10,8 +10,10 @@ var flash: OmniLight3D
 var imported_model: Node3D
 var weapon_type="assault"
 var magazine_size=30
+var mastery: Node
 func _ready() -> void:
     camera=get_parent() as Camera3D
+    mastery=get_node_or_null("/root/BlackTide/MasterySystem")
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var imported=loader.instantiate_model_or_fallback("assault_rifle")
@@ -67,7 +69,10 @@ func fire() -> void:
     var query=PhysicsRayQueryParameters3D.create(start,start-camera.global_transform.basis.z*150)
     query.exclude=[camera.get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
-    if hit and hit.collider is Node and hit.collider.has_method("apply_damage"): hit.collider.apply_damage(88 if weapon_type=="sniper" else 26)
+    if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
+        var damage: float = 88.0 if weapon_type=="sniper" else 26.0
+        if mastery and weapon_type=="assault": damage *= 1.0 + float(mastery.get_modifier("assault_damage"))
+        hit.collider.apply_damage(damage)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_weapon_shot(start,false)
 func reload() -> void:
@@ -75,9 +80,11 @@ func reload() -> void:
     reloading=true
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_reload_stage(0)
-    await get_tree().create_timer(0.6).timeout
+    var reload_bonus: float = 0.0
+    if mastery: reload_bonus = float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
+    await get_tree().create_timer(0.6 * (1.0-reload_bonus)).timeout
     if audio: audio.play_reload_stage(1)
-    await get_tree().create_timer(0.55).timeout
+    await get_tree().create_timer(0.55 * (1.0-reload_bonus)).timeout
     var loaded=mini(magazine_size-ammo,reserve)
     ammo+=loaded
     reserve-=loaded
@@ -101,6 +108,7 @@ func toggle_weapon() -> void:
             model.position=Vector3(0,-0.05,-0.35)
             add_child(model)
     magazine_size=5 if weapon_type=="sniper" else 30
+    if mastery: magazine_size = int(round(float(magazine_size) * (1.0 + float(mastery.get_modifier("ammo_capacity")))))
     ammo=magazine_size
     reserve=25 if weapon_type=="sniper" else 120
     cooldown=0.0

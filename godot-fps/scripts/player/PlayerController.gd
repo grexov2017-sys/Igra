@@ -11,6 +11,9 @@ var head: Node3D
 var camera: Camera3D
 var weapon: Node3D
 var step_clock=0.0
+var max_health := 100.0
+var max_armor := 100.0
+var out_of_combat := 0.0
 func _ready() -> void:
     head=Node3D.new()
     head.name="Head"
@@ -34,6 +37,12 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode==KEY_ESCAPE: Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
         elif event.keycode==KEY_R: reload()
         elif event.keycode==KEY_CTRL: toggle_crouch()
+func _process(delta: float) -> void:
+    out_of_combat += delta
+    var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
+    if mastery and out_of_combat >= 5.0:
+        health = minf(max_health, health + float(mastery.get_modifier("regeneration")) * delta)
+
 func _physics_process(delta: float) -> void:
     var axis=move_input if move_input.length()>0.05 else Input.get_vector("move_left","move_right","move_forward","move_back")
     var settings := ConfigFile.new()
@@ -43,6 +52,8 @@ func _physics_process(delta: float) -> void:
     head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022*sensitivity,deg_to_rad(-82),deg_to_rad(82))
     look_delta=Vector2.ZERO
     var speed=3.0 if crouched else 5.2
+    var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
+    if mastery: speed *= 1.0 + float(mastery.get_modifier("run_speed"))
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()
     velocity.x=move_toward(velocity.x,direction.x*speed,22*delta)
     velocity.z=move_toward(velocity.z,direction.z*speed,22*delta)
@@ -76,6 +87,13 @@ func throw_grenade() -> void:
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_ui_tone(180,0.12)
 func apply_damage(amount: float) -> void:
-    var absorbed=minf(armor,amount*0.7)
+    out_of_combat = 0.0
+    var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
+    var incoming := amount
+    if mastery: incoming *= 1.0 - clampf(float(mastery.get_modifier("damage_resist")),0.0,0.5)
+    var absorbed=minf(armor,incoming*0.7)
     armor-=absorbed
-    health=maxf(0,health-amount+absorbed)
+    health=maxf(0,health-incoming+absorbed)
+    if mastery:
+        max_health = 100.0 + float(mastery.get_modifier("max_hp"))
+        max_armor = 100.0 + float(mastery.get_modifier("max_armor"))

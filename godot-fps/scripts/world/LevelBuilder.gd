@@ -5,8 +5,12 @@ var rng=RandomNumberGenerator.new()
 func build(map_id: String) -> void:
     rng.seed=hash(map_id)
     var palette: Array=COLORS.get(map_id,COLORS.shlyuz)
+    if map_id=="shlyuz":
+        _box("ShlyuzGround",Vector3(0,-1.0,0),Vector3(2400,2,2100),Color(0.22,0.27,0.23),true)
+        return
     _box("Ground",Vector3(0,-0.6,0),Vector3(220,1,220),palette[0],true)
-    if map_id=="shlyuz": _build_shlyuz(palette)
+    if false:
+        pass
     else:
         for z in range(5):
             for x in range(5):

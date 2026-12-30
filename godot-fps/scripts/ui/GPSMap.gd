@@ -6,6 +6,11 @@ var destination=Vector2(0.72,0.28)
 var map_size=Vector2(220,220)
 var world_origin=Vector3(-110,0,-110)
 var road_lines: Array[PackedVector2Array]=[]
+var building_polygons: Array[PackedVector2Array]=[]
+var street_labels: Array[Dictionary]=[]
+var address_records: Array[Dictionary]=[]
+var search_field: LineEdit
+var selected_address=""
 var graph: Array=[]
 var graph_positions: Array[Vector2]=[]
 var route_points: PackedVector2Array=PackedVector2Array()
@@ -15,6 +20,16 @@ func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_STOP
     custom_minimum_size=Vector2(210,170)
     _load_osm_roads()
+    search_field=LineEdit.new()
+    search_field.placeholder_text="Адрес: улица, дом"
+    search_field.anchor_left=0.12
+    search_field.anchor_right=0.88
+    search_field.anchor_top=0.025
+    search_field.anchor_bottom=0.085
+    search_field.visible=false
+    search_field.z_index=110
+    search_field.text_submitted.connect(_select_address)
+    add_child(search_field)
     set_full_screen(false)
 func _load_osm_roads() -> void:
     var path="res://data/shlyuz-novosibirsk.json"
@@ -27,7 +42,31 @@ func _load_osm_roads() -> void:
     for feature in data.get("features",[]):
         var props: Dictionary=feature.get("properties",{})
         var geom: Dictionary=feature.get("geometry",{})
-        if geom.get("type","")!="LineString" or not props.has("highway"): continue
+        var geometry_type=str(geom.get("type",""))
+        if props.has("building") and (geometry_type=="Polygon" or geometry_type=="MultiPolygon"):
+            var rings=[]
+            var raw=geom.get("coordinates",[])
+            if geometry_type=="Polygon":
+                if not raw.is_empty(): rings.append(raw[0])
+            else:
+                for polygon in raw:
+                    if polygon is Array and not polygon.is_empty(): rings.append(polygon[0])
+            for ring in rings:
+                var shape=PackedVector2Array()
+                var center=Vector2.ZERO
+                for point in ring:
+                    var normalized=Vector2((float(point[0])-float(map_bounds.west))/maxf(0.000001,float(map_bounds.east)-float(map_bounds.west)),(float(map_bounds.north)-float(point[1]))/maxf(0.000001,float(map_bounds.north)-float(map_bounds.south)))
+                    shape.append(normalized)
+                    center+=normalized
+                if shape.size()>3:
+                    if shape[0].distance_to(shape[-1])<0.00001: shape.remove_at(shape.size()-1)
+                    center/=float(shape.size())
+                    building_polygons.append(shape)
+                    var street=str(props.get("addr:street",""))
+                    var number=str(props.get("addr:housenumber",""))
+                    if street!="" or number!="":
+                        address_records.append({"point":center,"street":street,"number":number,"label":(street+" "+number).strip_edges()})
+        if geometry_type!="LineString" or not props.has("highway"): continue
         var line=PackedVector2Array()
         var ids=[]
         for point in geom.get("coordinates",[]):
@@ -43,14 +82,27 @@ func _load_osm_roads() -> void:
             ids.append(idx)
         if line.size()>1:
             road_lines.append(line)
+            var road_name=str(props.get("name",""))
+            if road_name!="" and line.size()>1:
+                street_labels.append({"point":(line[0]+line[line.size()/2])*0.5,"name":road_name})
             for i in range(ids.size()-1):
                 var a=int(ids[i])
                 var b=int(ids[i+1])
-                var weight=graph_positions[a].distance_to(graph_positions[b])
+                var pa=graph_positions[a]
+                var pb=graph_positions[b]
+                var dx=(pb.x-pa.x)*(float(map_bounds.east)-float(map_bounds.west))*111320.0*cos(deg_to_rad(54.8555))
+                var dz=(pb.y-pa.y)*(float(map_bounds.north)-float(map_bounds.south))*110574.0
+                var weight=Vector2(dx,dz).length()
                 graph[a].append([b,weight])
                 graph[b].append([a,weight])
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.055,0.06,0.96),true)
+    for polygon in building_polygons:
+        var outline=PackedVector2Array()
+        for p in polygon: outline.append(p*size)
+        if outline.size()>=3:
+            draw_colored_polygon(outline,Color(0.34,0.39,0.36,0.52))
+            draw_polyline(outline,Color(0.62,0.67,0.61,0.85),maxf(0.7,size.x/420.0),true)
     for line in road_lines:
         var screen=PackedVector2Array()
         for p in line: screen.append(p*size)
@@ -60,6 +112,13 @@ func _draw() -> void:
             var x=size.x*float(i+1)/6.0
             draw_line(Vector2(x,0),Vector2(x,size.y),Color(0.18,0.28,0.27),1)
             draw_line(Vector2(0,x),Vector2(size.x,x),Color(0.18,0.28,0.27),1)
+    for street in street_labels:
+        var at: Vector2=street.point*size
+        if at.x>8 and at.x<size.x-8 and at.y>16 and at.y<size.y-8:
+            draw_string(ThemeDB.fallback_font,at,str(street.name),HORIZONTAL_ALIGNMENT_CENTER,-1,10,Color(0.86,0.9,0.84))
+    for address in address_records:
+        if address.label==selected_address:
+            draw_circle(address.point*size,6,Color(1.0,0.78,0.16))
     if route_points.size()>1:
         draw_polyline(route_points,Color(0.12,0.86,0.96),maxf(2.0,size.x/100.0),true)
     draw_circle(size*0.5,5,Color(0.25,0.95,0.48))
@@ -136,9 +195,40 @@ func set_full_screen(enabled: bool) -> void:
     if enabled:
         set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         z_index=100
+        if is_instance_valid(search_field): search_field.visible=true
     else:
         set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
         position=Vector2(-14,92)
         size=Vector2(220,180)
         z_index=10
+        if is_instance_valid(search_field): search_field.visible=false
     queue_redraw()
+
+func _select_address(query: String) -> void:
+    var needle=query.strip_edges().to_lower()
+    if needle.is_empty(): return
+    var best=-1
+    for i in range(address_records.size()):
+        var label=str(address_records[i].label).to_lower()
+        if label.contains(needle) or needle.contains(label):
+            best=i
+            break
+    if best<0:
+        for i in range(address_records.size()):
+            var street=str(address_records[i].street).to_lower()
+            if street.contains(needle):
+                best=i
+                break
+    if best<0: return
+    var record: Dictionary=address_records[best]
+    destination=record.point
+    selected_address=record.label
+    _build_route()
+    destination_selected.emit(_normalized_to_world(destination))
+    search_field.text=record.label
+    queue_redraw()
+
+func _normalized_to_world(point: Vector2) -> Vector3:
+    var lon=float(map_bounds.west)+point.x*(float(map_bounds.east)-float(map_bounds.west))
+    var lat=float(map_bounds.north)-point.y*(float(map_bounds.north)-float(map_bounds.south))
+    return Vector3((lon-83.0585)*111320.0*cos(deg_to_rad(54.8555)),0.0,-(lat-54.8555)*110574.0)

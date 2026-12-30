@@ -182,7 +182,8 @@ func _toggle(parent: Control, caption: String, key: String, string_value: bool, 
     style.set_corner_radius_all(12)
     button.add_theme_stylebox_override("normal", style)
     button.add_theme_stylebox_override("hover", style)
-    button.text = labels[1] if (current == true or current == "tap") else labels[0]
+    var is_enabled := str(current) == "tap" if string_value else bool(current)
+    button.text = labels[1] if is_enabled else labels[0]
     button.pressed.connect(func():
         if string_value:
             var next := "hold" if config.get_value("control", key, "hold") == "tap" else "tap"

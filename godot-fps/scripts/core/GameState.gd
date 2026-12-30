@@ -66,7 +66,6 @@ func configure_cloud_session(url: String, publishable_key: String, access_token:
     cloud_token = access_token
     cloud_user_id = user_id
     _save_cloud_session()
-    sync_cloud()
 
 func _load_cloud_session() -> void:
     var cfg := ConfigFile.new()

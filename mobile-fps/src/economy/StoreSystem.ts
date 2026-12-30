@@ -1,6 +1,7 @@
 import type { BillingProduct, IBillingProvider } from '../services/BillingAdapter';
 import { SandboxBillingProvider } from '../services/BillingAdapter';
 import { LocalGuestAuthProvider, type AuthProfile } from '../services/AuthAdapter';
+import { createCamoPreviewCanvas } from '../graphics/WeaponCamoGenerator';
 export type StoreTab = 'weapons' | 'skins' | 'operators' | 'bank';
 export interface StoreItem { id: string; title: string; category: string; rarity: string; price: number; currency: 'credits' | 'gold'; level: number; description: string; weapon?: string; }
 const ITEMS: StoreItem[] = [
@@ -34,8 +35,9 @@ export class StoreSystem {
   private owned = new Set<string>(['ar17','forest']);
   private selected = { weapon:'ar17', skin:'forest', operator:'vector' };
   private tab: StoreTab='weapons';
+  private weaponFilter='Все';
   private profile: AuthProfile | null=null;
-  constructor(private readonly root: HTMLElement, private readonly onWeaponSelect: (weapon: string, skin: string) => void) {
+  constructor(private readonly root: HTMLElement, private readonly onWeaponSelect: (weapon: string, skin: string, operator: string) => void) {
     try { this.owned = new Set<string>(JSON.parse(localStorage.getItem(OWNED_KEY) ?? '["ar17","forest"]') as string[]); } catch { this.owned=new Set(['ar17','forest']); }
     try { this.selected = { ...this.selected, ...(JSON.parse(localStorage.getItem(SELECTED_KEY) ?? '{}') as Partial<typeof this.selected>) }; } catch {}
     this.bind(); void this.initialize();
@@ -53,6 +55,7 @@ export class StoreSystem {
   private async initialize(): Promise<void> {
     this.profile=await this.auth.signInGuest();
     this.renderWallet();
+    this.onWeaponSelect(this.selected.weapon, this.selected.skin, this.selected.operator);
     const name=this.root.querySelector<HTMLElement>('#profile-nickname'); if(name)name.textContent=this.profile.nickname;
     const id=this.root.querySelector<HTMLElement>('#profile-id'); if(id)id.textContent=this.profile.playerId;
   }
@@ -87,7 +90,17 @@ export class StoreSystem {
     const title=this.root.querySelector<HTMLElement>('#store-title');if(title)title.textContent=({weapons:'ОРУЖИЕ',skins:'КАМУФЛЯЖИ И СКИНЫ',operators:'ОПЕРАТИВНИКИ',bank:'БАНК И НАБОРЫ'})[this.tab];
     if(this.tab==='bank'){void this.renderBank(host);return;}
     const entries=ITEMS.filter(item=>this.tab==='weapons'?['Штурмовые','Снайперские','Пистолеты','Ножи'].includes(item.category):this.tab==='skins'?['Базовые','Тактические','Мастерские'].includes(item.category):item.category==='Оперативники');
-    for(const item of entries){const card=document.createElement('article');card.className='store-item';const heading=document.createElement('b');heading.textContent=item.title;const meta=document.createElement('small');meta.textContent=`${item.rarity} · ${item.category} · Ур. ${item.level}`;const desc=document.createElement('p');desc.textContent=item.description;const price=document.createElement('span');price.textContent=item.price===0?'БЕСПЛАТНО':`${item.price} ${item.currency==='gold'?'зол.':'кр.'}`;const action=document.createElement('button');action.className='store-action';const isOwned=this.owned.has(item.id);action.textContent=isOwned?(this.isSelected(item.id)?'ВЫБРАНО':'ВЫБРАТЬ'):'КУПИТЬ';action.disabled=item.level>this.level();action.addEventListener('click',()=>this.buyOrSelect(item));card.append(heading,meta,desc,price,action);host.append(card);}
+    if(this.tab==='weapons'){
+      const filters=document.createElement('div');filters.className='store-category-filters';
+      for(const category of ['Все','Штурмовые','Снайперские','Пистолеты','Ближний бой']){const button=document.createElement('button');button.textContent=category;button.className=this.weaponFilter===category?'active':'';button.addEventListener('click',()=>{this.weaponFilter=category;this.render();});filters.append(button);}host.append(filters);
+      const caseCard=document.createElement('article');caseCard.className='store-item tactical-case';const caseTitle=document.createElement('b');caseTitle.textContent='ТАКТИЧЕСКИЙ КЕЙС';const caseDesc=document.createElement('p');caseDesc.textContent='Случайный камуфляж или бонус валюты. Содержимое определяется при открытии.';const casePrice=document.createElement('small');casePrice.textContent='500 кредитов';const caseButton=document.createElement('button');caseButton.className='store-action';caseButton.textContent='ОТКРЫТЬ КЕЙС';caseButton.addEventListener('click',()=>this.openTacticalCase(caseCard));caseCard.append(caseTitle,caseDesc,casePrice,caseButton);host.append(caseCard);
+    }
+    const visibleEntries=entries.filter(item=>this.tab!=='weapons'||this.weaponFilter==='Все'||(this.weaponFilter==='Ближний бой'?item.category==='Ножи':item.category===this.weaponFilter));
+    for(const item of visibleEntries){const card=document.createElement('article');card.className='store-item';const heading=document.createElement('b');heading.textContent=item.title;const meta=document.createElement('small');meta.textContent=`${item.rarity} · ${item.category} · Ур. ${item.level}`;const desc=document.createElement('p');desc.textContent=item.description;const price=document.createElement('span');price.textContent=item.price===0?'БЕСПЛАТНО':`${item.price} ${item.currency==='gold'?'зол.':'кр.'}`;
+      const skinId=['forest','desert','urban','tiger','geometry','carbon','gold','platinum','crystal','neon'].includes(item.id)?item.id:null;
+      if(skinId){const preview=createCamoPreviewCanvas(skinId);preview.className='camo-preview';preview.setAttribute('aria-label',`Предпросмотр узора ${item.title}`);card.append(preview);}
+      if(item.weapon){const stats=({ar17:[72,76,82,74],sr50:[96,28,95,42],px9:[48,84,76,94],m9:[68,40,90,100]} as Record<string,number[]>)[item.id]??[50,50,50,50];const labels=['УРОН','ТЕМП','ТОЧНОСТЬ','МОБИЛЬНОСТЬ'];const bars=document.createElement('div');bars.className='weapon-stat-bars';stats.forEach((value,index)=>{const line=document.createElement('div');const label=document.createElement('small');label.textContent=labels[index];const track=document.createElement('span');const fill=document.createElement('i');fill.style.width=`${value}%`;track.append(fill);line.append(label,track);bars.append(line);});card.append(bars);}
+      const action=document.createElement('button');action.className='store-action';const isOwned=this.owned.has(item.id);action.textContent=isOwned?(this.isSelected(item.id)?'ВЫБРАНО':'ВЫБРАТЬ'):'КУПИТЬ';action.disabled=item.level>this.level();action.addEventListener('click',()=>this.buyOrSelect(item));card.append(heading,meta,desc,price,action);host.append(card);}
   }
   private level(): number {return Math.max(1,Math.floor(Math.sqrt(Math.max(0,Number(localStorage.getItem('black_tide_xp')??0))/500))+1);}
   private isSelected(id:string):boolean{return this.selected.weapon===id||this.selected.skin===id||this.selected.operator===id;}
@@ -102,7 +115,7 @@ export class StoreSystem {
     if(item.weapon)this.selected.weapon=item.id;
     else if(['forest','desert','urban','tiger','geometry','carbon','gold','platinum','crystal','neon'].includes(item.id))this.selected.skin=item.id;
     else this.selected.operator=item.id;
-    this.persist();if(item.weapon)this.onWeaponSelect(item.weapon,this.selected.skin);else this.onWeaponSelect(this.selected.weapon,this.selected.skin);this.render();
+    this.persist();this.onWeaponSelect(this.selected.weapon,this.selected.skin,this.selected.operator);this.render();
   }
   private async renderBank(host:HTMLElement):Promise<void>{
     const products=await this.billing.getProducts();
@@ -118,4 +131,6 @@ export class StoreSystem {
   private claimDailyReward():void{const key='black_tide_daily_reward';const today=new Date().toISOString().slice(0,10);if(localStorage.getItem(key)===today){window.alert('Ежедневная награда уже получена.');return;}localStorage.setItem(key,today);this.awardCredits(250);window.alert('Ежедневное задание выполнено: +250 кредитов.');}
   awardCredits(amount:number):void{this.wallet.credits+=Math.max(0,Math.floor(amount));this.persist();}
   awardGold(amount:number):void{this.wallet.gold+=Math.max(0,Math.floor(amount));this.persist();}
+  syncPlayerProgress(level:number,xp:number):void{if(this.profile){this.profile.level=level;this.profile.xp=xp;localStorage.setItem('black_tide_profile',JSON.stringify(this.profile));}this.persist();}
+  private openTacticalCase(card:HTMLElement):void{if(this.wallet.credits<500){window.alert('Недостаточно кредитов для кейса.');return;}const button=card.querySelector<HTMLButtonElement>('button');if(button)button.disabled=true;card.classList.add('opening');window.setTimeout(()=>{this.wallet.credits-=500;const drops=['forest','desert','urban','tiger','geometry','carbon','gold','platinum','crystal','neon'];const roll=Math.random();const candidate=drops[Math.floor(Math.random()*drops.length)];let message='';if(!this.owned.has(candidate)){this.owned.add(candidate);this.selected.skin=candidate;message=`Выпал камуфляж: ${candidate.toUpperCase()}!`;}else if(roll<.82){this.wallet.credits+=350;message='Дубликат обменян на 350 кредитов.';}else{this.wallet.gold+=12;message='Бонус кейса: +12 золотых слитков.';}this.persist();this.onWeaponSelect(this.selected.weapon,this.selected.skin,this.selected.operator);window.alert(message);card.classList.remove('opening');if(button)button.disabled=false;this.render();},900);}
 }

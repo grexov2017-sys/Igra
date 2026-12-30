@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GAME_CONFIG, WEAPONS } from '../core/constants';
 import { ObjectPool } from '../core/ObjectPool';
 import { gameEvents } from '../core/EventBus';
+import { createWeaponCamoTextures } from '../graphics/WeaponCamoGenerator';
 import type { Combatant, CombatZone, InputFrame, WeaponDefinition, WeaponId } from '../core/types';
 interface Projectile { mesh: THREE.Mesh; velocity: THREE.Vector3; life: number; damage: number; penetration: number; gravity: number; source: string; hitIds: Set<number>; }
 interface AmmoState { magazine: number; reserve: number; }
@@ -31,8 +32,8 @@ export class WeaponSystem {
   private readonly baseFov: number;
   private optic: 'standard'|'red-dot'|'4x'='standard';
   private barrel: 'standard'|'suppressor'='standard';
-  private skin: 'black'|'desert'|'urban'|'gold'='black';
-  configure(options:{optic?:'standard'|'red-dot'|'4x';barrel?:'standard'|'suppressor';skin?:'black'|'desert'|'urban'|'gold'}):void{if(options.optic)this.optic=options.optic;if(options.barrel)this.barrel=options.barrel;if(options.skin)this.skin=options.skin;this.buildViewModel();}
+  private skin = 'black';
+  configure(options:{optic?:'standard'|'red-dot'|'4x';barrel?:'standard'|'suppressor';skin?:string}):void{if(options.optic)this.optic=options.optic;if(options.barrel)this.barrel=options.barrel;if(options.skin)this.skin=options.skin;this.buildViewModel();}
   setDamageMultiplier(value:number):void{this.damageMultiplier=THREE.MathUtils.clamp(value,.1,4);}
 
   constructor(private readonly camera: THREE.Camera, private readonly scene: THREE.Scene) {
@@ -54,8 +55,9 @@ export class WeaponSystem {
       }
     });
     this.modelRoot.clear(); this.magazineMesh = null;
-    const skinColor=this.skin==='desert'?0x9b805b:this.skin==='urban'?0x59636a:this.skin==='gold'?0xb58a28:0x303a3d;
-    const metal = new THREE.MeshStandardMaterial({ color: skinColor, metalness: this.skin==='gold'?.82:.55, roughness: this.skin==='gold'?.18:.24 });
+    const camo=createWeaponCamoTextures(this.skin);
+    const premium=this.skin==='gold'||this.skin==='platinum'||this.skin==='crystal'||this.skin==='neon';
+    const metal = new THREE.MeshStandardMaterial({ color: 0xffffff, map:camo.map, roughnessMap:camo.roughnessMap, metalnessMap:camo.metalnessMap, metalness:this.skin==='gold'?.95:premium?.82:.42, roughness:this.skin==='gold'?.16:this.skin==='carbon'?.2:.58, envMapIntensity:1.35 });
     const edge = new THREE.MeshStandardMaterial({ color: 0x8e9aaf, metalness: 0.72, roughness: 0.22, envMapIntensity: 1.5 });
     const polymer = new THREE.MeshStandardMaterial({ color: 0x171f22, metalness: 0.12, roughness: 0.7 });
     const rubber = new THREE.MeshStandardMaterial({ color: 0x111719, roughness: 0.96 });

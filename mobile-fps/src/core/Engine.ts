@@ -87,11 +87,11 @@ export class GameEngine {
     });
     this.weapons = new WeaponSystem(this.camera, this.scene); this.grenades = new GrenadeSystem(this.scene);
     this.createMenuOperative(root);
-    this.store = new StoreSystem(root, (weapon, skin) => {
+    this.store = new StoreSystem(root, (weapon, skin, operator) => {
       const allowed: WeaponId[] = ['ar17','sr50','pistol9','combat-knife'];
       if (allowed.includes(weapon as WeaponId)) this.weapons.select(weapon as WeaponId);
-      const mappedSkin = skin === 'desert' ? 'desert' : skin === 'urban' ? 'urban' : skin === 'gold' ? 'gold' : 'black';
-      this.weapons.configure({ skin: mappedSkin });
+      this.weapons.configure({ skin });
+      this.setMenuOperative(operator);
       this.refreshMenuWeapon();
     });
     const weaponFill = new THREE.PointLight(0xb8e6ff, 2.2, 4.5); weaponFill.position.set(.35,-.2,-1.1); this.camera.add(weaponFill); const weaponRim = new THREE.PointLight(0xffd49a, 1.2, 3.2); weaponRim.position.set(-.65,.35,-1.5); this.camera.add(weaponRim);
@@ -159,46 +159,63 @@ export class GameEngine {
     this.menuOperative.name = 'menu-operative-preview';
     this.menuOperative.position.set(0, -0.62, -4.25);
     this.menuOperative.scale.setScalar(1.48);
-    const uniform = new THREE.MeshStandardMaterial({ color: 0x455b52, roughness: .88 });
-    const vest = new THREE.MeshStandardMaterial({ color: 0x273b37, roughness: .82 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0x9a7964, roughness: .9 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x182321, roughness: .92 });
-    const part = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
-      const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.castShadow = true; this.menuOperative.add(mesh); return mesh;
-    };
-    part(new THREE.CapsuleGeometry(.29, .66, 5, 10), vest, 0, .35, 0);
-    part(new THREE.SphereGeometry(.19, 16, 12), skin, 0, 1.03, 0);
-    part(new THREE.BoxGeometry(.37, .13, .32), dark, 0, .88, 0);
-    for (const side of [-1, 1]) {
-      const leg = part(new THREE.CapsuleGeometry(.12, .62, 4, 8), uniform, side * .15, -.35, 0);
-      leg.rotation.z = side * -.035;
-      const arm = part(new THREE.CapsuleGeometry(.095, .48, 4, 8), uniform, side * .31, .35, -.03);
-      arm.rotation.z = side * -.48;
-      part(new THREE.BoxGeometry(.15, .12, .16), dark, side * .36, .05, -.13);
-    }
-    const weapon = this.weapons.createDisplayModel();
-    weapon.name = 'menu-operative-weapon';
-    weapon.position.set(.03, .31, -.2);
-    weapon.rotation.y = -.12;
-    weapon.scale.setScalar(1.18);
-    this.menuOperative.add(weapon);
     this.camera.add(this.menuOperative);
+    this.setMenuOperative('vector');
     const preview = root.querySelector<HTMLElement>('#operative-preview');
     if (preview) {
-      let pointer = -1;
-      let previousX = 0;
-      preview.addEventListener('pointerdown', event => {
-        pointer = event.pointerId; previousX = event.clientX; preview.setPointerCapture(pointer);
-      });
-      preview.addEventListener('pointermove', event => {
-        if (event.pointerId !== pointer) return;
-        this.menuOperative.rotation.y += (event.clientX - previousX) * .012;
-        previousX = event.clientX;
-      });
-      const stop = (event: PointerEvent): void => { if (event.pointerId === pointer) pointer = -1; };
-      preview.addEventListener('pointerup', stop);
-      preview.addEventListener('pointercancel', stop);
+      let pointer = -1; let previousX = 0;
+      preview.addEventListener('pointerdown', event => { pointer=event.pointerId;previousX=event.clientX;preview.setPointerCapture(pointer); });
+      preview.addEventListener('pointermove', event => { if(event.pointerId!==pointer)return;this.menuOperative.rotation.y+=(event.clientX-previousX)*.012;previousX=event.clientX; });
+      const stop=(event:PointerEvent):void=>{if(event.pointerId===pointer)pointer=-1;};
+      preview.addEventListener('pointerup',stop);preview.addEventListener('pointercancel',stop);
     }
+  }
+  private setMenuOperative(operatorId:string):void {
+    if(!this.menuOperative)return;
+    const valid=['vector','ghost','falcon','bastion'].includes(operatorId)?operatorId:'vector';
+    this.menuOperative.clear();
+    const palette=valid==='ghost'?{uniform:0x172b3c,armor:0x263e50,accent:0x5c8798,helmet:0x101c27}:valid==='falcon'?{uniform:0x9b865e,armor:0xb39c70,accent:0xd1bb8c,helmet:0x6e624d}:valid==='bastion'?{uniform:0x303a40,armor:0x202a30,accent:0xd18a36,helmet:0x171f25}:{uniform:0x46523b,armor:0x27372e,accent:0x75814e,helmet:0x202a26};
+    const material=(color:number,roughness=.86):THREE.MeshStandardMaterial=>new THREE.MeshStandardMaterial({color,roughness,metalness:color===palette.accent?.42:.12});
+    const uniform=material(palette.uniform),armor=material(palette.armor,.74),accent=material(palette.accent,.56),helmet=material(palette.helmet,.42),dark=material(0x12191d,.94),visor=new THREE.MeshPhysicalMaterial({color:valid==='bastion'?0x202b30:0x152832,metalness:.5,roughness:.16,transparent:true,opacity:.88});
+    const part=(geometry:THREE.BufferGeometry,mat:THREE.Material,x:number,y:number,z:number):THREE.Mesh=>{const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;this.menuOperative.add(mesh);return mesh;};
+    // Full-height tactical silhouette, with distinct armor profiles and headgear.
+    part(new THREE.CapsuleGeometry(.29,.64,5,12),armor,0,.36,0);
+    part(new THREE.BoxGeometry(.47,.35,.12),uniform,0,.42,.18);
+    part(new THREE.BoxGeometry(.31,.43,.13),accent,0,.39,.255);
+    for(let i=0;i<4;i++){const pouch=part(new THREE.BoxGeometry(.095,.12,.1),dark,-.17+i*.112,.18,.18);pouch.rotation.z=-.08;}
+    for(const side of [-1,1]){
+      const leg=part(new THREE.CapsuleGeometry(.12,.62,5,10),uniform,side*.15,-.38,0);leg.rotation.z=side*-.025;
+      part(new THREE.BoxGeometry(.17,.13,.29),dark,side*.15,-.78,.035);
+      const arm=part(new THREE.CapsuleGeometry(valid==='bastion'?.14:.095,.48,5,10),uniform,side*.32,.37,-.01);arm.rotation.z=side*-.48;
+      part(new THREE.BoxGeometry(valid==='bastion'?.29:.19,.2,.22),armor,side*.34,.57,0);
+      part(new THREE.BoxGeometry(.15,.12,.15),dark,side*.37,.07,-.12);
+      if(valid==='bastion')part(new THREE.BoxGeometry(.28,.22,.28),accent,side*.38,.7,0);
+    }
+    part(new THREE.SphereGeometry(.18,16,12),valid==='ghost'?dark:uniform,0,1.05,0);
+    if(valid==='vector'){
+      part(new THREE.SphereGeometry(.235,16,12),helmet,0,1.13,0);
+      part(new THREE.BoxGeometry(.34,.09,.19),visor,0,1.08,.18);
+      part(new THREE.BoxGeometry(.24,.055,.07),accent,0,.96,.2);
+    }else if(valid==='ghost'){
+      part(new THREE.SphereGeometry(.205,16,12),dark,0,1.08,.015);
+      part(new THREE.BoxGeometry(.36,.09,.08),helmet,0,1.17,-.01);
+      for(const side of [-1,1])part(new THREE.SphereGeometry(.055,10,8),visor,side*.105,1.1,.17);
+      part(new THREE.CapsuleGeometry(.2,.25,4,8),dark,0,.82,-.09);
+      part(new THREE.BoxGeometry(.36,.16,.12),accent,0,.75,-.03);
+    }else if(valid==='falcon'){
+      part(new THREE.SphereGeometry(.245,16,12),uniform,0,1.12,-.01);
+      const hood=part(new THREE.ConeGeometry(.27,.42,12),uniform,0,1.29,-.04);hood.rotation.x=-.15;
+      part(new THREE.BoxGeometry(.3,.08,.2),helmet,0,1.1,.15);
+      part(new THREE.CylinderGeometry(.035,.035,.15,8),accent,.2,1.24,.02);
+      const cloak=part(new THREE.ConeGeometry(.42,.82,10,1,true),uniform,0,.42,-.19);cloak.rotation.x=-Math.PI/2.5;
+    }else{
+      part(new THREE.SphereGeometry(.235,16,12),helmet,0,1.13,0);
+      part(new THREE.BoxGeometry(.38,.16,.12),visor,0,1.1,.18);
+      part(new THREE.BoxGeometry(.5,.2,.3),armor,0,.7,-.015);
+      part(new THREE.BoxGeometry(.06,.34,.08),accent,0,.42,.23);
+      part(new THREE.BoxGeometry(.3,.08,.24),accent,0,1.31,-.02);
+    }
+    const weapon=this.weapons.createDisplayModel();weapon.name='menu-operative-weapon';weapon.position.set(.03,.31,-.2);weapon.rotation.y=-.12;weapon.scale.setScalar(1.18);this.menuOperative.add(weapon);
   }
   private refreshMenuWeapon(): void {
     const old = this.menuOperative?.getObjectByName('menu-operative-weapon');
@@ -277,6 +294,7 @@ export class GameEngine {
     const newLevel = Math.max(1, Math.floor(Math.sqrt(Math.max(0, this.xp) / 500)) + 1);
     const rank = document.querySelector<HTMLElement>('#profile-rank'); if (rank) rank.textContent = `РЯДОВОЙ · УР. ${newLevel} · ${this.xp} XP`;
     if (newLevel > oldLevel) this.store?.awardGold(10 * (newLevel - oldLevel));
+    this.store?.syncPlayerProgress(newLevel,this.xp);
   }
   private updateScoreboard(root: HTMLElement): void {
     const body = root.querySelector<HTMLElement>('#scoreboard-body');

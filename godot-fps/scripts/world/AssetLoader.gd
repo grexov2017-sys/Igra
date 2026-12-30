@@ -79,6 +79,30 @@ func _composite_fallback(kind: String) -> Node3D:
         pieces = [[Vector3(0, 0.65, 0), Vector3(2.2, 0.65, 4.0), Color(0.19, 0.25, 0.19)], [Vector3(0, 1.25, -0.3), Vector3(1.7, 0.72, 1.9), Color(0.13, 0.18, 0.17)]]
     elif kind == "weapon":
         pieces = [[Vector3(0, 0, 0), Vector3(0.16, 0.16, 1.15), Color(0.12, 0.14, 0.14)], [Vector3(0, -0.14, 0.16), Vector3(0.13, 0.3, 0.22), Color(0.18, 0.2, 0.18)]]
+    elif kind == "tree":
+        var trunk = MeshInstance3D.new()
+        var trunk_mesh = CylinderMesh.new()
+        trunk_mesh.top_radius = 0.14
+        trunk_mesh.bottom_radius = 0.24
+        trunk_mesh.height = 2.8
+        trunk.mesh = trunk_mesh
+        var bark = StandardMaterial3D.new()
+        bark.albedo_color = Color(0.24, 0.16, 0.10)
+        trunk.material_override = bark
+        trunk.position.y = 1.4
+        root.add_child(trunk)
+        for i in range(3):
+            var crown = MeshInstance3D.new()
+            var crown_mesh = SphereMesh.new()
+            crown_mesh.radius = 1.05 - i * 0.12
+            crown_mesh.height = 1.6 - i * 0.12
+            crown.mesh = crown_mesh
+            var leaves = StandardMaterial3D.new()
+            leaves.albedo_color = [Color(0.12,0.25,0.16),Color(0.17,0.32,0.18),Color(0.21,0.36,0.20)][i]
+            crown.material_override = leaves
+            crown.position = Vector3(0, 2.8 + i * 0.48, 0)
+            root.add_child(crown)
+        return root
     else:
         pieces = [[Vector3(0, 1, 0), Vector3(1.2, 2.0, 1.2), Color(0.26, 0.32, 0.27)]]
     for piece in pieces:

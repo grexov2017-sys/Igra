@@ -63,7 +63,7 @@ func _box(label: String,pos: Vector3,size: Vector3,color: Color,solid:=false) ->
     var asset_loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if asset_loader:
         if label.contains("Road") or label=="Ground":
-            mat=asset_loader.load_pbr_material("asphalt_")
+            mat=asset_loader.load_pbr_material("aerial_asphalt_01")
         elif label.contains("ApartmentBlock"):
             mat=asset_loader.load_pbr_material("anti_slip_concrete")
     if node is MeshInstance3D:

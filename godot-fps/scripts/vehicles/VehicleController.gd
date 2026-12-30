@@ -5,6 +5,7 @@ class_name BlackTideVehicle
 @export var steering_limit=0.42
 var speed_kmh=0.0
 var occupant
+var driver_visual: Node3D
 var vehicle_camera: Camera3D
 var mobile_throttle=0.0
 var mobile_steer=0.0
@@ -83,6 +84,14 @@ func _build_wheels() -> void:
 func enter(player) -> void:
     if is_instance_valid(occupant): return
     occupant=player
+    var operator=player.get_node_or_null("OperatorCustomizer")
+    if is_instance_valid(operator):
+        player.remove_child(operator)
+        add_child(operator)
+        driver_visual=operator
+        driver_visual.position=Vector3(-0.42,0.72,-0.22) if vehicle_type=="suv" else Vector3(0,0.62,0.12)
+        driver_visual.rotation.y=PI
+        driver_visual.show()
     player.set_physics_process(false)
     player.set_process_unhandled_input(false)
     player.collision_layer=0
@@ -95,6 +104,13 @@ func exit_vehicle() -> void:
     var player=occupant
     occupant=null
     vehicle_camera.current=false
+    if is_instance_valid(driver_visual):
+        remove_child(driver_visual)
+        player.add_child(driver_visual)
+        driver_visual.position=Vector3.ZERO
+        driver_visual.rotation=Vector3.ZERO
+        driver_visual.show()
+        driver_visual=null
     player.show()
     player.global_position=global_position+global_transform.basis.x*2.0+Vector3.UP
     player.collision_layer=1

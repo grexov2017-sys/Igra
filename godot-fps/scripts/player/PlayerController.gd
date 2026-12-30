@@ -1,6 +1,7 @@
 extends CharacterBody3D
 class_name BlackTidePlayer
 const Weapon=preload("res://scripts/weapons/WeaponSystem.gd")
+const CombatMath = preload("res://scripts/core/CombatMath.gd")
 var look_delta=Vector2.ZERO
 var move_input=Vector2.ZERO
 var health=100.0
@@ -91,9 +92,9 @@ func apply_damage(amount: float) -> void:
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     var incoming := amount
     if mastery: incoming *= 1.0 - clampf(float(mastery.get_modifier("damage_resist")),0.0,0.5)
-    var absorbed=minf(armor,incoming*0.7)
-    armor-=absorbed
-    health=maxf(0,health-incoming+absorbed)
+    var split: Dictionary = CombatMath.split_armor_damage(incoming,armor)
+    armor = float(split["armor_remaining"])
+    health = maxf(0.0,health-float(split["health_damage"]))
     if mastery:
         max_health = 100.0 + float(mastery.get_modifier("max_hp"))
         max_armor = 100.0 + float(mastery.get_modifier("max_armor"))

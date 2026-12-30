@@ -72,6 +72,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./mobile-fps/dist
           publish_branch: gh-pages
+          destination_dir: mobile-fps
           keep_files: true
           force_orphan: false
           commit_message: 'deploy mobile-fps: ${{ github.sha }}'

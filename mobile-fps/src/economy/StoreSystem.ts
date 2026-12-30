@@ -59,6 +59,7 @@ export class StoreSystem {
   private bind(): void {
     this.root.querySelector<HTMLButtonElement>('#store-open')?.addEventListener('click',()=>this.open('weapons'));
     this.root.querySelector<HTMLButtonElement>('#store-close')?.addEventListener('click',()=>this.close());
+    this.root.querySelector<HTMLButtonElement>('#daily-reward')?.addEventListener('click',()=>this.claimDailyReward());
     for(const button of this.root.querySelectorAll<HTMLButtonElement>('[data-store-tab]'))button.addEventListener('click',()=>this.open(button.dataset.storeTab as StoreTab));
     this.root.querySelector<HTMLButtonElement>('#profile-edit')?.addEventListener('click',()=>this.editProfile());
     this.root.querySelector<HTMLButtonElement>('#restore-purchases')?.addEventListener('click',()=>{void this.restore();});

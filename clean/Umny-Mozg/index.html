@@ -35767,11 +35767,21 @@ function snapOrKeep(p,clientX,clientY){
   p.state='board';p.mesh.position.set(p.x,p.y,p.baseZ+.08);trayRender();render();
  }
 }
+function animateLift(p){
+ const from=p.mesh.position.z,to=p.baseZ+.42,started=performance.now();
+ const rise=now=>{
+  if(!activeDrag||activeDrag.piece!==p)return;
+  const t=clamp((now-started)/150,0,1),ease=t*t*(3-2*t);
+  p.mesh.position.z=from+(to-from)*ease;render();
+  if(t<1)requestAnimationFrame(rise);
+ };
+ requestAnimationFrame(rise);
+}
 function beginDrag(p,point,fromTray){
  activeDrag={piece:p,offset:fromTray?{x:0,y:0}:{x:point.x-p.x,y:point.y-p.y},fromTray};
- p.state='board';p.mesh.visible=true;p.mesh.position.z=p.baseZ+.42;
- if(fromTray){p.x=point.x;p.y=point.y;p.mesh.position.set(p.x,p.y,p.baseZ+.42)}
- render();
+ p.state='board';p.mesh.visible=true;p.mesh.position.z=p.baseZ;
+ if(fromTray){p.x=point.x;p.y=point.y;p.mesh.position.set(p.x,p.y,p.baseZ)}
+ animateLift(p);render();
 }
 function moveDrag(clientX,clientY){
  if(!activeDrag)return;

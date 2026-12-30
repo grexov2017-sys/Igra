@@ -35690,8 +35690,8 @@ function appendEdgePoints(path,side,sign,w,h,stamp){
   let x,y;
   if(side===0){x=-w/2+along;y=h/2+normal}
   else if(side===1){x=w/2+normal;y=h/2-along}
-  else if(side===2){x=w/2-along;y=-h/2-normal}
-  else{x=-w/2-normal;y=-h/2+along}
+  else if(side===2){x=-w/2+along;y=-h/2-normal}
+  else{x=-w/2-normal;y=h/2-along}
   path.lineTo(x,y);
  }
 }

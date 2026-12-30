@@ -87,10 +87,15 @@ func _apply_snow_surfaces() -> void:
         var surface := node as Node3D
         var overlay := surface.get_node_or_null("WinterSnowOverlay") as MeshInstance3D
         if preset == Preset.SIBERIAN_WINTER and overlay == null:
+            var source_mesh: MeshInstance3D = surface as MeshInstance3D
+            if source_mesh == null and surface.get_child_count() > 0:
+                source_mesh = surface.get_child(0) as MeshInstance3D
+            if source_mesh == null or source_mesh.mesh == null: continue
+            var bounds := source_mesh.get_aabb()
+            var snow_mesh := BoxMesh.new()
+            snow_mesh.size = Vector3(maxf(2.0,bounds.size.x),0.12,maxf(2.0,bounds.size.z))
             overlay = MeshInstance3D.new()
             overlay.name = "WinterSnowOverlay"
-            var snow_mesh := BoxMesh.new()
-            snow_mesh.size = Vector3(8.0,0.12,8.0)
             overlay.mesh = snow_mesh
             var mat := StandardMaterial3D.new()
             mat.albedo_color = Color(0.82,0.9,0.96)
@@ -98,6 +103,6 @@ func _apply_snow_surfaces() -> void:
             mat.uv1_triplanar = true
             overlay.material_override = mat
             surface.add_child(overlay)
-            overlay.position.y = 1.0
+            overlay.position = bounds.get_center() + Vector3(0.0,bounds.size.y*0.5+0.08,0.0)
         elif preset != Preset.SIBERIAN_WINTER and overlay:
             overlay.queue_free()

@@ -1,0 +1,2 @@
+# Weapons domain
+Weapon definitions, firing models, recoil, reload state machines, projectile simulation and pooled impact effects will live here. The first rendering milestone intentionally does not expose a fake weapon implementation.

@@ -243,7 +243,8 @@ func _apply_settings() -> void:
     get_viewport().scaling_3d_scale = scale
     var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:
-        world.environment.ssao_enabled = quality in ["high","ultra"]
+        # Mobile renderer does not support SSAO; keep it disabled to avoid runtime renderer warnings.
+        world.environment.ssao_enabled = false
         world.environment.glow_enabled = quality == "ultra"
     var music_db := linear_to_db(maxf(0.001,float(config.get_value("media","music",80))/100.0))
     var sfx_db := linear_to_db(maxf(0.001,float(config.get_value("media","sfx",85))/100.0))

@@ -4,8 +4,8 @@ export class HarborInteractions {
   private readonly debris: ObjectPool<THREE.Mesh>;
   private readonly explosiveBarrels: THREE.Mesh[] = [];
   constructor(private readonly scene: THREE.Scene) {
-    this.debris = new ObjectPool(() => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0xb9a18b, roughness: 0.9 }));
+    this.debris = new ObjectPool<THREE.Mesh>(() => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0xb9a18b, roughness: 0.9 })) as THREE.Mesh;
       mesh.visible = false; scene.add(mesh); return mesh;
     }, 36, mesh => { mesh.visible = false; mesh.position.set(0, -100, 0); });
     this.createExplosiveBarrels(); this.createSteamVents();
@@ -29,8 +29,7 @@ export class HarborInteractions {
     if (!barrel.userData.explosive || barrel.userData.health === undefined) return false;
     barrel.userData.health = Number(barrel.userData.health) - damage;
     if (Number(barrel.userData.health) > 0) return false;
-    const position = barrel.position.clone();
-    this.scene.remove(barrel); this.explosiveBarrels.splice(this.explosiveBarrels.indexOf(barrel), 1);
+    const position = barrel.position.clone(); this.scene.remove(barrel); this.explosiveBarrels.splice(this.explosiveBarrels.indexOf(barrel), 1);
     this.burst(position, 5);
     for (const other of this.explosiveBarrels) if (other.position.distanceTo(position) < 6) this.damageBarrel(other, 100);
     return true;

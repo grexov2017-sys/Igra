@@ -5,7 +5,7 @@ import type { Combatant, CombatZone, CoverPoint, Team } from '../core/types';
 type BotState = 'advance' | 'seek-cover' | 'hold' | 'flank' | 'engage' | 'dead';
 export class TacticalBot implements Combatant {
   readonly root = new THREE.Group();
-  health = GAME_CONFIG.maxHealth;
+  health: number = GAME_CONFIG.maxHealth;
   alive = true;
   private state: BotState = 'advance';
   private target: Combatant | null = null;
@@ -104,12 +104,19 @@ export class BotDirector {
       this.bots.push(new TacticalBot(`bot-${team}-${i}`, team, position, this.scene, this.covers));
     }
   }
-  flash(position: THREE.Vector3, radius: number, duration: number): void {
-    for (const bot of this.bots) if (bot.alive && bot.root.position.distanceTo(position) <= radius) bot.stun(duration);
-  }
+  flash(position: THREE.Vector3, radius: number, duration: number): void { for (const bot of this.bots) if (bot.alive && bot.root.position.distanceTo(position) <= radius) bot.stun(duration); }
   update(delta: number, player: Combatant): void { const actors: Combatant[] = [player, ...this.bots]; for (const bot of this.bots) bot.update(delta, actors); }
   dispose(): void {
-    for (const bot of this.bots) { this.scene.remove(bot.root); bot.root.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(material => material.dispose()); else material.dispose(); } }); }
+    for (const bot of this.bots) {
+      this.scene.remove(bot.root);
+      bot.root.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          if (Array.isArray(object.material)) object.material.forEach(entry => entry.dispose());
+          else object.material.dispose();
+        }
+      });
+    }
     this.bots.length = 0;
   }
 }

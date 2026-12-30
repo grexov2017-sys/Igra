@@ -12,11 +12,11 @@ export class MatchController {
     if (this.snapshot.phase === 'ended') return;
     if (this.snapshot.mode === 'free-for-all') {
       this.snapshot.freeScores[source] = (this.snapshot.freeScores[source] ?? 0) + 1;
+      gameEvents.emit('match:score', { team: 'free', score: this.snapshot.freeScores[source] });
       if (this.snapshot.freeScores[source] >= 20) this.end(source === 'player' ? 'alpha' : 'bravo');
       return;
     }
     const team: Team = source === 'player' || source.startsWith('bot-alpha') ? 'alpha' : 'bravo';
-    if (team === 'free') return;
     this.snapshot.scores[team]++;
     gameEvents.emit('match:score', { team, score: this.snapshot.scores[team] });
     if (this.snapshot.mode === 'team-deathmatch' && this.snapshot.scores[team] >= 50) this.end(team);

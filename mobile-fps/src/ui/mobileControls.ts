@@ -22,9 +22,7 @@ export class MobileControls {
   private bindButton(root: HTMLElement, id: string, key: BooleanInputKey): void {
     const element = root.querySelector<HTMLElement>(`#${id}`);
     if (!element) return;
-    const down = ((event: PointerEvent): void => {
-      event.preventDefault(); element.setPointerCapture(event.pointerId); this.frame[key] = true; element.classList.add('selected');
-    }) as EventListener;
+    const down = ((event: PointerEvent): void => { event.preventDefault(); element.setPointerCapture(event.pointerId); this.frame[key] = true; element.classList.add('selected'); }) as EventListener;
     const up = (() : void => { this.frame[key] = false; element.classList.remove('selected'); }) as EventListener;
     element.addEventListener('pointerdown', down); element.addEventListener('pointerup', up); element.addEventListener('pointercancel', up); element.addEventListener('lostpointercapture', up);
     this.listeners.push({ element, type: 'pointerdown', handler: down }, { element, type: 'pointerup', handler: up }, { element, type: 'pointercancel', handler: up }, { element, type: 'lostpointercapture', handler: up });
@@ -41,9 +39,7 @@ export class MobileControls {
     const pointer = this.active.get(event.pointerId); if (!pointer) return;
     if (pointer.zone === 'look') { this.onLook(event.clientX - pointer.x, event.clientY - pointer.y); pointer.x = event.clientX; pointer.y = event.clientY; return; }
     const dx = event.clientX - this.moveOrigin.x, dy = event.clientY - this.moveOrigin.y, distance = Math.max(1, Math.hypot(dx, dy)), scale = Math.min(1, 48 / distance);
-    const x = dx * scale, y = dy * scale;
-    this.stick.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    this.movementValue = { x: x / 48, y: -y / 48 };
+    const x = dx * scale, y = dy * scale; this.stick.style.transform = `translate3d(${x}px, ${y}px, 0)`; this.movementValue = { x: x / 48, y: -y / 48 };
   }
   private onUp(event: PointerEvent): void {
     const pointer = this.active.get(event.pointerId); if (!pointer) return; this.active.delete(event.pointerId);

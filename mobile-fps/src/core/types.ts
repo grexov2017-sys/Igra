@@ -4,6 +4,7 @@ export type GameMode = 'team-deathmatch' | 'free-for-all' | 'bomb';
 export type WeaponId = 'ar17' | 'pistol9' | 'sr50' | 'combat-knife' | 'frag' | 'flash';
 export type GraphicsPreset = 'low' | 'medium' | 'ultra';
 export type CombatZone = 'head' | 'torso' | 'limb';
+export interface MovementInput { x: number; y: number; }
 export interface Combatant {
   readonly id: string;
   readonly team: Team;

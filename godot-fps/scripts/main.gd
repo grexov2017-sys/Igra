@@ -141,6 +141,7 @@ func _ready() -> void:
     lobby.name = "Lobby3D"
     add_child(lobby)
     lobby.section_selected.connect(_on_lobby_section.bind(hud,lobby))
+    print("BLACK TIDE MAIN READY")
 func _load_map(map_id: String) -> void:
     if is_instance_valid(current_map_root):
         current_map_root.queue_free()

@@ -47,8 +47,8 @@ jobs:
           timeout 100s npm run map:shlyuz:osm || echo 'Overpass unavailable; build continues with the checked-in Shlyuz snapshot.'
       - name: Build web runtime
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: https://imlhbhmnmitryhonbqhl.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjy_fPsz
         run: npm run build
       - name: Add Android platform
         run: npx cap add android

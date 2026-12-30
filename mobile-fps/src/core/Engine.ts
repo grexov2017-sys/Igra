@@ -120,7 +120,7 @@ export class GameEngine {
     this.resolutionClock = 0; this.resolutionFrames = 0;
   }
   private bindHud(root: HTMLElement): void {
-    root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => this.editor.setEditing(!root.classList.contains('hud-editing')));
+    root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); this.editor.setEditing(true); });
     root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
     root.querySelector<HTMLButtonElement>('#flash')?.addEventListener('pointerdown', () => this.grenades.throw(this.camera, true));
     root.querySelector<HTMLElement>('#weapon-next')?.addEventListener('click', () => {
@@ -144,7 +144,7 @@ export class GameEngine {
     root.querySelector<HTMLInputElement>('#auto-fire')?.addEventListener('change', event => {
       this.settings.autoFire = (event.target as HTMLInputElement).checked; saveSettings(this.settings);
     });
-    root.querySelector<HTMLButtonElement>('#deploy')?.addEventListener('click', () => root.querySelector('#menu')?.classList.remove('visible'));
+    root.querySelector<HTMLButtonElement>('#deploy')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); });
     root.querySelector<HTMLButtonElement>('#respawn')?.addEventListener('click', () => {
       if (this.player.alive) return;
       this.player.health = GAME_CONFIG.maxHealth; this.player.alive = true;
@@ -171,8 +171,8 @@ export class GameEngine {
     if (ammo) { const state = this.weapons.ammoState; ammo.textContent = `${state.magazine} / ${state.reserve}`; }
     const timer = root.querySelector<HTMLElement>('#timer');
     if (timer) { const seconds = Math.ceil(this.match.state.timeRemaining); timer.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
-    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.mode.replaceAll('-', ' ').toUpperCase();
-    const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = this.match.state.mode.replaceAll('-', ' ').toUpperCase();
+    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.(mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
+    const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = (this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
     const weapon = root.querySelector<HTMLElement>('#weapon-next'); if (weapon?.firstChild) weapon.firstChild.textContent = this.weapons.definition.label;
     root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55);
   }

@@ -5,7 +5,7 @@ signal time_changed(seconds: int)
 signal bomb_state_changed(state: String,seconds: int)
 signal round_finished(winner: String,rounds_a: int,rounds_b: int)
 const MODES=["team_deathmatch","demolition","free_for_all","capture","arms_race","sniper_duel","hardcore","training"]
-const MAPS=["shlyuz","harbor","desert","snow","rooftops","factory","night_dock","range","bunker"]
+const MAPS=["shlyuz","harbor","desert","snow","rooftops","factory","night_dock","range","bunker","oil_rig","monastery","station","jungle","dam","cyber_lab","old_town","airport","chemical","stadium","sawmill","citadel"]
 var mode="team_deathmatch"
 var map="shlyuz"
 var seconds=300

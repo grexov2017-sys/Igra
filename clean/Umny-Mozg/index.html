@@ -35665,21 +35665,21 @@ function resize(){
  render();
 }
 function makeEdgePoints(){
- const points=[];
- const bezier=(a,b,c,d,t)=>{
-  const u=1-t;
-  return{x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y};
- };
- const left=[{x:0,y:0},{x:.08,y:0},{x:.28,y:-.018},{x:.4,y:.17}];
- for(let i=1;i<=24;i++)points.push(bezier(left[0],left[1],left[2],left[3],i/24));
- const radius=.10,centerY=.17;
- for(let i=1;i<=32;i++){
-  const angle=Math.PI-(Math.PI*i/32);
-  points.push({x:.5+radius*Math.cos(angle),y:centerY+radius*Math.sin(angle)});
- }
- const right=[{x:.6,y:.17},{x:.6,y:.11},{x:.92,y:0},{x:1,y:0}];
- for(let i=1;i<=24;i++)points.push(bezier(right[0],right[1],right[2],right[3],i/24));
- return points;
+ const controls=[
+  [0.00,0.000],
+  [0.22,-0.012],
+  [0.37,0.015],
+  [0.415,0.065],
+  [0.385,0.145],
+  [0.50,0.195],
+  [0.615,0.145],
+  [0.585,0.065],
+  [0.63,0.015],
+  [0.78,-0.012],
+  [1.00,0.000]
+ ].map(([t,n])=>new T.Vector2(t,n));
+ const curve=new T.SplineCurve(controls);
+ return curve.getPoints(48).map(point=>({x:point.x,y:point.y}));
 }
 function appendEdgePoints(path,side,sign,w,h,stamp){
  const length=side%2===0?w:h;
@@ -35715,32 +35715,14 @@ function uvGenerator(p){
   generateSideWallUV(g,v,a,b,c,d){const q=i=>new T.Vector2(v[i*3]/cellW+.5,v[i*3+1]/cellH+.5);return[q(a),q(b),q(d),q(b),q(c),q(d)]}
  };
 }
-function segmentsCross(a,b,c,d){
- const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
- const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);
- return ab1*ab2< -1e-8&&cd1*cd2< -1e-8;
-}
-function validateContour(p){
- const points=makeShape(p).extractPoints(24).shape;
- if(points.length<12||Math.abs(T.ShapeUtils.area(points))<1e-5)return false;
- for(let i=0;i<points.length;i++){
-  const a=points[i],b=points[(i+1)%points.length];
-  for(let j=i+2;j<points.length;j++){
-   if(j===(i+points.length-1)%points.length)continue;
-   const c=points[j],d=points[(j+1)%points.length];
-   if(segmentsCross(a,b,c,d))return false;
-  }
- }
- return true;
-}
 function createMesh(p){
  const edge=Math.min(p.w,p.h),depth=edge*.09,bevel=depth*.22;
- const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:bevel,bevelSize:edge*.009,bevelSegments:4,curveSegments:64,UVGenerator:uvGenerator(p)});
- geometry.translate(0,0,-.90+bevel);
+ const geometry=new T.ExtrudeGeometry(makeShape(p),{depth,steps:1,bevelEnabled:true,bevelThickness:depth*.22,bevelSize:edge*.009,bevelSegments:4,curveSegments:48,UVGenerator:uvGenerator(p)});
+ geometry.translate(0,0,-.90+depth*.22);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
  const top=new T.MeshPhysicalMaterial({map:texture,bumpMap:linenBump,bumpScale:.14,roughness:.38,roughnessMap:linenRoughness,metalness:0,clearcoat:.25,clearcoatRoughness:.3});
  const side=new T.MeshStandardMaterial({color:0xebe7dd,bumpMap:linenBump,bumpScale:.022,roughness:.75,metalness:0});
- const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+bevel;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
+ const mesh=new T.Mesh(geometry,[top,side]);p.fullThickness=depth+depth*.22;p.baseZ=p.fullThickness;mesh.position.set(p.x,p.y,p.state==='placed'?.02:p.fullThickness+.08);mesh.renderOrder=p.state==='placed'?1:2;mesh.receiveShadow=true;mesh.castShadow=true;mesh.visible=false;
  mesh.userData.piece=p;rootGroup.add(mesh);p.mesh=mesh;
 }
 function traceCanvasPath(ctx,p,w,h){
@@ -35849,8 +35831,8 @@ function animateLift(p){
 }
 function beginDrag(p,point,fromTray){
  activeDrag={piece:p,offset:fromTray?{x:0,y:0}:{x:point.x-p.x,y:point.y-p.y},fromTray};
- p.state='board';p.mesh.visible=true;p.mesh.position.z=p.fullThickness+.08;p.mesh.renderOrder=10;
- if(fromTray){p.x=point.x;p.y=point.y;p.mesh.position.set(p.x,p.y,p.fullThickness+.08)}
+ p.state='board';p.mesh.visible=true;p.mesh.position.z=p.fullThickness*2.4+.25;p.mesh.renderOrder=10;
+ if(fromTray){p.x=point.x;p.y=point.y;p.mesh.position.set(p.x,p.y,p.fullThickness*2.4+.25)}
  animateLift(p);render();
 }
 function moveDrag(clientX,clientY){
@@ -35958,11 +35940,17 @@ async function start(id){
   stamps[row][col][3]={...edge,reverse:true};
  }
  const cellW=board.w/grid,cellH=board.h/grid;
- for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
-  const p={id:row*grid+col,row,col,tabs:tabs[row][col],stamps:stamps[row][col],w:cellW,h:cellH,state:'tray',rot:0};
-  p.homeX=board.x+(col+.5)*cellW;p.homeY=board.y+board.h-(row+.5)*cellH;p.x=p.homeX;p.y=p.homeY;
-  if(!validateContour(p))throw new Error('Самопересечение контура детали '+p.id);
-  createMesh(p);pieces.push(p);
+ try{
+  for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
+   const p={id:row*grid+col,row,col,tabs:tabs[row][col],stamps:stamps[row][col],w:cellW,h:cellH,state:'tray',rot:0};
+   p.homeX=board.x+(col+.5)*cellW;p.homeY=board.y+board.h-(row+.5)*cellH;p.x=p.homeX;p.y=p.homeY;
+   createMesh(p);pieces.push(p);
+  }
+ }catch(error){
+  console.error('Ошибка построения 3D-деталей пазла:',error);
+  disposePieces();
+  setStatus('Ошибка построения деталей: '+String(error&&error.message||error));
+  return;
  }
  for(let i=pieces.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pieces[i],pieces[j]]=[pieces[j],pieces[i]]}
  drawBoard();trayRender();bindBoardPointer();

@@ -57,8 +57,8 @@ func _build() -> void:
     viewport.add_child(key)
     var fill := OmniLight3D.new()
     fill.position = Vector3(-2,1.2,1.5)
-    fill.light_energy = 2.0
-    fill.omni_range = 8
+    fill.light_energy = 0.8
+    fill.omni_range = 6
     viewport.add_child(fill)
     var panel := PanelContainer.new()
     panel.anchor_top = 1.0

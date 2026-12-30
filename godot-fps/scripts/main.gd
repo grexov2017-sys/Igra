@@ -15,6 +15,14 @@ const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
 const Mastery=preload("res://scripts/core/MasterySystem.gd")
 const Glory=preload("res://scripts/core/GloryRoadSystem.gd")
+const Multiplayer=preload("res://scripts/core/MultiplayerMatchManager.gd")
+const Clans=preload("res://scripts/core/ClanAndLeaderboardSystem.gd")
+const Killcam=preload("res://scripts/core/KillcamRecorder.gd")
+const Weather=preload("res://scripts/world/WeatherSystem.gd")
+const Raid=preload("res://scripts/world/ShlyuzOpenWorld.gd")
+const Blueprints=preload("res://scripts/weapons/BlueprintAndWeaponCosmetics.gd")
+const SquadVoice=preload("res://scripts/audio/SquadVoiceAdapter.gd")
+const BattlePass=preload("res://scripts/ui/BattlePassMenu.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
@@ -61,6 +69,33 @@ func _ready() -> void:
     var streak_system = streak_script.new()
     streak_system.name = "KillstreakSystem"
     add_child(streak_system)
+    var multiplayer := Multiplayer.new()
+    multiplayer.name = "MultiplayerMatchManager"
+    add_child(multiplayer)
+    multiplayer.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz","local-"+str(Time.get_ticks_msec()))
+    multiplayer.join_5v5("shlyuz-public")
+    multiplayer.offline_fallback.connect(func(): push_warning("Realtime offline: use local bot match fallback."))
+    var clans := Clans.new()
+    clans.name = "ClanAndLeaderboardSystem"
+    add_child(clans)
+    var killcam := Killcam.new()
+    killcam.name = "KillcamRecorder"
+    add_child(killcam)
+    var weather := Weather.new()
+    weather.name = "WeatherSystem"
+    add_child(weather)
+    var raid := Raid.new()
+    raid.name = "ShlyuzOpenWorld"
+    add_child(raid)
+    var blueprints := Blueprints.new()
+    blueprints.name = "Blueprints"
+    add_child(blueprints)
+    var voice := SquadVoice.new()
+    voice.name = "SquadVoiceAdapter"
+    add_child(voice)
+    var battle_pass := BattlePass.new()
+    battle_pass.name = "BattlePassMenu"
+    add_child(battle_pass)
     var player: BlackTidePlayer=Player.new()
     var capsule=CapsuleShape3D.new()
     capsule.radius=0.42
@@ -74,7 +109,11 @@ func _ready() -> void:
     player.add_child(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
-    player.weapon.kill_confirmed.connect(func(_target): streak_system.register_kill())
+    player.weapon.kill_confirmed.connect(func(_target):
+        streak_system.register_kill()
+        killcam.record_elimination(player,str(_target))
+        multiplayer.publish_killstreak("kill")
+    )
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"
     add_child(vehicles)
@@ -85,6 +124,14 @@ func _ready() -> void:
     hud.setup(player,get_node("GameManager"),get_node("StoreSystem"),vehicles)
     await get_tree().process_frame
     _spawn_trees()
+    var transform_timer := Timer.new()
+    transform_timer.wait_time = 0.1
+    transform_timer.timeout.connect(func():
+        multiplayer.publish_transform(player.global_position,player.rotation.y)
+        killcam.record_frame(player)
+    )
+    add_child(transform_timer)
+    transform_timer.start()
     for i in range(4):
         var bot=Bot.new()
         bot.name="Bot_%02d"%i

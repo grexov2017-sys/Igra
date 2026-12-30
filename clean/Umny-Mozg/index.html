@@ -35703,7 +35703,7 @@ function createMesh(p){
  const top=new T.MeshStandardMaterial({map:texture,roughness:.43,metalness:0});
  const side=new T.MeshStandardMaterial({color:0xb68b58,roughness:.78});
  const mesh=new T.Mesh(geometry,[top,side]);
- mesh.position.set(p.x,p.y,0);mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false;
+ mesh.position.set(p.x,p.y,0);mesh.receiveShadow=false;mesh.castShadow=true;mesh.visible=false;
  mesh.userData.piece=p;rootGroup.add(mesh);p.mesh=mesh;
 }
 function traceCanvasPath(ctx,p,w,h){
@@ -35723,12 +35723,42 @@ function trayRender(){
  $('pz-tray-title').textContent='Детали · '+pieces.filter(p=>p.state!=='placed').length;
  waiting.forEach(p=>{
   const button=document.createElement('button');button.type='button';button.className='pz-tray-item';button.dataset.piece=String(p.id);button.setAttribute('aria-label','Перетащить деталь '+(p.id+1));
-  const canvas=document.createElement('canvas');canvas.width=112;canvas.height=112;
-  const ctx=canvas.getContext('2d');ctx.translate(8,8);
-  const w=96,h=96;traceCanvasPath(ctx,p,w,h);ctx.save();ctx.clip();
+  const canvas=document.createElement('canvas');canvas.width=116;canvas.height=116;
+  const ctx=canvas.getContext('2d');
+  const w=74,h=74;
+  ctx.translate(21,21);
+  traceCanvasPath(ctx,p,w,h);
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.55)';
+  ctx.shadowBlur=8;
+  ctx.shadowOffsetX=0;
+  ctx.shadowOffsetY=4;
+  ctx.fillStyle='#c99a50';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  traceCanvasPath(ctx,p,w,h);
+  ctx.clip();
   const sx=p.col*image.width/grid,sy=p.row*image.height/grid,sw=image.width/grid,sh=image.height/grid;
   ctx.drawImage(image,-p.col*w,-p.row*h,grid*w,grid*h);
-  ctx.restore();ctx.strokeStyle='#ffe1a0';ctx.lineWidth=1.5;traceCanvasPath(ctx,p,w,h);ctx.stroke();
+  ctx.restore();
+  traceCanvasPath(ctx,p,w,h);
+  ctx.lineJoin='round';
+  ctx.lineWidth=3.2;
+  ctx.strokeStyle='rgba(92,54,17,0.92)';
+  ctx.stroke();
+  traceCanvasPath(ctx,p,w,h);
+  ctx.lineWidth=1.8;
+  const bevel=ctx.createLinearGradient(0,0,w,h);
+  bevel.addColorStop(0,'rgba(255,244,190,0.98)');
+  bevel.addColorStop(0.42,'rgba(255,224,145,0.82)');
+  bevel.addColorStop(1,'rgba(112,70,25,0.96)');
+  ctx.strokeStyle=bevel;
+  ctx.stroke();
+  traceCanvasPath(ctx,p,w,h);
+  ctx.lineWidth=0.8;
+  ctx.strokeStyle='rgba(255,250,220,0.72)';
+  ctx.stroke();
   button.append(canvas);tray.append(button);
  });
 }

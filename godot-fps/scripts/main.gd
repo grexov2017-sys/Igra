@@ -12,6 +12,7 @@ const Bot=preload("res://scripts/ai/BotAI.gd")
 const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
+const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
 func _ready() -> void:
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
@@ -20,6 +21,9 @@ func _ready() -> void:
         var node=pair[0].new()
         node.name=pair[1]
         add_child(node)
+    var grenade_system=Grenades.new()
+    grenade_system.name="GrenadeArsenal"
+    add_child(grenade_system)
     var map_id="shlyuz"
     if map_id=="shlyuz":
         var osm=OSM.new()

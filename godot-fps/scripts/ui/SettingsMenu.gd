@@ -13,6 +13,7 @@ var locale := "ru"
 func _ready() -> void:
     layer = 120
     _load_settings()
+    BlackTideLocalization.set_language(str(config.get_value("language","ui","ru")))
     _build()
     visible = false
 
@@ -147,13 +148,13 @@ func _build_account_tab() -> void:
 
 func _label(parent: Control, text_value: String) -> void:
     var label := Label.new()
-    label.text = text_value
+    label.text = BlackTideLocalization.tr(text_value)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(label)
 
 func _button(parent: Control, text_value: String, action: Callable) -> Button:
     var button := Button.new()
-    button.text = text_value
+    button.text = BlackTideLocalization.tr(text_value)
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.08, 0.15, 0.21, 0.94)
@@ -224,6 +225,7 @@ func _set_choice(key: String, value) -> void:
     var section := "language" if key in ["ui_language","voice_language"] else "media"
     var actual_key := "ui" if key == "ui_language" else ("voice" if key == "voice_language" else key)
     config.set_value(section, actual_key, int(value) if key == "fps" else value)
+    if key == "ui_language": BlackTideLocalization.set_language(str(value))
     _save()
     if key == "voice_language":
         var radio := get_node_or_null("/root/BlackTide/RadioVoiceManager")

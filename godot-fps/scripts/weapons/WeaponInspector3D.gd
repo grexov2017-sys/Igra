@@ -88,13 +88,21 @@ func _build() -> void:
     zoom_in.text = "+"
     zoom_in.pressed.connect(func(): _zoom(-0.25))
     row.add_child(zoom_in)
+    var optic4 := Button.new()
+    optic4.text = "4X"
+    optic4.pressed.connect(func(): camera_distance = 1.65; camera.position.z = camera_distance)
+    row.add_child(optic4)
+    var optic8 := Button.new()
+    optic8.text = "8X"
+    optic8.pressed.connect(func(): camera_distance = 1.2; camera.position.z = camera_distance)
+    row.add_child(optic8)
     studio.gui_input.connect(_on_viewport_input)
 func show_weapon(weapon_id: String) -> void:
     var data := Catalog.get_weapon(weapon_id)
     if data.is_empty(): return
     selected_id = weapon_id
     if is_instance_valid(weapon_model): weapon_model.queue_free()
-    weapon_model = _procedural_weapon()
+    weapon_model = BlackTideProceduralWeaponBuilder.build(data, int(data.get("skin_index",0)))
     var loader := get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var candidate := loader.instantiate_model_or_fallback("assault_rifle")

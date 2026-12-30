@@ -93,6 +93,8 @@ func _build() -> void:
     _button(row,"GPS",func(): gps.set_full_screen(not gps.full_screen))
     _button(row,"RU/EN",func(): _language())
     _button(row,"CASE",func(): _case())
+    _button(row,"GRENADE",func(): _throw_grenade())
+    _button(row,"C4",func(): _detonate_c4())
     _button(row,"ARSENAL",func(): _open_arsenal())
     _button(row,"⚙",func(): _open_settings())
     gps=BlackTideGPS.new()
@@ -152,6 +154,16 @@ func _button(row: HBoxContainer,label: String,action: Callable) -> void:
     _style_button(b)
     b.pressed.connect(action)
     row.add_child(b)
+func _throw_grenade() -> void:
+    var arsenal=get_node_or_null("/root/BlackTide/GrenadeArsenal")
+    if arsenal:
+        arsenal.throw_item("M67-T",player.camera.global_position, -player.camera.global_transform.basis.z, 13.0)
+        message.text="GRENADE OUT"
+func _detonate_c4() -> void:
+    var arsenal=get_node_or_null("/root/BlackTide/GrenadeArsenal")
+    if arsenal:
+        arsenal.detonate_c4()
+        message.text="C4 DETONATED"
 func _open_settings() -> void:
     settings_menu.open_for(player)
 func _open_arsenal() -> void:

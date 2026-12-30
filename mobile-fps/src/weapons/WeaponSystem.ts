@@ -72,7 +72,7 @@ export class WeaponSystem {
       add(new THREE.BoxGeometry(.24, .12, .3), polymer, 0, -.02, -.36);
       rail(0, .11, -.12, .74);
       add(new THREE.BoxGeometry(.22, .055, .12), metal, 0, .17, -.22);
-      if (sniper) {
+      if (sniper || this.optic==='4x') {
         add(new THREE.CylinderGeometry(.09, .09, .34, 20), metal, 0, .27, -.23).rotation.x = Math.PI / 2;
         add(new THREE.CylinderGeometry(.073, .073, .018, 20), lens, 0, .27, -.405).rotation.x = Math.PI / 2;
         add(new THREE.CylinderGeometry(.073, .073, .018, 20), lens, 0, .27, -.055).rotation.x = Math.PI / 2;

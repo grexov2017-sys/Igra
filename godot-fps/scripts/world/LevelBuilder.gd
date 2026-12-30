@@ -9,13 +9,10 @@ func build(map_id: String) -> void:
         _box("ShlyuzGround",Vector3(0,-1.0,0),Vector3(2400,2,2100),Color(0.22,0.27,0.23),true)
         return
     _box("Ground",Vector3(0,-0.6,0),Vector3(220,1,220),palette[0],true)
-    if false:
-        pass
-    else:
-        for z in range(5):
-            for x in range(5):
-                var h=rng.randf_range(6,18)
-                _building(Vector3(-76+x*38,h/2,-76+z*38),Vector3(20,h,18),palette[1],5)
+    for z in range(5):
+        for x in range(5):
+            var h=rng.randf_range(6,18)
+            _building(Vector3(-76+x*38,h/2,-76+z*38),Vector3(20,h,18),palette[1],5)
     if map_id=="harbor" or map_id=="night_dock":
         _box("HarborWater",Vector3(0,-0.35,-92),Vector3(220,0.25,30),Color(0.08,0.25,0.34),false)
         for i in range(8): _box("Container",Vector3(-82+i*23,2.4,15),Vector3(19,4.8,8),Color(0.27,0.36,0.38),true)

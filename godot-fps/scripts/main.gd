@@ -8,7 +8,7 @@ const Match=preload("res://scripts/core/GameManager.gd")
 const Store=preload("res://scripts/store/StoreSystem.gd")
 const Vehicles=preload("res://scripts/vehicles/VehicleManager.gd")
 const Bot=preload("res://scripts/ai/BotAI.gd")
-const OSM=preload("res://scripts/world/ShlyuzOSMBuilder.gd")
+const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 func _ready() -> void:

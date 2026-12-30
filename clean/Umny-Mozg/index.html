@@ -35685,7 +35685,8 @@ function appendEdgePoints(path,side,sign,w,h,stamp){
  const length=side%2===0?w:h;
  let points=stamp&&stamp.points?stamp.points:[{x:0,y:0},{x:1,y:0}];
  if(side===2||side===3)points=points.slice().reverse();
- for(const point of points){
+ for(let i=1;i<points.length;i++){
+  const point=points[i];
   const along=point.x*length,normal=point.y*length*sign;
   let x,y;
   if(side===0){x=-w/2+along;y=h/2+normal}

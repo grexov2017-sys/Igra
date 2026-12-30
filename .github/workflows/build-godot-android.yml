@@ -129,6 +129,17 @@ jobs:
             echo "Godot script import reported errors"
             exit 1
           fi
+      - name: Run boot-to-lobby startup smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --quit-after 900 2>&1 | tee "$RUNNER_TEMP/godot-startup-smoke.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-startup-smoke.log"; then
+            echo "BLACK TIDE startup runtime reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE BOOT: MAIN_SCENE_LOADED" "$RUNNER_TEMP/godot-startup-smoke.log"
+          grep -q "BLACK TIDE MAIN READY" "$RUNNER_TEMP/godot-startup-smoke.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

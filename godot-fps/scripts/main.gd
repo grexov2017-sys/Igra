@@ -219,6 +219,7 @@ func _environment() -> void:
     env.ssao_intensity=2.2
     env.ssao_radius=1.5
     world.environment=env
+    world.add_to_group("world_environment")
     add_child(world)
     var sun=DirectionalLight3D.new()
     sun.rotation_degrees=Vector3(-48,-32,0)

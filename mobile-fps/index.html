@@ -5,12 +5,13 @@
   <section id="menu" class="menu visible"><div class="menu-panel">
     <div class="eyebrow">ОТРЯД СПЕЦИАЛЬНЫХ ОПЕРАЦИЙ</div><h1>BLACK TIDE</h1><p>ЗОНА ВЫСАДКИ 04 · ПОРТОВЫЙ ТЕРМИНАЛ</p>
     <button id="deploy" class="deploy">В БОЙ</button>
-    <button id="mode" class="menu-button">РЕЖИМ: <span id="mode-menu-label">КОМАНДНЫЙ БОЙ</span></button>
+    <button id="arsenal-open" class="menu-button">АРСЕНАЛ</button><button id="mode" class="menu-button">РЕЖИМ: <span id="mode-menu-label">КОМАНДНЫЙ БОЙ</span></button>
     <button id="edit-hud" class="menu-button">НАСТРОЙКА КНОПОК</button>
     <label class="setting">ГРАФИКА <select id="graphics"><option value="low">НИЗКАЯ</option><option value="medium">СРЕДНЯЯ</option><option value="ultra">УЛЬТРА</option></select></label>
     <label class="setting">ЧУВСТВИТЕЛЬНОСТЬ <input id="sensitivity" type="range" min="0.5" max="2" step="0.05" value="1"></label>
     <label class="setting">АВТОСТРЕЛЬБА <input id="auto-fire" type="checkbox"></label>
   </div></section>
+  <section id="arsenal-panel" class="arsenal-panel"><div class="arsenal-card"><button id="arsenal-close" class="arsenal-close">НАЗАД</button><div class="eyebrow">ПОДГОТОВКА К ОПЕРАЦИИ</div><h2>АРСЕНАЛ</h2><p>ВЫБЕРИТЕ СНАРЯЖЕНИЕ · МОДЕЛЬ ОРУЖИЯ ОТОБРАЖАЕТСЯ В 3D</p><div class="arsenal-grid"><button class="menu-button" data-weapon="ar17">AR-17 · АВТОМАТ</button><button class="menu-button" data-weapon="sr50">SR-50 · СНАЙПЕРСКАЯ</button><button class="menu-button" data-weapon="pistol9">PX-9 · ПИСТОЛЕТ</button><button class="menu-button" data-weapon="combat-knife">M9 · НОЖ</button><button class="menu-button" data-weapon="frag">M67 · ОСКОЛОЧНАЯ</button><button class="menu-button" data-weapon="flash">M84 · СВЕТОШУМОВАЯ</button></div><div class="arsenal-selected" id="arsenal-selected">ВЫБРАНО: AR-17</div></div></section>
   <div id="hud">
     <div class="brand">BLACK TIDE <span>/ ЗОНА 04</span></div>
     <div class="mission"><span id="mode-label">КОМАНДНЫЙ БОЙ</span> · <span id="timer">10:00</span> · <span id="score">0 : 0</span></div>

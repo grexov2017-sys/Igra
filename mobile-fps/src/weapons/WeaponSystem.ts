@@ -28,7 +28,7 @@ export class WeaponSystem {
   private magazineDetached = false;
   private readonly droppedMagazines: DroppedMagazine[] = [];
   private damageMultiplier = 1;
-  private readonly baseFov = this.camera instanceof THREE.PerspectiveCamera ? this.camera.fov : 72;
+  private readonly baseFov: number;
   private optic: 'standard'|'red-dot'|'4x'='standard';
   private barrel: 'standard'|'suppressor'='standard';
   private skin: 'black'|'desert'|'urban'|'gold'='black';
@@ -36,6 +36,7 @@ export class WeaponSystem {
   setDamageMultiplier(value:number):void{this.damageMultiplier=THREE.MathUtils.clamp(value,.1,4);}
 
   constructor(private readonly camera: THREE.Camera, private readonly scene: THREE.Scene) {
+    this.baseFov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 72;
     for (const weapon of Object.values(WEAPONS)) this.ammo.set(weapon.id, { magazine: weapon.magazine, reserve: weapon.reserve });
     this.projectilePool = new ObjectPool<Projectile>(() => {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffc28b }));

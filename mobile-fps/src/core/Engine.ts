@@ -40,6 +40,10 @@ export class GameEngine {
   private pitch = -0.06;
   private verticalVelocity = 0;
   private disposed = false;
+  private kills = 0;
+  private deaths = 0;
+  private xp = Number(localStorage.getItem('black_tide_xp') ?? 0);
+  private scoreboardOpen = false;
   private grenadeWasDown = false;
   private resolutionClock = 0;
   private resolutionFrames = 0;
@@ -130,6 +134,32 @@ export class GameEngine {
     if (Math.abs(next - current) > 0.01) { this.renderer.setPixelRatio(next); this.renderer.setSize(this.renderer.domElement.clientWidth, this.renderer.domElement.clientHeight); this.composer.setSize(this.renderer.domElement.clientWidth, this.renderer.domElement.clientHeight); }
     this.resolutionClock = 0; this.resolutionFrames = 0;
   }
+  private addExperience(amount: number): void {
+    this.xp += amount; localStorage.setItem('black_tide_xp', String(this.xp));
+  }
+  private updateScoreboard(root: HTMLElement): void {
+    const body = root.querySelector<HTMLElement>('#scoreboard-body');
+    if (!body) return;
+    const rows = [{ name: 'ВЫ', score: this.kills, kills: this.kills, deaths: this.deaths, player: true },
+      ...this.bots.bots.map(bot => ({ name: bot.id.replace('bot-', '').toUpperCase(), score: bot.alive ? Math.round(bot.health / 10) : 0, kills: 0, deaths: bot.alive ? 0 : 1, player: false }))];
+    body.innerHTML = rows.map(row => `<div class="score-row${row.player ? ' player' : ''}"><span>${row.name}</span><span>${row.score}</span><span>${row.kills}</span><span>${row.deaths}</span></div>`).join('');
+  }
+  private drawRadar(root: HTMLElement): void {
+    const canvas = root.querySelector<HTMLCanvasElement>('#radar'),ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const size = canvas.width,center = size/2,range = 62,scale = center/range;
+    ctx.clearRect(0,0,size,size);ctx.save();ctx.beginPath();ctx.arc(center,center,center-2,0,Math.PI*2);ctx.clip();
+    ctx.fillStyle='rgba(8,24,31,.88)';ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle='rgba(175,205,202,.22)';ctx.lineWidth=1;
+    for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(center,center,center*i/3,0,Math.PI*2);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(center,0);ctx.lineTo(center,size);ctx.moveTo(0,center);ctx.lineTo(size,center);ctx.stroke();
+    const point=(x:number,z:number,color:string,label?:string):void=>{const dx=(x-this.camera.position.x)*scale,dz=(z-this.camera.position.z)*scale;if(Math.hypot(dx,dz)>center-5)return;ctx.fillStyle=color;ctx.beginPath();ctx.arc(center+dx,center+dz,label?4:3,0,Math.PI*2);ctx.fill();if(label){ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.fillText(label,center+dx+5,center+dz+3);}};
+    point(-42,-36,'#e7b46f','A');point(42,-36,'#e7b46f','B');
+    for(const bot of this.bots.bots)if(bot.alive)point(bot.root.position.x,bot.root.position.z,bot.team===this.player.team?'#69d6a0':'#ed6b60');
+    ctx.save();ctx.translate(center,center);ctx.rotate(-this.yaw);ctx.fillStyle='#f6f2d9';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();ctx.restore();
+    const level=Math.floor(this.xp/500)+1,rank=level>=20?'КАПИТАН':level>=10?'СЕРЖАНТ':level>=5?'ЕФРЕЙТОР':'РЯДОВОЙ';
+    const rankNode=root.querySelector<HTMLElement>('#rank');if(rankNode)rankNode.textContent=`${rank} · УР. ${level} · ${this.xp} XP`;
+  }
   private bindHud(root: HTMLElement): void {
     root.querySelector<HTMLButtonElement>('#edit-hud')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); this.editor.setEditing(true); });
     root.querySelector<HTMLButtonElement>('#inspect')?.addEventListener('click', () => this.weapons.inspect());
@@ -156,6 +186,13 @@ export class GameEngine {
       this.settings.autoFire = (event.target as HTMLInputElement).checked; saveSettings(this.settings);
     });
     root.querySelector<HTMLButtonElement>('#deploy')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); });
+    const onScoreKey = (event: KeyboardEvent): void => {
+      if (event.code !== 'Tab') return;
+      event.preventDefault(); this.scoreboardOpen = !this.scoreboardOpen;
+      root.querySelector('#scoreboard')?.classList.toggle('visible', this.scoreboardOpen);
+      if (this.scoreboardOpen) this.updateScoreboard(root);
+    };
+    document.addEventListener('keydown', onScoreKey); this.unsubscribe.push(() => document.removeEventListener('keydown', onScoreKey));
     root.querySelector<HTMLButtonElement>('#respawn')?.addEventListener('click', () => {
       if (this.player.alive) return;
       this.player.health = GAME_CONFIG.maxHealth; this.player.alive = true;
@@ -170,11 +207,13 @@ export class GameEngine {
     }));
     this.unsubscribe.push(gameEvents.on('combat:elimination', event => {
       const score = root.querySelector<HTMLElement>('#score'); if (score) score.textContent = `${this.match.state.scores.alpha} : ${this.match.state.scores.bravo}`;
-      if (event.targetId === 'player') root.querySelector<HTMLElement>('#respawn')?.classList.add('visible');
+      if (event.source === 'player' && event.targetId !== 'player') { this.kills++; this.addExperience(100); }
+      if (event.targetId === 'player') { this.deaths++; root.querySelector<HTMLElement>('#respawn')?.classList.add('visible'); }
     }));
     this.unsubscribe.push(gameEvents.on('match:ended', event => {
+      if (event.winner === this.player.team) this.addExperience(250);
       const result = root.querySelector<HTMLElement>('#result');
-      if (result) { result.textContent = event.winner === 'draw' ? 'DRAW' : `${event.winner.toUpperCase()} VICTORY`; result.classList.add('visible'); }
+      if (result) { result.textContent = event.winner === 'draw' ? 'НИЧЬЯ' : event.winner === 'alpha' ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'; result.classList.add('visible'); }
     }));
   }
   private updateHud(root: HTMLElement): void {
@@ -185,7 +224,7 @@ export class GameEngine {
     const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ';
     const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = (this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
     const weapon = root.querySelector<HTMLElement>('#weapon-next'); if (weapon?.firstChild) weapon.firstChild.textContent = this.weapons.definition.label;
-    root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55);
+    root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55); this.drawRadar(root); if (this.scoreboardOpen) this.updateScoreboard(root);
   }
   dispose(): void {
     this.disposed = true; cancelAnimationFrame(this.frame); for (const unsubscribe of this.unsubscribe) unsubscribe();

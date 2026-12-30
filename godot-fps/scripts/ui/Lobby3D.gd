@@ -1,6 +1,15 @@
 extends CanvasLayer
 class_name BlackTideLobby
 signal section_selected(section: String)
+const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+var masks: Array[Dictionary] = []
+var gloves: Array[Dictionary] = []
+var weapons: Array[Dictionary] = []
+var mask_index := 0
+var glove_index := 0
+var weapon_index := 0
+var vest_index := 0
 var viewport: SubViewport
 var operator: Node3D
 var dragging := false
@@ -10,8 +19,12 @@ var info: Label
 
 func _ready() -> void:
     layer = 80
+    masks = GearCatalog.masks()
+    gloves = GearCatalog.gloves()
+    weapons = WeaponCatalog.all()
     _build_scene()
     _build_ui()
+    _refresh_loadout()
 
 func _build_scene() -> void:
     var root := Control.new()
@@ -112,6 +125,17 @@ func _build_ui() -> void:
     _menu_button(menu,"ПУТЬ К СЛАВЕ","glory")
     _menu_button(menu,"МАГАЗИН И КЕЙСЫ","store")
     _menu_button(menu,"НАСТРОЙКИ","settings")
+    var gear_row := HBoxContainer.new()
+    gear_row.anchor_left = 0.035
+    gear_row.anchor_top = 0.72
+    gear_row.anchor_right = 0.68
+    gear_row.anchor_bottom = 0.88
+    gear_row.add_theme_constant_override("separation",8)
+    add_child(gear_row)
+    _cycle_button(gear_row,"МАСКА", "mask")
+    _cycle_button(gear_row,"БРОНЯ", "vest")
+    _cycle_button(gear_row,"ПЕРЧАТКИ", "glove")
+    _cycle_button(gear_row,"ОРУЖИЕ", "weapon")
     var footer := Label.new()
     footer.anchor_left = 0.035
     footer.anchor_top = 0.91
@@ -147,3 +171,35 @@ func _on_studio_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and dragging:
         yaw += event.relative.x*0.012
         operator.rotation.y = yaw
+
+func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
+    var button := Button.new()
+    button.text = caption + "  ‹ / ›"
+    button.custom_minimum_size = Vector2(130,48)
+    button.pressed.connect(func(): _cycle_loadout(kind))
+    parent.add_child(button)
+
+func _cycle_loadout(kind: String) -> void:
+    match kind:
+        "mask":
+            mask_index = (mask_index + 1) % maxi(1,masks.size())
+        "glove":
+            glove_index = (glove_index + 1) % maxi(1,gloves.size())
+        "weapon":
+            weapon_index = (weapon_index + 1) % maxi(1,weapons.size())
+        "vest":
+            vest_index = (vest_index + 1) % 8
+    _refresh_loadout()
+
+func _refresh_loadout() -> void:
+    if masks.is_empty() or gloves.is_empty() or weapons.is_empty():
+        return
+    var mask: Dictionary = masks[mask_index]
+    var glove: Dictionary = gloves[glove_index]
+    var weapon: Dictionary = weapons[weapon_index]
+    info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  БРОНЕЖИЛЕТ BT-V%02d\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s" % [str(mask.get("name","Маска")),vest_index+1,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01")))]
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state:
+        state.unlock_item("masks",str(mask.get("id","")))
+        state.unlock_item("gloves",str(glove.get("id","")))
+        state.unlock_item("weapons",str(weapon.get("id","")))

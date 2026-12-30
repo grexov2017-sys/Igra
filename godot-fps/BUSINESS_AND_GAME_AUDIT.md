@@ -75,6 +75,8 @@ Rewarded Ads: только добровольные показы после ма
 
 ## 6. Store readiness и юридические блокеры
 
+**Актуальная проверка API на 30.12.2026:** Google Play с 31 августа 2026 требует для новых мобильных приложений и обновлений Android 16 / API 36 или выше. Поэтому Play-профили должны использовать API 36; RuStore-профиль отдельно сохраняет запрошенный target SDK 34. Перед подачей повторно сверить требования выбранной площадки и SDK. Источник: [Google Play target API requirements](https://developer.android.com/google/play/requirements/target-sdk).
+
 Текущие адаптеры — интерфейс и sandbox fallback. Они не являются RuStore Pay, Google Play Billing v6, Play Games Services или HMS SDK. Для production нужны официальные нативные плагины, merchant accounts, тестовые товары, подпись, server-side purchase validation и обработка refund/revocation.
 
 До релиза подготовить настоящие документы: Privacy Policy, Terms of Service, возрастная классификация и описание обработки микрофона, сетевых идентификаторов, crash logs и платёжных событий. Экран в игре — только точка доступа, не замена опубликованным документам. Реализовать account deletion и серверное удаление данных с подтверждением личности, журналом и сроками хранения.

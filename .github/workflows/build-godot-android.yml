@@ -139,7 +139,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path godot-fps --install-android-build-template --quit
+          godot --headless --editor --path godot-fps --install-android-build-template --quit
           test -d godot-fps/android/build
       - name: Export store packages and browser build
         shell: bash

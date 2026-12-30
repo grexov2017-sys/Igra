@@ -39,6 +39,10 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
     manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
     manager.round_finished.connect(_on_round_finished)
+    var streak_system := get_node_or_null("/root/BlackTide/KillstreakSystem")
+    if streak_system:
+        streak_system.tactical_scan.connect(func(positions: Array[Vector3]): gps.set_enemy_positions(positions))
+        streak_system.streak_activated.connect(func(_kind: String, text: String): message.text = text)
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.callout.connect(func(t): message.text=t)
 func _build() -> void:

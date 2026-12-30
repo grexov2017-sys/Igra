@@ -10,6 +10,7 @@ const Vehicles=preload("res://scripts/vehicles/VehicleManager.gd")
 const Bot=preload("res://scripts/ai/BotAI.gd")
 const OSM=preload("res://scripts/world/ShlyuzOSMBuilder.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
+const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 func _ready() -> void:
     name="BlackTide"
     _environment()
@@ -35,6 +36,9 @@ func _ready() -> void:
     collision.shape=capsule
     collision.position.y=0.9
     player.add_child(collision)
+    var operator_model=Customizer.new()
+    operator_model.name="OperatorCustomizer"
+    player.add_child(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
     var vehicles=Vehicles.new()

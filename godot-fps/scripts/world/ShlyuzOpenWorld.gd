@@ -37,7 +37,11 @@ func _spawn_loot() -> void:
         collision.size = box.size
         shape.shape = collision
         crate.add_child(shape)
-        crate.position = building.global_position + Vector3(0,0.5,0)
+        var building_center := building.global_position
+        if building.get_child_count() > 0 and building.get_child(0) is MeshInstance3D:
+            var visual := building.get_child(0) as MeshInstance3D
+            building_center = visual.global_transform * visual.get_aabb().get_center()
+        crate.position = building_center + Vector3(0,0.5,0)
         add_child(crate)
         crate.add_to_group("raid_loot")
         crate.set_meta("loot_credits",randi_range(80,240))

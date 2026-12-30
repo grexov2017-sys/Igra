@@ -104,6 +104,7 @@ func _build() -> void:
     _button(row,"CASE",func(): _case())
     _button(row,"GRENADE",func(): _throw_grenade())
     _button(row,"C4",func(): _detonate_c4())
+    _button(row,"СЕРИИ",func(): _open_killstreaks())
     _button(row,"ARSENAL",func(): _open_arsenal())
     _button(row,"МАСТЕРСТВО",func(): _open_mastery())
     _button(row,"ПУТЬ К СЛАВЕ",func(): _open_glory())
@@ -246,3 +247,27 @@ func _case() -> void:
         store.save_local()
         message.text="CASE DEMO: +5 GOLD"
     else: message.text="NOT ENOUGH CREDITS"
+
+func _open_killstreaks() -> void:
+    var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
+    if not streaks:
+        return
+    var dialog := AcceptDialog.new()
+    dialog.title = "БОЕВЫЕ СЕРИИ  /  KILLSTREAKS"
+    var list := VBoxContainer.new()
+    dialog.add_child(list)
+    var status := Label.new()
+    status.text = "Подтверждённые устранения: %d" % int(streaks.kills)
+    list.add_child(status)
+    for entry in [{"id":"radar","label":"РАДАР — 3 устранения"},{"id":"turret","label":"ТУРЕЛЬ — 5 устранений"},{"id":"missile","label":"РАКЕТНЫЙ УДАР — 7 устранений"},{"id":"drone","label":"ДРОН — 9 устранений"}]:
+        var item: Dictionary = entry
+        var button := Button.new()
+        button.text = str(item.label)
+        button.disabled = not streaks.get_available().has(str(item.id))
+        button.pressed.connect(func():
+            if streaks.activate(str(item.id),player):
+                message.text = "СЕРИЯ АКТИВИРОВАНА: " + str(item.label)
+            dialog.hide())
+        list.add_child(button)
+    add_child(dialog)
+    dialog.popup_centered()

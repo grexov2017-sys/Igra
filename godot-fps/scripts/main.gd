@@ -217,7 +217,7 @@ func _environment() -> void:
     env.ambient_light_energy=0.35
     env.glow_enabled=true
     env.glow_intensity=0.12
-    env.ssao_enabled=true
+    env.ssao_enabled=false
     env.ssao_intensity=2.2
     env.ssao_radius=1.5
     world.environment=env

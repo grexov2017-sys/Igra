@@ -242,8 +242,10 @@ static func decorate_vehicle(vehicle: Node3D, vehicle_type: String) -> void:
     var steel := steel_material()
     var count: int = 4 if vehicle_type == "suv" else 2
     for index in range(count):
-        var wheel := _cylinder(vehicle,Vector3(-0.88 if index%2==0 else 0.88,0.0,-1.35 if index<2 else 1.35),0.42 if vehicle_type=="suv" else 0.34,0.24,rubber,32)
-        wheel.rotation.z = PI/2
+        var wheel_position: Vector3 = Vector3(-0.88 if index%2==0 else 0.88,0.0,-1.35 if index<2 else 1.35) if vehicle_type == "suv" else Vector3(0.0,0.0,-0.72 if index == 0 else 0.78)
+        var wheel := _cylinder(vehicle,wheel_position,0.42 if vehicle_type=="suv" else 0.34,0.24,rubber,32)
+        if vehicle_type == "suv": wheel.rotation.z = PI/2
+        else: wheel.rotation.x = PI/2
         for tread in range(12):
             var block := beveled_block(Vector3(0.08,0.035,0.12),steel,0.004)
             block.position = wheel.position + Vector3(0,0.0,float(tread)*0.02-0.11)

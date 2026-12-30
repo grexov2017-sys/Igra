@@ -1,0 +1,97 @@
+extends Node
+class_name BlackTideProgression
+signal wallet_changed(credits: int,gold: int,keys: int,event_tokens: int)
+signal xp_changed(level: int,xp: int,season_xp: int)
+signal contract_completed(contract_id: String)
+signal reward_claimed(reward_id: String)
+const SAVE_PATH := "user://black_tide_progression.json"
+const CONTRACTS := [
+    {"id":"rifle_20","title":"Уничтожить 20 противников из автомата","target":20,"reward":450,"kind":"rifle_kills"},
+    {"id":"headshots_5","title":"Сделать 5 попаданий в голову","target":5,"reward":350,"kind":"headshots"},
+    {"id":"wins_3","title":"Одержать 3 победы","target":3,"reward":700,"kind":"wins"}
+]
+var wallet := {"credits":1200,"gold":50,"case_keys":2,"event_tokens":0}
+var level := 1
+var xp := 0
+var season_xp := 0
+var stats := {"kills":0,"deaths":0,"wins":0,"losses":0,"headshots":0}
+var contract_progress := {"rifle_20":0,"headshots_5":0,"wins_3":0}
+var claimed: Array[String] = []
+var battle_pass_premium := false
+func _ready() -> void:
+    load_progress()
+func add_currency(kind: String,amount: int) -> bool:
+    if not wallet.has(kind) or amount < 0: return false
+    wallet[kind] = int(wallet[kind])+amount
+    _save()
+    wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
+    return true
+func add_match_xp(amount: int) -> void:
+    if amount <= 0: return
+    xp += amount
+    season_xp += amount
+    while xp >= _xp_for_next_level():
+        xp -= _xp_for_next_level()
+        level += 1
+        wallet.gold += 2
+    _save()
+    xp_changed.emit(level,xp,season_xp)
+    wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
+func record_event(kind: String,amount: int=1) -> void:
+    if amount <= 0: return
+    if stats.has(kind): stats[kind] = int(stats[kind])+amount
+    for contract in CONTRACTS:
+        if contract.kind == kind and contract_progress.has(contract.id):
+            var before := int(contract_progress[contract.id])
+            contract_progress[contract.id] = mini(int(contract.target),before+amount)
+            if before < int(contract.target) and int(contract_progress[contract.id]) >= int(contract.target):
+                contract_completed.emit(str(contract.id))
+    _save()
+func claim_contract(contract_id: String) -> bool:
+    for contract in CONTRACTS:
+        if contract.id == contract_id and int(contract_progress[contract_id]) >= int(contract.target) and not claimed.has(contract_id):
+            claimed.append(contract_id)
+            wallet.credits += int(contract.reward)
+            _save()
+            wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
+            reward_claimed.emit(contract_id)
+            return true
+    return false
+func get_contracts() -> Array[Dictionary]:
+    var result: Array[Dictionary] = []
+    for contract in CONTRACTS:
+        var item: Dictionary = contract.duplicate(true)
+        item["progress"] = int(contract_progress[item.id])
+        item["claimed"] = claimed.has(item.id)
+        result.append(item)
+    return result
+func get_kd() -> float:
+    return float(stats.kills)/maxf(1.0,float(stats.deaths))
+func get_win_rate() -> float:
+    return 100.0*float(stats.wins)/maxf(1.0,float(stats.wins+stats.losses))
+func _xp_for_next_level() -> int:
+    return 500+level*125
+func save_progress() -> void:
+    _save()
+func load_progress() -> void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        _save()
+        return
+    var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
+    if file == null: return
+    var parsed = JSON.parse_string(file.get_as_text())
+    if parsed is Dictionary:
+        wallet.merge(parsed.get("wallet",{}),true)
+        level = int(parsed.get("level",level))
+        xp = int(parsed.get("xp",xp))
+        season_xp = int(parsed.get("season_xp",season_xp))
+        stats.merge(parsed.get("stats",{}),true)
+        contract_progress.merge(parsed.get("contract_progress",{}),true)
+        claimed.assign(parsed.get("claimed",[]))
+        battle_pass_premium = bool(parsed.get("battle_pass_premium",false))
+    wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
+    xp_changed.emit(level,xp,season_xp)
+func _save() -> void:
+    var data := {"wallet":wallet,"level":level,"xp":xp,"season_xp":season_xp,"stats":stats,"contract_progress":contract_progress,"claimed":claimed,"battle_pass_premium":battle_pass_premium}
+    var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+    if file: file.store_string(JSON.stringify(data))

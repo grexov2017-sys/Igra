@@ -1,4 +1,5 @@
 extends VehicleBody3D
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 class_name BlackTideVehicle
 @export var vehicle_type="suv"
 @export var motor_power=1800.0
@@ -23,6 +24,7 @@ func _ready() -> void:
     spring.add_child(vehicle_camera)
     _build_body()
     _build_wheels()
+    MeshGen.decorate_vehicle(self,vehicle_type)
 func _build_body() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:

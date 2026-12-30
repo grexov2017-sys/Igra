@@ -1,0 +1,2 @@
+# Android Gradle export template is build infrastructure, not Godot project content.
+# Prevent Godot from indexing the template's embedded copies of project scripts.

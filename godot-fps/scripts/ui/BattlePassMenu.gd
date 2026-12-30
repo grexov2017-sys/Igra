@@ -69,15 +69,15 @@ func open_menu() -> void:
             free_button.disabled = true
         )
         row.add_child(free_button)
-        var premium_button := Button.new()
-        premium_button.text = "PREMIUM"
-        premium_button.disabled = not premium or tier.level > level() or claimed.has(tier.level*10+1)
-        premium_button.pressed.connect(func():
+        var tier_premium_button := Button.new()
+        tier_premium_button.text = "PREMIUM"
+        tier_premium_button.disabled = not premium or tier.level > level() or claimed.has(tier.level*10+1)
+        tier_premium_button.pressed.connect(func():
             var result := claim(tier.level,true)
             info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Нужен PREMIUM"
-            premium_button.disabled = true
+            tier_premium_button.disabled = true
         )
-        row.add_child(premium_button)
+        row.add_child(tier_premium_button)
         list.add_child(row)
     add_child(dialog)
     dialog.popup_centered()

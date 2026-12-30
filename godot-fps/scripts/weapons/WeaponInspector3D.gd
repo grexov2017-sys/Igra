@@ -99,20 +99,34 @@ func _build() -> void:
     row.add_child(optic8)
     studio.gui_input.connect(_on_viewport_input)
 func show_weapon(weapon_id: String) -> void:
-    var data := Catalog.get_weapon(weapon_id)
-    if data.is_empty(): return
+    var data: Dictionary = Catalog.get_weapon(weapon_id)
+    if data.is_empty():
+        return
     selected_id = weapon_id
-    if is_instance_valid(weapon_model): weapon_model.queue_free()
-    weapon_model = WeaponBuilder.build(data, int(data.get("skin_index",0)))
-    var loader := get_node_or_null("/root/BlackTide/AssetLoader") as Node
-    if loader:
-        var candidate: Node3D = loader.instantiate_model_or_fallback("assault_rifle") as Node3D
-        if is_instance_valid(candidate) and candidate.has_meta("external_asset"): weapon_model = candidate
-    weapon_model.scale = Vector3.ONE*0.72
+    if is_instance_valid(weapon_model):
+        weapon_model.queue_free()
+    weapon_model = WeaponBuilder.build(data, int(data.get("skin_index", 0)))
+    var category := str(data.get("category", ""))
+    var external_kind := ""
+    if category == "assault":
+        external_kind = "assault_rifle"
+    elif category == "sniper":
+        external_kind = "sniper_rifle"
+    if not external_kind.is_empty():
+        var loader := get_node_or_null("/root/BlackTide/AssetLoader") as Node
+        if loader:
+            var candidate: Node3D = loader.call("instantiate_model_or_fallback", external_kind) as Node3D
+            if is_instance_valid(candidate) and bool(candidate.get_meta("external_asset", false)):
+                weapon_model.queue_free()
+                weapon_model = candidate
+            elif is_instance_valid(candidate):
+                candidate.queue_free()
+    weapon_model.scale = Vector3.ONE * 0.72
     pivot.add_child(weapon_model)
-    title_label.text = str(data.name)
-    stats_label.text = "УРОН %d   RPM %d   ТОЧНОСТЬ %d   МОБИЛЬНОСТЬ %d"%[data.damage,data.rpm,data.accuracy,data.mobility]
+    title_label.text = str(data.get("name", weapon_id))
+    stats_label.text = "УРОН %d   RPM %d   ТОЧНОСТЬ %d   МОБИЛЬНОСТЬ %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("mobility", 0))]
     weapon_selected.emit(weapon_id)
+
 func _procedural_weapon() -> Node3D:
     var root := Node3D.new()
     var material := StandardMaterial3D.new()

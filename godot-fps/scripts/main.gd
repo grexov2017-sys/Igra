@@ -174,6 +174,9 @@ func _on_lobby_section(section: String, hud: BlackTideHUD) -> void:
             get_node("Lobby3D").visible = false
             hud.visible = true
             hud._open_settings()
+        "series":
+            hud.visible = true
+            hud._open_killstreaks()
         "equipment", "store":
             var dialog := AcceptDialog.new()
             dialog.title = "BLACK TIDE"

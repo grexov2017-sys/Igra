@@ -1,7 +1,7 @@
 name: Black Tide Mobile Build
 on:
   push:
-    branches: [main, work/um-smart-brain-clean-2026-12-26]
+    branches: [work/um-smart-brain-clean-2026-12-26]
     paths: ['mobile-fps/**', '.github/workflows/build-mobile.yml', 'PROGRESS.md']
   pull_request:
     branches: [main]
@@ -43,17 +43,29 @@ jobs:
         run: npm run lint
       - name: Build web runtime
         run: npm run build
-      - name: Publish mobile FPS web build while preserving portal files
+      - name: Publish mobile FPS to the GitHub Pages main-branch folder
         if: github.event_name != 'pull_request'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./mobile-fps/dist
-          publish_branch: gh-pages
-          destination_dir: mobile-fps
-          keep_files: true
-          force_orphan: false
-          commit_message: 'deploy mobile-fps: ${{ github.sha }}'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          git clone --depth 1 --branch main --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$temp_dir/site"
+          rm -rf "$temp_dir/site/mobile-fps"
+          mkdir -p "$temp_dir/site/mobile-fps"
+          cp -a dist/. "$temp_dir/site/mobile-fps/"
+          cd "$temp_dir/site"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- mobile-fps
+          if git diff --cached --quiet; then
+            echo "GitHub Pages mobile-fps output is already up to date."
+            exit 0
+          fi
+          git commit -m "chore(pages): deploy mobile-fps web build"
+          git push origin HEAD:main
       - name: Add Android platform
         run: npx cap add android
       - name: Lock Android orientation to landscape

@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { createHarborScene } from '../world/harborScene';
 import { createShlyuzMap } from '../maps/ShlyuzMapBuilder';
+import { createThemedMap } from '../maps/ThemedMaps';
+import { VehicleSystem } from '../vehicles/VehicleSystem';
+import { TacticalGpsMap } from '../ui/TacticalGpsMap';
 import { GAME_MODES } from '../game/GameModes';
 import { MAP_CATALOG } from '../maps/MapCatalog';
 import { RadioVoice } from '../audio/RadioVoice';
@@ -40,6 +43,8 @@ export class GameEngine {
   private interactions!: HarborInteractions;
   private effects!: CombatEffects;
   private editor!: HudLayoutEditor;
+  private vehicles: VehicleSystem | null = null;
+  private gps: TacticalGpsMap | null = null;
   private readonly settings = loadSettings();
   private readonly network = new SupabaseRealtimeSession();
   private readonly remoteActors = new Map<string, THREE.Group>();
@@ -62,9 +67,10 @@ export class GameEngine {
   async start(root: HTMLElement): Promise<void> {
     root.prepend(this.renderer.domElement); this.renderer.domElement.className = 'game-canvas';
     this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera);
-    if (this.selectedMap === 'shlyuz') createShlyuzMap(this.scene); else createHarborScene(this.scene, this.renderer); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
+    if (this.selectedMap === 'shlyuz') createShlyuzMap(this.scene); else if (this.selectedMap === 'harbor') createHarborScene(this.scene, this.renderer); else createThemedMap(this.scene, this.selectedMap); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
     this.applyGraphicsPreset();
     this.controls = new MobileControls(root, (dx, dy) => {
+      if (this.vehicles?.driving) { this.vehicles.look(dx, dy); return; }
       this.yaw -= dx * GAME_CONFIG.touchLookSensitivity * this.settings.sensitivity;
       this.pitch = THREE.MathUtils.clamp(this.pitch - dy * GAME_CONFIG.touchLookSensitivity * 0.88 * this.settings.sensitivity, -1.25, 1.1);
     });
@@ -79,6 +85,7 @@ export class GameEngine {
     if (mode === 'sniper-only') this.weapons.select('sr50');
     this.weapons.setDamageMultiplier(mode === 'hardcore' ? 1.8 : 1);
     this.interactions = new HarborInteractions(this.scene); this.effects = new CombatEffects(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
+    if (this.selectedMap === 'shlyuz') { this.vehicles = new VehicleSystem(this.scene, this.camera, root); this.vehicles.spawn(); this.gps = new TacticalGpsMap(root, this.scene, () => this.camera.position); }
     this.bindHud(root);
     const physics = await this.physicsPromise;
     if (this.disposed) { physics.dispose(); return; }
@@ -103,11 +110,12 @@ export class GameEngine {
       this.verticalVelocity -= GAME_CONFIG.gravity * delta;
       const displacement = this.movement.clone().multiplyScalar(delta * speed);
       displacement.y = this.verticalVelocity * delta;
-      this.camera.position.copy(physics.moveCharacter(playerCollider, displacement));
+      const driving = this.vehicles?.update(delta, this.camera.position, input.moveX, input.moveY) ?? false;
+      if (!driving) this.camera.position.copy(physics.moveCharacter(playerCollider, displacement));
       this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -135, 135);
       this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -145, 125);
       if (physics.isGrounded(playerCollider) && this.verticalVelocity < 0) this.verticalVelocity = 0;
-      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position);
+      if (!driving) { this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.player.sync(this.camera.position); }
       this.network.publishState({ position: [this.camera.position.x, this.camera.position.y, this.camera.position.z], yaw: this.yaw, pitch: this.pitch, health: this.player.health, weapon: this.weapons.definition.id, animation: this.movement.lengthSq() > 0.02 ? 'move' : input.fire ? 'fire' : 'idle' });
       this.updateRemoteActors();
       const combatants = [this.player, ...this.bots.bots];
@@ -117,6 +125,7 @@ export class GameEngine {
       if (input.grenade && !this.grenadeWasDown) this.grenades.throw(this.camera);
       this.grenadeWasDown = input.grenade;
       this.grenades.update(delta, combatants, this.bots); this.match.update(delta); this.interactions.update(delta); this.effects.update(delta); this.animateAtmosphere(delta);
+      this.gps?.update(this.bots.bots.filter(bot => bot.alive).map(bot => bot.root.position), [new THREE.Vector3(-35,0,-80), new THREE.Vector3(75,0,95)]);
       physics.step(delta); this.updateHud(root); this.composer.render(); this.updateDynamicResolution(delta);
     };
     tick();
@@ -309,7 +318,7 @@ export class GameEngine {
     void this.network.dispose();
     for (const actor of this.remoteActors.values()) { this.scene.remove(actor); actor.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else object.material.dispose(); } }); }
     this.remoteActors.clear();
-    this.radio?.dispose(); this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
+    this.radio?.dispose(); this.vehicles?.dispose(); this.gps?.dispose(); this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
     this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose(); this.effects?.dispose();
     this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera); void this.physicsPromise.then(physics => physics.dispose());
   }

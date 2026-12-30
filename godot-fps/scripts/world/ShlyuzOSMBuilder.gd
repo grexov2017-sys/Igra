@@ -87,19 +87,32 @@ func _build_building(feature: Dictionary) -> void:
         var style := _classify_building(props, height)
         _extruded_building(polygon, height, style, props)
 
-func _building_height(props: Dictionary, polygon: PackedVector2Array) -> float:
-    var tagged := float(props.get("height_m", 0.0))
+func _building_height(props: Dictionary, _polygon: PackedVector2Array) -> float:
+    var tagged: float = _number_or_zero(props.get("height_m", 0.0))
     if tagged <= 0.0:
-        tagged = float(props.get("height", 0.0))
+        tagged = _number_or_zero(props.get("height", 0.0))
     if tagged <= 0.0:
-        var levels := float(props.get("levels", props.get("building:levels", 0.0)))
-        if levels > 0.0: tagged = levels * 3.0
+        var levels: float = _number_or_zero(props.get("levels", props.get("building:levels", 0.0)))
+        if levels > 0.0:
+            tagged = levels * 3.0
     if tagged <= 0.0:
         var building := str(props.get("building", ""))
         if building in ["school", "kindergarten", "commercial", "industrial"]: tagged = 8.0
         elif building == "garage" or building == "garages": tagged = 3.0
         else: tagged = 9.0
     return clampf(tagged, 2.5, 85.0)
+
+func _number_or_zero(value: Variant) -> float:
+    match typeof(value):
+        TYPE_FLOAT:
+            return value
+        TYPE_INT:
+            return value
+        TYPE_STRING:
+            var text_value := str(value).strip_edges().to_lower().replace("meters", "").replace("meter", "").replace("m", "").strip_edges()
+            if text_value.is_valid_float():
+                return text_value.to_float()
+    return 0.0
 
 func _classify_building(props: Dictionary, height: float) -> String:
     var b := str(props.get("building", ""))

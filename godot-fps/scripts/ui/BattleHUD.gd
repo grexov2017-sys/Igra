@@ -5,6 +5,7 @@ const InspectorScript = preload("res://scripts/weapons/WeaponInspector3D.gd")
 const SettingsScript = preload("res://scripts/ui/SettingsMenu.gd")
 const MasteryMenuScript = preload("res://scripts/ui/MasteryMenu.gd")
 const GloryMenuScript = preload("res://scripts/ui/GloryRoadMenu.gd")
+const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
 var player: BlackTidePlayer
 var manager: BlackTideMatch
 var store: BlackTideStore
@@ -153,6 +154,8 @@ func _hold_button(row: HBoxContainer,label: String,down: Callable,up: Callable) 
     var b=Button.new()
     b.text=label
     b.custom_minimum_size=Vector2(76,58)
+    b.icon=IconAtlas.icon_texture(label,Color(0.25,0.68,0.82))
+    b.expand_icon=true
     _style_button(b)
     b.button_down.connect(down)
     b.button_up.connect(up)
@@ -190,11 +193,13 @@ func _on_round_finished(winner: String, _a: int, _b: int) -> void:
     var won := winner == "blue"
     var glory := get_node_or_null("/root/BlackTide/GloryRoadSystem")
     if glory: glory.record_match(won)
-    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
-    if progression:
-        progression.add_match_xp(100 if won else 35)
-        progression.add_currency("credits", 150 if won else 50)
-        progression.record_event("wins" if won else "losses")
+    var state := get_node_or_null("/root/BlackTide/GameState")
+    if state:
+        var credit_mult := float(glory.credit_multiplier()) if glory else 1.0
+        var xp_mult := float(glory.xp_multiplier()) if glory else 1.0
+        state.add_match_rewards(150 if won else 50,100 if won else 35,credit_mult,xp_mult)
+        if won: state.contracts["wins"] = int(state.contracts.get("wins",0))+1
+        state.save_profile()
     var mastery := get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery and won: mastery.add_points(1)
 

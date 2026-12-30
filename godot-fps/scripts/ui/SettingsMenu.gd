@@ -154,7 +154,7 @@ func _label(parent: Control, text_value: String) -> void:
 
 func _button(parent: Control, text_value: String, action: Callable) -> Button:
     var button := Button.new()
-    button.text = BlackTideLocalization.tr(text_value)
+    button.text = BlackTideLocalization.translate_text(text_value)
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.08, 0.15, 0.21, 0.94)

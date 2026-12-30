@@ -1,45 +1,40 @@
 extends RefCounted
 class_name BlackTideWeaponCatalog
-const WEAPONS: Array[Dictionary] = [
-    {"id":"ar17","name":"AR-17 «Вектор»","category":"assault","damage":28,"rpm":720,"accuracy":76,"mobility":72,"magazine":30},
-    {"id":"mk55","name":"MK-55 «Шторм»","category":"assault","damage":31,"rpm":680,"accuracy":79,"mobility":68,"magazine":30},
-    {"id":"vx9","name":"VX-9 «Молот»","category":"assault","damage":34,"rpm":610,"accuracy":70,"mobility":64,"magazine":28},
-    {"id":"tr21","name":"TR-21 «Буря»","category":"assault","damage":27,"rpm":790,"accuracy":73,"mobility":76,"magazine":32},
-    {"id":"ak109","name":"AK-109 «Гранит»","category":"assault","damage":35,"rpm":600,"accuracy":66,"mobility":62,"magazine":30},
-    {"id":"sc16","name":"SC-16 «Кобра»","category":"assault","damage":29,"rpm":750,"accuracy":81,"mobility":74,"magazine":30},
-    {"id":"cr7","name":"CR-7 «Фантом»","category":"assault","damage":30,"rpm":700,"accuracy":84,"mobility":70,"magazine":30},
-    {"id":"hx4","name":"HX-4 «Титан»","category":"assault","damage":38,"rpm":540,"accuracy":68,"mobility":55,"magazine":25},
-    {"id":"smg9","name":"SMG-9 «Оса»","category":"smg","damage":22,"rpm":900,"accuracy":65,"mobility":90,"magazine":32},
-    {"id":"mp45","name":"MP-45 «Вихрь»","category":"smg","damage":24,"rpm":820,"accuracy":70,"mobility":86,"magazine":30},
-    {"id":"kr10","name":"KR-10 «Шершень»","category":"smg","damage":25,"rpm":780,"accuracy":72,"mobility":88,"magazine":28},
-    {"id":"pdw7","name":"PDW-7 «Стриж»","category":"smg","damage":20,"rpm":980,"accuracy":62,"mobility":94,"magazine":36},
-    {"id":"uz2","name":"UZ-2 «Искра»","category":"smg","damage":26,"rpm":740,"accuracy":68,"mobility":84,"magazine":30},
-    {"id":"mg240","name":"MG-240 «Ураган»","category":"lmg","damage":33,"rpm":650,"accuracy":65,"mobility":42,"magazine":75},
-    {"id":"rpk74m","name":"RPK-74M «Бастион»","category":"lmg","damage":32,"rpm":620,"accuracy":72,"mobility":50,"magazine":60},
-    {"id":"lmg60","name":"LMG-60 «Монолит»","category":"lmg","damage":36,"rpm":560,"accuracy":70,"mobility":38,"magazine":80},
-    {"id":"lsw8","name":"LSW-8 «Вулкан»","category":"lmg","damage":29,"rpm":820,"accuracy":61,"mobility":45,"magazine":65},
-    {"id":"sg12","name":"SG-12 «Гром»","category":"shotgun","damage":90,"rpm":90,"accuracy":45,"mobility":68,"magazine":8},
-    {"id":"m870","name":"M870 «Таран»","category":"shotgun","damage":96,"rpm":75,"accuracy":42,"mobility":64,"magazine":7},
-    {"id":"sp15","name":"SP-15 «Каратель»","category":"shotgun","damage":82,"rpm":130,"accuracy":48,"mobility":70,"magazine":10},
-    {"id":"db2","name":"DB-2 «Обрез»","category":"shotgun","damage":120,"rpm":55,"accuracy":35,"mobility":76,"magazine":2},
-    {"id":"sr50","name":"SR-50 «Сокол»","category":"sniper","damage":95,"rpm":42,"accuracy":96,"mobility":38,"magazine":5},
-    {"id":"aw338","name":"AW-338 «Призрак»","category":"sniper","damage":100,"rpm":38,"accuracy":98,"mobility":34,"magazine":5},
-    {"id":"svdm","name":"SVD-M «Беркут»","category":"sniper","damage":78,"rpm":110,"accuracy":88,"mobility":48,"magazine":10},
-    {"id":"m200","name":"M200 «Горизонт»","category":"sniper","damage":110,"rpm":32,"accuracy":99,"mobility":30,"magazine":5},
-    {"id":"bar99","name":"BAR-99 «Калибр»","category":"sniper","damage":92,"rpm":50,"accuracy":94,"mobility":40,"magazine":7},
-    {"id":"px9","name":"PX-9","category":"pistol","damage":24,"rpm":420,"accuracy":72,"mobility":96,"magazine":15},
-    {"id":"de50","name":"DE-50 «Ястреб»","category":"pistol","damage":58,"rpm":180,"accuracy":80,"mobility":78,"magazine":7},
-    {"id":"b93","name":"B93 «Тень»","category":"pistol","damage":28,"rpm":600,"accuracy":68,"mobility":88,"magazine":18},
-    {"id":"m9knife","name":"Тактический нож M9","category":"melee","damage":100,"rpm":120,"accuracy":100,"mobility":100,"magazine":0},
-    {"id":"kunai","name":"Клинок «Кунай»","category":"melee","damage":95,"rpm":135,"accuracy":100,"mobility":100,"magazine":0},
-    {"id":"katana","name":"Катана «Самурай»","category":"melee","damage":120,"rpm":80,"accuracy":100,"mobility":90,"magazine":0}
-]
+
+const GROUPS := {
+    "assault": ["AR-17 «Вектор»","MK-55 «Шторм»","VX-9 «Молот»","TR-21 «Буря»","AK-109 «Гранит»","SC-16 «Кобра»","CR-7 «Фантом»","HX-4 «Титан»","AN-94M «Импульс»","G36-T «Кварц»","AUG-X «Сфера»","FAL-20 «Гроза»","M4-CQB «Вихрь»","SG-553 «Беркут»","ACR-8 «Спарта»","CZ-805 «Волк»","HK-417 «Монолит»","QB-95 «Дракон»","AS-V «Тень»","XT-99 «Абсолют»"],
+    "smg": ["SMG-9 «Оса»","MP-45 «Вихрь»","KR-10 «Шершень»","PDW-7 «Стриж»","UZ-2 «Искра»","P90-X «Рой»","UMP-40 «Таран»","MPX-9 «Игла»","PP-19 «Буран»","MAC-11 «Молния»","EVO-3 «Скорпион»","MP7-A2 «Коготь»","TMP-9 «Шёпот»","CX4 «Рысь»","SR-2M «Вереск»","Bizon-K «Зубр»","Fennec-V «Лиса»","MX4 «Стилет»","QCW-05 «Тайфун»","Z-9 «Фантом»"],
+    "lmg": ["MG-240 «Ураган»","RPK-74M «Бастион»","LMG-60 «Монолит»","LSW-8 «Вулкан»","PKP-M «Печенег-Т»","M249-S «Гром»","NEGEV-7 «Лавина»","HK-21 «Крепость»","QJY-88 «Дракон»","MG-4 «Шквал»","ULTIMAX-100 «Стена»","M60-E6 «Титан»","RPD-M «Молот»","MG-36 «Град»","STONER-96 «Атлант»","KAC-AMG «Легион»","PKM-Z «Зенит»","BREN-L4 «Клин»","TYPE-95L «Смерч»","VULCAN-X «Омега»"],
+    "shotgun": ["SG-12 «Гром»","M870 «Таран»","SP-15 «Каратель»","DB-2 «Обрез»","AA-12 «Шторм»","SAIGA-12K «Медведь»","BENELLI-M4 «Ястреб»","KSG-12 «Дуплет»","STRIKER-12 «Барабан»","ORIGIN-12 «Вихрь»","USAS-12 «Молот»","M1014 «Клык»","VEPR-12 «Кабан»","TOZ-34T «Охотник»","DP-12 «Двойной удар»","MAG-7 «Кулак»","JACKHAMMER-X «Дробилка»","NOVA-PUMP «Вспышка»","R870-BREACH «Взломщик»","HELLHOUND-12 «Цербер»"],
+    "sniper": ["SR-50 «Сокол»","AW-338 «Призрак»","SVD-M «Беркут»","M200 «Горизонт»","BAR-99 «Калибр»","SV-98T «Тайга»","M24-SWS «Стрела»","PSG-1 «Точность»","DSR-50 «Кувалда»","VSS-K «Выхлоп»","AS50 «Громовержец»","L115A3 «Ледник»","TRG-42 «Север»","M110-SASS «Кобра»","KAR-98T «Ветеран»","ORIS-T5000 «Сибирь»","NTW-20 «Антиматерия»","SCOUT-X «Следопыт»","HDR-50 «Зенит»","RAIL-SR «Импульс»"],
+    "sidearm_melee": ["PX-9","DE-50 «Ястреб»","B93 «Тень»","G18-AUTO «Оса»","USP-T «Шёпот»","M1911-X «Классика»","P226 «Страж»","REVOLVER-44 «Магнум»","FIVE-SEVEN «Игла»","PL-15 «Лебедь»","Тактический нож «Кромка»","Клинок «Кунай»","Катана «Самурай»","Керамбит «Коготь»","Нож-бабочка «Мираж»","Томагавк «Викинг»","Мачете «Джунгли»","Стилет «Жало»","Тактический топор «Прорыв»","Энерго-клинок «Вектор»"]
+}
 static func all() -> Array[Dictionary]:
-    return WEAPONS.duplicate(true)
+    var result: Array[Dictionary] = []
+    for category in GROUPS:
+        for i in range(20):
+            var name: String = GROUPS[category][i]
+            var seed: int = abs(hash(name))
+            var damage := 22 + posmod(seed, 39)
+            var rpm := 480 + posmod(seed >> 3, 521)
+            var accuracy := 55 + posmod(seed >> 7, 45)
+            var mobility := 45 + posmod(seed >> 11, 51)
+            var recoil := 18 + posmod(seed >> 15, 73)
+            var magazine := 0 if category == "sidearm_melee" and i >= 10 else 7 + posmod(seed >> 19, 54)
+            if category == "sniper": damage = 78 + posmod(seed, 43)
+            if category == "shotgun": damage = 72 + posmod(seed, 53)
+            if category == "lmg": magazine = 55 + posmod(seed, 66)
+            if category == "sidearm_melee" and i >= 10: damage = 88 + posmod(seed, 45)
+            var rarity := ["Обычное","Редкое","Эпическое","Легендарное","Мифическое"][posmod(seed,5)]
+            result.append({"id":_slug(category,i,name),"name":name,"category":category,"damage":damage,"rpm":rpm,"accuracy":accuracy,"mobility":mobility,"recoil":recoil,"magazine":magazine,"rarity":rarity})
+    return result
+static func _slug(category: String,index: int,_name: String) -> String:
+    return category + "_" + str(index+1).pad_zeros(2)
 static func categories() -> Array[String]:
-    return ["assault","smg","lmg","shotgun","sniper","pistol","melee"]
+    return ["assault","smg","lmg","shotgun","sniper","sidearm_melee"]
 static func get_weapon(weapon_id: String) -> Dictionary:
-    for item in WEAPONS:
-        if str(item.id) == weapon_id:
-            return item.duplicate(true)
+    for item in all():
+        if str(item.id) == weapon_id: return item
     return {}
+static func count_by_category(category: String) -> int:
+    return 20 if GROUPS.has(category) else 0

@@ -185,8 +185,17 @@ def wikimedia_photos():
 
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    elements = overpass_snapshot()
-    features = [f for e in elements if (f := to_feature(e)) is not None]
+    try:
+        elements = overpass_snapshot()
+        features = [f for e in elements if (f := to_feature(e)) is not None]
+    except Exception as exc:
+        if not OUT.exists():
+            raise
+        print(f"[OSM fallback] retaining checked-in geodata: {exc}", file=sys.stderr)
+        previous = json.loads(OUT.read_text(encoding="utf-8"))
+        features = previous.get("features", [])
+        if not features:
+            raise RuntimeError("No live OSM response and checked-in snapshot is empty")
     buildings = sum(1 for f in features if f["properties"].get("building"))
     roads = sum(1 for f in features if f["properties"].get("highway"))
     if buildings < 1 or roads < 1:
@@ -206,6 +215,12 @@ def main():
     }
     OUT.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     photos = wikimedia_photos()
+    if not photos and PHOTOS.exists():
+        previous_photos = json.loads(PHOTOS.read_text(encoding="utf-8"))
+        photos = previous_photos.get("photos", [])
+        print(f"[Wikimedia fallback] retaining {len(photos)} checked-in photo references", file=sys.stderr)
+    PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+    (PHOTO_DIR / ".gitkeep").touch(exist_ok=True)
     PHOTOS.write_text(json.dumps({"center": snapshot["center"], "radius_m": 1500,
         "source": "Wikimedia Commons Geosearch API", "photos": photos}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Saved {len(features)} OSM features ({buildings} buildings, {roads} roads) to {OUT}")

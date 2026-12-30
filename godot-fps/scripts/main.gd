@@ -116,6 +116,8 @@ func _ready() -> void:
     player.add_child(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
+    blueprints.attach_stickers(player.weapon)
+    blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
     player.weapon.kill_confirmed.connect(func(_target):
         streak_system.register_kill()

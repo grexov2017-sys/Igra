@@ -1,11 +1,13 @@
 extends CharacterBody3D
 class_name BlackTideBot
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
+const CombatMath = preload("res://scripts/core/CombatMath.gd")
 
 signal eliminated(bot: Node3D)
 
 @export var patrol_radius = 18.0
 @export var health = 100.0
+var armor_durability: float = 80.0
 @export var fire_interval = 1.15
 var target: Node3D
 var agent: NavigationAgent3D
@@ -16,6 +18,7 @@ var rng = RandomNumberGenerator.new()
 
 func _ready() -> void:
     rng.randomize()
+    set_meta("armor_mitigation",0.15)
     var capsule = CapsuleShape3D.new()
     capsule.radius = 0.38
     capsule.height = 1.8
@@ -105,7 +108,9 @@ func _shoot() -> void:
 func apply_damage(amount: float) -> void:
     if not alive:
         return
-    health -= amount
+    var split: Dictionary = CombatMath.split_armor_damage(amount,armor_durability)
+    armor_durability = float(split["armor_remaining"])
+    health -= float(split["health_damage"])
     if health <= 0.0:
         _ragdoll()
 

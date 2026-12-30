@@ -79,7 +79,12 @@ func _ready() -> void:
     _add_bomb_site("B",Vector3(32,0.12,-16))
     get_node("AudioManager").play_music("lobby")
     get_node("RadioVoiceManager").set_language("ru")
-    get_node("GameManager").start_match("demolition","shlyuz")
+    hud.visible = false
+    var lobby_script = preload("res://scripts/ui/Lobby3D.gd")
+    var lobby = lobby_script.new()
+    lobby.name = "Lobby3D"
+    add_child(lobby)
+    lobby.section_selected.connect(_on_lobby_section.bind(hud))
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if not loader: return
@@ -137,3 +142,32 @@ func _environment() -> void:
     sun.directional_shadow_max_distance=180.0
     sun.shadow_bias=0.035
     add_child(sun)
+
+func _on_lobby_section(section: String, hud: BlackTideHUD) -> void:
+    match section:
+        "battle":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            get_node("GameManager").start_match("demolition","shlyuz")
+        "arsenal":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud._open_arsenal()
+        "mastery":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud._open_mastery()
+        "glory":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud._open_glory()
+        "settings":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud._open_settings()
+        "equipment", "store":
+            var dialog := AcceptDialog.new()
+            dialog.title = "BLACK TIDE"
+            dialog.dialog_text = "Раздел находится в разработке и будет подключён к инвентарю профиля."
+            add_child(dialog)
+            dialog.popup_centered()

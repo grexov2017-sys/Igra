@@ -148,7 +148,7 @@ func _build_account_tab() -> void:
 
 func _label(parent: Control, text_value: String) -> void:
     var label := Label.new()
-    label.text = BlackTideLocalization.tr(text_value)
+    label.text = BlackTideLocalization.translate_text(text_value)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(label)
 
@@ -235,7 +235,7 @@ func _set_choice(key: String, value) -> void:
 func _apply_settings() -> void:
     Engine.max_fps = int(config.get_value("media", "fps", 60))
     var quality := str(config.get_value("media", "quality", "high"))
-    var scale := {"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0)
+    var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0))
     get_viewport().scaling_3d_scale = scale
     var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:

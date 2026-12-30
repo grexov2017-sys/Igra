@@ -158,7 +158,7 @@ func _build_route() -> void:
     var start=_nearest_node(_center_normalized())
     var goal=_nearest_node(destination)
     if start<0 or goal<0:
-        route_points=PackedVector2Array([size*0.5,destination*size])
+        route_points=PackedVector2Array([_to_screen(_center_normalized()),_to_screen(destination)])
         return
     var distances=[]
     var previous=[]
@@ -233,7 +233,7 @@ func _select_address(query: String) -> void:
     queue_redraw()
 
 func _center_normalized() -> Vector2:
-    return Vector2((83.0585-float(map_bounds.west))/maxf(0.000001,float(map_bounds.east)-float(map_bounds.west)),(float(map_bounds.north)-54.8555)/maxf(0.000001,float(map_bounds.north)-float(map_bounds.south))
+    return Vector2((83.0585-float(map_bounds.west))/maxf(0.000001,float(map_bounds.east)-float(map_bounds.west)),(float(map_bounds.north)-54.8555)/maxf(0.000001,float(map_bounds.north)-float(map_bounds.south)))
 
 func _to_screen(point: Vector2) -> Vector2:
     var map_scale=minf(size.x/maxf(projected_width,1.0),size.y/maxf(projected_height,1.0))

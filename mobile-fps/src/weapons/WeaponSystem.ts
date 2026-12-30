@@ -124,6 +124,7 @@ export class WeaponSystem {
     this.modelRoot.traverse(object => { if (object instanceof THREE.Mesh) object.frustumCulled = true; });
   }
   get definition(): WeaponDefinition { return this.current; }
+  createDisplayModel(): THREE.Group { return this.modelRoot.clone(true); }
   get ammoState(): Readonly<AmmoState> { return this.ammo.get(this.current.id) as AmmoState; }
   select(id: WeaponId): void {
     this.current = WEAPONS[id]; this.reloadTime = 0; this.viewModel.visible = true; this.buildViewModel();

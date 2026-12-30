@@ -1,6 +1,7 @@
 extends Node3D
 class_name BlackTideWeapon
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D)
 var ammo=30
@@ -10,6 +11,7 @@ var reloading=false
 var camera: Camera3D
 var flash: OmniLight3D
 var imported_model: Node3D
+var procedural_model: Node3D
 var weapon_type="assault"
 var magazine_size=30
 var mastery: Node
@@ -27,25 +29,9 @@ func _ready() -> void:
             add_child(imported)
             ammo_changed.emit(ammo,reserve)
             return
-    var mat=StandardMaterial3D.new()
-    mat.albedo_color=Color(0.12,0.17,0.16)
-    mat.metallic=0.72
-    var body=MeshInstance3D.new()
-    var mesh=BoxMesh.new()
-    mesh.size=Vector3(0.16,0.19,0.72)
-    body.mesh=mesh
-    body.material_override=mat
-    add_child(body)
-    var barrel=MeshInstance3D.new()
-    var tube=CylinderMesh.new()
-    tube.height=0.42
-    tube.top_radius=0.025
-    tube.bottom_radius=0.025
-    barrel.mesh=tube
-    barrel.rotation.x=PI/2
-    barrel.position.z=-0.52
-    barrel.material_override=mat
-    add_child(barrel)
+    procedural_model = MeshGen.make_weapon({"id":"BT-AR01"},0)
+    procedural_model.name = "DetailedProceduralWeapon"
+    add_child(procedural_model)
     flash=OmniLight3D.new()
     flash.light_color=Color(1,0.62,0.18)
     flash.light_energy=0
@@ -107,6 +93,9 @@ func toggle_weapon() -> void:
     if is_instance_valid(imported_model):
         imported_model.queue_free()
         imported_model=null
+    if is_instance_valid(procedural_model):
+        procedural_model.queue_free()
+        procedural_model=null
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var kind="sniper_rifle" if weapon_type=="sniper" else "assault_rifle"
@@ -117,6 +106,14 @@ func toggle_weapon() -> void:
             model.rotation.y=PI
             model.position=Vector3(0,-0.05,-0.35)
             add_child(model)
+        else:
+            procedural_model = MeshGen.make_weapon({"id":"BT-SR01" if weapon_type=="sniper" else "BT-AR01"},1 if weapon_type=="sniper" else 0)
+            procedural_model.name = "DetailedProceduralWeapon"
+            add_child(procedural_model)
+    else:
+        procedural_model = MeshGen.make_weapon({"id":"BT-SR01" if weapon_type=="sniper" else "BT-AR01"},1 if weapon_type=="sniper" else 0)
+        procedural_model.name = "DetailedProceduralWeapon"
+        add_child(procedural_model)
     magazine_size=5 if weapon_type=="sniper" else 30
     if mastery: magazine_size = int(round(float(magazine_size) * (1.0 + float(mastery.get_modifier("ammo_capacity")))))
     ammo=magazine_size

@@ -206,6 +206,11 @@ export class GameEngine {
       this.settings.autoFire = (event.target as HTMLInputElement).checked; saveSettings(this.settings);
     });
     root.querySelector<HTMLButtonElement>('#deploy')?.addEventListener('click', () => { root.classList.add('deployed'); root.querySelector('#menu')?.classList.remove('visible'); });
+    root.querySelector<HTMLButtonElement>('#scoreboard-toggle')?.addEventListener('click', () => {
+      this.scoreboardOpen = !this.scoreboardOpen;
+      root.querySelector('#scoreboard')?.classList.toggle('visible', this.scoreboardOpen);
+      if (this.scoreboardOpen) this.updateScoreboard(root);
+    });
     const onScoreKey = (event: KeyboardEvent): void => {
       if (event.code !== 'Tab') return;
       event.preventDefault(); this.scoreboardOpen = !this.scoreboardOpen;

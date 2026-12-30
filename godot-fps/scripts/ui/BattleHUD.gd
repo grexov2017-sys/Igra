@@ -110,6 +110,9 @@ func _build() -> void:
     _button(row,"CASE",func(): _case())
     _button(row,"GRENADE",func(): _throw_grenade())
     _button(row,"C4",func(): _detonate_c4())
+    _button(row,"ОБЫСК",func(): _search_raid_loot())
+    _button(row,"ЭВАКУАЦИЯ",func(): _begin_raid_extraction())
+    _button(row,"БОЕВОЙ ПРОПУСК",func(): _open_battle_pass())
     _button(row,"СЕРИИ",func(): _open_killstreaks())
     _button(row,"ARSENAL",func(): _open_arsenal())
     _button(row,"МАСТЕРСТВО",func(): _open_mastery())
@@ -314,3 +317,36 @@ func _open_killstreaks() -> void:
         panel.add_child(activate)
     add_child(dialog)
     dialog.popup_centered()
+
+func _search_raid_loot() -> void:
+    var raid := get_node_or_null("/root/BlackTide/ShlyuzOpenWorld")
+    if raid == null: message.text = "Рейд доступен на карте Шлюз"; return
+    var best: Node = null
+    var best_distance := 4.5
+    for crate in get_tree().get_nodes_in_group("raid_loot"):
+        if crate is Node3D:
+            var distance: float = player.global_position.distance_to(crate.global_position)
+            if distance < best_distance:
+                best = crate
+                best_distance = distance
+    if best == null:
+        message.text = "Подойдите к ящику с лутом"
+        return
+    message.text = "ОБЫСК ЯЩИКА..."
+    raid.loot_search_completed.connect(func(_crate,reward): message.text = "НАЙДЕНО: +%d CREDITS" % reward,CONNECT_ONE_SHOT)
+    raid.search_loot(best)
+func _begin_raid_extraction() -> void:
+    var raid := get_node_or_null("/root/BlackTide/ShlyuzOpenWorld")
+    if raid == null:
+        message.text = "Эвакуация доступна на карте Шлюз"
+        return
+    if player.global_position.distance_to(Vector3.ZERO) > 10.0:
+        message.text = "Подойдите к площадке эвакуации"
+        return
+    message.text = "ВЕРТОЛЁТ ВЫЗВАН: 15 СЕК."
+    raid.extraction_complete.connect(func(reward): message.text = "ЭВАКУАЦИЯ: +%d CREDITS" % int(reward.credits),CONNECT_ONE_SHOT)
+    raid.begin_extraction()
+func _open_battle_pass() -> void:
+    var pass_menu := get_node_or_null("/root/BlackTide/BattlePassMenu")
+    if pass_menu:
+        pass_menu.open_menu()

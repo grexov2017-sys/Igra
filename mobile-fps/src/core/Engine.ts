@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { createHarborScene } from '../world/harborScene';
+import { createShlyuzMap } from '../maps/ShlyuzMapBuilder';
+import { GAME_MODES } from '../game/GameModes';
+import { MAP_CATALOG } from '../maps/MapCatalog';
+import { RadioVoice } from '../audio/RadioVoice';
 import { createRenderer, createPostProcessing } from '../graphics/renderer';
 import { createPhysicsWorld } from '../physics/world';
 import { MobileControls } from '../ui/mobileControls';
@@ -31,6 +35,8 @@ export class GameEngine {
   private player!: PlayerActor;
   private match!: MatchController;
   private audio!: AudioEngine;
+  private radio!: RadioVoice;
+  private readonly selectedMap = MAP_CATALOG.some(item => item.id === new URLSearchParams(window.location.search).get('map')) ? new URLSearchParams(window.location.search).get('map') as string : 'harbor';
   private interactions!: HarborInteractions;
   private effects!: CombatEffects;
   private editor!: HudLayoutEditor;
@@ -56,7 +62,7 @@ export class GameEngine {
   async start(root: HTMLElement): Promise<void> {
     root.prepend(this.renderer.domElement); this.renderer.domElement.className = 'game-canvas';
     this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); this.camera.rotation.order = 'YXZ'; this.scene.add(this.camera);
-    createHarborScene(this.scene, this.renderer); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
+    if (this.selectedMap === 'shlyuz') createShlyuzMap(this.scene); else createHarborScene(this.scene, this.renderer); this.composer = createPostProcessing(this.renderer, this.scene, this.camera);
     this.applyGraphicsPreset();
     this.controls = new MobileControls(root, (dx, dy) => {
       this.yaw -= dx * GAME_CONFIG.touchLookSensitivity * this.settings.sensitivity;
@@ -68,7 +74,8 @@ export class GameEngine {
     this.bots = new BotDirector(this.scene);
     if (mode === 'free-for-all') this.bots.spawn('free', 8);
     else { this.bots.spawn('alpha', 4); this.bots.spawn('bravo', 5); }
-    this.match = new MatchController(mode); this.audio = new AudioEngine();
+    this.match = new MatchController(mode); this.audio = new AudioEngine(); this.radio = new RadioVoice((localStorage.getItem('black_tide_voice') as 'ru-RU'|'en-US'|null) ?? 'ru-RU', localStorage.getItem('black_tide_voice_enabled') !== 'false');
+    if (mode === 'sniper-only') this.weapons.select('sr50');
     this.interactions = new HarborInteractions(this.scene); this.effects = new CombatEffects(this.scene); this.editor = new HudLayoutEditor(root, this.settings);
     this.bindHud(root);
     const physics = await this.physicsPromise;
@@ -143,7 +150,7 @@ export class GameEngine {
   }
   private readMode(): GameMode {
     const value = new URLSearchParams(window.location.search).get('mode');
-    return value === 'free-for-all' || value === 'bomb' ? value : 'team-deathmatch';
+    return GAME_MODES.some(item => item.id === value) ? value as GameMode : 'team-deathmatch';
   }
   private applyGraphicsPreset(): void {
     const ratios: Record<GraphicsPreset, number> = { low: 0.82, medium: 1.12, ultra: 1.35 };
@@ -224,13 +231,13 @@ export class GameEngine {
         for (const item of root.querySelectorAll<HTMLButtonElement>('[data-weapon]')) item.classList.toggle('selected', item === button);
       });
     }
-    root.querySelector<HTMLButtonElement>('#mode')?.addEventListener('click', () => {
-      const order: GameMode[] = ['team-deathmatch', 'free-for-all', 'bomb'];
-      const next = order[(order.indexOf(this.match.state.mode) + 1) % order.length]; window.location.search = `?mode=${next}`;
-    });
-    root.querySelector<HTMLButtonElement>('#objective')?.addEventListener('click', () => {
-      if (this.match.state.bombPlanted) this.match.defuseBomb(); else this.match.plantBomb();
-    });
+    root.querySelector<HTMLSelectElement>('#mode-select')?.addEventListener('change',event=>{const p=new URLSearchParams(location.search);p.set('mode',(event.target as HTMLSelectElement).value);p.set('map',this.selectedMap);location.search=p.toString();});
+    root.querySelector<HTMLSelectElement>('#map-select')?.addEventListener('change',event=>{const p=new URLSearchParams(location.search);p.set('map',(event.target as HTMLSelectElement).value);p.set('mode',this.match.state.mode);location.search=p.toString();});
+    root.querySelector<HTMLSelectElement>('#voice-language')?.addEventListener('change',event=>{const lang=(event.target as HTMLSelectElement).value==='en-US'?'en-US':'ru-RU';this.radio.setLanguage(lang);localStorage.setItem('black_tide_voice',lang);});
+    root.querySelector<HTMLInputElement>('#voice-enabled')?.addEventListener('change',event=>{const enabled=(event.target as HTMLInputElement).checked;this.radio.setEnabled(enabled);localStorage.setItem('black_tide_voice_enabled',String(enabled));});
+    root.querySelector<HTMLButtonElement>('#objective')?.addEventListener('click',()=>{if(this.match.state.mode==='domination'){const point=this.match.state.activeObjective;this.match.captureObjective(point,'alpha');return;}if(this.match.state.bombPlanted)this.match.beginDefuse();else this.match.beginPlant();});
+    root.querySelector<HTMLButtonElement>('#objective')?.addEventListener('pointerup',()=>this.match.cancelObjective());
+    root.querySelector<HTMLButtonElement>('#objective')?.addEventListener('pointerleave',()=>this.match.cancelObjective());
     root.querySelector<HTMLSelectElement>('#graphics')?.addEventListener('change', event => {
       const value = (event.target as HTMLSelectElement).value;
       if (value === 'low' || value === 'medium' || value === 'ultra') { this.settings.graphics = value; this.applyGraphicsPreset(); saveSettings(this.settings); }
@@ -259,6 +266,10 @@ export class GameEngine {
       this.player.health = GAME_CONFIG.maxHealth; this.player.alive = true;
       this.camera.position.set(0, GAME_CONFIG.playerHeight, 8); root.querySelector('#respawn')?.classList.remove('visible'); root.classList.remove('damaged');
     });
+    const modeSelect=root.querySelector<HTMLSelectElement>('#mode-select');if(modeSelect)modeSelect.value=this.match.state.mode;
+    const mapSelect=root.querySelector<HTMLSelectElement>('#map-select');if(mapSelect)mapSelect.value=this.selectedMap;
+    const voiceSelect=root.querySelector<HTMLSelectElement>('#voice-language');if(voiceSelect)voiceSelect.value=localStorage.getItem('black_tide_voice')??'ru-RU';
+    const voiceEnabled=root.querySelector<HTMLInputElement>('#voice-enabled');if(voiceEnabled)voiceEnabled.checked=localStorage.getItem('black_tide_voice_enabled')!=='false';
     const graphics = root.querySelector<HTMLSelectElement>('#graphics'); if (graphics) graphics.value = this.settings.graphics;
     const sensitivity = root.querySelector<HTMLInputElement>('#sensitivity'); if (sensitivity) sensitivity.value = String(this.settings.sensitivity);
     const autoFire = root.querySelector<HTMLInputElement>('#auto-fire'); if (autoFire) autoFire.checked = this.settings.autoFire;
@@ -266,12 +277,14 @@ export class GameEngine {
       const health = root.querySelector<HTMLElement>('#health'); if (health) health.textContent = String(Math.ceil(this.player.health));
       if (event.targetId === 'player') root.classList.add('damaged');
     }));
+    this.unsubscribe.push(gameEvents.on('weapon:reload', () => this.radio.speak('reloading')));
+    this.unsubscribe.push(gameEvents.on('match:bomb',event=>{if(event.state==='planted')this.radio.speak('bomb-planted');if(event.state==='defused')this.radio.speak('bomb-defused');}));
     this.unsubscribe.push(gameEvents.on('combat:elimination', event => {
       const score = root.querySelector<HTMLElement>('#score'); if (score) score.textContent = `${this.match.state.scores.alpha} : ${this.match.state.scores.bravo}`;
-      if (event.source === 'player' && event.targetId !== 'player') { this.kills++; this.addExperience(100); }
+      if (event.source === 'player' && event.targetId !== 'player') { this.kills++; this.addExperience(100); this.radio.speak('enemy-down'); if(this.match.state.mode==='gun-game'){const order:WeaponId[]=['ar17','pistol9','sr50','combat-knife'];this.weapons.select(order[Math.min(order.length-1,this.kills%order.length)]);} }
       if (event.targetId === 'player') { this.deaths++; root.querySelector<HTMLElement>('#respawn')?.classList.add('visible'); }
     }));
-    this.unsubscribe.push(gameEvents.on('match:ended', event => {
+    this.unsubscribe.push(gameEvents.on('match:ended', event => { this.radio.speak('round-won');
       if (event.winner === this.player.team) this.addExperience(250);
       const result = root.querySelector<HTMLElement>('#result');
       if (result) { result.textContent = event.winner === 'draw' ? 'НИЧЬЯ' : event.winner === 'alpha' ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'; result.classList.add('visible'); }
@@ -282,8 +295,9 @@ export class GameEngine {
     if (ammo) { const state = this.weapons.ammoState; ammo.textContent = `${state.magazine} / ${state.reserve}`; }
     const timer = root.querySelector<HTMLElement>('#timer');
     if (timer) { const seconds = Math.ceil(this.match.state.timeRemaining); timer.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
-    const mode = root.querySelector<HTMLElement>('#mode-label'); if (mode) mode.textContent = this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ';
-    const menuMode = root.querySelector<HTMLElement>('#mode-menu-label'); if (menuMode) menuMode.textContent = (this.match.state.mode === 'team-deathmatch' ? 'КОМАНДНЫЙ БОЙ' : this.match.state.mode === 'free-for-all' ? 'КАЖДЫЙ САМ ЗА СЕБЯ' : 'ЗАКЛАДКА БОМБЫ');
+    const definition=GAME_MODES.find(item=>item.id===this.match.state.mode);const mode=root.querySelector<HTMLElement>('#mode-label');if(mode)mode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';
+    const progress=root.querySelector<HTMLElement>('#objective-progress');if(progress){const value=this.match.state.bombPlanted?this.match.state.defuseProgress:this.match.state.plantProgress;progress.style.setProperty('--progress',`${value*100}%`);progress.classList.toggle('visible',value>0);}
+    const menuMode=root.querySelector<HTMLElement>('#mode-menu-label');if(menuMode)menuMode.textContent=definition?.title.toUpperCase()??'КОМАНДНЫЙ БОЙ';
     const weapon = root.querySelector<HTMLElement>('#weapon-next'); if (weapon?.firstChild) weapon.firstChild.textContent = this.weapons.definition.label;
     root.classList.toggle('aiming', this.controls.input.aim); root.classList.toggle('damaged', this.player.health < 55); this.drawRadar(root); if (this.scoreboardOpen) this.updateScoreboard(root);
   }
@@ -292,7 +306,7 @@ export class GameEngine {
     void this.network.dispose();
     for (const actor of this.remoteActors.values()) { this.scene.remove(actor); actor.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else object.material.dispose(); } }); }
     this.remoteActors.clear();
-    this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
+    this.radio?.dispose(); this.editor?.dispose(); this.controls?.dispose(); this.weapons?.dispose(); this.grenades?.dispose(); this.bots?.dispose();
     this.player?.dispose(); this.match?.dispose(); this.audio?.dispose(); this.interactions?.dispose(); this.effects?.dispose();
     this.composer?.dispose(); this.renderer.dispose(); this.scene.remove(this.camera); void this.physicsPromise.then(physics => physics.dispose());
   }

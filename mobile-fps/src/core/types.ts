@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 export type Team = 'alpha' | 'bravo' | 'free';
-export type GameMode = 'team-deathmatch' | 'free-for-all' | 'bomb';
+export type GameMode = 'team-deathmatch' | 'free-for-all' | 'bomb' | 'domination' | 'gun-game' | 'sniper-only' | 'hardcore' | 'training';
 export type WeaponId = 'ar17' | 'pistol9' | 'sr50' | 'combat-knife' | 'frag' | 'flash';
 export type GraphicsPreset = 'low' | 'medium' | 'ultra';
 export type CombatZone = 'head' | 'torso' | 'limb';
@@ -54,6 +54,8 @@ export type GameEventMap = {
   'combat:elimination': { targetId: string; source: string };
   'match:score': { team: Team; score: number };
   'match:ended': { winner: Team | 'draw' };
+  'match:bomb': { state: 'planted' | 'defused' | 'exploded'; seconds: number };
+  'match:round': { round: number; winner: Team | 'draw' };
   'audio:play': { cue: string; position?: THREE.Vector3; volume?: number };
   'hud:changed': { element: string; x: number; y: number };
   'world:impact': { position: THREE.Vector3; normal: THREE.Vector3; object?: THREE.Object3D };

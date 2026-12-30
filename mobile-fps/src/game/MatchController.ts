@@ -1,44 +1,12 @@
-import { gameEvents } from '../core/EventBus';
-import type { GameMode, Team } from '../core/types';
-export interface MatchSnapshot { mode: GameMode; scores: Record<'alpha' | 'bravo', number>; freeScores: Record<string, number>; round: number; timeRemaining: number; bombPlanted: boolean; phase: 'active' | 'planted' | 'ended'; }
-export class MatchController {
-  private snapshot: MatchSnapshot;
-  private readonly unsubscribe: () => void;
-  constructor(mode: GameMode = 'team-deathmatch', duration = 600) {
-    this.snapshot = { mode, scores: { alpha: 0, bravo: 0 }, freeScores: {}, round: 1, timeRemaining: duration, bombPlanted: false, phase: 'active' };
-    this.unsubscribe = gameEvents.on('combat:elimination', event => this.onElimination(event.targetId, event.source));
-  }
-  private onElimination(targetId: string, source: string): void {
-    if (this.snapshot.phase === 'ended') return;
-    if (this.snapshot.mode === 'free-for-all') {
-      this.snapshot.freeScores[source] = (this.snapshot.freeScores[source] ?? 0) + 1;
-      gameEvents.emit('match:score', { team: 'free', score: this.snapshot.freeScores[source] });
-      if (this.snapshot.freeScores[source] >= 20) this.end(source === 'player' ? 'alpha' : 'bravo');
-      return;
-    }
-    const team: Team = source === 'player' || source.startsWith('bot-alpha') ? 'alpha' : 'bravo';
-    this.snapshot.scores[team]++;
-    gameEvents.emit('match:score', { team, score: this.snapshot.scores[team] });
-    if (this.snapshot.mode === 'team-deathmatch' && this.snapshot.scores[team] >= 50) this.end(team);
-    if (this.snapshot.mode === 'bomb' && targetId.startsWith('bot-bravo') && this.snapshot.scores.alpha >= 5) this.end('alpha');
-  }
-  plantBomb(): boolean {
-    if (this.snapshot.mode !== 'bomb' || this.snapshot.phase !== 'active') return false;
-    this.snapshot.bombPlanted = true; this.snapshot.phase = 'planted'; this.snapshot.timeRemaining = 40; return true;
-  }
-  defuseBomb(): boolean {
-    if (this.snapshot.mode !== 'bomb' || this.snapshot.phase !== 'planted') return false;
-    this.snapshot.bombPlanted = false; this.end('alpha'); return true;
-  }
-  update(delta: number): void {
-    if (this.snapshot.phase === 'ended') return;
-    this.snapshot.timeRemaining = Math.max(0, this.snapshot.timeRemaining - delta);
-    if (this.snapshot.timeRemaining === 0) {
-      if (this.snapshot.mode === 'bomb' && this.snapshot.bombPlanted) this.end('bravo');
-      else { const a = this.snapshot.scores.alpha, b = this.snapshot.scores.bravo; this.end(a === b ? 'draw' : a > b ? 'alpha' : 'bravo'); }
-    }
-  }
-  private end(winner: Team | 'draw'): void { if (this.snapshot.phase === 'ended') return; this.snapshot.phase = 'ended'; gameEvents.emit('match:ended', { winner }); }
-  get state(): Readonly<MatchSnapshot> { return { ...this.snapshot, scores: { ...this.snapshot.scores }, freeScores: { ...this.snapshot.freeScores } }; }
-  dispose(): void { this.unsubscribe(); }
-}
+import {gameEvents} from '../core/EventBus';import type{GameMode,Team}from'../core/types';import{GAME_MODES}from'./GameModes';
+export interface MatchSnapshot{mode:GameMode;scores:Record<'alpha'|'bravo',number>;freeScores:Record<string,number>;round:number;timeRemaining:number;bombPlanted:boolean;phase:'active'|'planted'|'ended';plantProgress:number;defuseProgress:number;roundWins:Record<'alpha'|'bravo',number>;captures:Record<'A'|'B'|'C',Team|null>;activeObjective:'A'|'B'|'C';}
+export class MatchController{private snapshot:MatchSnapshot;private readonly unsubscribe:()=>void;private plantHeld=false;private defuseHeld=false;
+constructor(mode:GameMode='team-deathmatch',duration?:number){const d=GAME_MODES.find(x=>x.id===mode);this.snapshot={mode,scores:{alpha:0,bravo:0},freeScores:{},round:1,timeRemaining:duration??d?.durationSeconds??600,bombPlanted:false,phase:'active',plantProgress:0,defuseProgress:0,roundWins:{alpha:0,bravo:0},captures:{A:null,B:null,C:null},activeObjective:'A'};this.unsubscribe=gameEvents.on('combat:elimination',e=>this.onElimination(e.targetId,e.source));}
+private teamFor(s:string):Team{return s==='player'||s.startsWith('bot-alpha')?'alpha':s.startsWith('bot-bravo')?'bravo':'free';}
+private onElimination(target:string,source:string):void{if(this.snapshot.phase==='ended'||this.snapshot.mode==='training')return;const mode=this.snapshot.mode,team=this.teamFor(source);if(mode==='free-for-all'||mode==='gun-game'||mode==='sniper-only'){this.snapshot.freeScores[source]=(this.snapshot.freeScores[source]??0)+1;if(this.snapshot.freeScores[source]>=(mode==='gun-game'?18:20))this.finish(source==='player'?'alpha':'bravo');return;}if(team==='alpha'||team==='bravo'){this.snapshot.scores[team]++;gameEvents.emit('match:score',{team,score:this.snapshot.scores[team]});if(mode==='team-deathmatch'&&this.snapshot.scores[team]>=50)this.finish(team);}if(mode==='bomb'&&target.startsWith('bot-')&&this.snapshot.scores[team==='alpha'?'bravo':'alpha']>=4)this.roundResult(team);}
+beginPlant():boolean{if(this.snapshot.mode!=='bomb'||this.snapshot.phase!=='active'||this.snapshot.bombPlanted)return false;this.plantHeld=true;return true;}beginDefuse():boolean{if(this.snapshot.mode!=='bomb'||this.snapshot.phase!=='planted')return false;this.defuseHeld=true;return true;}plantBomb():boolean{return this.beginPlant();}defuseBomb():boolean{return this.beginDefuse();}cancelObjective():void{this.plantHeld=false;this.defuseHeld=false;}
+captureObjective(p:'A'|'B'|'C',t:Team):void{if(this.snapshot.mode==='domination'&&(t==='alpha'||t==='bravo')){this.snapshot.captures[p]=t;this.snapshot.activeObjective=p;}}
+private roundResult(w:Team|'draw'):void{if(w==='alpha'||w==='bravo')this.snapshot.roundWins[w]++;if(this.snapshot.roundWins.alpha>=5||this.snapshot.roundWins.bravo>=5){this.finish(this.snapshot.roundWins.alpha>=5?'alpha':'bravo');return;}this.snapshot.round++;this.snapshot.phase='active';this.snapshot.bombPlanted=false;this.snapshot.plantProgress=0;this.snapshot.defuseProgress=0;this.snapshot.timeRemaining=120;this.snapshot.scores={alpha:0,bravo:0};this.plantHeld=false;this.defuseHeld=false;gameEvents.emit('match:round',{round:this.snapshot.round,winner:w});}
+private finish(w:Team|'draw'):void{if(this.snapshot.phase==='ended')return;this.snapshot.phase='ended';gameEvents.emit('match:ended',{winner:w});}
+update(dt:number):void{if(this.snapshot.phase==='ended')return;if(this.snapshot.mode==='bomb'){if(this.plantHeld&&this.snapshot.phase==='active'){this.snapshot.plantProgress=Math.min(1,this.snapshot.plantProgress+dt/4);if(this.snapshot.plantProgress>=1){this.plantHeld=false;this.snapshot.bombPlanted=true;this.snapshot.phase='planted';this.snapshot.timeRemaining=40;this.snapshot.plantProgress=0;gameEvents.emit('match:bomb',{state:'planted',seconds:40});}}if(this.defuseHeld&&this.snapshot.phase==='planted'){this.snapshot.defuseProgress=Math.min(1,this.snapshot.defuseProgress+dt/5);if(this.snapshot.defuseProgress>=1){this.defuseHeld=false;this.snapshot.defuseProgress=0;gameEvents.emit('match:bomb',{state:'defused',seconds:0});this.roundResult('alpha');}}this.snapshot.timeRemaining=Math.max(0,this.snapshot.timeRemaining-dt);if(this.snapshot.timeRemaining<=0){gameEvents.emit('match:bomb',{state:'exploded',seconds:0});this.roundResult('bravo');}return;}if(this.snapshot.mode==='training')return;if(this.snapshot.mode==='domination'){for(const owner of Object.values(this.snapshot.captures))if(owner==='alpha'||owner==='bravo')this.snapshot.scores[owner]+=dt;if(this.snapshot.scores.alpha>=200)this.finish('alpha');if(this.snapshot.scores.bravo>=200)this.finish('bravo');}this.snapshot.timeRemaining=Math.max(0,this.snapshot.timeRemaining-dt);if(this.snapshot.timeRemaining===0){const a=this.snapshot.scores.alpha,b=this.snapshot.scores.bravo;this.finish(a===b?'draw':a>b?'alpha':'bravo');}}
+get state():Readonly<MatchSnapshot>{return{...this.snapshot,scores:{...this.snapshot.scores},freeScores:{...this.snapshot.freeScores},roundWins:{...this.snapshot.roundWins},captures:{...this.snapshot.captures}};}dispose():void{this.unsubscribe();}}

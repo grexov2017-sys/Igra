@@ -1,5 +1,6 @@
 extends Node3D
 class_name BlackTideWeapon
+const CombatMath = preload("res://scripts/core/CombatMath.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D)
 var ammo=30
@@ -54,12 +55,12 @@ func _ready() -> void:
     ammo_changed.emit(ammo,reserve)
 func _process(delta: float) -> void:
     cooldown=maxf(0,cooldown-delta)
-    flash.light_energy=move_toward(flash.light_energy,0,delta*80)
+    if is_instance_valid(flash): flash.light_energy=move_toward(flash.light_energy,0,delta*80)
 func fire() -> void:
     if cooldown>0 or ammo<=0 or reloading:
         if ammo<=0: reload()
         return
-    cooldown=0.82 if weapon_type=="sniper" else 0.11
+    cooldown=0.82 if weapon_type=="sniper" else (0.065 if weapon_type=="minigun" else 0.11)
     ammo-=1
     ammo_changed.emit(ammo,reserve)
     flash.light_energy=4
@@ -73,9 +74,12 @@ func fire() -> void:
     if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
         var target := hit.collider as Node3D
         var was_alive := bool(target.get("alive"))
-        var damage: float = 88.0 if weapon_type=="sniper" else 26.0
-        if mastery and weapon_type=="assault": damage *= 1.0 + float(mastery.get_modifier("assault_damage"))
-        target.apply_damage(damage)
+        var base_damage: float = 88.0 if weapon_type=="sniper" else (42.0 if weapon_type=="minigun" else 26.0)
+        var hitbox: String = str(target.get_meta("hitbox","chest"))
+        var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
+        var distance_m: float = start.distance_to(hit.position)
+        var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus,0.0)
+        target.call("apply_damage",damage)
         if was_alive and not bool(target.get("alive")):
             kill_confirmed.emit(target)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
@@ -118,3 +122,18 @@ func toggle_weapon() -> void:
     reserve=25 if weapon_type=="sniper" else 120
     cooldown=0.0
     ammo_changed.emit(ammo,reserve)
+
+func enable_minigun(duration: float) -> void:
+    weapon_type = "minigun"
+    magazine_size = 999999
+    ammo = magazine_size
+    reserve = 0
+    cooldown = 0.0
+    ammo_changed.emit(ammo,reserve)
+    await get_tree().create_timer(maxf(1.0,duration)).timeout
+    if is_instance_valid(self) and weapon_type == "minigun":
+        weapon_type = "assault"
+        magazine_size = 30
+        ammo = mini(ammo,magazine_size)
+        reserve = 120
+        ammo_changed.emit(ammo,reserve)

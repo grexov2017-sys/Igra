@@ -20,7 +20,12 @@ func sign_in_guest() -> Dictionary:
     token=str(data.get("access_token",""))
     var user: Dictionary=data.get("user",{})
     user_id=str(data.get("id",user.get("id","")))
-    return {"user_id":user_id,"provider":"supabase"} if not user_id.is_empty() else {}
+    if not user_id.is_empty():
+        var game_state := get_node_or_null("/root/BlackTideGameState")
+        if game_state:
+            game_state.call("configure_cloud_session",url,key,token,user_id)
+        return {"user_id":user_id,"provider":"supabase"}
+    return {}
 func load_progress() -> Dictionary:
     if token.is_empty(): return {}
     var headers=PackedStringArray(["apikey: "+key,"Authorization: Bearer "+token])
@@ -28,7 +33,21 @@ func load_progress() -> Dictionary:
     var response: Array=await http.request_completed
     if response[1]<200 or response[1]>=300: return {}
     var rows: Variant=JSON.parse_string(response[3].get_string_from_utf8())
-    return rows[0] if rows is Array and not rows.is_empty() else {}
+    if rows is Array and not rows.is_empty():
+        var saved: Dictionary = rows[0]
+        var game_state := get_node_or_null("/root/BlackTideGameState")
+        if game_state:
+            var profile: Dictionary = saved.get("profile",{})
+            var progress: Dictionary = saved.get("progress",{})
+            game_state.credits = int(profile.get("credits",game_state.credits))
+            game_state.gold = int(profile.get("gold",game_state.gold))
+            game_state.xp = int(progress.get("xp",game_state.xp))
+            game_state.battle_pass_level = int(progress.get("battle_pass_level",game_state.battle_pass_level))
+            game_state.contracts = progress.get("contracts",game_state.contracts)
+            game_state.inventory = progress.get("inventory",game_state.inventory)
+            game_state.save_profile()
+        return saved
+    return {}
 func save_progress(data: Dictionary) -> bool:
     if token.is_empty(): return false
     var headers=PackedStringArray(["apikey: "+key,"Authorization: Bearer "+token,"Content-Type: application/json","Prefer: resolution=merge-duplicates"])

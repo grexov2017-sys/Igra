@@ -35588,7 +35588,7 @@ function loadImage(file){
   attempt();
  });
 }
-function ensureThree(){T=window.UM_THREE||window.THREE;if(!T){setStatus('Three.js r160 не найден.');return false}initThree();return !!renderer}
+function ensureThree(){T=window.UM_THREE||window.THREE;if(!T){setStatus('Three.js r160 не найден.');return false}if(renderer){resize();return true}initThree();return !!renderer}
 function initThree(){
  if(renderer)return;
  renderer=new T.WebGLRenderer({antialias:true,alpha:false});
@@ -35668,13 +35668,31 @@ function uvGenerator(p){
  const uv=(vertices,i)=>{
   const x=vertices[i*3],y=vertices[i*3+1];
   const worldX=p.col*cellW+x+cellW/2;
-  const worldY=(grid-1-p.row)*cellH+y+cellH/2;
+  const worldY=p.row*cellH+cellH/2-y;
   return new T.Vector2(worldX/board.w,1-worldY/board.h);
  };
  return {
   generateTopUV(g,v,a,b,c){return[uv(v,a),uv(v,b),uv(v,c)]},
   generateSideWallUV(g,v,a,b,c,d){const q=i=>new T.Vector2(v[i*3],v[i*3+1]);return[q(a),q(b),q(d),q(b),q(c),q(d)]}
  };
+}
+function segmentsCross(a,b,c,d){
+ const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
+ const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);
+ return ab1*ab2< -1e-8&&cd1*cd2< -1e-8;
+}
+function validateContour(p){
+ const points=makeShape(p).extractPoints(24).shape;
+ if(points.length<12||Math.abs(T.ShapeUtils.area(points))<1e-5)return false;
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length];
+  for(let j=i+2;j<points.length;j++){
+   if(j===(i+points.length-1)%points.length)continue;
+   const c=points[j],d=points[(j+1)%points.length];
+   if(segmentsCross(a,b,c,d))return false;
+  }
+ }
+ return true;
 }
 function createMesh(p){
  const geometry=new T.ExtrudeGeometry(makeShape(p),{depth:.06,steps:1,bevelEnabled:true,bevelThickness:.015,bevelSize:.012,bevelSegments:3,curveSegments:18,UVGenerator:uvGenerator(p)});
@@ -35838,7 +35856,7 @@ async function start(id){
  for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
   const p={id:row*grid+col,row,col,tabs:tabs[row][col],w:cellW,h:cellH,state:'tray',rot:0};
   p.homeX=board.x+(col+.5)*cellW;p.homeY=board.y+board.h-(row+.5)*cellH;p.x=p.homeX;p.y=p.homeY;
-  createMesh(p);pieces.push(p);
+  if(!validateContour(p))throw new Error('Самопересечение контура детали '+p.id);\n  createMesh(p);pieces.push(p);
  }
  drawBoard();trayRender();bindBoardPointer();
  $('pz-underlay').classList.toggle('active',underlay);$('pz-edges').classList.toggle('active',edges);

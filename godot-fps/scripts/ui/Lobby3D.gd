@@ -4,6 +4,7 @@ signal section_selected(section: String)
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 var masks: Array[Dictionary] = []
 var gloves: Array[Dictionary] = []
 var weapons: Array[Dictionary] = []
@@ -14,6 +15,7 @@ var vest_index := 0
 var viewport: SubViewport
 var operator: Node3D
 var customizer: Node3D
+var lobby_weapon: Node3D
 var dragging := false
 var last_pointer := Vector2.ZERO
 var yaw := 0.0
@@ -197,6 +199,15 @@ func _refresh_loadout() -> void:
     info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  БРОНЕЖИЛЕТ BT-V%02d\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s" % [str(mask.get("name","Маска")),vest_index+1,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01")))]
     if is_instance_valid(customizer) and customizer.has_method("apply_catalog_loadout"):
         customizer.call("apply_catalog_loadout",mask_index,vest_index,glove_index)
+    if is_instance_valid(lobby_weapon):
+        lobby_weapon.queue_free()
+    if is_instance_valid(customizer):
+        lobby_weapon = MeshGen.make_weapon(weapon,weapon_index%6)
+        lobby_weapon.name = "SelectedLobbyWeapon"
+        lobby_weapon.position = Vector3(0.48,1.1,-0.28)
+        lobby_weapon.rotation = Vector3(deg_to_rad(-8),deg_to_rad(90),deg_to_rad(5))
+        lobby_weapon.scale = Vector3.ONE*0.72
+        customizer.add_child(lobby_weapon)
     var state := get_node_or_null("/root/BlackTideGameState")
     if state:
         state.unlock_item("masks",str(mask.get("id","")))

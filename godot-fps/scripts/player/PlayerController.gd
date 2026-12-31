@@ -122,6 +122,7 @@ func fire() -> void:
         operator_animator.call("trigger_recoil",0.12)
     weapon.call("fire")
 func reload() -> void:
+    reload_anim_until_ms = Time.get_ticks_msec()+1900
     var operator_animator := find_child("OperatorRigAnimator",true,false)
     if operator_animator and operator_animator.has_method("trigger_reload"):
         operator_animator.call("trigger_reload")

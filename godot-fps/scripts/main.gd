@@ -330,7 +330,7 @@ func _on_offline_bot_eliminated(bot: Node3D) -> void:
     if active_mode == "training":
         return
     var weapon_class := "sniper" if active_mode == "sniper_duel" else "rifle"
-    match_manager.call("record_player_elimination", str(bot.name), "red", weapon_class)
+    match_manager.call("record_player_elimination", "local_player", "blue", weapon_class)
 
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader

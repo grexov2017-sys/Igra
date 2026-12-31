@@ -308,7 +308,7 @@ func _spawn_destructible_map_props() -> void:
 
 func _spawn_battle_entities(mode_id: String) -> void:
     for child in get_children():
-        if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_") or child.name == "CapturePoint" or child.name == "OfflineCaptureTimer":
+        if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_") or child.name == "CapturePoint" or child.name == "CapturePointLabel" or child.name == "OfflineCaptureTimer":
             child.queue_free()
     if mode_id != "training":
         for index in range(4):
@@ -336,6 +336,7 @@ func _spawn_battle_entities(mode_id: String) -> void:
         point.position = Vector3(0, 0.12, -12)
         add_child(point)
         var point_label := Label3D.new()
+        point_label.name = "CapturePointLabel"
         point_label.text = "CAPTURE ZONE"
         point_label.position = Vector3(0, 1.6, -12)
         add_child(point_label)

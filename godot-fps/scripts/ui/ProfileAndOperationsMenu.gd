@@ -306,6 +306,11 @@ func _claim_contract(progression: Node, contract_id: String) -> void:
     _refresh()
 
 func _player_id() -> String:
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node:
+        var cloud_id := str(multiplayer_node.get("player_id"))
+        if not cloud_id.is_empty():
+            return cloud_id
     var config := ConfigFile.new()
     var path := "user://black_tide_player.cfg"
     if config.load(path) == OK:

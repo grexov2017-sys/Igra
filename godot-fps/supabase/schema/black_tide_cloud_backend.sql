@@ -131,27 +131,24 @@ alter table public.black_tide_squad_invites enable row level security;
 alter table public.black_tide_store_receipts enable row level security;
 
 grant select on public.black_tide_matches,public.black_tide_match_players,public.black_tide_clans,public.black_tide_clan_members,public.black_tide_clan_chat,public.black_tide_friends,public.black_tide_leaderboard,public.black_tide_squad_invites,public.black_tide_store_receipts to authenticated;
-grant insert,update,delete on public.black_tide_matches,public.black_tide_match_players,public.black_tide_clans,public.black_tide_clan_members,public.black_tide_clan_chat,public.black_tide_friends,public.black_tide_squad_invites to authenticated;
+grant insert on public.black_tide_clan_chat,public.black_tide_friends,public.black_tide_squad_invites to authenticated;
+grant update on public.black_tide_friends,public.black_tide_squad_invites to authenticated;
+grant delete on public.black_tide_clan_members to authenticated;
 
 drop policy if exists bt_match_member_read on public.black_tide_matches;
 create policy bt_match_member_read on public.black_tide_matches for select to authenticated using(host_user_id=(select auth.uid()) or exists(select 1 from public.black_tide_match_players p where p.match_id=id and p.user_id=(select auth.uid())));
 drop policy if exists bt_match_host_update on public.black_tide_matches;
-create policy bt_match_host_update on public.black_tide_matches for update to authenticated using(host_user_id=(select auth.uid())) with check(host_user_id=(select auth.uid()));
 drop policy if exists bt_match_players_read on public.black_tide_match_players;
 create policy bt_match_players_read on public.black_tide_match_players for select to authenticated using(exists(select 1 from public.black_tide_match_players mine where mine.match_id=public.black_tide_match_players.match_id and mine.user_id=(select auth.uid())));
 drop policy if exists bt_match_players_self_insert on public.black_tide_match_players;
-create policy bt_match_players_self_insert on public.black_tide_match_players for insert to authenticated with check(user_id=(select auth.uid()) and exists(select 1 from public.black_tide_matches m where m.id=match_id and m.status='waiting'));
 
 drop policy if exists bt_clans_read on public.black_tide_clans;
 create policy bt_clans_read on public.black_tide_clans for select to authenticated using(true);
 drop policy if exists bt_clan_owner_insert on public.black_tide_clans;
-create policy bt_clan_owner_insert on public.black_tide_clans for insert to authenticated with check(owner_user_id=(select auth.uid()));
 drop policy if exists bt_clan_owner_update on public.black_tide_clans;
-create policy bt_clan_owner_update on public.black_tide_clans for update to authenticated using(owner_user_id=(select auth.uid())) with check(owner_user_id=(select auth.uid()));
 drop policy if exists bt_clan_members_read on public.black_tide_clan_members;
 create policy bt_clan_members_read on public.black_tide_clan_members for select to authenticated using(exists(select 1 from public.black_tide_clan_members mine where mine.clan_id=public.black_tide_clan_members.clan_id and mine.user_id=(select auth.uid())));
 drop policy if exists bt_clan_members_self_insert on public.black_tide_clan_members;
-create policy bt_clan_members_self_insert on public.black_tide_clan_members for insert to authenticated with check(user_id=(select auth.uid()));
 drop policy if exists bt_clan_members_self_delete on public.black_tide_clan_members;
 create policy bt_clan_members_self_delete on public.black_tide_clan_members for delete to authenticated using(user_id=(select auth.uid()));
 drop policy if exists bt_clan_chat_read on public.black_tide_clan_chat;
@@ -279,11 +276,104 @@ begin
 end $$;
 
 create or replace function public.bt_create_clan(p_name text,p_tag text,p_emblem text default 'default')
-returns uuid language plpgsql security invoker set search_path='' as $$
+returns uuid language plpgsql security definer set search_path='' as $
 declare v_id uuid; v_tag text:=upper(trim(p_tag));
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
- if char_length(trim(p_name)) not between 3 and 32 or v_tag !~ '^[A-Z0-9]{2,5}$' then raise exception 'invalid_clan'; end if;
+ if exists(select 1 from public.black_tide_clan_members where user_id=auth.uid()) then raise exception 'already_in_clan'; end if;
+ if char_length(trim(p_name)) not between 3 and 32 or v_tag !~ '^[A-Z0-9]{2,5} insert into public.black_tide_clans(name,tag,emblem,owner_user_id) values(trim(p_name),v_tag,left(coalesce(p_emblem,'default'),80),auth.uid()) returning id into v_id;
+ insert into public.black_tide_clan_members(clan_id,user_id,role) values(v_id,auth.uid(),'owner');
+ return v_id;
+end $$;
+
+create or replace function public.bt_join_clan(p_clan_id uuid)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ if exists(select 1 from public.black_tide_clan_members where user_id=auth.uid()) then raise exception 'already_in_clan'; end if;
+ if (select count(*) from public.black_tide_clan_members where clan_id=p_clan_id)>=50 then raise exception 'clan_full'; end if;
+ insert into public.black_tide_clan_members(clan_id,user_id) values(p_clan_id,auth.uid());
+ return true;
+end $$;
+
+create or replace function public.bt_add_friend(p_player_id text)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare v_uid uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ select user_id into v_uid from public.black_tide_leaderboard where player_id=trim(p_player_id);
+ if v_uid is null or v_uid=auth.uid() then return false; end if;
+ insert into public.black_tide_friends(requester_id,addressee_id) values(auth.uid(),v_uid) on conflict do nothing;
+ return true;
+end $$;
+
+create or replace function public.bt_respond_friend(p_requester_id uuid,p_accept boolean)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ update public.black_tide_friends set status=case when p_accept then 'accepted' else 'blocked' end where requester_id=p_requester_id and addressee_id=auth.uid() and status='pending';
+ return found;
+end $$;
+
+create or replace function public.bt_invite_friend(p_player_id text,p_room_code text)
+returns uuid language plpgsql security invoker set search_path='' as $$
+declare v_uid uuid; v_invite uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ select user_id into v_uid from public.black_tide_leaderboard where player_id=trim(p_player_id);
+ if v_uid is null or v_uid=auth.uid() then raise exception 'friend_not_found'; end if;
+ if not exists(select 1 from public.black_tide_friends f where f.status='accepted' and ((f.requester_id=auth.uid() and f.addressee_id=v_uid) or (f.addressee_id=auth.uid() and f.requester_id=v_uid))) then raise exception 'friendship_required'; end if;
+ insert into public.black_tide_squad_invites(inviter_id,invitee_id,room_code) values(auth.uid(),v_uid,left(trim(p_room_code),16)) returning id into v_invite;
+ return v_invite;
+end $$;
+
+create or replace function public.bt_respond_squad_invite(p_invite_id uuid,p_accept boolean)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ update public.black_tide_squad_invites set status=case when p_accept then 'accepted' else 'declined' end where id=p_invite_id and invitee_id=auth.uid() and status='pending' and expires_at>now();
+ return found;
+end $$;
+
+revoke all on function public.bt_create_match(text,text,text) from public;
+revoke all on function public.bt_create_clan(text,text,text) from public;
+revoke all on function public.bt_join_clan(uuid) from public;
+revoke all on function public.bt_add_friend(text) from public;
+revoke all on function public.bt_join_match(text) from public;
+revoke all on function public.bt_host_event(uuid,jsonb) from public;
+revoke all on function public.bt_respond_friend(uuid,boolean) from public;
+revoke all on function public.bt_invite_friend(text,text) from public;
+revoke all on function public.bt_respond_squad_invite(uuid,boolean) from public;
+grant execute on function public.bt_create_match(text,text,text) to authenticated;
+grant execute on function public.bt_create_clan(text,text,text) to authenticated;
+grant execute on function public.bt_join_clan(uuid) to authenticated;
+grant execute on function public.bt_add_friend(text) to authenticated;
+grant execute on function public.bt_join_match(text) to authenticated;
+grant execute on function public.bt_host_event(uuid,jsonb) to authenticated;
+grant execute on function public.bt_respond_friend(uuid,boolean) to authenticated;
+grant execute on function public.bt_invite_friend(text,text) to authenticated;
+grant execute on function public.bt_respond_squad_invite(uuid,boolean) to authenticated;
+
+drop policy if exists bt_realtime_room_read on realtime.messages;
+create policy bt_realtime_room_read on realtime.messages for select to authenticated using(
+ exists(select 1 from public.black_tide_match_players p where position('bt_room_'||p.match_id::text in realtime.topic())>0 and p.user_id=(select auth.uid())) or
+ exists(select 1 from public.black_tide_clan_members c where position('bt_clan_'||c.clan_id::text in realtime.topic())>0 and c.user_id=(select auth.uid()))
+);
+drop policy if exists bt_realtime_room_write on realtime.messages;
+create policy bt_realtime_room_write on realtime.messages for insert to authenticated with check(
+ realtime.messages.extension='broadcast' and (
+  exists(select 1 from public.black_tide_match_players p where position('bt_room_'||p.match_id::text in realtime.topic())>0 and p.user_id=(select auth.uid())) or
+  exists(select 1 from public.black_tide_clan_members c where position('bt_clan_'||c.clan_id::text in realtime.topic())>0 and c.user_id=(select auth.uid()))
+ )
+);
+drop policy if exists bt_realtime_presence_write on realtime.messages;
+create policy bt_realtime_presence_write on realtime.messages for insert to authenticated with check(
+ realtime.messages.extension='presence' and (
+  exists(select 1 from public.black_tide_match_players p where position('bt_room_'||p.match_id::text in realtime.topic())>0 and p.user_id=(select auth.uid())) or
+  exists(select 1 from public.black_tide_clan_members c where position('bt_clan_'||c.clan_id::text in realtime.topic())>0 and c.user_id=(select auth.uid()))
+ )
+);
+ then raise exception 'invalid_clan'; end if;
  insert into public.black_tide_clans(name,tag,emblem,owner_user_id) values(trim(p_name),v_tag,left(coalesce(p_emblem,'default'),80),auth.uid()) returning id into v_id;
  insert into public.black_tide_clan_members(clan_id,user_id,role) values(v_id,auth.uid(),'owner');
  return v_id;

@@ -407,3 +407,111 @@ BEGIN
 END;
 $iap_atomic$;
 ROLLBACK;
+
+
+BEGIN;
+DO $finalization_guard$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000081';
+  v_match uuid;
+  v_winner text;
+  v_cups bigint;
+  v_wins bigint;
+  v_rejected boolean;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES(v_user,'authenticated','authenticated','bt-finalize-guard@example.invalid','',clock_timestamp(),
+    '{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+
+  -- Team deathmatch cannot be finalized one elimination before its score limit.
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode,blue_score,red_score)
+  VALUES('BTFIN-TDM',v_user,'active','harbor','team_deathmatch',49,12) RETURNING id INTO v_match;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_not_complete:team_score_limit_not_reached';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'TDM accepted early finalization'; END IF;
+  UPDATE public.black_tide_matches SET blue_score=50 WHERE id=v_match;
+  IF private.bt_mode_winner(v_match)<>'blue' THEN RAISE EXCEPTION 'TDM winner was not derived from server score'; END IF;
+
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode,blue_score,red_score)
+  VALUES('BTFIN-SNIPE',v_user,'active','harbor','sniper_duel',24,10) RETURNING id INTO v_match;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_not_complete:sniper_score_limit_not_reached';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Sniper Duel accepted early finalization'; END IF;
+  UPDATE public.black_tide_matches SET blue_score=25 WHERE id=v_match;
+  IF private.bt_mode_winner(v_match)<>'blue' THEN RAISE EXCEPTION 'Sniper Duel winner was not derived from server score'; END IF;
+
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode,blue_score,red_score)
+  VALUES('BTFIN-CAP',v_user,'active','harbor','capture',99,35) RETURNING id INTO v_match;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_not_complete:capture_score_limit_not_reached';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Capture accepted early finalization'; END IF;
+  UPDATE public.black_tide_matches SET blue_score=100 WHERE id=v_match;
+  IF private.bt_mode_winner(v_match)<>'blue' THEN RAISE EXCEPTION 'Capture winner was not derived from server score'; END IF;
+
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode,state)
+  VALUES('BTFIN-DEM',v_user,'active','harbor','demolition','{"blue_rounds":4,"red_rounds":2}'::jsonb) RETURNING id INTO v_match;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_not_complete:demolition_round_limit_not_reached';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Demolition accepted early finalization'; END IF;
+  UPDATE public.black_tide_matches SET state='{"blue_rounds":5,"red_rounds":2}'::jsonb WHERE id=v_match;
+  IF private.bt_mode_winner(v_match)<>'blue' THEN RAISE EXCEPTION 'Demolition winner was not derived from server rounds'; END IF;
+
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTFIN-FFA',v_user,'active','harbor','free_for_all') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTFIN-FFA');
+  UPDATE public.black_tide_match_players SET kills=29 WHERE match_id=v_match AND user_id=v_user;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_not_complete:ffa_score_limit_not_reached';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'FFA accepted early finalization'; END IF;
+  UPDATE public.black_tide_match_players SET kills=30 WHERE match_id=v_match AND user_id=v_user;
+  v_winner:=private.bt_mode_winner(v_match);
+  IF v_winner<>v_user::text THEN RAISE EXCEPTION 'FFA winner was not derived from authoritative kills'; END IF;
+
+  -- Mirror the production order: status transition first, leaderboard upsert second.
+  UPDATE public.black_tide_matches SET status='finished',winner=v_winner WHERE id=v_match;
+  INSERT INTO public.black_tide_leaderboard(user_id,player_id,display_name,cups,wins,kills)
+  VALUES(v_user,v_user::text,'Operator',0,0,30)
+  ON CONFLICT(user_id) DO UPDATE SET cups=0,wins=0,kills=30;
+  SET CONSTRAINTS ALL IMMEDIATE;
+  SELECT cups,wins INTO v_cups,v_wins FROM public.black_tide_leaderboard WHERE user_id=v_user;
+  IF v_cups<>25 OR v_wins<>1 THEN
+    RAISE EXCEPTION 'Deferred FFA reward failed: cups %, wins %',v_cups,v_wins;
+  END IF;
+
+  -- Arms Race is explicitly blocked until its per-player weapon progression is server-owned.
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTFIN-AR',v_user,'active','harbor','arms_race') RETURNING id INTO v_match;
+  v_rejected:=false;
+  BEGIN
+    PERFORM private.bt_mode_winner(v_match);
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='match_mode_not_server_authoritative:arms_race_progress_missing';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Arms Race was allowed to finalize without server-owned progression'; END IF;
+
+  RAISE NOTICE 'Server match-finalization thresholds and deferred FFA winner reward passed';
+END;
+$finalization_guard$;
+ROLLBACK;

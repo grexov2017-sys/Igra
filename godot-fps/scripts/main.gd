@@ -330,6 +330,9 @@ func _connect_cloud(provider: RefCounted) -> void:
     var session: Dictionary = await provider.sign_in_guest()
     if session.is_empty():
         push_warning("BLACK TIDE cloud profile is offline; local save remains active.")
+        var offline_lobby := get_node_or_null("Lobby3D")
+        if offline_lobby:
+            offline_lobby.call("set_network_status",false)
         if is_instance_valid(multiplayer_client):
             multiplayer_client.call("close_room")
         return
@@ -345,6 +348,10 @@ func _connect_cloud(provider: RefCounted) -> void:
     if clan_node:
         clan_node.configure_cloud("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz",str(provider.get("token")),str(provider.get("user_id")))
     await provider.load_progress()
+    await get_tree().create_timer(2.0).timeout
+    var online_lobby := get_node_or_null("Lobby3D")
+    if online_lobby and is_instance_valid(multiplayer_client):
+        online_lobby.call("set_network_status",bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")))
 
 func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: BlackTidePlayer) -> void:
     var won := winner == "blue"

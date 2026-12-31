@@ -455,27 +455,32 @@ func _button(caption: String, _role: String, primary: bool) -> Button:
     button.text = caption
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var normal := StyleBoxFlat.new()
-    normal.bg_color = AMBER if primary else PANEL_LIGHT
-    normal.border_color = AMBER if primary else Color("#2a7181")
+    normal.bg_color = Color(0.055, 0.13, 0.17, 0.84) if primary else Color(0.025, 0.075, 0.11, 0.62)
+    normal.border_color = Color(0.96, 0.62, 0.25, 0.96) if primary else Color(0.15, 0.72, 0.82, 0.78)
     normal.set_border_width_all(1)
-    normal.set_corner_radius_all(8)
-    normal.content_margin_left = 12
-    normal.content_margin_right = 12
-    normal.content_margin_top = 9
-    normal.content_margin_bottom = 9
+    normal.set_corner_radius_all(20)
+    normal.content_margin_left = 15
+    normal.content_margin_right = 15
+    normal.content_margin_top = 10
+    normal.content_margin_bottom = 10
+    normal.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
+    normal.shadow_size = 5
+    normal.shadow_offset = Vector2(0, 3)
     var hover := normal.duplicate() as StyleBoxFlat
-    hover.bg_color = Color("#ffc36f") if primary else Color("#1c4658")
-    hover.border_color = WHITE
+    hover.bg_color = Color(0.12, 0.23, 0.27, 0.94) if primary else Color(0.04, 0.19, 0.25, 0.9)
+    hover.border_color = WHITE if primary else CYAN
     var pressed := normal.duplicate() as StyleBoxFlat
-    pressed.bg_color = Color("#c77b2a") if primary else Color("#0a2533")
+    pressed.bg_color = Color(0.28, 0.18, 0.09, 0.96) if primary else Color(0.08, 0.24, 0.29, 0.96)
+    pressed.border_color = AMBER if primary else CYAN
+    pressed.set_border_width_all(2)
     button.add_theme_stylebox_override("normal", normal)
     button.add_theme_stylebox_override("hover", hover)
     button.add_theme_stylebox_override("pressed", pressed)
     button.add_theme_stylebox_override("focus", hover)
-    button.add_theme_color_override("font_color", Color("#101923") if primary else WHITE)
-    button.add_theme_color_override("font_hover_color", Color("#07111b"))
-    button.add_theme_color_override("font_pressed_color", WHITE)
-    button.add_theme_font_size_override("font_size", 13)
+    button.add_theme_color_override("font_color", WHITE)
+    button.add_theme_color_override("font_hover_color", WHITE)
+    button.add_theme_color_override("font_pressed_color", AMBER)
+    button.add_theme_font_size_override("font_size", 13 if not primary else 18)
     return button
 
 func _nav_button(parent: HBoxContainer, caption: String, section: String) -> void:

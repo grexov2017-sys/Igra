@@ -208,7 +208,7 @@ func _build_damageable_parts() -> void:
     _add_vehicle_part("HoodPanel", Vector3(0,0.94,-1.45), Vector3(1.65,0.08,1.0), 95.0)
 
 func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: float) -> void:
-    var part := StaticBody3D.new()
+    var part := Area3D.new()
     part.name = label
     part.position = at
     part.add_to_group("destructible")
@@ -236,11 +236,6 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     collision.shape = shape
     part.add_child(collision)
     add_child(part)
-    part.add_collision_exception_with(self)
-    for sibling in get_children():
-        if sibling != part and sibling is PhysicsBody3D:
-            part.add_collision_exception_with(sibling)
-            (sibling as PhysicsBody3D).add_collision_exception_with(part)
 
 func _on_collision_body_entered(body: Node) -> void:
     if vehicle_destroyed or _impact_cooldown > 0.0 or speed_kmh <= 15.0:

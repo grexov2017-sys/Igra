@@ -229,9 +229,14 @@ declare
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
  select * into v_match from public.black_tide_matches where id=p_match_id for update;
- if not found or v_match.host_user_id<>auth.uid() or v_match.status not in ('waiting','active') then raise exception 'host_only_or_match_closed'; end if;
+ if not found or v_match.status not in ('waiting','active') then raise exception 'match_not_open'; end if;
  v_kind:=coalesce(p_event->>'kind','');
- if v_kind in ('start','finish') and p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
+ if v_kind in ('start','finish') then
+   if v_match.host_user_id<>auth.uid() or p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
+ else
+   if not exists(select 1 from public.black_tide_match_players where match_id=p_match_id and user_id=auth.uid()) then raise exception 'match_membership_required'; end if;
+   if p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'player_identity_mismatch'; end if;
+ end if;
  if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse','respawn') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
  if v_kind='start' then
    if v_match.status<>'waiting' then raise exception 'match_not_waiting'; end if;

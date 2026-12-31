@@ -20,6 +20,8 @@ const KillstreakSystem = preload("res://scripts/core/KillstreakSystem.gd")
 const Multiplayer = preload("res://scripts/core/MultiplayerMatchManager.gd")
 const ClanSystem = preload("res://scripts/core/ClanAndLeaderboardSystem.gd")
 const SeasonEvents = preload("res://scripts/core/SeasonEventManager.gd")
+const GameState = preload("res://scripts/core/GameState.gd")
+const BattlePass = preload("res://scripts/ui/BattlePassMenu.gd")
 const StorePlatform = preload("res://scripts/store/StorePlatformManager.gd")
 const NativeBilling = preload("res://scripts/store/NativeBillingAdapter.gd")
 const BillingFacade = preload("res://scripts/store/BillingAdapter.gd")
@@ -134,6 +136,26 @@ func _initialize() -> void:
     var sandbox_purchase: Dictionary = billing_facade.purchase("gold_100")
     assert(bool(sandbox_purchase.get("ok",false)) and bool(sandbox_purchase.get("verified",false)) and int(sandbox_purchase.get("gold",0))==100,"Debug billing facade must complete deterministic sandbox purchases")
     assert(SeasonEvents.DAILY.size()>=4 and SeasonEvents.WEEKLY.size()>=4 and SeasonEvents.SEASON_REWARDS.size()>=5,"Season 01 must include daily, weekly and exclusive rewards")
+    var cloud_state := GameState.new()
+    cloud_state.name = "BlackTideGameState"
+    root.add_child(cloud_state)
+    cloud_state.cloud_token = "authenticated-test-token"
+    var season_api := SeasonEvents.new()
+    root.add_child(season_api)
+    season_api.daily_progress["daily_kills"] = 10
+    season_api.season_xp = 50000
+    assert(not season_api.claim_task("daily_kills"),"Cloud season task rewards must require a server-verified claim")
+    assert(not season_api.claim_season_reward("season01_mask_frost"),"Cloud season item rewards must not be granted by local client state")
+    var battle_pass_api := BattlePass.new()
+    root.add_child(battle_pass_api)
+    battle_pass_api.xp = 50000
+    battle_pass_api.premium = true
+    assert(not bool(battle_pass_api.claim(5,false).get("ok",false)),"Cloud Battle Pass free rewards must require server verification")
+    assert(not bool(battle_pass_api.claim(5,true).get("ok",false)),"Cloud Battle Pass premium rewards must require server verification")
+    assert(not battle_pass_api.unlock_premium(),"Cloud Battle Pass premium purchase must use server-authoritative billing")
+    battle_pass_api.free()
+    season_api.free()
+    cloud_state.free()
     var remote_operator := RemoteOperator.new()
     assert(remote_operator.has_method("apply_snapshot") and remote_operator.has_method("apply_server_result"),"Remote operator replica must consume server-validated state")
     var remote_grenade := RemoteGrenade.new()

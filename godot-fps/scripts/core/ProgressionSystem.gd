@@ -20,7 +20,13 @@ var claimed: Array[String] = []
 var battle_pass_premium := false
 func _ready() -> void:
     load_progress()
-    _sync_store_wallet()
+    var store := get_node_or_null("../StoreSystem")
+    if store:
+        wallet.credits = int(store.get("credits"))
+        wallet.gold = int(store.get("gold"))
+        _save()
+    else:
+        _sync_store_wallet()
 func add_currency(kind: String,amount: int) -> bool:
     if not wallet.has(kind) or amount < 0: return false
     wallet[kind] = int(wallet[kind])+amount

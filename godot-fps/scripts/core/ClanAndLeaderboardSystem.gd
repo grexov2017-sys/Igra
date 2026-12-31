@@ -194,6 +194,6 @@ func invite_to_squad(multiplayer_node: Node, target_player_id: String) -> void:
 func _join_clan_realtime() -> void:
     if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or clan_topic.is_empty():
         return
-    var packet := {"topic":clan_topic,"event":"phx_join","payload":{"config":{"private":true,"broadcast":{"self":true},"presence":{"key":cloud_token.left(12)}},"access_token":cloud_token},"ref":"1"}
+    var packet := {"topic":clan_topic,"event":"phx_join","payload":{"config":{"private":true,"broadcast":{"self":true},"presence":{"key":cloud_user_id}},"access_token":cloud_token},"ref":"1"}
     clan_socket.send_text(JSON.stringify(packet))
     clan_channel_connected = true

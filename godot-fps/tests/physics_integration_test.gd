@@ -223,7 +223,7 @@ func _test_vehicle_collision() -> bool:
     vehicle.set_mobile_controls(1.0, 0.0, false, false)
     var glass := StaticBody3D.new()
     glass.name = "PhysicsGlassBarrier"
-    glass.position = Vector3(0.0, 0.6, 5.0)
+    glass.position = Vector3(0.0, 0.6, -5.0)
     glass.collision_layer = 1
     glass.collision_mask = 1
     glass.add_to_group("destructible")
@@ -240,7 +240,7 @@ func _test_vehicle_collision() -> bool:
         if kind == "glass":
             glass_shattered = true
     )
-    vehicle.linear_velocity = Vector3(0.0, 0.0, 10.0)
+    vehicle.linear_velocity = Vector3(0.0, 0.0, -10.0)
     for tick in range(60):
         await physics_frame
         if not is_instance_valid(vehicle):

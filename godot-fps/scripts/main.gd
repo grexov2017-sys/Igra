@@ -99,6 +99,9 @@ func _ready() -> void:
     var battle_pass := BattlePass.new()
     battle_pass.name = "BattlePassMenu"
     add_child(battle_pass)
+    var season_events := SeasonEvents.new()
+    season_events.name = "SeasonEventManager"
+    add_child(season_events)
     var player: BlackTidePlayer=Player.new()
     player.name = "Player"
     var capsule=CapsuleShape3D.new()

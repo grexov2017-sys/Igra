@@ -62,6 +62,7 @@ func fire() -> void:
         return
     cooldown=0.82 if weapon_type=="sniper" else (0.065 if weapon_type=="minigun" else 60.0/maxf(120.0,weapon_rpm))
     ammo-=1
+    _animate_weapon_mechanism(false)
     ammo_changed.emit(ammo,reserve)
     if is_instance_valid(flash): flash.light_energy=4
     var recoil_strength := 0.09
@@ -125,6 +126,7 @@ func fire() -> void:
 func reload() -> void:
     if reloading or ammo==magazine_size or reserve<=0: return
     reloading=true
+    _animate_weapon_mechanism(true)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_reload_stage(0)
     var reload_bonus: float = 0.0
@@ -235,3 +237,31 @@ func equip_catalog_weapon(item: Dictionary) -> void:
 
 func set_equipment_glove(glove_id: String) -> void:
     equipped_glove_id = glove_id
+
+
+func equip_attachment(kind: String, model_index: int) -> bool:
+    if not is_instance_valid(procedural_model):
+        return false
+    var mounted := WeaponBuilder.Attachments.mount_attachment(procedural_model, kind, model_index)
+    return is_instance_valid(mounted)
+
+func _animate_weapon_mechanism(is_reload: bool) -> void:
+    if not is_instance_valid(procedural_model):
+        return
+    var bolt := procedural_model.find_child("bolt", true, false) as Node3D
+    var pump := procedural_model.find_child("pump_slide", true, false) as Node3D
+    var belt := procedural_model.find_child("belt_feed", true, false) as Node3D
+    var magazine := procedural_model.find_child("magazine", true, false) as Node3D
+    var moving: Node3D = bolt if is_instance_valid(bolt) else pump if is_instance_valid(pump) else belt
+    if is_instance_valid(moving):
+        var original := moving.position
+        var distance := 0.075 if not is_reload else 0.13
+        var tween := create_tween()
+        tween.tween_property(moving, "position:z", original.z + distance, 0.045)
+        tween.tween_property(moving, "position:z", original.z, 0.07)
+    if is_reload and is_instance_valid(magazine):
+        var start := magazine.position
+        var tween_mag := create_tween()
+        tween_mag.tween_property(magazine, "position:y", start.y - 0.18, 0.12)
+        tween_mag.tween_interval(0.18)
+        tween_mag.tween_property(magazine, "position:y", start.y, 0.16)

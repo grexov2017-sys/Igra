@@ -1,11 +1,5 @@
 name: BLACK TIDE 10-player load test
 on:
-  push:
-    branches: [work/um-smart-brain-clean-2026-12-26]
-    paths:
-      - "godot-fps/server/**"
-      - "godot-fps/supabase/migrations/**"
-      - ".github/workflows/black-tide-10-player-load.yml"
   workflow_dispatch:
     inputs:
       duration_seconds:

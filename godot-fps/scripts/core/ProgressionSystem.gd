@@ -38,6 +38,12 @@ func add_match_xp(amount: int) -> void:
     if amount <= 0: return
     xp += amount
     season_xp += amount
+    var season_events := get_node_or_null("../SeasonEventManager")
+    if season_events:
+        season_events.add_season_xp(amount)
+    var battle_pass := get_node_or_null("../BattlePassMenu")
+    if battle_pass:
+        battle_pass.add_match_xp(amount)
     while xp >= _xp_for_next_level():
         xp -= _xp_for_next_level()
         level += 1

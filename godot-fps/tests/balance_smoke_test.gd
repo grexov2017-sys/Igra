@@ -146,7 +146,7 @@ func _initialize() -> void:
     rig.free()
     mask_model.free()
     glove_model.free()
-    var authority_file := FileAccess.open("res://supabase/migrations/20261231000100_black_tide_match_authority_hardening.sql",FileAccess.READ)
+    var authority_file := FileAccess.open("res://supabase/migrations/20261231074942_black_tide_match_authority_hardening.sql",FileAccess.READ)
     assert(authority_file != null,"Match authority hardening migration must ship with the project")
     var authority_sql := authority_file.get_as_text()
     authority_file.close()

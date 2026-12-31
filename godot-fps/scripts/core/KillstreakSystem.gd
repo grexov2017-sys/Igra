@@ -29,6 +29,7 @@ var uav_clock: float = 0.0
 var upgrade_manager: Node
 var active_streak_profile: Dictionary = {}
 var streak_damage_multiplier := 1.0
+var streak_duration_multiplier := 1.0
 
 func _ready() -> void:
     rng.randomize()
@@ -92,6 +93,7 @@ func activate(kind: String, operator: Node3D) -> bool:
     active_streak_profile = get_streak_profile(kind)
     var streak_stats: Dictionary = active_streak_profile.get("stats",{})
     streak_damage_multiplier = 1.0 + clampf(float(streak_stats.get("damage_pct",0.0))/100.0,0.0,0.5)
+    streak_duration_multiplier = 1.0 + clampf(float(streak_stats.get("duration_pct",0.0))/100.0,0.0,0.25)
     _play_streak_audio(kind)
     used[kind] = true
     bonus_unlocks.erase(kind)
@@ -192,7 +194,7 @@ func _activate_uav() -> void:
             drone.add_child(rotor)
     drone.position = owner_player.global_position + Vector3(0,18,0)
     root.add_child(drone)
-    active_timers["uav"] = 20.0
+    active_timers["uav"] = 20.0*streak_duration_multiplier
     uav_clock = 2.0
     _effect_node(root,drone.position,Color(0.1,0.8,1.0),0.55)
     streak_activated.emit("uav","БПЛА активен: сканирование каждые 2 секунды, 20 секунд")
@@ -220,7 +222,7 @@ func _activate_care_package() -> void:
     streak_activated.emit("care_package","Груз доставлен. Контейнер содержит: " + str(_definition(reward).get("name",reward)))
 
 func _activate_counter_uav() -> void:
-    active_timers["counter_uav"] = 20.0
+    active_timers["counter_uav"] = 20.0*streak_duration_multiplier
     _set_enemy_jamming(true)
     var root := _root()
     if root:
@@ -269,7 +271,7 @@ func _activate_sentry() -> void:
     _run_turret(turret,head,ammo)
 
 func _run_turret(turret: Node3D, head: Node3D, ammo: Dictionary) -> void:
-    var duration := 35.0
+    var duration := 35.0*streak_duration_multiplier
     while duration > 0.0 and ammo.count > 0 and is_instance_valid(turret):
         var target: Node3D = _nearest_bot(turret.global_position,35.0)
         if target:
@@ -340,7 +342,7 @@ func _activate_cerberus() -> void:
     _run_cerberus(robot)
 
 func _run_cerberus(robot: Node3D) -> void:
-    var remaining := 25.0
+    var remaining := 25.0*streak_duration_multiplier
     while remaining > 0.0 and is_instance_valid(robot):
         var target: Node3D = _nearest_bot(robot.global_position,30.0)
         if target:
@@ -373,7 +375,7 @@ func _activate_shark() -> void:
     _run_shark(helicopter,rotor)
 
 func _run_shark(helicopter: Node3D, rotor: Node3D) -> void:
-    var remaining := 35.0
+    var remaining := 35.0*streak_duration_multiplier
     var angle := 0.0
     while remaining > 0.0 and is_instance_valid(helicopter):
         angle += 0.22
@@ -415,8 +417,8 @@ func _activate_juggernaut() -> void:
     _effect_node(_root(),owner_player.global_position+Vector3.UP*1.2,Color(0.35,0.75,0.9),0.65)
     var weapon: Node = owner_player.get_node_or_null("Head/Camera3D/WeaponSystem")
     if weapon and weapon.has_method("enable_minigun"):
-        weapon.call("enable_minigun",45.0)
-    await get_tree().create_timer(45.0).timeout
+        weapon.call("enable_minigun",45.0*streak_duration_multiplier)
+    await get_tree().create_timer(45.0*streak_duration_multiplier).timeout
     if is_instance_valid(exosuit): exosuit.queue_free()
     streak_activated.emit("juggernaut","Джаггернаут: 500 HP / 300 брони, миниган активен 45 секунд")
 

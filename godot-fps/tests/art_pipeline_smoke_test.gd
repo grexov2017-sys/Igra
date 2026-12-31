@@ -77,7 +77,9 @@ func _run() -> void:
         await physics_frame
     for physical in ragdoll.physical_bones:
         var profile: Dictionary = physical.get_meta("anatomical_joint_profile",{})
-        if profile.is_empty() or not is_equal_approx(physical.angular_damp,2.5):
+        var upper: Vector3 = physical.get_meta("angular_limit_upper",Vector3.ZERO)
+        var lower: Vector3 = physical.get_meta("angular_limit_lower",Vector3.ZERO)
+        if profile.is_empty() or upper == Vector3.ZERO or lower == Vector3.ZERO or not is_equal_approx(physical.angular_damp,2.5):
             push_error("Ragdoll anatomical limits/damping are missing for " + physical.bone_name)
             quit(1)
             return

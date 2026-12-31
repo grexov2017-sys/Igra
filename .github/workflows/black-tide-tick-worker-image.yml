@@ -1,0 +1,30 @@
+name: BLACK TIDE tick worker container
+on:
+  push:
+    branches: [work/um-smart-brain-clean-2026-12-26]
+    paths:
+      - 'godot-fps/server/Dockerfile'
+      - 'godot-fps/server/black_tide_tick_worker.ts'
+      - '.github/workflows/black-tide-tick-worker-image.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: godot-fps/server
+          file: godot-fps/server/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/grexov2017-sys/black-tide-tick-worker:latest
+            ghcr.io/grexov2017-sys/black-tide-tick-worker:${{ github.sha }}

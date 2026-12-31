@@ -1,5 +1,6 @@
 extends Node3D
 var current_map_root: Node3D
+var current_map_id := "shlyuz"
 var raid_system: Node3D
 var multiplayer_client: Node
 var meta_menu: CanvasLayer
@@ -202,6 +203,8 @@ func _ready() -> void:
     lobby.section_selected.connect(_on_lobby_section.bind(hud,lobby))
     print("BLACK TIDE MAIN READY")
 func _load_map(map_id: String) -> void:
+    current_map_id = map_id if MapCatalog.is_valid_map(map_id) else "shlyuz"
+    map_id = current_map_id
     if is_instance_valid(current_map_root):
         current_map_root.queue_free()
     current_map_root = null
@@ -258,7 +261,7 @@ func _spawn_destructible_map_props() -> void:
     var system := get_node_or_null("DestructibleSystem")
     if not system:
         return
-    var active_map_id := str(get_node("GameManager").map)
+    var active_map_id := current_map_id
     var specs: Array[Dictionary] = [
         {"id":active_map_id + ":cover_north_a","kind":"cover","position":Vector3(-7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
         {"id":active_map_id + ":cover_north_b","kind":"cover","position":Vector3(7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},

@@ -4,7 +4,7 @@ const serviceKey=(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"").replace(/\s+/g,
 const duration=Math.max(10,Math.min(180,Number(Deno.env.get("BLACK_TIDE_LOAD_DURATION_SECONDS")??"30")));
 if(!url||!key) throw new Error("SUPABASE_URL and SUPABASE_ANON_KEY are required");
 const headers=(token:string)=>({"apikey":key,"Authorization":"Bearer "+token,"Content-Type":"application/json"});
-const adminHeaders={"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"};
+const adminHeaders:Record<string,string>={"apikey":serviceKey,"Content-Type":"application/json",...(serviceKey.startsWith("sb_secret_")?{}:{"Authorization":"Bearer "+serviceKey})};
 async function rpc(token:string,name:string,body:unknown){
   const started=performance.now();
   const response=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:headers(token),body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});

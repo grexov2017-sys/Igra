@@ -27,6 +27,12 @@ func _run() -> void:
         push_error("Bomb sites must only spawn in Demolition")
         quit(1)
         return
+    var bot_source := FileAccess.get_file_as_string("res://scripts/ai/BotAI.gd")
+    var match_source := FileAccess.get_file_as_string("res://scripts/core/GameManager.gd")
+    if not bot_source.contains('func _process_demolition_objective(delta: float) -> bool:') or not bot_source.contains('match_manager.call("begin_bot_plant", site)') or not match_source.contains('func begin_bot_plant(site: String) -> bool:'):
+        push_error("Offline Demolition bots must navigate to a site and start a validated plant action")
+        quit(1)
+        return
     if not main_source.contains('elif mode_id == "capture":') or not main_source.contains('capture_timer.timeout.connect(_update_offline_capture_state)') or not main_source.contains('match_manager.call("set_capture_state", owner'):
         push_error("Offline Capture must have a live control point and update ownership from nearby combatants")
         quit(1)
@@ -86,6 +92,20 @@ func _run() -> void:
         quit(1)
         return
     sniper.queue_free()
+
+    var demolition: BlackTideMatch = MatchScript.new()
+    root.add_child(demolition)
+    demolition.start_match("demolition", "harbor")
+    demolition.clock.stop()
+    if not demolition.begin_bot_plant("B") or demolition.bomb_site != "B" or demolition.action_kind != "plant" or demolition.action_seconds <= 0.0:
+        push_error("Offline Demolition bot plant action did not start")
+        quit(1)
+        return
+    if demolition.begin_bot_plant("A"):
+        push_error("Offline Demolition must not start a second plant action while one is active")
+        quit(1)
+        return
+    demolition.queue_free()
 
     print("BLACK TIDE OFFLINE BOT MATCH TESTS PASSED")
     quit(0)

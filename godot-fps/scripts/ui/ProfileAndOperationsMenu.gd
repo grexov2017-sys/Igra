@@ -170,15 +170,40 @@ func _contracts_page() -> void:
         row.add_child(action)
 
 func _events_page() -> void:
-    _section("ОПЕРАЦИИ И СОБЫТИЯ")
-    for event in [
-        ["ЗИМНИЙ ШТУРМ ШЛЮЗА", "PvE-рейд, лут и эвакуация. Событие запланировано для сезонного обновления."],
-        ["НОЧНАЯ ОХОТА", "Ночной режим, ограниченная видимость и дополнительные контракты."],
-        ["КЛАНОВЫЕ ВОЙНЫ", "Соревнование кланов за сезонные очки; требуется серверная таблица."],
-        ["ОПЕРАЦИЯ: СЕВЕР", "Сюжетная цепочка на арктической станции."]
-    ]:
-        _section(str(event[0]))
-        _label(str(event[1]), 14)
+    _section("СЕЗОН 01 • ЕЖЕДНЕВНЫЕ И НЕДЕЛЬНЫЕ ЗАДАНИЯ")
+    var season := get_node_or_null("/root/BlackTide/SeasonEventManager")
+    if season == null:
+        _label("Сезонные задания недоступны.")
+        return
+    _label("Уровень сезона %d • XP %d" % [season.get_season_level(),int(season.season_xp)],16)
+    for task in season.get_tasks():
+        var row := VBoxContainer.new()
+        body.add_child(row)
+        var label := Label.new()
+        label.text = "%s • %s • %d / %d" % [str(task.period).to_upper(),str(task.title),int(task.progress),int(task.target)]
+        row.add_child(label)
+        var progress := ProgressBar.new()
+        progress.max_value = int(task.target)
+        progress.value = int(task.progress)
+        row.add_child(progress)
+        var claim := Button.new()
+        claim.text = "ПОЛУЧЕНО" if bool(task.claimed) else ("ЗАБРАТЬ %d CREDITS + %d ЖЕТОН(А)" % [int(task.credits),int(task.tokens)])
+        claim.disabled = bool(task.claimed) or int(task.progress) < int(task.target)
+        claim.pressed.connect(func():
+            season.claim_task(str(task.id))
+            _refresh()
+        )
+        row.add_child(claim)
+    _section("ЭКСКЛЮЗИВНЫЕ НАГРАДЫ СЕЗОНА")
+    for reward in season.SEASON_REWARDS:
+        var button := Button.new()
+        button.text = "УРОВЕНЬ %d • %s" % [int(reward.level),str(reward.item)]
+        button.disabled = season.season_claimed.has(str(reward.id)) or season.get_season_level() < int(reward.level)
+        button.pressed.connect(func():
+            season.claim_season_reward(str(reward.id))
+            _refresh()
+        )
+        body.add_child(button)
 
 func _friends_page() -> void:
     _section("КЛАНЫ • ДРУЗЬЯ • ОТРЯД")

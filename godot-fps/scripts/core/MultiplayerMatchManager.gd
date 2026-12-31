@@ -147,7 +147,7 @@ func _handle_message(message: Dictionary) -> void:
         var data: Variant = payload.get("payload", {})
         if data is Dictionary:
             match_event_received.emit(data)
-            if host_authority:
+            if host_authority and str(data.get("player_id","")) != player_id:
                 var event_payload: Dictionary = data.get("data",{}).duplicate(true)
                 event_payload["kind"] = str(data.get("kind",""))
                 event_payload["player_id"] = str(data.get("player_id",""))
@@ -199,10 +199,10 @@ func _drain_host_events() -> void:
     host_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
-    publish("shot", {"origin": [origin.x, origin.y, origin.z], "direction": [direction.x, direction.y, direction.z], "weapon": weapon})
+    publish("shot", {"origin":[origin.x,origin.y,origin.z],"direction":[direction.x,direction.y,direction.z],"weapon_id":weapon})
 
-func publish_hit(target_id: String, damage: float) -> void:
-    publish("hit", {"target": target_id, "damage": damage})
+func publish_hit(target_id: String, hitbox: String = "chest") -> void:
+    publish("hit", {"attacker_id":player_id,"target_id":target_id,"hitbox":hitbox})
 
 func publish_killstreak(streak_id: String) -> void:
     publish("killstreak", {"id": streak_id})

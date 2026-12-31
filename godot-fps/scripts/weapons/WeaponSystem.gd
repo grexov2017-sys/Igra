@@ -20,6 +20,9 @@ var mastery: Node
 var upgrade_manager: Node
 var effect_runtime: Node
 var weapon_id := "BT-AR01"
+var equipped_glove_id := "glove_01"
+var weapon_base_damage := 26.0
+var weapon_rpm := 545.0
 var rng := RandomNumberGenerator.new()
 func _ready() -> void:
     camera=get_parent() as Camera3D
@@ -65,7 +68,9 @@ func fire() -> void:
     var start=camera.global_position
     var item_profile: Dictionary = upgrade_manager.get_profile(weapon_id,"weapon") if is_instance_valid(upgrade_manager) else ItemProgression.profile(weapon_id,"weapon",1)
     var item_stats: Dictionary = item_profile.get("stats",{})
-    var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) - float(item_stats.get("tradeoff_accuracy_pct",0.0))
+    var glove_profile: Dictionary = upgrade_manager.get_profile(equipped_glove_id,"glove") if is_instance_valid(upgrade_manager) else ItemProgression.profile(equipped_glove_id,"glove",1)
+    var glove_stats: Dictionary = glove_profile.get("stats",{})
+    var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
     var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
     var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
@@ -74,7 +79,7 @@ func fire() -> void:
     if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
         var target := hit.collider as Node3D
         var was_alive := bool(target.get("alive"))
-        var base_damage: float = 88.0 if weapon_type=="sniper" else (42.0 if weapon_type=="minigun" else 26.0)
+        var base_damage: float = weapon_base_damage if weapon_type != "minigun" else 42.0
         var hitbox: String = str(target.get_meta("hitbox","chest"))
         var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
         var distance_m: float = start.distance_to(hit.position)
@@ -98,6 +103,8 @@ func reload() -> void:
         var reload_profile: Dictionary = upgrade_manager.get_profile(weapon_id,"weapon")
         var reload_stats: Dictionary = reload_profile.get("stats",{})
         reload_bonus += float(reload_stats.get("reload_pct",0.0))/100.0
+    var glove_profile: Dictionary = upgrade_manager.get_profile(equipped_glove_id,"glove") if is_instance_valid(upgrade_manager) else ItemProgression.profile(equipped_glove_id,"glove",1)
+    reload_bonus += float(glove_profile.get("stats",{}).get("reload_pct",0.0))/100.0
     if mastery: reload_bonus = float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
     await get_tree().create_timer(0.6 * (1.0-reload_bonus)).timeout
     if audio: audio.play_reload_stage(1)
@@ -112,6 +119,7 @@ func reload() -> void:
 func toggle_weapon() -> void:
     weapon_type="sniper" if weapon_type=="assault" else "assault"
     weapon_id = "BT-SR01" if weapon_type=="sniper" else "BT-AR01"
+    weapon_base_damage = 88.0 if weapon_type=="sniper" else 26.0
     if is_instance_valid(imported_model):
         imported_model.queue_free()
         imported_model=null
@@ -162,6 +170,8 @@ func enable_minigun(duration: float) -> void:
 func equip_catalog_weapon(item: Dictionary) -> void:
     weapon_id = str(item.get("id","BT-AR01"))
     weapon_type = str(item.get("category","assault"))
+    weapon_base_damage = float(item.get("damage",26.0))
+    weapon_rpm = maxf(60.0,float(item.get("rpm",545.0)))
     magazine_size = maxi(1,int(item.get("magazine",30)))
     ammo = magazine_size
     reserve = magazine_size * 4
@@ -174,3 +184,6 @@ func equip_catalog_weapon(item: Dictionary) -> void:
     procedural_model.name = "DetailedProceduralWeapon"
     add_child(procedural_model)
     ammo_changed.emit(ammo,reserve)
+
+func set_equipment_glove(glove_id: String) -> void:
+    equipped_glove_id = glove_id

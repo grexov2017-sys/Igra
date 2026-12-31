@@ -4,7 +4,7 @@ Uses only Python stdlib. Each GLB contains named, independently transformable
 parts and PBR materials; geometry is deterministic by catalogue ID.
 """
 from __future__ import annotations
-import json, math, os, random, struct, sys
+import hashlib, json, math, os, random, struct, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +88,7 @@ class GLB:
         path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(out)
 
 def weapon_asset(wid,category,index):
-    g=GLB(hash(wid)&0xffffffff); r=g.rng
+    g=GLB(int.from_bytes(hashlib.sha256(wid.encode()).digest()[:4], "little")); r=g.rng
     g.add_empty("Root")
     if category=="blade":
         g.add_box("Blade_TaperedCore",(0,.02,-.40),(.055,.035,.68),0)
@@ -136,10 +136,10 @@ def weapon_asset(wid,category,index):
         g.add_box("TriggerGuard",(0,-.13,.04),(.13,.02,.12),0)
     for node in ("bolt","magazine","trigger","pump_slide","belt_feed","charm_anchor"):
         g.add_empty(node)
-    g.build(path)
+    g.build(OUT / (wid + ".glb"))
 
 def attachment_asset(kind,name,index):
-    g=GLB(hash(kind+name)&0xffffffff)
+    g=GLB(int.from_bytes(hashlib.sha256((kind+name).encode()).digest()[:4], "little"))
     if kind=="optic":
         g.add_cylinder("OpticTube",(0,0,0),.055,.25,1,24)
         g.add_cylinder("FrontLens",(0,0,-.13),.048,.012,2,24)

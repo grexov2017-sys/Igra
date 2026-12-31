@@ -1,6 +1,7 @@
 extends CanvasLayer
 class_name BlackTideMasteryMenu
 
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const SystemScript = preload("res://scripts/core/MasterySystem.gd")
 var system: Node
 var panel: PanelContainer
@@ -14,6 +15,7 @@ func _ready() -> void:
     layer = 110
     system = get_node_or_null("/root/BlackTide/MasterySystem")
     _build()
+    ThemeHelper.apply_to_screen(self)
     visible = false
 
 func open_menu() -> void:

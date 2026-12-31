@@ -4,6 +4,7 @@ class_name BlackTideRagdollController
 var skeleton: Skeleton3D
 var simulator: PhysicalBoneSimulator3D
 var physical_bones: Array[PhysicalBone3D] = []
+var anatomical_joints: Array[Generic6DOFJoint3D] = []
 var active := false
 var last_impulse := Vector3.ZERO
 
@@ -29,6 +30,7 @@ func setup(target_skeleton: Skeleton3D) -> bool:
     simulator = PhysicalBoneSimulator3D.new()
     simulator.name = "BLACK_TIDE_PhysicalBoneSimulator"
     skeleton.add_child(simulator)
+    var bone_nodes: Dictionary = {}
     for index in range(skeleton.get_bone_count()):
         var bone_name := skeleton.get_bone_name(index)
         if bone_name in ["root"]:
@@ -37,23 +39,66 @@ func setup(target_skeleton: Skeleton3D) -> bool:
         physical.name = "Physical_" + bone_name
         physical.bone_name = bone_name
         var profile := _joint_profile(bone_name)
-        physical.joint_type = int(profile.type)
+        physical.joint_type = PhysicalBone3D.JOINT_TYPE_NONE
         physical.mass = 3.2 if _contains_any(bone_name, ["pelvis", "chest", "spine"]) else (1.35 if _contains_any(bone_name, ["thigh", "upperarm"]) else 0.75)
         physical.angular_damp = 2.5
         physical.linear_damp = 0.8
-        physical.set("joint_constraints", {
-            "bias": 0.3,
-            "damping": 2.5,
-            "impulse_clamp": 0.0,
-            "swing_span": float(profile.swing),
-            "twist_span": float(profile.twist)
-        })
         physical.set_meta("anatomical_joint_profile", profile.duplicate(true))
         physical.set_meta("angular_limit_upper", Vector3(float(profile.swing),float(profile.twist),float(profile.twist)))
         physical.set_meta("angular_limit_lower", Vector3(-float(profile.swing),-float(profile.twist),-float(profile.twist)))
         simulator.add_child(physical)
         physical_bones.append(physical)
-    return not physical_bones.is_empty()
+        bone_nodes[bone_name] = physical
+    for physical in physical_bones:
+        var bone_index := skeleton.find_bone(physical.bone_name)
+        var parent_index := skeleton.get_bone_parent(bone_index)
+        var parent_physical: PhysicalBone3D = null
+        while parent_index >= 0:
+            var parent_name := skeleton.get_bone_name(parent_index)
+            if bone_nodes.has(parent_name):
+                parent_physical = bone_nodes[parent_name] as PhysicalBone3D
+                break
+            parent_index = skeleton.get_bone_parent(parent_index)
+        if parent_physical:
+            _create_anatomical_joint(parent_physical, physical, bone_index)
+    return not physical_bones.is_empty() and not anatomical_joints.is_empty()
+
+func _create_anatomical_joint(parent_bone: PhysicalBone3D, child_bone: PhysicalBone3D, bone_index: int) -> void:
+    var profile := _joint_profile(child_bone.bone_name)
+    var joint := Generic6DOFJoint3D.new()
+    joint.name = "AnatomicalJoint_" + child_bone.bone_name
+    simulator.add_child(joint)
+    joint.transform = skeleton.get_bone_global_pose(bone_index)
+    joint.node_a = NodePath("../" + parent_bone.name)
+    joint.node_b = NodePath("../" + child_bone.name)
+    for axis in ["x", "y", "z"]:
+        joint.set("linear_limit_" + axis + "/enabled", true)
+        joint.set("linear_limit_" + axis + "/lower_distance", 0.0)
+        joint.set("linear_limit_" + axis + "/upper_distance", 0.0)
+        joint.set("angular_limit_" + axis + "/enabled", true)
+        joint.set("angular_limit_" + axis + "/damping", 2.5)
+        joint.set("angular_limit_" + axis + "/softness", 0.72)
+        joint.set("angular_limit_" + axis + "/erp", 0.42)
+    var swing := float(profile.swing)
+    var twist := float(profile.twist)
+    if int(profile.type) == PhysicalBone3D.JOINT_TYPE_HINGE:
+        joint.set("angular_limit_x/lower_angle", -0.08)
+        joint.set("angular_limit_x/upper_angle", twist)
+        joint.set("angular_limit_y/lower_angle", 0.0)
+        joint.set("angular_limit_y/upper_angle", 0.0)
+        joint.set("angular_limit_z/lower_angle", 0.0)
+        joint.set("angular_limit_z/upper_angle", 0.0)
+    else:
+        joint.set("angular_limit_x/lower_angle", -swing)
+        joint.set("angular_limit_x/upper_angle", swing)
+        joint.set("angular_limit_y/lower_angle", -twist)
+        joint.set("angular_limit_y/upper_angle", twist)
+        joint.set("angular_limit_z/lower_angle", -swing)
+        joint.set("angular_limit_z/upper_angle", swing)
+    joint.set_meta("angular_limit_upper", Vector3(swing,twist,swing))
+    joint.set_meta("angular_limit_lower", Vector3(-swing,-twist,-swing))
+    joint.set_meta("anatomical_bone", child_bone.bone_name)
+    anatomical_joints.append(joint)
 
 func _joint_profile(bone_name: String) -> Dictionary:
     var key := bone_name.to_lower()

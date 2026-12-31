@@ -347,6 +347,7 @@ jobs:
               "androidGradlePlugin: '8.2.0'": "androidGradlePlugin: '8.6.1'",
               "compileSdk         : 34": "compileSdk         : 35",
               "buildTools         : '34.0.0'": "buildTools         : '35.0.0'",
+              "kotlinVersion      : '1.9.20'": "kotlinVersion      : '2.1.10'",
           }
           for old, new in replacements.items():
               if old not in text:

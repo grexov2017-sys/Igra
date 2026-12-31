@@ -228,16 +228,38 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
 func get_damage_multiplier() -> float:
     return hardcore_damage_multiplier if mode == "hardcore" else 1.0
 
+func get_player_standings() -> Array[Dictionary]:
+    var source: Dictionary = player_weapon_levels if mode == "arms_race" else player_scores
+    var standings: Array[Dictionary] = []
+    for player_id in source:
+        standings.append({"player_id":str(player_id),"score":int(source[player_id])})
+    standings.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+        if int(a.score) == int(b.score):
+            return str(a.player_id) < str(b.player_id)
+        return int(a.score) > int(b.score)
+    )
+    return standings
+
+func _winner_from_individual_scores(source: Dictionary) -> String:
+    var best_id := ""
+    var best_score := -1
+    var tied := false
+    for player_id in source:
+        var score := int(source[player_id])
+        if score > best_score:
+            best_score = score
+            best_id = str(player_id)
+            tied = false
+        elif score == best_score:
+            tied = true
+    return "draw" if best_id.is_empty() or tied else best_id
+
 func _finish_by_score() -> void:
-    if mode == "free_for_all" or mode == "arms_race":
-        var best_id := ""
-        var best_score := -1
-        for player_id in player_scores:
-            var score := int(player_scores[player_id])
-            if score > best_score:
-                best_score = score
-                best_id = str(player_id)
-        _finish_match(best_id if not best_id.is_empty() else "draw")
+    if mode == "free_for_all":
+        _finish_match(_winner_from_individual_scores(player_scores))
+        return
+    if mode == "arms_race":
+        _finish_match(_winner_from_individual_scores(player_weapon_levels))
         return
     _finish_match("blue" if team_a > team_b else ("red" if team_b > team_a else "draw"))
 

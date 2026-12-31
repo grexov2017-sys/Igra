@@ -1,106 +1,107 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-const allowedPlatforms = new Set(["RuStore", "Google Play", "AppGallery"]);
-
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const GOLD_PACKS: Record<string, number> = {gold_100:100,gold_550:550,gold_1200:1200,gold_3000:3000};
+const json = (body: unknown, status=200) => Response.json(body,{status,headers:cors});
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+const enc = (value: string) => new TextEncoder().encode(value);
+async function sha256(value: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256",enc(value)));
+  return [...digest].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function googleAccessToken(): Promise<string> {
+  const raw=Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON")??"";
+  if(!raw) throw new Error("google_play_service_account_not_configured");
+  const account=JSON.parse(raw);
+  const now=Math.floor(Date.now()/1000);
+  const header=b64url(enc(JSON.stringify({alg:"RS256",typ:"JWT"})));
+  const claim=b64url(enc(JSON.stringify({iss:account.client_email,scope:"https://www.googleapis.com/auth/androidpublisher",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600})));
+  const pem=String(account.private_key).replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
+  const binary=atob(pem);
+  const keyBytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("pkcs8",keyBytes,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const unsigned=header+"."+claim;
+  const signature=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc(unsigned)));
+  const assertion=unsigned+"."+b64url(signature);
+  const tokenResponse=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+  const tokenData=await tokenResponse.json();
+  if(!tokenResponse.ok||!tokenData.access_token) throw new Error("google_oauth_failed");
+  return String(tokenData.access_token);
+}
+async function verifyGoogle(productId: string, token: string): Promise<{receiptId:string;ackUrl:string;ackToken:string}> {
+  const packageName=Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME")??"";
+  if(!packageName||!token) throw new Error("google_play_receipt_fields_missing");
+  const access=await googleAccessToken();
+  const url="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+encodeURIComponent(packageName)+"/purchases/products/"+encodeURIComponent(productId)+"/tokens/"+encodeURIComponent(token);
+  const response=await fetch(url,{headers:{Authorization:"Bearer "+access}});
+  const purchase=await response.json();
+  if(!response.ok||Number(purchase.purchaseState)!==0) throw new Error("google_purchase_not_completed");
+  if(purchase.productId && String(purchase.productId)!==productId) throw new Error("google_product_mismatch");
+  return {receiptId:await sha256(token),ackUrl:url+":acknowledge",ackToken:access};
+}
+async function verifyRuStore(productId: string, invoiceId: string, userId: string): Promise<{receiptId:string}> {
+  const appId=Deno.env.get("RUSTORE_APP_ID")??"";
+  const publicToken=Deno.env.get("RUSTORE_PUBLIC_TOKEN")??"";
+  if(!appId||!publicToken||!/^\d{1,20}$/.test(invoiceId)) throw new Error("rustore_server_credentials_or_invoice_missing");
+  const url="https://public-api.rustore.ru/public/v2/applications/"+encodeURIComponent(appId)+"/invoices/"+encodeURIComponent(invoiceId);
+  const headers={"Public-Token":publicToken};
+  let response=await fetch(url,{headers});
+  let invoice=await response.json();
+  if(!response.ok||String(invoice.appId)!==appId) throw new Error("rustore_invoice_not_found");
+  if(String(invoice.order?.itemCode??"")!==productId) throw new Error("rustore_product_mismatch");
+  if(invoice.appUserId && String(invoice.appUserId)!==userId) throw new Error("rustore_user_mismatch");
+  if(String(invoice.invoiceStatus).toLowerCase()==="paid" && invoice.purchaseId) {
+    const confirmUrl="https://public-api-m.rustore.ru/public/applications/"+encodeURIComponent(appId)+"/purchases/"+encodeURIComponent(String(invoice.purchaseId))+":confirm";
+    const confirm=await fetch(confirmUrl,{method:"PUT",headers});
+    if(!confirm.ok) throw new Error("rustore_purchase_confirmation_failed");
+    response=await fetch(url,{headers});
+    invoice=await response.json();
   }
-  if (request.method !== "POST") {
-    return Response.json({ error: "method_not_allowed" }, { status: 405, headers: corsHeaders });
-  }
-
-  const url = Deno.env.get("SUPABASE_URL") ?? "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  const verifierUrl = Deno.env.get("BLACK_TIDE_STORE_VERIFIER_URL") ?? "";
-  const verifierSecret = Deno.env.get("BLACK_TIDE_STORE_VERIFIER_SECRET") ?? "";
-  if (!url || !anonKey || !serviceKey || !verifierUrl || !verifierSecret) {
-    return Response.json({ verified: false, error: "store_verifier_not_configured" }, { status: 503, headers: corsHeaders });
-  }
-
-  const authorization = request.headers.get("Authorization") ?? "";
-  if (!authorization.startsWith("Bearer ")) {
-    return Response.json({ verified: false, error: "authentication_required" }, { status: 401, headers: corsHeaders });
-  }
-
-  const authClient = createClient(url, anonKey, {
-    global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: userData, error: authError } = await authClient.auth.getUser();
-  if (authError || !userData.user) {
-    return Response.json({ verified: false, error: "invalid_session" }, { status: 401, headers: corsHeaders });
-  }
-
-  let body: Record<string, unknown>;
+  const status=String(invoice.invoiceStatus??"").toLowerCase();
+  if(!response.ok||!["confirmed","consumed"].includes(status)||invoice.refundDate) throw new Error("rustore_payment_not_finalized");
+  const receiptId=String(invoice.purchaseId??"");
+  if(receiptId.length<8) throw new Error("rustore_purchase_id_missing");
+  return {receiptId};
+}
+Deno.serve(async (req: Request): Promise<Response> => {
+  if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
+  if(req.method!=="POST") return json({error:"method_not_allowed"},405);
+  const url=Deno.env.get("SUPABASE_URL")??"";
+  const anon=Deno.env.get("SUPABASE_ANON_KEY")??"";
+  const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+  const authorization=req.headers.get("Authorization")??"";
+  if(!url||!anon||!service||!authorization.startsWith("Bearer ")) return json({error:"configuration_or_auth_missing"},401);
+  const userClient=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
+  const {data,error}=await userClient.auth.getUser();
+  if(error||!data.user) return json({error:"invalid_session"},401);
+  let body: Record<string,unknown>;
+  try{body=await req.json();}catch{return json({error:"invalid_json"},400);}
+  const platform=String(body.platform??"");
+  const productId=String(body.product_id??"");
+  if(!(productId in GOLD_PACKS)) return json({error:"unknown_product"},400);
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ verified: false, error: "invalid_json" }, { status: 400, headers: corsHeaders });
+    let receiptId="";
+    let googleAck: {ackUrl:string;ackToken:string}|null=null;
+    if(platform==="Google Play") {
+      const verified=await verifyGoogle(productId,String(body.purchase_token??""));
+      receiptId=verified.receiptId;
+      googleAck={ackUrl:verified.ackUrl,ackToken:verified.ackToken};
+    } else if(platform==="RuStore") {
+      const verified=await verifyRuStore(productId,String(body.invoice_id??body.purchase_id??""),data.user.id);
+      receiptId=verified.receiptId;
+    } else {
+      return json({error:"platform_server_verification_not_configured"},501);
+    }
+    const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:wallet,error:walletError}=await admin.rpc("bt_iap_apply_verified",{p_user_id:data.user.id,p_platform:platform,p_purchase_id:receiptId,p_product_id:productId});
+    if(walletError||!wallet||wallet.ok!==true) return json({error:"atomic_wallet_grant_failed"},409);
+    let acknowledged=true;
+    if(googleAck) {
+      const ack=await fetch(googleAck.ackUrl,{method:"POST",headers:{Authorization:"Bearer "+googleAck.ackToken,"Content-Type":"application/json"},body:"{}"});
+      acknowledged=ack.ok||ack.status===409;
+    }
+    return json({ok:true,verified:true,platform,product_id:productId,gold:GOLD_PACKS[productId],wallet,acknowledged});
+  } catch(error) {
+    return json({error:"receipt_verification_failed",reason:error instanceof Error?error.message:"unknown"},409);
   }
-  const platform = String(body.platform ?? "");
-  const purchaseId = String(body.purchase_id ?? "");
-  const productId = String(body.product_id ?? "");
-  if (!allowedPlatforms.has(platform) || !purchaseId || !productId) {
-    return Response.json({ verified: false, error: "invalid_purchase_payload" }, { status: 400, headers: corsHeaders });
-  }
-
-  const verificationResponse = await fetch(verifierUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + verifierSecret,
-    },
-    body: JSON.stringify({
-      platform,
-      purchase_id: purchaseId,
-      product_id: productId,
-      user_id: userData.user.id,
-    }),
-  });
-  if (!verificationResponse.ok) {
-    return Response.json({ verified: false, error: "store_provider_verification_failed" }, { status: 502, headers: corsHeaders });
-  }
-  const verification = await verificationResponse.json();
-  if (
-    verification.verified !== true ||
-    String(verification.purchase_id ?? "") !== purchaseId ||
-    String(verification.product_id ?? "") !== productId
-  ) {
-    return Response.json({ verified: false, error: "receipt_not_valid" }, { status: 403, headers: corsHeaders });
-  }
-
-  const allowedGold: Record<string, number> = {
-    gold_100: 100,
-    gold_550: 550,
-    gold_1200: 1200,
-    gold_3000: 3000,
-  };
-  const goldAmount = allowedGold[productId];
-  if (!goldAmount || Number(verification.gold_amount) !== goldAmount) {
-    return Response.json({ verified: false, error: "product_amount_mismatch" }, { status: 400, headers: corsHeaders });
-  }
-
-  const admin = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { error: insertError } = await admin.from("black_tide_store_receipts").insert({
-    user_id: userData.user.id,
-    platform,
-    purchase_id: purchaseId,
-    product_id: productId,
-    gold_amount: goldAmount,
-  });
-  if (insertError) {
-    return Response.json({ verified: false, error: insertError.code === "23505" ? "purchase_already_processed" : "receipt_ledger_write_failed" }, { status: insertError.code === "23505" ? 409 : 500, headers: corsHeaders });
-  }
-
-  return Response.json({ verified: true, ok: true, platform, purchase_id: purchaseId, sku: productId, gold: goldAmount }, { headers: corsHeaders });
 });

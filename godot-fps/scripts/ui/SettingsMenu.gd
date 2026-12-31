@@ -402,6 +402,7 @@ func _request_account_deletion() -> void:
 func _delete_local_account_data() -> void:
     var local_files := [
         "user://settings.cfg",
+        "user://black_tide_save.json",
         "user://black_tide_profile.cfg",
         "user://black_tide_progression.json",
         "user://black_tide_season01_events.cfg",

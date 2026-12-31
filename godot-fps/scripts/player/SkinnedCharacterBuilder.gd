@@ -42,7 +42,7 @@ static func build(style_index: int = 0) -> Node3D:
     _ellipsoid(surface_tool, Vector3(0,1.35,-0.025), Vector3(0.31,0.23,0.19), 3, 2, 0.18, armor)
     _ellipsoid(surface_tool, Vector3(0,1.86,0), Vector3(0.15,0.19,0.14), 5, 4, 0.2, skin)
     for side in [-1.0, 1.0]:
-        var left := side < 0.0
+        var left: bool = side < 0.0
         var upper := 6 if left else 9
         var fore := 7 if left else 10
         var hand := 8 if left else 11

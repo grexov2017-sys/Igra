@@ -1,4 +1,5 @@
 extends CanvasLayer
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideHUD
 const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
 const InspectorScript = preload("res://scripts/weapons/WeaponInspector3D.gd")
@@ -36,6 +37,7 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     store=s
     vehicles=v
     _build()
+    ThemeHelper.apply_to_screen(self)
     player.weapon.connect("ammo_changed",_ammo)
     manager.score_changed.connect(_score)
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))

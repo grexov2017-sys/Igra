@@ -38,6 +38,13 @@ func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
         return result
     return {"ok":false,"reason":"invalid_billing_provider_response"}
 
+
+func consume_verified_purchase(purchase_token: String) -> Dictionary:
+    if provider == null or not provider.has_method("consume_verified_purchase"):
+        return {"ok":false,"reason":"consume_not_supported"}
+    var result: Variant = await provider.call("consume_verified_purchase",purchase_token)
+    return result if result is Dictionary else {"ok":false,"reason":"invalid_consume_response"}
+
 func restore_purchases() -> Dictionary:
     if provider == null or not provider.has_method("restore_purchases"):
         return {"ok":false,"purchases":[],"reason":"restore_unavailable"}

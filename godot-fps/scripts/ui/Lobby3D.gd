@@ -6,6 +6,7 @@ const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 var masks: Array[Dictionary] = []
 var gloves: Array[Dictionary] = []
 var weapons: Array[Dictionary] = []
@@ -275,7 +276,7 @@ func _refresh_loadout() -> void:
     if is_instance_valid(lobby_weapon):
         lobby_weapon.queue_free()
     if is_instance_valid(customizer):
-        lobby_weapon = MeshGen.make_weapon(weapon,weapon_index%6)
+        lobby_weapon = WeaponBuilder.build(weapon,weapon_index%6)
         lobby_weapon.name = "SelectedLobbyWeapon"
         lobby_weapon.position = Vector3(0.48,1.1,-0.28)
         lobby_weapon.rotation = Vector3(deg_to_rad(-8),deg_to_rad(90),deg_to_rad(5))

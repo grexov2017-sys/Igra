@@ -49,7 +49,10 @@ func _build_shell() -> void:
     close.text = "ЗАКРЫТЬ"
     close.pressed.connect(func(): visible = false)
     header.add_child(close)
-    var tabs := HBoxContainer.new()
+    var tabs := GridContainer.new()
+    tabs.columns = 3
+    tabs.add_theme_constant_override("h_separation", 7)
+    tabs.add_theme_constant_override("v_separation", 7)
     root.add_child(tabs)
     for entry in [["profile","ПРОФИЛЬ"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
         var button := Button.new()
@@ -64,6 +67,7 @@ func _build_shell() -> void:
     body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     body.add_theme_constant_override("separation", 9)
     scroll.add_child(body)
+    _style_descendants(self)
 
 func _refresh() -> void:
     if not is_instance_valid(body):
@@ -79,6 +83,34 @@ func _refresh() -> void:
         "equipment": _equipment_page()
         "store": _store_page()
         _: _profile_page()
+    _style_descendants(body)
+
+func _style_descendants(parent: Node) -> void:
+    for child in parent.get_children():
+        if child is Button:
+            var button := child as Button
+            var normal := StyleBoxFlat.new()
+            normal.bg_color = Color(0.025, 0.075, 0.11, 0.68)
+            normal.border_color = Color(0.15, 0.72, 0.82, 0.72)
+            normal.set_border_width_all(1)
+            normal.set_corner_radius_all(17)
+            normal.content_margin_left = 12
+            normal.content_margin_right = 12
+            normal.content_margin_top = 8
+            normal.content_margin_bottom = 8
+            var hover := normal.duplicate() as StyleBoxFlat
+            hover.bg_color = Color(0.04, 0.19, 0.25, 0.94)
+            hover.border_color = Color(0.25, 0.86, 0.92, 1.0)
+            var pressed := normal.duplicate() as StyleBoxFlat
+            pressed.bg_color = Color(0.08, 0.24, 0.29, 0.96)
+            pressed.border_color = Color(0.96, 0.62, 0.25, 1.0)
+            button.add_theme_stylebox_override("normal", normal)
+            button.add_theme_stylebox_override("hover", hover)
+            button.add_theme_stylebox_override("pressed", pressed)
+            button.add_theme_color_override("font_color", Color("#edf5f7"))
+            button.add_theme_color_override("font_hover_color", Color("#25c7d9"))
+        if child.get_child_count() > 0:
+            _style_descendants(child)
 
 func _progression() -> Node:
     return get_node_or_null("/root/BlackTide/ProgressionSystem")

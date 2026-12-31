@@ -15,8 +15,8 @@ func _run() -> void:
         push_error("Training mode must not spawn combat bots")
         quit(1)
         return
-    if not main_source.contains('match_manager.call("record_player_elimination", "local_player", "blue", weapon_class)'):
-        push_error("Offline bot eliminations must advance the local player score")
+    if not main_source.contains('get_node("GameManager").record_player_elimination("local_player","blue",str(player.weapon.get("weapon_type")),hitbox == "head")'):
+        push_error("Offline bot kills must be scored through the weapon kill confirmation path")
         quit(1)
         return
     if not main_source.contains('if mode_id == "demolition":'):
@@ -54,9 +54,15 @@ func _run() -> void:
     root.add_child(arms)
     arms.start_match("arms_race", "harbor")
     arms.clock.stop()
-    arms.record_player_elimination("local_player", "blue", "rifle")
-    if int(arms.player_weapon_levels.get("local_player", 0)) != 1:
-        push_error("Offline bot Arms Race progression was not tracked")
+    for index in range(11):
+        arms.record_player_elimination("local_player", "blue", "rifle")
+    if int(arms.player_weapon_levels.get("local_player", 0)) != 11:
+        push_error("Offline bot Arms Race did not unlock the final blade")
+        quit(1)
+        return
+    arms.record_player_elimination("local_player", "blue", "blade")
+    if not arms.match_resolved:
+        push_error("Offline bot Arms Race did not finish with the final blade kill")
         quit(1)
         return
     arms.queue_free()

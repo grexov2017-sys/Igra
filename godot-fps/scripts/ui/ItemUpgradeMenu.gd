@@ -118,7 +118,7 @@ func _refresh() -> void:
         upgrade.disabled = bool(preview.get("maxed",false)) or not is_instance_valid(manager)
         upgrade.pressed.connect(func(): _upgrade(item_id,kind))
         top.add_child(upgrade)
-        var positive := "Точность +%.1f%%  •  Защита +%.1f%%  •  HP +%.1f%%  •  Реген %.2f HP/с" % [float(stats.get("accuracy_pct",0.0)),float(stats.get("defense_pct",0.0)),float(stats.get("max_hp_pct",0.0)),float(stats.get("regen_hp_per_sec",0.0))]
+        var positive := "Точность +%.1f%% • Урон +%.1f%% • Защита +%.1f%% • HP +%.1f%% • Реген %.2f HP/с • Первое ранение +%.1f%% • Перезарядка +%.1f%% • Мобильность +%.1f%%" % [float(stats.get("accuracy_pct",0.0)),float(stats.get("damage_pct",0.0)),float(stats.get("defense_pct",0.0)),float(stats.get("max_hp_pct",0.0)),float(stats.get("regen_hp_per_sec",0.0)),float(stats.get("first_wound_restore_pct",0.0)),float(stats.get("reload_pct",0.0)),float(stats.get("mobility_pct",0.0))]
         var negative := "Компромисс: точность -%.1f%%  •  защита -%.1f%%  •  мобильность -%.1f%%" % [float(stats.get("tradeoff_accuracy_pct",0.0)),float(stats.get("tradeoff_defense_pct",0.0)),float(stats.get("tradeoff_mobility_pct",0.0))]
         var effect_line := "Эффект: %s • %.1f сек • до %.0f HP • шанс %.0f%%" % [str(effect.get("name","—")),float(effect.get("duration_sec",0.0)),float(effect.get("damage_total",0.0)),float(effect.get("trigger_chance_pct",0.0))]
         var stats_label := Label.new()

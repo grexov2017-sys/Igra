@@ -246,6 +246,25 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE VEHICLE KINETIC COLLISION TESTS PASSED" "$RUNNER_TEMP/godot-vehicle-impact-test.log"
+      - name: Run canonical weapon, map, LOS and mode manifest smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          w=json.load(open('godot-fps/data/weapons_balance_manifest.json',encoding='utf-8'))
+          m=json.load(open('godot-fps/data/map_geometry_manifest.json',encoding='utf-8'))
+          assert len(w['weapons']) == 120
+          assert len(w['attachments']) == 25
+          assert len({x['id'] for x in w['weapons']}) == 120
+          assert len(m['maps']) == 21
+          assert len({x['map_id'] for x in m['maps']}) == 21
+          for x in m['maps']:
+            assert len(x['spawns']) >= 4 and len(x['covers']) >= 3
+            assert set(x['sectors']) == {'A','B'} and len(x['navigation_nodes']) >= 4
+          PY
+          godot --headless --path godot-fps --script res://tests/canonical_manifest_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-canonical-manifests.log"
+          grep -q "BLACK TIDE CANONICAL WEAPON AND MAP MANIFEST TESTS PASSED" "$RUNNER_TEMP/godot-canonical-manifests.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

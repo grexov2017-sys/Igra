@@ -84,6 +84,8 @@ func get_tasks() -> Array[Dictionary]:
     return rows
 
 func claim_task(task_id: String) -> bool:
+    if _has_authenticated_cloud_session():
+        return false
     _refresh_periods()
     for task in DAILY + WEEKLY:
         if str(task.id) != task_id or claimed.has(task_id):
@@ -103,6 +105,8 @@ func claim_task(task_id: String) -> bool:
     return false
 
 func claim_season_reward(reward_id: String) -> bool:
+    if _has_authenticated_cloud_session():
+        return false
     for reward in SEASON_REWARDS:
         if str(reward.id) != reward_id or get_season_level() < int(reward.level) or season_claimed.has(reward_id):
             continue
@@ -172,3 +176,7 @@ func _save() -> void:
     config.set_value("season","season_claimed",season_claimed)
     config.set_value("season","xp",season_xp)
     config.save(SAVE_PATH)
+
+func _has_authenticated_cloud_session() -> bool:
+    var state := get_node_or_null("/root/BlackTideGameState")
+    return state != null and not str(state.get("cloud_token")).is_empty()

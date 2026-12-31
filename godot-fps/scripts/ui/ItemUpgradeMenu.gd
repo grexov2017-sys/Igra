@@ -3,6 +3,8 @@ class_name BlackTideItemUpgradeMenu
 
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
+const GrenadeArsenal = preload("res://scripts/weapons/GrenadeArsenal.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 const Progression = preload("res://scripts/equipment/ItemProgression.gd")
 const StreakSystem = preload("res://scripts/core/KillstreakSystem.gd")
@@ -12,7 +14,7 @@ var store: Node
 var category_picker: OptionButton
 var rows: VBoxContainer
 var balance_label: Label
-var categories := ["Оружие","Маски","Перчатки","Костюмы","Боевые серии"]
+var categories := ["Оружие","Маски","Перчатки","Бронежилеты","Костюмы","Гранаты","Боевые серии"]
 var item_data: Dictionary = {}
 
 func _ready() -> void:
@@ -33,9 +35,16 @@ func _build_data() -> void:
     item_data["Перчатки"] = []
     for item in GearCatalog.gloves():
         item_data["Перчатки"].append({"id":str(item.id),"name":str(item.name),"category":"glove"})
+    item_data["Бронежилеты"] = []
+    for item in ArmorCatalog.all():
+        item_data["Бронежилеты"].append({"id":str(item.id),"name":str(item.name),"category":"vest"})
     item_data["Костюмы"] = []
     for item in OutfitCatalog.all():
         item_data["Костюмы"].append({"id":str(item.id),"name":str(item.name),"category":"outfit"})
+    item_data["Гранаты"] = []
+    for grenade_name in GrenadeArsenal.TYPES:
+        var grenade_id := "grenade_" + str(grenade_name).to_lower().replace(" ","_").replace("-","_")
+        item_data["Гранаты"].append({"id":grenade_id,"name":str(grenade_name),"category":"grenade"})
     item_data["Боевые серии"] = []
     for item in StreakSystem.DEFINITIONS:
         item_data["Боевые серии"].append({"id":str(item.id),"name":str(item.name),"category":"killstreak"})

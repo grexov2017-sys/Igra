@@ -10,11 +10,17 @@ func build_sector(origin: Vector3, sector: String = "A") -> void:
     var floor_mat := Art.material(Color("#202D35"),0.28,0.72)
     var trim := Art.material(Color("#2EC4B6"),0.42,0.38,true)
     _box("InteriorFloor",origin+Vector3(0,0.05,0),Vector3(18,0.25,14),floor_mat)
+    _box("InteriorCeiling",origin+Vector3(0,4.12,0),Vector3(18,0.2,14),concrete)
     _box("BackWall",origin+Vector3(0,2.0,-7),Vector3(18,4,0.3),concrete)
     _box("LeftWall",origin+Vector3(-9,2,0),Vector3(0.3,4,14),concrete)
     _box("RightWall",origin+Vector3(9,2,0),Vector3(0.3,4,14),concrete)
     _box("FrontWallLeft",origin+Vector3(-5.4,2,7),Vector3(7.2,4,0.3),concrete)
     _box("FrontWallRight",origin+Vector3(5.4,2,7),Vector3(7.2,4,0.3),concrete)
+    _box("RoomPartitionLeft",origin+Vector3(2.8,2,-2.8),Vector3(0.25,4,8.4),concrete)
+    _box("RoomPartitionRight",origin+Vector3(2.8,2,5.6),Vector3(0.25,4,2.4),concrete)
+    var inner_door := Props.build_doorway(2.2,3.0)
+    inner_door.position = origin+Vector3(2.8,0,3.1)
+    add_child(inner_door)
     var doorway := Props.build_doorway(3.0,3.2)
     doorway.position = origin+Vector3(0,0,6.8)
     add_child(doorway)
@@ -26,6 +32,7 @@ func build_sector(origin: Vector3, sector: String = "A") -> void:
     _stairs(origin+Vector3(-6,0,-1))
     _desk(origin+Vector3(3,0,-4),concrete,trim)
     _server_rack(origin+Vector3(6,0,2),concrete,trim)
+    _server_rack(origin+Vector3(5.8,0,-3.5),concrete,trim)
     _crate(origin+Vector3(-3,0,2),concrete)
     _window(origin+Vector3(-2,2.2,-6.82))
     var lamp := OmniLight3D.new()
@@ -57,11 +64,19 @@ func _stairs(at: Vector3) -> void:
     for i in range(8):
         var step := BoxMesh.new()
         step.size = Vector3(2.5,0.18,0.58)
+        var body := StaticBody3D.new()
+        body.name = "WalkableStairStep_%02d" % i
+        body.position = at+Vector3(0,float(i)*0.22,-float(i)*0.48)
         var node := MeshInstance3D.new()
         node.mesh = step
         node.material_override = mat
-        node.position = at+Vector3(0,float(i)*0.22,-float(i)*0.48)
-        add_child(node)
+        body.add_child(node)
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = step.size
+        collision.shape = shape
+        body.add_child(collision)
+        add_child(body)
 
 func _desk(at: Vector3, metal: Material, accent: Material) -> void:
     var table := Props.build_interior_console()

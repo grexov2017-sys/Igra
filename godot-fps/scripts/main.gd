@@ -645,7 +645,8 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             var remote_target: BlackTideRemoteCombatant = remote_players[target_id]
             remote_target.apply_server_result(result)
         if bool(result.get("killed",false)):
-            if str(source_event.get("attacker_id","")) == local_uid:
+            var authoritative_attacker_id := str(result.get("attacker_id",""))
+            if authoritative_attacker_id == local_uid:
                 match_kills += 1
                 var progression_node := get_node_or_null("ProgressionSystem")
                 if progression_node:
@@ -655,7 +656,7 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 var attacker_team := str(result.get("attacker_team",""))
                 var attacker_weapon_id := str(result.get("weapon_id",""))
                 var attacker_weapon_class := "sniper" if attacker_weapon_id.begins_with("BT-SR") else ("smg" if attacker_weapon_id.begins_with("BT-SMG") else "rifle")
-                match_node.record_player_elimination(uid,attacker_team,attacker_weapon_class)
+                match_node.record_player_elimination(authoritative_attacker_id,attacker_team,attacker_weapon_class)
 
 func _publish_local_loadout() -> void:
     var player := get_node_or_null("Player") as BlackTidePlayer

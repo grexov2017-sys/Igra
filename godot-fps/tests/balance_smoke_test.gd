@@ -176,7 +176,7 @@ func _initialize() -> void:
     destructible_file.close()
     assert(destructible_source.contains("apply_authoritative_state"),"Destructible replicas must apply server revisions")
     assert(destructible_source.contains("_commit_server_hit"),"Online destructible damage must wait for server commit")
-    var destructible_sql_file := FileAccess.open("res://supabase/migrations/20261231080000_black_tide_authoritative_destructible_state.sql",FileAccess.READ)
+    var destructible_sql_file := FileAccess.open("res://supabase/migrations/20261231075433_black_tide_authoritative_destructible_state.sql",FileAccess.READ)
     assert(destructible_sql_file != null,"Authoritative destructible migration must ship")
     var destructible_sql := destructible_sql_file.get_as_text()
     destructible_sql_file.close()

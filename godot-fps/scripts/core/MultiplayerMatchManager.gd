@@ -180,8 +180,8 @@ func publish(kind: String, data: Dictionary) -> void:
     var player_event: Dictionary = data.duplicate(true)
     player_event["kind"] = kind
     player_event["player_id"] = player_id
+    # Never fan out a gameplay event before the authenticated RPC has committed it.
     _submit_player_event(player_event)
-    _send_broadcast(kind,data)
 
 func _send_broadcast(kind: String, data: Dictionary) -> void:
     var topic := "realtime:public:bt_room_" + room_id
@@ -196,7 +196,6 @@ func publish_transform(position: Vector3, yaw: float, animation: String = "idle"
     if not connected or not joined:
         return
     var transform_data := {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation}
-    _send_broadcast("position",transform_data)
     var now_msec := Time.get_ticks_msec()
     if now_msec-last_position_rpc_msec >= SERVER_POSITION_INTERVAL_MS:
         last_position_rpc_msec = now_msec
@@ -220,11 +219,11 @@ func _drain_player_events() -> void:
         var event_payload: Dictionary = player_event_queue.pop_front()
         var response: Variant = await _rpc("bt_player_event",{"p_match_id":match_uuid,"p_event":event_payload})
         if response == null:
+            # Rejected/unavailable events stay local; clients must not relay their own rejection
+            # or let an uncommitted hit/kill/objective mutate remote match state.
             push_warning("BLACK TIDE server rejected or could not commit the local player's event.")
-            _send_broadcast("server_reject",{"event":event_payload})
         elif response is Dictionary and bool(response.get("ok",false)):
-            if str(event_payload.get("kind","")) != "position":
-                _send_broadcast("server_result",{"event":event_payload,"result":response})
+            _send_broadcast("server_result",{"event":event_payload,"result":response})
     player_rpc_busy = false
 
 func request_destructible_damage(object_id: String, object_kind: String, position: Vector3, damage: float, source: String) -> Dictionary:

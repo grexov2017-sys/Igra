@@ -148,6 +148,8 @@ func _physics_process(_delta: float) -> void:
     brake=24 if mobile_brake or Input.is_action_pressed("vehicle_brake") else 0
     steering=steer*steering_limit
     speed_kmh=linear_velocity.length()*3.6
+    if speed_kmh > 15.0:
+        _check_front_bumper_impact(speed_kmh)
     if mobile_horn:
         mobile_horn=false
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
@@ -239,19 +241,48 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     part.add_child(collision)
     add_child(part)
 
-func _on_collision_body_entered(body: Node) -> void:
-    if body.is_in_group("glass_debris"):
-        return
-    var measured_speed_kmh := linear_velocity.length() * 3.6
-    speed_kmh = measured_speed_kmh
+func _check_front_bumper_impact(measured_speed_kmh: float) -> void:
     if vehicle_destroyed or _impact_cooldown > 0.0 or measured_speed_kmh <= 15.0:
         return
-    if not body is Node3D or body == occupant or body == driver_visual:
+    var direction := linear_velocity.normalized()
+    if direction.length_squared() < 0.01:
         return
-    var target := body as Node3D
+    var query_shape := BoxShape3D.new()
+    query_shape.size = Vector3(1.85, 1.15, 1.05)
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = query_shape
+    query.transform = Transform3D(global_transform.basis, global_position + direction * 2.25 + Vector3.UP * 0.45)
+    query.collision_mask = collision_mask
+    query.collide_with_bodies = true
+    query.collide_with_areas = true
+    query.exclude = [get_rid()]
+    for hit in get_world_3d().direct_space_state.intersect_shape(query, 12):
+        var collider: Variant = hit.get("collider")
+        if not collider is Node3D:
+            continue
+        var target := collider as Node3D
+        if target == self or is_ancestor_of(target) or not target.is_in_group("destructible"):
+            continue
+        _handle_ram_impact(target, measured_speed_kmh)
+        return
+
+func _on_collision_body_entered(body: Node) -> void:
+    if body is Node3D:
+        _handle_ram_impact(body as Node3D, maxf(linear_velocity.length() * 3.6, speed_kmh))
+
+func _handle_ram_impact(target: Node3D, measured_speed_kmh: float) -> void:
+    if not is_instance_valid(target) or target == self or is_ancestor_of(target):
+        return
+    if target.is_in_group("glass_debris"):
+        return
+    if vehicle_destroyed or _impact_cooldown > 0.0 or measured_speed_kmh <= 15.0:
+        return
+    if target == occupant or target == driver_visual:
+        return
+    speed_kmh = maxf(speed_kmh, measured_speed_kmh)
     last_impact_speed_kmh = measured_speed_kmh
     last_impact_target_name = target.name
-    var momentum := mass * linear_velocity.length()
+    var momentum := mass * maxf(linear_velocity.length(), measured_speed_kmh / 3.6)
     var impact_point := target.global_position
     var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
     var handled := false
@@ -262,7 +293,7 @@ func _on_collision_body_entered(body: Node) -> void:
         handled = true
     if handled:
         _impact_cooldown = 0.45
-        apply_damage(clampf(momentum * 0.018, 18.0, 115.0))
+        apply_damage(clampf(momentum * 0.04, 35.0, 115.0))
         var fx := get_node_or_null("/root/BlackTide/CombatFX")
         if fx and fx.has_method("spawn_impact"):
             fx.call("spawn_impact", impact_point, (global_position - impact_point).normalized(), "metal")

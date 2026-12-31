@@ -60,6 +60,19 @@ func _initialize() -> void:
     mode_rules.mode = "capture"
     mode_rules.set_capture_state("blue", 65.0, false)
     assert(mode_rules.capture_owner == "blue" and is_equal_approx(mode_rules.capture_progress, 65.0), "Capture mode must retain objective ownership and progress")
+    mode_rules._tick_capture()
+    assert(mode_rules.team_a == 1, "An uncontested blue capture must generate one objective score per tick")
+    mode_rules.set_capture_state("blue", 65.0, true)
+    mode_rules._tick_capture()
+    assert(mode_rules.team_a == 1, "A contested capture must stop score-over-time")
+    mode_rules.set_capture_state("neutral", 0.0, false)
+    mode_rules._tick_capture()
+    assert(mode_rules.team_a == 1, "A neutral objective must not generate score")
+    mode_rules.mode = "sniper_duel"
+    mode_rules.record_player_elimination("alpha", "blue", "rifle")
+    assert(mode_rules.team_a == 1, "Sniper Duel must reject non-sniper eliminations")
+    mode_rules.record_player_elimination("alpha", "blue", "sniper")
+    assert(mode_rules.team_a == 2, "Sniper Duel must accept sniper eliminations")
     mode_rules.mode = "hardcore"
     assert(is_equal_approx(mode_rules.get_damage_multiplier(), 1.65), "Hardcore must expose its distinct damage multiplier")
     mode_rules.mode = "team_deathmatch"

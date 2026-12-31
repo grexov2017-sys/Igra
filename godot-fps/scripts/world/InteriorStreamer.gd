@@ -17,11 +17,21 @@ func register_building(building: Node3D, footprint: PackedVector2Array, height: 
     center /= float(maxi(1,footprint.size()))
     _records.append({"building":building,"center":Vector3(center.x,0.0,center.y),"footprint":footprint.duplicate(),"height":height,"props":props.duplicate(true),"interior":null,"active":false})
 
+func set_player(target: Node3D) -> void:
+    _player = target
+
+func refresh_now() -> void:
+    _elapsed = 0.0
+    _refresh_streaming()
+
 func _process(delta: float) -> void:
     _elapsed += delta
     if _elapsed < update_interval:
         return
     _elapsed = 0.0
+    _refresh_streaming()
+
+func _refresh_streaming() -> void:
     if not is_instance_valid(_player):
         _player = get_node_or_null("/root/BlackTide/Player") as Node3D
         if not is_instance_valid(_player):

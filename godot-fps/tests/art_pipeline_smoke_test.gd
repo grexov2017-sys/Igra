@@ -70,6 +70,15 @@ func _run() -> void:
         signatures[signature] = true
         forged.free()
     var weapon := WeaponBuilder.build(all_weapons[0], 3)
+    var attachment_families := {"optic": 8, "muzzle": 6, "underbarrel": 6, "magazine": 5}
+    for family in attachment_families:
+        for model_index in range(attachment_families[family]):
+            var attachment := AttachmentBuilder.build_attachment(str(family), model_index)
+            if str(attachment.get_meta("attachment_variant_name", "")).is_empty() or attachment.get_child_count() < 2:
+                push_error("Attachment model variant is incomplete: " + str(family) + "/" + str(model_index))
+                quit(1)
+                return
+            attachment.free()
     var optic := AttachmentBuilder.build_attachment("optic", 7)
     var muzzle := AttachmentBuilder.build_attachment("muzzle", 4)
     if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette") or optic.get_child_count() < 3 or muzzle.get_child_count() < 2:

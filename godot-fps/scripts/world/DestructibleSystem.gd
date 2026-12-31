@@ -51,7 +51,8 @@ func hit_at(world_position: Vector3, damage: float = 24.0, source: String = "bul
 
 func _commit_server_hit(target: Node3D, damage: float, source: String, object_id: String) -> void:
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
-    var result: Dictionary = await multiplayer_node.request_destructible_damage(object_id, _server_kind(str(target.get_meta("destructible_kind", "cover"))), target.global_position, damage, source)
+    var server_source := "vehicle" if source == "impact" else source
+    var result: Dictionary = await multiplayer_node.request_destructible_damage(object_id, _server_kind(str(target.get_meta("destructible_kind", "cover"))), target.global_position, damage, server_source)
     _pending_server_hits.erase(object_id)
     if not is_instance_valid(target):
         return

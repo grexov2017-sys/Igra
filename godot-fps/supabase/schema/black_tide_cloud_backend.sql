@@ -225,6 +225,7 @@ declare
  v_armor_absorbed numeric;
  v_health_damage numeric;
  v_player_count integer;
+ v_authoritative_winner text;
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
  select * into v_match from public.black_tide_matches where id=p_match_id for update;
@@ -233,16 +234,23 @@ begin
  if v_kind in ('start','finish') and p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
  if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse','respawn') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
  if v_kind='start' then
+   if v_match.status<>'waiting' then raise exception 'match_not_waiting'; end if;
    select count(*) into v_player_count from public.black_tide_match_players where match_id=p_match_id;
    if v_player_count<>10 then raise exception 'room_requires_ten_players'; end if;
    update public.black_tide_matches set status='active',started_at=v_now where id=p_match_id and status='waiting';
  elsif v_kind='finish' then
-   update public.black_tide_matches set status='finished',winner=coalesce(p_event->>'winner','draw'),finished_at=v_now,state=coalesce(p_event->'state','{}'::jsonb) where id=p_match_id;
+   if v_match.status<>'active' then raise exception 'match_not_active_or_already_finished'; end if;
+   -- The client may request finalization but cannot choose the winning team or inject reward state.
+   v_authoritative_winner:=case when v_match.blue_score>v_match.red_score then 'blue' when v_match.red_score>v_match.blue_score then 'red' else 'draw' end;
+   update public.black_tide_matches set status='finished',winner=v_authoritative_winner,finished_at=v_now,state=state||jsonb_build_object('server_finalized',true) where id=p_match_id and status='active';
+   if not found then raise exception 'match_already_finalized'; end if;
    insert into public.black_tide_leaderboard(user_id,player_id,display_name,cups,wins,kills,updated_at)
-   select p.user_id,p.user_id::text,'Operator',case when p.team=coalesce(p_event->>'winner','') then 25 else 0 end,case when p.team=coalesce(p_event->>'winner','') then 1 else 0 end,p.kills,v_now
+   select p.user_id,p.user_id::text,'Operator',case when p.team=v_authoritative_winner then 25 else 0 end,case when p.team=v_authoritative_winner then 1 else 0 end,p.kills,v_now
    from public.black_tide_match_players p where p.match_id=p_match_id
    on conflict(user_id) do update set cups=public.black_tide_leaderboard.cups+excluded.cups,wins=public.black_tide_leaderboard.wins+excluded.wins,kills=public.black_tide_leaderboard.kills+excluded.kills,updated_at=excluded.updated_at;
-   update public.black_tide_clans c set cups=c.cups+25 where exists(select 1 from public.black_tide_clan_members cm join public.black_tide_match_players p on p.user_id=cm.user_id where cm.clan_id=c.id and p.match_id=p_match_id and p.team=coalesce(p_event->>'winner',''));
+   if v_authoritative_winner in ('blue','red') then
+     update public.black_tide_clans c set cups=c.cups+25 where exists(select 1 from public.black_tide_clan_members cm join public.black_tide_match_players p on p.user_id=cm.user_id where cm.clan_id=c.id and p.match_id=p_match_id and p.team=v_authoritative_winner);
+   end if;
  elsif v_kind='respawn' then
    select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
    if v_source.user_id is null or v_source.health>0 then raise exception 'respawn_not_authorized'; end if;
@@ -271,6 +279,7 @@ begin
    select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'attacker_id')::uuid;
    select * into v_target from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'target_id')::uuid;
    if v_source.user_id is null or v_target.user_id is null or v_source.team=v_target.team or v_target.health<=0 then raise exception 'invalid_target'; end if;
+   if (p_event->>'player_id') is null or (p_event->>'player_id')::uuid<>v_source.user_id then raise exception 'attacker_identity_mismatch'; end if;
    if v_source.last_shot_at is null or extract(epoch from (v_now-v_source.last_shot_at))>2.0 or (v_source.last_hit_at is not null and v_source.last_hit_at>=v_source.last_shot_at) then raise exception 'shot_not_authorized'; end if;
    v_pos:=v_source.position; v_target_pos:=v_target.position;
    v_dist:=sqrt(power((v_pos->>0)::numeric-(v_target_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-(v_target_pos->>1)::numeric,2)+power((v_pos->>2)::numeric-(v_target_pos->>2)::numeric,2));

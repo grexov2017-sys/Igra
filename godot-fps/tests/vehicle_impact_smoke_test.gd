@@ -19,6 +19,7 @@ func _run() -> void:
     var vehicle := Vehicle.new()
     vehicle.name = "TestSUV"
     game.add_child(vehicle)
+    await process_frame
     if vehicle.find_child("BreakableWindshield",true,false) == null or vehicle.find_child("Headlamp_-1.0",true,false) == null or vehicle.find_child("HoodPanel",true,false) == null:
         push_error("Vehicle breakable glass, headlamps or hood parts are missing")
         quit(1)

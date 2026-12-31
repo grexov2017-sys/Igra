@@ -33,6 +33,10 @@ func _run() -> void:
         push_error("Offline Demolition bots must navigate to a site and start a validated plant action")
         quit(1)
         return
+    if not bot_source.contains('func _process_capture_objective(delta: float) -> bool:') or not bot_source.contains('var point_position := Vector3(0, 0, -12)'):
+        push_error("Offline Capture bots must contest and hold the control zone")
+        quit(1)
+        return
     if not main_source.contains('round_finished.connect(_on_demolition_round_finished)') or not main_source.contains('func _on_demolition_round_finished(_winner: String, _rounds_a: int, _rounds_b: int) -> void:'):
         push_error("Offline Demolition must restore eliminated bots between rounds")
         quit(1)

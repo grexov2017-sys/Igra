@@ -57,3 +57,13 @@
 | H — Mobile UX & Quality | PARTIAL | Device matrix and performance budgets |
 
 Этот документ — рабочий реестр, а не заявление о завершении перечисленных функций. Статус меняется только по результатам проверяемых тестов.
+
+## Журнал реализации — пакет 31.12.2026 (Realtime authority)
+
+- Добавлен database-owned Broadcast для `bt_player_event` и `bt_damage_destructible`: результат рассылается из транзакции Postgres через `realtime.send`, а не пересылается клиентом.
+- В `realtime.messages` policy заблокирована отправка клиентом зарезервированного события `server_result`; клиент принимает игровой state только при точном имени этого события.
+- Privileged relay helpers перенесены в закрытую схему `private`; публичные RPC wrappers работают как `SECURITY INVOKER`. Прямое выполнение `bt_host_event` и внутреннего destructible RPC от authenticated отозвано.
+- SQL migrations применены в Supabase: `20261231080615`, `20261231080637`, `20261231080654`. Функции, ACL и realtime write policy проверены запросом к каталогу; Security Advisors больше не показывают предупреждения для match relay helpers. Остались четыре прежних предупреждения по clan/match create/join RPC и одно INFO по `public.um_support`.
+- Godot-клиент больше не публикует `server_result` сам и не рассылает непроверенные position snapshots напрямую. Результаты позиции, выстрела, попадания и разрушения приходят через DB Broadcast после server RPC.
+- Это **не завершает authoritative simulation**: позиция и часть входных параметров всё ещё формируются клиентом; серверная проверка геометрического LOS, физики траекторий, точного spawn/map manifest и dedicated tick server остаются обязательными следующими задачами.
+- Добавлены статические регрессионные проверки reserved event, RLS policy, private helper schema и точного Realtime topic.

@@ -108,7 +108,11 @@ func reload() -> void:
         reload_bonus += float(reload_stats.get("reload_pct",0.0))/100.0
     var glove_profile: Dictionary = upgrade_manager.get_profile(equipped_glove_id,"glove") if is_instance_valid(upgrade_manager) else ItemProgression.profile(equipped_glove_id,"glove",1)
     reload_bonus += float(glove_profile.get("stats",{}).get("reload_pct",0.0))/100.0
-    if mastery: reload_bonus += float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
+    if mastery:
+        if weapon_type=="sniper":
+            reload_bonus += float(mastery.get_modifier("sniper_reload"))
+        else:
+            reload_bonus += float(mastery.get_modifier("rifle_reload"))
     reload_bonus = clampf(reload_bonus,0.0,0.65)
     await get_tree().create_timer(0.6 * (1.0-reload_bonus)).timeout
     if audio: audio.play_reload_stage(1)

@@ -199,6 +199,36 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ORIGINAL ART PIPELINE TESTS PASSED" "$RUNNER_TEMP/godot-art-pipeline-test.log"
+      - name: Run all 649 Shlyuz interior streaming tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/interior_streamer_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-interior-streamer-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-interior-streamer-test.log"; then
+            echo "Shlyuz interior streaming test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE ALL 649 SHLYUZ INTERIOR STREAMING TESTS PASSED" "$RUNNER_TEMP/godot-interior-streamer-test.log"
+      - name: Run shared BLACK TIDE theme regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/theme_helper_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-theme-helper-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-theme-helper-test.log"; then
+            echo "Shared UI theme test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE SHARED THEME TESTS PASSED" "$RUNNER_TEMP/godot-theme-helper-test.log"
+      - name: Run vehicle kinetic collision and destruction tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/vehicle_impact_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-vehicle-impact-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-vehicle-impact-test.log"; then
+            echo "Vehicle impact test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE VEHICLE KINETIC COLLISION TESTS PASSED" "$RUNNER_TEMP/godot-vehicle-impact-test.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

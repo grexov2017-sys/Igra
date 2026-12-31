@@ -174,11 +174,18 @@ create policy bt_store_receipts_read_own on public.black_tide_store_receipts for
 
 create or replace function public.bt_create_match(p_room_code text,p_map_id text,p_mode text)
 returns uuid language plpgsql security definer set search_path='' as $$
-declare v_id uuid;
+declare v_id uuid; v_existing public.black_tide_matches%rowtype;
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
  if char_length(trim(p_room_code)) not between 4 and 16 then raise exception 'invalid_room_code'; end if;
- insert into public.black_tide_matches(room_code,host_user_id,map_id,mode) values(trim(p_room_code),auth.uid(),coalesce(nullif(p_map_id,''),'shlyuz'),coalesce(nullif(p_mode,''),'team_deathmatch')) returning id into v_id;
+ select * into v_existing from public.black_tide_matches where room_code=trim(p_room_code) for update;
+ if found then
+   if v_existing.status in ('waiting','active') then raise exception 'room_already_open'; end if;
+   delete from public.black_tide_match_players where match_id=v_existing.id;
+   update public.black_tide_matches set host_user_id=auth.uid(),status='waiting',map_id=coalesce(nullif(p_map_id,''),'shlyuz'),mode=coalesce(nullif(p_mode,''),'team_deathmatch'),blue_score=0,red_score=0,winner=null,state='{}'::jsonb,created_at=now(),started_at=null,finished_at=null where id=v_existing.id returning id into v_id;
+ else
+   insert into public.black_tide_matches(room_code,host_user_id,map_id,mode) values(trim(p_room_code),auth.uid(),coalesce(nullif(p_map_id,''),'shlyuz'),coalesce(nullif(p_mode,''),'team_deathmatch')) returning id into v_id;
+ end if;
  insert into public.black_tide_match_players(match_id,user_id,team) values(v_id,auth.uid(),'blue');
  return v_id;
 end $$;

@@ -91,7 +91,7 @@ static func apply_costume(skeleton: Skeleton3D, outfit_id: String) -> void:
         if child.name.begins_with("Costume_"):
             child.queue_free()
         if child is BoneAttachment3D:
-            child.visible = outfit_id == "tactical_default" or not str(child.name) in ["PelvisArmorAttachment","PlateCarrierAttachment","FrontPouchesAttachment","BallisticHelmetAttachment","EyeVisorAttachment","ForearmGuardAttachment","TacticalGloveAttachment","ThighUtilityPouchAttachment","KneeAndShinGuardAttachment","TacticalBootAttachment"]
+            child.visible = outfit_id == "tactical_default" or not (str(child.name) in ["PelvisArmorAttachment","PlateCarrierAttachment","FrontPouchesAttachment","BallisticHelmetAttachment","EyeVisorAttachment","ForearmGuardAttachment","TacticalGloveAttachment","ThighUtilityPouchAttachment","KneeAndShinGuardAttachment","TacticalBootAttachment"])
     if outfit_id == "tactical_default":
         skeleton.set_meta("equipped_costume",outfit_id)
         return

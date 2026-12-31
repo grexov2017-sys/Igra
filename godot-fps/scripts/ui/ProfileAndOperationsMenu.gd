@@ -229,6 +229,10 @@ func _friends_page() -> void:
         send.text = "ОТПРАВИТЬ В КЛАНОВЫЙ ЧАТ"
         send.pressed.connect(func(): _send_clan_chat(clans,chat_input))
         body.add_child(send)
+        var history := Button.new()
+        history.text = "ПОКАЗАТЬ ИСТОРИЮ ЧАТА"
+        history.pressed.connect(func(): _load_clan_history(clans))
+        body.add_child(history)
     _section("ПОИСК КЛАНА")
     var search_input := LineEdit.new()
     search_input.placeholder_text = "Название или тег клана"

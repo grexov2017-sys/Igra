@@ -17,6 +17,11 @@ static func install_default_socket_metadata(root: Node3D, category: String, seed
         "stock": Transform3D(Basis.IDENTITY, Vector3(0, -0.01, 0.38))
     }
     root.set_meta("attachment_socket_transforms", sockets)
+    for socket_key in sockets:
+        var socket := Node3D.new()
+        socket.name = "Socket_" + str(socket_key).capitalize()
+        socket.transform = sockets[socket_key]
+        root.add_child(socket)
     root.set_meta("attachment_rail_standard", ["Picatinny", "M-LOK", "KeyMod"][seed % 3])
     root.set_meta("attachment_catalog", {
         "optics": OPTICS.duplicate(),
@@ -27,6 +32,17 @@ static func install_default_socket_metadata(root: Node3D, category: String, seed
     root.set_meta("attachment_fit_profile", "%s_%02d" % [category, seed % 12])
 
 static func build_attachment(kind: String, model_index: int = 0) -> Node3D:
+    var variant_name := _variant_name(kind, model_index)
+    var glb_path := "res://assets/models/generated/attachments/" + kind + "_" + variant_name + ".glb"
+    if ResourceLoader.exists(glb_path):
+        var packed := load(glb_path) as PackedScene
+        if packed:
+            var imported := packed.instantiate() as Node3D
+            imported.set_meta("attachment_kind", kind)
+            imported.set_meta("attachment_model", model_index)
+            imported.set_meta("attachment_variant_name", variant_name)
+            imported.set_meta("external_glb_model", true)
+            return imported
     var root := Node3D.new()
     root.name = "BT_Attachment_" + kind
     var steel := Art.material(Color("#657681"), 0.82, 0.28)
@@ -191,3 +207,21 @@ static func _cylinder(at: Vector3, radius: float, length: float, material: Mater
     node.position = at
     node.material_override = material
     return node
+
+
+static func mount_attachment(weapon: Node3D, kind: String, model_index: int = 0) -> Node3D:
+    if not is_instance_valid(weapon):
+        return null
+    var socket_name := "Socket_" + ("Optic" if kind == "optic" else "Muzzle" if kind == "muzzle" else "Underbarrel" if kind == "underbarrel" else "Magazine")
+    var socket := weapon.get_node_or_null(socket_name) as Node3D
+    if socket == null:
+        return null
+    for child in socket.get_children():
+        child.queue_free()
+    var attachment := build_attachment(kind, model_index)
+    attachment.name = "Mounted_" + kind + "_" + str(model_index)
+    socket.add_child(attachment)
+    attachment.position = Vector3.ZERO
+    attachment.rotation = Vector3.ZERO
+    attachment.scale = Vector3.ONE
+    return attachment

@@ -77,9 +77,13 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',v_ids[1]::text,true);
   SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
   FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
-  v_blocked_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
-    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-16,2,-83]'::jsonb,'rotation','[0,0,0]'::jsonb));
-  IF coalesce((v_blocked_move->>'ok')::boolean,true) THEN
+  BEGIN
+    v_blocked_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
+      jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-16,2,-83]'::jsonb,'rotation','[0,0,0]'::jsonb));
+  EXCEPTION WHEN OTHERS THEN
+    v_blocked_move:=jsonb_build_object('ok',false,'error',SQLERRM);
+  END;
+  IF coalesce((v_blocked_move->>'ok')::boolean,true) OR v_blocked_move->>'error'<>'movement_capsule_collision' THEN
     RAISE EXCEPTION 'Server accepted player movement through static harbor geometry: %',v_blocked_move;
   END IF;
 
@@ -91,9 +95,13 @@ BEGIN
   WHERE match_id=v_match_id AND user_id=v_ids[2];
   SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
   FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
-  v_player_overlap_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
-    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-50,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
-  IF coalesce((v_player_overlap_move->>'ok')::boolean,true) THEN
+  BEGIN
+    v_player_overlap_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
+      jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-50,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
+  EXCEPTION WHEN OTHERS THEN
+    v_player_overlap_move:=jsonb_build_object('ok',false,'error',SQLERRM);
+  END;
+  IF coalesce((v_player_overlap_move->>'ok')::boolean,true) OR v_player_overlap_move->>'error'<>'movement_capsule_collision' THEN
     RAISE EXCEPTION 'Server accepted movement into another player capsule: %',v_player_overlap_move;
   END IF;
 

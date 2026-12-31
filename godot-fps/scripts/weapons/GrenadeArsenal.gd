@@ -102,6 +102,9 @@ func _detonate(body: Node3D,kind: String) -> void:
     fx.emitting = true
     if kind in ["M67-T","V40","Thermite","C4","Claymore"]:
         _damage_nearby(at,7.0+radius_bonus,(45.0 if kind == "C4" else 30.0)*damage_multiplier,item_profile)
+        var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
+        if destructibles and destructibles.has_method("blast"):
+            destructibles.blast(at,7.0+radius_bonus,32.0*damage_multiplier)
     elif kind == "Flashbang":
         for enemy in get_tree().current_scene.get_children():
             if enemy is Node3D and enemy.has_method("apply_damage") and enemy.global_position.distance_to(at)<12.0+radius_bonus:

@@ -7,6 +7,8 @@ const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 const RagdollController = preload("res://scripts/player/RagdollController.gd")
 var look_delta=Vector2.ZERO
 var move_input=Vector2.ZERO
+var look_sensitivity := 1.0
+var control_settings_refresh := 0.0
 var health=100.0
 var armor=100.0
 var crouched=false
@@ -38,6 +40,7 @@ var last_damage_impulse := Vector3.ZERO
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     gear_rng.randomize()
+    _refresh_control_settings()
     head=Node3D.new()
     head.name="Head"
     head.position.y=1.58
@@ -86,11 +89,12 @@ func _physics_process(delta: float) -> void:
         velocity = Vector3.ZERO
         return
     var axis=move_input if move_input.length()>0.05 else Input.get_vector("move_left","move_right","move_forward","move_back")
-    var settings := ConfigFile.new()
-    settings.load("user://settings.cfg")
-    var sensitivity := float(settings.get_value("control","sensitivity",50))/50.0
-    rotate_y(-look_delta.x*0.0022*sensitivity)
-    head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022*sensitivity,deg_to_rad(-82),deg_to_rad(82))
+    control_settings_refresh -= delta
+    if control_settings_refresh <= 0.0:
+        _refresh_control_settings()
+        control_settings_refresh = 1.0
+    rotate_y(-look_delta.x*0.0022*look_sensitivity)
+    head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022*look_sensitivity,deg_to_rad(-82),deg_to_rad(82))
     look_delta=Vector2.ZERO
     var speed=3.0 if crouched else 5.2
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
@@ -113,6 +117,14 @@ func _physics_process(delta: float) -> void:
         var planar_speed := Vector2(velocity.x,velocity.z).length()
         var motion := "reload" if Time.get_ticks_msec()<reload_anim_until_ms else ("aim" if ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
         operator_animator.call("set_motion_state",motion)
+func _refresh_control_settings() -> void:
+    var settings := ConfigFile.new()
+    if settings.load("user://settings.cfg") == OK:
+        var configured := float(settings.get_value("control","sensitivity",50))
+        look_sensitivity = clampf(configured,1.0,100.0)/50.0
+    else:
+        look_sensitivity = 1.0
+
 func _footsteps(delta: float,moving: float) -> void:
     if not is_on_floor() or moving<0.1: step_clock=0; return
     step_clock+=delta

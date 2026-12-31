@@ -51,6 +51,8 @@ func _physics_process(delta: float) -> void:
         return
     patrol_clock -= delta
     fire_clock -= delta
+    if _process_demolition_objective(delta):
+        return
     if is_instance_valid(target):
         var distance = global_position.distance_to(target.global_position)
         if distance < 30.0:
@@ -92,6 +94,31 @@ func _physics_process(delta: float) -> void:
         velocity.z = direction.z * 3.2 * movement_multiplier
         look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)
     move_and_slide()
+
+func _process_demolition_objective(delta: float) -> bool:
+    var match_manager := get_node_or_null("/root/BlackTide/GameManager")
+    if not is_instance_valid(match_manager) or str(match_manager.get("mode")) != "demolition" or bool(match_manager.get("match_resolved")) or str(match_manager.get("bomb_state")) != "idle":
+        return false
+    var site := "A" if int(name.trim_prefix("Bot_")) % 2 == 0 else "B"
+    var site_position := Vector3(-32, 0, -16) if site == "A" else Vector3(32, 0, -16)
+    agent.target_position = site_position
+    var distance := global_position.distance_to(site_position)
+    if distance <= 6.0:
+        match_manager.call("begin_bot_plant", site)
+        velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
+        velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
+    else:
+        var direction := global_position.direction_to(agent.get_next_path_position())
+        if agent.is_navigation_finished():
+            direction = global_position.direction_to(site_position)
+        direction.y = 0.0
+        velocity.x = direction.x * 3.0
+        velocity.z = direction.z * 3.0
+        look_at(Vector3(site_position.x, global_position.y, site_position.z), Vector3.UP)
+    if not is_on_floor():
+        velocity.y -= 18.0 * delta
+    move_and_slide()
+    return true
 
 func _patrol() -> void:
     var offset = Vector3(rng.randf_range(-patrol_radius, patrol_radius), 0, rng.randf_range(-patrol_radius, patrol_radius))

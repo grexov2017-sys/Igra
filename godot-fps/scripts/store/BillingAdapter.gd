@@ -33,6 +33,8 @@ func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
     var result: Variant = provider.call("purchase",sku,currency)
     if result is Dictionary:
         result["sandbox"] = is_sandbox
+        if bool(result.get("ok",false)) and bool(result.get("verified",false)):
+            result["wallet_transaction_id"] = str(result.get("purchase_id",sku))
         return result
     return {"ok":false,"reason":"invalid_billing_provider_response"}
 

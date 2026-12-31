@@ -14,6 +14,9 @@ on:
         default: "30"
 permissions:
   contents: read
+concurrency:
+  group: black-tide-10-player-load-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   load-test:
     runs-on: ubuntu-latest
@@ -30,8 +33,23 @@ jobs:
         run: |
           if [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Set SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY repository secrets to enable the real ten-player test."
+            echo "::warning::Set SUPABASE_ANON_KEY and the project's server-side service_role key to enable the real ten-player test."
             echo "Load test skipped: required Supabase credentials are not configured." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1")
+          if [ "$status" != "200" ]; then
+            status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1")
+          fi
+          if [ "$status" != "200" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY is not accepted by Supabase Auth Admin API. Replace it with the service_role key from this project's API settings."
+            echo "Load test skipped: Supabase service-role credentials are invalid." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi

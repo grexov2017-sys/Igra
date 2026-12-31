@@ -3,13 +3,14 @@ class_name BlackTideArtisticWeaponBuilder
 
 const Detailed = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const BaseBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
 
 static func build(weapon: Dictionary, skin_index: int = 0) -> Node3D:
     var root := BaseBuilder.build(weapon, skin_index)
     var category := str(weapon.get("category", "assault")).to_lower()
     var steel := Detailed.steel_material()
     var polymer := Detailed.material_for("bt_weapon_polymer", Color("#151F27"), 0.12, 0.78)
-    var accent := Detailed.material_for("bt_weapon_accent", Color("#2EC4B6"), 0.48, 0.34)
+    var accent := ArtDirection.shader_material(Color("#2EC4B6"), 0.62, 0.28)
     if category in ["assault", "rifle", "smg"]:
         _rail(root, steel, -0.28, 8)
         _cylinder(root, Vector3(0,0.13,-0.38), 0.027, 0.46, steel)

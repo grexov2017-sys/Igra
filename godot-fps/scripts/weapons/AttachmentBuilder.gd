@@ -253,7 +253,13 @@ static func _attachment_local_aabb(root: Node3D) -> AABB:
         var mesh_node := value as MeshInstance3D
         if mesh_node.mesh == null:
             continue
-        var local_transform := root.global_transform.affine_inverse() * mesh_node.global_transform
+        var local_transform := Transform3D.IDENTITY
+        var current: Node3D = mesh_node
+        while is_instance_valid(current) and current != root:
+            local_transform = current.transform * local_transform
+            current = current.get_parent() as Node3D
+        if current != root:
+            continue
         var source := mesh_node.mesh.get_aabb()
         for x in [source.position.x, source.end.x]:
             for y in [source.position.y, source.end.y]:

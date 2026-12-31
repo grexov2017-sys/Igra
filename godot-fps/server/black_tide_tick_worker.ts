@@ -1,5 +1,5 @@
-const url=(Deno.env.get("SUPABASE_URL")??"").replace(/\/$/,"");
-const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+const url=(Deno.env.get("SUPABASE_URL")??"").trim().replace(/\/$/,"");
+const key=(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"").trim();
 const intervalMs=50;
 if(!url||!key) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
 let tickCount=0;

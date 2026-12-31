@@ -23,15 +23,19 @@ func purchase(item: String,cost: int) -> bool:
     owned.append(item)
     save_local()
     return true
+const GOLD_PACKS := {"gold_100":100,"gold_550":550,"gold_1200":1200,"gold_3000":3000}
+
 func buy_gold_demo(sku: String) -> Dictionary:
     var platform_manager := get_node_or_null("../StorePlatformManager")
     var result: Dictionary
     if platform_manager and platform_manager.has_method("purchase"):
         result = platform_manager.call("purchase",sku,"GOLD")
+        if result.get("ok",false) and not bool(result.get("verified",false)):
+            result = await platform_manager.verify_purchase(result)
     else:
         result = billing.purchase_gold(sku)
     if result.get("ok",false) and bool(result.get("verified",false)):
-        gold += int(result.get("gold",0))
+        gold += int(result.get("gold",GOLD_PACKS.get(sku,0)))
         save_local()
     elif result.get("ok",false):
         result["reason"] = "purchase_pending_server_verification"

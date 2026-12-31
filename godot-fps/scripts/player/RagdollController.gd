@@ -87,9 +87,10 @@ func _create_anatomical_joint(parent_bone: PhysicalBone3D, child_bone: PhysicalB
         joint.set("linear_limit_" + axis + "/lower_distance", 0.0)
         joint.set("linear_limit_" + axis + "/upper_distance", 0.0)
         joint.set("angular_limit_" + axis + "/enabled", true)
-        joint.set("angular_limit_" + axis + "/damping", 8.0)
-        joint.set("angular_limit_" + axis + "/softness", 0.72)
-        joint.set("angular_limit_" + axis + "/erp", 0.42)
+        joint.set("angular_limit_" + axis + "/restitution", 0.0)
+        joint.set("angular_limit_" + axis + "/damping", 0.15)
+        joint.set("angular_limit_" + axis + "/softness", 0.55)
+        joint.set("angular_limit_" + axis + "/erp", 0.35)
     var swing := float(profile.swing)
     var twist := float(profile.twist)
     if int(profile.type) == PhysicalBone3D.JOINT_TYPE_HINGE:

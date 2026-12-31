@@ -34,10 +34,7 @@ func _ready() -> void:
     _load_wallet_queue()
     _flush_wallet_queue()
 func add_currency(kind: String, amount: int) -> void:
-    if kind == "gold": gold = maxi(0,gold+amount)
-    else: credits = maxi(0,credits+amount)
-    currency_changed.emit(credits,gold)
-    save_profile()
+    apply_wallet_delta(kind,amount,"gameplay_reward")
 func add_match_rewards(base_credits: int, base_xp: int, credit_mult: float, xp_mult: float) -> void:
     add_currency("credits",roundi(base_credits*credit_mult))
     xp += roundi(base_xp*xp_mult)
@@ -183,3 +180,12 @@ func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, b
         _flush_wallet_queue()
     else:
         push_warning("BLACK TIDE wallet sync deferred; local transaction retained (HTTP %d)" % code)
+
+func grant_contract_reward(contract_id: String, credits_reward: int, gold_reward: int = 0) -> void:
+    if credits_reward != 0: apply_wallet_delta("credits",credits_reward,"contract:"+contract_id,contract_id)
+    if gold_reward != 0: apply_wallet_delta("gold",gold_reward,"contract:"+contract_id,contract_id)
+
+func grant_battle_pass_reward(level: int, reward_id: String, credits_reward: int = 0, gold_reward: int = 0) -> void:
+    var reference := "pass:%d:%s" % [level,reward_id]
+    if credits_reward != 0: apply_wallet_delta("credits",credits_reward,"battle_pass",reference)
+    if gold_reward != 0: apply_wallet_delta("gold",gold_reward,"battle_pass",reference)

@@ -340,10 +340,10 @@ BEGIN
   PERFORM set_config('request.jwt.claim.role','authenticated',true);
   UPDATE public.black_tide_progress SET progress='{"credits":999999,"gold":999999,"xp":10}'::jsonb WHERE user_id=v_user;
   SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
-  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' THEN RAISE EXCEPTION 'Client forged initial wallet: %',v_progress; END IF;
+  IF v_progress->>'credits'<>'1200' OR v_progress->>'gold'<>'50' OR v_progress->>'xp'<>'10' THEN RAISE EXCEPTION 'Client forged initial wallet: %',v_progress; END IF;
   UPDATE public.black_tide_progress SET progress='{"credits":888888,"gold":777777,"xp":20}'::jsonb WHERE user_id=v_user;
   SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
-  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' OR v_progress->>'xp'<>'20' THEN RAISE EXCEPTION 'Client changed protected wallet fields: %',v_progress; END IF;
+  IF v_progress->>'credits'<>'1200' OR v_progress->>'gold'<>'50' OR v_progress->>'xp'<>'20' THEN RAISE EXCEPTION 'Client changed protected wallet fields: %',v_progress; END IF;
   PERFORM set_config('request.jwt.claim.role','service_role',true);
   UPDATE public.black_tide_progress SET progress='{"credits":30,"gold":40,"xp":30}'::jsonb WHERE user_id=v_user;
   SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;

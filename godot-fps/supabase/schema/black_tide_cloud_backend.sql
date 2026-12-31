@@ -230,6 +230,7 @@ begin
  select * into v_match from public.black_tide_matches where id=p_match_id for update;
  if not found or v_match.host_user_id<>auth.uid() or v_match.status not in ('waiting','active') then raise exception 'host_only_or_match_closed'; end if;
  v_kind:=coalesce(p_event->>'kind','');
+ if v_kind in ('start','finish') and p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
  if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
  if v_kind='start' then
    select count(*) into v_player_count from public.black_tide_match_players where match_id=p_match_id;

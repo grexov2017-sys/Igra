@@ -24,10 +24,17 @@ func purchase(item: String,cost: int) -> bool:
     save_local()
     return true
 func buy_gold_demo(sku: String) -> Dictionary:
-    var result: Dictionary=billing.purchase_gold(sku)
-    if result.get("ok",false):
-        gold+=int(result.gold)
+    var platform_manager := get_node_or_null("../StorePlatformManager")
+    var result: Dictionary
+    if platform_manager and platform_manager.has_method("purchase"):
+        result = platform_manager.call("purchase",sku,"GOLD")
+    else:
+        result = billing.purchase_gold(sku)
+    if result.get("ok",false) and bool(result.get("verified",false)):
+        gold += int(result.get("gold",0))
         save_local()
+    elif result.get("ok",false):
+        result["reason"] = "purchase_pending_server_verification"
     return result
 func unlock_item(item_id: String) -> bool:
     var clean_id := item_id.strip_edges()

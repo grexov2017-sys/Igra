@@ -67,6 +67,7 @@ func start_match(mode_id: String, map_id: String) -> void:
     bomb_seconds = 0.0
     action_seconds = 0.0
     action_kind = ""
+    action_team = "blue"
     score_changed.emit(0, 0)
     player_score_changed.emit({})
     objective_changed.emit(capture_owner, capture_progress)
@@ -114,6 +115,7 @@ func _start_round() -> void:
     bomb_seconds = 45.0
     action_seconds = 0.0
     action_kind = ""
+    action_team = "blue"
     seconds = 90
     bomb_state_changed.emit(bomb_state, seconds)
     clock.start()

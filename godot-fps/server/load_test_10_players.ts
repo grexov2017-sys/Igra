@@ -24,7 +24,9 @@ for(let i=0;i<10;i++){
 }
 if(new Set(clients.map(c=>c.userId)).size!==10) throw new Error("Ten distinct authenticated users are required");
 const initial=await rpc(tokens[0],"bt_match_snapshot",{p_match_id:matchId});
-const startTick=Number((initial.data as Record<string,any>).server_tick??0);
+const initialSnapshot=initial.data as Record<string,any>;
+const startTick=Number(initialSnapshot.server_tick??0);
+const startWorkerCounter=Number(initialSnapshot.tick_worker_counter??0);
 const started=Date.now();
 let rounds=0;
 while((Date.now()-started)<duration*1000){
@@ -40,13 +42,18 @@ while((Date.now()-started)<duration*1000){
   await new Promise(resolve=>setTimeout(resolve,500));
 }
 const final=await rpc(tokens[0],"bt_match_snapshot",{p_match_id:matchId});
-const endTick=Number((final.data as Record<string,any>).server_tick??0);
+const finalSnapshot=final.data as Record<string,any>;
+const endTick=Number(finalSnapshot.server_tick??0);
+const endWorkerCounter=Number(finalSnapshot.tick_worker_counter??0);
+const workerHeartbeat=finalSnapshot.tick_worker_heartbeat_at?Date.parse(String(finalSnapshot.tick_worker_heartbeat_at)):0;
 const samples=clients.flatMap(c=>c.latencies).sort((a,b)=>a-b);
 const percentile=(p:number)=>samples.length?samples[Math.min(samples.length-1,Math.floor((samples.length-1)*p))]:0;
 const failures=clients.reduce((sum,c)=>sum+c.failures,0);
 const elapsed=(Date.now()-started)/1000;
 const tickRate=(endTick-startTick)/elapsed;
-const report={players:10,duration_seconds:Number(elapsed.toFixed(2)),rounds,commands_expected:rounds*10,commands_acknowledged:samples.length,failures,tick_start:startTick,tick_end:endTick,observed_tick_hz:Number(tickRate.toFixed(2)),rpc_latency_ms:{p50:Number(percentile(.50).toFixed(1)),p95:Number(percentile(.95).toFixed(1)),p99:Number(percentile(.99).toFixed(1)),max:Number((samples.at(-1)??0).toFixed(1))}};
+const workerHz=(endWorkerCounter-startWorkerCounter)/elapsed;
+const workerHeartbeatAgeMs=workerHeartbeat?Date.now()-workerHeartbeat:Number.POSITIVE_INFINITY;
+const report={players:10,duration_seconds:Number(elapsed.toFixed(2)),rounds,commands_expected:rounds*10,commands_acknowledged:samples.length,failures,tick_start:startTick,tick_end:endTick,observed_tick_hz:Number(tickRate.toFixed(2)),tick_worker_counter_start:startWorkerCounter,tick_worker_counter_end:endWorkerCounter,observed_worker_hz:Number(workerHz.toFixed(2)),worker_heartbeat_age_ms:Number.isFinite(workerHeartbeatAgeMs)?Math.round(workerHeartbeatAgeMs):null,rpc_latency_ms:{p50:Number(percentile(.50).toFixed(1)),p95:Number(percentile(.95).toFixed(1)),p99:Number(percentile(.99).toFixed(1)),max:Number((samples.at(-1)??0).toFixed(1))}};
 console.log(JSON.stringify(report,null,2));
-if(failures>0||samples.length<rounds*10*0.98||tickRate<18) Deno.exit(1);
+if(failures>0||samples.length<rounds*10*0.98||tickRate<18||workerHz<18||workerHeartbeatAgeMs>500) Deno.exit(1);
 console.log("BLACK TIDE TEN-PLAYER LOAD TEST PASSED");

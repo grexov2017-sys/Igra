@@ -139,7 +139,7 @@ func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id:
     if kind == "gold":
         gold += amount
     else:
-        credits += amount)
+        credits += amount
     currency_changed.emit(credits, gold)
     var entry := {"tx_id":tx_id,"currency":kind,"amount":amount,"reason":reason,"reference_id":reference_id}
     wallet_queue.append(entry)

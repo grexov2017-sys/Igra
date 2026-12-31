@@ -2,7 +2,7 @@
 
 Production currently uses 20 staggered managed Supabase Cron jobs (`black-tide-server-tick-00` through `black-tide-server-tick-19`), installed by migration `20261231182900_black_tide_staggered_20hz_tick_jobs.sql`.
 
-The managed job runs 20 authoritative simulation substeps per second inside Postgres. Each substep advances the match tick, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. The job calls the service-role-only `bt_server_tick_all` RPC from a privileged Cron session. It is not executed by Android clients.
+The 20 staggered jobs invoke the authoritative simulation at 50 ms intervals. A live production counter sample advanced 151 ticks over approximately 7.6 seconds (19.9 Hz), with all 20 jobs active. Each tick advances match time, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. Each substep advances the match tick, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. The job calls the service-role-only `bt_server_tick_all` RPC from a privileged Cron session. It is not executed by Android clients.
 
 Verify production scheduling:
 

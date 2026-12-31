@@ -237,6 +237,8 @@ DECLARE
   v_duplicate jsonb;
   v_appgallery jsonb;
   v_appgallery_duplicate jsonb;
+  v_galaxy jsonb;
+  v_galaxy_duplicate jsonb;
   v_gold bigint;
   v_credits bigint;
   v_mismatch_rejected boolean:=false;
@@ -251,14 +253,16 @@ BEGIN
   v_duplicate:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
   v_appgallery:=public.bt_iap_apply_verified(v_user,'AppGallery','test-appgallery-10000002','gold_550');
   v_appgallery_duplicate:=public.bt_iap_apply_verified(v_user,'AppGallery','test-appgallery-10000002','gold_550');
+  v_galaxy:=public.bt_iap_apply_verified(v_user,'Galaxy Store','test-galaxy-10000003','gold_1200');
+  v_galaxy_duplicate:=public.bt_iap_apply_verified(v_user,'Galaxy Store','test-galaxy-10000003','gold_1200');
   SELECT (progress->>'gold')::bigint,(progress->>'credits')::bigint INTO v_gold,v_credits FROM public.black_tide_progress WHERE user_id=v_user;
-  IF v_gold<>650 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_gold,v_credits; END IF;
+  IF v_gold<>1850 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_galaxy_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_galaxy,v_gold,v_credits; END IF;
   BEGIN
     PERFORM public.bt_iap_apply_verified(v_other,'Google Play','test-receipt-10000001','gold_100');
   EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=true;
   END;
   IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account'; END IF;
-  RAISE NOTICE 'Atomic Google Play and AppGallery IAP ledger smoke passed';
+  RAISE NOTICE 'Atomic Google Play, AppGallery and Galaxy Store IAP ledger smoke passed';
 END;
 $iap_atomic$;
 ROLLBACK;

@@ -41,7 +41,7 @@ declare
  v_match public.black_tide_matches%rowtype;
  v_target public.black_tide_match_players%rowtype;
  v_source public.black_tide_match_players%rowtype;
- v_kind text;
+ v_kind text; v_response jsonb;
  v_now timestamptz:=clock_timestamp();
  v_damage numeric;
  v_base_damage numeric;

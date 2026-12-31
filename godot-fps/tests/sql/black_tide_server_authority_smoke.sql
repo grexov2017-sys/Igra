@@ -516,3 +516,63 @@ BEGIN
 END;
 $finalization_guard$;
 ROLLBACK;
+
+
+BEGIN;
+DO $map_destructible$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000082';
+  v_match uuid;
+  v_first jsonb;
+  v_second jsonb;
+  v_duplicate jsonb;
+  v_hp numeric;
+  v_revision bigint;
+  v_rejected boolean:=false;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES(v_user,'authenticated','authenticated','bt-destructible@example.invalid','',clock_timestamp(),
+    '{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTDEST',v_user,'waiting','harbor','team_deathmatch') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTDEST');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp() WHERE id=v_match;
+
+  v_first:=public.bt_damage_destructible(v_match,'harbor:cover_north_a','cover','[-7,0.65,-9]'::jsonb,40,'bullet');
+  IF coalesce((v_first->>'ok')::boolean,false) IS NOT TRUE
+     OR (v_first->>'destroyed')::boolean IS TRUE
+     OR (v_first->>'hp')::numeric<>90 THEN
+    RAISE EXCEPTION 'First server cover hit did not apply canonical HP: %',v_first;
+  END IF;
+
+  v_second:=public.bt_damage_destructible(v_match,'harbor:cover_north_a','cover','[-7,0.65,-9]'::jsonb,100,'explosion');
+  IF coalesce((v_second->>'destroyed')::boolean,false) IS NOT TRUE
+     OR (v_second->>'hp')::numeric<>0 THEN
+    RAISE EXCEPTION 'Server cover destruction did not resolve: %',v_second;
+  END IF;
+  v_revision:=(v_second->>'revision')::bigint;
+  v_duplicate:=public.bt_damage_destructible(v_match,'harbor:cover_north_a','cover','[-7,0.65,-9]'::jsonb,100,'explosion');
+  IF coalesce((v_duplicate->>'duplicate')::boolean,false) IS NOT TRUE
+     OR (v_duplicate->>'revision')::bigint<>v_revision THEN
+    RAISE EXCEPTION 'Destroyed cover replay changed the authoritative revision: %',v_duplicate;
+  END IF;
+
+  BEGIN
+    PERFORM public.bt_damage_destructible(v_match,'harbor:not_in_manifest','cover','[0,0,0]'::jsonb,10,'bullet');
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='unknown_map_destructible';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Server accepted a destructible not present in the map manifest'; END IF;
+
+  SELECT hp,revision INTO v_hp,v_revision
+  FROM public.black_tide_match_destructibles
+  WHERE match_id=v_match AND object_id='harbor:cover_north_a';
+  IF v_hp<>0 OR v_revision<>2 THEN
+    RAISE EXCEPTION 'Authoritative destructible ledger mismatch: hp %, revision %',v_hp,v_revision;
+  END IF;
+  RAISE NOTICE 'Server map cover damage, destruction, replay idempotency and manifest identity passed';
+END;
+$map_destructible$;
+ROLLBACK;

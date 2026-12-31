@@ -21,7 +21,12 @@ func _initialize() -> void:
         assert(int(weapon.get("rpm", 0)) >= 100 and int(weapon.get("rpm", 0)) <= 1500, "weapon RPM must stay within supported firing bounds: " + weapon_id)
         for stat in ["accuracy", "mobility", "recoil"]:
             assert(int(weapon.get(stat, -1)) >= 0 and int(weapon.get(stat, 101)) <= 100, "weapon stat outside 0..100: " + weapon_id + "/" + stat)
-        assert(int(weapon.get("magazine", 0)) >= 1 and int(weapon.get("magazine", 0)) <= 100, "weapon magazine outside supported bounds: " + weapon_id)
+        var magazine := int(weapon.get("magazine", -1))
+        var category := str(weapon.get("category", ""))
+        if category == "blade":
+            assert(magazine == 0, "blade weapons must not define a firearm magazine: " + weapon_id)
+        else:
+            assert(magazine >= 1 and magazine <= 100, "firearm magazine outside supported bounds: " + weapon_id)
     assert(balance_ids.size() == 120)
     var maps = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_geometry_manifest.json"))
     assert(typeof(maps) == TYPE_DICTIONARY and maps.get("maps", []).size() == 21)

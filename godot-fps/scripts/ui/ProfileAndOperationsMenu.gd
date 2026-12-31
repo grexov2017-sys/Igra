@@ -1,6 +1,6 @@
 extends CanvasLayer
-const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideProfileOperationsMenu
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 
 var panel: PanelContainer
 var body: VBoxContainer

@@ -494,6 +494,15 @@ func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: 
     var won := winner == "blue" or (active_mode in ["free_for_all", "arms_race"] and winner == "local_player")
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("publish","finish",{"winner":winner,"state":{"rounds_a":_rounds_a,"rounds_b":_rounds_b}})
+        var authoritative_match_id := str(multiplayer_client.get("match_uuid"))
+        if not authoritative_match_id.is_empty():
+            var finalized: bool = await multiplayer_client.call("wait_for_match_finalized",5.0)
+            if finalized:
+                var wallet_state := get_node_or_null("/root/BlackTideGameState")
+                if wallet_state and wallet_state.has_method("claim_match_reward"):
+                    wallet_state.call("claim_match_reward",authoritative_match_id)
+            else:
+                push_warning("BLACK TIDE match reward claim deferred: server finalization was not confirmed.")
     var progression_node := get_node_or_null("ProgressionSystem")
     if progression_node:
         progression_node.award_match(match_kills,won)

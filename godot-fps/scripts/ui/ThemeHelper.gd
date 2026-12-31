@@ -166,4 +166,25 @@ static func _rarity_for(node: Node) -> String:
     for rarity in ["mythic", "legendary", "epic", "rare", "common"]:
         if key.contains(rarity):
             return rarity
+    return _rarity_in_descendants(node)
+
+static func _rarity_in_descendants(node: Node) -> String:
+    for child in node.get_children():
+        if child.has_meta("rarity"):
+            return str(child.get_meta("rarity"))
+        if child is Label or child is Button:
+            var content := (child as Control).get("text").to_lower()
+            if content.contains("миф") or content.contains("myth"):
+                return "mythic"
+            if content.contains("легенд") or content.contains("legend"):
+                return "legendary"
+            if content.contains("эпич") or content.contains("epic"):
+                return "epic"
+            if content.contains("редк") or content.contains("rare"):
+                return "rare"
+            if content.contains("обыч") or content.contains("common"):
+                return "common"
+        var nested := _rarity_in_descendants(child)
+        if not nested.is_empty():
+            return nested
     return ""

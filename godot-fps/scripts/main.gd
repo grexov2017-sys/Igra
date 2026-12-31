@@ -355,7 +355,7 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
     if progression_node:
         progression_node.record_event("deaths")
     var match_node := get_node_or_null("GameManager")
-    if match_node:
+    if match_node and (not is_instance_valid(multiplayer_client) or not bool(multiplayer_client.get("connected"))):
         match_node.record_elimination("red")
     await get_tree().create_timer(4.0).timeout
     if not is_instance_valid(player) or not is_instance_valid(match_node):

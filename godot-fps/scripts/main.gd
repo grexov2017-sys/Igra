@@ -363,6 +363,12 @@ func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: 
     var recorder := get_node_or_null("KillcamRecorder")
     if recorder and is_instance_valid(player):
         recorder.play_best_moment(player)
+    var online_match := is_instance_valid(multiplayer_client) and bool(multiplayer_client.get("connected"))
+    if online_match:
+        await get_tree().create_timer(8.0).timeout
+        if is_instance_valid(multiplayer_client):
+            multiplayer_client.call("close_room")
+            multiplayer_client.call("join_5v5","shlyuz-public")
 
 func _on_player_eliminated(player: BlackTidePlayer) -> void:
     var progression_node := get_node_or_null("ProgressionSystem")

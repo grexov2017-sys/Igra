@@ -43,7 +43,7 @@ func _ready() -> void:
     _flush_wallet_queue()
 func add_currency(kind: String, amount: int) -> void:
     apply_wallet_delta(kind,amount,"gameplay_reward")
-func add_match_rewards(base_credits: int, base_xp: int, credit_mult: float, xp_mult: float) -> void:
+func add_match_rewards(_base_credits: int, base_xp: int, _credit_mult: float, xp_mult: float) -> void:
     # Currency is never granted from client-provided match totals. Claim it with
     # claim_match_reward(match_id) after the server finalizes the match.
     xp += roundi(base_xp*xp_mult)

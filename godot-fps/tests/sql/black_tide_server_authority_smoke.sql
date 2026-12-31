@@ -282,6 +282,7 @@ BEGIN
 
   INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at)
   VALUES(v_match,'server-c4-1',v_owner,'C4','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '1 second',clock_timestamp());
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
   v_c4_result:=public.bt_match_command(v_match,gen_random_uuid(),1,
     jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-c4-1','grenade_type','C4','stage','detonated'));
   IF coalesce((v_c4_result->>'ok')::boolean,false) IS NOT TRUE THEN

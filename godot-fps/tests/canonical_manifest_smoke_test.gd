@@ -10,6 +10,19 @@ func _initialize() -> void:
         assert(not ids.has(item.id), "duplicate weapon id")
         ids[item.id] = true
         assert(int(item.damage) > 0 and int(item.rpm) > 0)
+    var balance = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapons_balance_manifest.json"))
+    assert(typeof(balance) == TYPE_DICTIONARY and balance.get("weapons", []).size() == 120, "weapon balance manifest must contain 120 entries")
+    var balance_ids := {}
+    for weapon in balance.weapons:
+        var weapon_id := str(weapon.get("id", ""))
+        assert(not weapon_id.is_empty() and not balance_ids.has(weapon_id), "weapon ids must be non-empty and unique")
+        balance_ids[weapon_id] = true
+        assert(int(weapon.get("damage", 0)) >= 1 and int(weapon.get("damage", 0)) <= 200, "weapon damage must stay within supported combat bounds: " + weapon_id)
+        assert(int(weapon.get("rpm", 0)) >= 100 and int(weapon.get("rpm", 0)) <= 1500, "weapon RPM must stay within supported firing bounds: " + weapon_id)
+        for stat in ["accuracy", "mobility", "recoil"]:
+            assert(int(weapon.get(stat, -1)) >= 0 and int(weapon.get(stat, 101)) <= 100, "weapon stat outside 0..100: " + weapon_id + "/" + stat)
+        assert(int(weapon.get("magazine", 0)) >= 1 and int(weapon.get("magazine", 0)) <= 100, "weapon magazine outside supported bounds: " + weapon_id)
+    assert(balance_ids.size() == 120)
     var maps = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_geometry_manifest.json"))
     assert(typeof(maps) == TYPE_DICTIONARY and maps.get("maps", []).size() == 21)
     var map_ids := {}

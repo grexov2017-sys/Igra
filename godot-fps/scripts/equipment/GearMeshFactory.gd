@@ -1,32 +1,88 @@
 extends RefCounted
 class_name BlackTideGearMeshFactory
+
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+
 static func create_mask(item: Dictionary) -> Node3D:
     var root := Node3D.new()
+    var seed := absi(hash(str(item.get("id", item.get("name", "mask")))))
+    var palette: Array[Color] = [
+        Color(0.09,0.13,0.16), Color(0.22,0.25,0.25), Color(0.28,0.19,0.12),
+        Color(0.06,0.1,0.12), Color(0.25,0.29,0.31), Color(0.19,0.1,0.12),
+        Color(0.12,0.2,0.16), Color(0.32,0.27,0.18)
+    ]
+    var shell_mat := MeshGen.material_for("gear_mask_shell_%d" % posmod(seed, palette.size()), palette[posmod(seed, palette.size())], 0.62, 0.38)
+    var polymer := MeshGen.material_for("gear_mask_polymer", Color(0.025,0.035,0.04), 0.08, 0.82)
+    var metal := MeshGen.steel_material()
+    var lens := MeshGen.glass_material()
     var shell := MeshInstance3D.new()
-    var mesh := SphereMesh.new()
-    mesh.radius = 0.19
-    mesh.height = 0.36
-    shell.mesh = mesh
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.12,0.16,0.19)
-    mat.metallic = 0.48
-    mat.roughness = 0.62
-    shell.material_override = mat
+    var shell_mesh := SphereMesh.new()
+    shell_mesh.radius = 0.19
+    shell_mesh.height = 0.36
+    shell_mesh.radial_segments = 32
+    shell_mesh.rings = 16
+    shell.mesh = shell_mesh
+    shell.scale = Vector3(1.0, 0.88, 0.82)
+    shell.material_override = shell_mat
     root.add_child(shell)
-    root.set_meta("gear_id",str(item.get("id","")))
+    var face_plate := MeshGen.beveled_block(Vector3(0.3,0.18,0.075), shell_mat, 0.035)
+    face_plate.position = Vector3(0,-0.055,-0.14)
+    root.add_child(face_plate)
+    var visor := MeshGen.beveled_block(Vector3(0.29,0.085,0.035), lens, 0.018)
+    visor.position = Vector3(0,0.055,-0.17)
+    root.add_child(visor)
+    for side in [-1.0, 1.0]:
+        var filter := MeshGen._cylinder(root, Vector3(side*0.145,-0.095,-0.145), 0.052, 0.07, metal, 20)
+        filter.rotation.x = PI/2
+        var strap := MeshGen.beveled_block(Vector3(0.045,0.07,0.22), polymer, 0.008)
+        strap.position = Vector3(side*0.18,0.0,0.04)
+        root.add_child(strap)
+        var fastener := MeshGen._sphere(root, Vector3(side*0.19,0.04,-0.06), 0.025, 0.025, metal)
+    if posmod(seed, 3) == 0:
+        var optic := MeshGen._cylinder(root, Vector3(0.0,0.19,0.0), 0.045, 0.16, metal, 20)
+        var optic_lens := MeshGen._sphere(root, Vector3(0.0,0.275,0.0), 0.04, 0.025, lens)
+    elif posmod(seed, 3) == 1:
+        var respirator := MeshGen.beveled_block(Vector3(0.18,0.14,0.1), polymer, 0.025)
+        respirator.position = Vector3(0,-0.18,-0.13)
+        root.add_child(respirator)
+        for vent in range(5):
+            var vent_line := MeshGen.beveled_block(Vector3(0.012,0.055,0.008), metal, 0.002)
+            vent_line.position = Vector3(-0.05+float(vent)*0.025,-0.18,-0.19)
+            root.add_child(vent_line)
+    root.set_meta("gear_id", str(item.get("id", "")))
+    root.set_meta("gear_name", str(item.get("name", "")))
     return root
+
 static func create_gloves(item: Dictionary) -> Node3D:
     var root := Node3D.new()
+    var seed := absi(hash(str(item.get("id", item.get("name", "glove")))))
+    var palette: Array[Color] = [Color(0.09,0.12,0.13),Color(0.25,0.19,0.13),Color(0.14,0.2,0.17),Color(0.08,0.1,0.14),Color(0.3,0.28,0.22),Color(0.2,0.08,0.08)]
+    var fabric := MeshGen.material_for("gear_glove_fabric_%d" % posmod(seed,palette.size()),palette[posmod(seed,palette.size())],0.12,0.88)
+    var armor := MeshGen.material_for("gear_glove_armor",Color(0.045,0.06,0.07),0.68,0.42)
+    var metal := MeshGen.steel_material()
     for side in [-1.0,1.0]:
-        var hand := MeshInstance3D.new()
-        var mesh := BoxMesh.new()
-        mesh.size = Vector3(0.12,0.07,0.2)
-        hand.mesh = mesh
-        hand.position = Vector3(side*0.1,0,0)
-        var mat := StandardMaterial3D.new()
-        mat.albedo_color = Color(0.13,0.17,0.19)
-        mat.roughness = 0.78
-        hand.material_override = mat
+        var hand := MeshGen.beveled_block(Vector3(0.15,0.075,0.22),fabric,0.025)
+        hand.position = Vector3(side*0.12,0,0)
         root.add_child(hand)
+        var cuff := MeshGen.beveled_block(Vector3(0.17,0.09,0.1),armor,0.018)
+        cuff.position = Vector3(side*0.12,-0.005,0.14)
+        root.add_child(cuff)
+        for finger in range(4):
+            var digit := MeshGen.beveled_block(Vector3(0.027,0.055,0.12),fabric,0.009)
+            digit.position = Vector3(side*0.12-0.052+float(finger)*0.035,-0.005,-0.155)
+            root.add_child(digit)
+            var knuckle := MeshGen._sphere(root,Vector3(side*0.12-0.052+float(finger)*0.035,0.039,-0.11),0.018,0.022,metal if posmod(seed,2)==0 else armor)
+        var thumb := MeshGen.beveled_block(Vector3(0.045,0.055,0.1),fabric,0.012)
+        thumb.position = Vector3(side*0.205,-0.005,-0.055)
+        thumb.rotation.y = side*deg_to_rad(-22)
+        root.add_child(thumb)
+        var knuckle_guard := MeshGen.beveled_block(Vector3(0.13,0.025,0.07),armor,0.012)
+        knuckle_guard.position = Vector3(side*0.12,0.045,-0.07)
+        root.add_child(knuckle_guard)
+        for seam in range(3):
+            var stitch := MeshGen.beveled_block(Vector3(0.11,0.008,0.008),metal,0.002)
+            stitch.position = Vector3(side*0.12,-0.043,-0.03+float(seam)*0.045)
+            root.add_child(stitch)
     root.set_meta("gear_id",str(item.get("id","")))
+    root.set_meta("gear_name",str(item.get("name","")))
     return root

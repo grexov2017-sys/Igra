@@ -40,7 +40,8 @@
       "sourceUrl": "https://github.com/grexov2017-sys/Igra",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "redistribution": true,
-      "commercialUse": true
+      "commercialUse": true,
+      "sha256": "9bbe37d4ed32487a1d9f29e3aed874c32cb0264eb1a9d6ce13950b459dfa849e"
     }
   ]
 }

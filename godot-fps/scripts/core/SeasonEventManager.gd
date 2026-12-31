@@ -139,12 +139,14 @@ func _refresh_periods() -> void:
 static func _iso_week_key(year: int, month: int, day: int) -> String:
     var date_unix := Time.get_unix_time_from_datetime_dict({"year":year,"month":month,"day":day,"hour":0,"minute":0,"second":0})
     var weekday := int(Time.get_datetime_dict_from_unix_time(date_unix).weekday)
-    var monday_unix := date_unix - (weekday - 1) * 86400
+    var monday_offset := (weekday + 6) % 7
+    var monday_unix := date_unix - monday_offset * 86400
     var thursday := Time.get_datetime_dict_from_unix_time(monday_unix + 3 * 86400)
     var iso_year := int(thursday.year)
     var jan4_unix := Time.get_unix_time_from_datetime_dict({"year":iso_year,"month":1,"day":4,"hour":0,"minute":0,"second":0})
     var jan4_weekday := int(Time.get_datetime_dict_from_unix_time(jan4_unix).weekday)
-    var first_monday := jan4_unix - (jan4_weekday - 1) * 86400
+    var jan4_monday_offset := (jan4_weekday + 6) % 7
+    var first_monday := jan4_unix - jan4_monday_offset * 86400
     var week_number := int(floor(float(monday_unix - first_monday) / 604800.0)) + 1
     return "%04d-W%02d" % [iso_year,week_number]
 

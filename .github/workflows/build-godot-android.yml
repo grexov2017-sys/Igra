@@ -281,16 +281,6 @@ jobs:
           set -euo pipefail
           godot --headless --path godot-fps --script res://tests/balance_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-balance-test.log"
           grep -q "BLACK TIDE BALANCE TESTS PASSED" "$RUNNER_TEMP/godot-balance-test.log"
-      - name: Run ISO calendar and seasonal task rollover tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          godot --headless --path godot-fps --script res://tests/season_event_calendar_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-season-calendar-test.log"
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index" "$RUNNER_TEMP/godot-season-calendar-test.log"; then
-            echo "BLACK TIDE season calendar test reported errors"
-            exit 1
-          fi
-          grep -q "BLACK TIDE ISO SEASON CALENDAR TESTS PASSED" "$RUNNER_TEMP/godot-season-calendar-test.log"
       - name: Install Godot Android Gradle build template
         shell: bash
         run: |

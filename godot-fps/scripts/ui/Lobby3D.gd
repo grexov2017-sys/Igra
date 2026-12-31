@@ -366,6 +366,9 @@ func _build_ui() -> void:
         ["demolition", "ЗАКЛАДКА  /  5 НА 5"],
         ["capture", "ЗАХВАТ ТОЧЕК"],
         ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ"],
+        ["arms_race", "ГОНКА ВООРУЖЕНИЙ"],
+        ["sniper_duel", "СНАЙПЕРСКАЯ ДУЭЛЬ"],
+        ["hardcore", "ХАРДКОР"],
         ["training", "ТРЕНИРОВКА"]
     ]
     for mode in modes:

@@ -1,6 +1,7 @@
 extends CanvasLayer
 class_name BlackTideItemUpgradeMenu
 
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
@@ -24,6 +25,7 @@ func _ready() -> void:
     _build_data()
     _build_ui()
     _refresh()
+    ThemeHelper.apply_to_screen(self)
 
 func _build_data() -> void:
     item_data["Оружие"] = []

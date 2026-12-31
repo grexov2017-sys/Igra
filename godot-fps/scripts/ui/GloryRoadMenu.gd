@@ -24,7 +24,10 @@ func _refresh() -> void:
     var cups=Label.new(); cups.text="Кубки: %d  |  Лига: %s"%[system.cups,system.league_name()]; list.add_child(cups)
     var progress=ProgressBar.new(); progress.max_value=100000; progress.value=system.cups; list.add_child(progress)
     for reward in system.REWARDS:
-        var row=HBoxContainer.new(); list.add_child(row)
+        var card=PanelContainer.new()
+        ThemeHelper.apply_rarity_card(card,str(reward.get("rarity","rare")))
+        list.add_child(card)
+        var row=HBoxContainer.new(); card.add_child(row)
         var label=Label.new(); label.text="%s  (%d)"%[reward.label,reward.cups]; label.size_flags_horizontal=Control.SIZE_EXPAND_FILL; row.add_child(label)
         var button=Button.new(); button.text="ЗАБРАТЬ" if system.cups>=reward.cups and not system.claimed.has(reward.id) else ("ПОЛУЧЕНО" if system.claimed.has(reward.id) else "ЗАКРЫТО")
         button.disabled=system.cups<reward.cups or system.claimed.has(reward.id)

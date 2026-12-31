@@ -68,6 +68,8 @@ func _weapon_category() -> String:
         return "shotgun"
     if weapon_id.begins_with("BT-PT"):
         return "sidearm"
+    if weapon_id.begins_with("BT-BL"):
+        return "blade"
     return "assault"
 
 func apply_snapshot(data: Dictionary) -> void:

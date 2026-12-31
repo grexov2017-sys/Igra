@@ -236,6 +236,7 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     collision.shape = shape
     part.add_child(collision)
     add_child(part)
+    part.add_collision_exception_with(self)
 
 func _on_collision_body_entered(body: Node) -> void:
     if vehicle_destroyed or _impact_cooldown > 0.0 or speed_kmh <= 15.0:

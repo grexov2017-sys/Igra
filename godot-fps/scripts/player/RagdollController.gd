@@ -9,18 +9,18 @@ var active := false
 var last_impulse := Vector3.ZERO
 
 const JOINTS := {
-    "neck": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.34, "twist": 0.28, "damp": 2.5},
-    "head": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.22, "twist": 0.18, "damp": 2.5},
-    "spine": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.18, "twist": 0.16, "damp": 2.5},
-    "chest": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.22, "twist": 0.18, "damp": 2.5},
-    "pelvis": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.16, "twist": 0.14, "damp": 2.5},
-    "shoulder": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.82, "twist": 0.55, "damp": 2.5},
-    "upperarm": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.9, "twist": 0.62, "damp": 2.5},
-    "forearm": {"type": PhysicalBone3D.JOINT_TYPE_HINGE, "swing": 0.08, "twist": 1.95, "damp": 2.5},
-    "hand": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.55, "twist": 0.42, "damp": 2.5},
-    "thigh": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.78, "twist": 0.48, "damp": 2.5},
-    "calf": {"type": PhysicalBone3D.JOINT_TYPE_HINGE, "swing": 0.06, "twist": 2.25, "damp": 2.5},
-    "foot": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.35, "twist": 0.28, "damp": 2.5}
+    "neck": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.34, "twist": 0.28, "damp": 8.0},
+    "head": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.22, "twist": 0.18, "damp": 8.0},
+    "spine": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.18, "twist": 0.16, "damp": 8.0},
+    "chest": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.22, "twist": 0.18, "damp": 8.0},
+    "pelvis": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.16, "twist": 0.14, "damp": 8.0},
+    "shoulder": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.82, "twist": 0.55, "damp": 8.0},
+    "upperarm": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.9, "twist": 0.62, "damp": 8.0},
+    "forearm": {"type": PhysicalBone3D.JOINT_TYPE_HINGE, "swing": 0.08, "twist": 1.95, "damp": 8.0},
+    "hand": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.55, "twist": 0.42, "damp": 8.0},
+    "thigh": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.78, "twist": 0.48, "damp": 8.0},
+    "calf": {"type": PhysicalBone3D.JOINT_TYPE_HINGE, "swing": 0.06, "twist": 2.25, "damp": 8.0},
+    "foot": {"type": PhysicalBone3D.JOINT_TYPE_CONE, "swing": 0.35, "twist": 0.28, "damp": 8.0}
 }
 
 func setup(target_skeleton: Skeleton3D) -> bool:
@@ -41,7 +41,7 @@ func setup(target_skeleton: Skeleton3D) -> bool:
         var profile := _joint_profile(bone_name)
         physical.joint_type = PhysicalBone3D.JOINT_TYPE_NONE
         physical.mass = 3.2 if _contains_any(bone_name, ["pelvis", "chest", "spine"]) else (1.35 if _contains_any(bone_name, ["thigh", "upperarm"]) else 0.75)
-        physical.angular_damp = 2.5
+        physical.angular_damp = 8.0
         physical.linear_damp = 0.8
         var collider := CollisionShape3D.new()
         collider.name = "AnatomicalCapsule"
@@ -84,7 +84,7 @@ func _create_anatomical_joint(parent_bone: PhysicalBone3D, child_bone: PhysicalB
         joint.set("linear_limit_" + axis + "/lower_distance", 0.0)
         joint.set("linear_limit_" + axis + "/upper_distance", 0.0)
         joint.set("angular_limit_" + axis + "/enabled", true)
-        joint.set("angular_limit_" + axis + "/damping", 2.5)
+        joint.set("angular_limit_" + axis + "/damping", 8.0)
         joint.set("angular_limit_" + axis + "/softness", 0.72)
         joint.set("angular_limit_" + axis + "/erp", 0.42)
     var swing := float(profile.swing)
@@ -153,6 +153,7 @@ func activate(impulse: Vector3 = Vector3.ZERO, world_position: Vector3 = Vector3
     if active or not is_instance_valid(simulator):
         return
     active = true
+    set_physics_process(true)
     last_impulse = impulse
     simulator.physical_bones_start_simulation()
     await get_tree().physics_frame
@@ -202,4 +203,5 @@ func reset_simulation() -> void:
     if is_instance_valid(simulator):
         simulator.physical_bones_stop_simulation()
     active = false
+    set_physics_process(false)
     last_impulse = Vector3.ZERO

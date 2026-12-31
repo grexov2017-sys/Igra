@@ -95,6 +95,7 @@ func _ready() -> void:
     battle_pass.name = "BattlePassMenu"
     add_child(battle_pass)
     var player: BlackTidePlayer=Player.new()
+    player.name = "Player"
     var capsule=CapsuleShape3D.new()
     capsule.radius=0.42
     capsule.height=1.8
@@ -251,6 +252,12 @@ func _environment() -> void:
 func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby) -> void:
     match section:
         "battle":
+            var player := get_node_or_null("Player") as BlackTidePlayer
+            if is_instance_valid(player):
+                if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty():
+                    player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")))
+                if player.weapon and not lobby.weapons.is_empty():
+                    player.weapon.equip_catalog_weapon(lobby.weapons[lobby.weapon_index])
             _load_map(lobby.selected_map_id)
             _spawn_trees()
             _spawn_battle_entities()

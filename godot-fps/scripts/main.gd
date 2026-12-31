@@ -651,12 +651,14 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 var progression_node := get_node_or_null("ProgressionSystem")
                 if progression_node:
                     progression_node.record_event("kills")
+                    if str(result.get("hitbox","chest")) == "head":
+                        progression_node.record_event("headshots")
             var match_node := get_node_or_null("GameManager")
             if match_node:
                 var attacker_team := str(result.get("attacker_team",""))
                 var attacker_weapon_id := str(result.get("weapon_id",""))
                 var attacker_weapon_class := "sniper" if attacker_weapon_id.begins_with("BT-SR") else ("smg" if attacker_weapon_id.begins_with("BT-SMG") else "rifle")
-                match_node.record_player_elimination(authoritative_attacker_id,attacker_team,attacker_weapon_class)
+                match_node.record_player_elimination(authoritative_attacker_id,attacker_team,attacker_weapon_class,str(result.get("hitbox","chest")) == "head")
 
 func _publish_local_loadout() -> void:
     var player := get_node_or_null("Player") as BlackTidePlayer

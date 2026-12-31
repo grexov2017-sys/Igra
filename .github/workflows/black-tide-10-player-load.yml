@@ -15,18 +15,8 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-      BLACK_TIDE_LOAD_MATCH_ID: ${{ secrets.BLACK_TIDE_LOAD_MATCH_ID }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       BLACK_TIDE_LOAD_DURATION_SECONDS: ${{ inputs.duration_seconds }}
-      BLACK_TIDE_LOAD_USER_TOKEN_1: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_1 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_2: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_2 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_3: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_3 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_4: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_4 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_5: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_5 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_6: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_6 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_7: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_7 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_8: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_8 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_9: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_9 }}
-      BLACK_TIDE_LOAD_USER_TOKEN_10: ${{ secrets.BLACK_TIDE_LOAD_USER_TOKEN_10 }}
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -36,7 +26,6 @@ jobs:
         run: |
           test -n "$SUPABASE_URL"
           test -n "$SUPABASE_ANON_KEY"
-          test -n "$BLACK_TIDE_LOAD_MATCH_ID"
-          for i in {1..10}; do test -n "$(printenv BLACK_TIDE_LOAD_USER_TOKEN_$i)"; done
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
       - name: Run ten authenticated player clients
         run: deno run --allow-net --allow-env godot-fps/server/load_test_10_players.ts

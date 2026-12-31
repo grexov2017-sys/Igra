@@ -4,7 +4,7 @@
 -- The script unschedules jobs and removes all temporary data before returning metrics.
 
 CREATE TEMP TABLE bt_load_test_users(user_id uuid PRIMARY KEY);
-CREATE TEMP TABLE bt_load_test_context(match_id uuid, room_code text, job_prefix text);
+CREATE TEMP TABLE bt_load_test_context(match_id uuid, room_code text, job_prefix text, tick_start bigint, started_at timestamptz);
 CREATE TEMP TABLE bt_load_test_jobs(jobid bigint PRIMARY KEY, jobname text);
 CREATE TEMP TABLE bt_load_test_metrics(
   accepted_commands bigint,
@@ -13,7 +13,12 @@ CREATE TEMP TABLE bt_load_test_metrics(
   failed_sessions bigint,
   average_session_ms numeric,
   p95_session_ms numeric,
-  max_session_ms numeric
+  max_session_ms numeric,
+  tick_start bigint,
+  tick_end bigint,
+  elapsed_seconds numeric,
+  observed_tick_hz numeric,
+  worker_heartbeat_age_ms numeric
 );
 
 INSERT INTO bt_load_test_users(user_id)
@@ -28,6 +33,8 @@ DECLARE
   v_job_name text;
   v_command text;
   v_joined integer;
+  v_tick_start bigint;
+  v_started_at timestamptz;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   SELECT user_id,'authenticated','authenticated',
@@ -50,10 +57,11 @@ BEGIN
 
   UPDATE public.black_tide_matches
   SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp()
-  WHERE id=v_match;
+  WHERE id=v_match
+  RETURNING tick_worker_counter,started_at INTO v_tick_start,v_started_at;
 
-  INSERT INTO bt_load_test_context(match_id,room_code,job_prefix)
-  VALUES(v_match,v_room,v_prefix);
+  INSERT INTO bt_load_test_context(match_id,room_code,job_prefix,tick_start,started_at)
+  VALUES(v_match,v_room,v_prefix,v_tick_start,v_started_at);
 
   FOR v_user IN SELECT user_id FROM bt_load_test_users LOOP
     v_job_name:=v_prefix||substr(replace(v_user::text,'-',''),1,8);
@@ -103,7 +111,14 @@ SELECT
    WHERE jobid IN (SELECT jobid FROM bt_load_test_jobs) AND status='succeeded'),
   (SELECT round(max(extract(epoch from (end_time-start_time))*1000)::numeric,2)
    FROM cron.job_run_details
-   WHERE jobid IN (SELECT jobid FROM bt_load_test_jobs) AND status='succeeded');
+   WHERE jobid IN (SELECT jobid FROM bt_load_test_jobs) AND status='succeeded'),
+  (SELECT tick_start FROM bt_load_test_context),
+  (SELECT tick_worker_counter FROM public.black_tide_matches WHERE id=(SELECT match_id FROM bt_load_test_context)),
+  (SELECT round(extract(epoch from (clock_timestamp()-started_at))::numeric,2) FROM bt_load_test_context),
+  (SELECT round((m.tick_worker_counter-c.tick_start)/greatest(0.01,extract(epoch from (clock_timestamp()-c.started_at)))::numeric,2)
+   FROM public.black_tide_matches m CROSS JOIN bt_load_test_context c WHERE m.id=c.match_id),
+  (SELECT round(extract(epoch from (clock_timestamp()-m.tick_worker_heartbeat_at))*1000,2)
+   FROM public.black_tide_matches m WHERE m.id=(SELECT match_id FROM bt_load_test_context));
 
 DO $cleanup$
 DECLARE
@@ -119,5 +134,6 @@ END;
 $cleanup$;
 
 SELECT *,
-  accepted_commands>=80 AND distinct_players=10 AND successful_sessions>=80 AND failed_sessions=0 AS passed
+  accepted_commands>=80 AND distinct_players=10 AND successful_sessions>=80 AND failed_sessions=0
+  AND observed_tick_hz BETWEEN 18 AND 22 AND worker_heartbeat_age_ms<500 AS passed
 FROM bt_load_test_metrics;

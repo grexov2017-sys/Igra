@@ -2,7 +2,7 @@ extends Node3D
 class_name BlackTideWeapon
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
-const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D, hitbox: String)

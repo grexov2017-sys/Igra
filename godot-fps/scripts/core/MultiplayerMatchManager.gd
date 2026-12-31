@@ -31,6 +31,7 @@ var destructible_rpc_busy := false
 var public_key := ""
 var player_event_queue: Array[Dictionary] = []
 var player_rpc_busy := false
+var player_rpc_retry_remaining := 0.0
 var last_position_rpc_msec := 0
 var next_client_seq := 1
 var pending_match_events_path := "user://bt_pending_match_events.json"
@@ -100,7 +101,9 @@ func _connect_room() -> void:
         offline_fallback.emit()
 
 func _process(delta: float) -> void:
-    if not player_rpc_busy and not player_event_queue.is_empty():
+    if player_rpc_retry_remaining > 0.0:
+        player_rpc_retry_remaining = maxf(0.0,player_rpc_retry_remaining-delta)
+    if player_rpc_retry_remaining <= 0.0 and not player_rpc_busy and not player_event_queue.is_empty():
         _drain_player_events()
     socket.poll()
     var state: int = socket.get_ready_state()
@@ -231,6 +234,7 @@ func _drain_player_events() -> void:
         else:
             # Keep the exact event id and sequence for idempotent retry after reconnect.
             push_warning("BLACK TIDE command was not acknowledged; retaining it for retry.")
+            player_rpc_retry_remaining = 1.0
             break
     player_rpc_busy = false
 

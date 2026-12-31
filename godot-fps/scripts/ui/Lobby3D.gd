@@ -493,6 +493,16 @@ func _style_option(option: OptionButton) -> void:
     option.add_theme_color_override("font_color", WHITE)
     option.add_theme_color_override("font_hover_color", CYAN)
     option.add_theme_font_size_override("font_size", 13)
+    var popup := option.get_popup()
+    var popup_panel := StyleBoxFlat.new()
+    popup_panel.bg_color = Color("#0b1b29")
+    popup_panel.border_color = CYAN
+    popup_panel.set_border_width_all(1)
+    popup_panel.set_corner_radius_all(6)
+    popup.add_theme_stylebox_override("panel", popup_panel)
+    popup.add_theme_color_override("font_color", WHITE)
+    popup.add_theme_color_override("font_hover_color", Color("#07111b"))
+    popup.add_theme_color_override("font_selected_color", CYAN)
 
 func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
     var button := Button.new()

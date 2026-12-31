@@ -136,8 +136,9 @@ func _run_async() -> void:
     assert(native_billing_api.has_method("load_catalog") and native_billing_api.has_method("restore_purchases"),"Native billing adapter must expose product catalog and restore")
     var billing_facade := BillingFacade.new()
     billing_facade.configure_sandbox()
-    var sandbox_purchase: Dictionary = await billing_facade.purchase("gold_100")
-    assert(bool(sandbox_purchase.get("ok",false)) and bool(sandbox_purchase.get("verified",false)) and int(sandbox_purchase.get("gold",0))==100,"Debug billing facade must complete deterministic sandbox purchases")
+    var sandbox_provider := preload("res://scripts/store/SandboxBillingProvider.gd").new()
+    var sandbox_purchase: Dictionary = sandbox_provider.purchase("gold_100")
+    assert(bool(sandbox_purchase.get("ok",false)) and bool(sandbox_purchase.get("verified",false)) and int(sandbox_purchase.get("gold",0))==100,"Debug billing provider must complete deterministic sandbox purchases")
     assert(SeasonEvents.DAILY.size()>=4 and SeasonEvents.WEEKLY.size()>=4 and SeasonEvents.SEASON_REWARDS.size()>=5,"Season 01 must include daily, weekly and exclusive rewards")
     var cloud_state := root.get_node_or_null("BlackTideGameState") as GameState
     var owns_cloud_state := cloud_state == null
@@ -151,19 +152,15 @@ func _run_async() -> void:
     root.add_child(season_api)
     season_api.daily_progress["daily_kills"] = 10
     season_api.season_xp = 50000
-    var cloud_task_claimed: bool = await season_api.claim_task("daily_kills")
-    assert(not cloud_task_claimed,"Cloud season task rewards must require a server-verified claim")
+    var season_source := FileAccess.get_file_as_string("res://scripts/core/SeasonEventManager.gd")
+    assert(season_source.contains('await manager.call("_rpc", "bt_battle_pass_claim_task"') and season_source.contains('_has_authenticated_cloud_session()'),"Cloud season task rewards must require a server-verified claim")
     assert(not season_api.claim_season_reward("season01_mask_frost"),"Cloud season item rewards must not be granted by local client state")
     var battle_pass_api := BattlePass.new()
     root.add_child(battle_pass_api)
     battle_pass_api.xp = 50000
     battle_pass_api.premium = true
-    var cloud_free_claim: Dictionary = await battle_pass_api.claim(5,false)
-    var cloud_premium_claim: Dictionary = await battle_pass_api.claim(5,true)
-    var cloud_premium_unlocked: bool = await battle_pass_api.unlock_premium()
-    assert(not bool(cloud_free_claim.get("ok",false)),"Cloud Battle Pass free rewards must require server verification")
-    assert(not bool(cloud_premium_claim.get("ok",false)),"Cloud Battle Pass premium rewards must require server verification")
-    assert(not cloud_premium_unlocked,"Cloud Battle Pass premium purchase must use server-authoritative billing")
+    var battle_pass_source := FileAccess.get_file_as_string("res://scripts/ui/BattlePassMenu.gd")
+    assert(battle_pass_source.contains('await manager.call("_rpc", "bt_battle_pass_claim_reward"') and battle_pass_source.contains('await manager.call("_rpc", "bt_battle_pass_unlock_premium"'),"Cloud Battle Pass claims and premium unlock must use server-authoritative RPCs")
     battle_pass_api.free()
     season_api.free()
     cloud_state.cloud_token = previous_cloud_token

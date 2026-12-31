@@ -43,6 +43,71 @@ func hit_at(world_position: Vector3, damage: float = 24.0, source: String = "bul
         _destroy(target, kind, source)
     return true
 
+func apply_impact(target: Node3D, impulse: float, world_point: Vector3, source: String = "vehicle") -> bool:
+    if not is_instance_valid(target) or bool(target.get_meta("destroyed", false)):
+        return false
+    var strength := maxf(0.0, impulse)
+    if target.is_in_group("bots") or target.has_method("apply_damage"):
+        var bot_damage := clampf(strength * 0.025, 8.0, 180.0)
+        if target.has_method("apply_damage"):
+            target.call("apply_damage", bot_damage)
+        if target.has_method("apply_impulse"):
+            target.call("apply_impulse", (target.global_position - world_point).normalized() * minf(strength, 260.0))
+        return true
+    if not target.is_in_group("destructible"):
+        return false
+    var kind := str(target.get_meta("destructible_kind", "cover"))
+    if kind == "glass":
+        _shatter_glass(target)
+        return true
+    var damage := clampf(strength * 0.025, 10.0, 220.0)
+    var hp := float(target.get_meta("destructible_hp", 60.0)) - damage
+    target.set_meta("destructible_hp", hp)
+    target.set_meta("last_impact_impulse", strength)
+    if hp <= 0.0:
+        if kind == "vehicle_part":
+            _detach_vehicle_part(target, world_point, strength)
+        else:
+            _destroy(target, kind, source)
+    return true
+
+func _detach_vehicle_part(target: Node3D, impact_point: Vector3, impulse: float) -> void:
+    if not is_instance_valid(target):
+        return
+    target.set_meta("destroyed", true)
+    var debris := RigidBody3D.new()
+    debris.name = "DetachedVehiclePart"
+    debris.mass = 8.0
+    var old_parent := target.get_parent()
+    if old_parent == null:
+        return
+    var meshes := target.find_children("*", "MeshInstance3D", true, false)
+    for mesh_node in meshes:
+        var mesh_copy := MeshInstance3D.new()
+        mesh_copy.mesh = (mesh_node as MeshInstance3D).mesh
+        mesh_copy.material_override = (mesh_node as MeshInstance3D).material_override
+        mesh_copy.transform = target.global_transform.affine_inverse() * (mesh_node as MeshInstance3D).global_transform
+        debris.add_child(mesh_copy)
+        if mesh_copy.mesh:
+            var shape_node := CollisionShape3D.new()
+            var box := BoxShape3D.new()
+            box.size = mesh_copy.mesh.get_aabb().size.max(Vector3(0.12,0.12,0.12))
+            shape_node.shape = box
+            shape_node.transform = mesh_copy.transform
+            debris.add_child(shape_node)
+    old_parent.add_child(debris)
+    debris.global_transform = target.global_transform
+    var direction := (debris.global_position - impact_point).normalized()
+    if direction.length_squared() < 0.01:
+        direction = Vector3.UP
+    debris.apply_central_impulse(direction * minf(impulse * 0.22, 420.0) + Vector3.UP * 5.0)
+    target.queue_free()
+    object_destroyed.emit("vehicle_part", debris.global_position)
+    get_tree().create_timer(8.0).timeout.connect(func():
+        if is_instance_valid(debris):
+            debris.queue_free()
+    )
+
 func blast(world_position: Vector3, radius: float, damage: float) -> void:
     var targets := get_tree().get_nodes_in_group("destructible")
     for item in targets:

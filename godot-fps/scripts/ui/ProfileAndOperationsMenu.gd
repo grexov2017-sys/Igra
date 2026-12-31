@@ -226,10 +226,7 @@ func _events_page() -> void:
         var claim := Button.new()
         claim.text = "ПОЛУЧЕНО" if bool(task.claimed) else ("ЗАБРАТЬ %d CREDITS + %d ЖЕТОН(А)" % [int(task.credits),int(task.tokens)])
         claim.disabled = bool(task.claimed) or int(task.progress) < int(task.target)
-        claim.pressed.connect(func():
-            await season.claim_task(str(task.id))
-            _refresh()
-        )
+        claim.pressed.connect(_claim_season_task.bind(season,str(task.id)))
         row.add_child(claim)
     _section("ЭКСКЛЮЗИВНЫЕ НАГРАДЫ СЕЗОНА")
     for reward in season.get_season_rewards():
@@ -393,6 +390,11 @@ func _open_case(store: Node, cost: int, button: Button, case_name: String) -> vo
         return
     var reward: Dictionary = result.get("reward", {})
     button.text = "%s  →  %s  +%d CREDITS  +%d GOLD" % [case_name, str(reward.get("rarity", "—")).to_upper(), int(reward.get("credits", 0)), int(reward.get("gold", 0))]
+
+
+func _claim_season_task(season: Node, task_id: String) -> void:
+    await season.call("claim_task",task_id)
+    _refresh()
 
 func _claim_contract(progression: Node, contract_id: String) -> void:
     progression.claim_contract(contract_id)

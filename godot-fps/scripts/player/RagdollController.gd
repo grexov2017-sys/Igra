@@ -57,6 +57,9 @@ func setup(target_skeleton: Skeleton3D) -> bool:
         simulator.add_child(physical)
         physical_bones.append(physical)
         bone_nodes[bone_name] = physical
+    for i in range(physical_bones.size()):
+        for j in range(i + 1, physical_bones.size()):
+            physical_bones[i].add_collision_exception_with(physical_bones[j])
     for physical in physical_bones:
         var bone_index := skeleton.find_bone(physical.bone_name)
         var parent_index := skeleton.get_bone_parent(bone_index)

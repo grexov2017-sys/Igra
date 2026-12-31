@@ -105,10 +105,7 @@ func _refresh() -> void:
         select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         select.alignment = HORIZONTAL_ALIGNMENT_LEFT
         select.add_theme_font_size_override("font_size", 15)
-        select.pressed.connect(func():
-            selected_index = i
-            _refresh()
-        )
+        select.pressed.connect(_select_perk.bind(i))
         row.add_child(select)
         var state := Label.new()
         state.text = "MAX" if level >= 5 else "%d/5" % level
@@ -160,3 +157,8 @@ func _detail_label(value: String) -> Label:
     label.text = value
     label.add_theme_font_size_override("font_size", 17)
     return label
+
+
+func _select_perk(index: int) -> void:
+    selected_index = index
+    _refresh()

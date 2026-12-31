@@ -237,6 +237,10 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     part.add_child(collision)
     add_child(part)
     part.add_collision_exception_with(self)
+    for sibling in get_children():
+        if sibling != part and sibling is PhysicsBody3D:
+            part.add_collision_exception_with(sibling)
+            (sibling as PhysicsBody3D).add_collision_exception_with(part)
 
 func _on_collision_body_entered(body: Node) -> void:
     if vehicle_destroyed or _impact_cooldown > 0.0 or speed_kmh <= 15.0:
@@ -244,7 +248,7 @@ func _on_collision_body_entered(body: Node) -> void:
     if not body is Node3D or body == occupant or body == driver_visual:
         return
     var target := body as Node3D
-    last_impact_speed_kmh = linear_velocity.length() * 3.6
+    last_impact_speed_kmh = speed_kmh
     var momentum := mass * linear_velocity.length()
     var impact_point := target.global_position
     var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")

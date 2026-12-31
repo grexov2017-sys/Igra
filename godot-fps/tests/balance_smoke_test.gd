@@ -68,6 +68,7 @@ func _run() -> void:
     _check(reward_migration.contains("bt_match_reward_claim") and reward_migration.contains("private.bt_wallet_apply") and reward_migration.contains("match_not_server_finalized") and reward_migration.contains("arms_race"),"Match rewards must be server-derived, finalized and wallet-idempotent for all supported winner types")
     var progression_source := FileAccess.get_file_as_string("res://scripts/core/ProgressionSystem.gd")
     _check(progression_source.contains("apply_authoritative_wallet") and not progression_source.contains("wallet.credits += 150 + safe_kills"),"Match currency must not be awarded from client-provided kill totals")
+    _check(progression_source.contains('if cloud_state != null and not str(cloud_state.get("cloud_token")).is_empty():') and progression_source.contains('return false'),"Offline contract rewards must not mutate a cloud-authoritative wallet")
     var game_state_source := FileAccess.get_file_as_string("res://scripts/core/GameState.gd")
     _check(game_state_source.contains("var credits := 1200") and game_state_source.contains("var gold := 50"),"Fresh offline profiles must receive the starter wallet balance")
     _check(game_state_source.contains('cfg.get_value("wallet","credits",1200)') and game_state_source.contains('cfg.get_value("wallet","gold",50)'),"Legacy offline profiles must retain starter balances when wallet keys are missing")

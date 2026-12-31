@@ -1,57 +1,59 @@
 # BLACK TIDE authoritative tick worker
 
-Production currently uses 20 staggered managed Supabase Cron jobs (`black-tide-server-tick-00` through `black-tide-server-tick-19`), installed by migration `20261231182900_black_tide_staggered_20hz_tick_jobs.sql`.
+Production uses the managed Supabase Edge worker `black-tide-tick-worker`, invoked by the single Cron job `black-tide-managed-edge-20hz` every minute.
 
-The 20 staggered jobs invoke the authoritative simulation at 50 ms intervals. A live production counter sample advanced 151 ticks over approximately 7.6 seconds (19.9 Hz), with all 20 jobs active. Each tick advances match time, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. Each substep advances the match tick, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. The job calls the service-role-only `bt_server_tick_all` RPC from a privileged Cron session. It is not executed by Android clients.
+The Cron job uses `pg_net` and a Vault-stored HMAC key to invoke the Edge Function. The Edge Function validates a short-lived signed request, claims a 60-second lease, and issues independent service-role RPC transactions to `bt_server_tick_all` at 50 ms intervals for 59 seconds. This keeps match-row locks short and avoids exposing the service-role key to GitHub Actions or Android clients. The lease prevents overlapping workers and rejects replayed requests.
 
-Verify production scheduling:
+The managed tick RPC advances server match time, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates the global runtime heartbeat. The server-side worker is independent of player connections; it continues running when no matches are active.
+
+## Production monitoring
+
+Check the scheduled worker:
 
 ```sql
 select jobname, schedule, active
 from cron.job
-where jobname like 'black-tide-server-tick-%'
-order by jobname;
+where jobname = 'black-tide-managed-edge-20hz';
 ```
 
-Inspect the global worker heartbeat even when no matches are active:
+Check the global worker heartbeat:
 
 ```sql
 select tick_calls, tick_rate, heartbeat_at,
        extract(epoch from (clock_timestamp() - heartbeat_at)) * 1000 as heartbeat_age_ms,
-       active_matches, last_grenades_detonated
+       active_matches, last_grenades_detonated,
+       worker_lease_until, worker_run_id
 from public.black_tide_server_runtime
 where id = true;
 ```
 
-Inspect recent tick job runs:
+Inspect the latest Edge Function responses:
 
 ```sql
-select status, start_time, end_time, return_message
-from cron.job_run_details
-where jobid in (select jobid from cron.job where jobname like 'black-tide-server-tick-%')
-order by start_time desc
+select r.request_id, r.requested_at, h.status_code, h.error_msg, h.content
+from public.black_tide_tick_worker_requests r
+left join net._http_response h on h.id = r.request_id
+order by r.requested_at desc
 limit 10;
 ```
 
 ## Live ten-player concurrency check
 
-The live Supabase SQL concurrency harness at `godot-fps/tests/sql/black_tide_ten_player_concurrency.sql` was executed against the production project after the managed tick worker was enabled:
+The live Supabase SQL concurrency harness at `godot-fps/tests/sql/black_tide_ten_player_concurrency.sql` was executed against the production project:
 
 - 10 distinct authenticated test users joined one isolated match.
 - 10 independent scheduled sessions issued 90 authoritative match RPC commands.
 - 90 successful sessions; 0 failed sessions.
-- After removing match-wide row locks from position-only RPCs, the repeat run completed 90 successful sessions with 0 failures.
-- With all 20 staggered tick jobs active, the repeat run completed 90 successful sessions with 0 failures.
-- Average server-side command duration: 55.48 ms.
-- P95: 123.12 ms; maximum: 156.36 ms.
+- Average server-side command duration: 56.34 ms.
+- P95: 108.04 ms; maximum: 125.40 ms.
 - All temporary users, match rows, command rows, and load-test Cron jobs were removed.
 - Result: passed.
 
-This validates concurrent database/RPC handling for ten authenticated identities. It is not a substitute for a ten-device Godot/ENet network soak test. The GitHub Actions Deno harness additionally measures end-to-end authenticated RPC latency; it requires a valid `SUPABASE_SERVICE_ROLE_KEY` repository secret and now fails explicitly instead of reporting a skipped test as green.
+This validates concurrent database/RPC handling for ten authenticated identities. It is not a substitute for a ten-device Godot/ENet network soak test. The GitHub Actions Deno harness additionally measures end-to-end authenticated RPC latency and requires the current project's service-role secret.
 
 ## Optional standalone worker
 
-The Deno container is an alternative for deployments that intentionally move ticking off Supabase Cron. Do not run it at the same time as the managed Cron job; both would advance the same matches.
+The Deno container is an alternative for deployments that intentionally move ticking off the managed Edge worker. Do not run it at the same time as the managed Cron job; both would advance the same matches.
 
 Required environment:
 - `SUPABASE_URL`
@@ -67,12 +69,12 @@ docker run -d --restart unless-stopped \
   black-tide-tick-worker
 ```
 
-Before enabling this standalone process, disable the managed job:
+Before enabling this standalone process, disable the managed Edge worker:
 
 ```sql
 select cron.unschedule(jobid)
 from cron.job
-where jobname like 'black-tide-server-tick-%';
+where jobname = 'black-tide-managed-edge-20hz';
 ```
 
-The Deno worker and load-test entrypoints are type-checked in CI. A standalone container deployment has not been exercised against production; the managed Supabase Cron job remains the active production tick source unless explicitly unscheduled.
+The standalone container is built and type-checked in CI. The managed Edge worker is the active production tick source.

@@ -251,6 +251,19 @@ func _run() -> void:
     var destructible_identity_sql := destructible_identity_file.get_as_text()
     destructible_identity_file.close()
     _check(destructible_identity_sql.contains("destructible_kind_mismatch") and destructible_identity_sql.contains("destructible_position_mismatch"),"Server must reject object kind changes and position spoofing")
+    var arms_race_migration_file := FileAccess.open("res://supabase/migrations/20261231200000_fix_arms_race_server_winner.sql",FileAccess.READ)
+    _check(arms_race_migration_file != null,"Arms Race server winner migration must ship")
+    if arms_race_migration_file:
+        var arms_race_migration := arms_race_migration_file.get_as_text()
+        arms_race_migration_file.close()
+        _check(arms_race_migration.contains("arms_race_winner_user_id") and arms_race_migration.contains("arms_race_winning_stage"),"Arms Race winner must come from the server final-kill state")
+        _check(arms_race_migration.contains("arms_race_player_stage_missing"),"Arms Race winner must be validated against the server-owned player stage")
+    var arms_race_contract_file := FileAccess.open("res://tests/sql/arms_race_server_winner_contract.sql",FileAccess.READ)
+    _check(arms_race_contract_file != null,"Arms Race server winner SQL regression contract must ship")
+    if arms_race_contract_file:
+        var arms_race_contract := arms_race_contract_file.get_as_text()
+        arms_race_contract_file.close()
+        _check(arms_race_contract.contains("arms_race_final_kill_trigger_contract_missing"),"Arms Race regression contract must verify final-kill trigger behavior")
     if test_failed:
         print("BLACK TIDE BALANCE TESTS FAILED")
         quit(1)

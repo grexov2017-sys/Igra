@@ -110,7 +110,7 @@ func _profile_page() -> void:
     var kd := float(kills) / maxf(1.0, float(deaths))
     var wl := float(wins) / maxf(1.0, float(losses))
     _section("ОПЕРАТОР  /  BT-01")
-    _label("Профиль: локальный гость  •  ID: " + str(OS.get_unique_id()).substr(0, 12))
+    _label("Профиль: локальный гость  •  ID: " + _player_id())
     _label("Уровень %d  •  XP %d  •  Лига: РЕКРУТ" % [int(progression.level), int(progression.xp)])
     _label("K/D %.2f  •  W/L %.2f  •  Победы %d  •  Поражения %d" % [kd, wl, wins, losses])
     _label("Убийства %d  •  Смерти %d  •  Хэдшоты %d  •  Матчи %d" % [kills, deaths, int(stats.get("headshots", 0)), wins + losses])
@@ -235,3 +235,17 @@ func _store_page() -> void:
 func _claim_contract(progression: Node, contract_id: String) -> void:
     progression.claim_contract(contract_id)
     _refresh()
+
+func _player_id() -> String:
+    var config := ConfigFile.new()
+    var path := "user://black_tide_player.cfg"
+    if config.load(path) == OK:
+        var saved := str(config.get_value("profile", "id", ""))
+        if not saved.is_empty():
+            return saved
+    var rng := RandomNumberGenerator.new()
+    rng.randomize()
+    var generated := "BT-%08d" % rng.randi_range(10000000, 99999999)
+    config.set_value("profile", "id", generated)
+    config.save(path)
+    return generated

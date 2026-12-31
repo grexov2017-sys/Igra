@@ -161,7 +161,7 @@ func activate(impulse: Vector3 = Vector3.ZERO, world_position: Vector3 = Vector3
             continue
         var distance := physical.global_position.distance_to(world_position) if world_position != Vector3.ZERO else 0.0
         var falloff := 1.0 / (1.0 + distance * 0.12)
-        var distributed := impulse * falloff / maxf(1.0, float(physical_bones.size()) * 0.22)
+        var distributed := impulse * falloff / maxf(1.0, float(physical_bones.size()))
         if distributed.is_finite():
             physical.apply_central_impulse(distributed)
         physical.linear_velocity = physical.linear_velocity.limit_length(22.0)

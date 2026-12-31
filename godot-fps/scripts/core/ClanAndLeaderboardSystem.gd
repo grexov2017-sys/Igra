@@ -94,6 +94,7 @@ func _connect_clan_channel() -> void:
     if clan_socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
         clan_socket.close()
     clan_channel_connected = false
+    clan_join_pending = false
     var ws_url := cloud_url.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+cloud_key.uri_encode()+"&vsn=1.0.0"
     if clan_socket.connect_to_url(ws_url) != OK:
         return

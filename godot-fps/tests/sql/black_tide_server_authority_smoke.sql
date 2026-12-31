@@ -1,0 +1,281 @@
+-- Run in Supabase SQL Editor. Every test is wrapped in a transaction and rolled back.
+-- Uses isolated synthetic auth users; no persistent accounts or match rows remain.
+
+BEGIN;
+DO $ten_player$
+DECLARE
+  v_ids uuid[]:=ARRAY[
+    '10000000-0000-4000-8000-000000000001'::uuid,'10000000-0000-4000-8000-000000000002'::uuid,
+    '10000000-0000-4000-8000-000000000003'::uuid,'10000000-0000-4000-8000-000000000004'::uuid,
+    '10000000-0000-4000-8000-000000000005'::uuid,'10000000-0000-4000-8000-000000000006'::uuid,
+    '10000000-0000-4000-8000-000000000007'::uuid,'10000000-0000-4000-8000-000000000008'::uuid,
+    '10000000-0000-4000-8000-000000000009'::uuid,'10000000-0000-4000-8000-000000000010'::uuid
+  ];
+  v_match_id uuid;
+  v_position jsonb;
+  v_response jsonb;
+  v_commands integer:=0;
+  v_count integer;
+  v_distinct integer;
+  v_min_distance numeric;
+  v_first_position jsonb;
+  v_second_position jsonb;
+  v_player_collision_clear boolean;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  SELECT id,'authenticated','authenticated','bt-rpc-'||i||'@example.invalid','',clock_timestamp(),
+         '{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()
+  FROM unnest(v_ids) WITH ORDINALITY AS u(id,i);
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BT10RPC',v_ids[1],'waiting','harbor','free_for_all') RETURNING id INTO v_match_id;
+  FOR i IN 1..10 LOOP
+    PERFORM set_config('request.jwt.claim.sub',v_ids[i]::text,true);
+    PERFORM set_config('request.jwt.claim.role','authenticated',true);
+    PERFORM public.bt_join_match('BT10RPC');
+  END LOOP;
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp() WHERE id=v_match_id;
+  FOR round_no IN 1..10 LOOP
+    FOR i IN 1..10 LOOP
+      PERFORM set_config('request.jwt.claim.sub',v_ids[i]::text,true);
+      SELECT position INTO v_position FROM public.black_tide_match_players WHERE match_id=v_match_id AND user_id=v_ids[i];
+      v_response:=public.bt_match_command(v_match_id,gen_random_uuid(),round_no,
+        jsonb_build_object('kind','position','player_id',v_ids[i]::text,'position',v_position,'rotation','[0,0,0]'::jsonb));
+      IF coalesce((v_response->>'ok')::boolean,false)=false THEN
+        RAISE EXCEPTION '10-player command rejected user % round % response %',i,round_no,v_response;
+      END IF;
+      v_commands:=v_commands+1;
+    END LOOP;
+  END LOOP;
+  SELECT count(*),count(DISTINCT position) INTO v_count,v_distinct
+  FROM public.black_tide_match_players WHERE match_id=v_match_id;
+  IF v_commands<>100 OR v_count<>10 OR v_distinct<>10 THEN
+    RAISE EXCEPTION '10-player RPC smoke failed: commands %, players %, distinct positions %',v_commands,v_count,v_distinct;
+  END IF;
+  SELECT min(sqrt(power((a.position->>0)::numeric-(b.position->>0)::numeric,2)+power((a.position->>2)::numeric-(b.position->>2)::numeric,2)))
+  INTO v_min_distance
+  FROM public.black_tide_match_players a
+  JOIN public.black_tide_match_players b ON a.match_id=b.match_id AND a.user_id<b.user_id
+  WHERE a.match_id=v_match_id;
+  IF v_min_distance<0.84 THEN RAISE EXCEPTION 'Player capsules overlap: minimum horizontal distance %',v_min_distance; END IF;
+  SELECT position INTO v_first_position FROM public.black_tide_match_players WHERE match_id=v_match_id AND user_id=v_ids[1];
+  SELECT position INTO v_second_position FROM public.black_tide_match_players WHERE match_id=v_match_id AND user_id=v_ids[2];
+  v_player_collision_clear:=private.bt_player_capsules_clear(v_match_id,v_ids[1],v_first_position,v_second_position,0.42,1.8);
+  IF v_player_collision_clear THEN RAISE EXCEPTION 'Swept player capsule accepted a path ending inside another player'; END IF;
+  IF private.bt_capsule_path_clear('harbor','[-30,2,-83]'::jsonb,'[0,2,-83]'::jsonb,0.42,1.8) THEN
+    RAISE EXCEPTION 'Swept player capsule crossed a static harbor obstacle';
+  END IF;
+  IF NOT private.bt_capsule_path_clear('harbor','[-60,2,-35]'::jsonb,'[-50,2,-35]'::jsonb,0.42,1.8) THEN
+    RAISE EXCEPTION 'Clear harbor corridor was incorrectly blocked';
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.black_tide_match_players p WHERE p.match_id=v_match_id
+    AND NOT private.bt_capsule_path_clear('harbor',p.position,p.position,0.42,1.8)) THEN
+    RAISE EXCEPTION 'A player was placed inside static map geometry';
+  END IF;
+  RAISE NOTICE '10-player join and 100 authoritative RPC commands passed';
+END;
+$ten_player$;
+ROLLBACK;
+
+BEGIN;
+DO $tick_20hz$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000021';
+  v_match uuid;
+  v_counter bigint;
+  v_tick bigint;
+  v_age numeric;
+  v_runtime_calls bigint;
+  v_runtime_age numeric;
+  v_scheduled_jobs integer;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES(v_user,'authenticated','authenticated','bt-tick-smoke@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BT20HZ',v_user,'waiting','harbor','team_deathmatch') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BT20HZ');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp() WHERE id=v_match;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  FOR i IN 1..20 LOOP
+    PERFORM public.bt_server_tick_all();
+    PERFORM pg_sleep(0.05);
+  END LOOP;
+  SELECT tick_worker_counter,server_tick,extract(epoch from (clock_timestamp()-tick_worker_heartbeat_at))*1000
+  INTO v_counter,v_tick,v_age FROM public.black_tide_matches WHERE id=v_match;
+  IF v_counter<18 OR v_tick<18 OR v_age>500 THEN
+    RAISE EXCEPTION '20 Hz tick smoke failed: counter %, tick %, heartbeat age %ms',v_counter,v_tick,v_age;
+  END IF;
+  SELECT tick_calls,extract(epoch from (clock_timestamp()-heartbeat_at))*1000
+  INTO v_runtime_calls,v_runtime_age FROM public.black_tide_server_runtime WHERE id=true;
+  IF v_runtime_calls<20 OR v_runtime_age>1500 THEN
+    RAISE EXCEPTION 'Global server runtime heartbeat failed: calls %, age %ms',v_runtime_calls,v_runtime_age;
+  END IF;
+  SELECT count(*) INTO v_scheduled_jobs FROM cron.job WHERE jobname='black-tide-managed-edge-20hz' AND active;
+  IF v_scheduled_jobs<>1 THEN RAISE EXCEPTION 'Expected one active managed Edge tick job, found %',v_scheduled_jobs; END IF;
+  RAISE NOTICE 'Managed 20 Hz Edge worker schedule and global runtime heartbeat smoke passed';
+END;
+$tick_20hz$;
+ROLLBACK;
+
+BEGIN;
+DO $grenade$
+DECLARE
+  v_owner uuid:='10000000-0000-4000-8000-000000000031';
+  v_target uuid:='10000000-0000-4000-8000-000000000032';
+  v_match uuid;
+  v_position jsonb;
+  v_owner_health numeric;
+  v_target_health numeric;
+  v_target_armor numeric;
+  v_status text;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_owner,'authenticated','authenticated','bt-grenade-owner@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_target,'authenticated','authenticated','bt-grenade-target@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTGRENADE',v_owner,'waiting','harbor','free_for_all') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTGRENADE');
+  PERFORM set_config('request.jwt.claim.sub',v_target::text,true);
+  PERFORM public.bt_join_match('BTGRENADE');
+  SELECT position INTO v_position FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp() WHERE id=v_match;
+  INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at)
+  VALUES(v_match,'smoke-grenade-1',v_owner,'M67-T','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp());
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM public.bt_server_tick_all();
+  SELECT health INTO v_owner_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_owner;
+  SELECT health,armor INTO v_target_health,v_target_armor FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  SELECT status INTO v_status FROM public.black_tide_grenade_states WHERE match_id=v_match AND grenade_id='smoke-grenade-1';
+  IF v_status<>'detonated' OR v_owner_health<>100 OR v_target_health>=100 OR v_target_armor>=100 THEN
+    RAISE EXCEPTION 'Server grenade smoke failed: status %, owner hp %, target hp %, armor %',v_status,v_owner_health,v_target_health,v_target_armor;
+  END IF;
+  RAISE NOTICE 'Server grenade detonation, FFA damage and owner exclusion passed';
+END;
+$grenade$;
+ROLLBACK;
+
+BEGIN;
+DO $claymore$
+DECLARE
+  v_owner uuid:='10000000-0000-4000-8000-000000000061';
+  v_target uuid:='10000000-0000-4000-8000-000000000062';
+  v_match uuid;
+  v_response jsonb;
+  v_rejected boolean:=false;
+  v_type_mismatch_rejected boolean:=false;
+  v_status text;
+  v_target_health numeric;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_owner,'authenticated','authenticated','bt-claymore-owner@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_target,'authenticated','authenticated','bt-claymore-target@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTCLAYM',v_owner,'waiting','harbor','free_for_all') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTCLAYM');
+  PERFORM set_config('request.jwt.claim.sub',v_target::text,true);
+  PERFORM public.bt_join_match('BTCLAYM');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp() WHERE id=v_match;
+  UPDATE public.black_tide_match_players SET position='[-30,2,-19]'::jsonb,position_initialized=true WHERE match_id=v_match AND user_id=v_owner;
+  UPDATE public.black_tide_match_players SET position='[-30,2,-22]'::jsonb,position_initialized=true WHERE match_id=v_match AND user_id=v_target;
+  INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at,facing)
+  VALUES(v_match,'server-claymore-1',v_owner,'Claymore','flying','[-30,2.9,-19]'::jsonb,'[0,0,0]'::jsonb,clock_timestamp()-interval '1 second',clock_timestamp(),'[0,0,-1]'::jsonb);
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  BEGIN
+    v_response:=public.bt_match_command(v_match,gen_random_uuid(),1,
+      jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-claymore-1','grenade_type','C4','stage','detonated'));
+  EXCEPTION WHEN OTHERS THEN
+    v_type_mismatch_rejected:=SQLERRM='grenade_type_mismatch';
+  END;
+  IF NOT v_type_mismatch_rejected THEN RAISE EXCEPTION 'Client changed stored grenade type: %',v_response; END IF;
+  BEGIN
+    v_response:=public.bt_match_command(v_match,gen_random_uuid(),1,
+      jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-claymore-1','grenade_type','Claymore','stage','detonated'));
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='claymore_server_trigger_only';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Client was able to trigger Claymore detonation: %',v_response; END IF;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM public.bt_server_tick_all();
+  SELECT status INTO v_status FROM public.black_tide_grenade_states WHERE match_id=v_match AND grenade_id='server-claymore-1';
+  SELECT health INTO v_target_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  IF v_status<>'detonated' OR v_target_health>=100 THEN
+    RAISE EXCEPTION 'Server Claymore tripwire failed: status %, target health %',v_status,v_target_health;
+  END IF;
+  RAISE NOTICE 'Server-only Claymore tripwire and detonation damage passed';
+END;
+$claymore$;
+ROLLBACK;
+
+BEGIN;
+DO $wallet_guard$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000041';
+  v_progress jsonb;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES(v_user,'authenticated','authenticated','bt-wallet-guard@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":999999,"gold":999999,"xp":10}'::jsonb);
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' THEN RAISE EXCEPTION 'Client forged initial wallet: %',v_progress; END IF;
+  UPDATE public.black_tide_progress SET progress='{"credits":888888,"gold":777777,"xp":20}'::jsonb WHERE user_id=v_user;
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' OR v_progress->>'xp'<>'20' THEN RAISE EXCEPTION 'Client changed protected wallet fields: %',v_progress; END IF;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  UPDATE public.black_tide_progress SET progress='{"credits":30,"gold":40,"xp":30}'::jsonb WHERE user_id=v_user;
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'30' OR v_progress->>'gold'<>'40' THEN RAISE EXCEPTION 'Trusted server wallet update was blocked: %',v_progress; END IF;
+  RAISE NOTICE 'Wallet guard smoke passed';
+END;
+$wallet_guard$;
+ROLLBACK;
+
+BEGIN;
+DO $iap_atomic$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000051';
+  v_other uuid:='10000000-0000-4000-8000-000000000052';
+  v_first jsonb;
+  v_duplicate jsonb;
+  v_appgallery jsonb;
+  v_appgallery_duplicate jsonb;
+  v_galaxy jsonb;
+  v_galaxy_duplicate jsonb;
+  v_gold bigint;
+  v_credits bigint;
+  v_other_gold bigint;
+  v_mismatch_rejected boolean:=false;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_user,'authenticated','authenticated','bt-iap-user@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_other,'authenticated','authenticated','bt-iap-other@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":0,"gold":0}'::jsonb),(v_other,'{"credits":0,"gold":0}'::jsonb);
+  v_first:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
+  v_duplicate:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
+  v_appgallery:=public.bt_iap_apply_verified(v_user,'AppGallery','test-appgallery-10000002','gold_550');
+  v_appgallery_duplicate:=public.bt_iap_apply_verified(v_user,'AppGallery','test-appgallery-10000002','gold_550');
+  v_galaxy:=public.bt_iap_apply_verified(v_user,'Galaxy Store','test-galaxy-10000003','gold_1200');
+  v_galaxy_duplicate:=public.bt_iap_apply_verified(v_user,'Galaxy Store','test-galaxy-10000003','gold_1200');
+  SELECT (progress->>'gold')::bigint,(progress->>'credits')::bigint INTO v_gold,v_credits FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_gold<>1850 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_galaxy_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_galaxy,v_gold,v_credits; END IF;
+  BEGIN
+    PERFORM public.bt_iap_apply_verified(v_other,'Google Play','test-receipt-10000001','gold_100');
+  EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=SQLERRM='purchase_receipt_already_claimed_or_mismatched';
+  END;
+  IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account or failed for an unexpected reason'; END IF;
+  SELECT (progress->>'gold')::bigint INTO v_other_gold FROM public.black_tide_progress WHERE user_id=v_other;
+  IF v_other_gold<>0 THEN RAISE EXCEPTION 'Cross-account receipt replay credited % gold',v_other_gold; END IF;
+  RAISE NOTICE 'Atomic Google Play, AppGallery and Galaxy Store IAP ledger smoke passed';
+END;
+$iap_atomic$;
+ROLLBACK;

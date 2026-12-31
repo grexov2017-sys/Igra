@@ -155,6 +155,8 @@ func _handle_message(message: Dictionary) -> void:
     elif event_name == "presence_state":
         snapshot["presence"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
+        if host_authority and payload.size() >= 10:
+            _submit_host_event({"kind":"start"})
     elif event_name == "presence_diff":
         snapshot["presence_diff"] = payload
         lobby_updated.emit(snapshot.duplicate(true))

@@ -38,8 +38,10 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.linear_velocity = direction.normalized()*strength + Vector3.UP*4.2
     body.set_meta("grenade_kind",kind)
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    var grenade_id := str(multiplayer_node.get("player_id"))+"-"+str(Time.get_ticks_usec()) if multiplayer_node else str(Time.get_ticks_usec())
+    body.set_meta("multiplayer_grenade_id",grenade_id)
     if multiplayer_node:
-        multiplayer_node.call("publish","grenade",{"stage":"thrown","kind":kind,"position":[origin.x,origin.y,origin.z],"velocity":[body.linear_velocity.x,body.linear_velocity.y,body.linear_velocity.z]})
+        multiplayer_node.call("publish","grenade",{"stage":"thrown","id":grenade_id,"kind":kind,"position":[origin.x,origin.y,origin.z],"velocity":[body.linear_velocity.x,body.linear_velocity.y,body.linear_velocity.z]})
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression:
         progression.record_event("grenades")
@@ -79,7 +81,7 @@ func _detonate(body: Node3D,kind: String) -> void:
     detonation.emit(kind,at)
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
     if multiplayer_node:
-        multiplayer_node.call("publish","grenade",{"stage":"detonated","kind":kind,"position":[at.x,at.y,at.z]})
+        multiplayer_node.call("publish","grenade",{"stage":"detonated","id":str(body.get_meta("multiplayer_grenade_id","")),"kind":kind,"position":[at.x,at.y,at.z]})
     var fx := GPUParticles3D.new()
     fx.amount = 48
     fx.lifetime = 0.7 if kind != "M18 White" else 15.0

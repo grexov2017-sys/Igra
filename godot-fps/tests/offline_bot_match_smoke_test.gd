@@ -33,6 +33,10 @@ func _run() -> void:
         push_error("Offline Demolition bots must navigate to a site and start a validated plant action")
         quit(1)
         return
+    if not main_source.contains('round_finished.connect(_on_demolition_round_finished)') or not main_source.contains('func _on_demolition_round_finished(_winner: String, _rounds_a: int, _rounds_b: int) -> void:'):
+        push_error("Offline Demolition must restore eliminated bots between rounds")
+        quit(1)
+        return
     if not main_source.contains('elif mode_id == "capture":') or not main_source.contains('capture_timer.timeout.connect(_update_offline_capture_state)') or not main_source.contains('match_manager.call("set_capture_state", owner'):
         push_error("Offline Capture must have a live control point and update ownership from nearby combatants")
         quit(1)

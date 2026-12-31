@@ -338,7 +338,7 @@ BEGIN
   VALUES(v_user,'authenticated','authenticated','bt-wallet-guard@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
   PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   PERFORM set_config('request.jwt.claim.role','authenticated',true);
-  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":999999,"gold":999999,"xp":10}'::jsonb);
+  UPDATE public.black_tide_progress SET progress='{"credits":999999,"gold":999999,"xp":10}'::jsonb WHERE user_id=v_user;
   SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
   IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' THEN RAISE EXCEPTION 'Client forged initial wallet: %',v_progress; END IF;
   UPDATE public.black_tide_progress SET progress='{"credits":888888,"gold":777777,"xp":20}'::jsonb WHERE user_id=v_user;
@@ -383,7 +383,7 @@ BEGIN
     (v_user,'authenticated','authenticated','bt-iap-user@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
     (v_other,'authenticated','authenticated','bt-iap-other@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
   PERFORM set_config('request.jwt.claim.role','service_role',true);
-  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":0,"gold":0}'::jsonb),(v_other,'{"credits":0,"gold":0}'::jsonb);
+  -- Wallet bootstrap on auth.users creation already inserted zero balances for both users.
   v_first:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
   v_duplicate:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
   v_appgallery:=public.bt_iap_apply_verified(v_user,'AppGallery','test-appgallery-10000002','gold_550');

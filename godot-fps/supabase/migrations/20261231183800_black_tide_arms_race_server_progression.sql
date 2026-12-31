@@ -6,6 +6,7 @@ SET search_path TO ''
 AS $function$
 DECLARE
   v_mode text;
+  v_match_status text;
   v_stage integer;
   v_next_weapon text;
   v_magazine integer;
@@ -15,11 +16,11 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  SELECT m.mode INTO v_mode
+  SELECT m.mode, m.status INTO v_mode, v_match_status
   FROM public.black_tide_matches m
   WHERE m.id = NEW.match_id;
 
-  IF v_mode NOT IN ('arms_race', 'arms-race') THEN
+  IF v_mode NOT IN ('arms_race', 'arms-race') OR v_match_status <> 'active' THEN
     RETURN NEW;
   END IF;
 

@@ -122,6 +122,9 @@ func _initialize() -> void:
     clan_api.cloud_token = "authenticated-test-token"
     clan_api.add_cups("test-user",500)
     assert(int(clan_api.clan.cups)==0 and int(clan_api.clan.members[0].cups)==0,"Cloud-connected clients must never mint local clan cups without a server clan identity")
+    assert(not clan_api.create_clan("TEST","⚓","test-user"),"Cloud sessions must not create local-only clans")
+    assert(not clan_api.invite_member("another-user"),"Cloud sessions must not add local-only clan members")
+    assert(clan_api.clan.is_empty() or clan_api.clan.get("members",[]).size()==1,"Rejected cloud mutations must not alter local clan membership")
     var billing_api := StorePlatform.new()
     assert(billing_api.has_method("purchase") and billing_api.has_method("verify_purchase") and billing_api.has_method("capability_report"),"Platform billing bridge must expose purchase and server verification")
     var native_billing_api := NativeBilling.new()

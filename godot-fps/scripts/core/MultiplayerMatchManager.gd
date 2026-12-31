@@ -218,7 +218,7 @@ func _handle_message(message: Dictionary) -> void:
         lobby_updated.emit(snapshot.duplicate(true))
 
 func publish(kind: String, data: Dictionary) -> void:
-    if not connected or not joined:
+    if match_uuid.is_empty() or player_id.is_empty():
         return
     var player_event: Dictionary = data.duplicate(true)
     player_event["kind"] = kind

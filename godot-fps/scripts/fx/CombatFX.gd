@@ -5,6 +5,10 @@ var _rng := RandomNumberGenerator.new()
 var _impact_material: StandardMaterial3D
 var _dust_material: StandardMaterial3D
 var _spark_material: StandardMaterial3D
+var _impact_marks: Array[Node3D] = []
+var _max_impact_marks := 64
+var _live_casings := 0
+var _max_live_casings := 28
 
 func _ready() -> void:
     _rng.randomize()
@@ -19,6 +23,7 @@ func spawn_impact(position: Vector3, normal: Vector3 = Vector3.UP, surface: Stri
     effect.look_at(position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD)
     effect.process_material = _particle_material(1.2, 4.0 if surface == "metal" else 1.8)
     _schedule_free(effect, 1.4)
+    _spawn_impact_mark(position, normal, surface)
     _play_impact_sound(surface)
 
 func spawn_dust(position: Vector3, radius: float = 1.0) -> void:
@@ -48,6 +53,7 @@ func spawn_muzzle(position: Vector3, forward: Vector3 = Vector3.FORWARD) -> void
     light.global_position = position
     var direction := forward.normalized()
     flash.position += direction * 0.08
+    _spawn_casing(position, direction)
     flash.scale = Vector3(1.0, 0.65, 1.8)
     var tween := create_tween()
     tween.tween_property(flash, "scale", Vector3(0.05, 0.05, 0.05), 0.075)
@@ -142,3 +148,54 @@ func _play_impact_sound(surface: String) -> void:
         samples.append(Vector2(value, value))
     playback.push_buffer(samples)
     get_tree().create_timer(0.24).timeout.connect(player.queue_free)
+
+func _spawn_impact_mark(at: Vector3, normal: Vector3, surface: String) -> void:
+    var mark := MeshInstance3D.new()
+    mark.name = "PersistentBulletMark"
+    var disc := PlaneMesh.new()
+    disc.size = Vector2(0.11,0.11) if surface == "metal" else Vector2(0.16,0.16)
+    mark.mesh = disc
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color("#171B1D") if surface != "metal" else Color("#4A3B2C")
+    material.roughness = 0.96
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mark.material_override = material
+    add_child(mark)
+    mark.global_position = at + normal.normalized()*0.012
+    mark.look_at(mark.global_position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.94 else Vector3.FORWARD)
+    _impact_marks.append(mark)
+    if _impact_marks.size() > _max_impact_marks:
+        var oldest: Node3D = _impact_marks.pop_front()
+        if is_instance_valid(oldest):
+            oldest.queue_free()
+
+func _spawn_casing(at: Vector3, forward: Vector3) -> void:
+    if _live_casings >= _max_live_casings:
+        return
+    var casing := RigidBody3D.new()
+    casing.name = "SpentBrassCasing"
+    casing.mass = 0.012
+    casing.gravity_scale = 1.0
+    var mesh := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.014
+    cylinder.bottom_radius = 0.014
+    cylinder.height = 0.055
+    mesh.mesh = cylinder
+    mesh.material_override = _make_material(Color("#B98A3C"),0.72,0.28)
+    casing.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := CylinderShape3D.new()
+    shape.radius = 0.014
+    shape.height = 0.055
+    collision.shape = shape
+    casing.add_child(collision)
+    add_child(casing)
+    casing.global_position = at + Vector3(0.08,0.02,0)
+    casing.apply_central_impulse(Vector3(0.9,1.3,0.2) + forward.cross(Vector3.UP)*0.45)
+    _live_casings += 1
+    get_tree().create_timer(7.0).timeout.connect(func():
+        if is_instance_valid(casing):
+            casing.queue_free()
+        _live_casings = maxi(0,_live_casings-1)
+    )

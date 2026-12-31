@@ -42,7 +42,7 @@ begin
       'reward_credits',v_claim.credits,'credits',coalesce(v_balance_credits,0),'gold',coalesce(v_balance_gold,0));
   end if;
   v_won := case when v_match.mode in ('ffa','free_for_all') then v_match.winner = v_uid::text else v_match.winner = v_player.team end;
-  v_credits := least(1200,100 + least(v_player.kills,30)*35 + case when v_won then 150 else 0 end);
+  v_credits := least(1500,150 + least(v_player.kills,30)*35 + case when v_won then 150 else 0 end);
   v_tx_id := md5('black-tide-match-reward:'||p_match_id::text||':'||v_uid::text)::uuid;
   insert into public.black_tide_progress(user_id) values (v_uid) on conflict (user_id) do nothing;
   insert into public.black_tide_match_reward_claims(match_id,user_id,tx_id,credits)

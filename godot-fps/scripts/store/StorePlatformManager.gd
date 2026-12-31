@@ -13,6 +13,10 @@ var platform := Platform.RUSTORE
 var adapter: RefCounted
 var sandbox := true
 var plugin_singleton_name := ""
+var verify_http: HTTPRequest
+var verify_url := ""
+var verify_key := ""
+var verify_token := ""
 
 func _ready() -> void:
     platform = _detect_platform()
@@ -85,3 +89,29 @@ func restore_purchases() -> Dictionary:
 
 func capability_report() -> Dictionary:
     return {"platform":platform_name(),"sandbox_billing":sandbox,"native_singleton":plugin_singleton_name,"native_plugin_present":Engine.has_singleton(plugin_singleton_name) if not plugin_singleton_name.is_empty() else false,"production_signing_required":true,"server_purchase_verification":"required"}
+
+func configure_verification(project_url: String, publishable_key: String, access_token: String) -> void:
+    verify_url = project_url.trim_suffix("/")
+    verify_key = publishable_key
+    verify_token = access_token
+    if verify_http == null:
+        verify_http = HTTPRequest.new()
+        add_child(verify_http)
+
+func verify_purchase(purchase: Dictionary) -> Dictionary:
+    if sandbox:
+        return {"ok":true,"verified":true,"sandbox":true,"gold":int(purchase.get("gold",0))}
+    if verify_http == null or verify_token.is_empty():
+        return {"ok":false,"verified":false,"reason":"server_verification_not_configured"}
+    var body := {"platform":platform_name(),"purchase_id":str(purchase.get("purchase_id","")),"product_id":str(purchase.get("sku",""))}
+    var headers := PackedStringArray(["apikey: "+verify_key,"Authorization: Bearer "+verify_token,"Content-Type: application/json"])
+    var error_code := verify_http.request(verify_url+"/functions/v1/verify-store-purchase",headers,HTTPClient.METHOD_POST,JSON.stringify(body))
+    if error_code != OK:
+        return {"ok":false,"verified":false,"reason":"verification_request_failed"}
+    var response: Array = await verify_http.request_completed
+    if response[1] < 200 or response[1] >= 300:
+        return {"ok":false,"verified":false,"reason":"verification_http_"+str(response[1])}
+    var parsed: Variant = JSON.parse_string(response[3].get_string_from_utf8())
+    if parsed is Dictionary and bool(parsed.get("verified",false)):
+        return parsed
+    return {"ok":false,"verified":false,"reason":"receipt_not_verified"}

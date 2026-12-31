@@ -295,8 +295,8 @@ func _test_vehicle_collision() -> bool:
     if peak_speed_kmh <= 25.0 or vehicle.last_impact_speed_kmh <= 25.0 or vehicle.last_impact_target_name != "PhysicsGlassBarrier" or not glass_shattered or destroyed_events["glass"] <= 0:
         push_error("Engine-driven vehicle did not physically hit and shatter the glass obstacle above 25 km/h")
         return false
-    if vehicle._engine_fire == null or vehicle.vehicle_hp >= 150.0:
-        push_error("Physical ram did not damage vehicle and trigger engine fire")
+    if vehicle._engine_fire == null or not vehicle.is_burning or vehicle.vehicle_hp >= 150.0:
+        push_error("Physical ram did not damage vehicle and set is_burning with engine fire")
         return false
     game.queue_free()
     await physics_frame

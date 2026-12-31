@@ -315,6 +315,7 @@ func _spawn_battle_entities(mode_id: String) -> void:
             var bot: Node = Bot.new()
             bot.name = "Bot_%02d" % index
             bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
+            bot.eliminated.connect(_on_bot_eliminated)
             add_child(bot)
     if mode_id == "demolition":
         _add_bomb_site("A", Vector3(-32, 0.12, -16))
@@ -346,6 +347,30 @@ func _spawn_battle_entities(mode_id: String) -> void:
         capture_timer.timeout.connect(_update_offline_capture_state)
         add_child(capture_timer)
         capture_timer.start()
+
+func _on_bot_eliminated(bot: Node3D) -> void:
+    if not is_instance_valid(bot):
+        return
+    var bot_name := str(bot.name)
+    var respawn_position := bot.global_position
+    _respawn_bot_after_delay(bot_name, respawn_position)
+
+func _respawn_bot_after_delay(bot_name: String, respawn_position: Vector3) -> void:
+    await get_tree().create_timer(5.0).timeout
+    if not is_inside_tree():
+        return
+    var match_manager := get_node_or_null("GameManager")
+    if not is_instance_valid(match_manager) or bool(match_manager.get("match_resolved")):
+        return
+    if str(match_manager.get("mode")) in ["training", "demolition"]:
+        return
+    if is_instance_valid(get_node_or_null(bot_name)):
+        return
+    var bot: Node = Bot.new()
+    bot.name = bot_name
+    bot.position = respawn_position
+    bot.eliminated.connect(_on_bot_eliminated)
+    add_child(bot)
 
 func _update_offline_capture_state() -> void:
     var match_manager := get_node_or_null("GameManager")

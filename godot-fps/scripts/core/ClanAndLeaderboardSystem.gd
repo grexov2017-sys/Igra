@@ -128,7 +128,7 @@ func _cloud_request(path: String, method: int = HTTPClient.METHOD_GET, body: Dic
     if response[1] < 200 or response[1] >= 300:
         cloud_error.emit("Supabase HTTP "+str(response[1]))
         return null
-    var raw := response[3].get_string_from_utf8()
+    var raw: String = response[3].get_string_from_utf8()
     return JSON.parse_string(raw) if not raw.is_empty() else {}
 
 func create_clan_cloud(name: String, tag: String, emblem: String) -> bool:

@@ -18,10 +18,10 @@ func _ready() -> void:
     load_local()
 
 func _process(_delta: float) -> void:
+    clan_socket.poll()
     if clan_socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
         if not clan_channel_connected and not clan_topic.is_empty():
             _join_clan_realtime()
-        clan_socket.poll()
         while clan_socket.get_available_packet_count() > 0:
             var raw := clan_socket.get_packet().get_string_from_utf8()
             var parsed: Variant = JSON.parse_string(raw)
@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
                 var payload: Dictionary = parsed.get("payload",{}).get("payload",{})
                 if str(payload.get("event","")) == "clan_chat":
                     clan_message_received.emit(payload.get("data",{}))
-    elif clan_channel_connected:
+    elif clan_socket.get_ready_state() == WebSocketPeer.STATE_CLOSED and clan_channel_connected:
         clan_channel_connected = false
 func create_clan(tag: String, emblem: String, founder: String) -> bool:
     var clean := tag.strip_edges().to_upper()
@@ -85,6 +85,7 @@ func _connect_clan_channel() -> void:
         return
     if clan_socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
         clan_socket.close()
+    clan_channel_connected = false
     var ws_url := cloud_url.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+cloud_key.uri_encode()+"&vsn=1.0.0"
     if clan_socket.connect_to_url(ws_url) != OK:
         return

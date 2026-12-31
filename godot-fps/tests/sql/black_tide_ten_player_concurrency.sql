@@ -1,6 +1,7 @@
 -- Run as postgres in the Supabase SQL Editor.
 -- Creates ten temporary authenticated users and ten independent pg_cron sessions.
--- The script unschedules its jobs and removes all temporary data before returning metrics.
+-- Each cron session impersonates one test user only inside its transaction.
+-- The script unschedules jobs and removes all temporary data before returning metrics.
 
 CREATE TEMP TABLE bt_load_test_users(user_id uuid PRIMARY KEY);
 CREATE TEMP TABLE bt_load_test_context(match_id uuid, room_code text, job_prefix text);
@@ -18,39 +19,6 @@ CREATE TEMP TABLE bt_load_test_metrics(
 INSERT INTO bt_load_test_users(user_id)
 SELECT gen_random_uuid() FROM generate_series(1,10);
 
-CREATE OR REPLACE FUNCTION public.bt_test_load_command(p_user uuid,p_match uuid)
-RETURNS void
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
-AS $function$
-DECLARE
-  v_position jsonb;
-  v_sequence bigint;
-  v_result jsonb;
-BEGIN
-  PERFORM set_config('request.jwt.claim.sub',p_user::text,true);
-  PERFORM set_config('request.jwt.claim.role','authenticated',true);
-  SELECT position INTO v_position
-  FROM public.black_tide_match_players
-  WHERE match_id=p_match AND user_id=p_user;
-  IF NOT FOUND THEN RAISE EXCEPTION 'load_test_player_not_joined'; END IF;
-  SELECT coalesce(max(client_seq),0) INTO v_sequence
-  FROM public.black_tide_match_commands
-  WHERE match_id=p_match AND user_id=p_user;
-  v_result:=public.bt_match_command(
-    p_match,
-    gen_random_uuid(),
-    v_sequence+1,
-    jsonb_build_object('kind','position','player_id',p_user::text,'position',v_position,'rotation','[0,0,0]'::jsonb)
-  );
-  IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
-    RAISE EXCEPTION 'load_test_command_rejected: %',v_result;
-  END IF;
-END;
-$function$;
-REVOKE ALL ON FUNCTION public.bt_test_load_command(uuid,uuid) FROM PUBLIC,anon,authenticated;
-
 DO $setup$
 DECLARE
   v_match uuid;
@@ -58,6 +26,8 @@ DECLARE
   v_prefix text:='bt-load-'||substr(replace(gen_random_uuid()::text,'-',''),1,8)||'-';
   v_user uuid;
   v_job_name text;
+  v_command text;
+  v_joined integer;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   SELECT user_id,'authenticated','authenticated',
@@ -66,7 +36,7 @@ BEGIN
   FROM bt_load_test_users;
 
   INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
-  SELECT v_room,(SELECT user_id FROM bt_load_test_users ORDER BY user_id LIMIT 1),'waiting','harbor','free_for_all'
+  VALUES(v_room,(SELECT user_id FROM bt_load_test_users ORDER BY user_id LIMIT 1),'waiting','harbor','free_for_all')
   RETURNING id INTO v_match;
 
   FOR v_user IN SELECT user_id FROM bt_load_test_users LOOP
@@ -74,6 +44,9 @@ BEGIN
     PERFORM set_config('request.jwt.claim.role','authenticated',true);
     PERFORM public.bt_join_match(v_room);
   END LOOP;
+
+  SELECT count(*) INTO v_joined FROM public.black_tide_match_players WHERE match_id=v_match;
+  IF v_joined<>10 THEN RAISE EXCEPTION 'expected 10 joined test players, got %',v_joined; END IF;
 
   UPDATE public.black_tide_matches
   SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp()
@@ -84,11 +57,35 @@ BEGIN
 
   FOR v_user IN SELECT user_id FROM bt_load_test_users LOOP
     v_job_name:=v_prefix||substr(replace(v_user::text,'-',''),1,8);
-    PERFORM cron.schedule(
-      v_job_name,
-      '1 second',
-      format('SELECT public.bt_test_load_command(%L::uuid,%L::uuid);',v_user,v_match)
-    );
+    v_command:=format($fmt$
+      DO $player_tick$
+      DECLARE
+        v_user uuid := %L::uuid;
+        v_match uuid := %L::uuid;
+        v_position jsonb;
+        v_sequence bigint;
+        v_result jsonb;
+      BEGIN
+        PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+        PERFORM set_config('request.jwt.claim.role','authenticated',true);
+        SELECT position INTO v_position
+        FROM public.black_tide_match_players
+        WHERE match_id=v_match AND user_id=v_user;
+        IF NOT FOUND THEN RAISE EXCEPTION 'load_test_player_not_joined'; END IF;
+        SELECT coalesce(max(client_seq),0) INTO v_sequence
+        FROM public.black_tide_match_commands
+        WHERE match_id=v_match AND user_id=v_user;
+        v_result:=public.bt_match_command(
+          v_match,gen_random_uuid(),v_sequence+1,
+          jsonb_build_object('kind','position','player_id',v_user::text,'position',v_position,'rotation','[0,0,0]'::jsonb)
+        );
+        IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
+          RAISE EXCEPTION 'load_test_command_rejected: %',v_result;
+        END IF;
+      END;
+      $player_tick$;
+    $fmt$,v_user,v_match);
+    PERFORM cron.schedule(v_job_name,'1 second',v_command);
   END LOOP;
 
   INSERT INTO bt_load_test_jobs(jobid,jobname)
@@ -132,7 +129,6 @@ BEGIN
   DELETE FROM public.black_tide_match_players WHERE match_id=v_match;
   DELETE FROM public.black_tide_matches WHERE id=v_match;
   DELETE FROM auth.users WHERE id IN (SELECT user_id FROM bt_load_test_users);
-  DROP FUNCTION IF EXISTS public.bt_test_load_command(uuid,uuid);
 END;
 $cleanup$;
 

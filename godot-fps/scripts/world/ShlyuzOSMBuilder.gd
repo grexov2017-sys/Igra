@@ -538,7 +538,7 @@ func _maybe_build_interior(poly: PackedVector2Array, height: float, style: Strin
     var interior := interior_script.new() as Node3D
     interior.name = "ShlyuzInterior_%02d_%s" % [generated_interiors, str(props.get("addr:housenumber", "building"))]
     add_child(interior)
-    interior.build_sector(Vector3(center.x, 0.0, center.y), "SHLYUZ_%02d" % generated_interiors)
+    interior.call("build_sector", Vector3(center.x, 0.0, center.y), "SHLYUZ_%02d" % generated_interiors)
     interior.set_meta("source_osm_properties", props)
     interior.set_meta("source_footprint_area_m2", area)
     interior.set_meta("source_building_height_m", height)

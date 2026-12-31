@@ -76,6 +76,12 @@ static func _style_button(button: Button) -> void:
     button.add_theme_stylebox_override("hover",hover)
     button.add_theme_stylebox_override("pressed",pressed)
     button.add_theme_stylebox_override("focus",hover)
+    if button.has_meta("rarity"):
+        var rarity_box := rarity_style(str(button.get_meta("rarity")))
+        button.add_theme_stylebox_override("normal", rarity_box)
+        button.add_theme_stylebox_override("hover", rarity_box)
+        button.add_theme_stylebox_override("pressed", rarity_box)
+        button.add_theme_stylebox_override("focus", rarity_box)
     button.add_theme_color_override("font_color",TEXT)
     button.add_theme_color_override("font_hover_color",CYAN)
     button.add_theme_color_override("font_pressed_color",AMBER)
@@ -146,6 +152,12 @@ static func apply_rarity_card(card: Control, rarity: String) -> void:
     card.set_meta("rarity", rarity.to_lower())
     if card is PanelContainer or card is Panel:
         card.add_theme_stylebox_override("panel", rarity_style(rarity))
+    elif card is Button:
+        var rarity_box := rarity_style(rarity)
+        (card as Button).add_theme_stylebox_override("normal", rarity_box)
+        (card as Button).add_theme_stylebox_override("hover", rarity_box)
+        (card as Button).add_theme_stylebox_override("pressed", rarity_box)
+        (card as Button).add_theme_stylebox_override("focus", rarity_box)
 
 static func _rarity_for(node: Node) -> String:
     if node.has_meta("rarity"):

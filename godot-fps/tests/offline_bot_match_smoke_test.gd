@@ -15,6 +15,10 @@ func _run() -> void:
         push_error("Training mode must not spawn combat bots")
         quit(1)
         return
+    if not main_source.contains('bot.eliminated.connect(_on_bot_eliminated)') or not main_source.contains('func _respawn_bot_after_delay(bot_name: String, respawn_position: Vector3) -> void:') or not main_source.contains('await get_tree().create_timer(5.0).timeout'):
+        push_error("Offline combat bots must respawn after elimination during an active match")
+        quit(1)
+        return
     if not main_source.contains('get_node("GameManager").record_player_elimination("local_player","blue",str(player.weapon.get("weapon_type")),hitbox == "head")'):
         push_error("Offline bot kills must be scored through the weapon kill confirmation path")
         quit(1)

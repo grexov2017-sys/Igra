@@ -86,6 +86,20 @@ func join_5v5(room: String) -> void:
 func _rpc(function_name: String, body: Dictionary) -> Variant:
     return await _rpc_using(http,function_name,body)
 
+func wait_for_match_finalized(timeout_seconds: float = 5.0) -> bool:
+    if match_uuid.is_empty() or not is_instance_valid(http):
+        return false
+    var deadline := Time.get_ticks_msec() + int(maxf(0.5,timeout_seconds) * 1000.0)
+    while Time.get_ticks_msec() < deadline:
+        var response: Variant = await _rpc("bt_match_snapshot", {"p_match_id":match_uuid})
+        if response is Dictionary:
+            var match_state: Variant = response.get("state", {})
+            if str(response.get("status","")) == "finished" and match_state is Dictionary and bool(match_state.get("server_finalized",false)):
+                return true
+        await get_tree().create_timer(0.25).timeout
+    return false
+
+
 func _rpc_using(request_node: HTTPRequest, function_name: String, body: Dictionary) -> Variant:
     if request_node == null or access_token.is_empty() or public_key.is_empty():
         return null

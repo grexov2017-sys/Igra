@@ -92,6 +92,9 @@ func _detonate(body: Node3D,kind: String) -> void:
     if kind in ["M67-T","V40","Thermite","C4","Claymore"]:
         _damage_nearby(at,7.0+radius_bonus,(45.0 if kind == "C4" else 30.0)*damage_multiplier,item_profile)
     elif kind == "Flashbang":
+        for enemy in get_tree().current_scene.get_children():
+            if enemy is Node3D and enemy.has_method("apply_damage") and enemy.global_position.distance_to(at)<12.0+radius_bonus:
+                enemy.set_meta("flash_blind_until",Time.get_ticks_msec()+int(2.5*duration_multiplier*1000.0))
         var player := get_tree().current_scene.find_child("Player",true,false)
         if player and player.global_position.distance_to(at)<12.0+radius_bonus:
             var flash := ColorRect.new()

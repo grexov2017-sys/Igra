@@ -31,7 +31,7 @@ void fragment() {
     NORMAL_MAP_DEPTH = micro_strength;
     ANISOTROPY = anisotropy_strength;
     CLEARCOAT = visor_reflectivity;
-    CLEARCOAT_ROUGHNESS = mix(0.34, 0.08, visor_reflectivity);
+    CLEARCOAT_GLOSS = mix(0.66, 0.92, visor_reflectivity);
     float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.2);
     EMISSION = rim_color.rgb * rim * rim_strength;
 }

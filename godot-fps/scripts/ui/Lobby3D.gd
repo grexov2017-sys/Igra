@@ -3,6 +3,7 @@ class_name BlackTideLobby
 signal section_selected(section: String)
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
+const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
 const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
@@ -17,6 +18,7 @@ var weapon_index := 0
 var vest_index := 0
 var outfit_index := 0
 var outfits: Array[Dictionary] = []
+var vests: Array[Dictionary] = []
 var viewport: SubViewport
 var operator: Node3D
 var customizer: Node3D
@@ -33,6 +35,7 @@ func _ready() -> void:
     masks = GearCatalog.masks()
     gloves = GearCatalog.gloves()
     outfits = OutfitCatalog.all()
+    vests = ArmorCatalog.all()
     weapons = WeaponCatalog.all()
     _build_scene()
     _build_ui()
@@ -267,7 +270,7 @@ func _cycle_loadout(kind: String) -> void:
         "weapon":
             weapon_index = (weapon_index + 1) % maxi(1,weapons.size())
         "vest":
-            vest_index = (vest_index + 1) % 8
+            vest_index = (vest_index + 1) % maxi(1,vests.size())
         "outfit":
             outfit_index = (outfit_index + 1) % maxi(1,outfits.size())
     _refresh_loadout()
@@ -279,7 +282,8 @@ func _refresh_loadout() -> void:
     var glove: Dictionary = gloves[glove_index]
     var weapon: Dictionary = weapons[weapon_index]
     var outfit_name := str(outfits[outfit_index].get("name","Костюм")) if not outfits.is_empty() else "Костюм"
-    info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  БРОНЕЖИЛЕТ BT-V%02d\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s  •  ОБРАЗ: %s" % [str(mask.get("name","Маска")),vest_index+1,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01"))),outfit_name]
+    var vest_name := str(vests[vest_index].get("name","Бронежилет")) if not vests.is_empty() else "Бронежилет"
+    info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  %s\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s  •  ОБРАЗ: %s" % [str(mask.get("name","Маска")),vest_name,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01"))),outfit_name]
     if is_instance_valid(customizer) and customizer.has_method("apply_catalog_loadout"):
         customizer.call("apply_catalog_loadout",mask_index,vest_index,glove_index)
     if is_instance_valid(customizer) and customizer.has_method("apply_costume") and not outfits.is_empty():

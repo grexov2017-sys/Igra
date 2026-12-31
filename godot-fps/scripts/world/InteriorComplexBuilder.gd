@@ -131,7 +131,7 @@ func _crate(at: Vector3, material: Material) -> void:
     add_child(crate)
 
 func _window(at: Vector3) -> void:
-    var glass := StaticBody3D.new()
+    var glass := Area3D.new()
     glass.name = "BreakableWindow"
     glass.position = at
     glass.add_to_group("destructible")
@@ -152,4 +152,10 @@ func _window(at: Vector3) -> void:
     shape.size = pane.size
     collision.shape = shape
     glass.add_child(collision)
+    glass.body_entered.connect(func(body: Node3D):
+        if body is CharacterBody3D and (body as CharacterBody3D).velocity.length() > 4.5:
+            var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
+            if destructibles and destructibles.has_method("hit_at"):
+                destructibles.hit_at(glass.global_position, 999.0, "impact")
+    )
     add_child(glass)

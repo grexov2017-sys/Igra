@@ -136,9 +136,13 @@ func _initialize() -> void:
     var sandbox_purchase: Dictionary = billing_facade.purchase("gold_100")
     assert(bool(sandbox_purchase.get("ok",false)) and bool(sandbox_purchase.get("verified",false)) and int(sandbox_purchase.get("gold",0))==100,"Debug billing facade must complete deterministic sandbox purchases")
     assert(SeasonEvents.DAILY.size()>=4 and SeasonEvents.WEEKLY.size()>=4 and SeasonEvents.SEASON_REWARDS.size()>=5,"Season 01 must include daily, weekly and exclusive rewards")
-    var cloud_state := GameState.new()
-    cloud_state.name = "BlackTideGameState"
-    root.add_child(cloud_state)
+    var cloud_state := root.get_node_or_null("BlackTideGameState") as GameState
+    var owns_cloud_state := cloud_state == null
+    if owns_cloud_state:
+        cloud_state = GameState.new()
+        cloud_state.name = "BlackTideGameState"
+        root.add_child(cloud_state)
+    var previous_cloud_token := cloud_state.cloud_token
     cloud_state.cloud_token = "authenticated-test-token"
     var season_api := SeasonEvents.new()
     root.add_child(season_api)
@@ -155,7 +159,9 @@ func _initialize() -> void:
     assert(not battle_pass_api.unlock_premium(),"Cloud Battle Pass premium purchase must use server-authoritative billing")
     battle_pass_api.free()
     season_api.free()
-    cloud_state.free()
+    cloud_state.cloud_token = previous_cloud_token
+    if owns_cloud_state:
+        cloud_state.free()
     var remote_operator := RemoteOperator.new()
     assert(remote_operator.has_method("apply_snapshot") and remote_operator.has_method("apply_server_result"),"Remote operator replica must consume server-validated state")
     var remote_grenade := RemoteGrenade.new()

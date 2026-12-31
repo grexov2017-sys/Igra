@@ -62,10 +62,35 @@ func _run() -> void:
         {"name":"vehicle_ram","magnitude":260.0}
     ]
     for impulse_case in impulse_cases:
-        await ragdoll.activate(Vector3(float(impulse_case.magnitude),float(impulse_case.magnitude)*0.12,0.0),skeleton.global_position)
+        var impulse_operator: Node3D = RigBuilder.build_operator(2)
+        root.add_child(impulse_operator)
+        var impulse_skeleton := impulse_operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
+        var impulse_ragdoll := Ragdoll.new()
+        impulse_operator.add_child(impulse_ragdoll)
+        if not impulse_ragdoll.setup(impulse_skeleton):
+            push_error("Ragdoll physics fixture failed to initialize for " + str(impulse_case.name))
+            quit(1)
+            return
+        var requested_impulse := float(impulse_case.magnitude)
+        await impulse_ragdoll.activate(Vector3(requested_impulse, 0.0, 0.0), impulse_skeleton.global_position)
+        for physics_tick in range(60):
+            await physics_frame
+        for physical in impulse_ragdoll.physical_bones:
+            var distance := physical.global_position.distance_to(impulse_skeleton.global_position)
+            var linear_speed := physical.linear_velocity.length()
+            var angular_speed := physical.angular_velocity.length()
+            if not physical.global_position.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
+                push_error("Ragdoll produced non-finite state for " + str(impulse_case.name))
+                quit(1)
+                return
+            if distance > 80.0 or linear_speed > 25.0 or angular_speed > 15.0:
+                push_error("Ragdoll impulse escaped safety envelope for %s (distance %.2f, linear %.2f, angular %.2f)" % [str(impulse_case.name), distance, linear_speed, angular_speed])
+                quit(1)
+                return
+        impulse_ragdoll.reset_simulation()
+        impulse_operator.queue_free()
         await physics_frame
-        await physics_frame
-        for physical in ragdoll.physical_bones:
+    for physical in ragdoll.physical_bones:
             if not physical.global_position.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
                 push_error("Ragdoll produced non-finite state for " + str(impulse_case.name))
                 quit(1)

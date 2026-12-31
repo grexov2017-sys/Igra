@@ -1,5 +1,6 @@
 extends Node
 class_name BlackTideMultiplayerMatch
+const CombatMath = preload("res://scripts/core/CombatMath.gd")
 
 signal lobby_updated(snapshot: Dictionary)
 signal match_event_received(event: Dictionary)
@@ -199,6 +200,9 @@ func _drain_host_events() -> void:
     host_rpc_busy = true
     while not host_event_queue.is_empty() and host_authority:
         var event_payload: Dictionary = host_event_queue.pop_front()
+        if str(event_payload.get("kind","")) == "hit" and not _validate_hit_with_combat_math(event_payload):
+            push_warning("BLACK TIDE CombatMath rejected a remote hit before server commit.")
+            continue
         var response: Variant = await _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
         if response == null:
             push_warning("BLACK TIDE authoritative event rejected or unavailable.")
@@ -225,3 +229,46 @@ func close_room() -> void:
     connected = false
     joined = false
     outbound.clear()
+
+func _validate_hit_with_combat_math(event_payload: Dictionary) -> bool:
+    var root := get_node_or_null("/root/BlackTide")
+    if root == null:
+        return false
+    var attacker_id := str(event_payload.get("attacker_id",""))
+    var target_id := str(event_payload.get("target_id",""))
+    var attacker: Node3D
+    var target: Node3D
+    if attacker_id == player_id:
+        attacker = root.get_node_or_null("Player") as Node3D
+    else:
+        attacker = root.get_node_or_null("RemotePlayer_"+attacker_id.left(8)) as Node3D
+    if target_id == player_id:
+        target = root.get_node_or_null("Player") as Node3D
+    else:
+        target = root.get_node_or_null("RemotePlayer_"+target_id.left(8)) as Node3D
+    if not is_instance_valid(attacker) or not is_instance_valid(target):
+        return false
+    var weapon_id := "BT-AR01"
+    if attacker_id == player_id:
+        var local_player := attacker as BlackTidePlayer
+        if is_instance_valid(local_player) and local_player.weapon:
+            weapon_id = str(local_player.weapon.get("weapon_id"))
+    elif attacker is BlackTideRemoteCombatant:
+        weapon_id = str(attacker.get("weapon_id"))
+    var base_damage := 26.0
+    if weapon_id.begins_with("BT-SR"):
+        base_damage = 88.0
+    elif weapon_id.begins_with("BT-SMG"):
+        base_damage = 21.0
+    elif weapon_id.begins_with("BT-LMG"):
+        base_damage = 30.0
+    elif weapon_id.begins_with("BT-SG"):
+        base_damage = 65.0
+    elif weapon_id.begins_with("BT-P"):
+        base_damage = 34.0
+    var distance := attacker.global_position.distance_to(target.global_position)
+    var validated_damage := CombatMath.calculate_damage(base_damage,str(event_payload.get("hitbox","chest")),distance,35.0,150.0,1.0,0.0,0.0)
+    if validated_damage <= 0.0:
+        return false
+    event_payload["host_validated_damage"] = validated_damage
+    return true

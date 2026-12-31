@@ -25,11 +25,18 @@ func _ready() -> void:
 func _detect_platform() -> int:
     var hint := OS.get_environment("BLACK_TIDE_STORE").to_lower()
     match hint:
+        "rustore": return Platform.RUSTORE
         "google_play": return Platform.GOOGLE_PLAY
         "appgallery": return Platform.APPGALLERY
         "samsung": return Platform.SAMSUNG
         "web": return Platform.WEB
-        _: return Platform.RUSTORE
+    if Engine.has_singleton("RuStoreBillingClient"):
+        return Platform.RUSTORE
+    if Engine.has_singleton("GodotGooglePlayBilling"):
+        return Platform.GOOGLE_PLAY
+    if Engine.has_singleton("HMSInAppPurchases"):
+        return Platform.APPGALLERY
+    return Platform.RUSTORE
 
 func platform_name() -> String:
     return ["RuStore","Google Play","AppGallery","Galaxy Store","Web"][platform]

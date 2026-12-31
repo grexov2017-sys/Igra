@@ -120,7 +120,7 @@ func _test_shlyuz_interior_streaming() -> bool:
             for candidate in (building as Node3D).get_children():
                 if candidate is Node3D and candidate.has_meta("interior_generated") and candidate.visible:
                     active_interiors.append(candidate as Node3D)
-                    found_room = found_room or candidate.find_child("RoomPartition_00_1.0", true, false) != null
+                    found_room = found_room or not candidate.find_children("RoomPartition_00_*", "MeshInstance3D", true, false).is_empty()
                     found_stairs = found_stairs or candidate.find_child("StairFlight_00", true, false) != null
         if active_interiors.is_empty() or not found_room or not found_stairs:
             push_error("3D rooms and stair geometry were not generated near " + street_name)

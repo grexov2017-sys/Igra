@@ -3,7 +3,9 @@ extends SceneTree
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const CombatFX = preload("res://scripts/fx/CombatFX.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
-const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
+const WeaponBuilder = preload("res://scripts/weapons/WeaponForge120.gd"
+)
+const AttachmentBuilder = preload("res://scripts/weapons/AttachmentBuilder.gd")
 const Destructible = preload("res://scripts/world/DestructibleSystem.gd")
 const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
 const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
@@ -53,12 +55,30 @@ func _run() -> void:
             quit(1)
             return
         variant_operator.free()
-    var weapon_data: Dictionary = WeaponCatalog.all()[0]
-    var weapon := WeaponBuilder.build(weapon_data, 3)
-    if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette"):
-        push_error("Weapon class-specific art and cosmetic pipeline is incomplete")
+    var all_weapons: Array[Dictionary] = WeaponCatalog.all()
+    if all_weapons.size() != 120:
+        push_error("Weapon catalog must contain exactly 120 models")
         quit(1)
         return
+    var signatures: Dictionary = {}
+    for weapon_data in all_weapons:
+        var forged := WeaponBuilder.build(weapon_data, 3)
+        var signature := str(forged.get_meta("unique_silhouette_signature", ""))
+        if signature.is_empty() or signatures.has(signature) or not forged.has_meta("attachment_socket_transforms"):
+            push_error("Weapon forge produced a duplicate or incomplete model: " + str(weapon_data.get("id", "")))
+            quit(1)
+            return
+        signatures[signature] = true
+        forged.free()
+    var weapon := WeaponBuilder.build(all_weapons[0], 3)
+    var optic := AttachmentBuilder.build_attachment("optic", 7)
+    var muzzle := AttachmentBuilder.build_attachment("muzzle", 4)
+    if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette") or optic.get_child_count() < 3 or muzzle.get_child_count() < 2:
+        push_error("Weapon class-specific art and modular attachment pipeline is incomplete")
+        quit(1)
+        return
+    optic.free()
+    muzzle.free()
     var fx := CombatFX.new()
     root.add_child(fx)
     fx.spawn_impact(Vector3.ZERO, Vector3.UP, "metal")

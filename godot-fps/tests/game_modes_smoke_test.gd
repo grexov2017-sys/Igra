@@ -63,7 +63,7 @@ func _test_free_for_all() -> bool:
     if manager._winner_from_individual_scores({"player_a": 4, "player_b": 4}) != "draw":
         push_error("FFA tied score did not produce a draw")
         return false
-    for index in range(28):
+    for index in range(29):
         manager.record_player_elimination("player_a", "blue")
     if not manager.match_resolved or manager.mode != "training":
         push_error("FFA did not resolve at 30 personal eliminations")
@@ -152,8 +152,8 @@ func _test_demolition_action_state() -> bool:
         push_error("Demolition did not begin a defuse action")
         return false
     manager._process(6.1)
-    if manager.bomb_state != "defused":
-        push_error("Demolition defuse action did not disarm the bomb")
+    if manager.bomb_state != "round_over" or manager.rounds_a != 1:
+        push_error("Demolition defuse action did not win the round")
         return false
     manager.queue_free()
     return true

@@ -53,7 +53,7 @@ Deno.serve(async(req:Request)=>{
   const runId=String(claim.run_id);
   const started=Date.now();
   const deadline=started+durationMs;
-  let ticks=0;
+  let rpcCalls=0;
   let errors=0;
   let lastError="";
 
@@ -62,7 +62,7 @@ Deno.serve(async(req:Request)=>{
       const tickStarted=Date.now();
       try {
         const result=await rpc("bt_server_tick_all",{});
-        if(result?.ok===true) ticks++;
+        if(result?.ok===true) rpcCalls++;
         else {
           errors++;
           lastError="tick_rpc_returned_not_ok";
@@ -84,6 +84,6 @@ Deno.serve(async(req:Request)=>{
   }
 
   const elapsedMs=Date.now()-started;
-  const observedTickRate=elapsedMs>0?Number((ticks/(elapsedMs/1000)).toFixed(2)):0;
-  return json({ok:errors===0,run_id:runId,ticks,errors,elapsed_ms:elapsedMs,target_tick_rate:20,observed_tick_rate:observedTickRate,last_error:lastError},errors===0?200:503);
+  const observedRpcRate=elapsedMs>0?Number((rpcCalls/(elapsedMs/1000)).toFixed(2)):0;
+  return json({ok:errors===0,run_id:runId,rpc_calls:rpcCalls,errors,elapsed_ms:elapsedMs,target_tick_rate:20,observed_rpc_rate:observedRpcRate,last_error:lastError},errors===0?200:503);
 });

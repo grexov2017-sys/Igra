@@ -245,6 +245,7 @@ jobs:
           test -s godot-fps/build/BLACK-TIDE-GooglePlay.aab
           test -s godot-fps/build/web/index.html
           (cd godot-fps/build && zip -qr BLACK-TIDE-Web.zip web)
+          (cd godot-fps/assets/models && zip -qr ../../build/BLACK-TIDE-Generated-GLB.zip generated)
           ls -lh godot-fps/build/*
       - uses: actions/upload-artifact@v4
         with:
@@ -256,6 +257,7 @@ jobs:
             godot-fps/build/BLACK-TIDE-AppGallery.apk
             godot-fps/build/BLACK-TIDE-GalaxyStore.apk
             godot-fps/build/BLACK-TIDE-Web.zip
+            godot-fps/build/BLACK-TIDE-Generated-GLB.zip
             godot-fps/assets/models/generated/manifest.json
           if-no-files-found: error
           retention-days: 14

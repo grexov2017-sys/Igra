@@ -1,0 +1,235 @@
+extends CanvasLayer
+class_name BlackTideProfileOperationsMenu
+
+var panel: PanelContainer
+var body: VBoxContainer
+var active_page := "profile"
+
+func _ready() -> void:
+    layer = 95
+    _build_shell()
+    visible = false
+
+func open_page(page: String) -> void:
+    active_page = page
+    visible = true
+    _refresh()
+
+func _build_shell() -> void:
+    var shade := ColorRect.new()
+    shade.color = Color(0.005, 0.012, 0.022, 0.82)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(shade)
+    panel = PanelContainer.new()
+    panel.anchor_left = 0.08
+    panel.anchor_top = 0.07
+    panel.anchor_right = 0.92
+    panel.anchor_bottom = 0.93
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.025, 0.055, 0.085, 0.98)
+    style.border_color = Color(0.12, 0.58, 0.74, 0.95)
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", style)
+    add_child(panel)
+    var root := VBoxContainer.new()
+    root.add_theme_constant_override("separation", 10)
+    panel.add_child(root)
+    var header := HBoxContainer.new()
+    root.add_child(header)
+    var title := Label.new()
+    title.text = "BLACK TIDE  /  ОПЕРАТИВНЫЙ ЦЕНТР"
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.add_theme_font_size_override("font_size", 22)
+    header.add_child(title)
+    var close := Button.new()
+    close.text = "ЗАКРЫТЬ"
+    close.pressed.connect(func(): visible = false)
+    header.add_child(close)
+    var tabs := HBoxContainer.new()
+    root.add_child(tabs)
+    for entry in [["profile","ПРОФИЛЬ"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
+        var button := Button.new()
+        button.text = entry[1]
+        button.pressed.connect(func(): open_page(str(entry[0])))
+        tabs.add_child(button)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    root.add_child(scroll)
+    body = VBoxContainer.new()
+    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    body.add_theme_constant_override("separation", 9)
+    scroll.add_child(body)
+
+func _refresh() -> void:
+    if not is_instance_valid(body):
+        return
+    for child in body.get_children():
+        child.queue_free()
+    match active_page:
+        "profile": _profile_page()
+        "rating": _rating_page()
+        "contracts": _contracts_page()
+        "events": _events_page()
+        "friends": _friends_page()
+        "equipment": _equipment_page()
+        "store": _store_page()
+        _: _profile_page()
+
+func _progression() -> Node:
+    return get_node_or_null("/root/BlackTide/ProgressionSystem")
+
+func _store() -> Node:
+    return get_node_or_null("/root/BlackTide/StoreSystem")
+
+func _clans() -> Node:
+    return get_node_or_null("/root/BlackTide/ClanAndLeaderboardSystem")
+
+func _label(value: String, size: int = 17) -> void:
+    var label := Label.new()
+    label.text = value
+    label.add_theme_font_size_override("font_size", size)
+    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    body.add_child(label)
+
+func _section(value: String) -> void:
+    _label(value, 20)
+
+func _profile_page() -> void:
+    var progression := _progression()
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if progression == null:
+        _label("Профиль прогресса пока недоступен.")
+        return
+    var stats: Dictionary = progression.stats
+    var kills := int(stats.get("kills", 0))
+    var deaths := int(stats.get("deaths", 0))
+    var wins := int(stats.get("wins", 0))
+    var losses := int(stats.get("losses", 0))
+    var kd := float(kills) / maxf(1.0, float(deaths))
+    var wl := float(wins) / maxf(1.0, float(losses))
+    _section("ОПЕРАТОР  /  BT-01")
+    _label("Профиль: локальный гость  •  ID: " + str(OS.get_unique_id()).substr(0, 12))
+    _label("Уровень %d  •  XP %d  •  Лига: РЕКРУТ" % [int(progression.level), int(progression.xp)])
+    _label("K/D %.2f  •  W/L %.2f  •  Победы %d  •  Поражения %d" % [kd, wl, wins, losses])
+    _label("Убийства %d  •  Смерти %d  •  Хэдшоты %d  •  Матчи %d" % [kills, deaths, int(stats.get("headshots", 0)), wins + losses])
+    if state:
+        _label("Кредиты %d  •  GOLD %d  •  Боевой пропуск %d ур." % [int(state.credits), int(state.gold), int(state.battle_pass_level)])
+    _section("ОРДЕНА И ДОСТИЖЕНИЯ")
+    _label("Первые шаги  •  Победитель  •  Меткий стрелок — будут отмечаться по фактическим событиям матча.")
+    _label("Примечание: профиль хранится локально; серверная статистика и подтверждённые медали ещё не подключены.", 13)
+
+func _rating_page() -> void:
+    _section("СЕЗОННЫЙ РЕЙТИНГ")
+    var clans := _clans()
+    if clans == null or clans.leaderboard.is_empty():
+        _label("Глобальная таблица пока не загружена. Ниже — ваша локальная позиция.")
+    else:
+        var rank := 1
+        for row in clans.leaderboard:
+            _label("%02d  %s  •  %d кубков" % [rank, str(row.get("name", row.get("tag", "ОПЕРАТОР"))), int(row.get("cups", 0))])
+            rank += 1
+    var progression := _progression()
+    var wins := int(progression.stats.get("wins", 0)) if progression else 0
+    var points := wins * 25
+    _label("ВАША ПОЗИЦИЯ  •  BT-01  •  %d очков  •  Лига Рекрут" % points, 18)
+    _label("Текущая таблица локальная. Публичный серверный рейтинг ещё не подключён.", 13)
+
+func _contracts_page() -> void:
+    _section("АКТИВНЫЕ КОНТРАКТЫ")
+    var progression := _progression()
+    if progression == null:
+        _label("Система контрактов недоступна.")
+        return
+    for contract in progression.get_contracts():
+        var row := VBoxContainer.new()
+        body.add_child(row)
+        var title := Label.new()
+        title.text = str(contract.title)
+        row.add_child(title)
+        var progress := ProgressBar.new()
+        progress.max_value = int(contract.target)
+        progress.value = int(contract.progress)
+        row.add_child(progress)
+        var action := Button.new()
+        action.text = "ПОЛУЧЕНО" if bool(contract.claimed) else ("ЗАБРАТЬ " + str(contract.reward) + " CREDITS" if int(contract.progress) >= int(contract.target) else "%d / %d" % [int(contract.progress), int(contract.target)])
+        action.disabled = bool(contract.claimed) or int(contract.progress) < int(contract.target)
+        action.pressed.connect(func():
+            progression.claim_contract(str(contract.id))
+            _refresh()
+        )
+        row.add_child(action)
+
+func _events_page() -> void:
+    _section("ОПЕРАЦИИ И СОБЫТИЯ")
+    for event in [
+        ["ЗИМНИЙ ШТУРМ ШЛЮЗА", "PvE-рейд, лут и эвакуация. Событие запланировано для сезонного обновления."],
+        ["НОЧНАЯ ОХОТА", "Ночной режим, ограниченная видимость и дополнительные контракты."],
+        ["КЛАНОВЫЕ ВОЙНЫ", "Соревнование кланов за сезонные очки; требуется серверная таблица."],
+        ["ОПЕРАЦИЯ: СЕВЕР", "Сюжетная цепочка на арктической станции."]
+    ]:
+        _section(str(event[0]))
+        _label(str(event[1]), 14)
+
+func _friends_page() -> void:
+    _section("ОТРЯД И КЛАН")
+    var clans := _clans()
+    if clans == null:
+        _label("Клановая система недоступна.")
+        return
+    if clans.clan.is_empty():
+        _label("Вы пока не состоите в клане.")
+        var create := Button.new()
+        create.text = "СОЗДАТЬ КЛАН [BT]"
+        create.pressed.connect(func():
+            clans.create_clan("BT", "shield", "BT-01")
+            _refresh()
+        )
+        body.add_child(create)
+    else:
+        _label("Клан [%s]  •  Кубки %d" % [str(clans.clan.get("tag", "BT")), int(clans.clan.get("cups", 0))])
+        _label("Участники: %d / 50" % clans.clan.get("members", []).size())
+        for member in clans.clan.get("members", []):
+            _label("• %s  /  %s" % [str(member.get("id", "—")), str(member.get("role", "fighter"))], 14)
+    _label("Приглашения друзей и синхронизация клана с сервером требуют готового backend.", 13)
+
+func _equipment_page() -> void:
+    _section("ЭКИПИРОВКА ОПЕРАТОРА")
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state == null:
+        _label("Инвентарь недоступен.")
+        return
+    for kind in ["weapons", "masks", "gloves", "skins"]:
+        var items: Array = state.inventory.get(kind, [])
+        _label("%s  •  %d предметов" % [kind.to_upper(), items.size()])
+        for item in items:
+            _label("   " + str(item), 13)
+    _label("Выбор визуальной экипировки доступен в 3D-лобби. Серверная синхронизация инвентаря не подключена.", 13)
+
+func _store_page() -> void:
+    _section("БАНК И КЕЙСЫ")
+    var store := _store()
+    if store == null:
+        _label("Магазин недоступен.")
+        return
+    _label("CREDITS  %d     GOLD  %d" % [int(store.credits), int(store.gold)], 20)
+    var case_button := Button.new()
+    case_button.text = "ОТКРЫТЬ ТАКТИЧЕСКИЙ КЕЙС — 500 CREDITS"
+    case_button.pressed.connect(func():
+        var result: Dictionary = store.open_case(500)
+        var reward: Dictionary = result.get("reward", {})
+        case_button.text = "ВЫПАЛО: %s  •  +%d CREDITS  +%d GOLD" % [str(reward.get("rarity", "—")).to_upper(), int(reward.get("credits", 0)), int(reward.get("gold", 0))] if result.get("ok", false) else "НЕДОСТАТОЧНО CREDITS"
+    )
+    body.add_child(case_button)
+    var item_button := Button.new()
+    item_button.text = "КУПИТЬ КОСМЕТИЧЕСКИЙ НАБОР — 900 CREDITS"
+    item_button.pressed.connect(func():
+        if store.purchase("cosmetic_bundle_bt01", 900):
+            item_button.text = "НАБОР ДОБАВЛЕН В ИНВЕНТАРЬ"
+            item_button.disabled = true
+        else:
+            item_button.text = "ПОКУПКА НЕДОСТУПНА"
+    )
+    body.add_child(item_button)
+    _label("Платежи реальными деньгами не подключены: покупки здесь только за внутриигровую валюту.", 13)

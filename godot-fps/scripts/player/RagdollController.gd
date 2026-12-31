@@ -167,6 +167,28 @@ func activate(impulse: Vector3 = Vector3.ZERO, world_position: Vector3 = Vector3
         physical.linear_velocity = physical.linear_velocity.limit_length(22.0)
         physical.angular_velocity = physical.angular_velocity.limit_length(12.0)
 
+func _physics_process(_delta: float) -> void:
+    if not active:
+        return
+    var origin := skeleton.global_position if is_instance_valid(skeleton) else Vector3.ZERO
+    for physical in physical_bones:
+        if not is_instance_valid(physical):
+            continue
+        if not physical.global_position.is_finite():
+            physical.global_position = origin + Vector3.UP * 0.65
+        else:
+            var offset := physical.global_position - origin
+            if offset.length() > 60.0:
+                physical.global_position = origin + offset.normalized() * 60.0
+        if not physical.linear_velocity.is_finite():
+            physical.linear_velocity = Vector3.ZERO
+        elif physical.linear_velocity.length() > 20.0:
+            physical.linear_velocity = physical.linear_velocity.limit_length(20.0)
+        if not physical.angular_velocity.is_finite():
+            physical.angular_velocity = Vector3.ZERO
+        elif physical.angular_velocity.length() > 10.0:
+            physical.angular_velocity = physical.angular_velocity.limit_length(10.0)
+
 func reset_simulation() -> void:
     if is_instance_valid(simulator):
         simulator.physical_bones_stop_simulation()

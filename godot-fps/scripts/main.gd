@@ -530,9 +530,9 @@ func _on_authoritative_match_snapshot(state: Dictionary) -> void:
         local_player.armor = float(self_state.get("armor",local_player.armor))
         local_player.is_eliminated = local_player.health <= 0.0
         if is_instance_valid(local_player.weapon):
-            local_player.weapon.ammo = int(self_state.get("ammo_in_mag",local_player.weapon.ammo))
-            local_player.weapon.reserve = int(self_state.get("reserve_ammo",local_player.weapon.reserve))
-            local_player.weapon.ammo_changed.emit(local_player.weapon.ammo,local_player.weapon.reserve)
+            local_player.weapon.set("ammo",int(self_state.get("ammo_in_mag",int(local_player.weapon.get("ammo")))))
+            local_player.weapon.set("reserve",int(self_state.get("reserve_ammo",int(local_player.weapon.get("reserve")))))
+            local_player.weapon.emit_signal("ammo_changed",int(local_player.weapon.get("ammo")),int(local_player.weapon.get("reserve")))
     var roster: Variant = state.get("players",[])
     if roster is Array:
         for item in roster:

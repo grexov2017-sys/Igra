@@ -47,6 +47,21 @@ func _run() -> void:
         push_error("Compact navigation is missing one or more primary sections")
         quit(1)
         return
+    if lobby.selected_map_id != "harbor" or lobby.selected_mode != "team_deathmatch":
+        push_error("First-play defaults must use a fast arena and an accessible team mode")
+        quit(1)
+        return
+    lobby.set_network_status(false)
+    if not str(lobby.network_status_label.text).contains("OFFLINE"):
+        push_error("Offline status is not shown truthfully")
+        quit(1)
+        return
+    lobby.set_network_status(true)
+    if not str(lobby.network_status_label.text).contains("ONLINE"):
+        push_error("Online status indicator did not update")
+        quit(1)
+        return
+    lobby.set_network_status(false)
     var primary_style := battle_button.get_theme_stylebox("normal") as StyleBoxFlat
     if primary_style == null or primary_style.bg_color == Color("#777777"):
         push_error("Primary battle action has no branded high-contrast style")

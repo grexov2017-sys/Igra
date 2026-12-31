@@ -50,7 +50,7 @@ func _initialize() -> void:
         progression_samples.append(ItemProgression.profile(str(outfit_item.id),"outfit",7))
     for streak_item in KillstreakSystem.DEFINITIONS:
         progression_samples.append(ItemProgression.profile(str(streak_item.id),"killstreak",7))
-    assert(progression_samples.size()==164,"Every weapon, mask, glove, outfit and killstreak must have a seven-level profile")
+    assert(progression_samples.size()==204,"Every weapon, mask, glove, outfit and killstreak must have a seven-level profile")
     for profile in progression_samples:
         var effect: Dictionary = profile.get("effect",{})
         assert(int(profile.get("level",0))==7,"Maximum item level must be seven")

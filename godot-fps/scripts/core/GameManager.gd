@@ -93,6 +93,16 @@ func interact_bomb() -> String:
     return "Действие недоступно"
 func select_bomb_site(site: String) -> void:
     bomb_site="B" if site.to_upper()=="B" else "A"
+
+func apply_remote_bomb_event(kind: String, site: String, remaining_seconds: int = 35) -> void:
+    bomb_site = "B" if site.to_upper()=="B" else "A"
+    if kind == "bomb_plant":
+        bomb_state = "planted"
+        bomb_seconds = remaining_seconds
+    elif kind == "bomb_defuse":
+        bomb_state = "defused"
+        bomb_seconds = 0.0
+    bomb_state_changed.emit(bomb_state,int(bomb_seconds))
 func _tick() -> void:
     seconds=maxi(0,seconds-1)
     time_changed.emit(seconds)

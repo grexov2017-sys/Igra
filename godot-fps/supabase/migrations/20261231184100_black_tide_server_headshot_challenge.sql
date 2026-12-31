@@ -129,8 +129,7 @@ begin
  v_response:=coalesce(v_response,'{}'::jsonb)||jsonb_build_object('event_id',p_event_id,'client_seq',p_client_seq,'duplicate',false);
  update public.black_tide_match_commands set response=v_response where match_id=p_match_id and user_id=v_uid and event_id=p_event_id;
  return v_response;
-end;$function$
-
+end;$function$;
 
 CREATE OR REPLACE FUNCTION private.bt_battle_pass_headshot_progress()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''

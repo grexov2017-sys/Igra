@@ -276,7 +276,7 @@ func _run_turret(turret: Node3D, head: Node3D, ammo: Dictionary) -> void:
         var target: Node3D = _nearest_bot(turret.global_position,35.0)
         if target:
             head.look_at(target.global_position + Vector3.UP,Vector3.UP)
-            target.call("apply_damage",18.0*streak_damage_multiplier)
+            _apply_streak_damage(target,18.0)
             ammo.count = int(ammo.count)-1
             _effect_node(turret,head.global_position + Vector3(0,0,-0.7),Color(1.0,0.55,0.15),0.15)
         await get_tree().create_timer(0.24).timeout
@@ -347,7 +347,7 @@ func _run_cerberus(robot: Node3D) -> void:
         var target: Node3D = _nearest_bot(robot.global_position,30.0)
         if target:
             robot.look_at(target.global_position,Vector3.UP)
-            target.call("apply_damage",20.0*streak_damage_multiplier)
+            _apply_streak_damage(target,20.0)
         await get_tree().create_timer(1.0).timeout
         remaining -= 1.0
     if is_instance_valid(robot): robot.queue_free()
@@ -384,7 +384,7 @@ func _run_shark(helicopter: Node3D, rotor: Node3D) -> void:
         rotor.rotate_y(1.8)
         var target: Node3D = _nearest_bot(helicopter.global_position,55.0)
         if target:
-            target.call("apply_damage",12.0*streak_damage_multiplier)
+            _apply_streak_damage(target,12.0)
         await get_tree().create_timer(1.0).timeout
         remaining -= 1.0
     if is_instance_valid(helicopter): helicopter.queue_free()
@@ -434,10 +434,18 @@ func _activate_apogee() -> void:
         manager.call("_finish_round","blue")
     streak_activated.emit("apogee","АПОГЕЙ: сектор очищен, раунд выигран")
 
+func _apply_streak_damage(target: Node3D, base_damage: float) -> void:
+    if not is_instance_valid(target) or not target.has_method("apply_damage"):
+        return
+    target.call("apply_damage",base_damage*streak_damage_multiplier)
+    var effects := get_node_or_null("/root/BlackTide/ItemEffectRuntime")
+    if effects and not active_streak_profile.is_empty():
+        effects.call("try_apply",target,active_streak_profile)
+
 func _damage_radius(center: Vector3, radius: float, damage: float) -> void:
     for bot in _bots():
         if bot.global_position.distance_to(center) <= radius:
-            bot.call("apply_damage",damage*streak_damage_multiplier)
+            _apply_streak_damage(bot,damage)
             var effects := get_node_or_null("/root/BlackTide/ItemEffectRuntime")
             if effects and not active_streak_profile.is_empty():
                 effects.call("try_apply",bot,active_streak_profile)

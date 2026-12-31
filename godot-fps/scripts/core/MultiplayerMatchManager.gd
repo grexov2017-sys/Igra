@@ -260,7 +260,7 @@ func _validate_hit_with_combat_math(event_payload: Dictionary) -> bool:
         base_damage = 88.0
     elif weapon_id.begins_with("BT-SMG"):
         base_damage = 21.0
-    elif weapon_id.begins_with("BT-LMG"):
+    elif weapon_id.begins_with("BT-MG"):
         base_damage = 30.0
     elif weapon_id.begins_with("BT-SG"):
         base_damage = 65.0

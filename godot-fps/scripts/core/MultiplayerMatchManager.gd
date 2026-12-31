@@ -224,11 +224,17 @@ func team_slots(team: String) -> int:
     return max(0, MAX_TEAM_SIZE - members.size())
 
 func close_room() -> void:
-    if connected:
+    if connected or socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:
         socket.close()
     connected = false
     joined = false
     outbound.clear()
+    host_event_queue.clear()
+    host_rpc_busy = false
+    match_uuid = ""
+    room_id = ""
+    room_code = ""
+    host_authority = false
 
 func _validate_hit_with_combat_math(event_payload: Dictionary) -> bool:
     var root := get_node_or_null("/root/BlackTide")

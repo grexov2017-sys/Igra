@@ -63,6 +63,57 @@ async function verifyRuStore(productId: string, invoiceId: string, userId: strin
   if(receiptId.length<8) throw new Error("rustore_purchase_id_missing");
   return {receiptId};
 }
+let huaweiAccessCache: {token:string;expiresAt:number}|null=null;
+async function huaweiAccessToken(): Promise<string> {
+  if(huaweiAccessCache && huaweiAccessCache.expiresAt>Date.now()+60000) return huaweiAccessCache.token;
+  const clientId=Deno.env.get("HUAWEI_CLIENT_ID")??"";
+  const clientSecret=Deno.env.get("HUAWEI_CLIENT_SECRET")??"";
+  if(!clientId||!clientSecret) throw new Error("huawei_appgallery_credentials_not_configured");
+  const response=await fetch("https://oauth-login.cloud.huawei.com/oauth2/v3/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"client_credentials",client_id:clientId,client_secret:clientSecret})});
+  const data=await response.json();
+  if(!response.ok||!data.access_token) throw new Error("huawei_appgallery_oauth_failed");
+  const token=String(data.access_token);
+  huaweiAccessCache={token,expiresAt:Date.now()+Math.max(60,Number(data.expires_in??3600))*1000};
+  return token;
+}
+async function verifyHuaweiSignature(content:string,signature:string,configuredKey:string):Promise<boolean>{
+  const pem=configuredKey.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s/g,"");
+  if(!pem||!signature||!content) return false;
+  const keyBytes=Uint8Array.from(atob(pem),ch=>ch.charCodeAt(0));
+  const signatureBytes=Uint8Array.from(atob(signature),ch=>ch.charCodeAt(0));
+  const key=await crypto.subtle.importKey("spki",keyBytes,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  return await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signatureBytes,enc(content));
+}
+async function verifyHuawei(productId:string,purchaseToken:string):Promise<{receiptId:string;purchaseToken:string;accessToken:string;rootUrl:string}>{
+  const appId=Deno.env.get("HUAWEI_APP_ID")??"";
+  const publicKey=Deno.env.get("HUAWEI_IAP_PUBLIC_KEY")??"";
+  const rootUrl=(Deno.env.get("HUAWEI_IAP_ROOT_URL")??"https://orders-dre.iap.hicloud.com").replace(/\\/$/,"");
+  const allowedRoots=["https://orders-drcn.iap.hicloud.com","https://orders-dre.iap.hicloud.com","https://orders-dra.iap.hicloud.com","https://orders-drru.iap.hicloud.com","https://orders-at-dre.iap.dbankcloud.com"];
+  if(!appId||!publicKey||!allowedRoots.includes(rootUrl)||purchaseToken.length<16) throw new Error("huawei_appgallery_verification_config_or_token_missing");
+  const accessToken=await huaweiAccessToken();
+  const authorization="Basic "+btoa("APPAT:"+accessToken);
+  const response=await fetch(rootUrl+"/applications/purchases/tokens/verify",{method:"POST",headers:{Authorization:authorization,"Content-Type":"application/json; charset=UTF-8",Accept:"application/json"},body:JSON.stringify({purchaseToken,productId})});
+  const result=await response.json();
+  if(!response.ok||String(result.responseCode)!=="0") throw new Error("huawei_purchase_token_not_verified");
+  const signedData=String(result.purchaseTokenData??"");
+  const signature=String(result.dataSignature??"");
+  if(!await verifyHuaweiSignature(signedData,signature,publicKey)) throw new Error("huawei_purchase_signature_invalid");
+  const purchase=JSON.parse(signedData);
+  const returnedAppId=String(purchase.applicationIdString??purchase.applicationId??"");
+  if(returnedAppId!==appId) throw new Error("huawei_application_mismatch");
+  if(String(purchase.productId??"")!==productId||String(purchase.purchaseToken??"")!==purchaseToken) throw new Error("huawei_product_or_token_mismatch");
+  if(Number(purchase.purchaseState)!==0||Number(purchase.kind)!==0) throw new Error("huawei_purchase_not_completed_or_not_consumable");
+  if(purchase.purchaseType!==undefined) throw new Error("huawei_sandbox_or_promotional_purchase_rejected");
+  const receiptId=String(purchase.orderId??"");
+  if(receiptId.length<8) throw new Error("huawei_order_id_missing");
+  return {receiptId,purchaseToken,accessToken,rootUrl};
+}
+async function confirmHuawei(purchaseToken:string,productId:string,accessToken:string,rootUrl:string):Promise<boolean>{
+  const response=await fetch(rootUrl+"/applications/v2/purchases/confirm",{method:"POST",headers:{Authorization:"Basic "+btoa("APPAT:"+accessToken),"Content-Type":"application/json; charset=UTF-8",Accept:"application/json"},body:JSON.stringify({purchaseToken,productId})});
+  const result=await response.json();
+  return response.ok&&["0","9"].includes(String(result.responseCode??"0"));
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return json({error:"method_not_allowed"},405);
@@ -82,6 +133,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     let receiptId="";
     let googleAck: {ackUrl:string;ackToken:string}|null=null;
+    let huaweiAck: {purchaseToken:string;accessToken:string;rootUrl:string}|null=null;
     if(platform==="Google Play") {
       const verified=await verifyGoogle(productId,String(body.purchase_token??""));
       receiptId=verified.receiptId;
@@ -89,6 +141,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     } else if(platform==="RuStore") {
       const verified=await verifyRuStore(productId,String(body.invoice_id??body.purchase_id??""),data.user.id);
       receiptId=verified.receiptId;
+    } else if(platform==="AppGallery"||platform==="Huawei AppGallery") {
+      const verified=await verifyHuawei(productId,String(body.purchase_token??""));
+      receiptId=verified.receiptId;
+      huaweiAck={purchaseToken:verified.purchaseToken,accessToken:verified.accessToken,rootUrl:verified.rootUrl};
     } else {
       return json({error:"platform_server_verification_not_configured"},501);
     }
@@ -96,6 +152,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const {data:wallet,error:walletError}=await admin.rpc("bt_iap_apply_verified",{p_user_id:data.user.id,p_platform:platform,p_purchase_id:receiptId,p_product_id:productId});
     if(walletError||!wallet||wallet.ok!==true) return json({error:"atomic_wallet_grant_failed"},409);
     let acknowledged=true;
+    if(huaweiAck) {
+      acknowledged=await confirmHuawei(huaweiAck.purchaseToken,productId,huaweiAck.accessToken,huaweiAck.rootUrl);
+    }
     if(googleAck) {
       const ack=await fetch(googleAck.ackUrl,{method:"POST",headers:{Authorization:"Bearer "+googleAck.ackToken,"Content-Type":"application/json"},body:"{}"});
       acknowledged=ack.ok||ack.status===409;

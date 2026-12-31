@@ -31,10 +31,11 @@ func _run() -> void:
     for i in range(building_features.size()):
         var building := Node3D.new()
         building.name = "Building_%03d" % i
-        building.position = Vector3(12.0,0,0) if i == 0 else Vector3(180.0 + float(i)*90.0,0,0)
+        building.position = Vector3.ZERO
         city.add_child(building)
         var props: Dictionary = building_features[i].get("properties",{})
-        var footprint := PackedVector2Array([Vector2(-9,-7),Vector2(9,-7),Vector2(9,7),Vector2(-9,7)])
+        var base_x := 12.0 if i == 0 else 180.0 + float(i)*90.0
+        var footprint := PackedVector2Array([Vector2(base_x-9,-7),Vector2(base_x+9,-7),Vector2(base_x+9,7),Vector2(base_x-9,7)])
         streamer.register_building(building,footprint,12.0,props)
     if streamer.registered_count() != 649:
         push_error("Not every Shlyuz building was registered for interior streaming")

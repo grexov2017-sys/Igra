@@ -3,6 +3,11 @@ class_name BlackTideClanSystem
 signal clan_changed(clan: Dictionary)
 var clan := {}
 var leaderboard: Array[Dictionary] = []
+var cloud_url := ""
+var cloud_key := ""
+var cloud_token := ""
+var cloud_http: HTTPRequest
+signal cloud_error(message: String)
 const SAVE_PATH := "user://black_tide_clans.json"
 func _ready() -> void:
     load_local()
@@ -41,3 +46,101 @@ func load_local() -> void:
     if parsed is Dictionary:
         clan = parsed.get("clan",{})
         leaderboard = parsed.get("leaderboard",[])
+
+func configure_cloud(project_url: String, publishable_key: String, access_token: String) -> void:
+    cloud_url = project_url.trim_suffix("/")
+    cloud_key = publishable_key
+    cloud_token = access_token
+    if cloud_http == null:
+        cloud_http = HTTPRequest.new()
+        add_child(cloud_http)
+    fetch_top100()
+
+func _cloud_request(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}) -> Variant:
+    if cloud_http == null or cloud_token.is_empty():
+        return null
+    var headers := PackedStringArray(["apikey: "+cloud_key,"Authorization: Bearer "+cloud_token,"Content-Type: application/json"])
+    var request_body := "" if method == HTTPClient.METHOD_GET else JSON.stringify(body)
+    var error_code := cloud_http.request(cloud_url+path,headers,method,request_body)
+    if error_code != OK:
+        return null
+    var response: Array = await cloud_http.request_completed
+    if response[1] < 200 or response[1] >= 300:
+        cloud_error.emit("Supabase HTTP "+str(response[1]))
+        return null
+    var raw := response[3].get_string_from_utf8()
+    return JSON.parse_string(raw) if not raw.is_empty() else {}
+
+func create_clan_cloud(name: String, tag: String, emblem: String) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_create_clan",HTTPClient.METHOD_POST,{"p_name":name,"p_tag":tag,"p_emblem":emblem})
+    if result == null or str(result).is_empty():
+        return false
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clans?select=id,name,tag,emblem,cups&id=eq."+str(result))
+    if rows is Array and not rows.is_empty():
+        clan = rows[0]
+        clan_changed.emit(clan.duplicate(true))
+        save_local()
+        return true
+    return false
+
+func search_clans_cloud(search_text: String = "") -> Array[Dictionary]:
+    var filter := "&or=(name.ilike.*"+search_text.uri_encode()+"*,tag.ilike.*"+search_text.uri_encode()+"*)" if not search_text.strip_edges().is_empty() else ""
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clans?select=id,name,tag,emblem,cups&order=cups.desc&limit=50"+filter)
+    var result: Array[Dictionary] = []
+    if rows is Array:
+        for row in rows:
+            if row is Dictionary:
+                result.append(row)
+    return result
+
+func join_clan_cloud(clan_id: String) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_join_clan",HTTPClient.METHOD_POST,{"p_clan_id":clan_id})
+    if result == null or not bool(result):
+        return false
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clans?select=id,name,tag,emblem,cups&id=eq."+clan_id.uri_encode())
+    if rows is Array and not rows.is_empty():
+        clan = rows[0]
+        clan_changed.emit(clan.duplicate(true))
+        save_local()
+        return true
+    return false
+
+func add_friend_cloud(player_id_value: String) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_add_friend",HTTPClient.METHOD_POST,{"p_player_id":player_id_value})
+    return result != null and bool(result)
+
+func fetch_top100() -> Array[Dictionary]:
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_leaderboard?select=player_id,display_name,cups,wins,kills&order=cups.desc,wins.desc,kills.desc&limit=100")
+    if rows is Array:
+        var remote: Array[Dictionary] = []
+        for row in rows:
+            if row is Dictionary:
+                remote.append(row)
+        if not remote.is_empty():
+            set_global_leaderboard(remote)
+            save_local()
+    return leaderboard.duplicate(true)
+
+func send_clan_message(message: String) -> bool:
+    var clan_id := str(clan.get("id",""))
+    var clean := message.strip_edges()
+    if clan_id.is_empty() or clean.is_empty() or clean.length()>500:
+        return false
+    var result: Variant = await _cloud_request("/rest/v1/black_tide_clan_chat",HTTPClient.METHOD_POST,{"clan_id":clan_id,"body":clean})
+    return result != null
+
+func fetch_clan_messages() -> Array[Dictionary]:
+    var clan_id := str(clan.get("id",""))
+    if clan_id.is_empty():
+        return []
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clan_chat?select=id,user_id,body,created_at&clan_id=eq."+clan_id.uri_encode()+"&order=created_at.desc&limit=50")
+    var result: Array[Dictionary] = []
+    if rows is Array:
+        for row in rows:
+            if row is Dictionary:
+                result.append(row)
+    return result
+
+func invite_to_squad(multiplayer_node: Node, target_player_id: String) -> void:
+    if is_instance_valid(multiplayer_node) and multiplayer_node.has_method("publish"):
+        multiplayer_node.call("publish","squad_invite",{"target_player_id":target_player_id})

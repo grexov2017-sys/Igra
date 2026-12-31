@@ -16,6 +16,7 @@ var pinch_distance := 0.0
 var weapon_model: Node3D
 var title_label: Label
 var stats_label: Label
+var rarity_panel: PanelContainer
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
@@ -63,6 +64,7 @@ func _build() -> void:
     fill.omni_range = 6
     viewport.add_child(fill)
     var panel := PanelContainer.new()
+    rarity_panel = panel
     panel.anchor_top = 1.0
     panel.anchor_right = 1.0
     panel.anchor_bottom = 1.0
@@ -127,6 +129,7 @@ func show_weapon(weapon_id: String) -> void:
     pivot.add_child(weapon_model)
     title_label.text = str(data.get("name", weapon_id))
     stats_label.text = "УРОН %d   RPM %d   ТОЧНОСТЬ %d   МОБИЛЬНОСТЬ %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("mobility", 0))]
+    ThemeHelper.apply_rarity_card(rarity_panel, str(data.get("rarity", "Обычное")))
     weapon_selected.emit(weapon_id)
 
 func _procedural_weapon() -> Node3D:

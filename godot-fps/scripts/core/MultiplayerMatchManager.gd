@@ -22,6 +22,8 @@ var match_uuid := ""
 var host_authority := false
 var http: HTTPRequest
 var public_key := ""
+var host_event_queue: Array[Dictionary] = []
+var host_rpc_busy := false
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
@@ -78,6 +80,8 @@ func _connect_room() -> void:
         offline_fallback.emit()
 
 func _process(delta: float) -> void:
+    if host_authority and not host_rpc_busy and not host_event_queue.is_empty():
+        _drain_host_events()
     socket.poll()
     var state: int = socket.get_ready_state()
     if state == WebSocketPeer.STATE_OPEN:
@@ -181,7 +185,18 @@ func publish_transform(position: Vector3, yaw: float) -> void:
 func _submit_host_event(event_payload: Dictionary) -> void:
     if not host_authority or match_uuid.is_empty():
         return
-    _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
+    host_event_queue.append(event_payload.duplicate(true))
+
+func _drain_host_events() -> void:
+    if host_rpc_busy or host_event_queue.is_empty():
+        return
+    host_rpc_busy = true
+    while not host_event_queue.is_empty() and host_authority:
+        var event_payload: Dictionary = host_event_queue.pop_front()
+        var response: Variant = await _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
+        if response == null:
+            push_warning("BLACK TIDE authoritative event rejected or unavailable.")
+    host_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
     publish("shot", {"origin": [origin.x, origin.y, origin.z], "direction": [direction.x, direction.y, direction.z], "weapon": weapon})

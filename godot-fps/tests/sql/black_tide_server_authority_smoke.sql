@@ -18,6 +18,9 @@ DECLARE
   v_count integer;
   v_distinct integer;
   v_min_distance numeric;
+  v_first_position jsonb;
+  v_second_position jsonb;
+  v_player_collision_clear boolean;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   SELECT id,'authenticated','authenticated','bt-rpc-'||i||'@example.invalid','',clock_timestamp(),
@@ -54,6 +57,16 @@ BEGIN
   JOIN public.black_tide_match_players b ON a.match_id=b.match_id AND a.user_id<b.user_id
   WHERE a.match_id=v_match_id;
   IF v_min_distance<0.84 THEN RAISE EXCEPTION 'Player capsules overlap: minimum horizontal distance %',v_min_distance; END IF;
+  SELECT position INTO v_first_position FROM public.black_tide_match_players WHERE match_id=v_match_id AND user_id=v_ids[1];
+  SELECT position INTO v_second_position FROM public.black_tide_match_players WHERE match_id=v_match_id AND user_id=v_ids[2];
+  v_player_collision_clear:=private.bt_player_capsules_clear(v_match_id,v_ids[1],v_first_position,v_second_position,0.42,1.8);
+  IF v_player_collision_clear THEN RAISE EXCEPTION 'Swept player capsule accepted a path ending inside another player'; END IF;
+  IF private.bt_capsule_path_clear('harbor','[-30,2,-83]'::jsonb,'[0,2,-83]'::jsonb,0.42,1.8) THEN
+    RAISE EXCEPTION 'Swept player capsule crossed a static harbor obstacle';
+  END IF;
+  IF NOT private.bt_capsule_path_clear('harbor','[-60,2,-35]'::jsonb,'[-50,2,-35]'::jsonb,0.42,1.8) THEN
+    RAISE EXCEPTION 'Clear harbor corridor was incorrectly blocked';
+  END IF;
   IF EXISTS(SELECT 1 FROM public.black_tide_match_players p WHERE p.match_id=v_match_id
     AND NOT private.bt_capsule_path_clear('harbor',p.position,p.position,0.42,1.8)) THEN
     RAISE EXCEPTION 'A player was placed inside static map geometry';

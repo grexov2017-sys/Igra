@@ -385,7 +385,7 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             if target_id == local_uid:
                 var local_player := get_node_or_null("Player") as BlackTidePlayer
                 if local_player:
-                    local_player.apply_server_damage(float(result.get("damage",0.0)))
+                    local_player.apply_server_damage(float(result.get("damage",0.0)),float(result.get("armor_damage",0.0)))
             elif remote_players.has(target_id):
                 var remote_target: BlackTideRemoteCombatant = remote_players[target_id]
                 remote_target.apply_server_result(result)

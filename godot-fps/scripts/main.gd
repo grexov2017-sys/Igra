@@ -638,13 +638,30 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 if not affected_value is Dictionary:
                     continue
                 var affected_id := str(affected_value.get("user_id",""))
+                var effect_kind := str(affected_value.get("effect",""))
+                var effect_until := float(affected_value.get("until",0.0))
+                var effect_remaining_ms := maxi(0,roundi((effect_until-Time.get_unix_time_from_system())*1000.0))
                 if affected_id == local_uid:
                     var local_blast_target := get_node_or_null("Player") as BlackTidePlayer
                     if is_instance_valid(local_blast_target):
                         local_blast_target.apply_server_damage(float(affected_value.get("damage",0.0)),float(affected_value.get("armor_damage",0.0)))
+                        if effect_kind == "cryo":
+                            local_blast_target.set_meta("cryo_slow_until",Time.get_ticks_msec()+effect_remaining_ms)
+                        elif effect_kind == "flash" and effect_remaining_ms > 0:
+                            var flash_overlay := ColorRect.new()
+                            flash_overlay.color = Color(1,1,1,0.92)
+                            flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+                            get_tree().root.add_child(flash_overlay)
+                            var flash_tween := flash_overlay.create_tween()
+                            flash_tween.tween_property(flash_overlay,"color:a",0.0,float(effect_remaining_ms)/1000.0)
+                            flash_tween.tween_callback(flash_overlay.queue_free)
                 elif remote_players.has(affected_id):
                     var remote_blast_target: BlackTideRemoteCombatant = remote_players[affected_id]
                     remote_blast_target.apply_server_result({"damage":affected_value.get("damage",0.0),"armor_damage":affected_value.get("armor_damage",0.0),"killed":affected_value.get("killed",false)})
+                    if effect_kind == "cryo":
+                        remote_blast_target.set_meta("cryo_slow_until",Time.get_ticks_msec()+effect_remaining_ms)
+                    elif effect_kind == "flash":
+                        remote_blast_target.set_meta("flash_blind_until",Time.get_ticks_msec()+effect_remaining_ms)
     elif source_kind == "destructible":
         var destructible_system := get_node_or_null("DestructibleSystem")
         if destructible_system and destructible_system.has_method("apply_authoritative_state"):

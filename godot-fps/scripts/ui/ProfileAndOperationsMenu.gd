@@ -210,17 +210,19 @@ func _store_page() -> void:
     if store == null:
         _label("Магазин недоступен.")
         return
+    var progression := _progression()
+    var wallet: Dictionary = progression.wallet if progression else {}
     _label("CREDITS  %d     GOLD  %d" % [int(store.credits), int(store.gold)], 20)
-    var case_button := Button.new()
-    case_button.text = "ОТКРЫТЬ ТАКТИЧЕСКИЙ КЕЙС — 500 CREDITS"
-    case_button.pressed.connect(func():
-        var result: Dictionary = store.open_case(500)
-        var reward: Dictionary = result.get("reward", {})
-        case_button.text = "ВЫПАЛО: %s  •  +%d CREDITS  +%d GOLD" % [str(reward.get("rarity", "—")).to_upper(), int(reward.get("credits", 0)), int(reward.get("gold", 0))] if result.get("ok", false) else "НЕДОСТАТОЧНО CREDITS"
-    )
-    body.add_child(case_button)
+    _label("КЛЮЧИ  %d     ЖЕТОНЫ СОБЫТИЙ  %d" % [int(wallet.get("case_keys", 0)), int(wallet.get("event_tokens", 0))], 16)
+    _section("КЕЙСЫ")
+    for item in [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]]:
+        var case_button := Button.new()
+        case_button.text = "%s  •  %d CREDITS" % [str(item[0]), int(item[1])]
+        case_button.pressed.connect(_open_case.bind(store, int(item[1]), case_button, str(item[0])))
+        body.add_child(case_button)
+    _section("СПЕЦПРЕДЛОЖЕНИЯ")
     var item_button := Button.new()
-    item_button.text = "КУПИТЬ КОСМЕТИЧЕСКИЙ НАБОР — 900 CREDITS"
+    item_button.text = "КОСМЕТИЧЕСКИЙ НАБОР BT-01  •  900 CREDITS"
     item_button.pressed.connect(func():
         if store.purchase("cosmetic_bundle_bt01", 900):
             item_button.text = "НАБОР ДОБАВЛЕН В ИНВЕНТАРЬ"
@@ -229,8 +231,15 @@ func _store_page() -> void:
             item_button.text = "ПОКУПКА НЕДОСТУПНА"
     )
     body.add_child(item_button)
-    _label("Платежи реальными деньгами не подключены: покупки здесь только за внутриигровую валюту.", 13)
+    _label("Копилка и реальные платежи требуют серверного кошелька и нативных SDK площадок. Здесь покупки только за тестовую игровую валюту.", 13)
 
+func _open_case(store: Node, cost: int, button: Button, case_name: String) -> void:
+    var result: Dictionary = store.open_case(cost)
+    if not bool(result.get("ok", false)):
+        button.text = case_name + "  •  НЕДОСТАТОЧНО CREDITS"
+        return
+    var reward: Dictionary = result.get("reward", {})
+    button.text = "%s  →  %s  +%d CREDITS  +%d GOLD" % [case_name, str(reward.get("rarity", "—")).to_upper(), int(reward.get("credits", 0)), int(reward.get("gold", 0))]
 
 func _claim_contract(progression: Node, contract_id: String) -> void:
     progression.claim_contract(contract_id)

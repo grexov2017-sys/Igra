@@ -61,6 +61,15 @@ func _initialize() -> void:
         assert(not tx_ids.has(tx_id), "wallet tx_id collision")
         tx_ids[tx_id] = true
     assert(tx_ids.size() == 64, "wallet idempotency key uniqueness regression")
+    var box_min := Vector3(-1.0, -1.0, -1.0)
+    var box_max := Vector3(1.0, 1.0, 1.0)
+    assert(_segment_hits_aabb(Vector3(-2, 0, 0), Vector3(2, 0, 0), box_min, box_max), "horizontal shot through solid cover must be blocked")
+    assert(_segment_hits_aabb(Vector3(0, -2, 0), Vector3(0, 2, 0), box_min, box_max), "vertical shot through solid cover must be blocked")
+    assert(_segment_hits_aabb(Vector3(-2, 1, 0), Vector3(2, 1, 0), box_min, box_max), "grazing shot on AABB boundary must be blocked")
+    assert(_segment_hits_aabb(Vector3(0, 0, 0), Vector3(2, 0, 0), box_min, box_max), "shot starting inside cover must be blocked")
+    assert(not _segment_hits_aabb(Vector3(-2, 2, 0), Vector3(2, 2, 0), box_min, box_max), "parallel shot outside cover must remain clear")
+    assert(not _segment_hits_aabb(Vector3(-2, 0, 2), Vector3(2, 0, 2), box_min, box_max), "parallel shot above cover must remain clear")
+    assert(not _segment_hits_aabb(Vector3(-2, 2, 2), Vector3(-2, 3, 3), box_min, box_max), "non-intersecting diagonal shot must remain clear")
     print("BLACK TIDE CANONICAL WEAPON MAP LOS MODE WALLET TESTS PASSED")
     quit(0)
 

@@ -110,7 +110,7 @@ func claim_season_reward(reward_id: String) -> bool:
 func _refresh_periods() -> void:
     var now := Time.get_datetime_dict_from_system()
     var next_day := "%04d-%02d-%02d" % [int(now.year),int(now.month),int(now.day)]
-    var next_week := "%04d-W%02d" % [int(now.year),int(ceil(float(now.day_of_year)/7.0))]
+    var next_week := "%04d-%02d-W%02d" % [int(now.year),int(now.month),int((int(now.day)-1)/7)+1]
     if daily_key != next_day:
         daily_key = next_day
         daily_progress.clear()

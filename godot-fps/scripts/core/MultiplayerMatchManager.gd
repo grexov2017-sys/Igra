@@ -18,18 +18,56 @@ var access_token := ""
 var outbound: Array[Dictionary] = []
 var snapshot: Dictionary = {"blue": [], "red": [], "phase": "waiting"}
 var heartbeat_elapsed := 0.0
+var match_uuid := ""
+var host_authority := false
+var http: HTTPRequest
+var public_key := ""
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
     endpoint = ws_url + "/realtime/v1/websocket?apikey=" + public_key.uri_encode() + "&vsn=1.0.0"
     player_id = uid
     access_token = jwt_access_token
+    self.public_key = public_key
+    if http == null:
+        http = HTTPRequest.new()
+        add_child(http)
 
-func join_5v5(room: String) -> void:
-    room_id = room.strip_edges()
-    if endpoint.is_empty() or room_id.is_empty() or access_token.is_empty():
+func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "team_deathmatch") -> void:
+    host_authority = true
+    var result: Variant = await _rpc("bt_create_match", {"p_room_code":room_code,"p_map_id":map_id,"p_mode":mode})
+    if result == null or str(result).is_empty():
         offline_fallback.emit()
         return
+    match_uuid = str(result)
+    room_id = match_uuid
+    _connect_room()
+
+func join_5v5(room: String) -> void:
+    host_authority = false
+    var result: Variant = await _rpc("bt_join_match", {"p_room_code":room.strip_edges()})
+    if result == null or str(result).is_empty():
+        offline_fallback.emit()
+        return
+    match_uuid = str(result)
+    room_id = match_uuid
+    _connect_room()
+
+func _rpc(function_name: String, body: Dictionary) -> Variant:
+    if http == null or access_token.is_empty() or public_key.is_empty():
+        return null
+    var base_url := endpoint.replace("wss://","https://").split("/realtime/")[0]
+    var headers := PackedStringArray(["apikey: "+public_key,"Authorization: Bearer "+access_token,"Content-Type: application/json"])
+    var error_code := http.request(base_url+"/rest/v1/rpc/"+function_name,headers,HTTPClient.METHOD_POST,JSON.stringify(body))
+    if error_code != OK:
+        return null
+    var response: Array = await http.request_completed
+    if response[1] < 200 or response[1] >= 300:
+        push_warning("BLACK TIDE Supabase RPC failed: "+str(response[1]))
+        return null
+    return JSON.parse_string(response[3].get_string_from_utf8())
+
+func _connect_room() -> void:
     var error_code: Error = socket.connect_to_url(endpoint)
     if error_code != OK:
         connected = false
@@ -61,7 +99,7 @@ func _join_room() -> void:
         "topic": topic,
         "event": "phx_join",
         "payload": {
-            "config": {"broadcast": {"self": true}, "presence": {"key": player_id}},
+            "config": {"private": true, "broadcast": {"self": true}, "presence": {"key": player_id}},
             "access_token": access_token
         },
         "ref": "1"
@@ -101,6 +139,11 @@ func _handle_message(message: Dictionary) -> void:
         var data: Variant = payload.get("payload", {})
         if data is Dictionary:
             match_event_received.emit(data)
+            if host_authority:
+                var event_payload: Dictionary = data.get("data",{}).duplicate(true)
+                event_payload["kind"] = str(data.get("kind",""))
+                event_payload["player_id"] = str(data.get("player_id",""))
+                _submit_host_event(event_payload)
     elif event_name == "presence_state":
         snapshot["presence"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
@@ -111,6 +154,11 @@ func _handle_message(message: Dictionary) -> void:
 func publish(kind: String, data: Dictionary) -> void:
     if not connected or not joined:
         return
+    if host_authority:
+        var authoritative_event: Dictionary = data.duplicate(true)
+        authoritative_event["kind"] = kind
+        authoritative_event["player_id"] = player_id
+        _submit_host_event(authoritative_event)
     var topic := "realtime:public:bt_room_" + room_id
     outbound.append({
         "topic": topic,
@@ -124,7 +172,12 @@ func publish(kind: String, data: Dictionary) -> void:
     })
 
 func publish_transform(position: Vector3, yaw: float) -> void:
-    publish("position", {"p": [position.x, position.y, position.z], "yaw": yaw})
+    publish("position", {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":"move"})
+
+func _submit_host_event(event_payload: Dictionary) -> void:
+    if not host_authority or match_uuid.is_empty():
+        return
+    _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
     publish("shot", {"origin": [origin.x, origin.y, origin.z], "direction": [direction.x, direction.y, direction.z], "weapon": weapon})

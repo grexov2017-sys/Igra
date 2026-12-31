@@ -51,7 +51,8 @@ func _process(delta: float) -> void:
     if out_of_combat >= 5.0:
         var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
         var glove_stats: Dictionary = _item_profile(equipped_glove_id,"glove").get("stats",{})
-        var regen := float(mask_stats.get("regen_hp_per_sec",0.0)) + float(glove_stats.get("regen_hp_per_sec",0.0))
+        var outfit_stats: Dictionary = _item_profile(equipped_outfit_id,"outfit").get("stats",{})
+        var regen := float(mask_stats.get("regen_hp_per_sec",0.0)) + float(glove_stats.get("regen_hp_per_sec",0.0)) + float(outfit_stats.get("regen_hp_per_sec",0.0))
         if mastery: regen += float(mastery.get_modifier("regeneration"))
         health = minf(max_health, health + regen * delta)
 
@@ -103,8 +104,9 @@ func apply_damage(amount: float) -> void:
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
     var glove_stats: Dictionary = _item_profile(equipped_glove_id,"glove").get("stats",{})
-    var defense_bonus := float(mask_stats.get("defense_pct",0.0)) + float(glove_stats.get("defense_pct",0.0))
-    defense_bonus -= float(mask_stats.get("tradeoff_defense_pct",0.0)) + float(glove_stats.get("tradeoff_defense_pct",0.0))
+    var outfit_stats: Dictionary = _item_profile(equipped_outfit_id,"outfit").get("stats",{})
+    var defense_bonus := float(mask_stats.get("defense_pct",0.0)) + float(glove_stats.get("defense_pct",0.0)) + float(outfit_stats.get("defense_pct",0.0))
+    defense_bonus -= float(mask_stats.get("tradeoff_defense_pct",0.0)) + float(glove_stats.get("tradeoff_defense_pct",0.0)) + float(outfit_stats.get("tradeoff_defense_pct",0.0))
     var incoming := maxf(0.0,amount)
     if mastery: defense_bonus += float(mastery.get_modifier("damage_resist")) * 100.0
     incoming *= 1.0 - clampf(defense_bonus/100.0,0.0,0.55)
@@ -116,7 +118,7 @@ func apply_damage(amount: float) -> void:
         first_wound_recovery_used = true
         var restore_pct := float(mask_stats.get("first_wound_restore_pct",0.0)) + float(glove_stats.get("first_wound_restore_pct",0.0))
         health = minf(max_health,health+max_health*clampf(restore_pct/100.0,0.0,0.2))
-    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0))
+    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
     if mastery:
         hp_bonus += float(mastery.get_modifier("max_hp"))
         max_armor = 100.0 + float(mastery.get_modifier("max_armor"))
@@ -135,6 +137,7 @@ func set_equipment(mask_id: String, glove_id: String, outfit_id: String = "tacti
     first_wound_recovery_used = false
     var mask_stats: Dictionary = _item_profile(mask_id,"mask").get("stats",{})
     var glove_stats: Dictionary = _item_profile(glove_id,"glove").get("stats",{})
-    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0))
+    var outfit_stats: Dictionary = _item_profile(outfit_id,"outfit").get("stats",{})
+    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)

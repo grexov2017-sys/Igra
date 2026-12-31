@@ -214,6 +214,80 @@ $claymore$;
 ROLLBACK;
 
 BEGIN;
+DO $grenade_effects$
+DECLARE
+  v_owner uuid:='10000000-0000-4000-8000-000000000071';
+  v_target uuid:='10000000-0000-4000-8000-000000000072';
+  v_match uuid;
+  v_position jsonb:='[-30,2,-22]'::jsonb;
+  v_c4_result jsonb;
+  v_target_health numeric;
+  v_owner_health numeric;
+  v_effects jsonb;
+  v_detonated integer;
+  v_not_detonated integer;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_owner,'authenticated','authenticated','bt-grenade-effects-owner@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_target,'authenticated','authenticated','bt-grenade-effects-target@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTGREN2',v_owner,'waiting','harbor','free_for_all') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTGREN2');
+  PERFORM set_config('request.jwt.claim.sub',v_target::text,true);
+  PERFORM public.bt_join_match('BTGREN2');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp() WHERE id=v_match;
+  UPDATE public.black_tide_match_players SET position='[-30,2,-19]'::jsonb,position_initialized=true WHERE match_id=v_match AND user_id=v_owner;
+  UPDATE public.black_tide_match_players SET position=v_position,position_initialized=true WHERE match_id=v_match AND user_id=v_target;
+
+  INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at)
+  VALUES(v_match,'server-c4-1',v_owner,'C4','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '1 second',clock_timestamp());
+  v_c4_result:=public.bt_match_command(v_match,gen_random_uuid(),1,
+    jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-c4-1','grenade_type','C4','stage','detonated'));
+  IF coalesce((v_c4_result->>'ok')::boolean,false) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Server C4 detonation rejected: %',v_c4_result;
+  END IF;
+  SELECT health INTO v_target_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  SELECT health INTO v_owner_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_owner;
+  IF v_target_health>=100 OR v_owner_health<>100 THEN
+    RAISE EXCEPTION 'Server C4 damage/owner exclusion failed: target %, owner %',v_target_health,v_owner_health;
+  END IF;
+
+  UPDATE public.black_tide_match_players
+  SET health=100,armor=100,status_effects='{}'::jsonb
+  WHERE match_id=v_match AND user_id=v_target;
+  INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at)
+  VALUES
+    (v_match,'server-thermite-1',v_owner,'Thermite','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp()),
+    (v_match,'server-flash-1',v_owner,'Flashbang','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp()),
+    (v_match,'server-cryo-1',v_owner,'Cryo','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp()),
+    (v_match,'server-gas-1',v_owner,'Tear Gas','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp()),
+    (v_match,'server-smoke-white-1',v_owner,'M18 White','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp()),
+    (v_match,'server-smoke-red-1',v_owner,'Red Smoke','flying',v_position,'[0,0,0]'::jsonb,clock_timestamp()-interval '4 seconds',clock_timestamp());
+
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM public.bt_server_tick_all();
+
+  SELECT status_effects INTO v_effects FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  SELECT health INTO v_target_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  SELECT count(*) INTO v_detonated FROM public.black_tide_grenade_states
+    WHERE match_id=v_match AND grenade_id IN ('server-thermite-1','server-flash-1','server-cryo-1','server-gas-1','server-smoke-white-1','server-smoke-red-1') AND status='detonated';
+  SELECT count(*) INTO v_not_detonated FROM public.black_tide_grenade_states
+    WHERE match_id=v_match AND grenade_id IN ('server-thermite-1','server-flash-1','server-cryo-1','server-gas-1','server-smoke-white-1','server-smoke-red-1') AND status<>'detonated';
+  IF v_detonated<>6 OR v_not_detonated<>0 OR v_target_health>=100
+    OR coalesce((v_effects->>'flash_blind_until')::numeric,0)<=extract(epoch from clock_timestamp())
+    OR coalesce((v_effects->>'cryo_slow_until')::numeric,0)<=extract(epoch from clock_timestamp())
+    OR coalesce((v_effects->>'gas_exposure_until')::numeric,0)<=extract(epoch from clock_timestamp()) THEN
+    RAISE EXCEPTION 'Server grenade effects failed: detonated %, pending %, health %, effects %',v_detonated,v_not_detonated,v_target_health,v_effects;
+  END IF;
+  RAISE NOTICE 'Server C4, Thermite, Flashbang, Cryo, Tear Gas and smoke detonation passed';
+END;
+$grenade_effects$;
+ROLLBACK;
+
+BEGIN;
 DO $wallet_guard$
 DECLARE
   v_user uuid:='10000000-0000-4000-8000-000000000041';
@@ -255,6 +329,7 @@ DECLARE
   v_huawei_duplicate jsonb;
   v_gold bigint;
   v_credits bigint;
+  v_other_gold bigint;
   v_mismatch_rejected boolean:=false;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -277,9 +352,11 @@ BEGIN
   IF v_gold<>4950 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_galaxy_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_rustore_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_huawei_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_galaxy,v_rustore,v_huawei,v_gold,v_credits; END IF;
   BEGIN
     PERFORM public.bt_iap_apply_verified(v_other,'Google Play','test-receipt-10000001','gold_100');
-  EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=true;
+  EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=SQLERRM='purchase_receipt_already_claimed_or_mismatched';
   END;
-  IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account'; END IF;
+  IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account or failed for an unexpected reason'; END IF;
+  SELECT (progress->>'gold')::bigint INTO v_other_gold FROM public.black_tide_progress WHERE user_id=v_other;
+  IF v_other_gold<>0 THEN RAISE EXCEPTION 'Cross-account receipt replay credited % gold',v_other_gold; END IF;
   RAISE NOTICE 'Atomic Google Play, RuStore, AppGallery, Huawei AppGallery and Galaxy Store IAP ledger smoke passed';
 END;
 $iap_atomic$;

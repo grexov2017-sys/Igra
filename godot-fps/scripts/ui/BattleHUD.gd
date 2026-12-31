@@ -38,7 +38,7 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     manager.score_changed.connect(_score)
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
     manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
-    manager.round_finished.connect(_on_round_finished)
+    manager.match_finished.connect(_on_match_finished)
     var streak_system := get_node_or_null("/root/BlackTide/KillstreakSystem")
     if streak_system:
         streak_system.tactical_scan.connect(func(positions: Array[Vector3]): gps.set_enemy_positions(positions))
@@ -200,7 +200,7 @@ func _open_glory() -> void:
         glory_menu = GloryMenuScript.new()
         add_child(glory_menu)
     glory_menu.open_menu()
-func _on_round_finished(winner: String, _a: int, _b: int) -> void:
+func _on_match_finished(winner: String, _a: int, _b: int) -> void:
     var won := winner == "blue"
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression:

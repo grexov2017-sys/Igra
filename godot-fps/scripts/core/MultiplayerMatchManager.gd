@@ -105,7 +105,9 @@ func _connect_room() -> void:
 func _process(delta: float) -> void:
     if player_rpc_retry_remaining > 0.0:
         player_rpc_retry_remaining = maxf(0.0,player_rpc_retry_remaining-delta)
-    if player_rpc_retry_remaining <= 0.0 and not player_rpc_busy and not player_event_queue.is_empty():
+    if player_rpc_retry_remaining <= 0.0 and joined and not snapshot_ready:
+        _restore_authoritative_snapshot()
+    elif player_rpc_retry_remaining <= 0.0 and snapshot_ready and not player_rpc_busy and not player_event_queue.is_empty():
         _drain_player_events()
     socket.poll()
     var state: int = socket.get_ready_state()

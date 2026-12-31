@@ -543,7 +543,7 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
         return
     if bool(match_node.get("match_resolved")):
         return
-    if is_instance_valid(multiplayer_client) and not str(multiplayer_client.get("match_uuid")).is_empty():
+    if is_instance_valid(multiplayer_client) and bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")) and not str(multiplayer_client.get("match_uuid")).is_empty():
         multiplayer_client.call("publish","respawn",{})
         return
     player.respawn(Vector3(0,2,8))

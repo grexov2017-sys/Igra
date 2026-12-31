@@ -2,6 +2,7 @@ extends Node3D
 var current_map_root: Node3D
 var raid_system: Node3D
 var multiplayer_client: Node
+var meta_menu: CanvasLayer
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -29,6 +30,7 @@ const Blueprints=preload("res://scripts/weapons/BlueprintAndWeaponCosmetics.gd")
 const SquadVoice=preload("res://scripts/audio/SquadVoiceAdapter.gd")
 const BattlePass=preload("res://scripts/ui/BattlePassMenu.gd")
 const PlatformStore=preload("res://scripts/store/StorePlatformManager.gd")
+const MetaScreens=preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
@@ -241,7 +243,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             _spawn_battle_entities()
             get_node("Lobby3D").visible = false
             hud.visible = true
-            get_node("GameManager").start_match("demolition",lobby.selected_map_id)
+            get_node("GameManager").start_match(lobby.selected_mode,lobby.selected_map_id)
         "arsenal":
             get_node("Lobby3D").visible = false
             hud.visible = true
@@ -261,12 +263,16 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
         "series":
             hud.visible = true
             hud._open_killstreaks()
-        "equipment", "store":
-            var dialog := AcceptDialog.new()
-            dialog.title = "BLACK TIDE"
-            dialog.dialog_text = "Раздел находится в разработке и будет подключён к инвентарю профиля."
-            add_child(dialog)
-            dialog.popup_centered()
+        "profile", "rating", "contracts", "events", "friends", "equipment", "store":
+            if meta_menu == null:
+                meta_menu = MetaScreens.new()
+                meta_menu.name = "ProfileAndOperationsMenu"
+                add_child(meta_menu)
+            meta_menu.open_page("equipment" if section == "equipment" else ("store" if section == "store" else section))
+        "battlepass":
+            var battle_pass_menu := get_node_or_null("BattlePassMenu")
+            if battle_pass_menu:
+                battle_pass_menu.open_menu()
 
 func _connect_cloud(provider: RefCounted) -> void:
     var session: Dictionary = await provider.sign_in_guest()

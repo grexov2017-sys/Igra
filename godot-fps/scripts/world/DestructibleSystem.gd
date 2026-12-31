@@ -21,10 +21,12 @@ func register_object(node: Node3D, kind: String = "cover", hit_points: float = 6
     if stable_id.is_empty():
         var scene_key := "runtime"
         var tree := get_tree()
-        if tree != null and is_instance_valid(tree.current_scene):
-            scene_key = str(tree.current_scene.scene_file_path)
-            if scene_key.is_empty():
-                scene_key = str(tree.current_scene.name)
+        if tree != null:
+            var current_scene: Node = tree.current_scene
+            if current_scene != null and is_instance_valid(current_scene):
+                scene_key = str(current_scene.scene_file_path)
+                if scene_key.is_empty():
+                    scene_key = str(current_scene.name)
         stable_id = "obj_" + str(absi(hash(scene_key + ":" + str(node.get_path()))))
         node.set_meta("destructible_id", stable_id)
     node.set_meta("destructible_max_hp", hit_points)

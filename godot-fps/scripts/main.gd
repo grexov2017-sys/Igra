@@ -61,6 +61,12 @@ func _ready() -> void:
     var combat_fx := CombatFXScript.new()
     combat_fx.name = "CombatFX"
     add_child(combat_fx)
+    var performance_guard := PerformanceGuardScript.new()
+    performance_guard.name = "MobilePerformanceGuard"
+    add_child(performance_guard)
+    var destructibles := DestructibleScript.new()
+    destructibles.name = "DestructibleSystem"
+    add_child(destructibles)
     var cloud_auth_script = preload("res://scripts/store/SupabaseAuthProvider.gd")
     var cloud_auth = cloud_auth_script.new()
     cloud_auth.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz")
@@ -141,6 +147,7 @@ func _ready() -> void:
     )
     player.weapon.bullet_impact.connect(func(position: Vector3, normal: Vector3, surface: String):
         combat_fx.spawn_impact(position, normal, surface)
+        destructibles.hit_at(position, 24.0, "bullet")
     )
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
@@ -206,6 +213,12 @@ func _load_map(map_id: String) -> void:
             add_child(fallback)
             fallback.build("shlyuz")
             current_map_root = fallback
+        var interior_a := InteriorBuilder.new()
+        interior_a.build_sector(Vector3(-24,0,18), "A")
+        add_child(interior_a)
+        var interior_b := InteriorBuilder.new()
+        interior_b.build_sector(Vector3(24,0,-18), "B")
+        add_child(interior_b)
         var raid = Raid.new()
         raid.name = "ShlyuzOpenWorld"
         add_child(raid)
@@ -266,7 +279,7 @@ func _environment() -> void:
     material.sky_horizon_color=Color(0.55,0.64,0.66)
     sky.sky_material=material
     env.sky=sky
-    env.tonemap_mode=Environment.TONE_MAPPER_ACES
+    ArtDirectionScript.apply_environment(env)
     env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color=Color(0.31,0.39,0.48)
     env.ambient_light_energy=0.35

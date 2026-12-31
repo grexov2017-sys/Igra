@@ -103,6 +103,17 @@ func apply_remote_bomb_event(kind: String, site: String, remaining_seconds: int 
         bomb_state = "defused"
         bomb_seconds = 0.0
     bomb_state_changed.emit(bomb_state,int(bomb_seconds))
+
+func rollback_bomb_action(kind: String) -> void:
+    if kind == "bomb_plant":
+        bomb_state = "idle"
+        bomb_seconds = 45.0
+    elif kind == "bomb_defuse":
+        bomb_state = "planted"
+        bomb_seconds = maxf(1.0,bomb_seconds)
+    action_seconds = 0.0
+    action_kind = ""
+    bomb_state_changed.emit(bomb_state,int(bomb_seconds))
 func _tick() -> void:
     seconds=maxi(0,seconds-1)
     time_changed.emit(seconds)

@@ -321,6 +321,9 @@ func _connect_cloud(provider: RefCounted) -> void:
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
         multiplayer_client.call("join_5v5", "shlyuz-public")
+    var clan_node := get_node_or_null("ClanAndLeaderboardSystem")
+    if clan_node:
+        clan_node.configure_cloud("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz",str(provider.get("token")))
     await provider.load_progress()
 
 func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: BlackTidePlayer) -> void:

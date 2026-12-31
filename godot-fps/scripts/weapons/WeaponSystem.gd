@@ -3,6 +3,7 @@ class_name BlackTideWeapon
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D, hitbox: String)
 var ammo=30
@@ -16,9 +17,16 @@ var procedural_model: Node3D
 var weapon_type="assault"
 var magazine_size=30
 var mastery: Node
+var upgrade_manager: Node
+var effect_runtime: Node
+var weapon_id := "BT-AR01"
+var rng := RandomNumberGenerator.new()
 func _ready() -> void:
     camera=get_parent() as Camera3D
     mastery=get_node_or_null("/root/BlackTide/MasterySystem")
+    upgrade_manager=get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    effect_runtime=get_node_or_null("/root/BlackTide/ItemEffectRuntime")
+    rng.randomize()
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var imported=loader.instantiate_model_or_fallback("assault_rifle")
@@ -55,7 +63,12 @@ func fire() -> void:
     recoil.tween_property(self,"position:y",-0.035,0.035)
     recoil.tween_property(self,"position:y",-0.28,0.11)
     var start=camera.global_position
-    var query=PhysicsRayQueryParameters3D.create(start,start-camera.global_transform.basis.z*150)
+    var item_profile: Dictionary = upgrade_manager.get_profile(weapon_id,"weapon") if is_instance_valid(upgrade_manager) else ItemProgression.profile(weapon_id,"weapon",1)
+    var item_stats: Dictionary = item_profile.get("stats",{})
+    var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) - float(item_stats.get("tradeoff_accuracy_pct",0.0))
+    var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
+    var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
+    var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
     query.exclude=[camera.get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
     if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
@@ -66,8 +79,11 @@ func fire() -> void:
         var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
         var distance_m: float = start.distance_to(hit.position)
         var armor_mitigation: float = float(target.get_meta("armor_mitigation",0.0))
-        var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus,armor_mitigation)
+        var item_damage_bonus := float(item_stats.get("damage_pct",0.0))
+        var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus + item_damage_bonus/100.0,armor_mitigation)
         target.call("apply_damage",damage)
+        if is_instance_valid(effect_runtime):
+            effect_runtime.call("try_apply",target,item_profile)
         if was_alive and not bool(target.get("alive")):
             kill_confirmed.emit(target, hitbox)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
@@ -78,6 +94,10 @@ func reload() -> void:
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_reload_stage(0)
     var reload_bonus: float = 0.0
+    if is_instance_valid(upgrade_manager):
+        var reload_profile: Dictionary = upgrade_manager.get_profile(weapon_id,"weapon")
+        var reload_stats: Dictionary = reload_profile.get("stats",{})
+        reload_bonus += float(reload_stats.get("reload_pct",0.0))/100.0
     if mastery: reload_bonus = float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
     await get_tree().create_timer(0.6 * (1.0-reload_bonus)).timeout
     if audio: audio.play_reload_stage(1)
@@ -91,6 +111,7 @@ func reload() -> void:
 
 func toggle_weapon() -> void:
     weapon_type="sniper" if weapon_type=="assault" else "assault"
+    weapon_id = "BT-SR01" if weapon_type=="sniper" else "BT-AR01"
     if is_instance_valid(imported_model):
         imported_model.queue_free()
         imported_model=null
@@ -136,3 +157,20 @@ func enable_minigun(duration: float) -> void:
         ammo = mini(ammo,magazine_size)
         reserve = 120
         ammo_changed.emit(ammo,reserve)
+
+
+func equip_catalog_weapon(item: Dictionary) -> void:
+    weapon_id = str(item.get("id","BT-AR01"))
+    weapon_type = str(item.get("category","assault"))
+    magazine_size = maxi(1,int(item.get("magazine",30)))
+    ammo = magazine_size
+    reserve = magazine_size * 4
+    if is_instance_valid(imported_model):
+        imported_model.queue_free()
+        imported_model = null
+    if is_instance_valid(procedural_model):
+        procedural_model.queue_free()
+    procedural_model = WeaponBuilder.build(item,absi(hash(weapon_id))%7)
+    procedural_model.name = "DetailedProceduralWeapon"
+    add_child(procedural_model)
+    ammo_changed.emit(ammo,reserve)

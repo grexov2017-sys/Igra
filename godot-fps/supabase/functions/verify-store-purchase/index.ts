@@ -114,6 +114,53 @@ async function confirmHuawei(purchaseToken:string,productId:string,accessToken:s
   return response.ok&&["0","9"].includes(String(result.responseCode));
 }
 
+let samsungAccessCache: {token:string;expiresAt:number}|null=null;
+async function samsungAccessToken(): Promise<string> {
+  if(samsungAccessCache && samsungAccessCache.expiresAt>Date.now()+60000) return samsungAccessCache.token;
+  const serviceAccountId=Deno.env.get("SAMSUNG_SERVICE_ACCOUNT_ID")??"";
+  const privateKeyPem=Deno.env.get("SAMSUNG_SERVICE_ACCOUNT_PRIVATE_KEY")??"";
+  if(!serviceAccountId||!privateKeyPem) throw new Error("samsung_galaxy_store_service_account_not_configured");
+  const now=Math.floor(Date.now()/1000);
+  const header=b64url(enc(JSON.stringify({alg:"RS256",typ:"JWT"})));
+  const claim=b64url(enc(JSON.stringify({iss:serviceAccountId,scopes:["publishing"],iat:now,exp:now+1200})));
+  const pem=privateKeyPem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const keyBytes=Uint8Array.from(atob(pem),ch=>ch.charCodeAt(0));
+  const key=await crypto.subtle.importKey("pkcs8",keyBytes,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const unsigned=header+"."+claim;
+  const signature=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc(unsigned)));
+  const jwt=unsigned+"."+b64url(signature);
+  const response=await fetch("https://devapi.samsungapps.com/auth/accessToken",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+jwt}});
+  const data=await response.json();
+  const token=String(data.createdItem?.accessToken??data.accessToken??"");
+  if(!response.ok||!token) throw new Error("samsung_access_token_request_failed");
+  samsungAccessCache={token,expiresAt:Date.now()+55*60*1000};
+  return token;
+}
+async function verifySamsung(productId:string,purchaseId:string):Promise<{receiptId:string;purchaseId:string;packageName:string}>{
+  const packageName=Deno.env.get("SAMSUNG_PACKAGE_NAME")??"org.blacktide.game";
+  if(purchaseId.length<16||purchaseId.length>256) throw new Error("samsung_purchase_id_missing_or_invalid");
+  const url="https://iap.samsungapps.com/iap/v6/receipt?purchaseID="+encodeURIComponent(purchaseId);
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  const receipt=await response.json();
+  if(!response.ok||String(receipt.status??"").toLowerCase()!=="success") throw new Error("samsung_purchase_not_successful");
+  if(String(receipt.mode??"").toUpperCase()!=="PRODUCTION") throw new Error("samsung_test_purchase_rejected");
+  if(String(receipt.packageName??"")!==packageName) throw new Error("samsung_package_mismatch");
+  if(String(receipt.itemId??"")!==productId) throw new Error("samsung_product_mismatch");
+  if(receipt.cancelDate) throw new Error("samsung_purchase_cancelled");
+  return {receiptId:purchaseId,purchaseId,packageName};
+}
+async function consumeSamsung(purchaseId:string,packageName:string):Promise<boolean>{
+  const serviceAccountId=Deno.env.get("SAMSUNG_SERVICE_ACCOUNT_ID")??"";
+  if(!serviceAccountId||!Deno.env.get("SAMSUNG_SERVICE_ACCOUNT_PRIVATE_KEY")) return false;
+  const token=await samsungAccessToken();
+  const url="https://devapi.samsungapps.com/iap/v6/applications/"+encodeURIComponent(packageName)+"/purchases/"+encodeURIComponent(purchaseId);
+  const response=await fetch(url,{method:"PATCH",headers:{Authorization:"Bearer "+token,"service-account-id":serviceAccountId,"Content-Type":"application/json"},body:JSON.stringify({action:"consume"})});
+  const data=await response.json();
+  const item=Array.isArray(data.purchaseItemList)?data.purchaseItemList.find((entry:Record<string,unknown>)=>String(entry.purchaseId??"")===purchaseId):null;
+  const status=String(item?.statusCode??"");
+  return response.ok&&(status==="0"||status==="4");
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return json({error:"method_not_allowed"},405);
@@ -134,6 +181,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     let receiptId="";
     let googleAck: {ackUrl:string;ackToken:string}|null=null;
     let huaweiAck: {purchaseToken:string;accessToken:string;rootUrl:string}|null=null;
+    let samsungAck: {purchaseId:string;packageName:string}|null=null;
     if(platform==="Google Play") {
       const verified=await verifyGoogle(productId,String(body.purchase_token??""));
       receiptId=verified.receiptId;
@@ -145,6 +193,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const verified=await verifyHuawei(productId,String(body.purchase_token??""));
       receiptId=verified.receiptId;
       huaweiAck={purchaseToken:verified.purchaseToken,accessToken:verified.accessToken,rootUrl:verified.rootUrl};
+    } else if(platform==="Galaxy Store"||platform==="Samsung Galaxy Store") {
+      const verified=await verifySamsung(productId,String(body.purchase_id??body.purchase_uuid??""));
+      receiptId=verified.receiptId;
+      samsungAck={purchaseId:verified.purchaseId,packageName:verified.packageName};
     } else {
       return json({error:"platform_server_verification_not_configured"},501);
     }
@@ -158,6 +210,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if(googleAck) {
       const ack=await fetch(googleAck.ackUrl,{method:"POST",headers:{Authorization:"Bearer "+googleAck.ackToken,"Content-Type":"application/json"},body:"{}"});
       acknowledged=ack.ok||ack.status===409;
+    }
+    if(samsungAck) {
+      try { acknowledged=await consumeSamsung(samsungAck.purchaseId,samsungAck.packageName); }
+      catch { acknowledged=false; }
     }
     return json({ok:true,verified:true,platform,product_id:productId,gold:GOLD_PACKS[productId],wallet,acknowledged});
   } catch(error) {

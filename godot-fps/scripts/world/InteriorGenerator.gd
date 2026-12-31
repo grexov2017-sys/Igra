@@ -24,7 +24,7 @@ static func build(building_root: Node3D, footprint: PackedVector2Array, height: 
         _box(root, "StairFlight_%02d" % floor, Vector3(-width*0.27,y+1.25,0), Vector3(1.15,0.22,depth*0.48), Color("#59636a"), true)
         _box(root, "StairRail_%02d" % floor, Vector3(-width*0.27,y+1.85,0), Vector3(0.08,1.0,depth*0.48), Color("#a5adb0"), false)
         for side in [-1.0, 1.0]:
-            var room_x := side * room_w * 0.65
+            var room_x: float = side * room_w * 0.65
             _box(root, "RoomPartition_%02d_%s" % [floor, str(side)], Vector3(room_x,y+1.35,0), Vector3(0.12,2.7,depth*0.62), Color("#9b9b91"), false)
             _box(root, "DoorFrame_%02d_%s" % [floor, str(side)], Vector3(room_x-side*0.45,y+1.05,depth*0.29), Vector3(0.9,2.1,0.12), Color("#554a3d"), false)
             var window := _box(root, "InteriorWindow_%02d_%s" % [floor, str(side)], Vector3(side*width*0.34,y+1.55,0), Vector3(0.06,1.15,1.5), Color(0.22,0.55,0.64,0.48), false)

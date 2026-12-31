@@ -121,13 +121,5 @@ func verify_purchase(purchase: Dictionary) -> Dictionary:
         return {"ok":false,"verified":false,"reason":"verification_http_"+str(response[1])}
     var parsed: Variant = JSON.parse_string(response[3].get_string_from_utf8())
     if parsed is Dictionary and bool(parsed.get("verified",false)):
-        if platform == Platform.GOOGLE_PLAY:
-            var purchase_token := str(purchase.get("purchase_token",""))
-            if not purchase_token.is_empty() and adapter != null and adapter.has_method("consume_verified_purchase"):
-                var consume_result: Dictionary = await adapter.call("consume_verified_purchase",purchase_token)
-                parsed["consumed"] = bool(consume_result.get("ok",false))
-                if not bool(parsed["consumed"]):
-                    parsed["consume_retry_required"] = true
-                    push_warning("BLACK TIDE Google Play purchase verified; consumption will need retry.")
         return parsed
     return {"ok":false,"verified":false,"reason":"receipt_not_verified"}

@@ -107,6 +107,7 @@ func _ready() -> void:
     add_child(multiplayer)
     multiplayer_client = multiplayer
     multiplayer.match_event_received.connect(_on_multiplayer_event)
+    multiplayer.match_snapshot_restored.connect(_on_authoritative_match_snapshot)
     multiplayer.room_joined.connect(_publish_local_loadout)
     multiplayer.offline_fallback.connect(func(): push_warning("Realtime offline: use local bot match fallback."))
     var clans := Clans.new()
@@ -188,7 +189,7 @@ func _ready() -> void:
     transform_timer.timeout.connect(func():
         var planar_speed := Vector2(player.velocity.x,player.velocity.z).length()
         var motion := "reload" if Time.get_ticks_msec()<player.reload_anim_until_ms else ("aim" if player.ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
-        multiplayer.publish_transform(player.global_position,player.rotation.y,motion)
+        multiplayer.publish_transform(player.global_position,player.rotation.y,motion,player.head.rotation.x)
         killcam.record_frame(player)
     )
     add_child(transform_timer)
@@ -512,6 +513,40 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
         return
     if not bool(match_node.get("match_resolved")):
         player.respawn(Vector3(0,2,8))
+
+func _on_authoritative_match_snapshot(state: Dictionary) -> void:
+    var self_state: Dictionary = state.get("self",{})
+    var local_player := get_node_or_null("Player") as BlackTidePlayer
+    if is_instance_valid(local_player):
+        var position_data: Array = self_state.get("position",[])
+        if position_data.size() >= 3:
+            local_player.global_position = Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
+            local_player.velocity = Vector3.ZERO
+        var rotation_data: Array = self_state.get("rotation",[])
+        if rotation_data.size() >= 2:
+            local_player.rotation.y = float(rotation_data[1])
+            local_player.head.rotation.x = clampf(float(rotation_data[0]),deg_to_rad(-82.0),deg_to_rad(82.0))
+        local_player.health = float(self_state.get("health",local_player.health))
+        local_player.armor = float(self_state.get("armor",local_player.armor))
+    var roster: Variant = state.get("players",[])
+    if roster is Array:
+        for item in roster:
+            if not item is Dictionary:
+                continue
+            var uid := str(item.get("user_id",""))
+            var local_uid := str(multiplayer_client.get("player_id")) if is_instance_valid(multiplayer_client) else ""
+            if uid.is_empty() or uid == local_uid:
+                continue
+            var remote: BlackTideRemoteCombatant = remote_players.get(uid)
+            if not is_instance_valid(remote):
+                remote = RemoteCombatant.new()
+                remote.name = "RemotePlayer_"+uid.left(8)
+                remote.configure_remote(uid)
+                add_child(remote)
+                remote_players[uid] = remote
+            remote.apply_snapshot(item)
+            remote.health = float(item.get("health",remote.health))
+            remote.armor = float(item.get("armor",remote.armor))
 
 func _on_multiplayer_event(event: Dictionary) -> void:
     var event_kind := str(event.get("kind",""))

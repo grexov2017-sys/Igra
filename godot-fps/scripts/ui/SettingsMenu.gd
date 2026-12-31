@@ -1,4 +1,5 @@
 extends CanvasLayer
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideSettingsMenu
 
 const CONFIG_PATH := "user://settings.cfg"
@@ -15,6 +16,7 @@ func _ready() -> void:
     _load_settings()
     BlackTideLocalization.set_language(str(config.get_value("language","ui","ru")))
     _build()
+    ThemeHelper.apply_to_screen(self)
     visible = false
 
 func open_for(target: BlackTidePlayer = null) -> void:

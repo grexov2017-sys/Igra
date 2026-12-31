@@ -94,7 +94,7 @@ func _run() -> void:
         var profile: Dictionary = physical.get_meta("anatomical_joint_profile",{})
         var upper: Vector3 = physical.get_meta("angular_limit_upper",Vector3.ZERO)
         var lower: Vector3 = physical.get_meta("angular_limit_lower",Vector3.ZERO)
-        if profile.is_empty() or upper == Vector3.ZERO or lower == Vector3.ZERO or not is_equal_approx(physical.angular_damp,2.5) or physical.get_node_or_null("AnatomicalCapsule") == null:
+        if profile.is_empty() or upper == Vector3.ZERO or lower == Vector3.ZERO or not is_equal_approx(physical.angular_damp,8.0) or physical.get_node_or_null("AnatomicalCapsule") == null:
             push_error("Ragdoll anatomical limits/damping are missing for " + physical.bone_name)
             quit(1)
             return

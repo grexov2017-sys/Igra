@@ -21,8 +21,15 @@ var equipped_mask_id := "mask_default"
 var equipped_glove_id := "glove_01"
 var equipped_outfit_id := "tactical_default"
 var first_wound_recovery_used := false
+var gear_effect_until_ms := 0
+var gear_effect_heal_rate := 0.0
+var gear_effect_defense_bonus := 0.0
+var gear_effect_speed_bonus := 0.0
+var gear_effect_accuracy_bonus := 0.0
+var gear_rng := RandomNumberGenerator.new()
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    gear_rng.randomize()
     head=Node3D.new()
     head.name="Head"
     head.position.y=1.58
@@ -47,6 +54,14 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode==KEY_CTRL: toggle_crouch()
 func _process(delta: float) -> void:
     out_of_combat += delta
+    if Time.get_ticks_msec() < gear_effect_until_ms:
+        health = minf(max_health,health+gear_effect_heal_rate*delta)
+    else:
+        gear_effect_heal_rate = 0.0
+        gear_effect_defense_bonus = 0.0
+        gear_effect_speed_bonus = 0.0
+        gear_effect_accuracy_bonus = 0.0
+        set_meta("gear_accuracy_bonus",0.0)
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     if out_of_combat >= 5.0:
         var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
@@ -67,6 +82,7 @@ func _physics_process(delta: float) -> void:
     var speed=3.0 if crouched else 5.2
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery: speed *= 1.0 + float(mastery.get_modifier("run_speed"))
+    speed *= 1.0 + gear_effect_speed_bonus
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()
     velocity.x=move_toward(velocity.x,direction.x*speed,22*delta)
     velocity.z=move_toward(velocity.z,direction.z*speed,22*delta)
@@ -109,6 +125,7 @@ func apply_damage(amount: float) -> void:
     defense_bonus -= float(mask_stats.get("tradeoff_defense_pct",0.0)) + float(glove_stats.get("tradeoff_defense_pct",0.0)) + float(outfit_stats.get("tradeoff_defense_pct",0.0))
     var incoming := maxf(0.0,amount)
     if mastery: defense_bonus += float(mastery.get_modifier("damage_resist")) * 100.0
+    defense_bonus += gear_effect_defense_bonus*100.0
     incoming *= 1.0 - clampf(defense_bonus/100.0,0.0,0.55)
     var split: Dictionary = CombatMath.split_armor_damage(incoming,armor)
     armor = float(split["armor_remaining"])
@@ -124,6 +141,40 @@ func apply_damage(amount: float) -> void:
         max_armor = 100.0 + float(mastery.get_modifier("max_armor"))
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)
+    _trigger_equipment_effects([_item_profile(equipped_mask_id,"mask"),_item_profile(equipped_glove_id,"glove"),_item_profile(equipped_outfit_id,"outfit")])
+
+func _trigger_equipment_effects(profiles: Array[Dictionary]) -> void:
+    if Time.get_ticks_msec() < gear_effect_until_ms:
+        return
+    for profile in profiles:
+        var effect: Dictionary = profile.get("effect",{})
+        var chance := float(effect.get("trigger_chance_pct",0.0))
+        if gear_rng.randf()*100.0 >= chance:
+            continue
+        var duration := clampf(float(effect.get("duration_sec",3.0)),3.0,12.0)
+        var total := clampf(float(effect.get("damage_total",10.0)),10.0,40.0)
+        var kind := str(effect.get("kind","tactical_rhythm"))
+        gear_effect_until_ms = Time.get_ticks_msec()+int(duration*1000.0)
+        gear_effect_heal_rate = 0.0
+        gear_effect_defense_bonus = 0.0
+        gear_effect_speed_bonus = 0.0
+        gear_effect_accuracy_bonus = 0.0
+        match kind:
+            "regeneration","vitality":
+                gear_effect_heal_rate = total/duration
+            "barrier":
+                gear_effect_defense_bonus = clampf(total/200.0,0.05,0.2)
+            "adrenaline":
+                gear_effect_speed_bonus = clampf(total/250.0,0.04,0.16)
+            "aim_focus":
+                gear_effect_accuracy_bonus = clampf(total/200.0,0.04,0.18)
+                set_meta("gear_accuracy_bonus",gear_effect_accuracy_bonus*100.0)
+            "tactical_rhythm":
+                gear_effect_heal_rate = (total*0.25)/duration
+                gear_effect_speed_bonus = 0.03
+            "damage_over_time":
+                gear_effect_defense_bonus = 0.04
+        return
 
 func _item_profile(item_id: String, category: String) -> Dictionary:
     if is_instance_valid(upgrade_manager):

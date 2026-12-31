@@ -242,7 +242,15 @@ func _friends_page() -> void:
     friend_button.text = "ОТПРАВИТЬ ЗАПРОС В ДРУЗЬЯ"
     friend_button.pressed.connect(func(): _add_friend(clans,friend_input.text,friend_button))
     body.add_child(friend_button)
-    _label("Приглашения в отряд доступны через комнату Realtime; запросы дружбы сохраняются в облаке.",13)
+    var invite_button := Button.new()
+    invite_button.text = "ПРИГЛАСИТЬ ДРУГА В ТЕКУЩУЮ КОМНАТУ"
+    invite_button.pressed.connect(func(): _invite_friend(clans,friend_input.text,invite_button))
+    body.add_child(invite_button)
+    var inbox_button := Button.new()
+    inbox_button.text = "ОБНОВИТЬ ЗАПРОСЫ И ПРИГЛАШЕНИЯ"
+    inbox_button.pressed.connect(func(): _load_friend_inbox(clans))
+    body.add_child(inbox_button)
+    _label("Дружба и приглашения сохраняются в Supabase; доступ к отряду проверяется по принятой дружбе.",13)
 
 func _create_clan(clans: Node) -> void:
     var ok := await clans.create_clan_cloud("BLACK TIDE","BT","shield")
@@ -348,3 +356,52 @@ func _player_id() -> String:
     config.set_value("profile", "id", generated)
     config.save(path)
     return generated
+
+func _invite_friend(clans: Node, player_id_value: String, button: Button) -> void:
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    var room_code_value := str(multiplayer_node.get("room_code")) if multiplayer_node else ""
+    var ok := await clans.invite_to_squad_cloud(player_id_value.strip_edges(),room_code_value)
+    button.text = "ПРИГЛАШЕНИЕ ОТПРАВЛЕНО" if ok else "НУЖНА ПРИНЯТАЯ ДРУЖБА И АКТИВНАЯ КОМНАТА"
+
+func _load_friend_inbox(clans: Node) -> void:
+    var friends: Array[Dictionary] = await clans.fetch_friends_cloud()
+    var invites: Array[Dictionary] = await clans.fetch_squad_invites_cloud()
+    _refresh()
+    _section("ЗАПРОСЫ В ДРУЗЬЯ")
+    var own_id := str(clans.get("cloud_user_id"))
+    var pending_count := 0
+    for friend in friends:
+        if str(friend.get("status","")) == "pending" and str(friend.get("addressee_id","")) == own_id:
+            pending_count += 1
+            var accept := Button.new()
+            accept.text = "ПРИНЯТЬ ДРУГА "+str(friend.get("requester_id","")).left(12)
+            accept.pressed.connect(func():
+                await clans.respond_friend_cloud(str(friend.get("requester_id","")),true)
+                _load_friend_inbox(clans)
+            )
+            body.add_child(accept)
+    if pending_count == 0:
+        _label("Новых запросов в друзья нет.",13)
+    _section("ПРИГЛАШЕНИЯ В ОТРЯД")
+    for invite in invites:
+        var row := HBoxContainer.new()
+        body.add_child(row)
+        var accept_invite := Button.new()
+        accept_invite.text = "ПРИНЯТЬ ОТРЯД • "+str(invite.get("room_code",""))
+        accept_invite.pressed.connect(func():
+            var ok := await clans.respond_squad_invite_cloud(str(invite.get("id","")),true)
+            if ok:
+                var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+                if multiplayer_node:
+                    multiplayer_node.call("join_5v5",str(invite.get("room_code","")))
+        )
+        row.add_child(accept_invite)
+        var decline := Button.new()
+        decline.text = "ОТКЛОНИТЬ"
+        decline.pressed.connect(func():
+            await clans.respond_squad_invite_cloud(str(invite.get("id","")),false)
+            _load_friend_inbox(clans)
+        )
+        row.add_child(decline)
+    if invites.is_empty():
+        _label("Новых приглашений нет.",13)

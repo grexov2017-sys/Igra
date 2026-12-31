@@ -20,6 +20,7 @@ var upgrade_manager: Node
 var equipped_mask_id := "mask_default"
 var equipped_glove_id := "glove_01"
 var equipped_outfit_id := "tactical_default"
+var equipped_vest_id := "vest_01"
 var first_wound_recovery_used := false
 var gear_effect_until_ms := 0
 var gear_effect_heal_rate := 0.0
@@ -68,7 +69,8 @@ func _process(delta: float) -> void:
         var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
         var glove_stats: Dictionary = _item_profile(equipped_glove_id,"glove").get("stats",{})
         var outfit_stats: Dictionary = _item_profile(equipped_outfit_id,"outfit").get("stats",{})
-        var regen := float(mask_stats.get("regen_hp_per_sec",0.0)) + float(glove_stats.get("regen_hp_per_sec",0.0)) + float(outfit_stats.get("regen_hp_per_sec",0.0))
+        var vest_stats: Dictionary = _item_profile(equipped_vest_id,"vest").get("stats",{})
+        var regen := float(mask_stats.get("regen_hp_per_sec",0.0)) + float(glove_stats.get("regen_hp_per_sec",0.0)) + float(outfit_stats.get("regen_hp_per_sec",0.0)) + float(vest_stats.get("regen_hp_per_sec",0.0))
         if mastery: regen += float(mastery.get_modifier("regeneration"))
         health = minf(max_health, health + regen * delta)
 
@@ -122,8 +124,9 @@ func apply_damage(amount: float) -> void:
     var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
     var glove_stats: Dictionary = _item_profile(equipped_glove_id,"glove").get("stats",{})
     var outfit_stats: Dictionary = _item_profile(equipped_outfit_id,"outfit").get("stats",{})
-    var defense_bonus := float(mask_stats.get("defense_pct",0.0)) + float(glove_stats.get("defense_pct",0.0)) + float(outfit_stats.get("defense_pct",0.0))
-    defense_bonus -= float(mask_stats.get("tradeoff_defense_pct",0.0)) + float(glove_stats.get("tradeoff_defense_pct",0.0)) + float(outfit_stats.get("tradeoff_defense_pct",0.0))
+    var vest_stats: Dictionary = _item_profile(equipped_vest_id,"vest").get("stats",{})
+    var defense_bonus := float(mask_stats.get("defense_pct",0.0)) + float(glove_stats.get("defense_pct",0.0)) + float(outfit_stats.get("defense_pct",0.0)) + float(vest_stats.get("defense_pct",0.0))
+    defense_bonus -= float(mask_stats.get("tradeoff_defense_pct",0.0)) + float(glove_stats.get("tradeoff_defense_pct",0.0)) + float(outfit_stats.get("tradeoff_defense_pct",0.0)) + float(vest_stats.get("tradeoff_defense_pct",0.0))
     var incoming := maxf(0.0,amount)
     if mastery: defense_bonus += float(mastery.get_modifier("damage_resist")) * 100.0
     defense_bonus += gear_effect_defense_bonus*100.0
@@ -134,15 +137,15 @@ func apply_damage(amount: float) -> void:
     health = maxf(0.0,health-health_damage)
     if health_damage > 0.0 and not first_wound_recovery_used:
         first_wound_recovery_used = true
-        var restore_pct := float(mask_stats.get("first_wound_restore_pct",0.0)) + float(glove_stats.get("first_wound_restore_pct",0.0)) + float(outfit_stats.get("first_wound_restore_pct",0.0))
+        var restore_pct := float(mask_stats.get("first_wound_restore_pct",0.0)) + float(glove_stats.get("first_wound_restore_pct",0.0)) + float(outfit_stats.get("first_wound_restore_pct",0.0)) + float(vest_stats.get("first_wound_restore_pct",0.0))
         health = minf(max_health,health+max_health*clampf(restore_pct/100.0,0.0,0.2))
-    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
+    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0)) + float(vest_stats.get("max_hp_pct",0.0))
     if mastery:
         hp_bonus += float(mastery.get_modifier("max_hp"))
         max_armor = 100.0 + float(mastery.get_modifier("max_armor"))
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)
-    _trigger_equipment_effects([_item_profile(equipped_mask_id,"mask"),_item_profile(equipped_glove_id,"glove"),_item_profile(equipped_outfit_id,"outfit")])
+    _trigger_equipment_effects([_item_profile(equipped_mask_id,"mask"),_item_profile(equipped_glove_id,"glove"),_item_profile(equipped_outfit_id,"outfit"),_item_profile(equipped_vest_id,"vest")])
 
 func _trigger_equipment_effects(profiles: Array[Dictionary]) -> void:
     if Time.get_ticks_msec() < gear_effect_until_ms:
@@ -183,19 +186,21 @@ func _item_profile(item_id: String, category: String) -> Dictionary:
         return upgrade_manager.call("get_profile",item_id,category)
     return ItemProgression.profile(item_id,category,1)
 
-func set_equipment(mask_id: String, glove_id: String, outfit_id: String = "tactical_default") -> void:
+func set_equipment(mask_id: String, glove_id: String, outfit_id: String = "tactical_default", vest_id: String = "vest_01") -> void:
     equipped_mask_id = mask_id
     equipped_glove_id = glove_id
     equipped_outfit_id = outfit_id
+    equipped_vest_id = vest_id
     first_wound_recovery_used = false
     var mask_stats: Dictionary = _item_profile(mask_id,"mask").get("stats",{})
     var glove_stats: Dictionary = _item_profile(glove_id,"glove").get("stats",{})
     var outfit_stats: Dictionary = _item_profile(outfit_id,"outfit").get("stats",{})
-    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
-    var aim_bonus := float(mask_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + float(outfit_stats.get("accuracy_pct",0.0))
-    aim_bonus -= float(mask_stats.get("tradeoff_accuracy_pct",0.0)) + float(glove_stats.get("tradeoff_accuracy_pct",0.0)) + float(outfit_stats.get("tradeoff_accuracy_pct",0.0))
-    var mobility_bonus := float(mask_stats.get("mobility_pct",0.0)) + float(glove_stats.get("mobility_pct",0.0)) + float(outfit_stats.get("mobility_pct",0.0))
-    mobility_bonus -= float(mask_stats.get("tradeoff_mobility_pct",0.0)) + float(glove_stats.get("tradeoff_mobility_pct",0.0)) + float(outfit_stats.get("tradeoff_mobility_pct",0.0))
+    var vest_stats: Dictionary = _item_profile(vest_id,"vest").get("stats",{})
+    var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0)) + float(vest_stats.get("max_hp_pct",0.0))
+    var aim_bonus := float(mask_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + float(outfit_stats.get("accuracy_pct",0.0)) + float(vest_stats.get("accuracy_pct",0.0))
+    aim_bonus -= float(mask_stats.get("tradeoff_accuracy_pct",0.0)) + float(glove_stats.get("tradeoff_accuracy_pct",0.0)) + float(outfit_stats.get("tradeoff_accuracy_pct",0.0)) + float(vest_stats.get("tradeoff_accuracy_pct",0.0))
+    var mobility_bonus := float(mask_stats.get("mobility_pct",0.0)) + float(glove_stats.get("mobility_pct",0.0)) + float(outfit_stats.get("mobility_pct",0.0)) + float(vest_stats.get("mobility_pct",0.0))
+    mobility_bonus -= float(mask_stats.get("tradeoff_mobility_pct",0.0)) + float(glove_stats.get("tradeoff_mobility_pct",0.0)) + float(outfit_stats.get("tradeoff_mobility_pct",0.0)) + float(vest_stats.get("tradeoff_mobility_pct",0.0))
     equipment_mobility_bonus = clampf(mobility_bonus/100.0,-0.1,0.2)
     set_meta("equipment_accuracy_bonus",aim_bonus)
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))

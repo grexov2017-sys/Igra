@@ -229,6 +229,47 @@ func _load_map(map_id: String) -> void:
         add_child(arena)
         arena.build(map_id)
         current_map_root = arena
+    _spawn_destructible_map_props()
+
+func _spawn_destructible_map_props() -> void:
+    if not is_instance_valid(current_map_root):
+        return
+    var system := get_node_or_null("DestructibleSystem")
+    if not system:
+        return
+    var specs: Array[Dictionary] = [
+        {"id":"cover_north_a","kind":"cover","position":Vector3(-7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
+        {"id":"cover_north_b","kind":"cover","position":Vector3(7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
+        {"id":"wall_east","kind":"wall","position":Vector3(12.0,1.5,0.0),"size":Vector3(0.5,3.0,8.0),"hp":420.0},
+        {"id":"door_west","kind":"door","position":Vector3(-12.0,1.1,0.0),"size":Vector3(0.35,2.2,1.5),"hp":180.0},
+        {"id":"window_south","kind":"glass","position":Vector3(0.0,1.5,12.0),"size":Vector3(2.4,1.5,0.08),"hp":35.0},
+        {"id":"cover_south","kind":"cover","position":Vector3(0.0,0.65,8.5),"size":Vector3(4.0,1.3,0.55),"hp":130.0},
+        {"id":"barrel_east","kind":"barrel","position":Vector3(9.0,0.55,5.0),"size":Vector3(0.75,1.1,0.75),"hp":70.0}
+    ]
+    for spec in specs:
+        var body := StaticBody3D.new()
+        body.name = "BT_Destructible_" + str(spec.id)
+        body.set_meta("destructible_id", str(spec.id))
+        var mesh_instance := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = spec.size
+        mesh_instance.mesh = box
+        var material := StandardMaterial3D.new()
+        material.albedo_color = Color(0.16,0.22,0.27) if str(spec.kind) in ["wall","door"] else (Color(0.22,0.30,0.31) if str(spec.kind)=="glass" else Color(0.34,0.28,0.19))
+        if str(spec.kind)=="glass":
+            material.albedo_color = Color(0.24,0.72,0.82,0.42)
+            material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+            material.roughness = 0.12
+        mesh_instance.material_override = material
+        body.add_child(mesh_instance)
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = spec.size
+        collision.shape = shape
+        body.add_child(collision)
+        body.position = spec.position
+        current_map_root.add_child(body)
+        system.register_object(body,str(spec.kind),float(spec.hp))
 
 func _spawn_battle_entities() -> void:
     for child in get_children():

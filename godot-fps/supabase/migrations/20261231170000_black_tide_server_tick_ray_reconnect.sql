@@ -12,7 +12,7 @@ declare
  v_last_seq bigint; v_kind text; v_payload jsonb; v_response jsonb; v_magazine integer; v_reload_until timestamptz;
  v_origin_x numeric; v_origin_y numeric; v_origin_z numeric; v_yaw numeric; v_pitch numeric; v_dir_x numeric; v_dir_y numeric; v_dir_z numeric;
  v_to_x numeric; v_to_y numeric; v_to_z numeric; v_projection numeric; v_perp numeric; v_tick bigint; v_now timestamptz:=clock_timestamp();
- v_damage numeric; v_armor_absorbed numeric; v_health_damage numeric; v_killed boolean; v_base_damage numeric;
+ v_damage numeric; v_rpm numeric; v_armor_absorbed numeric; v_health_damage numeric; v_killed boolean; v_base_damage numeric;
 begin
  if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if p_match_id is null or p_event_id is null or p_client_seq is null or p_client_seq<1 or jsonb_typeof(p_event)<>'object' then raise exception 'invalid_match_command'; end if;
@@ -34,9 +34,10 @@ begin
  insert into public.black_tide_match_commands(match_id,user_id,event_id,client_seq,payload) values(p_match_id,v_uid,p_event_id,p_client_seq,p_event);
  if v_kind='shot' then
   if v_match.status<>'active' then raise exception 'match_not_active'; end if;
-  select p.ammo_in_mag,p.reload_until,p.last_shot_at into v_player.ammo_in_mag,v_reload_until,v_player.last_shot_at from public.black_tide_match_players p where p.match_id=p_match_id and p.user_id=v_uid;
+  select p.ammo_in_mag,p.reload_until,p.last_shot_at,b.rpm into v_player.ammo_in_mag,v_reload_until,v_player.last_shot_at,v_rpm from public.black_tide_match_players p join public.black_tide_weapon_balance b on b.weapon_id=p.weapon_id and b.enabled where p.match_id=p_match_id and p.user_id=v_uid;
   if v_reload_until is not null and v_reload_until>v_now then raise exception 'weapon_reloading'; end if;
   if v_player.ammo_in_mag<=0 then raise exception 'magazine_empty'; end if;
+  if v_player.last_shot_at is not null and extract(epoch from (v_now-v_player.last_shot_at))<60.0/v_rpm then raise exception 'fire_rate_exceeded'; end if;
   update public.black_tide_match_players set ammo_in_mag=ammo_in_mag-1,last_shot_at=v_now,last_shot_tick=v_tick,
       last_shot_origin=jsonb_build_array((position->>0)::numeric,(position->>1)::numeric+1.45,(position->>2)::numeric),
       last_shot_direction=jsonb_build_array(-sin(coalesce((rotation->>1)::numeric,0))*cos(coalesce((rotation->>0)::numeric,0)),sin(coalesce((rotation->>0)::numeric,0)),-cos(coalesce((rotation->>1)::numeric,0))*cos(coalesce((rotation->>0)::numeric,0)))

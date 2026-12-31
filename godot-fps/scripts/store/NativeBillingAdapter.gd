@@ -169,7 +169,8 @@ func consume_verified_purchase(purchase_token: String) -> Dictionary:
         return {"ok":false,"reason":"google_billing_not_ready"}
     google_client.consume_purchase(purchase_token)
     var response: Dictionary = await google_consume_completed
-    var success := int(response.get("response_code",-1)) == 0
+    var response_code := int(response.get("response_code",-1))
+    var success := response_code == 0 or response_code == 8
     return {"ok":success,"response":response}
 
 func _on_google_connected() -> void:

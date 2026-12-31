@@ -40,6 +40,9 @@ func _process(_delta: float) -> void:
         clan_channel_connected = false
         clan_join_pending = false
 func create_clan(tag: String, emblem: String, founder: String) -> bool:
+    if not cloud_token.is_empty():
+        cloud_error.emit("Cloud sessions must create clans through bt_create_clan.")
+        return false
     var clean := tag.strip_edges().to_upper()
     if clean.length() < 2 or clean.length() > 5 or not clean.is_valid_identifier():
         return false
@@ -48,6 +51,9 @@ func create_clan(tag: String, emblem: String, founder: String) -> bool:
     clan_changed.emit(clan.duplicate(true))
     return true
 func invite_member(uid: String) -> bool:
+    if not cloud_token.is_empty():
+        cloud_error.emit("Cloud sessions must use the server clan membership RPC.")
+        return false
     if clan.is_empty() or uid.is_empty() or clan.members.size() >= 50: return false
     for member in clan.members:
         if member.id == uid: return false

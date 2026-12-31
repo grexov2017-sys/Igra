@@ -78,8 +78,37 @@ static func _attach_part(skeleton: Skeleton3D, bone_name: String, part_name: Str
     attachment.name = part_name + "Attachment"
     attachment.bone_name = bone_name
     skeleton.add_child(attachment)
-    var mesh_node := MeshGen.beveled_block(dimensions, material, 0.035)
+
+    var mesh_node := MeshInstance3D.new()
     mesh_node.name = part_name
+    if part_name == "Head":
+        var head_mesh := SphereMesh.new()
+        head_mesh.radius = 0.5
+        head_mesh.height = 1.0
+        head_mesh.radial_segments = 24
+        head_mesh.rings = 16
+        mesh_node.mesh = head_mesh
+        mesh_node.scale = dimensions
+    elif part_name == "BallisticHelmet":
+        var helmet_mesh := SphereMesh.new()
+        helmet_mesh.radius = 0.5
+        helmet_mesh.height = 0.8
+        helmet_mesh.radial_segments = 28
+        helmet_mesh.rings = 16
+        mesh_node.mesh = helmet_mesh
+        mesh_node.scale = dimensions
+    elif part_name in ["Sleeve", "ForearmGuard", "CombatTrousers", "KneeAndShinGuard", "TacticalBoot", "TacticalGlove"]:
+        var soft_mesh := CapsuleMesh.new()
+        soft_mesh.radius = 0.5
+        soft_mesh.height = 1.8
+        soft_mesh.radial_segments = 20
+        soft_mesh.rings = 8
+        mesh_node.mesh = soft_mesh
+        mesh_node.scale = Vector3(dimensions.x, dimensions.y / 1.8, dimensions.z)
+    else:
+        mesh_node = MeshGen.beveled_block(dimensions, material, 0.035)
+        mesh_node.name = part_name
+    mesh_node.material_override = material
     mesh_node.position = local_position
     attachment.add_child(mesh_node)
 

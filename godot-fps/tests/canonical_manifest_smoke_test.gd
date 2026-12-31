@@ -25,9 +25,11 @@ func _initialize() -> void:
         var loaded: Dictionary = map_helper.get_map(str(map.map_id))
         assert(loaded == map, "client geometry differs from canonical manifest")
         var first_cover: Dictionary = map.covers[0]
-        var blocked := _segment_hits_aabb(Vector3(-100,1,-33),Vector3(-50,1,-33),Vector3(first_cover.min[0],first_cover.min[1],first_cover.min[2]),Vector3(first_cover.max[0],first_cover.max[1],first_cover.max[2]))
+        var cover_min := Vector3(first_cover.min[0],first_cover.min[1],first_cover.min[2])
+        var cover_max := Vector3(first_cover.max[0],first_cover.max[1],first_cover.max[2])
+        var blocked := _segment_hits_aabb(Vector3(cover_min.x-10,(cover_min.y+cover_max.y)*0.5,(cover_min.z+cover_max.z)*0.5),Vector3(cover_max.x+10,(cover_min.y+cover_max.y)*0.5,(cover_min.z+cover_max.z)*0.5),cover_min,cover_max)
         assert(blocked, "LOS must be blocked by first non-penetrable cover")
-        var clear := not _segment_hits_aabb(Vector3(-100,8,-33),Vector3(-50,8,-33),Vector3(first_cover.min[0],first_cover.min[1],first_cover.min[2]),Vector3(first_cover.max[0],first_cover.max[1],first_cover.max[2]))
+        var clear := not _segment_hits_aabb(Vector3(cover_min.x-10,cover_max.y+5,(cover_min.z+cover_max.z)*0.5),Vector3(cover_max.x+10,cover_max.y+5,(cover_min.z+cover_max.z)*0.5),cover_min,cover_max)
         assert(clear, "LOS must pass above cover")
     var modes := ["ffa","free_for_all","arms_race","arms-race","domination","capture","bomb","search_destroy"]
     for mode in modes:

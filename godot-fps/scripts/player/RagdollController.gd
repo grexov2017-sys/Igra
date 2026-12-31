@@ -182,6 +182,9 @@ func activate(impulse: Vector3 = Vector3.ZERO, world_position: Vector3 = Vector3
         physical.angular_velocity = physical.angular_velocity.limit_length(10.0)
 
 func _physics_process(_delta: float) -> void:
+    enforce_safety_envelope()
+
+func enforce_safety_envelope() -> void:
     if not active:
         return
     var origin := skeleton.global_position if is_instance_valid(skeleton) else Vector3.ZERO

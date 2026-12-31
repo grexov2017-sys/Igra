@@ -118,23 +118,34 @@ func _profile_page() -> void:
         _label("Кредиты %d  •  GOLD %d" % [int(state.credits), int(state.gold)])
     _section("ОРДЕНА И ДОСТИЖЕНИЯ")
     _label("Первые шаги  •  Победитель  •  Меткий стрелок — будут отмечаться по фактическим событиям матча.")
-    _label("Примечание: профиль хранится локально; серверная статистика и подтверждённые медали ещё не подключены.", 13)
+    _label("Профиль и матчевая экономика сохраняются локально; облачный рейтинг обновляется после подтверждённых матчей.",13)
 
 func _rating_page() -> void:
-    _section("СЕЗОННЫЙ РЕЙТИНГ")
+    _section("ГЛОБАЛЬНЫЙ РЕЙТИНГ • TOP 100")
     var clans := _clans()
-    if clans == null or clans.leaderboard.is_empty():
-        _label("Глобальная таблица пока не загружена. Ниже — ваша локальная позиция.")
+    if clans == null:
+        _label("Облачный рейтинг недоступен. Показаны сохранённые локальные данные.")
+        return
+    var refresh := Button.new()
+    refresh.text = "ОБНОВИТЬ РЕЙТИНГ"
+    refresh.pressed.connect(func():
+        await clans.fetch_top100()
+        _refresh()
+    )
+    body.add_child(refresh)
+    if clans.leaderboard.is_empty():
+        _label("Пока нет опубликованных результатов. Локальная таблица появится после первых матчей.")
     else:
         var rank := 1
         for row in clans.leaderboard:
-            _label("%02d  %s  •  %d кубков" % [rank, str(row.get("name", row.get("tag", "ОПЕРАТОР"))), int(row.get("cups", 0))])
+            if rank > 100:
+                break
+            var player_name := str(row.get("display_name",row.get("player_id","ОПЕРАТОР")))
+            _label("%03d  %s  •  %d кубков  •  побед %d  •  убийств %d" % [rank,player_name,int(row.get("cups",0)),int(row.get("wins",0)),int(row.get("kills",0))],15)
             rank += 1
     var progression := _progression()
-    var wins := int(progression.stats.get("wins", 0)) if progression else 0
-    var points := wins * 25
-    _label("ВАША ПОЗИЦИЯ  •  BT-01  •  %d очков  •  Лига Рекрут" % points, 18)
-    _label("Текущая таблица локальная. Публичный серверный рейтинг ещё не подключён.", 13)
+    var wins := int(progression.stats.get("wins",0)) if progression else 0
+    _label("Локальная статистика: %d побед • предварительная лига Рекрут" % wins,13)
 
 func _contracts_page() -> void:
     _section("АКТИВНЫЕ КОНТРАКТЫ")
@@ -170,7 +181,7 @@ func _events_page() -> void:
         _label(str(event[1]), 14)
 
 func _friends_page() -> void:
-    _section("ОТРЯД И КЛАН")
+    _section("КЛАНЫ • ДРУЗЬЯ • ОТРЯД")
     var clans := _clans()
     if clans == null:
         _label("Клановая система недоступна.")
@@ -179,17 +190,67 @@ func _friends_page() -> void:
         _label("Вы пока не состоите в клане.")
         var create := Button.new()
         create.text = "СОЗДАТЬ КЛАН [BT]"
-        create.pressed.connect(func():
-            clans.create_clan("BT", "shield", "BT-01")
-            _refresh()
-        )
+        create.pressed.connect(func(): _create_clan(clans))
         body.add_child(create)
     else:
-        _label("Клан [%s]  •  Кубки %d" % [str(clans.clan.get("tag", "BT")), int(clans.clan.get("cups", 0))])
-        _label("Участники: %d / 50" % clans.clan.get("members", []).size())
-        for member in clans.clan.get("members", []):
-            _label("• %s  /  %s" % [str(member.get("id", "—")), str(member.get("role", "fighter"))], 14)
-    _label("Приглашения друзей и синхронизация клана с сервером требуют готового backend.", 13)
+        _label("Клан [%s]  •  %s  •  %d кубков" % [str(clans.clan.get("tag","BT")),str(clans.clan.get("name","BLACK TIDE")),int(clans.clan.get("cups",0))])
+        var chat_input := LineEdit.new()
+        chat_input.placeholder_text = "Сообщение в клановый чат"
+        body.add_child(chat_input)
+        var send := Button.new()
+        send.text = "ОТПРАВИТЬ В КЛАНОВЫЙ ЧАТ"
+        send.pressed.connect(func(): _send_clan_chat(clans,chat_input))
+        body.add_child(send)
+    _section("ПОИСК КЛАНА")
+    var search_input := LineEdit.new()
+    search_input.placeholder_text = "Название или тег клана"
+    body.add_child(search_input)
+    var search_button := Button.new()
+    search_button.text = "НАЙТИ КЛАНЫ"
+    search_button.pressed.connect(func(): _search_clans(clans,search_input.text))
+    body.add_child(search_button)
+    _section("ДОБАВИТЬ ДРУГА ПО PLAYER ID")
+    var friend_input := LineEdit.new()
+    friend_input.placeholder_text = "PLAYER ID"
+    body.add_child(friend_input)
+    var friend_button := Button.new()
+    friend_button.text = "ОТПРАВИТЬ ЗАПРОС В ДРУЗЬЯ"
+    friend_button.pressed.connect(func(): _add_friend(clans,friend_input.text,friend_button))
+    body.add_child(friend_button)
+    _label("Приглашения в отряд доступны через комнату Realtime; запросы дружбы сохраняются в облаке.",13)
+
+func _create_clan(clans: Node) -> void:
+    var ok := await clans.create_clan_cloud("BLACK TIDE","BT","shield")
+    if not ok:
+        _label("Не удалось создать клан: проверьте авторизацию или подключение.")
+    _refresh()
+
+func _search_clans(clans: Node, query: String) -> void:
+    var rows: Array[Dictionary] = await clans.search_clans_cloud(query)
+    _refresh()
+    _section("РЕЗУЛЬТАТЫ ПОИСКА")
+    for item in rows:
+        var join := Button.new()
+        join.text = "[%s] %s • %d кубков • ВСТУПИТЬ" % [str(item.get("tag","")),str(item.get("name","")),int(item.get("cups",0))]
+        join.pressed.connect(func(): _join_clan(clans,str(item.get("id",""))))
+        body.add_child(join)
+    if rows.is_empty():
+        _label("Совпадений нет.")
+
+func _join_clan(clans: Node, clan_id: String) -> void:
+    await clans.join_clan_cloud(clan_id)
+    _refresh()
+
+func _add_friend(clans: Node, player_id_value: String, button: Button) -> void:
+    var ok := await clans.add_friend_cloud(player_id_value.strip_edges())
+    button.text = "ЗАПРОС ОТПРАВЛЕН" if ok else "PLAYER ID НЕ НАЙДЕН / ОШИБКА"
+    button.disabled = ok
+
+func _send_clan_chat(clans: Node, input: LineEdit) -> void:
+    if await clans.send_clan_message(input.text):
+        input.clear()
+    else:
+        _label("Сообщение не отправлено. Проверьте членство в клане и сеть.")
 
 func _equipment_page() -> void:
     _section("ЭКИПИРОВКА ОПЕРАТОРА")
@@ -230,7 +291,7 @@ func _store_page() -> void:
             item_button.text = "ПОКУПКА НЕДОСТУПНА"
     )
     body.add_child(item_button)
-    _label("Копилка и реальные платежи требуют серверного кошелька и нативных SDK площадок. Здесь покупки только за тестовую игровую валюту.", 13)
+    _label("Покупки через нативные магазины требуют установленного Android-плагина и серверной проверки чека. Debug-сборка использует тестовый sandbox.",13)
 
 func _open_case(store: Node, cost: int, button: Button, case_name: String) -> void:
     var result: Dictionary = store.open_case(cost)

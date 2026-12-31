@@ -32,6 +32,8 @@ var public_key := ""
 var player_event_queue: Array[Dictionary] = []
 var player_rpc_busy := false
 var last_position_rpc_msec := 0
+var next_client_seq := 1
+var pending_match_events_path := "user://bt_pending_match_events.json"
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
@@ -55,6 +57,7 @@ func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "te
         return
     match_uuid = str(result)
     room_id = match_uuid
+    _restore_match_protocol_state()
     _connect_room()
 
 func join_5v5(room: String) -> void:
@@ -70,6 +73,7 @@ func join_5v5(room: String) -> void:
         return
     match_uuid = str(result)
     room_id = match_uuid
+    _restore_match_protocol_state()
     _connect_room()
 
 func _rpc(function_name: String, body: Dictionary) -> Variant:
@@ -115,7 +119,7 @@ func _process(delta: float) -> void:
         connected = false
         joined = false
         outbound.clear()
-        player_event_queue.clear()
+        _save_pending_match_events()
         offline_fallback.emit()
 
 func _join_room() -> void:
@@ -203,22 +207,57 @@ func _submit_player_event(event_payload: Dictionary) -> void:
         return
     var owned_event := event_payload.duplicate(true)
     owned_event["player_id"] = player_id
+    owned_event["event_id"] = _new_event_uuid()
+    owned_event["client_seq"] = next_client_seq
+    next_client_seq += 1
     player_event_queue.append(owned_event)
+    _save_pending_match_events()
 
 func _drain_player_events() -> void:
     if player_rpc_busy or player_event_queue.is_empty():
         return
     player_rpc_busy = true
     while not player_event_queue.is_empty() and connected and joined:
-        var event_payload: Dictionary = player_event_queue.pop_front()
-        var response: Variant = await _rpc("bt_player_event",{"p_match_id":match_uuid,"p_event":event_payload})
-        if response == null:
-            # Rejected/unavailable events stay local; clients must not relay their own rejection
-            # or let an uncommitted hit/kill/objective mutate remote match state.
-            push_warning("BLACK TIDE server rejected or could not commit the local player's event.")
-        elif response is Dictionary and bool(response.get("ok",false)):
-            pass
+        var event_payload: Dictionary = player_event_queue[0]
+        var response: Variant = await _rpc("bt_match_command",{
+            "p_match_id":match_uuid,
+            "p_event_id":str(event_payload.get("event_id","")),
+            "p_client_seq":int(event_payload.get("client_seq",0)),
+            "p_event":event_payload
+        })
+        if response is Dictionary and bool(response.get("ok",false)):
+            player_event_queue.pop_front()
+            _save_pending_match_events()
+        else:
+            # Keep the exact event id and sequence for idempotent retry after reconnect.
+            push_warning("BLACK TIDE command was not acknowledged; retaining it for retry.")
+            break
     player_rpc_busy = false
+
+func _new_event_uuid() -> String:
+    var bytes := Crypto.new().generate_random_bytes(16).hex_encode()
+    return "%s-%s-%s-%s-%s" % [bytes.substr(0,8),bytes.substr(8,4),bytes.substr(12,4),bytes.substr(16,4),bytes.substr(20,12)]
+
+func _restore_match_protocol_state() -> void:
+    next_client_seq = 1
+    player_event_queue.clear()
+    if not FileAccess.file_exists(pending_match_events_path):
+        return
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(pending_match_events_path))
+    if parsed is Dictionary and str(parsed.get("match_id","")) == match_uuid:
+        next_client_seq = maxi(1,int(parsed.get("next_client_seq",1)))
+        var queued: Variant = parsed.get("events",[])
+        if queued is Array:
+            for item in queued:
+                if item is Dictionary:
+                    player_event_queue.append(item)
+
+func _save_pending_match_events() -> void:
+    if match_uuid.is_empty():
+        return
+    var file := FileAccess.open(pending_match_events_path,FileAccess.WRITE)
+    if file:
+        file.store_string(JSON.stringify({"match_id":match_uuid,"next_client_seq":next_client_seq,"events":player_event_queue}))
 
 func request_destructible_damage(object_id: String, object_kind: String, position: Vector3, damage: float, source: String) -> Dictionary:
     if match_uuid.is_empty() or player_id.is_empty() or not connected or not joined or destructible_http == null:
@@ -267,7 +306,7 @@ func close_room() -> void:
     connected = false
     joined = false
     outbound.clear()
-    player_event_queue.clear()
+    _save_pending_match_events()
     destructible_rpc_queue.clear()
     destructible_rpc_busy = false
     player_rpc_busy = false

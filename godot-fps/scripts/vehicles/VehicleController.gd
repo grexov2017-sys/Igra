@@ -180,6 +180,30 @@ func _build_damageable_parts() -> void:
         glass.add_child(collision)
         add_child(glass)
         _add_vehicle_part("DoorPanel_" + str(side), Vector3(side * 1.0, 0.58, 0.0), Vector3(0.08, 0.62, 1.0), 70.0)
+    var windshield := Area3D.new()
+    windshield.name = "BreakableWindshield"
+    windshield.position = Vector3(0,1.2,-1.82) if is_suv else Vector3(0,0.82,-0.9)
+    windshield.add_to_group("destructible")
+    windshield.set_meta("destructible_kind","glass")
+    windshield.set_meta("destructible_hp",1.0)
+    var glass_mesh := MeshInstance3D.new()
+    var glass_box := BoxMesh.new()
+    glass_box.size = Vector3(1.55,0.48,0.035) if is_suv else Vector3(0.42,0.28,0.025)
+    glass_mesh.mesh = glass_box
+    var windshield_material := StandardMaterial3D.new()
+    windshield_material.albedo_color = Color(0.25,0.68,0.76,0.34)
+    windshield_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    windshield_material.roughness = 0.12
+    glass_mesh.material_override = windshield_material
+    windshield.add_child(glass_mesh)
+    var windshield_collision := CollisionShape3D.new()
+    var windshield_shape := BoxShape3D.new()
+    windshield_shape.size = glass_box.size
+    windshield_collision.shape = windshield_shape
+    windshield.add_child(windshield_collision)
+    add_child(windshield)
+    for side in [-1.0,1.0]:
+        _add_vehicle_part("Headlamp_" + str(side),Vector3(side*(0.62 if is_suv else 0.22),0.72,-2.02 if is_suv else -1.02),Vector3(0.34,0.2,0.09) if is_suv else Vector3(0.28,0.16,0.07),24.0)
     _add_vehicle_part("HoodPanel", Vector3(0,0.94,-1.45), Vector3(1.65,0.08,1.0), 95.0)
 
 func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: float) -> void:
@@ -198,6 +222,11 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     material.albedo_color = Color("#25343A")
     material.metallic = 0.62
     material.roughness = 0.38
+    if label.begins_with("Headlamp"):
+        material.albedo_color = Color("#d6e8ed")
+        material.emission_enabled = true
+        material.emission = Color("#bfeeff")
+        material.emission_energy_multiplier = 1.4
     visual.material_override = material
     part.add_child(visual)
     var collision := CollisionShape3D.new()

@@ -1,4 +1,5 @@
 extends Control
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideWeaponInspector3D
 signal weapon_selected(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
@@ -18,6 +19,7 @@ var stats_label: Label
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
+    ThemeHelper.apply_to_screen(self)
     show_weapon(selected_id)
 func _build() -> void:
     var background := ColorRect.new()

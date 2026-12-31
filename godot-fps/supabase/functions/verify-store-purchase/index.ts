@@ -123,7 +123,7 @@ async function samsungAccessToken(): Promise<string> {
   const now=Math.floor(Date.now()/1000);
   const header=b64url(enc(JSON.stringify({alg:"RS256",typ:"JWT"})));
   const claim=b64url(enc(JSON.stringify({iss:serviceAccountId,scopes:["publishing"],iat:now,exp:now+1200})));
-  const pem=privateKeyPem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const pem=privateKeyPem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
   const keyBytes=Uint8Array.from(atob(pem),ch=>ch.charCodeAt(0));
   const key=await crypto.subtle.importKey("pkcs8",keyBytes,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const unsigned=header+"."+claim;
@@ -138,6 +138,9 @@ async function samsungAccessToken(): Promise<string> {
 }
 async function verifySamsung(productId:string,purchaseId:string):Promise<{receiptId:string;purchaseId:string;packageName:string}>{
   const packageName=Deno.env.get("SAMSUNG_PACKAGE_NAME")??"org.blacktide.game";
+  const itemMapRaw=Deno.env.get("SAMSUNG_ITEM_ID_MAP_JSON")??"";
+  const itemMap=itemMapRaw?JSON.parse(itemMapRaw):{};
+  const expectedItemId=String(itemMap[productId]??productId);
   if(purchaseId.length<16||purchaseId.length>256) throw new Error("samsung_purchase_id_missing_or_invalid");
   const url="https://iap.samsungapps.com/iap/v6/receipt?purchaseID="+encodeURIComponent(purchaseId);
   const response=await fetch(url,{headers:{Accept:"application/json"}});
@@ -145,7 +148,7 @@ async function verifySamsung(productId:string,purchaseId:string):Promise<{receip
   if(!response.ok||String(receipt.status??"").toLowerCase()!=="success") throw new Error("samsung_purchase_not_successful");
   if(String(receipt.mode??"").toUpperCase()!=="PRODUCTION") throw new Error("samsung_test_purchase_rejected");
   if(String(receipt.packageName??"")!==packageName) throw new Error("samsung_package_mismatch");
-  if(String(receipt.itemId??"")!==productId) throw new Error("samsung_product_mismatch");
+  if(String(receipt.itemId??"")!==expectedItemId) throw new Error("samsung_product_mismatch");
   if(receipt.cancelDate) throw new Error("samsung_purchase_cancelled");
   return {receiptId:purchaseId,purchaseId,packageName};
 }

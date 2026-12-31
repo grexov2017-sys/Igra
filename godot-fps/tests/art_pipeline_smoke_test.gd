@@ -102,6 +102,7 @@ func _run() -> void:
         await impulse_ragdoll.activate(Vector3(requested_impulse, 0.0, 0.0), impulse_skeleton.global_position)
         for physics_tick in range(60):
             await physics_frame
+            impulse_ragdoll.enforce_safety_envelope()
         for physical in impulse_ragdoll.physical_bones:
             var distance := physical.global_position.distance_to(impulse_skeleton.global_position)
             var linear_speed := physical.linear_velocity.length()

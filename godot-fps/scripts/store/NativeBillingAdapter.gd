@@ -165,6 +165,8 @@ func consume_verified_purchase(purchase_token: String) -> Dictionary:
         return {"ok":true,"not_required":true}
     if google_client == null or purchase_token.is_empty():
         return {"ok":false,"reason":"google_purchase_token_missing"}
+    if not google_client.is_ready():
+        return {"ok":false,"reason":"google_billing_not_ready"}
     google_client.consume_purchase(purchase_token)
     var response: Dictionary = await google_consume_completed
     var success := int(response.get("response_code",-1)) == 0

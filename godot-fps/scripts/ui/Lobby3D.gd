@@ -40,8 +40,9 @@ var info: Label
 var wallet_label: Label
 var map_picker: OptionButton
 var mode_picker: OptionButton
-var selected_map_id := "shlyuz"
-var selected_mode := "demolition"
+var selected_map_id := "harbor"
+var selected_mode := "team_deathmatch"
+var network_status_label: Label
 var more_dialog: AcceptDialog
 
 func _ready() -> void:
@@ -250,6 +251,13 @@ func _build_ui() -> void:
     subtitle.add_theme_color_override("font_color", CYAN)
     top_brand.add_child(subtitle)
 
+    network_status_label = Label.new()
+    network_status_label.name = "NetworkStatus"
+    network_status_label.text = "OFFLINE  /  ЛОКАЛЬНЫЙ БОЙ С БОТАМИ"
+    network_status_label.add_theme_font_size_override("font_size", 11)
+    network_status_label.add_theme_color_override("font_color", AMBER)
+    top_brand.add_child(network_status_label)
+
     var wallet_panel := PanelContainer.new()
     wallet_panel.anchor_left = 0.72
     wallet_panel.anchor_top = 0.035
@@ -348,8 +356,8 @@ func _build_ui() -> void:
     mode_picker.custom_minimum_size = Vector2(0, 40)
     mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var modes := [
-        ["demolition", "ЗАКЛАДКА  /  5 НА 5"],
         ["team_deathmatch", "КОМАНДНЫЙ БОЙ"],
+        ["demolition", "ЗАКЛАДКА  /  5 НА 5"],
         ["capture", "ЗАХВАТ ТОЧЕК"],
         ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ"],
         ["training", "ТРЕНИРОВКА"]
@@ -607,6 +615,16 @@ func _refresh_loadout() -> void:
         state.unlock_item("masks", str(mask.get("id", "")))
         state.unlock_item("gloves", str(glove.get("id", "")))
         state.unlock_item("weapons", str(weapon.get("id", "")))
+
+func set_network_status(online: bool) -> void:
+    if not is_instance_valid(network_status_label):
+        return
+    if online:
+        network_status_label.text = "ONLINE  /  ОТРЯД ДО 5 НА 5"
+        network_status_label.add_theme_color_override("font_color", CYAN)
+    else:
+        network_status_label.text = "OFFLINE  /  ЛОКАЛЬНЫЙ БОЙ С БОТАМИ"
+        network_status_label.add_theme_color_override("font_color", AMBER)
 
 func _refresh_wallet() -> void:
     if not is_instance_valid(wallet_label):

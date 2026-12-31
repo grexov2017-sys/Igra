@@ -2,7 +2,7 @@ extends SceneTree
 
 const WeaponForge = preload("res://scripts/weapons/WeaponForge120.gd")
 const Attachments = preload("res://scripts/weapons/AttachmentBuilder.gd")
-const Catalog = preload("res://scripts/equipment/WeaponCatalog.gd")
+const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 
 func _initialize() -> void:
     call_deferred("_run")

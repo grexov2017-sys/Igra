@@ -32,6 +32,20 @@ order by start_time desc
 limit 10;
 ```
 
+## Live ten-player concurrency check
+
+The live Supabase SQL concurrency harness at `godot-fps/tests/sql/black_tide_ten_player_concurrency.sql` was executed against the production project after the managed tick worker was enabled:
+
+- 10 distinct authenticated test users joined one isolated match.
+- 10 independent scheduled sessions issued 90 authoritative match RPC commands.
+- 90 successful sessions; 0 failed sessions.
+- Average server-side command duration: 119.77 ms.
+- P95: 244.16 ms; maximum: 261.62 ms.
+- All temporary users, match rows, command rows, and load-test Cron jobs were removed.
+- Result: passed.
+
+This validates concurrent database/RPC handling for ten authenticated identities. It is not a substitute for a ten-device Godot/ENet network soak test. The GitHub Actions Deno harness additionally measures end-to-end authenticated RPC latency; it requires a valid `SUPABASE_SERVICE_ROLE_KEY` repository secret and now fails explicitly instead of reporting a skipped test as green.
+
 ## Optional standalone worker
 
 The Deno container is an alternative for deployments that intentionally move ticking off Supabase Cron. Do not run it at the same time as the managed Cron job; both would advance the same matches.

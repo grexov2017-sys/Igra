@@ -110,7 +110,7 @@ func _build() -> void:
     speed_label.add_theme_color_override("font_color", Color("#f3a544"))
     add_child(speed_label)
 
-    var gps_button := _floating_button("MAP", func(): _toggle_gps(), 0.035, 0.18, Vector2(62, 46))
+    var gps_button := _floating_button("MAP", func(): _toggle_gps(), 0.035, 0.40, Vector2(62, 46))
     gps_button.name = "GPSButton"
     var operations_button := _floating_button("OPS", func(): _open_operations(), 0.955, 0.25, Vector2(58, 46))
     operations_button.name = "OperationsButton"
@@ -256,6 +256,56 @@ func _detonate_c4() -> void:
     if arsenal:
         arsenal.detonate_c4()
         message.text="C4 DETONATED"
+
+func _toggle_gps() -> void:
+    if is_instance_valid(gps):
+        gps.set_full_screen(not gps.full_screen)
+
+func _interact_bomb() -> void:
+    message.text = manager.interact_bomb()
+
+func _open_operations() -> void:
+    if is_instance_valid(operations_dialog):
+        operations_dialog.queue_free()
+    operations_dialog = AcceptDialog.new()
+    operations_dialog.title = "ОПЕРАЦИОННОЕ МЕНЮ"
+    operations_dialog.dialog_text = "Дополнительные действия"
+    operations_dialog.min_size = Vector2i(620, 560)
+    var grid := GridContainer.new()
+    grid.columns = 2
+    grid.custom_minimum_size = Vector2(570, 470)
+    grid.add_theme_constant_override("h_separation", 8)
+    grid.add_theme_constant_override("v_separation", 8)
+    operations_dialog.add_child(grid)
+    _add_operation_action(grid, "СМЕНИТЬ ТОЧКУ A / B", Callable(self, "_select_site"))
+    _add_operation_action(grid, "УСТАНОВИТЬ / ОБЕЗВРЕДИТЬ", Callable(self, "_interact_bomb"))
+    _add_operation_action(grid, "СЕСТЬ / ВЫЙТИ ИЗ ТРАНСПОРТА", Callable(self, "_vehicle"))
+    _add_operation_action(grid, "GPS / МАРШРУТ", Callable(self, "_toggle_gps"))
+    _add_operation_action(grid, "СМЕНИТЬ ЯЗЫК RU / EN", Callable(self, "_language"))
+    _add_operation_action(grid, "ОТКРЫТЬ КЕЙС", Callable(self, "_case"))
+    _add_operation_action(grid, "ДЕТОНИРОВАТЬ C4", Callable(self, "_detonate_c4"))
+    _add_operation_action(grid, "ОБЫСКАТЬ ЯЩИК", Callable(self, "_search_raid_loot"))
+    _add_operation_action(grid, "ЭВАКУАЦИЯ", Callable(self, "_begin_raid_extraction"))
+    _add_operation_action(grid, "БОЕВОЙ ПРОПУСК", Callable(self, "_open_battle_pass"))
+    _add_operation_action(grid, "ОСМОТР ОРУЖИЯ", Callable(self, "_inspect_weapon"))
+    _add_operation_action(grid, "БОЕВЫЕ СЕРИИ", Callable(self, "_open_killstreaks"))
+    _add_operation_action(grid, "АРСЕНАЛ", Callable(self, "_open_arsenal"))
+    _add_operation_action(grid, "МАСТЕРСТВО", Callable(self, "_open_mastery"))
+    _add_operation_action(grid, "ПУТЬ К СЛАВЕ", Callable(self, "_open_glory"))
+    _add_operation_action(grid, "НАСТРОЙКИ", Callable(self, "_open_settings"))
+    add_child(operations_dialog)
+    operations_dialog.popup_centered()
+
+func _add_operation_action(parent: GridContainer, caption: String, action: Callable) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(270, 48)
+    _style_button(button)
+    button.pressed.connect(func():
+        operations_dialog.hide()
+        action.call()
+    )
+    parent.add_child(button)
 func _open_settings() -> void:
     settings_menu.open_for(player)
 func _open_mastery() -> void:

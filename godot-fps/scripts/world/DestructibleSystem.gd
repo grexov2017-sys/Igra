@@ -7,6 +7,7 @@ var hit_radius := 1.65
 var max_live_debris := 72
 var _debris_count := 0
 var _destroyed_ids: Dictionary = {}
+var _pending_server_hits: Dictionary = {}
 
 func register_object(node: Node3D, kind: String = "cover", hit_points: float = 65.0) -> void:
     if not is_instance_valid(node):
@@ -16,6 +17,11 @@ func register_object(node: Node3D, kind: String = "cover", hit_points: float = 6
     node.set_meta("destructible_hp", hit_points)
     node.set_meta("destructible_max_hp", hit_points)
     node.set_meta("destructible_registered", true)
+    var stable_id := str(node.get_meta("destructible_id", ""))
+    if stable_id.is_empty():
+        stable_id = str(get_tree().current_scene.scene_file_path) + ":" + str(node.get_path())
+        node.set_meta("destructible_id", stable_id)
+    node.set_meta("destructible_max_hp", hit_points)
 
 func hit_at(world_position: Vector3, damage: float = 24.0, source: String = "bullet") -> bool:
     var target: Node3D = null
@@ -32,16 +38,61 @@ func hit_at(world_position: Vector3, damage: float = 24.0, source: String = "bul
     if target == null:
         return false
     var kind := str(target.get_meta("destructible_kind", "cover"))
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if is_instance_valid(multiplayer_node) and bool(multiplayer_node.get("connected")) and bool(multiplayer_node.get("joined")):
+        var object_id := str(target.get_meta("destructible_id", ""))
+        if object_id.is_empty() or bool(_pending_server_hits.get(object_id, false)):
+            return false
+        _pending_server_hits[object_id] = true
+        _commit_server_hit(target, damage, source, object_id)
+        return true
+    _apply_local_damage(target, damage, source)
+    return true
+
+func _commit_server_hit(target: Node3D, damage: float, source: String, object_id: String) -> void:
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    var result: Dictionary = await multiplayer_node.request_destructible_damage(object_id, _server_kind(str(target.get_meta("destructible_kind", "cover"))), target.global_position, damage, source)
+    _pending_server_hits.erase(object_id)
+    if not is_instance_valid(target):
+        return
+    if result.is_empty():
+        return
+    apply_authoritative_state(object_id, float(result.get("hp", target.get_meta("destructible_hp", 0.0))), bool(result.get("destroyed", false)), int(result.get("revision", 0)), source)
+
+func _server_kind(kind: String) -> String:
+    if kind in ["glass", "window"]:
+        return "glass"
+    if kind in ["wall", "door", "cover", "barrel", "vehicle_part"]:
+        return kind
+    return "cover"
+
+func _apply_local_damage(target: Node3D, damage: float, source: String) -> void:
+    var kind := str(target.get_meta("destructible_kind", "cover"))
     var hp := float(target.get_meta("destructible_hp", 60.0)) - damage
     target.set_meta("destructible_hp", hp)
     if kind == "glass":
         _shatter_glass(target)
-        return true
-    if hp <= 0.0:
+    elif hp <= 0.0 or (kind == "barrel" and source == "explosion"):
         _destroy(target, kind, source)
-    elif kind == "barrel" and source == "explosion":
-        _destroy(target, kind, source)
-    return true
+
+func apply_authoritative_state(object_id: String, hp: float, destroyed: bool, revision: int, source: String = "bullet") -> void:
+    for candidate in get_tree().get_nodes_in_group("destructible"):
+        if not candidate is Node3D or not is_instance_valid(candidate):
+            continue
+        if str(candidate.get_meta("destructible_id", "")) != object_id:
+            continue
+        var applied_revision := int(candidate.get_meta("destructible_revision", -1))
+        if revision <= applied_revision:
+            return
+        candidate.set_meta("destructible_revision", revision)
+        candidate.set_meta("destructible_hp", hp)
+        if destroyed:
+            var kind := str(candidate.get_meta("destructible_kind", "cover"))
+            if kind == "glass":
+                _shatter_glass(candidate)
+            else:
+                _destroy(candidate, kind, source)
+        return
 
 func apply_impact(target: Node3D, impulse: float, world_point: Vector3, source: String = "vehicle") -> bool:
     if not is_instance_valid(target) or bool(target.get_meta("destroyed", false)):

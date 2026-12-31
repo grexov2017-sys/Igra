@@ -27,7 +27,7 @@ func _export() -> void:
             var body := body_value as StaticBody3D
             if not is_instance_valid(body):
                 continue
-            if str(body.name).to_lower().contains("ground"):
+            if str(body.name).to_lower().contains("ground") or body.is_in_group("destructible") or body.has_meta("destructible_kind"):
                 continue
             for shape_value in body.find_children("*","CollisionShape3D",true,false):
                 var collision := shape_value as CollisionShape3D

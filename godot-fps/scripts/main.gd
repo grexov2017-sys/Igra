@@ -405,6 +405,10 @@ func _on_multiplayer_event(event: Dictionary) -> void:
     elif source_kind == "shot" and remote_players.has(uid):
         var remote_shooter: BlackTideRemoteCombatant = remote_players[uid]
         remote_shooter.trigger_remote_recoil()
+    elif source_kind in ["bomb_plant","bomb_defuse"]:
+        var match_node := get_node_or_null("GameManager")
+        if match_node:
+            match_node.apply_remote_bomb_event(source_kind,str(source_event.get("site","A")),int(source_event.get("seconds",35)))
     elif source_kind == "grenade" and uid != local_uid:
         var grenade_id := str(source_event.get("id",""))
         var stage := str(source_event.get("stage",""))

@@ -31,13 +31,17 @@ var season_claimed: Array[String] = []
 var daily_key := ""
 var weekly_key := ""
 var season_xp := 0
+var cloud_tasks: Dictionary = {}
 
 func _ready() -> void:
     _load()
-    _refresh_periods()
+    if _has_authenticated_cloud_session():
+        _sync_cloud_tasks()
+    else:
+        _refresh_periods()
 
 func record_event(kind: String, amount: int = 1) -> void:
-    if amount <= 0:
+    if amount <= 0 or _has_authenticated_cloud_session():
         return
     _refresh_periods()
     var normalized := "grenades" if kind == "grenade" else kind
@@ -54,6 +58,8 @@ func record_event(kind: String, amount: int = 1) -> void:
     _save()
 
 func add_season_xp(amount: int) -> void:
+    if _has_authenticated_cloud_session():
+        return
     season_xp = maxi(0,season_xp+amount)
     _save()
 
@@ -67,25 +73,41 @@ func get_season_rewards() -> Array[Dictionary]:
     return result
 
 func get_tasks() -> Array[Dictionary]:
-    _refresh_periods()
+    if not _has_authenticated_cloud_session():
+        _refresh_periods()
     var rows: Array[Dictionary] = []
     for task in DAILY:
         var row: Dictionary = task.duplicate(true)
-        row["progress"] = int(daily_progress.get(task.id,0))
-        row["claimed"] = claimed.has(str(task.id))
+        row["progress"] = int(cloud_tasks.get(str(task.id),{}).get("progress",daily_progress.get(task.id,0)))
+        row["claimed"] = bool(cloud_tasks.get(str(task.id),{}).get("claimed",claimed.has(str(task.id))))
+        row["period_key"] = str(cloud_tasks.get(str(task.id),{}).get("period_key",""))
         row["period"] = "daily"
         rows.append(row)
     for task in WEEKLY:
         var row: Dictionary = task.duplicate(true)
-        row["progress"] = int(weekly_progress.get(task.id,0))
-        row["claimed"] = claimed.has(str(task.id))
+        row["progress"] = int(cloud_tasks.get(str(task.id),{}).get("progress",weekly_progress.get(task.id,0)))
+        row["claimed"] = bool(cloud_tasks.get(str(task.id),{}).get("claimed",claimed.has(str(task.id))))
+        row["period_key"] = str(cloud_tasks.get(str(task.id),{}).get("period_key",""))
         row["period"] = "weekly"
         rows.append(row)
     return rows
 
 func claim_task(task_id: String) -> bool:
     if _has_authenticated_cloud_session():
-        return false
+        var manager := _match_manager()
+        var task: Dictionary = cloud_tasks.get(task_id,{})
+        if manager == null or task.is_empty():
+            return false
+        var response: Variant = await manager.call("_rpc","bt_battle_pass_claim_task",{
+            "p_challenge_id":task_id,
+            "p_period_key":str(task.get("period_key",""))
+        })
+        if not (response is Dictionary) or not bool(response.get("ok",false)):
+            return false
+        cloud_tasks[task_id]["claimed"] = true
+        _apply_cloud_reward(response)
+        _sync_cloud_tasks()
+        return true
     _refresh_periods()
     for task in DAILY + WEEKLY:
         if str(task.id) != task_id or claimed.has(task_id):
@@ -176,6 +198,38 @@ func _save() -> void:
     config.set_value("season","season_claimed",season_claimed)
     config.set_value("season","xp",season_xp)
     config.save(SAVE_PATH)
+
+
+func _match_manager() -> Node:
+    return get_tree().root.find_child("MultiplayerMatchManager",true,false)
+
+func _sync_cloud_tasks() -> void:
+    var manager := _match_manager()
+    if manager == null:
+        return
+    var response: Variant = await manager.call("_rpc","bt_battle_pass_snapshot",{})
+    if not (response is Dictionary) or not bool(response.get("ok",false)) or not bool(response.get("active",false)):
+        return
+    season_xp = int(response.get("xp",0))
+    cloud_tasks.clear()
+    for task in response.get("challenges",[]):
+        if task is Dictionary:
+            cloud_tasks[str(task.get("id",""))] = task.duplicate(true)
+
+func _apply_cloud_reward(response: Dictionary) -> void:
+    var wallet: Dictionary = response.get("wallet",{})
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state != null and state.has_method("apply_authoritative_wallet") and not wallet.is_empty():
+        state.call("apply_authoritative_wallet",{"ok":true,"credits":int(wallet.get("credits",0)),"gold":int(wallet.get("gold",0))})
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression != null:
+        var wallet_state: Dictionary = progression.get("wallet")
+        wallet_state["credits"] = int(wallet.get("credits",wallet_state.get("credits",0)))
+        wallet_state["gold"] = int(wallet.get("gold",wallet_state.get("gold",0)))
+        wallet_state["event_tokens"] = int(wallet_state.get("event_tokens",0))+int(response.get("event_tokens",0))
+        progression.set("wallet",wallet_state)
+        if progression.has_method("save_progress"):
+            progression.call("save_progress")
 
 func _has_authenticated_cloud_session() -> bool:
     var state := get_node_or_null("/root/BlackTideGameState")

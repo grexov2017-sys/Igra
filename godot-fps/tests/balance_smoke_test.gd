@@ -48,7 +48,7 @@ func _initialize() -> void:
     assert(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
     assert(Match.MODES.size()==8,"Eight battle modes must be selectable")
     assert(TrainingRange.TARGET_POSITIONS.size() >= 6 and is_equal_approx(TrainingRange.DRILL_DURATION,60.0),"Training range must provide a one-minute drill with six target lanes")
-    var manifest_sql := FileAccess.get_file_as_string("res://supabase/migrations/20261231081200_black_tide_canonical_map_destructible_manifest.sql")
+    var manifest_sql := FileAccess.get_file_as_string("res://supabase/migrations/20261231081407_black_tide_canonical_map_destructible_manifest.sql")
     assert(manifest_sql.contains("black_tide_map_destructible_manifest") and manifest_sql.contains("unknown_map_destructible"),"Server must reject destructibles absent from the canonical map manifest")
     assert(manifest_sql.contains("v_manifest.object_kind") and manifest_sql.contains("v_manifest.position") and not manifest_sql.contains("values(p_match_id,p_object_id,p_object_kind,p_position"),"Server damage state must derive kind, position and max HP from its own map manifest")
     var main_source := FileAccess.get_file_as_string("res://scripts/main.gd")

@@ -87,17 +87,15 @@ func _build_scene() -> void:
     var world := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color("#07121e")
+    env.background_color = Color("#172633")
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color("#71899b")
-    env.ambient_light_energy = 0.72
+    env.ambient_light_color = Color("#a9bdc9")
+    env.ambient_light_energy = 1.05
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.glow_enabled = true
-    env.glow_intensity = 0.28
-    env.glow_strength = 0.8
-    env.fog_enabled = true
-    env.fog_light_color = Color("#172d3a")
-    env.fog_density = 0.009
+    env.glow_intensity = 0.16
+    env.glow_strength = 0.55
+    env.fog_enabled = false
     world.environment = env
     viewport.add_child(world)
 
@@ -105,24 +103,18 @@ func _build_scene() -> void:
     stage.name = "BLACK_TIDE_Operator_Stage"
     viewport.add_child(stage)
 
-    _box(stage, "StageFloor", Vector3(0, -0.18, 0), Vector3(34, 0.36, 28), Color("#101e28"), 0.82, 0.48)
-    _box(stage, "RearBulkhead", Vector3(0, 5.2, -10.5), Vector3(34, 10.4, 0.6), Color("#102433"), 0.58, 0.42)
-    _box(stage, "LeftBulkhead", Vector3(-16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#0a1a26"), 0.52, 0.46)
+    _box(stage, "StageFloor", Vector3(0, -0.18, 0), Vector3(34, 0.36, 28), Color("#26343b"), 0.88, 0.22)
+    _box(stage, "RearBulkhead", Vector3(0, 5.2, -10.5), Vector3(34, 10.4, 0.6), Color("#263943"), 0.72, 0.28)
+    _box(stage, "LeftBulkhead", Vector3(-16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#1b2b34"), 0.72, 0.25)
     _box(stage, "RightBulkhead", Vector3(16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#0a1a26"), 0.52, 0.46)
 
-    for index in range(7):
-        var x := -13.0 + float(index) * 4.3
-        _box(stage, "RearPanel_%02d" % index, Vector3(x, 4.7, -10.12), Vector3(3.55, 8.6, 0.12), Color("#172f3e") if index % 2 == 0 else Color("#0d202d"), 0.48, 0.56)
-        _box(stage, "PanelLight_%02d" % index, Vector3(x, 8.7, -9.98), Vector3(2.4, 0.045, 0.04), CYAN if index % 2 == 0 else AMBER, 0.18, 0.3, true)
+    _box(stage, "RearWallTrim", Vector3(0, 0.18, -10.08), Vector3(25, 0.12, 0.08), Color("#536875"), 0.55, 0.35)
 
     for side in [-1.0, 1.0]:
         _box(stage, "SideColumn_%s" % str(side), Vector3(side * 13.5, 4.0, -4.5), Vector3(1.0, 8.0, 1.1), Color("#203442"), 0.62, 0.45)
         _box(stage, "SideAccent_%s" % str(side), Vector3(side * 13.5, 4.0, -3.88), Vector3(0.075, 5.8, 0.05), AMBER if side > 0 else CYAN, 0.1, 0.35, true)
 
-    for index in range(9):
-        var x := -14.0 + float(index) * 3.5
-        _box(stage, "FloorGuide_%02d" % index, Vector3(x, 0.012, 2.0), Vector3(0.035, 0.018, 13.0), Color("#1a3b4a"), 0.35, 0.6)
-    _box(stage, "StageFrontEdge", Vector3(0, 0.04, 7.0), Vector3(24, 0.06, 0.08), CYAN, 0.2, 0.35, true)
+    _box(stage, "StageFrontEdge", Vector3(0, 0.04, 7.0), Vector3(18, 0.035, 0.06), Color("#526b76"), 0.4, 0.25)
 
     var platform := MeshInstance3D.new()
     platform.name = "OperatorTurntable"
@@ -160,7 +152,7 @@ func _build_scene() -> void:
     var key_light := SpotLight3D.new()
     key_light.position = Vector3(-4.2, 8.5, 3.0)
     key_light.light_color = Color("#d8f3ff")
-    key_light.light_energy = 7.0
+    key_light.light_energy = 5.2
     key_light.spot_range = 22.0
     key_light.spot_angle = 52.0
     stage.add_child(key_light)
@@ -169,7 +161,7 @@ func _build_scene() -> void:
     var rim_light := SpotLight3D.new()
     rim_light.position = Vector3(4.5, 6.8, -5.0)
     rim_light.light_color = CYAN
-    rim_light.light_energy = 8.0
+    rim_light.light_energy = 4.2
     rim_light.spot_range = 18.0
     rim_light.spot_angle = 48.0
     stage.add_child(rim_light)
@@ -178,14 +170,14 @@ func _build_scene() -> void:
     var warm_light := OmniLight3D.new()
     warm_light.position = Vector3(8.0, 3.0, 3.0)
     warm_light.light_color = Color("#ffb35c")
-    warm_light.light_energy = 1.8
+    warm_light.light_energy = 2.2
     warm_light.omni_range = 11.0
     stage.add_child(warm_light)
 
     var fill_light := DirectionalLight3D.new()
     fill_light.rotation_degrees = Vector3(-28, -24, 0)
     fill_light.light_color = Color("#9bbdd0")
-    fill_light.light_energy = 0.58
+    fill_light.light_energy = 0.82
     fill_light.shadow_enabled = true
     stage.add_child(fill_light)
 
@@ -229,7 +221,7 @@ func _box(parent: Node3D, label: String, at: Vector3, dimensions: Vector3, color
 
 func _build_ui() -> void:
     var shade := ColorRect.new()
-    shade.color = Color(0.015, 0.03, 0.05, 0.23)
+    shade.color = Color(0.025, 0.04, 0.055, 0.10)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(shade)

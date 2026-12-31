@@ -13,19 +13,19 @@ func _ready() -> void:
     _spark_material = _make_material(Color("#ffb34e"), 0.15, 0.35, true)
 
 func spawn_impact(position: Vector3, normal: Vector3 = Vector3.UP, surface: String = "concrete") -> void:
-    var effect := _particle_burst(12 if surface == "metal" else 8, 0.42, 0.8 if surface == "metal" else 0.42)
+    var effect := _particle_burst(12 if surface == "metal" else 8, 0.42, 0.8 if surface == "metal" else 0.42, _spark_material if surface == "metal" else _impact_material)
     effect.name = "Impact_" + surface
     effect.global_position = position
     effect.look_at(position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD)
-    effect.process_material = _particle_material(_spark_material if surface == "metal" else _impact_material, 1.2, 4.0 if surface == "metal" else 1.8)
+    effect.process_material = _particle_material(1.2, 4.0 if surface == "metal" else 1.8)
     _schedule_free(effect, 1.4)
     _play_impact_sound(surface)
 
 func spawn_dust(position: Vector3, radius: float = 1.0) -> void:
-    var effect := _particle_burst(22, 1.2, 0.65)
+    var effect := _particle_burst(22, 1.2, 0.65, _dust_material)
     effect.name = "CoverDust"
     effect.global_position = position
-    effect.process_material = _particle_material(_dust_material, radius * 0.35, radius * 1.2)
+    effect.process_material = _particle_material(radius * 0.35, radius * 1.2)
     _schedule_free(effect, 2.4)
 
 func spawn_muzzle(position: Vector3, forward: Vector3 = Vector3.FORWARD) -> void:
@@ -74,7 +74,7 @@ func spawn_destruction(position: Vector3, dimensions: Vector3, material: Materia
     spawn_dust(position, maxf(dimensions.length() * 0.18, 0.8))
     _play_impact_sound("debris")
 
-func _particle_burst(amount: int, lifetime: float, speed: float) -> GPUParticles3D:
+func _particle_burst(amount: int, lifetime: float, speed: float, material: Material) -> GPUParticles3D:
     var particles := GPUParticles3D.new()
     particles.amount = amount
     particles.one_shot = true
@@ -85,11 +85,12 @@ func _particle_burst(amount: int, lifetime: float, speed: float) -> GPUParticles
     mesh.height = 0.07
     mesh.radial_segments = 6
     mesh.rings = 3
+    mesh.material = material
     particles.draw_pass_1 = mesh
     particles.emitting = true
     return particles
 
-func _particle_material(material: Material, min_speed: float, max_speed: float) -> ParticleProcessMaterial:
+func _particle_material(min_speed: float, max_speed: float) -> ParticleProcessMaterial:
     var process := ParticleProcessMaterial.new()
     process.direction = Vector3(0, 0.5, 1)
     process.spread = 180.0

@@ -1,7 +1,6 @@
 extends RefCounted
 class_name BlackTideThemeHelper
 
-const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
 const PANEL_COLOR := Color(16.0/255.0, 24.0/255.0, 38.0/255.0, 0.62)
 const CYAN := Color("#25c7d9")
 const AMBER := Color("#f3a544")
@@ -86,11 +85,7 @@ static func _style_button(button: Button) -> void:
     button.add_theme_color_override("font_hover_color",CYAN)
     button.add_theme_color_override("font_pressed_color",AMBER)
     button.add_theme_font_size_override("font_size",15)
-    if button.icon == null:
-        var tint := AMBER if button.text.to_lower().contains("куп") or button.text.to_lower().contains("upgrade") else CYAN
-        button.icon = IconAtlas.icon_texture("black_tide_action",tint)
-        button.expand_icon = false
-        button.add_theme_constant_override("h_separation",8)
+    # Icons are semantic, not decorative. Screens assign purpose-built icons.
 
 static func _glass_panel_style() -> StyleBoxFlat:
     var style := StyleBoxFlat.new()

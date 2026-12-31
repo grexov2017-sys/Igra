@@ -131,11 +131,15 @@ func _on_cloud_response(_result: int, response_code: int, _headers: PackedString
 func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id: String = "") -> String:
     if amount == 0 or not ["credits", "gold"].has(kind):
         return ""
-    var tx_id := _new_transaction_id(reason, reference_id)
+    if kind == "credits" and credits + amount < 0:
+        return ""
+    if kind == "gold" and gold + amount < 0:
+        return ""
+    var tx_id := _new_transaction_id()
     if kind == "gold":
-        gold = maxi(0, gold + amount)
+        gold += amount
     else:
-        credits = maxi(0, credits + amount)
+        credits += amount)
     currency_changed.emit(credits, gold)
     var entry := {"tx_id":tx_id,"currency":kind,"amount":amount,"reason":reason,"reference_id":reference_id}
     wallet_queue.append(entry)
@@ -144,10 +148,10 @@ func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id:
     _flush_wallet_queue()
     return tx_id
 
-func _new_transaction_id(reason: String, reference_id: String) -> String:
+func _new_transaction_id() -> String:
     var crypto := Crypto.new()
-    var bytes := crypto.generate_random_bytes(16)
-    return bytes.hex_encode()
+    var hex := crypto.generate_random_bytes(16).hex_encode()
+    return "%s-%s-%s-%s-%s" % [hex.substr(0,8),hex.substr(8,4),hex.substr(12,4),hex.substr(16,4),hex.substr(20,12)]
 
 func _load_wallet_queue() -> void:
     if not FileAccess.file_exists(wallet_queue_path):
@@ -174,8 +178,27 @@ func _flush_wallet_queue() -> void:
 func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
     wallet_inflight = false
     if code >= 200 and code < 300 and not wallet_queue.is_empty():
+        var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+        if parsed is Dictionary:
+            var result: Dictionary = parsed.get("result", {})
+            if result is Dictionary and bool(result.get("ok", false)):
+                credits = int(result.get("credits", credits))
+                gold = int(result.get("gold", gold))
+                currency_changed.emit(credits, gold)
         wallet_queue.pop_front()
         _save_wallet_queue()
+        save_profile()
+        _flush_wallet_queue()
+    elif code >= 400 and code < 500 and not wallet_queue.is_empty():
+        var rejected: Dictionary = wallet_queue.pop_front()
+        if str(rejected.get("currency", "")) == "gold":
+            gold = maxi(0, gold - int(rejected.get("amount", 0)))
+        else:
+            credits = maxi(0, credits - int(rejected.get("amount", 0)))
+        currency_changed.emit(credits, gold)
+        _save_wallet_queue()
+        save_profile()
+        push_warning("BLACK TIDE wallet transaction rejected permanently (HTTP %d)" % code)
         _flush_wallet_queue()
     else:
         push_warning("BLACK TIDE wallet sync deferred; local transaction retained (HTTP %d)" % code)

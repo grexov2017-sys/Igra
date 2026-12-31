@@ -3,6 +3,7 @@ class_name BlackTideLobby
 
 signal section_selected(section: String)
 
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
@@ -57,6 +58,7 @@ func _ready() -> void:
     _build_ui()
     _refresh_loadout()
     _refresh_wallet()
+    ThemeHelper.apply_to_screen(self)
     print("BLACK TIDE CINEMATIC LOBBY READY")
 
 func _process(_delta: float) -> void:

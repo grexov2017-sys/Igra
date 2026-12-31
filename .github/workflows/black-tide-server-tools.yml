@@ -2,7 +2,7 @@ name: BLACK TIDE server tooling checks
 on:
   push:
     branches: [work/um-smart-brain-clean-2026-12-26]
-    paths: ['godot-fps/server/**', 'godot-fps/supabase/functions/verify-store-purchase/**', '.github/workflows/black-tide-server-tools.yml']
+    paths: ['godot-fps/server/**', 'godot-fps/supabase/functions/verify-store-purchase/**', '.github/workflows/black-tide-server-tools.yml', '.github/workflows/black-tide-10-player-load.yml']
   pull_request:
     branches: [main]
     paths: ['godot-fps/server/**', '.github/workflows/black-tide-server-tools.yml']

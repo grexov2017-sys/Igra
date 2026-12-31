@@ -528,6 +528,11 @@ func _on_authoritative_match_snapshot(state: Dictionary) -> void:
             local_player.head.rotation.x = clampf(float(rotation_data[0]),deg_to_rad(-82.0),deg_to_rad(82.0))
         local_player.health = float(self_state.get("health",local_player.health))
         local_player.armor = float(self_state.get("armor",local_player.armor))
+        local_player.is_eliminated = local_player.health <= 0.0
+        if is_instance_valid(local_player.weapon):
+            local_player.weapon.ammo = int(self_state.get("ammo_in_mag",local_player.weapon.ammo))
+            local_player.weapon.reserve = int(self_state.get("reserve_ammo",local_player.weapon.reserve))
+            local_player.weapon.ammo_changed.emit(local_player.weapon.ammo,local_player.weapon.reserve)
     var roster: Variant = state.get("players",[])
     if roster is Array:
         for item in roster:
@@ -547,6 +552,7 @@ func _on_authoritative_match_snapshot(state: Dictionary) -> void:
             remote.apply_snapshot(item)
             remote.health = float(item.get("health",remote.health))
             remote.armor = float(item.get("armor",remote.armor))
+            remote.visible = remote.health > 0.0
 
 func _on_multiplayer_event(event: Dictionary) -> void:
     var event_kind := str(event.get("kind",""))

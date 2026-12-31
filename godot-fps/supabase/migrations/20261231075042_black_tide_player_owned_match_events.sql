@@ -127,3 +127,5 @@ $;
 
 revoke all on function public.bt_host_event(uuid,jsonb) from public;
 grant execute on function public.bt_host_event(uuid,jsonb) to authenticated;
+revoke all on function public.bt_player_event(uuid,jsonb) from public;
+grant execute on function public.bt_player_event(uuid,jsonb) to authenticated;

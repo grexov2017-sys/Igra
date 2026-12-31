@@ -3,7 +3,11 @@ extends SceneTree
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const CombatFX = preload("res://scripts/fx/CombatFX.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
-const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
+const Destructible = preload("res://scripts/world/DestructibleSystem.gd")
+const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
+const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
+const PerformanceGuard = preload("res://scripts/core/MobilePerformanceGuard.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const PerformanceMonitor = preload("res://scripts/core/MobilePerformanceMonitor.gd")
@@ -36,14 +40,16 @@ func _run() -> void:
         return
     var operator := RigBuilder.build_operator(2)
     var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
-    if skeleton == null or skeleton.get_bone_count() < 16:
-        push_error("Operator deformation skeleton is incomplete")
+    var skinned_mesh := operator.find_child("DeformingOperatorMesh", true, false) as MeshInstance3D
+    var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0) if skinned_mesh and skinned_mesh.mesh else []
+    if skeleton == null or skeleton.get_bone_count() < 18 or skinned_mesh == null or mesh_arrays.is_empty() or (mesh_arrays[Mesh.ARRAY_BONES] as PackedInt32Array).is_empty() or (mesh_arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).is_empty():
+        push_error("Operator weighted skin mesh / skeleton data is incomplete")
         quit(1)
         return
     var weapon_data: Dictionary = WeaponCatalog.all()[0]
     var weapon := WeaponBuilder.build(weapon_data, 3)
-    if weapon.get_child_count() < 8 or not weapon.has_meta("attachment_slots"):
-        push_error("Weapon attachment and cosmetic pipeline is incomplete")
+    if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette"):
+        push_error("Weapon class-specific art and cosmetic pipeline is incomplete")
         quit(1)
         return
     var fx := CombatFX.new()
@@ -57,6 +63,36 @@ func _run() -> void:
         push_error("Combat FX pipeline did not create effect nodes")
         quit(1)
         return
+    var interior := Interiors.new()
+    root.add_child(interior)
+    interior.build_sector(Vector3.ZERO, "TEST")
+    if interior.find_child("BreakableWindow", true, false) == null or interior.find_child("DestructibleCrate", true, false) == null:
+        push_error("Interior glass / cover props are missing")
+        quit(1)
+        return
+    var destruction := Destructible.new()
+    root.add_child(destruction)
+    var target := Node3D.new()
+    root.add_child(target)
+    target.position = Vector3(3,0,0)
+    destruction.register_object(target, "cover", 10.0)
+    if not destruction.hit_at(target.global_position, 20.0) or not bool(target.get_meta("destroyed", false)):
+        push_error("Destructible damage and break pipeline did not resolve")
+        quit(1)
+        return
+    var guard := PerformanceGuard.new()
+    root.add_child(guard)
+    guard._adapt(30.0)
+    if guard.render_scale > 0.8 or guard.particle_budget > 0.5:
+        push_error("Mobile performance guard did not enter performance profile")
+        quit(1)
+        return
+    var shader := load("res://shaders/black_tide_pbr.gdshader") as Shader
+    if shader == null or ArtDirection.shader_material(Color("#2EC4B6")) == null:
+        push_error("BLACK TIDE master PBR shader is unavailable")
+        quit(1)
+        return
+    interior.queue_free()
     cover.free()
     doorway.free()
     console.free()

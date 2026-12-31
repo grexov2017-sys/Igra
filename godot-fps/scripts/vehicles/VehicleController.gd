@@ -16,6 +16,7 @@ var mobile_brake=false
 var mobile_horn=false
 var vehicle_hp := 500.0
 var vehicle_destroyed := false
+var is_burning := false
 var _impact_cooldown := 0.0
 var _engine_fire: Node3D
 func _ready() -> void:
@@ -299,6 +300,7 @@ func _handle_ram_impact(target: Node3D, measured_speed_kmh: float) -> void:
             fx.call("spawn_impact", impact_point, (global_position - impact_point).normalized(), "metal")
 
 func _start_engine_fire() -> void:
+    is_burning = true
     if is_instance_valid(_engine_fire):
         return
     _engine_fire = Node3D.new()

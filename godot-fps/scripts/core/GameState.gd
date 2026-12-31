@@ -129,6 +129,14 @@ func _on_cloud_response(_result: int, response_code: int, _headers: PackedString
         push_warning("BLACK TIDE cloud sync returned HTTP %d" % response_code)
 
 
+func apply_authoritative_wallet(wallet: Dictionary) -> void:
+    if not bool(wallet.get("ok",false)):
+        return
+    credits = maxi(0,int(wallet.get("credits",credits)))
+    gold = maxi(0,int(wallet.get("gold",gold)))
+    currency_changed.emit(credits,gold)
+    save_profile()
+
 func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id: String = "") -> String:
     if amount >= 0 or not ["credits", "gold"].has(kind):
         return ""

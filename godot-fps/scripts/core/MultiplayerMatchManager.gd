@@ -25,6 +25,9 @@ var match_uuid := ""
 var room_code := ""
 var host_authority := false
 var http: HTTPRequest
+var destructible_http: HTTPRequest
+var destructible_rpc_queue: Array[Dictionary] = []
+var destructible_rpc_busy := false
 var public_key := ""
 var player_event_queue: Array[Dictionary] = []
 var player_rpc_busy := false
@@ -39,6 +42,9 @@ func configure(supabase_url: String, public_key: String, uid: String, jwt_access
     if http == null:
         http = HTTPRequest.new()
         add_child(http)
+    if destructible_http == null:
+        destructible_http = HTTPRequest.new()
+        add_child(destructible_http)
 
 func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "team_deathmatch") -> void:
     host_authority = true
@@ -67,14 +73,17 @@ func join_5v5(room: String) -> void:
     _connect_room()
 
 func _rpc(function_name: String, body: Dictionary) -> Variant:
-    if http == null or access_token.is_empty() or public_key.is_empty():
+    return await _rpc_using(http,function_name,body)
+
+func _rpc_using(request_node: HTTPRequest, function_name: String, body: Dictionary) -> Variant:
+    if request_node == null or access_token.is_empty() or public_key.is_empty():
         return null
     var base_url := endpoint.replace("wss://","https://").split("/realtime/")[0]
     var headers := PackedStringArray(["apikey: "+public_key,"Authorization: Bearer "+access_token,"Content-Type: application/json"])
-    var error_code := http.request(base_url+"/rest/v1/rpc/"+function_name,headers,HTTPClient.METHOD_POST,JSON.stringify(body))
+    var error_code := request_node.request(base_url+"/rest/v1/rpc/"+function_name,headers,HTTPClient.METHOD_POST,JSON.stringify(body))
     if error_code != OK:
         return null
-    var response: Array = await http.request_completed
+    var response: Array = await request_node.request_completed
     if response[1] < 200 or response[1] >= 300:
         push_warning("BLACK TIDE Supabase RPC failed: "+str(response[1]))
         return null
@@ -219,14 +228,35 @@ func _drain_player_events() -> void:
     player_rpc_busy = false
 
 func request_destructible_damage(object_id: String, object_kind: String, position: Vector3, damage: float, source: String) -> Dictionary:
-    if match_uuid.is_empty() or player_id.is_empty() or not connected or not joined:
+    if match_uuid.is_empty() or player_id.is_empty() or not connected or not joined or destructible_http == null:
         return {}
-    var payload := {"p_match_id":match_uuid,"p_object_id":object_id,"p_object_kind":object_kind,"p_position":[position.x,position.y,position.z],"p_damage":clampf(damage,0.0,300.0),"p_source":source}
-    var response: Variant = await _rpc("bt_damage_destructible",payload)
-    if response is Dictionary and bool(response.get("ok",false)):
+    var ticket: Dictionary = {"payload":{"p_match_id":match_uuid,"p_object_id":object_id,"p_object_kind":object_kind,"p_position":[position.x,position.y,position.z],"p_damage":clampf(damage,0.0,300.0),"p_source":source},"result":{},"completed":false,"object_id":object_id,"source":source}
+    destructible_rpc_queue.append(ticket)
+    if not destructible_rpc_busy:
+        _drain_destructible_rpc_queue()
+    while not bool(ticket.completed):
+        await get_tree().process_frame
+        if not connected:
+            return {}
+    var response: Dictionary = ticket.result
+    if not response.is_empty():
         _send_broadcast("server_result",{"event":{"kind":"destructible","player_id":player_id,"object_id":object_id,"source":source},"result":response})
-        return response
-    return {}
+    return response
+
+func _drain_destructible_rpc_queue() -> void:
+    if destructible_rpc_busy:
+        return
+    destructible_rpc_busy = true
+    while not destructible_rpc_queue.is_empty() and connected and joined:
+        var ticket: Dictionary = destructible_rpc_queue.pop_front()
+        var response: Variant = await _rpc_using(destructible_http,"bt_damage_destructible",ticket.payload)
+        if response is Dictionary and bool(response.get("ok",false)):
+            ticket.result = response
+        ticket.completed = true
+    for ticket in destructible_rpc_queue:
+        ticket.completed = true
+    destructible_rpc_queue.clear()
+    destructible_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
     publish("shot", {"origin":[origin.x,origin.y,origin.z],"direction":[direction.x,direction.y,direction.z],"weapon_id":weapon})
@@ -248,6 +278,8 @@ func close_room() -> void:
     joined = false
     outbound.clear()
     player_event_queue.clear()
+    destructible_rpc_queue.clear()
+    destructible_rpc_busy = false
     player_rpc_busy = false
     match_uuid = ""
     room_id = ""

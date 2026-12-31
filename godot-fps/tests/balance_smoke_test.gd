@@ -170,6 +170,7 @@ func _initialize() -> void:
     assert(not multiplayer_source.contains("_submit_host_event"),"Remote players must not rely on the host client to relay authoritative events")
     assert(multiplayer_source.contains("SERVER_POSITION_INTERVAL_MS := 500"),"Database transform validation must be throttled while realtime snapshots remain responsive")
     assert(multiplayer_source.contains('"bt_damage_destructible"'),"Destructible damage must be committed through the authenticated server RPC")
+    assert(multiplayer_source.contains("destructible_rpc_queue") and multiplayer_source.contains("_rpc_using(destructible_http"),"Destructible RPCs must be serialized on a dedicated HTTP channel")
     var destructible_file := FileAccess.open("res://scripts/world/DestructibleSystem.gd",FileAccess.READ)
     assert(destructible_file != null,"Destructible system must be available")
     var destructible_source := destructible_file.get_as_text()

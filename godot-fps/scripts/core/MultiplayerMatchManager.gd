@@ -160,7 +160,7 @@ func _schedule_reconnect() -> void:
     reconnect_pending = true
 
 func _join_room() -> void:
-    var topic := "realtime:public:bt_room_" + room_id
+    var topic := "realtime:bt_room_" + room_id
     _send_packet({
         "topic": topic,
         "event": "phx_join",

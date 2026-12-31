@@ -74,6 +74,17 @@ func _initialize() -> void:
         mode_rules.record_player_elimination("alpha", "blue", "rifle")
     assert(int(mode_rules.player_weapon_levels.get("alpha", 0)) == 3, "Arms Race must advance the eliminator's weapon tier")
     assert(str(mode_rules.get_player_standings()[0].player_id) == "alpha", "Arms Race standings must sort by weapon tier")
+    var ladder_events: Array[String] = []
+    mode_rules.arms_race_weapon_changed.connect(func(_player_id: String, weapon_id: String, _level: int): ladder_events.append(weapon_id))
+    mode_rules.player_weapon_levels = {"alpha":0}
+    mode_rules.record_player_elimination("alpha", "blue", "rifle")
+    assert(int(mode_rules.player_weapon_levels.alpha) == 1 and ladder_events == ["BT-SMG01"], "Arms Race kill must advance to the next catalog weapon")
+    mode_rules.player_weapon_levels = {"alpha":11}
+    mode_rules.record_player_elimination("alpha", "blue", "rifle")
+    assert(int(mode_rules.player_weapon_levels.alpha) == 11, "Arms Race final tier must reject a non-melee elimination")
+    mode_rules.record_player_elimination("alpha", "blue", "blade")
+    assert(int(mode_rules.player_weapon_levels.alpha) == 12 and mode_rules.match_resolved, "Arms Race must require the final melee elimination to win")
+    mode_rules.match_resolved = false
     mode_rules.mode = "free_for_all"
     mode_rules.player_scores = {"alpha":4,"bravo":2}
     assert(mode_rules._winner_from_individual_scores(mode_rules.player_scores) == "alpha", "FFA timeout must select the highest individual score")

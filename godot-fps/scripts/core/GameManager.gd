@@ -3,6 +3,7 @@ class_name BlackTideMatch
 
 signal score_changed(a: int, b: int)
 signal player_score_changed(scores: Dictionary)
+signal arms_race_weapon_changed(player_id: String, weapon_id: String, level: int)
 signal time_changed(seconds: int)
 signal bomb_state_changed(state: String, seconds: int)
 signal objective_changed(owner: String, progress: float)
@@ -14,6 +15,7 @@ const MAPS := ["shlyuz", "harbor", "desert", "snow", "rooftops", "factory", "nig
 const TEAM_SCORE_LIMIT := 50
 const FFA_SCORE_LIMIT := 30
 const ARMS_RACE_LEVELS := 12
+const ARMS_RACE_WEAPONS := ["BT-AR01","BT-SMG01","BT-SG01","BT-MG01","BT-SR01","BT-PT01","BT-AR02","BT-SMG02","BT-SG02","BT-MG02","BT-SR02","BT-BL01"]
 const CAPTURE_SCORE_LIMIT := 100
 const CAPTURE_SCORE_PER_SECOND := 1.0
 
@@ -209,9 +211,17 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
             _finish_match(player_id)
         return
     if mode == "arms_race":
-        player_weapon_levels[player_id] = mini(ARMS_RACE_LEVELS, int(player_weapon_levels.get(player_id, 0)) + 1)
+        var current_level := int(player_weapon_levels.get(player_id, 0))
+        if current_level >= ARMS_RACE_LEVELS:
+            return
+        if current_level == ARMS_RACE_LEVELS - 1 and weapon_class.to_lower() not in ["blade", "melee"]:
+            return
+        var next_level := current_level + 1
+        player_weapon_levels[player_id] = next_level
+        if next_level < ARMS_RACE_LEVELS:
+            arms_race_weapon_changed.emit(player_id, str(ARMS_RACE_WEAPONS[next_level]), next_level)
         player_score_changed.emit(player_weapon_levels.duplicate(true))
-        if int(player_weapon_levels[player_id]) >= ARMS_RACE_LEVELS:
+        if next_level >= ARMS_RACE_LEVELS:
             _finish_match(player_id)
         return
     if mode == "sniper_duel" and weapon_class.to_lower() not in ["sniper", "sniper_rifle"]:

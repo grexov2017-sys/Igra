@@ -159,6 +159,15 @@ func _ready() -> void:
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
     get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))
+    get_node("GameManager").arms_race_weapon_changed.connect(func(player_id: String, weapon_id: String, _level: int):
+        var local_id := str(multiplayer.get("player_id"))
+        if player_id != "local_player" and (local_id.is_empty() or player_id != local_id):
+            return
+        var weapon_catalog := preload("res://scripts/weapons/WeaponCatalog.gd")
+        var ladder_item: Dictionary = weapon_catalog.get_weapon(weapon_id)
+        if not ladder_item.is_empty():
+            player.weapon.call("equip_catalog_weapon", ladder_item)
+    )
     player.weapon.kill_confirmed.connect(training_range._on_kill_confirmed)
     player.weapon.kill_confirmed.connect(func(_target, hitbox: String):
         if _target is Node3D and _target.is_in_group("training_target"):

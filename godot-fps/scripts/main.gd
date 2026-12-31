@@ -158,6 +158,7 @@ func _ready() -> void:
     )
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
+    get_node("GameManager").round_finished.connect(_on_demolition_round_finished)
     get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))
     get_node("GameManager").arms_race_weapon_changed.connect(func(player_id: String, weapon_id: String, _level: int):
         var local_id := str(multiplayer.get("player_id"))
@@ -347,6 +348,21 @@ func _spawn_battle_entities(mode_id: String) -> void:
         capture_timer.timeout.connect(_update_offline_capture_state)
         add_child(capture_timer)
         capture_timer.start()
+
+func _on_demolition_round_finished(_winner: String, _rounds_a: int, _rounds_b: int) -> void:
+    await get_tree().create_timer(3.2).timeout
+    var match_manager := get_node_or_null("GameManager")
+    if not is_instance_valid(match_manager) or str(match_manager.get("mode")) != "demolition" or bool(match_manager.get("match_resolved")):
+        return
+    for index in range(4):
+        var bot_name := "Bot_%02d" % index
+        if is_instance_valid(get_node_or_null(bot_name)):
+            continue
+        var bot: Node = Bot.new()
+        bot.name = bot_name
+        bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
+        bot.eliminated.connect(_on_bot_eliminated)
+        add_child(bot)
 
 func _on_bot_eliminated(bot: Node3D) -> void:
     if not is_instance_valid(bot):

@@ -19,7 +19,7 @@ func register_object(node: Node3D, kind: String = "cover", hit_points: float = 6
     node.set_meta("destructible_registered", true)
     var stable_id := str(node.get_meta("destructible_id", ""))
     if stable_id.is_empty():
-        stable_id = str(get_tree().current_scene.scene_file_path) + ":" + str(node.get_path())
+        stable_id = "obj_" + str(absi(hash(str(get_tree().current_scene.scene_file_path) + ":" + str(node.get_path()))))
         node.set_meta("destructible_id", stable_id)
     node.set_meta("destructible_max_hp", hit_points)
 

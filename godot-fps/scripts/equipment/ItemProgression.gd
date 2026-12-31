@@ -24,10 +24,11 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
     var seed := absi(hash(item_id + "|" + category))
     var role := archetype(item_id,category)
     var rank := safe_level - 1
-    var stats := {"accuracy_pct":0.0,"defense_pct":0.0,"max_hp_pct":0.0,"regen_hp_per_sec":0.0,"first_wound_restore_pct":0.0,"reload_pct":0.0,"mobility_pct":0.0,"recoil_pct":0.0,"status_damage":0.0,"status_duration":0.0,"status_radius":0.0,"tradeoff_accuracy_pct":0.0,"tradeoff_defense_pct":0.0,"tradeoff_mobility_pct":0.0}
+    var stats := {"accuracy_pct":0.0,"damage_pct":0.0,"defense_pct":0.0,"max_hp_pct":0.0,"regen_hp_per_sec":0.0,"first_wound_restore_pct":0.0,"reload_pct":0.0,"mobility_pct":0.0,"recoil_pct":0.0,"status_damage":0.0,"status_duration":0.0,"status_radius":0.0,"tradeoff_accuracy_pct":0.0,"tradeoff_defense_pct":0.0,"tradeoff_mobility_pct":0.0}
     var signature := str(["precision","bulwark","vitality","recovery","status","mobility","hybrid"][posmod(seed >> 4,7)])
     if role == "precision":
         stats.accuracy_pct = 1.2 + float(posmod(seed,8))*0.12
+        stats.damage_pct = 0.35 + float(posmod(seed >> 2,5))*0.08
         stats.recoil_pct = 1.0 + float(posmod(seed >> 3,7))*0.15
         stats.tradeoff_defense_pct = 0.35
     elif role == "bulwark":
@@ -49,15 +50,17 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
         stats.tradeoff_mobility_pct = 0.25
     elif role == "mobility":
         stats.mobility_pct = 1.1 + float(posmod(seed,8))*0.14
+        stats.damage_pct = 0.25 + float(posmod(seed >> 2,5))*0.07
         stats.reload_pct = 0.6 + float(posmod(seed >> 3,6))*0.12
         stats.tradeoff_defense_pct = 0.3
     else:
         stats.accuracy_pct = 0.45
+        stats.damage_pct = 0.3
         stats.defense_pct = 0.45
         stats.max_hp_pct = 0.35
         stats.reload_pct = 0.35
         stats.tradeoff_mobility_pct = 0.15
-    for key in ["accuracy_pct","defense_pct","max_hp_pct","regen_hp_per_sec","first_wound_restore_pct","reload_pct","mobility_pct","recoil_pct","status_damage","status_duration","status_radius"]:
+    for key in ["accuracy_pct","damage_pct","defense_pct","max_hp_pct","regen_hp_per_sec","first_wound_restore_pct","reload_pct","mobility_pct","recoil_pct","status_damage","status_duration","status_radius"]:
         stats[key] = snappedf(float(stats[key]) * float(rank),0.01)
     for key in ["tradeoff_accuracy_pct","tradeoff_defense_pct","tradeoff_mobility_pct"]:
         stats[key] = snappedf(float(stats[key]) * float(rank),0.01)

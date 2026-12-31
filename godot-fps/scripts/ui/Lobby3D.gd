@@ -169,6 +169,7 @@ func _build_ui() -> void:
     _menu_button(menu,"В БОЙ","battle")
     _menu_button(menu,"АРСЕНАЛ","arsenal")
     _menu_button(menu,"ЭКИПИРОВКА","equipment")
+    _menu_button(menu,"УЛУЧШЕНИЯ 7 УР.","upgrades")
     _menu_button(menu,"МАСТЕРСТВО","mastery")
     _menu_button(menu,"ПУТЬ К СЛАВЕ","glory")
     _menu_button(menu,"МАГАЗИН И КЕЙСЫ","store")

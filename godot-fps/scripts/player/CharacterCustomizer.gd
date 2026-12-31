@@ -1,6 +1,7 @@
 extends Node3D
 class_name BlackTideCustomizer
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
 const SLOTS={"head":["Helmet","Balaclava","Respirator","NVG","Carbon mask","Hood","Headset","Gas mask"],"vest":["Light rig","Assault vest","Sniper rig","Belt","Plates","Recon rig"],"gloves":["Kevlar","Leather","Carbon","Winter","Assault","Fingerless"],"suit":["Urban","Forest","Desert","Black","Arctic","Gold","Graphite","Grey"]}
@@ -14,7 +15,7 @@ func _ready() -> void:
     external_model=bool(model.get_meta("external_asset",false))
     if not external_model:
         model.queue_free()
-        model = MeshGen.make_operator()
+        model = RigBuilder.build_operator(int(selected.suit))
     model.name="OperatorModel"
     if external_model: model.scale=Vector3.ONE*0.55
     add_child(model)

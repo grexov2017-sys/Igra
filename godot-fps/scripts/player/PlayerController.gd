@@ -26,6 +26,7 @@ var gear_effect_heal_rate := 0.0
 var gear_effect_defense_bonus := 0.0
 var gear_effect_speed_bonus := 0.0
 var gear_effect_accuracy_bonus := 0.0
+var equipment_mobility_bonus := 0.0
 var gear_rng := RandomNumberGenerator.new()
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
@@ -82,7 +83,7 @@ func _physics_process(delta: float) -> void:
     var speed=3.0 if crouched else 5.2
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery: speed *= 1.0 + float(mastery.get_modifier("run_speed"))
-    speed *= 1.0 + gear_effect_speed_bonus
+    speed *= 1.0 + gear_effect_speed_bonus + equipment_mobility_bonus
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()
     velocity.x=move_toward(velocity.x,direction.x*speed,22*delta)
     velocity.z=move_toward(velocity.z,direction.z*speed,22*delta)
@@ -191,5 +192,11 @@ func set_equipment(mask_id: String, glove_id: String, outfit_id: String = "tacti
     var glove_stats: Dictionary = _item_profile(glove_id,"glove").get("stats",{})
     var outfit_stats: Dictionary = _item_profile(outfit_id,"outfit").get("stats",{})
     var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
+    var aim_bonus := float(mask_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + float(outfit_stats.get("accuracy_pct",0.0))
+    aim_bonus -= float(mask_stats.get("tradeoff_accuracy_pct",0.0)) + float(glove_stats.get("tradeoff_accuracy_pct",0.0)) + float(outfit_stats.get("tradeoff_accuracy_pct",0.0))
+    var mobility_bonus := float(mask_stats.get("mobility_pct",0.0)) + float(glove_stats.get("mobility_pct",0.0)) + float(outfit_stats.get("mobility_pct",0.0))
+    mobility_bonus -= float(mask_stats.get("tradeoff_mobility_pct",0.0)) + float(glove_stats.get("tradeoff_mobility_pct",0.0)) + float(outfit_stats.get("tradeoff_mobility_pct",0.0))
+    equipment_mobility_bonus = clampf(mobility_bonus/100.0,-0.1,0.2)
+    set_meta("equipment_accuracy_bonus",aim_bonus)
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)

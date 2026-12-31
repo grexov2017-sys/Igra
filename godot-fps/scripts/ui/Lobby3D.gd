@@ -194,6 +194,9 @@ func _build_scene() -> void:
     customizer.scale = Vector3.ONE * 1.12
     stage.add_child(customizer)
     operator = customizer
+    var lobby_animator := customizer.find_child("OperatorRigAnimator", true, false)
+    if lobby_animator and lobby_animator.has_method("set_motion_state"):
+        lobby_animator.call("set_motion_state","aim")
 
     var camera := Camera3D.new()
     camera.position = Vector3(0.15, 2.55, 8.7)

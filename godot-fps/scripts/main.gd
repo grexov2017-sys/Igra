@@ -230,6 +230,19 @@ func _load_map(map_id: String) -> void:
         arena.build(map_id)
         current_map_root = arena
     _spawn_destructible_map_props()
+    _register_existing_destructibles()
+
+func _register_existing_destructibles() -> void:
+    var system := get_node_or_null("DestructibleSystem")
+    if not system:
+        return
+    for item in get_tree().get_nodes_in_group("destructible"):
+        if not item is Node3D or not is_instance_valid(item):
+            continue
+        var node := item as Node3D
+        var kind := str(node.get_meta("destructible_kind", "cover"))
+        var hp := float(node.get_meta("destructible_hp", 65.0))
+        system.register_object(node, kind, maxf(1.0, hp))
 
 func _spawn_destructible_map_props() -> void:
     if not is_instance_valid(current_map_root):

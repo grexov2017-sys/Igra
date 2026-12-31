@@ -50,9 +50,13 @@ func configure(supabase_url: String, public_key: String, uid: String, jwt_access
     self.public_key = public_key
     if http == null:
         http = HTTPRequest.new()
+        http.timeout = 8.0
+        http.max_redirects = 4
         add_child(http)
     if destructible_http == null:
         destructible_http = HTTPRequest.new()
+        destructible_http.timeout = 8.0
+        destructible_http.max_redirects = 4
         add_child(destructible_http)
 
 func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "team_deathmatch") -> void:

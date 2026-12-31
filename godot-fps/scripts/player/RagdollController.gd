@@ -43,6 +43,14 @@ func setup(target_skeleton: Skeleton3D) -> bool:
         physical.mass = 3.2 if _contains_any(bone_name, ["pelvis", "chest", "spine"]) else (1.35 if _contains_any(bone_name, ["thigh", "upperarm"]) else 0.75)
         physical.angular_damp = 2.5
         physical.linear_damp = 0.8
+        var collider := CollisionShape3D.new()
+        collider.name = "AnatomicalCapsule"
+        var capsule := CapsuleShape3D.new()
+        var dimensions := _capsule_dimensions(bone_name)
+        capsule.radius = dimensions.x
+        capsule.height = dimensions.y
+        collider.shape = capsule
+        physical.add_child(collider)
         physical.set_meta("anatomical_joint_profile", profile.duplicate(true))
         physical.set_meta("angular_limit_upper", Vector3(float(profile.swing),float(profile.twist),float(profile.twist)))
         physical.set_meta("angular_limit_lower", Vector3(-float(profile.swing),-float(profile.twist),-float(profile.twist)))
@@ -99,6 +107,24 @@ func _create_anatomical_joint(parent_bone: PhysicalBone3D, child_bone: PhysicalB
     joint.set_meta("angular_limit_lower", Vector3(-swing,-twist,-swing))
     joint.set_meta("anatomical_bone", child_bone.bone_name)
     anatomical_joints.append(joint)
+
+func _capsule_dimensions(bone_name: String) -> Vector2:
+    var key := bone_name.to_lower()
+    if _contains_any(key, ["head", "helmet"]):
+        return Vector2(0.13,0.28)
+    if _contains_any(key, ["chest", "spine", "torso"]):
+        return Vector2(0.18,0.48)
+    if _contains_any(key, ["pelvis", "hip"]):
+        return Vector2(0.17,0.34)
+    if _contains_any(key, ["thigh", "upperleg"]):
+        return Vector2(0.105,0.46)
+    if _contains_any(key, ["calf", "shin", "lowerleg"]):
+        return Vector2(0.085,0.43)
+    if _contains_any(key, ["upperarm", "shoulder"]):
+        return Vector2(0.085,0.34)
+    if _contains_any(key, ["forearm", "lowerarm"]):
+        return Vector2(0.072,0.31)
+    return Vector2(0.065,0.18)
 
 func _joint_profile(bone_name: String) -> Dictionary:
     var key := bone_name.to_lower()

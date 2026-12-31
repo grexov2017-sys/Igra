@@ -33,6 +33,7 @@ func _run() -> void:
         "res://legal/PRIVACY_POLICY_RU.txt",
         "res://legal/BLACK_TIDE_LICENSE_RU.txt",
         "func _delete_local_account_data()",
+        "user://black_tide_save.json",
         "user://black_tide_profile.cfg",
         "user://black_tide_progression.json",
         "user://black_tide_season01_events.cfg",

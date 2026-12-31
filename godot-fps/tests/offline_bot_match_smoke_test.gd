@@ -15,6 +15,10 @@ func _run() -> void:
         push_error("Training mode must not spawn combat bots")
         quit(1)
         return
+    if not main_source.contains('match_manager.call("record_player_elimination", "local_player", "blue", weapon_class)'):
+        push_error("Offline bot eliminations must advance the local player score")
+        quit(1)
+        return
     if not main_source.contains('if mode_id == "demolition":'):
         push_error("Bomb sites must only spawn in Demolition")
         quit(1)
@@ -28,8 +32,8 @@ func _run() -> void:
     root.add_child(tdm)
     tdm.start_match("team_deathmatch", "harbor")
     tdm.clock.stop()
-    tdm.record_player_elimination("Bot_00", "red", "rifle")
-    if tdm.team_b != 1:
+    tdm.record_player_elimination("local_player", "blue", "rifle")
+    if tdm.team_a != 1:
         push_error("Offline bot elimination did not advance the red team score")
         quit(1)
         return
@@ -39,8 +43,8 @@ func _run() -> void:
     root.add_child(ffa)
     ffa.start_match("free_for_all", "harbor")
     ffa.clock.stop()
-    ffa.record_player_elimination("Bot_01", "red", "rifle")
-    if int(ffa.player_scores.get("Bot_01", 0)) != 1:
+    ffa.record_player_elimination("local_player", "blue", "rifle")
+    if int(ffa.player_scores.get("local_player", 0)) != 1:
         push_error("Offline bot FFA score was not tracked individually")
         quit(1)
         return
@@ -50,8 +54,8 @@ func _run() -> void:
     root.add_child(arms)
     arms.start_match("arms_race", "harbor")
     arms.clock.stop()
-    arms.record_player_elimination("Bot_02", "red", "rifle")
-    if int(arms.player_weapon_levels.get("Bot_02", 0)) != 1:
+    arms.record_player_elimination("local_player", "blue", "rifle")
+    if int(arms.player_weapon_levels.get("local_player", 0)) != 1:
         push_error("Offline bot Arms Race progression was not tracked")
         quit(1)
         return
@@ -61,8 +65,8 @@ func _run() -> void:
     root.add_child(sniper)
     sniper.start_match("sniper_duel", "harbor")
     sniper.clock.stop()
-    sniper.record_player_elimination("Bot_03", "red", "sniper")
-    if sniper.team_b != 1:
+    sniper.record_player_elimination("local_player", "blue", "sniper")
+    if sniper.team_a != 1:
         push_error("Offline bot Sniper Duel elimination was not tracked")
         quit(1)
         return

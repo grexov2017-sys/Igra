@@ -39,17 +39,17 @@ Deno.serve(async(req:Request)=>{
   let body:Record<string,unknown>={};
   try { body=await req.json(); } catch { return json({ok:false,error:"invalid_json"},400); }
 
+  const requested=Number(body.duration_ms??59000);
+  const durationMs=Math.min(59000,Math.max(1000,Number.isFinite(requested)?Math.trunc(requested):59000));
   let claim:any;
   try {
-    claim=await rpc("bt_claim_tick_worker",{p_timestamp:timestamp,p_signature:signature});
+    claim=await rpc("bt_claim_tick_worker",{p_timestamp:timestamp,p_duration_ms:durationMs,p_signature:signature});
   } catch(error) {
     return json({ok:false,error:"worker_claim_failed",detail:String(error).slice(0,240)},503);
   }
   if(!claim?.ok||!claim?.run_id) return json({ok:false,error:String(claim?.reason??"worker_lease_unavailable")},409);
 
   const runId=String(claim.run_id);
-  const requested=Number(body.duration_ms??59000);
-  const durationMs=Math.min(59000,Math.max(1000,Number.isFinite(requested)?Math.trunc(requested):59000));
   const started=Date.now();
   const deadline=started+durationMs;
   let ticks=0;

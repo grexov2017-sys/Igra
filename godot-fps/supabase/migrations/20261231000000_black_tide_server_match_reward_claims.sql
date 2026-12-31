@@ -21,6 +21,7 @@ declare
   v_balance_gold bigint;
   v_tx_id uuid;
   v_wallet jsonb;
+  v_won boolean;
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode = '42501'; end if;
   if p_match_id is null then raise exception 'invalid_match_id'; end if;
@@ -40,15 +41,15 @@ begin
     return jsonb_build_object('ok',true,'duplicate',true,'match_id',p_match_id,
       'reward_credits',v_claim.credits,'credits',coalesce(v_balance_credits,0),'gold',coalesce(v_balance_gold,0));
   end if;
-  v_credits := least(1200,100 + least(v_player.kills,30)*35
-    + case when v_match.winner = v_player.team then 150 else 0 end);
+  v_won := case when v_match.mode in ('ffa','free_for_all') then v_match.winner = v_uid::text else v_match.winner = v_player.team end;
+  v_credits := least(1200,100 + least(v_player.kills,30)*35 + case when v_won then 150 else 0 end);
   v_tx_id := md5('black-tide-match-reward:'||p_match_id::text||':'||v_uid::text)::uuid;
   insert into public.black_tide_progress(user_id) values (v_uid) on conflict (user_id) do nothing;
   insert into public.black_tide_match_reward_claims(match_id,user_id,tx_id,credits)
     values (p_match_id,v_uid,v_tx_id,v_credits);
   v_wallet := private.bt_wallet_apply(v_tx_id,v_uid,'match_reward',v_credits,0);
   return coalesce(v_wallet,'{}'::jsonb) || jsonb_build_object(
-    'ok',true,'duplicate',false,'match_id',p_match_id,'reward_credits',v_credits);
+    'ok',true,'duplicate',false,'match_id',p_match_id,'reward_credits',v_credits,'won',v_won);
 end;
 $function$;
 revoke all on function public.bt_match_reward_claim(uuid) from public, anon;

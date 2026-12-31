@@ -58,6 +58,12 @@ func add_season_xp(amount: int) -> void:
 func get_season_level() -> int:
     return mini(50,1+int(season_xp/1000))
 
+func get_season_rewards() -> Array[Dictionary]:
+    var result: Array[Dictionary] = []
+    for reward in SEASON_REWARDS:
+        result.append(reward.duplicate(true))
+    return result
+
 func get_tasks() -> Array[Dictionary]:
     _refresh_periods()
     var rows: Array[Dictionary] = []

@@ -45,7 +45,11 @@ func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "te
 
 func join_5v5(room: String) -> void:
     host_authority = false
-    var result: Variant = await _rpc("bt_join_match", {"p_room_code":room.strip_edges()})
+    var room_code := room.strip_edges()
+    var result: Variant = await _rpc("bt_join_match", {"p_room_code":room_code})
+    if result == null or str(result).is_empty():
+        result = await _rpc("bt_create_match", {"p_room_code":room_code,"p_map_id":"shlyuz","p_mode":"team_deathmatch"})
+        host_authority = result != null and not str(result).is_empty()
     if result == null or str(result).is_empty():
         offline_fallback.emit()
         return

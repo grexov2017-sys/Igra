@@ -67,6 +67,30 @@ func _run() -> void:
         push_error("Mobile movement pad is not arranged as a compact directional cluster")
         quit(1)
         return
+    hud._set_movement_direction("up", true)
+    hud._set_movement_direction("right", true)
+    if player.move_input.distance_to(Vector2(1.0, -1.0).normalized()) > 0.001:
+        push_error("Mobile movement pad did not combine simultaneous diagonal touch inputs")
+        quit(1)
+        return
+    hud._set_movement_direction("up", false)
+    if player.move_input.distance_to(Vector2.RIGHT) > 0.001:
+        push_error("Releasing one touch direction incorrectly cancelled the other held direction")
+        quit(1)
+        return
+    hud._set_movement_direction("right", false)
+    if player.move_input != Vector2.ZERO:
+        push_error("Mobile movement pad did not return to neutral after all touch directions were released")
+        quit(1)
+        return
+    var screen_drag := InputEventScreenDrag.new()
+    screen_drag.relative = Vector2(12.0, -5.0)
+    player._unhandled_input(screen_drag)
+    if player.look_delta.distance_to(Vector2(7.8, -3.25)) > 0.001:
+        push_error("Mobile touch-drag look input was not scaled and accumulated")
+        quit(1)
+        return
+    player.look_delta = Vector2.ZERO
 
     hud._open_operations()
     await process_frame

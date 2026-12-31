@@ -1,6 +1,6 @@
 extends Control
-const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideWeaponInspector3D
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 signal weapon_selected(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")

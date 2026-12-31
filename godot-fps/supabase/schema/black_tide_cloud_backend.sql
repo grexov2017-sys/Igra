@@ -160,7 +160,7 @@ create policy bt_friends_read on public.black_tide_friends for select to authent
 drop policy if exists bt_friends_insert on public.black_tide_friends;
 create policy bt_friends_insert on public.black_tide_friends for insert to authenticated with check(requester_id=(select auth.uid()));
 drop policy if exists bt_friends_update on public.black_tide_friends;
-create policy bt_friends_update on public.black_tide_friends for update to authenticated using(addressee_id=(select auth.uid()) or requester_id=(select auth.uid())) with check(addressee_id=(select auth.uid()) or requester_id=(select auth.uid()));
+create policy bt_friends_update on public.black_tide_friends for update to authenticated using(addressee_id=(select auth.uid())) with check(addressee_id=(select auth.uid()));
 drop policy if exists bt_leaderboard_read on public.black_tide_leaderboard;
 create policy bt_leaderboard_read on public.black_tide_leaderboard for select to authenticated using(true);
 drop policy if exists bt_squad_invites_read on public.black_tide_squad_invites;
@@ -276,23 +276,26 @@ begin
 end $$;
 
 create or replace function public.bt_create_clan(p_name text,p_tag text,p_emblem text default 'default')
-returns uuid language plpgsql security definer set search_path='' as $
+returns uuid language plpgsql security definer set search_path='' as $$
 declare v_id uuid; v_tag text:=upper(trim(p_tag));
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
  if exists(select 1 from public.black_tide_clan_members where user_id=auth.uid()) then raise exception 'already_in_clan'; end if;
- if char_length(trim(p_name)) not between 3 and 32 or v_tag !~ '^[A-Z0-9]{2,5} insert into public.black_tide_clans(name,tag,emblem,owner_user_id) values(trim(p_name),v_tag,left(coalesce(p_emblem,'default'),80),auth.uid()) returning id into v_id;
+ if char_length(trim(p_name)) not between 3 and 32 or v_tag !~ '^[A-Z0-9]{2,5}$' then raise exception 'invalid_clan'; end if;
+ insert into public.black_tide_clans(name,tag,emblem,owner_user_id) values(trim(p_name),v_tag,left(coalesce(p_emblem,'default'),80),auth.uid()) returning id into v_id;
  insert into public.black_tide_clan_members(clan_id,user_id,role) values(v_id,auth.uid(),'owner');
  return v_id;
 end $$;
 
 create or replace function public.bt_join_clan(p_clan_id uuid)
-returns boolean language plpgsql security invoker set search_path='' as $$
+returns boolean language plpgsql security definer set search_path='' as $$
+declare v_count integer;
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
  if exists(select 1 from public.black_tide_clan_members where user_id=auth.uid()) then raise exception 'already_in_clan'; end if;
- if (select count(*) from public.black_tide_clan_members where clan_id=p_clan_id)>=50 then raise exception 'clan_full'; end if;
- insert into public.black_tide_clan_members(clan_id,user_id) values(p_clan_id,auth.uid());
+ select count(*) into v_count from public.black_tide_clan_members where clan_id=p_clan_id;
+ if v_count>=50 then raise exception 'clan_full'; end if;
+ insert into public.black_tide_clan_members(clan_id,user_id,role) values(p_clan_id,auth.uid(),'member');
  return true;
 end $$;
 

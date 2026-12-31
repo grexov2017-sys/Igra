@@ -18,6 +18,8 @@ var score_label: Label
 var message: Label
 var wallet: Label
 var speed_label: Label
+var vehicle_controls: HBoxContainer
+var operations_dialog: AcceptDialog
 var gps: BlackTideGPS
 var gas=0.0
 var steer=0.0
@@ -46,138 +48,204 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.callout.connect(func(t): message.text=t)
 func _build() -> void:
-    score_label=Label.new()
-    score_label.anchor_left=0.3
-    score_label.anchor_right=0.7
-    score_label.anchor_bottom=0.08
-    score_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    score_label = Label.new()
+    score_label.name = "MatchScore"
+    score_label.anchor_left = 0.34
+    score_label.anchor_right = 0.66
+    score_label.anchor_top = 0.025
+    score_label.anchor_bottom = 0.09
+    score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    score_label.add_theme_font_size_override("font_size", 23)
+    score_label.add_theme_color_override("font_color", Color("#edf5f7"))
     add_child(score_label)
-    ammo_label=Label.new()
-    ammo_label.anchor_left=0.82
-    ammo_label.anchor_right=0.98
-    ammo_label.anchor_top=0.1
-    ammo_label.anchor_bottom=0.18
-    ammo_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+
+    ammo_label = Label.new()
+    ammo_label.name = "AmmoCounter"
+    ammo_label.anchor_left = 0.80
+    ammo_label.anchor_right = 0.98
+    ammo_label.anchor_top = 0.12
+    ammo_label.anchor_bottom = 0.19
+    ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    ammo_label.add_theme_font_size_override("font_size", 24)
+    ammo_label.add_theme_color_override("font_color", Color("#f3a544"))
     add_child(ammo_label)
-    health_label=Label.new()
-    health_label.anchor_left=0.38
-    health_label.anchor_right=0.62
-    health_label.anchor_top=0.91
-    health_label.anchor_bottom=0.98
-    health_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+
+    health_label = Label.new()
+    health_label.name = "HealthArmor"
+    health_label.anchor_left = 0.02
+    health_label.anchor_right = 0.27
+    health_label.anchor_top = 0.58
+    health_label.anchor_bottom = 0.65
+    health_label.add_theme_font_size_override("font_size", 18)
+    health_label.add_theme_color_override("font_color", Color("#edf5f7"))
     add_child(health_label)
-    wallet=Label.new()
-    wallet.anchor_left=0.02
-    wallet.anchor_right=0.25
-    wallet.anchor_top=0.02
-    wallet.anchor_bottom=0.08
+
+    wallet = Label.new()
+    wallet.anchor_left = 0.02
+    wallet.anchor_right = 0.24
+    wallet.anchor_top = 0.025
+    wallet.anchor_bottom = 0.075
+    wallet.add_theme_font_size_override("font_size", 12)
+    wallet.add_theme_color_override("font_color", Color("#9bb0bd"))
     add_child(wallet)
-    message=Label.new()
-    message.anchor_left=0.25
-    message.anchor_right=0.75
-    message.anchor_top=0.12
-    message.anchor_bottom=0.19
-    message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+
+    message = Label.new()
+    message.name = "CombatMessage"
+    message.anchor_left = 0.30
+    message.anchor_right = 0.70
+    message.anchor_top = 0.11
+    message.anchor_bottom = 0.17
+    message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    message.add_theme_font_size_override("font_size", 15)
+    message.add_theme_color_override("font_color", Color("#25c7d9"))
     add_child(message)
-    speed_label=Label.new()
-    speed_label.anchor_left=0.76
-    speed_label.anchor_right=0.98
-    speed_label.anchor_top=0.2
-    speed_label.anchor_bottom=0.25
-    speed_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+
+    speed_label = Label.new()
+    speed_label.anchor_left = 0.40
+    speed_label.anchor_right = 0.60
+    speed_label.anchor_top = 0.91
+    speed_label.anchor_bottom = 0.97
+    speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    speed_label.add_theme_font_size_override("font_size", 18)
+    speed_label.add_theme_color_override("font_color", Color("#f3a544"))
     add_child(speed_label)
-    var row=HBoxContainer.new()
-    row.anchor_left=0.01
-    row.anchor_right=0.99
-    row.anchor_top=0.78
-    row.anchor_bottom=0.99
-    row.alignment=BoxContainer.ALIGNMENT_CENTER
-    add_child(row)
-    _button(row,"◀",func(): player.move_input=Vector2(-1,0))
-    _button(row,"▲",func(): player.move_input=Vector2(0,-1))
-    _button(row,"СТОП",func(): player.move_input=Vector2.ZERO)
-    _button(row,"ОГОНЬ",func(): player.fire())
-    _button(row,"ADS",func(): player.toggle_ads())
-    _button(row,"RELOAD",func(): player.reload())
-    _button(row,"SNIPER",func(): player.weapon.call("toggle_weapon"))
-    _button(row,"JUMP",func(): player.jump())
-    _button(row,"CROUCH",func(): player.toggle_crouch())
-    _button(row,"BOMB A/B",func(): _select_site())
-    _button(row,"PLANT / DEFUSE",func(): message.text=manager.interact_bomb())
-    _button(row,"СЕСТЬ / ВЫЙТИ",func(): _vehicle())
-    _button(row,"GPS",func(): gps.set_full_screen(not gps.full_screen))
-    _button(row,"RU/EN",func(): _language())
-    _button(row,"CASE",func(): _case())
-    _button(row,"GRENADE",func(): _throw_grenade())
-    _button(row,"C4",func(): _detonate_c4())
-    _button(row,"ОБЫСК",func(): _search_raid_loot())
-    _button(row,"ЭВАКУАЦИЯ",func(): _begin_raid_extraction())
-    _button(row,"БОЕВОЙ ПРОПУСК",func(): _open_battle_pass())
-    _button(row,"ОСМОТР",func(): _inspect_weapon())
-    _button(row,"СЕРИИ",func(): _open_killstreaks())
-    _button(row,"ARSENAL",func(): _open_arsenal())
-    _button(row,"МАСТЕРСТВО",func(): _open_mastery())
-    _button(row,"ПУТЬ К СЛАВЕ",func(): _open_glory())
-    _button(row,"⚙",func(): _open_settings())
-    gps=BlackTideGPS.new()
-    gps.name="TacticalGPS"
+
+    var gps_button := _floating_button("MAP", func(): _toggle_gps(), 0.035, 0.18, Vector2(62, 46))
+    gps_button.name = "GPSButton"
+    var operations_button := _floating_button("OPS", func(): _open_operations(), 0.955, 0.25, Vector2(58, 46))
+    operations_button.name = "OperationsButton"
+
+    var movement_pad := GridContainer.new()
+    movement_pad.name = "MovementPad"
+    movement_pad.columns = 3
+    movement_pad.anchor_left = 0.02
+    movement_pad.anchor_right = 0.24
+    movement_pad.anchor_top = 0.70
+    movement_pad.anchor_bottom = 0.98
+    movement_pad.add_theme_constant_override("h_separation", 5)
+    movement_pad.add_theme_constant_override("v_separation", 5)
+    add_child(movement_pad)
+    _spacer(movement_pad, Vector2(58, 48))
+    _hold_button(movement_pad, "▲", func(): player.move_input = Vector2(0, -1), func(): player.move_input = Vector2.ZERO)
+    _spacer(movement_pad, Vector2(58, 48))
+    _hold_button(movement_pad, "◀", func(): player.move_input = Vector2(-1, 0), func(): player.move_input = Vector2.ZERO)
+    _button(movement_pad, "●", func(): player.move_input = Vector2.ZERO)
+    _hold_button(movement_pad, "▶", func(): player.move_input = Vector2(1, 0), func(): player.move_input = Vector2.ZERO)
+    _spacer(movement_pad, Vector2(58, 48))
+    _hold_button(movement_pad, "▼", func(): player.move_input = Vector2(0, 1), func(): player.move_input = Vector2.ZERO)
+    _spacer(movement_pad, Vector2(58, 48))
+
+    var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(92, 92))
+    fire_button.name = "FireButton"
+    fire_button.add_theme_font_size_override("font_size", 16)
+    var aim_button := _floating_button("ADS", func(): player.toggle_ads(), 0.80, 0.80, Vector2(68, 68))
+    aim_button.name = "AimButton"
+    var reload_button := _floating_button("↻", func(): player.reload(), 0.80, 0.92, Vector2(62, 62))
+    reload_button.name = "ReloadButton"
+    var jump_button := _floating_button("JUMP", func(): player.jump(), 0.92, 0.68, Vector2(62, 62))
+    jump_button.name = "JumpButton"
+    var crouch_button := _floating_button("CROUCH", func(): player.toggle_crouch(), 0.91, 0.96, Vector2(76, 48))
+    crouch_button.name = "CrouchButton"
+    var swap_button := _floating_button("SWAP", func(): player.weapon.call("toggle_weapon"), 0.72, 0.94, Vector2(68, 48))
+    swap_button.name = "SwapWeaponButton"
+    var grenade_button := _floating_button("GRENADE", func(): _throw_grenade(), 0.72, 0.80, Vector2(82, 58))
+    grenade_button.name = "GrenadeButton"
+
+    gps = BlackTideGPS.new()
+    gps.name = "TacticalGPS"
     add_child(gps)
     gps.set_full_screen(false)
-    settings_menu=SettingsScript.new()
-    settings_menu.name="SettingsMenu"
+    gps.anchor_left = 0.02
+    gps.anchor_right = 0.02
+    gps.anchor_top = 0.13
+    gps.anchor_bottom = 0.13
+    gps.position = Vector2(0, 0)
+    gps.size = Vector2(205, 164)
+    gps.destination_selected.connect(func(_point): message.text = "GPS: МАРШРУТ ПОСТРОЕН")
+
+    settings_menu = SettingsScript.new()
+    settings_menu.name = "SettingsMenu"
     add_child(settings_menu)
-    inspector=InspectorScript.new()
-    inspector.name="WeaponInspector3D"
-    inspector.visible=false
+    inspector = InspectorScript.new()
+    inspector.name = "WeaponInspector3D"
+    inspector.visible = false
     add_child(inspector)
-    weapon_picker=OptionButton.new()
-    weapon_picker.anchor_left=0.28
-    weapon_picker.anchor_right=0.72
-    weapon_picker.anchor_top=0.02
-    weapon_picker.anchor_bottom=0.09
-    weapon_picker.visible=false
+    weapon_picker = OptionButton.new()
+    weapon_picker.anchor_left = 0.28
+    weapon_picker.anchor_right = 0.72
+    weapon_picker.anchor_top = 0.02
+    weapon_picker.anchor_bottom = 0.09
+    weapon_picker.visible = false
     add_child(weapon_picker)
-    var catalog=WeaponCatalogScript.all()
+    var catalog = WeaponCatalogScript.all()
     for item in catalog:
         weapon_picker.add_item(str(item.name))
-        weapon_picker.set_item_metadata(weapon_picker.item_count-1,str(item.id))
+        weapon_picker.set_item_metadata(weapon_picker.item_count - 1, str(item.id))
     weapon_picker.item_selected.connect(func(index): inspector.show_weapon(str(weapon_picker.get_item_metadata(index))))
-    gps.destination_selected.connect(func(_point): message.text="GPS: маршрут к выбранной точке")
-    var controls=HBoxContainer.new()
-    controls.anchor_left=0.42
-    controls.anchor_right=0.99
-    controls.anchor_top=0.65
-    controls.anchor_bottom=0.77
-    add_child(controls)
-    _hold_button(controls,"ГАЗ",func(): gas=1.0,func(): gas=0.0)
-    _hold_button(controls,"ТОРМОЗ",func(): braking=true,func(): braking=false)
-    _hold_button(controls,"РУЛЬ ◀",func(): steer=-1.0,func(): steer=0.0)
-    _hold_button(controls,"РУЛЬ ▶",func(): steer=1.0,func(): steer=0.0)
-    _button(controls,"СИГНАЛ",func(): horn=true)
+
+    vehicle_controls = HBoxContainer.new()
+    vehicle_controls.name = "VehicleControls"
+    vehicle_controls.anchor_left = 0.43
+    vehicle_controls.anchor_right = 0.98
+    vehicle_controls.anchor_top = 0.69
+    vehicle_controls.anchor_bottom = 0.82
+    vehicle_controls.visible = false
+    add_child(vehicle_controls)
+    _hold_button(vehicle_controls, "ГАЗ", func(): gas = 1.0, func(): gas = 0.0)
+    _hold_button(vehicle_controls, "ТОРМОЗ", func(): braking = true, func(): braking = false)
+    _hold_button(vehicle_controls, "РУЛЬ ◀", func(): steer = -1.0, func(): steer = 0.0)
+    _hold_button(vehicle_controls, "РУЛЬ ▶", func(): steer = 1.0, func(): steer = 0.0)
+    _button(vehicle_controls, "СИГНАЛ", func(): horn = true)
+
+func _spacer(parent: GridContainer, dimensions: Vector2) -> void:
+    var spacer := Control.new()
+    spacer.custom_minimum_size = dimensions
+    parent.add_child(spacer)
+
+func _floating_button(caption: String, action: Callable, anchor_x: float, anchor_y: float, dimensions: Vector2) -> Button:
+    var button := Button.new()
+    button.text = caption
+    button.anchor_left = anchor_x
+    button.anchor_right = anchor_x
+    button.anchor_top = anchor_y
+    button.anchor_bottom = anchor_y
+    button.offset_left = -dimensions.x * 0.5
+    button.offset_right = dimensions.x * 0.5
+    button.offset_top = -dimensions.y * 0.5
+    button.offset_bottom = dimensions.y * 0.5
+    button.custom_minimum_size = dimensions
+    _style_button(button)
+    button.pressed.connect(action)
+    add_child(button)
+    return button
+
 func _process(_delta: float) -> void:
     health_label.text="HP %d  ARM %d"%[int(player.health),int(player.armor)]
     wallet.text="CREDITS %d  GOLD %d"%[store.credits,store.gold]
     speed_label.visible=vehicles.is_driving()
     speed_label.text="KM/H %03d"%int(vehicles.get_vehicle_speed())
+    if is_instance_valid(vehicle_controls):
+        vehicle_controls.visible = vehicles.is_driving()
     vehicles.set_controls(gas,steer,braking,horn)
     horn=false
-func _hold_button(row: HBoxContainer,label: String,down: Callable,up: Callable) -> void:
-    var b=Button.new()
-    b.text=label
-    b.custom_minimum_size=Vector2(76,58)
-    b.icon=IconAtlas.icon_texture(label,Color(0.25,0.68,0.82))
-    b.expand_icon=true
-    _style_button(b)
-    b.button_down.connect(down)
-    b.button_up.connect(up)
-    row.add_child(b)
-func _button(row: HBoxContainer,label: String,action: Callable) -> void:
-    var b=Button.new()
-    b.text=label
-    b.custom_minimum_size=Vector2(76,58)
-    _style_button(b)
-    b.pressed.connect(action)
-    row.add_child(b)
+func _hold_button(parent: Container, label: String, down: Callable, up: Callable) -> Button:
+    var button := Button.new()
+    button.text = label
+    button.custom_minimum_size = Vector2(58, 48)
+    _style_button(button)
+    button.button_down.connect(down)
+    button.button_up.connect(up)
+    parent.add_child(button)
+    return button
+
+func _button(parent: Container, label: String, action: Callable) -> Button:
+    var button := Button.new()
+    button.text = label
+    button.custom_minimum_size = Vector2(58, 48)
+    _style_button(button)
+    button.pressed.connect(action)
+    parent.add_child(button)
+    return button
 func _throw_grenade() -> void:
     var arsenal=get_node_or_null("/root/BlackTide/GrenadeArsenal")
     if arsenal:

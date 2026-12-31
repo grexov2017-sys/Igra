@@ -201,10 +201,20 @@ func _test_vehicle_collision() -> bool:
     var destruction := Destructible.new()
     destruction.name = "DestructibleSystem"
     game.add_child(destruction)
+    var floor_body := StaticBody3D.new()
+    floor_body.position = Vector3(0.0, -0.2, -2.0)
+    var floor_shape_node := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = Vector3(24.0, 0.4, 24.0)
+    floor_shape_node.shape = floor_shape
+    floor_body.add_child(floor_shape_node)
+    game.add_child(floor_body)
     var vehicle := Vehicle.new()
     vehicle.name = "PhysicsRamVehicle"
     game.add_child(vehicle)
     vehicle.gravity_scale = 0.0
+    vehicle.collision_layer = 1
+    vehicle.collision_mask = 1
     vehicle.global_position = Vector3(0.0, 0.6, 0.0)
     vehicle.vehicle_hp = 180.0
     var driver := Node3D.new()
@@ -214,6 +224,8 @@ func _test_vehicle_collision() -> bool:
     var glass := StaticBody3D.new()
     glass.name = "PhysicsGlassBarrier"
     glass.position = Vector3(0.0, 0.6, -5.0)
+    glass.collision_layer = 1
+    glass.collision_mask = 1
     glass.add_to_group("destructible")
     glass.set_meta("destructible_kind", "glass")
     glass.set_meta("destructible_hp", 1.0)
@@ -229,14 +241,12 @@ func _test_vehicle_collision() -> bool:
             glass_shattered = true
     )
     vehicle.linear_velocity = Vector3(0.0, 0.0, -10.0)
-    var contacted := false
     for tick in range(60):
         await physics_frame
-        if vehicle.speed_kmh > 25.0 and glass_shattered:
-            contacted = true
         if not is_instance_valid(vehicle):
             break
-    if not contacted or not glass_shattered:
+    print("VEHICLE PHYSICS DEBUG: speed=%.2f impact_speed=%.2f position=%s velocity=%s glass=%s hp=%.1f" % [vehicle.speed_kmh, vehicle.last_impact_speed_kmh, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), vehicle.vehicle_hp])
+    if vehicle.last_impact_speed_kmh <= 25.0 or not glass_shattered:
         push_error("Vehicle did not physically hit and shatter the glass obstacle above 25 km/h")
         return false
     if vehicle._engine_fire == null or vehicle.vehicle_hp >= 150.0:

@@ -31,6 +31,7 @@ var gear_effect_accuracy_bonus := 0.0
 var equipment_mobility_bonus := 0.0
 var gear_rng := RandomNumberGenerator.new()
 var is_eliminated := false
+var reload_anim_until_ms := 0
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     gear_rng.randomize()

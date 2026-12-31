@@ -102,7 +102,8 @@ func _physics_process(delta: float) -> void:
     var operator_animator := find_child("OperatorRigAnimator",true,false)
     if operator_animator and operator_animator.has_method("set_motion_state"):
         var planar_speed := Vector2(velocity.x,velocity.z).length()
-        operator_animator.call("set_motion_state","aim" if ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
+        var motion := "reload" if Time.get_ticks_msec()<reload_anim_until_ms else ("aim" if ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
+        operator_animator.call("set_motion_state",motion)
 func _footsteps(delta: float,moving: float) -> void:
     if not is_on_floor() or moving<0.1: step_clock=0; return
     step_clock+=delta

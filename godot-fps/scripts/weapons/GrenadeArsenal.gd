@@ -37,6 +37,9 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.global_position = origin
     body.linear_velocity = direction.normalized()*strength + Vector3.UP*4.2
     body.set_meta("grenade_kind",kind)
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node:
+        multiplayer_node.call("publish","grenade",{"stage":"thrown","kind":kind,"position":[origin.x,origin.y,origin.z],"velocity":[body.linear_velocity.x,body.linear_velocity.y,body.linear_velocity.z]})
     var item_id := "grenade_" + kind.to_lower().replace(" ","_").replace("-","_")
     var item_profile: Dictionary = upgrade_manager.get_profile(item_id,"grenade") if is_instance_valid(upgrade_manager) else ItemProgression.profile(item_id,"grenade",1)
     body.set_meta("item_upgrade_profile",item_profile)
@@ -71,6 +74,9 @@ func _detonate(body: Node3D,kind: String) -> void:
     var radius_bonus := clampf(float(item_stats.get("status_radius",0.0)),0.0,2.0)
     var duration_multiplier := 1.0 + clampf(float(item_stats.get("duration_pct",0.0))/100.0,0.0,0.3)
     detonation.emit(kind,at)
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node:
+        multiplayer_node.call("publish","grenade",{"stage":"detonated","kind":kind,"position":[at.x,at.y,at.z]})
     var fx := GPUParticles3D.new()
     fx.amount = 48
     fx.lifetime = 0.7 if kind != "M18 White" else 15.0

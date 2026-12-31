@@ -34,7 +34,8 @@ func _process(delta: float) -> void:
         var building := record.building as Node3D
         if not is_instance_valid(building):
             continue
-        var distance := (record.center as Vector3).distance_to(_player.global_position)
+        var center: Vector3 = record["center"]
+        var distance := center.distance_to(_player.global_position)
         var should_activate := distance <= activation_distance
         if should_activate and not bool(record.active):
             var interior := record.interior as Node3D

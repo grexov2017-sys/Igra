@@ -76,7 +76,8 @@ func spawn_destruction(position: Vector3, dimensions: Vector3, material: Materia
 
 func _particle_burst(amount: int, lifetime: float, speed: float, material: Material) -> GPUParticles3D:
     var particles := GPUParticles3D.new()
-    particles.amount = amount
+    var budget := clampf(float(get_meta("particle_budget", 1.0)), 0.2, 1.0)
+    particles.amount = maxi(1, int(round(float(amount) * budget)))
     particles.one_shot = true
     particles.explosiveness = 0.94
     particles.lifetime = lifetime

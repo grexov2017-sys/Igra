@@ -17,7 +17,8 @@ async function rpc(name:string,args:Record<string,unknown>):Promise<any> {
       "Content-Type":"application/json",
       "Accept":"application/json"
     },
-    body:JSON.stringify(args)
+    body:JSON.stringify(args),
+    signal:AbortSignal.timeout(5000)
   });
   const body=await response.text();
   let parsed:unknown=null;
@@ -83,5 +84,6 @@ Deno.serve(async(req:Request)=>{
   }
 
   const elapsedMs=Date.now()-started;
-  return json({ok:errors===0,run_id:runId,ticks,errors,elapsed_ms:elapsedMs,tick_rate:20,last_error:lastError},errors===0?200:503);
+  const observedTickRate=elapsedMs>0?Number((ticks/(elapsedMs/1000)).toFixed(2)):0;
+  return json({ok:errors===0,run_id:runId,ticks,errors,elapsed_ms:elapsedMs,target_tick_rate:20,observed_tick_rate:observedTickRate,last_error:lastError},errors===0?200:503);
 });

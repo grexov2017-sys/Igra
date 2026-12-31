@@ -86,6 +86,7 @@ DECLARE
   v_age numeric;
   v_runtime_calls bigint;
   v_runtime_age numeric;
+  v_scheduled_jobs integer;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   VALUES(v_user,'authenticated','authenticated','bt-tick-smoke@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
@@ -110,7 +111,9 @@ BEGIN
   IF v_runtime_calls<20 OR v_runtime_age>1500 THEN
     RAISE EXCEPTION 'Global server runtime heartbeat failed: calls %, age %ms',v_runtime_calls,v_runtime_age;
   END IF;
-  RAISE NOTICE '20 Hz server tick and global runtime heartbeat smoke passed';
+  SELECT count(*) INTO v_scheduled_jobs FROM cron.job WHERE jobname LIKE 'black-tide-server-tick-%' AND active;
+  IF v_scheduled_jobs<>20 THEN RAISE EXCEPTION 'Expected 20 active staggered server tick jobs, found %',v_scheduled_jobs; END IF;
+  RAISE NOTICE '20 Hz staggered server tick jobs and global runtime heartbeat smoke passed';
 END;
 $tick_20hz$;
 ROLLBACK;

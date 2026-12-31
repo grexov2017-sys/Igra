@@ -10,6 +10,7 @@ var cloud_user_id := ""
 var cloud_http: HTTPRequest
 var clan_socket := WebSocketPeer.new()
 var clan_channel_connected := false
+var clan_join_pending := false
 var clan_topic := ""
 signal cloud_error(message: String)
 signal clan_message_received(message: Dictionary)
@@ -25,12 +26,19 @@ func _process(_delta: float) -> void:
         while clan_socket.get_available_packet_count() > 0:
             var raw := clan_socket.get_packet().get_string_from_utf8()
             var parsed: Variant = JSON.parse_string(raw)
-            if parsed is Dictionary and str(parsed.get("event","")) == "broadcast":
+            if parsed is Dictionary and str(parsed.get("event","")) == "phx_reply":
+                var reply: Dictionary = parsed.get("payload",{})
+                clan_join_pending = false
+                clan_channel_connected = str(reply.get("status","")) == "ok"
+                if not clan_channel_connected:
+                    cloud_error.emit("Clan Realtime subscription rejected.")
+            elif parsed is Dictionary and str(parsed.get("event","")) == "broadcast":
                 var payload: Dictionary = parsed.get("payload",{}).get("payload",{})
                 if str(payload.get("event","")) == "clan_chat":
                     clan_message_received.emit(payload.get("data",{}))
     elif clan_socket.get_ready_state() == WebSocketPeer.STATE_CLOSED and clan_channel_connected:
         clan_channel_connected = false
+        clan_join_pending = false
 func create_clan(tag: String, emblem: String, founder: String) -> bool:
     var clean := tag.strip_edges().to_upper()
     if clean.length() < 2 or clean.length() > 5 or not clean.is_valid_identifier():
@@ -199,11 +207,11 @@ func invite_to_squad(multiplayer_node: Node, target_player_id: String) -> void:
     await invite_to_squad_cloud(target_player_id,room_code_value)
 
 func _join_clan_realtime() -> void:
-    if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or clan_topic.is_empty():
+    if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or clan_topic.is_empty() or clan_join_pending:
         return
     var packet := {"topic":clan_topic,"event":"phx_join","payload":{"config":{"private":true,"broadcast":{"self":true},"presence":{"key":cloud_user_id}},"access_token":cloud_token},"ref":"1"}
     clan_socket.send_text(JSON.stringify(packet))
-    clan_channel_connected = true
+    clan_join_pending = true
 
 func fetch_friends_cloud() -> Array[Dictionary]:
     if cloud_user_id.is_empty():

@@ -53,23 +53,40 @@ func _test_ragdoll_physics() -> bool:
         if not is_equal_approx(ragdoll.last_impulse.length(), impulse_size):
             push_error("Ragdoll did not receive the exact requested impulse magnitude")
             return false
+        var max_body_speed := 0.0
         for tick in range(60):
             await physics_frame
+            var tick_max_speed := 0.0
+            for physical in ragdoll.physical_bones:
+                if not is_instance_valid(physical):
+                    push_error("Ragdoll physical bone was freed during simulation")
+                    return false
+                var point := physical.global_position
+                if not point.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
+                    push_error("Ragdoll physical bone generated NaN or infinity at impulse " + str(impulse_size) + " tick " + str(tick))
+                    return false
+                if absf(point.x) > 30.0 or absf(point.z) > 30.0 or point.y < -2.0 or point.y > 20.0:
+                    push_error("Ragdoll physical bone left physics bounds at impulse " + str(impulse_size))
+                    return false
+                tick_max_speed = maxf(tick_max_speed, physical.linear_velocity.length())
+            for joint in ragdoll.anatomical_joints:
+                if not is_instance_valid(joint):
+                    push_error("Ragdoll anatomical joint was freed during simulation")
+                    return false
+                var joint_transform := joint.global_transform
+                if not joint_transform.origin.is_finite() or not joint_transform.basis.x.is_finite() or not joint_transform.basis.y.is_finite() or not joint_transform.basis.z.is_finite():
+                    push_error("Ragdoll joint generated NaN or infinity at impulse " + str(impulse_size) + " tick " + str(tick))
+                    return false
+            if tick >= 50:
+                max_body_speed = maxf(max_body_speed, tick_max_speed)
         var lowest_y := INF
         for physical in ragdoll.physical_bones:
-            if not is_instance_valid(physical):
-                push_error("Ragdoll physical bone was freed during simulation")
-                return false
-            var point := physical.global_position
-            if not point.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
-                push_error("Ragdoll generated NaN or infinite physics state at impulse " + str(impulse_size))
-                return false
-            if absf(point.x) > 30.0 or absf(point.z) > 30.0 or point.y < -2.0 or point.y > 20.0:
-                push_error("Ragdoll left the physics bounds at impulse " + str(impulse_size))
-                return false
-            lowest_y = minf(lowest_y, point.y)
+            lowest_y = minf(lowest_y, physical.global_position.y)
         if lowest_y > 3.0 or lowest_y < -2.0:
             push_error("Ragdoll did not settle into the ground contact zone at impulse " + str(impulse_size))
+            return false
+        if max_body_speed > 20.0:
+            push_error("Ragdoll body did not stabilize after 60 physics ticks at impulse " + str(impulse_size))
             return false
         ragdoll.reset_simulation()
         operator.queue_free()
@@ -213,7 +230,7 @@ func _test_vehicle_collision() -> bool:
     vehicle.name = "PhysicsRamVehicle"
     vehicle.vehicle_type = "suv"
     game.add_child(vehicle)
-    vehicle.gravity_scale = 0.0
+    vehicle.gravity_scale = 1.0
     vehicle.collision_layer = 1
     vehicle.collision_mask = 1
     vehicle.global_position = Vector3(0.0, 0.6, 0.0)
@@ -236,19 +253,22 @@ func _test_vehicle_collision() -> bool:
     glass_shape_node.shape = glass_shape
     glass.add_child(glass_shape_node)
     game.add_child(glass)
-    var glass_shattered := false
+    var destroyed_events := {"glass": 0}
     destruction.object_destroyed.connect(func(kind: String, _position: Vector3):
         if kind == "glass":
-            glass_shattered = true
+            destroyed_events["glass"] = int(destroyed_events["glass"]) + 1
     )
-    vehicle.linear_velocity = Vector3(0.0, 0.0, -10.0)
-    for tick in range(60):
+    # Real engine-driven acceleration: VehicleBody3D traction wheels receive throttle
+    # for 90 physics frames; no synthetic linear_velocity assignment is used.
+    vehicle.set_mobile_controls(1.0, 0.0, false, false)
+    for tick in range(90):
         await physics_frame
         if not is_instance_valid(vehicle):
             break
-    print("VEHICLE PHYSICS DEBUG: speed=%.2f impact_speed=%.2f target=%s position=%s velocity=%s glass=%s hp=%.1f" % [vehicle.speed_kmh, vehicle.last_impact_speed_kmh, vehicle.last_impact_target_name, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), vehicle.vehicle_hp])
+    var glass_shattered := destroyed_events["glass"] > 0 or not is_instance_valid(glass) or bool(glass.get_meta("destroyed", false))
+    print("VEHICLE PHYSICS DEBUG: speed=%.2f impact_speed=%.2f target=%s position=%s velocity=%s glass=%s events=%d hp=%.1f" % [vehicle.speed_kmh, vehicle.last_impact_speed_kmh, vehicle.last_impact_target_name, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), destroyed_events["glass"], vehicle.vehicle_hp])
     if vehicle.last_impact_speed_kmh <= 25.0 or vehicle.last_impact_target_name != "PhysicsGlassBarrier" or not glass_shattered:
-        push_error("Vehicle did not physically hit and shatter the glass obstacle above 25 km/h")
+        push_error("Engine-driven vehicle did not physically hit and shatter the glass obstacle above 25 km/h")
         return false
     if vehicle._engine_fire == null or vehicle.vehicle_hp >= 150.0:
         push_error("Physical ram did not damage vehicle and trigger engine fire")

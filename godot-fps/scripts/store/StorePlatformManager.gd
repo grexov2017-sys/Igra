@@ -16,10 +16,15 @@ var verify_http: HTTPRequest
 var verify_url := ""
 var verify_key := ""
 var verify_token := ""
+const PENDING_GOOGLE_CONSUMPTION_PATH := "user://bt_pending_google_consumption.json"
+var pending_google_consumption: Array[String] = []
 
 func _ready() -> void:
     platform = _detect_platform()
     _select_provider()
+    _load_pending_google_consumption()
+    if not pending_google_consumption.is_empty():
+        call_deferred("_retry_pending_google_consumption")
 
 func _detect_platform() -> int:
     var hint := OS.get_environment("BLACK_TIDE_STORE").to_lower()
@@ -98,6 +103,40 @@ func restore_purchases() -> Dictionary:
 func capability_report() -> Dictionary:
     return {"platform":platform_name(),"sandbox_billing":sandbox,"native_singleton":plugin_singleton_name,"native_plugin_present":Engine.has_singleton(plugin_singleton_name) if not plugin_singleton_name.is_empty() else false,"production_signing_required":true,"server_purchase_verification":"required"}
 
+
+func _load_pending_google_consumption() -> void:
+    if not FileAccess.file_exists(PENDING_GOOGLE_CONSUMPTION_PATH):
+        return
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PENDING_GOOGLE_CONSUMPTION_PATH))
+    if parsed is Array:
+        for token in parsed:
+            var value := str(token)
+            if not value.is_empty() and not pending_google_consumption.has(value):
+                pending_google_consumption.append(value)
+
+func _save_pending_google_consumption() -> void:
+    var file := FileAccess.open(PENDING_GOOGLE_CONSUMPTION_PATH,FileAccess.WRITE)
+    if file != null:
+        file.store_string(JSON.stringify(pending_google_consumption))
+
+func _queue_google_consumption(purchase_token: String) -> void:
+    if purchase_token.is_empty():
+        return
+    if not pending_google_consumption.has(purchase_token):
+        pending_google_consumption.append(purchase_token)
+    _save_pending_google_consumption()
+
+func _retry_pending_google_consumption() -> void:
+    if platform != Platform.GOOGLE_PLAY or adapter == null or not adapter.has_method("consume_verified_purchase"):
+        return
+    var remaining: Array[String] = []
+    for token in pending_google_consumption:
+        var result: Dictionary = await adapter.call("consume_verified_purchase",token)
+        if not bool(result.get("ok",false)):
+            remaining.append(token)
+    pending_google_consumption = remaining
+    _save_pending_google_consumption()
+
 func configure_verification(project_url: String, publishable_key: String, access_token: String) -> void:
     verify_url = project_url.trim_suffix("/")
     verify_key = publishable_key
@@ -121,5 +160,23 @@ func verify_purchase(purchase: Dictionary) -> Dictionary:
         return {"ok":false,"verified":false,"reason":"verification_http_"+str(response[1])}
     var parsed: Variant = JSON.parse_string(response[3].get_string_from_utf8())
     if parsed is Dictionary and bool(parsed.get("verified",false)):
+        if platform == Platform.GOOGLE_PLAY:
+            var purchase_token := str(purchase.get("purchase_token",""))
+            if purchase_token.is_empty():
+                parsed["consumed"] = false
+                parsed["consume_retry_required"] = true
+                parsed["consume_reason"] = "google_purchase_token_missing"
+            elif adapter != null and adapter.has_method("consume_verified_purchase"):
+                var consume_result: Dictionary = await adapter.call("consume_verified_purchase",purchase_token)
+                parsed["consumed"] = bool(consume_result.get("ok",false))
+                if not bool(parsed["consumed"]):
+                    _queue_google_consumption(purchase_token)
+                    parsed["consume_retry_required"] = true
+                    parsed["consume_reason"] = str(consume_result.get("reason","consume_failed"))
+            else:
+                _queue_google_consumption(purchase_token)
+                parsed["consumed"] = false
+                parsed["consume_retry_required"] = true
+                parsed["consume_reason"] = "google_consume_adapter_unavailable"
         return parsed
     return {"ok":false,"verified":false,"reason":"receipt_not_verified"}

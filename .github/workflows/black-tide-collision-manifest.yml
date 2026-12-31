@@ -1,0 +1,31 @@
+name: BLACK TIDE map collision manifest
+on:
+  push:
+    branches: [work/um-smart-brain-clean-2026-12-26]
+    paths:
+      - 'godot-fps/scripts/world/**'
+      - 'godot-fps/server/export_map_collision_manifest.gd'
+      - '.github/workflows/black-tide-collision-manifest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.4.1
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export collision AABBs from actual Godot map scenes
+        env:
+          BLACK_TIDE_COLLISION_MANIFEST_OUTPUT: godot-fps/server/map_collision_manifest.json
+        run: |
+          godot --headless --path godot-fps --script res://server/export_map_collision_manifest.gd
+          test -s godot-fps/server/map_collision_manifest.json
+          grep -q 'BLACK TIDE COLLISION MANIFEST EXPORTED' godot-fps/server/map_collision_manifest.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: black-tide-map-collision-manifest
+          path: godot-fps/server/map_collision_manifest.json
+          if-no-files-found: error
+          retention-days: 7

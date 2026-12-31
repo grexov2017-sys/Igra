@@ -174,6 +174,7 @@ func _trigger_equipment_effects(profiles: Array[Dictionary]) -> void:
                 gear_effect_speed_bonus = 0.03
             "damage_over_time":
                 gear_effect_defense_bonus = 0.04
+                gear_effect_heal_rate = (total*0.35)/duration
         return
 
 func _item_profile(item_id: String, category: String) -> Dictionary:

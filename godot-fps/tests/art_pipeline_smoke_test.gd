@@ -83,6 +83,15 @@ func _run() -> void:
             push_error("Ragdoll anatomical limits/damping are missing for " + physical.bone_name)
             quit(1)
             return
+    if ragdoll.anatomical_joints.size() < 15:
+        push_error("Anatomical Generic6DOF joints were not connected to the skeleton")
+        quit(1)
+        return
+    for joint in ragdoll.anatomical_joints:
+        if not bool(joint.get("angular_limit_x/enabled")) or not bool(joint.get("angular_limit_y/enabled")) or not bool(joint.get("angular_limit_z/enabled")):
+            push_error("Anatomical angular limits are not active on " + joint.name)
+            quit(1)
+            return
     for archetype in range(4):
         var variant_operator := RigBuilder.build_operator(archetype)
         if not bool(variant_operator.get_meta("skinned_mesh", false)):

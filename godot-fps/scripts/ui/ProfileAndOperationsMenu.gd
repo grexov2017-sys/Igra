@@ -383,7 +383,7 @@ func _player_id() -> String:
 func _invite_friend(clans: Node, player_id_value: String, button: Button) -> void:
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
     var room_code_value := str(multiplayer_node.get("room_code")) if multiplayer_node else ""
-    var ok := await clans.invite_to_squad_cloud(player_id_value.strip_edges(),room_code_value)
+    var ok: bool = await clans.invite_to_squad_cloud(player_id_value.strip_edges(),room_code_value)
     button.text = "ПРИГЛАШЕНИЕ ОТПРАВЛЕНО" if ok else "НУЖНА ПРИНЯТАЯ ДРУЖБА И АКТИВНАЯ КОМНАТА"
 
 func _load_friend_inbox(clans: Node) -> void:

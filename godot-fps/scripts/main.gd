@@ -511,8 +511,12 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
     await get_tree().create_timer(4.0).timeout
     if not is_instance_valid(player) or not is_instance_valid(match_node):
         return
-    if not bool(match_node.get("match_resolved")):
-        player.respawn(Vector3(0,2,8))
+    if bool(match_node.get("match_resolved")):
+        return
+    if is_instance_valid(multiplayer_client) and not str(multiplayer_client.get("match_uuid")).is_empty():
+        multiplayer_client.call("publish","respawn",{"position":[0.0,2.0,8.0]})
+        return
+    player.respawn(Vector3(0,2,8))
 
 func _on_authoritative_match_snapshot(state: Dictionary) -> void:
     var self_state: Dictionary = state.get("self",{})
@@ -582,10 +586,17 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             add_child(remote)
             remote_players[uid] = remote
         remote.apply_snapshot(source_event)
-    elif source_kind == "respawn" and uid != local_uid:
-        var respawned_remote: BlackTideRemoteCombatant = remote_players.get(uid)
-        if is_instance_valid(respawned_remote):
-            respawned_remote.apply_respawn(source_event)
+    elif source_kind == "respawn":
+        if uid == local_uid:
+            var respawn_position_data: Array = source_event.get("position",[0.0,2.0,8.0])
+            if respawn_position_data.size() >= 3:
+                var local_respawn := get_node_or_null("Player") as BlackTidePlayer
+                if is_instance_valid(local_respawn):
+                    local_respawn.respawn(Vector3(float(respawn_position_data[0]),float(respawn_position_data[1]),float(respawn_position_data[2])))
+        else:
+            var respawned_remote: BlackTideRemoteCombatant = remote_players.get(uid)
+            if is_instance_valid(respawned_remote):
+                respawned_remote.apply_respawn(source_event)
     elif source_kind == "loadout" and remote_players.has(uid):
         var remote_loadout: BlackTideRemoteCombatant = remote_players[uid]
         remote_loadout.weapon_id = str(source_event.get("weapon_id",remote_loadout.weapon_id))

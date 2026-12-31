@@ -145,6 +145,7 @@ func _handle_message(message: Dictionary) -> void:
             joined = true
             snapshot["phase"] = "waiting"
             lobby_updated.emit(snapshot.duplicate(true))
+            room_joined.emit()
         elif not response.is_empty():
             push_warning("BLACK TIDE Realtime join returned an error.")
     elif event_name == "broadcast":

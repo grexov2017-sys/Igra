@@ -202,6 +202,13 @@ func _open_glory() -> void:
     glory_menu.open_menu()
 func _on_round_finished(winner: String, _a: int, _b: int) -> void:
     var won := winner == "blue"
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression:
+        progression.record_event("wins" if won else "losses")
+        progression.add_match_xp(100 if won else 35)
+    var battle_pass := get_node_or_null("/root/BlackTide/BattlePassMenu")
+    if battle_pass:
+        battle_pass.add_match_xp(100 if won else 35)
     var glory := get_node_or_null("/root/BlackTide/GloryRoadSystem")
     if glory: glory.record_match(won)
     var state := get_node_or_null("/root/BlackTideGameState")

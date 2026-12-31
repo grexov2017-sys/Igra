@@ -21,24 +21,31 @@ func record_match(won: bool) -> void:
     _save()
 func claim_reward(reward_id: String) -> bool:
     for reward in REWARDS:
-        if str(reward.id)==reward_id and cups>=int(reward.cups) and not claimed.has(reward_id):
-            claimed.append(reward_id)
-            var state=get_node_or_null("/root/BlackTide/GameState")
-            var mastery=get_node_or_null("/root/BlackTide/MasterySystem")
-            match str(reward.type):
-                "gold":
-                    if state: state.add_currency("gold",int(reward.amount))
-                "key","case":
-                    if state: state.unlock_item("cases",reward_id)
-                "mastery":
-                    if mastery: mastery.add_points(int(reward.amount))
-                "skin":
-                    if state: state.unlock_item("skins","bt_skin_glory_01")
-                "mask":
-                    if state: state.unlock_item("masks","bt_mask_glory_01")
-            reward_unlocked.emit(reward_id)
-            _save()
-            return true
+        if str(reward.id) != reward_id or cups < int(reward.cups) or claimed.has(reward_id):
+            continue
+        var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+        var mastery := get_node_or_null("/root/BlackTide/MasterySystem")
+        var store := get_node_or_null("/root/BlackTide/StoreSystem")
+        var granted := false
+        match str(reward.type):
+            "gold":
+                granted = progression != null and progression.add_currency("gold",int(reward.amount))
+            "key","case":
+                granted = progression != null and progression.add_currency("case_keys",int(reward.amount))
+            "mastery":
+                if mastery:
+                    mastery.add_points(int(reward.amount))
+                    granted = true
+            "skin":
+                granted = store != null and store.unlock_item("bt_skin_glory_01")
+            "mask":
+                granted = store != null and store.unlock_item("bt_mask_glory_01")
+        if not granted:
+            return false
+        claimed.append(reward_id)
+        reward_unlocked.emit(reward_id)
+        _save()
+        return true
     return false
 func _save() -> void:
     var c=ConfigFile.new()

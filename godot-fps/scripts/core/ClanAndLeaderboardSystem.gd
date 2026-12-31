@@ -97,8 +97,7 @@ func configure_cloud(project_url: String, publishable_key: String, access_token:
         cloud_http = HTTPRequest.new()
         add_child(cloud_http)
     fetch_top100()
-    if not str(clan.get("id","")).is_empty():
-        _connect_clan_channel()
+    load_my_clan_cloud()
 
 func _connect_clan_channel() -> void:
     var clan_id := str(clan.get("id",""))
@@ -261,3 +260,17 @@ func fetch_squad_invites_cloud() -> Array[Dictionary]:
 func respond_squad_invite_cloud(invite_id: String, accept: bool) -> bool:
     var result: Variant = await _cloud_request("/rest/v1/rpc/bt_respond_squad_invite",HTTPClient.METHOD_POST,{"p_invite_id":invite_id,"p_accept":accept})
     return result != null and bool(result)
+
+func load_my_clan_cloud() -> void:
+    if cloud_user_id.is_empty():
+        return
+    var memberships: Variant = await _cloud_request("/rest/v1/black_tide_clan_members?select=clan_id,role&user_id=eq."+cloud_user_id.uri_encode()+"&limit=1")
+    if not (memberships is Array) or memberships.is_empty():
+        return
+    var clan_id := str(memberships[0].get("clan_id",""))
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clans?select=id,name,tag,emblem,cups&id=eq."+clan_id.uri_encode())
+    if rows is Array and not rows.is_empty():
+        clan = rows[0]
+        clan_changed.emit(clan.duplicate(true))
+        save_local()
+        _connect_clan_channel()

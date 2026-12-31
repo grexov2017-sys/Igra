@@ -191,7 +191,14 @@ func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, b
         if success:
             credits = int(result.get("credits", credits))
             gold = int(result.get("gold", gold))
-            currency_changed.emit(credits, gold)
+        else:
+            # A 2xx response with an application-level rejection must roll back
+            # the optimistic local debit just like a permanent HTTP rejection.
+            if str(completed.get("currency", "")) == "gold":
+                gold = maxi(0, gold - int(completed.get("amount", 0)))
+            else:
+                credits = maxi(0, credits - int(completed.get("amount", 0)))
+        currency_changed.emit(credits, gold)
         wallet_queue.pop_front()
         _save_wallet_queue()
         wallet_transaction_completed.emit(str(completed.get("tx_id", "")), success, result)

@@ -326,6 +326,12 @@ begin
  return jsonb_build_object('ok',true,'kind',v_kind,'server_time',v_now,'damage',coalesce(v_health_damage,0),'armor_damage',coalesce(v_armor_absorbed,0),'target_id',p_event->>'target_id','killed',coalesce(v_killed,false),'attacker_team',v_source.team);
 end $$;
 
+
+create or replace function public.bt_player_event(p_match_id uuid,p_event jsonb)
+returns jsonb language sql security invoker set search_path='' as $
+ select public.bt_host_event(p_match_id,p_event);
+$;
+
 create or replace function public.bt_create_clan(p_name text,p_tag text,p_emblem text default 'default')
 returns uuid language plpgsql security definer set search_path='' as $$
 declare v_id uuid; v_tag text:=upper(trim(p_tag));
@@ -396,6 +402,7 @@ revoke all on function public.bt_join_clan(uuid) from public;
 revoke all on function public.bt_add_friend(text) from public;
 revoke all on function public.bt_join_match(text) from public;
 revoke all on function public.bt_host_event(uuid,jsonb) from public;
+revoke all on function public.bt_player_event(uuid,jsonb) from public;
 revoke all on function public.bt_respond_friend(uuid,boolean) from public;
 revoke all on function public.bt_invite_friend(text,text) from public;
 revoke all on function public.bt_respond_squad_invite(uuid,boolean) from public;
@@ -405,6 +412,7 @@ grant execute on function public.bt_join_clan(uuid) to authenticated;
 grant execute on function public.bt_add_friend(text) to authenticated;
 grant execute on function public.bt_join_match(text) to authenticated;
 grant execute on function public.bt_host_event(uuid,jsonb) to authenticated;
+grant execute on function public.bt_player_event(uuid,jsonb) to authenticated;
 grant execute on function public.bt_respond_friend(uuid,boolean) to authenticated;
 grant execute on function public.bt_invite_friend(text,text) to authenticated;
 grant execute on function public.bt_respond_squad_invite(uuid,boolean) to authenticated;

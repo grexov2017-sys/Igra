@@ -27,6 +27,7 @@ var gas=0.0
 var steer=0.0
 var braking=false
 var horn=false
+var movement_directions := {"up":false,"down":false,"left":false,"right":false}
 var inspector: Control
 var weapon_picker: OptionButton
 var settings_menu: CanvasLayer
@@ -142,13 +143,13 @@ func _build() -> void:
     movement_pad.add_theme_constant_override("v_separation", 5)
     add_child(movement_pad)
     _spacer(movement_pad, Vector2(58, 48))
-    _hold_button(movement_pad, "▲", func(): player.move_input = Vector2(0, -1), func(): player.move_input = Vector2.ZERO)
+    _hold_button(movement_pad, "▲", func(): _set_movement_direction("up", true), func(): _set_movement_direction("up", false))
     _spacer(movement_pad, Vector2(58, 48))
-    _hold_button(movement_pad, "◀", func(): player.move_input = Vector2(-1, 0), func(): player.move_input = Vector2.ZERO)
-    _button(movement_pad, "●", func(): player.move_input = Vector2.ZERO)
-    _hold_button(movement_pad, "▶", func(): player.move_input = Vector2(1, 0), func(): player.move_input = Vector2.ZERO)
+    _hold_button(movement_pad, "◀", func(): _set_movement_direction("left", true), func(): _set_movement_direction("left", false))
+    _button(movement_pad, "●", func(): _clear_movement_directions())
+    _hold_button(movement_pad, "▶", func(): _set_movement_direction("right", true), func(): _set_movement_direction("right", false))
     _spacer(movement_pad, Vector2(58, 48))
-    _hold_button(movement_pad, "▼", func(): player.move_input = Vector2(0, 1), func(): player.move_input = Vector2.ZERO)
+    _hold_button(movement_pad, "▼", func(): _set_movement_direction("down", true), func(): _set_movement_direction("down", false))
     _spacer(movement_pad, Vector2(58, 48))
 
     var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(92, 92))
@@ -271,6 +272,19 @@ func _hold_button(parent: Container, label: String, down: Callable, up: Callable
     button.button_up.connect(up)
     parent.add_child(button)
     return button
+
+func _set_movement_direction(direction: String, pressed: bool) -> void:
+    if not movement_directions.has(direction):
+        return
+    movement_directions[direction] = pressed
+    var x := float(movement_directions["right"]) - float(movement_directions["left"])
+    var y := float(movement_directions["down"]) - float(movement_directions["up"])
+    player.move_input = Vector2(x, y).normalized()
+
+func _clear_movement_directions() -> void:
+    for direction in movement_directions:
+        movement_directions[direction] = false
+    player.move_input = Vector2.ZERO
 
 func _button(parent: Container, label: String, action: Callable) -> Button:
     var button := Button.new()

@@ -418,8 +418,8 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                     grenade_velocity = Vector3(float(velocity_data[0]),float(velocity_data[1]),float(velocity_data[2]))
                 var replica: BlackTideRemoteGrenadeReplica = RemoteGrenade.new()
                 replica.name = "RemoteGrenade_"+grenade_id.left(12)
-                replica.configure_replica(grenade_id,str(source_event.get("kind","M67-T")),grenade_position,grenade_velocity)
                 add_child(replica)
+                replica.configure_replica(grenade_id,str(source_event.get("kind","M67-T")),grenade_position,grenade_velocity)
                 remote_grenades[grenade_id] = replica
             elif stage == "detonated" and remote_grenades.has(grenade_id):
                 var replica: BlackTideRemoteGrenadeReplica = remote_grenades[grenade_id]

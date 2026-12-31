@@ -473,10 +473,11 @@ BEGIN
   IF private.bt_mode_winner(v_match)<>'blue' THEN RAISE EXCEPTION 'Demolition winner was not derived from server rounds'; END IF;
 
   INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
-  VALUES('BTFIN-FFA',v_user,'active','harbor','free_for_all') RETURNING id INTO v_match;
+  VALUES('BTFIN-FFA',v_user,'waiting','harbor','free_for_all') RETURNING id INTO v_match;
   PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   PERFORM set_config('request.jwt.claim.role','authenticated',true);
   PERFORM public.bt_join_match('BTFIN-FFA');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp() WHERE id=v_match;
   UPDATE public.black_tide_match_players SET kills=29 WHERE match_id=v_match AND user_id=v_user;
   v_rejected:=false;
   BEGIN

@@ -264,7 +264,7 @@ jobs:
             assert set(x['sectors']) == {'A','B'} and len(x['navigation_nodes']) >= 4
           PY
           godot --headless --path godot-fps --script res://tests/canonical_manifest_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-canonical-manifests.log"
-          grep -q "BLACK TIDE CANONICAL WEAPON AND MAP MANIFEST TESTS PASSED" "$RUNNER_TEMP/godot-canonical-manifests.log"
+          grep -q "BLACK TIDE CANONICAL WEAPON MAP LOS MODE WALLET TESTS PASSED" "$RUNNER_TEMP/godot-canonical-manifests.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

@@ -1,6 +1,6 @@
 extends CanvasLayer
-const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideHUD
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
 const InspectorScript = preload("res://scripts/weapons/WeaponInspector3D.gd")
 const SettingsScript = preload("res://scripts/ui/SettingsMenu.gd")

@@ -211,6 +211,7 @@ func _test_vehicle_collision() -> bool:
     game.add_child(floor_body)
     var vehicle := Vehicle.new()
     vehicle.name = "PhysicsRamVehicle"
+    vehicle.vehicle_type = "suv"
     game.add_child(vehicle)
     vehicle.gravity_scale = 0.0
     vehicle.collision_layer = 1
@@ -245,7 +246,6 @@ func _test_vehicle_collision() -> bool:
         await physics_frame
         if not is_instance_valid(vehicle):
             break
-    glass_shattered = bool(glass.get_meta("destroyed", false))
     print("VEHICLE PHYSICS DEBUG: speed=%.2f impact_speed=%.2f target=%s position=%s velocity=%s glass=%s hp=%.1f" % [vehicle.speed_kmh, vehicle.last_impact_speed_kmh, vehicle.last_impact_target_name, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), vehicle.vehicle_hp])
     if vehicle.last_impact_speed_kmh <= 25.0 or vehicle.last_impact_target_name != "PhysicsGlassBarrier" or not glass_shattered:
         push_error("Vehicle did not physically hit and shatter the glass obstacle above 25 km/h")

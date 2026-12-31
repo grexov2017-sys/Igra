@@ -5,6 +5,7 @@ const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 @export var motor_power=1800.0
 @export var steering_limit=0.42
 var speed_kmh=0.0
+var last_impact_speed_kmh := 0.0
 var occupant
 var driver_visual: Node3D
 var vehicle_camera: Camera3D
@@ -242,6 +243,7 @@ func _on_collision_body_entered(body: Node) -> void:
     if not body is Node3D or body == occupant or body == driver_visual:
         return
     var target := body as Node3D
+    last_impact_speed_kmh = linear_velocity.length() * 3.6
     var momentum := mass * linear_velocity.length()
     var impact_point := target.global_position
     var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")

@@ -106,6 +106,9 @@ func _ready() -> void:
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))
         multiplayer.publish_killstreak("kill")
+        var progression_node := get_node_or_null("ProgressionSystem")
+        if progression_node:
+            progression_node.record_event("kills")
     )
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"

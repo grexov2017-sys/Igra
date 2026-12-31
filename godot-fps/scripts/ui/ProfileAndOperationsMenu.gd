@@ -216,9 +216,15 @@ func _friends_page() -> void:
         return
     if clans.clan.is_empty():
         _label("Вы пока не состоите в клане.")
+        var clan_name_input := LineEdit.new()
+        clan_name_input.placeholder_text = "Название клана (3–32 символа)"
+        body.add_child(clan_name_input)
+        var clan_tag_input := LineEdit.new()
+        clan_tag_input.placeholder_text = "Тег 2–5 символов A–Z / 0–9"
+        body.add_child(clan_tag_input)
         var create := Button.new()
-        create.text = "СОЗДАТЬ КЛАН [BT]"
-        create.pressed.connect(func(): _create_clan(clans))
+        create.text = "СОЗДАТЬ КЛАН"
+        create.pressed.connect(func(): _create_clan(clans,clan_name_input.text,clan_tag_input.text))
         body.add_child(create)
     else:
         _label("Клан [%s]  •  %s  •  %d кубков" % [str(clans.clan.get("tag","BT")),str(clans.clan.get("name","BLACK TIDE")),int(clans.clan.get("cups",0))])
@@ -259,8 +265,8 @@ func _friends_page() -> void:
     body.add_child(inbox_button)
     _label("Дружба и приглашения сохраняются в Supabase; доступ к отряду проверяется по принятой дружбе.",13)
 
-func _create_clan(clans: Node) -> void:
-    var ok := await clans.create_clan_cloud("BLACK TIDE","BT","shield")
+func _create_clan(clans: Node, clan_name: String, clan_tag: String) -> void:
+    var ok := await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),"shield")
     if not ok:
         _label("Не удалось создать клан: проверьте авторизацию или подключение.")
     _refresh()

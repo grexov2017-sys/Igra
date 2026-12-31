@@ -147,7 +147,7 @@ func _ready() -> void:
     transform_timer.wait_time = 0.1
     transform_timer.timeout.connect(func():
         var planar_speed := Vector2(player.velocity.x,player.velocity.z).length()
-        var motion := "aim" if player.ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle"))
+        var motion := "reload" if Time.get_ticks_msec()<player.reload_anim_until_ms else ("aim" if player.ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
         multiplayer.publish_transform(player.global_position,player.rotation.y,motion)
         killcam.record_frame(player)
     )

@@ -32,6 +32,7 @@ var bomb_site := "A"
 var bomb_seconds := 0.0
 var action_seconds := 0.0
 var action_kind := ""
+var action_team := "blue"
 var match_resolved := false
 var clock: Timer
 var player_scores: Dictionary = {}
@@ -84,6 +85,7 @@ func _process(delta: float) -> void:
         action_seconds -= delta
         if action_seconds <= 0.0:
             var completed_action := action_kind
+            var completed_team := action_team
             action_kind = ""
             if completed_action == "plant":
                 bomb_state = "planted"
@@ -99,7 +101,7 @@ func _process(delta: float) -> void:
                 var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
                 if multiplayer_node:
                     multiplayer_node.call("publish", "bomb_defuse", {"site": bomb_site})
-                _finish_round("blue")
+                _finish_round(completed_team)
             bomb_state_changed.emit(bomb_state, int(bomb_seconds))
     elif bomb_state == "planted":
         bomb_seconds = maxf(0.0, bomb_seconds - delta)
@@ -127,10 +129,12 @@ func interact_bomb() -> String:
         return "Подойдите ближе к точке " + bomb_site
     if bomb_state == "idle" and action_seconds <= 0.0:
         action_kind = "plant"
+        action_team = "blue"
         action_seconds = 4.0
         return "Установка на точке " + bomb_site
     if bomb_state == "planted" and action_seconds <= 0.0:
         action_kind = "defuse"
+        action_team = "blue"
         action_seconds = 6.0
         var radio := get_node_or_null("/root/BlackTide/RadioVoiceManager")
         if radio:
@@ -146,7 +150,16 @@ func begin_bot_plant(site: String) -> bool:
         return false
     bomb_site = "B" if site.to_upper() == "B" else "A"
     action_kind = "plant"
+    action_team = "red"
     action_seconds = 4.0
+    return true
+
+func begin_bot_defuse() -> bool:
+    if mode != "demolition" or match_resolved or bomb_state != "planted" or action_seconds > 0.0:
+        return false
+    action_kind = "defuse"
+    action_team = "red"
+    action_seconds = 6.0
     return true
 
 func apply_remote_bomb_event(kind: String, site: String, remaining_seconds: int = 35) -> void:

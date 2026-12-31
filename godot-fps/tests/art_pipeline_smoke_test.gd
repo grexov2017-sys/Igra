@@ -5,6 +5,8 @@ const CombatFX = preload("res://scripts/fx/CombatFX.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const PerformanceMonitor = preload("res://scripts/core/MobilePerformanceMonitor.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -16,6 +18,20 @@ func _run() -> void:
     var pipe := PropKit.build_pipe_run()
     if cover.get_child_count() < 5 or doorway.get_child_count() < 4 or console.get_child_count() < 5 or pipe.get_child_count() < 3:
         push_error("Tactical architectural kit is incomplete")
+        quit(1)
+        return
+    var pbr_material := MeshGen.material_for("art_pipeline_validation", Color("#35505a"), 0.68, 0.42)
+    if pbr_material.albedo_texture == null or pbr_material.normal_texture == null or pbr_material.roughness_texture == null or pbr_material.metallic_texture == null:
+        push_error("Material-specific PBR map set is incomplete")
+        quit(1)
+        return
+    var cover_mesh := cover.get_child(0) as MeshInstance3D
+    if cover_mesh == null or cover_mesh.mesh == null or cover_mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV].size() == 0:
+        push_error("Modular cover mesh has no usable UV coordinates")
+        quit(1)
+        return
+    if PerformanceMonitor.classify_viewport(Vector2(720, 1600)) != "portrait_or_compact" or PerformanceMonitor.classify_viewport(Vector2(2400, 1080)) != "ultra_wide":
+        push_error("Mobile viewport classification is incorrect")
         quit(1)
         return
     var operator := RigBuilder.build_operator(2)

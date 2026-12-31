@@ -412,3 +412,9 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             var match_node := get_node_or_null("GameManager")
             if match_node:
                 match_node.record_elimination("blue" if str(result.get("attacker_team","")) == "blue" else "red")
+
+func _publish_local_loadout() -> void:
+    var player := get_node_or_null("Player") as BlackTidePlayer
+    if not is_instance_valid(player) or not is_instance_valid(multiplayer_client) or player.weapon == null:
+        return
+    multiplayer_client.call("publish","loadout",{"weapon_id":str(player.weapon.get("weapon_id")),"skin_id":str(player.weapon.get_meta("skin_id",""))})

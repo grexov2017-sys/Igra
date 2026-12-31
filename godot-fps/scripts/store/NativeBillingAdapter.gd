@@ -46,6 +46,7 @@ func configure(platform: String, singleton: Object, application_id: String = "")
                 tree.root.add_child(google_client)
             google_client.connected.connect(_on_google_connected)
             google_client.connect_error.connect(_on_google_connect_error)
+            google_client.disconnected.connect(_on_google_disconnected)
             google_client.query_product_details_response.connect(_on_google_products_response)
             google_client.query_purchases_response.connect(_on_google_purchases_response)
             google_client.on_purchase_updated.connect(_on_google_purchase_updated)
@@ -173,6 +174,11 @@ func _on_google_connected() -> void:
     google_connected = true
     if google_client != null and not google_pending_skus.is_empty():
         google_client.query_product_details(google_pending_skus,0)
+
+func _on_google_disconnected() -> void:
+    google_connected = false
+    google_products_ready = false
+    last_error = "google_billing_disconnected"
 
 func _on_google_connect_error(response_code: int, debug_message: String) -> void:
     google_connected = false

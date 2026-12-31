@@ -43,6 +43,7 @@ var mode_picker: OptionButton
 var selected_map_id := "harbor"
 var selected_mode := "team_deathmatch"
 var network_status_label: Label
+var battle_hint_label: Label
 var more_dialog: AcceptDialog
 
 func _ready() -> void:
@@ -622,9 +623,13 @@ func set_network_status(online: bool) -> void:
     if online:
         network_status_label.text = "ONLINE  /  ОТРЯД ДО 5 НА 5"
         network_status_label.add_theme_color_override("font_color", CYAN)
+        if is_instance_valid(battle_hint_label):
+            battle_hint_label.text = "СЕТЕВОЙ МАТЧ  •  5 НА 5"
     else:
         network_status_label.text = "OFFLINE  /  ЛОКАЛЬНЫЙ БОЙ С БОТАМИ"
         network_status_label.add_theme_color_override("font_color", AMBER)
+        if is_instance_valid(battle_hint_label):
+            battle_hint_label.text = "ТРЕНИРОВКА С БОТАМИ  •  БЕЗ СЕТИ"
 
 func _refresh_wallet() -> void:
     if not is_instance_valid(wallet_label):

@@ -529,8 +529,6 @@ func _maybe_build_interior(building_root: Node3D, poly: PackedVector2Array, heig
         var b := poly[(i + 1) % poly.size()]
         area += a.x * b.y - b.x * a.y
     area = absf(area) * 0.5
-    if area < 8.0:
-        return
     interior_streamer.register_building(building_root, poly, height, props)
     generated_interiors += 1
     building_root.set_meta("interior_stream_registered", true)

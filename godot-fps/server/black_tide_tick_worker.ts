@@ -12,7 +12,7 @@ while(true){
   try{
     const response=await fetch(url+"/rest/v1/rpc/bt_server_tick_all",{
       method:"POST",
-      headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+      headers:{"apikey":key,"Content-Type":"application/json",...(key.startsWith("sb_secret_")?{}:{"Authorization":"Bearer "+key})},
       body:"{}",
       signal:AbortSignal.timeout(4000)
     });

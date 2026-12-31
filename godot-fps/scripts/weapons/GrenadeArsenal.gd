@@ -67,6 +67,9 @@ func detonate_c4() -> void:
             _detonate(charge,"C4")
     planted_charges.clear()
 func trigger_tripwire(at: Vector3) -> void:
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if is_instance_valid(multiplayer_node) and not str(multiplayer_node.get("match_uuid")).is_empty():
+        return
     for charge in planted_charges:
         if is_instance_valid(charge) and charge.get_meta("tripwire",false) and charge.global_position.distance_to(at)<3.0:
             _detonate(charge,"Claymore")
@@ -80,7 +83,7 @@ func _detonate(body: Node3D,kind: String) -> void:
     var duration_multiplier := 1.0 + clampf(float(item_stats.get("duration_pct",0.0))/100.0,0.0,0.3)
     detonation.emit(kind,at)
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
-    if multiplayer_node and kind in ["C4","Claymore"]:
+    if multiplayer_node and kind == "C4":
         multiplayer_node.call("publish","grenade",{"stage":"detonated","id":str(body.get_meta("multiplayer_grenade_id","")),"grenade_type":kind})
     var fx := GPUParticles3D.new()
     fx.amount = 48

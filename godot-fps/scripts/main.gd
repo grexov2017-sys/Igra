@@ -258,14 +258,15 @@ func _spawn_destructible_map_props() -> void:
     var system := get_node_or_null("DestructibleSystem")
     if not system:
         return
+    var active_map_id := str(get_node("GameManager").map)
     var specs: Array[Dictionary] = [
-        {"id":"cover_north_a","kind":"cover","position":Vector3(-7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
-        {"id":"cover_north_b","kind":"cover","position":Vector3(7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
-        {"id":"wall_east","kind":"wall","position":Vector3(12.0,1.5,0.0),"size":Vector3(0.5,3.0,8.0),"hp":420.0},
-        {"id":"door_west","kind":"door","position":Vector3(-12.0,1.1,0.0),"size":Vector3(0.35,2.2,1.5),"hp":180.0},
-        {"id":"window_south","kind":"glass","position":Vector3(0.0,1.5,12.0),"size":Vector3(2.4,1.5,0.08),"hp":35.0},
-        {"id":"cover_south","kind":"cover","position":Vector3(0.0,0.65,8.5),"size":Vector3(4.0,1.3,0.55),"hp":130.0},
-        {"id":"barrel_east","kind":"barrel","position":Vector3(9.0,0.55,5.0),"size":Vector3(0.75,1.1,0.75),"hp":70.0}
+        {"id":active_map_id + ":cover_north_a","kind":"cover","position":Vector3(-7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
+        {"id":active_map_id + ":cover_north_b","kind":"cover","position":Vector3(7.0,0.65,-9.0),"size":Vector3(3.0,1.3,0.55),"hp":130.0},
+        {"id":active_map_id + ":wall_east","kind":"wall","position":Vector3(12.0,1.5,0.0),"size":Vector3(0.5,3.0,8.0),"hp":420.0},
+        {"id":active_map_id + ":door_west","kind":"door","position":Vector3(-12.0,1.1,0.0),"size":Vector3(0.35,2.2,1.5),"hp":180.0},
+        {"id":active_map_id + ":window_south","kind":"glass","position":Vector3(0.0,1.5,12.0),"size":Vector3(2.4,1.5,0.08),"hp":35.0},
+        {"id":active_map_id + ":cover_south","kind":"cover","position":Vector3(0.0,0.65,8.5),"size":Vector3(4.0,1.3,0.55),"hp":130.0},
+        {"id":active_map_id + ":barrel_east","kind":"barrel","position":Vector3(9.0,0.55,5.0),"size":Vector3(0.75,1.1,0.75),"hp":70.0}
     ]
     for spec in specs:
         var body := StaticBody3D.new()

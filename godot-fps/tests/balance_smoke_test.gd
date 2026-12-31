@@ -31,6 +31,9 @@ const TrainingRange = preload("res://scripts/core/TrainingRangeSystem.gd")
 const TrainingTarget = preload("res://scripts/core/TrainingTarget.gd")
 
 func _initialize() -> void:
+    call_deferred("_run_async")
+
+func _run_async() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
     assert(is_equal_approx(head_damage,225.0),"Head multiplier must be 2.25")
     var chest_damage: float = Combat.calculate_damage(100.0,"chest",0.0,35.0,150.0,1.0,0.0,0.0)

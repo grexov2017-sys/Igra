@@ -206,6 +206,7 @@ func _drain_host_events() -> void:
         var response: Variant = await _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
         if response == null:
             push_warning("BLACK TIDE authoritative event rejected or unavailable.")
+            _send_broadcast("server_reject",{"event":event_payload})
         elif response is Dictionary and bool(response.get("ok",false)):
             _send_broadcast("server_result",{"event":event_payload,"result":response})
     host_rpc_busy = false

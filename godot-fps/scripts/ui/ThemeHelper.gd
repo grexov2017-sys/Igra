@@ -16,7 +16,12 @@ static func apply_to_screen(root: Node) -> void:
     theme.default_font_size = 16
     if _font():
         theme.default_font = _font()
-    root.theme = theme
+    if root is Control:
+        (root as Control).theme = theme
+    else:
+        for child in root.get_children():
+            if child is Control:
+                (child as Control).theme = theme
     _style_tree(root)
 
 static func _font() -> Font:

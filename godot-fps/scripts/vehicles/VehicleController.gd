@@ -209,7 +209,7 @@ func _build_damageable_parts() -> void:
     windshield.add_child(windshield_collision)
     add_child(windshield)
     for side in [-1.0,1.0]:
-        _add_vehicle_part("Headlamp_" + str(side),Vector3(side*(0.62 if is_suv else 0.22),0.72,-2.02 if is_suv else -1.02),Vector3(0.34,0.2,0.09) if is_suv else Vector3(0.28,0.16,0.07),24.0)
+        _add_vehicle_part("Headlamp_" + ("-1.0" if side < 0.0 else "1.0"),Vector3(side*(0.62 if is_suv else 0.22),0.72,-2.02 if is_suv else -1.02),Vector3(0.34,0.2,0.09) if is_suv else Vector3(0.28,0.16,0.07),24.0)
     _add_vehicle_part("HoodPanel", Vector3(0,0.94,-1.45), Vector3(1.65,0.08,1.0), 95.0)
 
 func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: float) -> void:

@@ -41,6 +41,16 @@ func _run() -> void:
                     push_error("GLB attachment failed to mount: " + kind + "/" + str(variant))
                     quit(1)
                     return
+                if not bool(mounted.get_meta("fit_valid", false)):
+                    push_error("Attachment AABB fit failed: " + wid + "/" + kind + "/" + str(variant))
+                    quit(1)
+                    return
+                var fit_min: Vector3 = mounted.get_meta("fit_aabb_min", Vector3.ZERO)
+                var fit_max: Vector3 = mounted.get_meta("fit_aabb_max", Vector3.ZERO)
+                if fit_max.x <= fit_min.x or fit_max.y <= fit_min.y or fit_max.z <= fit_min.z:
+                    push_error("Attachment has a degenerate AABB: " + wid + "/" + kind + "/" + str(variant))
+                    quit(1)
+                    return
                 required += 1
         root.add_child(model)
         model.queue_free()

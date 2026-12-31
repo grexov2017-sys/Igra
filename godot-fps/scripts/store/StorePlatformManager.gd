@@ -18,12 +18,15 @@ var verify_key := ""
 var verify_token := ""
 const PENDING_GOOGLE_CONSUMPTION_PATH := "user://bt_pending_google_consumption.json"
 var pending_google_consumption: Array[String] = []
+var google_consumption_retry_timer: Timer
+var google_consumption_retry_running := false
 
 func _ready() -> void:
     platform = _detect_platform()
     _select_provider()
     _load_pending_google_consumption()
     if not pending_google_consumption.is_empty():
+        _ensure_google_consumption_retry_timer()
         call_deferred("_retry_pending_google_consumption")
 
 func _detect_platform() -> int:
@@ -80,6 +83,9 @@ func configure_adapter(candidate: RefCounted) -> bool:
         return false
     adapter = candidate
     sandbox = bool(candidate.get("is_sandbox")) if candidate is Object else false
+    if platform == Platform.GOOGLE_PLAY and not pending_google_consumption.is_empty():
+        _ensure_google_consumption_retry_timer()
+        call_deferred("_retry_pending_google_consumption")
     return true
 
 func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
@@ -119,16 +125,35 @@ func _save_pending_google_consumption() -> void:
     if file != null:
         file.store_string(JSON.stringify(pending_google_consumption))
 
+func _ensure_google_consumption_retry_timer() -> void:
+    if platform != Platform.GOOGLE_PLAY or adapter == null or not adapter.has_method("consume_verified_purchase"):
+        return
+    if google_consumption_retry_timer == null:
+        google_consumption_retry_timer = Timer.new()
+        google_consumption_retry_timer.name = "GooglePlayConsumptionRetryTimer"
+        google_consumption_retry_timer.wait_time = 10.0
+        google_consumption_retry_timer.one_shot = false
+        add_child(google_consumption_retry_timer)
+        google_consumption_retry_timer.timeout.connect(_retry_pending_google_consumption)
+    google_consumption_retry_timer.start()
+
 func _queue_google_consumption(purchase_token: String) -> void:
     if purchase_token.is_empty():
         return
     if not pending_google_consumption.has(purchase_token):
         pending_google_consumption.append(purchase_token)
     _save_pending_google_consumption()
+    _ensure_google_consumption_retry_timer()
+    call_deferred("_retry_pending_google_consumption")
 
 func _retry_pending_google_consumption() -> void:
-    if platform != Platform.GOOGLE_PLAY or adapter == null or not adapter.has_method("consume_verified_purchase"):
+    if google_consumption_retry_running or pending_google_consumption.is_empty():
         return
+    if platform != Platform.GOOGLE_PLAY or adapter == null or not adapter.has_method("consume_verified_purchase"):
+        if google_consumption_retry_timer != null:
+            google_consumption_retry_timer.stop()
+        return
+    google_consumption_retry_running = true
     await get_tree().create_timer(3.0).timeout
     var remaining: Array[String] = []
     for token in pending_google_consumption:
@@ -137,6 +162,9 @@ func _retry_pending_google_consumption() -> void:
             remaining.append(token)
     pending_google_consumption = remaining
     _save_pending_google_consumption()
+    google_consumption_retry_running = false
+    if pending_google_consumption.is_empty() and google_consumption_retry_timer != null:
+        google_consumption_retry_timer.stop()
 
 func configure_verification(project_url: String, publishable_key: String, access_token: String) -> void:
     verify_url = project_url.trim_suffix("/")
@@ -163,11 +191,26 @@ func verify_purchase(purchase: Dictionary) -> Dictionary:
     if parsed is Dictionary and bool(parsed.get("verified",false)):
         if platform == Platform.GOOGLE_PLAY:
             var purchase_token := str(purchase.get("purchase_token",""))
-            if not bool(parsed.get("acknowledged",false)) and not purchase_token.is_empty():
-                _queue_google_consumption(purchase_token)
+            if purchase_token.is_empty():
+                parsed["consumed"] = false
                 parsed["consume_retry_required"] = true
-                parsed["consume_reason"] = "server_consume_failed"
+                parsed["consume_reason"] = "google_purchase_token_missing"
+            elif adapter != null and adapter.has_method("consume_verified_purchase"):
+                var consume_result: Dictionary = await adapter.call("consume_verified_purchase",purchase_token)
+                parsed["consumed"] = bool(consume_result.get("ok",false))
+                if bool(parsed["consumed"]):
+                    pending_google_consumption.erase(purchase_token)
+                    _save_pending_google_consumption()
+                    if pending_google_consumption.is_empty() and google_consumption_retry_timer != null:
+                        google_consumption_retry_timer.stop()
+                else:
+                    _queue_google_consumption(purchase_token)
+                    parsed["consume_retry_required"] = true
+                    parsed["consume_reason"] = str(consume_result.get("reason","google_consume_failed"))
             else:
-                parsed["consumed"] = bool(parsed.get("acknowledged",false))
+                _queue_google_consumption(purchase_token)
+                parsed["consumed"] = false
+                parsed["consume_retry_required"] = true
+                parsed["consume_reason"] = "google_consume_adapter_unavailable"
         return parsed
     return {"ok":false,"verified":false,"reason":"receipt_not_verified"}

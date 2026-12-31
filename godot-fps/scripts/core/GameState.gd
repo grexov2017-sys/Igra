@@ -1,6 +1,7 @@
 extends Node
 const Economy = preload("res://scripts/core/EconomyBalance.gd")
 signal currency_changed(credits: int, gold: int)
+signal wallet_transaction_completed(tx_id: String, success: bool, result: Dictionary)
 signal inventory_changed
 signal progression_changed
 var credits := 0
@@ -178,15 +179,22 @@ func _flush_wallet_queue() -> void:
 func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
     wallet_inflight = false
     if code >= 200 and code < 300 and not wallet_queue.is_empty():
+        var completed: Dictionary = wallet_queue[0]
         var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+        var result: Dictionary = {}
+        var success := false
         if parsed is Dictionary:
-            var result: Dictionary = parsed.get("result", {})
-            if result is Dictionary and bool(result.get("ok", false)):
-                credits = int(result.get("credits", credits))
-                gold = int(result.get("gold", gold))
-                currency_changed.emit(credits, gold)
+            var server_result: Variant = parsed.get("result", {})
+            if server_result is Dictionary:
+                result = server_result
+                success = bool(parsed.get("ok", false)) and bool(result.get("ok", false))
+        if success:
+            credits = int(result.get("credits", credits))
+            gold = int(result.get("gold", gold))
+            currency_changed.emit(credits, gold)
         wallet_queue.pop_front()
         _save_wallet_queue()
+        wallet_transaction_completed.emit(str(completed.get("tx_id", "")), success, result)
         save_profile()
         _flush_wallet_queue()
     elif code >= 400 and code < 500 and not wallet_queue.is_empty():
@@ -197,6 +205,7 @@ func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, b
             credits = maxi(0, credits - int(rejected.get("amount", 0)))
         currency_changed.emit(credits, gold)
         _save_wallet_queue()
+        wallet_transaction_completed.emit(str(rejected.get("tx_id", "")), false, {"error":"http_%d" % code})
         save_profile()
         push_warning("BLACK TIDE wallet transaction rejected permanently (HTTP %d)" % code)
         _flush_wallet_queue()

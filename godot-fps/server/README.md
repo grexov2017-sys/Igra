@@ -19,3 +19,8 @@ docker run -d --restart unless-stopped \
 ```
 
 The worker logs periodic tick health. It is intentionally not bundled into the Android app. Deploy it on a persistent container host with outbound HTTPS access to Supabase. Until that deployment is running, the database derives ticks when authenticated match commands arrive; the continuous worker loop is not active.
+
+
+## Ten-player integration load test
+
+Run the GitHub Actions workflow **BLACK TIDE 10-player load test** manually. Configure repository secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The workflow builds and starts an isolated tick-worker container, creates ten temporary authenticated users and a temporary FFA match, drives ten concurrent RPC clients, checks the measured 20 Hz simulation counter and heartbeat, then removes the temporary match and users. The service-role key is used only inside the workflow and must never be embedded in the game client.

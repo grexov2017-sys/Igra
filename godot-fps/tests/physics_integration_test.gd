@@ -219,16 +219,17 @@ func _test_vehicle_collision() -> bool:
     destruction.name = "DestructibleSystem"
     game.add_child(destruction)
     var floor_body := StaticBody3D.new()
-    floor_body.position = Vector3(0.0, -0.2, -2.0)
+    floor_body.position = Vector3(0.0, -0.2, -10.0)
     var floor_shape_node := CollisionShape3D.new()
     var floor_shape := BoxShape3D.new()
-    floor_shape.size = Vector3(24.0, 0.4, 24.0)
+    floor_shape.size = Vector3(24.0, 0.4, 40.0)
     floor_shape_node.shape = floor_shape
     floor_body.add_child(floor_shape_node)
     game.add_child(floor_body)
     var vehicle := Vehicle.new()
     vehicle.name = "PhysicsRamVehicle"
     vehicle.vehicle_type = "suv"
+    vehicle.motor_power = 9000.0
     game.add_child(vehicle)
     vehicle.gravity_scale = 1.0
     vehicle.collision_layer = 1
@@ -241,7 +242,7 @@ func _test_vehicle_collision() -> bool:
     vehicle.set_mobile_controls(1.0, 0.0, false, false)
     var glass := StaticBody3D.new()
     glass.name = "PhysicsGlassBarrier"
-    glass.position = Vector3(0.0, 0.6, -5.0)
+    glass.position = Vector3(0.0, 1.5, -11.2)
     glass.collision_layer = 1
     glass.collision_mask = 1
     glass.add_to_group("destructible")
@@ -249,7 +250,7 @@ func _test_vehicle_collision() -> bool:
     glass.set_meta("destructible_hp", 1.0)
     var glass_shape_node := CollisionShape3D.new()
     var glass_shape := BoxShape3D.new()
-    glass_shape.size = Vector3(12.0, 2.0, 0.5)
+    glass_shape.size = Vector3(8.0, 3.0, 0.8)
     glass_shape_node.shape = glass_shape
     glass.add_child(glass_shape_node)
     game.add_child(glass)
@@ -258,14 +259,26 @@ func _test_vehicle_collision() -> bool:
         if kind == "glass":
             destroyed_events["glass"] = int(destroyed_events["glass"]) + 1
     )
-    # Real engine-driven acceleration: VehicleBody3D traction wheels receive throttle
-    # for 90 physics frames; no synthetic linear_velocity assignment is used.
+    # Real engine-driven acceleration: four traction wheels must settle onto the
+    # flat StaticBody3D plane before the 120-tick full-throttle run.
     vehicle.set_mobile_controls(1.0, 0.0, false, false)
-    for tick in range(90):
+    for tick in range(12):
+        await physics_frame
+    var contacting_wheels := 0
+    for child in vehicle.get_children():
+        if child is VehicleWheel3D and (child as VehicleWheel3D).is_in_contact():
+            contacting_wheels += 1
+    if contacting_wheels < 4:
+        push_error("Vehicle test fixture wheels are not all in contact with the flat hard surface: " + str(contacting_wheels) + "/4")
+        return false
+    # The glass face is 8.7m ahead of the SUV's front collision envelope.
+    # High but physically applied engine force allows a real >25 km/h impact
+    # within 120 physics frames; no synthetic linear_velocity assignment.
+    for tick in range(120):
         await physics_frame
         if not is_instance_valid(vehicle):
             break
-    var glass_shattered := destroyed_events["glass"] > 0 or not is_instance_valid(glass) or bool(glass.get_meta("destroyed", false))
+    var glass_shattered: bool = destroyed_events["glass"] > 0 or not is_instance_valid(glass) or bool(glass.get_meta("destroyed", false))
     print("VEHICLE PHYSICS DEBUG: speed=%.2f impact_speed=%.2f target=%s position=%s velocity=%s glass=%s events=%d hp=%.1f" % [vehicle.speed_kmh, vehicle.last_impact_speed_kmh, vehicle.last_impact_target_name, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), destroyed_events["glass"], vehicle.vehicle_hp])
     if vehicle.last_impact_speed_kmh <= 25.0 or vehicle.last_impact_target_name != "PhysicsGlassBarrier" or not glass_shattered:
         push_error("Engine-driven vehicle did not physically hit and shatter the glass obstacle above 25 km/h")

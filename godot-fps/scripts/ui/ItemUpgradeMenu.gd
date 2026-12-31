@@ -90,7 +90,7 @@ func _refresh() -> void:
         return
     for child in rows.get_children():
         child.queue_free()
-    var category_name := categories[category_picker.selected]
+    var category_name: String = categories[category_picker.selected]
     balance_label.text = "КРЕДИТЫ: %d" % int(store.get("credits")) if is_instance_valid(store) else "КРЕДИТЫ: —"
     for item in item_data.get(category_name,[]):
         var item_id := str(item.id)

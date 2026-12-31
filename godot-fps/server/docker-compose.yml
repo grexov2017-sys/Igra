@@ -1,5 +1,6 @@
 services:
   black-tide-tick-worker:
+    profiles: ["standalone"]
     image: ghcr.io/grexov2017-sys/black-tide-tick-worker:latest
     restart: unless-stopped
     environment:

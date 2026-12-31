@@ -159,6 +159,8 @@ func _ready() -> void:
     get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))
     player.weapon.kill_confirmed.connect(training_range._on_kill_confirmed)
     player.weapon.kill_confirmed.connect(func(_target, hitbox: String):
+        if _target is Node3D and _target.is_in_group("training_target"):
+            return
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))
         multiplayer.publish_killstreak("kill")

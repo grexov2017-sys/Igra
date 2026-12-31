@@ -222,9 +222,13 @@ func _friends_page() -> void:
         var clan_tag_input := LineEdit.new()
         clan_tag_input.placeholder_text = "Тег 2–5 символов A–Z / 0–9"
         body.add_child(clan_tag_input)
+        var clan_emblem_input := LineEdit.new()
+        clan_emblem_input.text = "shield"
+        clan_emblem_input.placeholder_text = "ID эмблемы"
+        body.add_child(clan_emblem_input)
         var create := Button.new()
         create.text = "СОЗДАТЬ КЛАН"
-        create.pressed.connect(func(): _create_clan(clans,clan_name_input.text,clan_tag_input.text))
+        create.pressed.connect(func(): _create_clan(clans,clan_name_input.text,clan_tag_input.text,clan_emblem_input.text))
         body.add_child(create)
     else:
         _label("Клан [%s]  •  %s  •  %d кубков" % [str(clans.clan.get("tag","BT")),str(clans.clan.get("name","BLACK TIDE")),int(clans.clan.get("cups",0))])
@@ -265,8 +269,8 @@ func _friends_page() -> void:
     body.add_child(inbox_button)
     _label("Дружба и приглашения сохраняются в Supabase; доступ к отряду проверяется по принятой дружбе.",13)
 
-func _create_clan(clans: Node, clan_name: String, clan_tag: String) -> void:
-    var ok := await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),"shield")
+func _create_clan(clans: Node, clan_name: String, clan_tag: String, emblem_id: String) -> void:
+    var ok := await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),emblem_id.strip_edges())
     if not ok:
         _label("Не удалось создать клан: проверьте авторизацию или подключение.")
     _refresh()
@@ -320,6 +324,12 @@ func _store_page() -> void:
     var wallet: Dictionary = progression.wallet if progression else {}
     _label("CREDITS  %d     GOLD  %d" % [int(store.credits), int(store.gold)], 20)
     _label("КЛЮЧИ  %d     ЖЕТОНЫ СОБЫТИЙ  %d" % [int(wallet.get("case_keys", 0)), int(wallet.get("event_tokens", 0))], 16)
+    _section("ПОПОЛНЕНИЕ GOLD")
+    for pack in [["gold_100","100 GOLD"],["gold_550","550 GOLD"],["gold_1200","1200 GOLD"],["gold_3000","3000 GOLD"]]:
+        var gold_button := Button.new()
+        gold_button.text = "КУПИТЬ "+str(pack[1])+" • "+str(pack[0])
+        gold_button.pressed.connect(func(): _buy_gold(store,str(pack[0]),gold_button))
+        body.add_child(gold_button)
     _section("КЕЙСЫ")
     for item in [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]]:
         var case_button := Button.new()
@@ -431,3 +441,13 @@ func _load_clan_history(clans: Node) -> void:
 func _on_clan_message(message: Dictionary) -> void:
     if visible and active_page == "friends" and is_instance_valid(body):
         _label("%s: %s" % [str(message.get("user_id","")).left(8),str(message.get("body",""))],14)
+
+func _buy_gold(store: Node, sku: String, button: Button) -> void:
+    button.disabled = true
+    button.text = "ОБРАБОТКА ПОКУПКИ…"
+    var result: Dictionary = await store.buy_gold_demo(sku)
+    if bool(result.get("ok",false)) and bool(result.get("verified",false)):
+        button.text = "ЗАЧИСЛЕНО: "+str(result.get("gold",0))+" GOLD"
+    else:
+        button.text = "НЕ ЗАЧИСЛЕНО • "+str(result.get("reason","ПРОВЕРКА НЕ ПРОЙДЕНА"))
+        button.disabled = false

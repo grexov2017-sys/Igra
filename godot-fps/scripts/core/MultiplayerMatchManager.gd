@@ -6,6 +6,7 @@ signal lobby_updated(snapshot: Dictionary)
 signal match_event_received(event: Dictionary)
 signal offline_fallback()
 signal room_joined()
+signal match_snapshot_restored(snapshot: Dictionary)
 
 const MAX_TEAM_SIZE := 5
 const HEARTBEAT_INTERVAL := 25.0
@@ -34,6 +35,7 @@ var player_rpc_busy := false
 var player_rpc_retry_remaining := 0.0
 var last_position_rpc_msec := 0
 var next_client_seq := 1
+var snapshot_ready := false
 var pending_match_events_path := "user://bt_pending_match_events.json"
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
@@ -111,6 +113,7 @@ func _process(delta: float) -> void:
         if not connected:
             connected = true
             joined = false
+            snapshot_ready = false
             _join_room()
         _read_packets()
         _flush_outbound()
@@ -166,6 +169,7 @@ func _handle_message(message: Dictionary) -> void:
             snapshot["phase"] = "waiting"
             lobby_updated.emit(snapshot.duplicate(true))
             room_joined.emit()
+            _restore_authoritative_snapshot()
         elif not response.is_empty():
             push_warning("BLACK TIDE Realtime join returned an error.")
     elif event_name == "broadcast":
@@ -193,10 +197,10 @@ func publish(kind: String, data: Dictionary) -> void:
     # Never fan out a gameplay event before the authenticated RPC has committed it.
     _submit_player_event(player_event)
 
-func publish_transform(position: Vector3, yaw: float, animation: String = "idle") -> void:
+func publish_transform(position: Vector3, yaw: float, animation: String = "idle", pitch: float = 0.0) -> void:
     if not connected or not joined:
         return
-    var transform_data := {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation}
+    var transform_data := {"position":[position.x,position.y,position.z],"rotation":[pitch,yaw,0.0],"animation":animation}
     var now_msec := Time.get_ticks_msec()
     if now_msec-last_position_rpc_msec >= SERVER_POSITION_INTERVAL_MS:
         last_position_rpc_msec = now_msec
@@ -204,6 +208,34 @@ func publish_transform(position: Vector3, yaw: float, animation: String = "idle"
         server_event["kind"] = "position"
         server_event["player_id"] = player_id
         _submit_player_event(server_event)
+
+func _restore_authoritative_snapshot() -> void:
+    if match_uuid.is_empty() or player_id.is_empty():
+        return
+    snapshot_ready = false
+    var result: Variant = await _rpc("bt_match_snapshot", {"p_match_id":match_uuid})
+    if not (result is Dictionary) or not bool(result.get("ok",false)):
+        push_warning("BLACK TIDE authoritative snapshot unavailable; pending commands remain queued.")
+        player_rpc_retry_remaining = 2.0
+        return
+    var accepted_seq := int(result.get("last_client_seq",0))
+    var reconciled: Array[Dictionary] = []
+    var highest_seq := accepted_seq
+    for item in player_event_queue:
+        var seq := int(item.get("client_seq",0))
+        highest_seq = maxi(highest_seq,seq)
+        if seq > accepted_seq:
+            reconciled.append(item)
+    player_event_queue = reconciled
+    next_client_seq = maxi(accepted_seq+1,highest_seq+1)
+    snapshot["authoritative"] = result.duplicate(true)
+    snapshot["phase"] = str(result.get("status","waiting"))
+    snapshot_ready = true
+    _save_pending_match_events()
+    match_snapshot_restored.emit(result.duplicate(true))
+    lobby_updated.emit(snapshot.duplicate(true))
+    if not player_event_queue.is_empty():
+        _drain_player_events()
 
 func _submit_player_event(event_payload: Dictionary) -> void:
     if match_uuid.is_empty() or player_id.is_empty():
@@ -220,7 +252,7 @@ func _drain_player_events() -> void:
     if player_rpc_busy or player_event_queue.is_empty():
         return
     player_rpc_busy = true
-    while not player_event_queue.is_empty() and connected and joined:
+    while not player_event_queue.is_empty() and connected and joined and snapshot_ready:
         var event_payload: Dictionary = player_event_queue[0]
         var response: Variant = await _rpc("bt_match_command",{
             "p_match_id":match_uuid,

@@ -77,7 +77,7 @@ async function huaweiAccessToken(): Promise<string> {
   return token;
 }
 async function verifyHuaweiSignature(content:string,signature:string,configuredKey:string):Promise<boolean>{
-  const pem=configuredKey.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s/g,"");
+  const pem=configuredKey.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\s/g,"");
   if(!pem||!signature||!content) return false;
   const keyBytes=Uint8Array.from(atob(pem),ch=>ch.charCodeAt(0));
   const signatureBytes=Uint8Array.from(atob(signature),ch=>ch.charCodeAt(0));
@@ -87,7 +87,7 @@ async function verifyHuaweiSignature(content:string,signature:string,configuredK
 async function verifyHuawei(productId:string,purchaseToken:string):Promise<{receiptId:string;purchaseToken:string;accessToken:string;rootUrl:string}>{
   const appId=Deno.env.get("HUAWEI_APP_ID")??"";
   const publicKey=Deno.env.get("HUAWEI_IAP_PUBLIC_KEY")??"";
-  const rootUrl=(Deno.env.get("HUAWEI_IAP_ROOT_URL")??"https://orders-dre.iap.hicloud.com").replace(/\\/$/,"");
+  const rootUrl=(Deno.env.get("HUAWEI_IAP_ROOT_URL")??"https://orders-dre.iap.hicloud.com").replace(/\/$/,"");
   const allowedRoots=["https://orders-drcn.iap.hicloud.com","https://orders-dre.iap.hicloud.com","https://orders-dra.iap.hicloud.com","https://orders-drru.iap.hicloud.com","https://orders-at-dre.iap.dbankcloud.com"];
   if(!appId||!publicKey||!allowedRoots.includes(rootUrl)||purchaseToken.length<16) throw new Error("huawei_appgallery_verification_config_or_token_missing");
   const accessToken=await huaweiAccessToken();

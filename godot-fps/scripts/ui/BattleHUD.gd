@@ -19,6 +19,7 @@ var score_label: Label
 var message: Label
 var wallet: Label
 var speed_label: Label
+var leaderboard_label: Label
 var vehicle_controls: HBoxContainer
 var operations_dialog: AcceptDialog
 var gps: BlackTideGPS
@@ -111,6 +112,19 @@ func _build() -> void:
     speed_label.add_theme_font_size_override("font_size", 18)
     speed_label.add_theme_color_override("font_color", Color("#f3a544"))
     add_child(speed_label)
+
+    leaderboard_label = Label.new()
+    leaderboard_label.name = "ModeLeaderboard"
+    leaderboard_label.anchor_left = 0.76
+    leaderboard_label.anchor_right = 0.98
+    leaderboard_label.anchor_top = 0.22
+    leaderboard_label.anchor_bottom = 0.48
+    leaderboard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    leaderboard_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+    leaderboard_label.add_theme_font_size_override("font_size", 13)
+    leaderboard_label.add_theme_color_override("font_color", Color("#edf5f7"))
+    leaderboard_label.visible = false
+    add_child(leaderboard_label)
 
     var gps_button := _floating_button("MAP", func(): _toggle_gps(), 0.035, 0.40, Vector2(62, 46))
     gps_button.name = "GPSButton"
@@ -230,6 +244,24 @@ func _process(_delta: float) -> void:
         vehicle_controls.visible = vehicles.is_driving()
     vehicles.set_controls(gas,steer,braking,horn)
     horn=false
+    _update_mode_leaderboard()
+
+func _update_mode_leaderboard() -> void:
+    if not is_instance_valid(leaderboard_label) or not is_instance_valid(manager):
+        return
+    if manager.mode not in ["free_for_all","arms_race"]:
+        leaderboard_label.visible = false
+        return
+    var standings: Array[Dictionary] = manager.get_player_standings()
+    leaderboard_label.visible = true
+    leaderboard_label.text = "АРЕНА\n"
+    var shown := mini(5,standings.size())
+    for index in range(shown):
+        var entry: Dictionary = standings[index]
+        var title := str(entry.get("player_id","")).left(12)
+        var value := str(entry.get("score",0))
+        leaderboard_label.text += "%d. %s  %s\n" % [index+1,title,value]
+
 func _hold_button(parent: Container, label: String, down: Callable, up: Callable) -> Button:
     var button := Button.new()
     button.text = label

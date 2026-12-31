@@ -41,7 +41,7 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     var grenade_id := str(multiplayer_node.get("player_id"))+"-"+str(Time.get_ticks_usec()) if multiplayer_node else str(Time.get_ticks_usec())
     body.set_meta("multiplayer_grenade_id",grenade_id)
     if multiplayer_node:
-        multiplayer_node.call("publish","grenade",{"stage":"thrown","id":grenade_id,"grenade_type":kind,"position":[origin.x,origin.y,origin.z],"velocity":[body.linear_velocity.x,body.linear_velocity.y,body.linear_velocity.z]})
+        multiplayer_node.call("publish","grenade",{"stage":"thrown","id":grenade_id,"grenade_type":kind})
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression:
         progression.record_event("grenades")
@@ -100,12 +100,13 @@ func _detonate(body: Node3D,kind: String) -> void:
     get_tree().current_scene.add_child(fx)
     fx.global_position = at
     fx.emitting = true
-    if kind in ["M67-T","V40","Thermite","C4","Claymore"]:
+    var online_session := is_instance_valid(multiplayer_node) and not str(multiplayer_node.get("match_uuid")).is_empty()
+    if not online_session and kind in ["M67-T","V40","Thermite","C4","Claymore"]:
         _damage_nearby(at,7.0+radius_bonus,(45.0 if kind == "C4" else 30.0)*damage_multiplier,item_profile)
         var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
         if destructibles and destructibles.has_method("blast"):
             destructibles.blast(at,7.0+radius_bonus,32.0*damage_multiplier)
-    elif kind == "Flashbang":
+    elif not online_session and kind == "Flashbang":
         for enemy in get_tree().current_scene.get_children():
             if enemy is Node3D and enemy.has_method("apply_damage") and enemy.global_position.distance_to(at)<12.0+radius_bonus:
                 enemy.set_meta("flash_blind_until",Time.get_ticks_msec()+int(2.5*duration_multiplier*1000.0))
@@ -118,7 +119,7 @@ func _detonate(body: Node3D,kind: String) -> void:
             var tween := flash.create_tween()
             tween.tween_property(flash,"color:a",0.0,2.0*duration_multiplier)
             tween.tween_callback(flash.queue_free)
-    if kind in ["M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","Cryo","Thermite"]:
+    if not online_session and kind in ["M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","Cryo","Thermite"]:
         var area := Area3D.new()
         area.set_meta("grenade_kind",kind)
         area.set_meta("item_upgrade_profile",item_profile)

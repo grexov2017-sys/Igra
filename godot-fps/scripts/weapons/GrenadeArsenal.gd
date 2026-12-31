@@ -99,7 +99,7 @@ func _detonate(body: Node3D,kind: String) -> void:
             flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
             get_tree().root.add_child(flash)
             var tween := flash.create_tween()
-            tween.tween_property(flash,"color:a",0.0,2.0)
+            tween.tween_property(flash,"color:a",0.0,2.0*duration_multiplier)
             tween.tween_callback(flash.queue_free)
     if kind in ["M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","Cryo","Thermite"]:
         var area := Area3D.new()

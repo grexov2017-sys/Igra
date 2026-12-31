@@ -107,7 +107,6 @@ func sync_cloud() -> void:
         return
     var payload := {
         "user_id": cloud_user_id,
-        "profile": {"credits": credits, "gold": gold},
         "progress": {"xp": xp, "battle_pass_level": battle_pass_level, "contracts": contracts, "inventory": inventory}
     }
     var headers := PackedStringArray([

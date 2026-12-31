@@ -1,6 +1,6 @@
 const url=(Deno.env.get("SUPABASE_URL")??"").trim().replace(/\/$/,"");
-const key=(Deno.env.get("SUPABASE_ANON_KEY")??"").trim();
-const serviceKey=(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"").trim();
+const key=(Deno.env.get("SUPABASE_ANON_KEY")??"").replace(/\s+/g,"");
+const serviceKey=(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"").replace(/\s+/g,"");
 const duration=Math.max(10,Math.min(180,Number(Deno.env.get("BLACK_TIDE_LOAD_DURATION_SECONDS")??"30")));
 if(!url||!key) throw new Error("SUPABASE_URL and SUPABASE_ANON_KEY are required");
 const headers=(token:string)=>({"apikey":key,"Authorization":"Bearer "+token,"Content-Type":"application/json"});

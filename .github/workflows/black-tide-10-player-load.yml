@@ -38,13 +38,14 @@ jobs:
             exit 0
           fi
           SERVICE_KEY="$(printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | tr -d '[:space:]')"
-          status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
-            -H "apikey: $SERVICE_KEY" \
-            -H "Authorization: Bearer $SERVICE_KEY" \
-            "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1" || true)
-          if [ "$status" != "200" ]; then
+          if [[ "$SERVICE_KEY" == sb_secret_* ]]; then
             status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
               -H "apikey: $SERVICE_KEY" \
+              "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1" || true)
+          else
+            status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
+              -H "apikey: $SERVICE_KEY" \
+              -H "Authorization: Bearer $SERVICE_KEY" \
               "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1" || true)
           fi
           if [ "$status" != "200" ]; then

@@ -32,19 +32,19 @@ order by r.requested_at desc
 limit 10;
 ```
 
-The previous direct-Postgres Cron loop and the 20-job staggered experiment are superseded and unscheduled. The latest completed production worker response recorded 1,146 ticks in 59.054 seconds with zero RPC errors (19.41 Hz); consecutive minute-boundary invocations succeeded. The current production path is one Cron request plus one leased Edge Function worker.
+The previous direct-Postgres Cron loop and the 20-job staggered experiment are superseded and unscheduled. The worker issues service-role RPC calls on a 50 ms target cadence; the database preserves fractional elapsed time in a fixed-step accumulator, so logical simulation ticks are not lost when an HTTP call arrives a little late. A completed worker run recorded zero RPC errors. The current production path is one Cron request plus one leased Edge Function worker.
 
 ## Live ten-player concurrency check
 
 The live Supabase SQL harness at `godot-fps/tests/sql/black_tide_ten_player_concurrency.sql` was executed while the managed Edge Function worker was ticking an active match:
 
 - 10 distinct authenticated test users joined one isolated match.
-- 10 independent scheduled sessions issued 180 authoritative match RPC commands over 20.10 seconds.
-- 180 successful sessions; 0 failed sessions.
-- Average server-side command duration: 37.89 ms.
-- P95: 105.84 ms; maximum: 201.24 ms.
-- The active match advanced 392 simulation ticks over 20.10 seconds: 19.50 Hz.
-- Worker heartbeat age at test completion: 102.88 ms.
+- 10 independent scheduled sessions issued 183 authoritative match RPC commands over 20.10 seconds.
+- 183 successful sessions; 0 failed sessions.
+- Average server-side command duration: 38.72 ms.
+- P95: 120.05 ms; maximum: 167.59 ms.
+- The active match advanced 400 fixed-step simulation ticks over 20.10 seconds: 19.90 Hz.
+- Worker heartbeat age at test completion: 137.57 ms.
 - All temporary users, match rows, command rows, and load-test Cron jobs were removed.
 - Result: passed.
 

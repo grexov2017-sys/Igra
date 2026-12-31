@@ -141,6 +141,14 @@ func interact_bomb() -> String:
 func select_bomb_site(site: String) -> void:
     bomb_site = "B" if site.to_upper() == "B" else "A"
 
+func begin_bot_plant(site: String) -> bool:
+    if mode != "demolition" or match_resolved or bomb_state != "idle" or action_seconds > 0.0:
+        return false
+    bomb_site = "B" if site.to_upper() == "B" else "A"
+    action_kind = "plant"
+    action_seconds = 4.0
+    return true
+
 func apply_remote_bomb_event(kind: String, site: String, remaining_seconds: int = 35) -> void:
     bomb_site = "B" if site.to_upper() == "B" else "A"
     if kind == "bomb_plant":

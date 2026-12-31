@@ -1,0 +1,66 @@
+extends SceneTree
+
+const Lobby = preload("res://scripts/ui/Lobby3D.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var game_root := Node3D.new()
+    game_root.name = "BlackTide"
+    root.add_child(game_root)
+
+    var lobby := Lobby.new()
+    lobby.name = "Lobby3D"
+    game_root.add_child(lobby)
+    await process_frame
+    await process_frame
+
+    var viewport := lobby.find_child("LobbyViewport", true, false) as SubViewport
+    if viewport == null:
+        push_error("Lobby viewport is missing")
+        quit(1)
+        return
+    if viewport.get_camera_3d() == null:
+        push_error("Lobby viewport has no active camera")
+        quit(1)
+        return
+
+    var operator := lobby.find_child("LobbyOperatorCustomizer", true, false) as Node3D
+    if operator == null:
+        push_error("3D operator is missing from the lobby")
+        quit(1)
+        return
+    if absf(wrapf(operator.rotation.y - PI, -PI, PI)) > 0.1:
+        push_error("Operator is not facing the lobby camera")
+        quit(1)
+        return
+
+    var battle_button := lobby.find_child("BattleButton", true, false) as Button
+    var operator_card := lobby.find_child("OperatorCard", true, false) as PanelContainer
+    var navigation := lobby.find_child("BottomNavigation", true, false) as HBoxContainer
+    if battle_button == null or operator_card == null or navigation == null:
+        push_error("Primary lobby controls are incomplete")
+        quit(1)
+        return
+    if navigation.get_child_count() < 5:
+        push_error("Compact navigation is missing one or more primary sections")
+        quit(1)
+        return
+    var primary_style := battle_button.get_theme_stylebox("normal") as StyleBoxFlat
+    if primary_style == null or primary_style.bg_color == Color("#777777"):
+        push_error("Primary battle action has no branded high-contrast style")
+        quit(1)
+        return
+
+    var original_weapon_index: int = lobby.weapon_index
+    lobby._cycle_loadout("weapon")
+    if lobby.weapon_index == original_weapon_index and lobby.weapons.size() > 1:
+        push_error("Lobby weapon selector does not respond")
+        quit(1)
+        return
+
+    print("BLACK TIDE CINEMATIC LOBBY VISUAL STRUCTURE TESTS PASSED")
+    game_root.queue_free()
+    await process_frame
+    quit(0)

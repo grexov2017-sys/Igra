@@ -4,6 +4,7 @@ signal score_changed(a: int,b: int)
 signal time_changed(seconds: int)
 signal bomb_state_changed(state: String,seconds: int)
 signal round_finished(winner: String,rounds_a: int,rounds_b: int)
+signal match_finished(winner: String,rounds_a: int,rounds_b: int)
 const MODES=["team_deathmatch","demolition","free_for_all","capture","arms_race","sniper_duel","hardcore","training"]
 const MAPS=["shlyuz","harbor","desert","snow","rooftops","factory","night_dock","range","bunker","oil_rig","monastery","station","jungle","dam","cyber_lab","old_town","airport","chemical","stadium","sawmill","citadel"]
 var mode="team_deathmatch"
@@ -102,6 +103,7 @@ func _finish_round(winner: String) -> void:
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.announce("victory" if winner=="blue" else "enemy_down")
     if rounds_a>=5 or rounds_b>=5:
+        match_finished.emit(winner,rounds_a,rounds_b)
         mode="training"
         return
     round_number+=1

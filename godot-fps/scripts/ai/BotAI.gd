@@ -127,17 +127,20 @@ func _process_capture_objective(delta: float) -> bool:
 
 func _process_demolition_objective(delta: float) -> bool:
     var match_manager := get_node_or_null("/root/BlackTide/GameManager")
-    if not is_instance_valid(match_manager) or str(match_manager.get("mode")) != "demolition" or bool(match_manager.get("match_resolved")) or str(match_manager.get("bomb_state")) != "idle":
+    if not is_instance_valid(match_manager) or str(match_manager.get("mode")) != "demolition" or bool(match_manager.get("match_resolved")):
         return false
     var network_manager := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
     if is_instance_valid(network_manager) and bool(network_manager.get("connected")) and bool(network_manager.get("joined")) and not str(network_manager.get("match_uuid")).is_empty():
         return false
-    var site := "A" if int(name.trim_prefix("Bot_")) % 2 == 0 else "B"
+    var site := str(match_manager.get("bomb_site"))
     var site_position := Vector3(-32, 0, -16) if site == "A" else Vector3(32, 0, -16)
     agent.target_position = site_position
     var distance := global_position.distance_to(site_position)
     if distance <= 6.0:
-        match_manager.call("begin_bot_plant", site)
+        if str(match_manager.get("bomb_state")) == "idle":
+            match_manager.call("begin_bot_plant", site)
+        elif str(match_manager.get("bomb_state")) == "planted":
+            match_manager.call("begin_bot_defuse")
         velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
         velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
     else:

@@ -8,7 +8,7 @@ on:
       - '.github/workflows/black-tide-collision-manifest.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -22,6 +22,17 @@ jobs:
         run: |
           godot --headless --path godot-fps --script res://server/export_map_collision_manifest.gd
           test -s godot-fps/server/map_collision_manifest.json
+      - name: Commit generated server collision manifest to the working branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot-fps/server/map_collision_manifest.json
+          if git diff --cached --quiet; then
+            echo "Collision manifest is unchanged"
+          else
+            git commit -m "Update generated server map collision manifest"
+            git push origin HEAD:work/um-smart-brain-clean-2026-12-26
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: black-tide-map-collision-manifest

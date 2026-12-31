@@ -285,6 +285,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ISO SEASON CALENDAR TESTS PASSED" "$RUNNER_TEMP/godot-season-calendar-test.log"
+      - name: Run all BLACK TIDE game mode rule regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/game_modes_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-game-modes-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-game-modes-test.log"; then
+            echo "BLACK TIDE game mode rule test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE GAME MODE RULES TESTS PASSED" "$RUNNER_TEMP/godot-game-modes-test.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

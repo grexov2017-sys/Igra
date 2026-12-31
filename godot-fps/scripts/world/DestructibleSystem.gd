@@ -74,7 +74,10 @@ func _apply_local_damage(target: Node3D, damage: float, source: String) -> void:
     if kind == "glass":
         _shatter_glass(target)
     elif hp <= 0.0 or (kind == "barrel" and source == "explosion"):
-        _destroy(target, kind, source)
+        if kind == "vehicle_part":
+            _detach_vehicle_part(target, target.global_position, 120.0)
+        else:
+            _destroy(target, kind, source)
 
 func apply_authoritative_state(object_id: String, hp: float, destroyed: bool, revision: int, source: String = "bullet") -> void:
     for candidate in get_tree().get_nodes_in_group("destructible"):
@@ -91,6 +94,8 @@ func apply_authoritative_state(object_id: String, hp: float, destroyed: bool, re
             var kind := str(candidate.get_meta("destructible_kind", "cover"))
             if kind == "glass":
                 _shatter_glass(candidate)
+            elif kind == "vehicle_part":
+                _detach_vehicle_part(candidate, candidate.global_position, 120.0)
             else:
                 _destroy(candidate, kind, source)
         return

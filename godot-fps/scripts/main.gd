@@ -316,7 +316,7 @@ func _spawn_battle_entities(mode_id: String) -> void:
             bot.name = "Bot_%02d" % index
             bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
             if bot.has_signal("eliminated"):
-                bot.eliminated.connect(_on_offline_bot_eliminated)
+                bot.connect("eliminated", Callable(self, "_on_offline_bot_eliminated"))
             add_child(bot)
     if mode_id == "demolition":
         _add_bomb_site("A", Vector3(-32, 0.12, -16))

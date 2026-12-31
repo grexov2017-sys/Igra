@@ -113,6 +113,7 @@ func _refresh() -> void:
         var effect: Dictionary = profile.get("effect",{})
         var cost := Progression.upgrade_cost(int(profile.get("level",1)))
         var card := PanelContainer.new()
+        ThemeHelper.apply_rarity_card(card, str(item.get("rarity", "common")))
         rows.add_child(card)
         var line := VBoxContainer.new()
         line.add_theme_constant_override("separation",3)

@@ -141,7 +141,7 @@ func _test_shlyuz_interior_streaming() -> bool:
     print("SHLYUZ: Русская / Балтийская / Сиреневая 80m interior streaming passed")
     return true
 
-func _street_midpoint(features: Array, street_name: String, builder: Node) -> Vector3:
+func _street_midpoint(features: Array, street_name: String, builder: Variant) -> Vector3:
     for feature in features:
         var props: Dictionary = feature.get("properties", {})
         if str(props.get("name", "")) != street_name or not props.has("highway"):
@@ -149,11 +149,11 @@ func _street_midpoint(features: Array, street_name: String, builder: Node) -> Ve
         var geometry: Dictionary = feature.get("geometry", {})
         var coordinates: Array = geometry.get("coordinates", [])
         if geometry.get("type", "") == "LineString" and not coordinates.is_empty():
-            var point: Array = coordinates[coordinates.size() / 2]
+            var point: Array = coordinates[int(coordinates.size() / 2)]
             return builder.gps_to_world(float(point[0]), float(point[1]))
     return Vector3(INF, INF, INF)
 
-func _nearest_building_center(features: Array, road_point: Vector3, builder: Node) -> Vector3:
+func _nearest_building_center(features: Array, road_point: Vector3, builder: Variant) -> Vector3:
     var best := INF
     var nearest := road_point
     for feature in features:

@@ -125,6 +125,7 @@ func _ready() -> void:
             if hitbox == "head":
                 progression_node.record_event("headshots")
     )
+    player.eliminated.connect(_on_player_eliminated.bind(player))
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"
     add_child(vehicles)
@@ -339,3 +340,16 @@ func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: 
     var recorder := get_node_or_null("KillcamRecorder")
     if recorder and is_instance_valid(player):
         recorder.play_best_moment(player)
+
+func _on_player_eliminated(player: BlackTidePlayer) -> void:
+    var progression_node := get_node_or_null("ProgressionSystem")
+    if progression_node:
+        progression_node.record_event("deaths")
+    var match_node := get_node_or_null("GameManager")
+    if match_node:
+        match_node.record_elimination("red")
+    await get_tree().create_timer(4.0).timeout
+    if not is_instance_valid(player) or not is_instance_valid(match_node):
+        return
+    if not bool(match_node.get("match_resolved")):
+        player.respawn(Vector3(0,2,8))

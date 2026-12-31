@@ -6,7 +6,7 @@ var platform_name := ""
 var console_application_id := ""
 var product_cache: Array[Dictionary] = []
 var last_error := ""
-var google_client: Node
+var google_client: Variant
 var google_connected := false
 var google_products_ready := false
 var google_pending_skus := PackedStringArray()

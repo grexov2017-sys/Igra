@@ -91,14 +91,18 @@ func _connect_clan_channel() -> void:
     clan_topic = "realtime:public:bt_clan_"+clan_id
 
 func _cloud_request(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}) -> Variant:
-    if cloud_http == null or cloud_token.is_empty():
+    if cloud_token.is_empty():
         return null
+    var request := HTTPRequest.new()
+    add_child(request)
     var headers := PackedStringArray(["apikey: "+cloud_key,"Authorization: Bearer "+cloud_token,"Content-Type: application/json"])
     var request_body := "" if method == HTTPClient.METHOD_GET else JSON.stringify(body)
-    var error_code := cloud_http.request(cloud_url+path,headers,method,request_body)
+    var error_code := request.request(cloud_url+path,headers,method,request_body)
     if error_code != OK:
+        request.queue_free()
         return null
-    var response: Array = await cloud_http.request_completed
+    var response: Array = await request.request_completed
+    request.queue_free()
     if response[1] < 200 or response[1] >= 300:
         cloud_error.emit("Supabase HTTP "+str(response[1]))
         return null

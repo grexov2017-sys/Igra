@@ -231,7 +231,7 @@ begin
  if not found or v_match.host_user_id<>auth.uid() or v_match.status not in ('waiting','active') then raise exception 'host_only_or_match_closed'; end if;
  v_kind:=coalesce(p_event->>'kind','');
  if v_kind in ('start','finish') and p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
- if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
+ if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse','respawn') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
  if v_kind='start' then
    select count(*) into v_player_count from public.black_tide_match_players where match_id=p_match_id;
    if v_player_count<>10 then raise exception 'room_requires_ten_players'; end if;
@@ -243,6 +243,14 @@ begin
    from public.black_tide_match_players p where p.match_id=p_match_id
    on conflict(user_id) do update set cups=public.black_tide_leaderboard.cups+excluded.cups,wins=public.black_tide_leaderboard.wins+excluded.wins,kills=public.black_tide_leaderboard.kills+excluded.kills,updated_at=excluded.updated_at;
    update public.black_tide_clans c set cups=c.cups+25 where exists(select 1 from public.black_tide_clan_members cm join public.black_tide_match_players p on p.user_id=cm.user_id where cm.clan_id=c.id and p.match_id=p_match_id and p.team=coalesce(p_event->>'winner',''));
+ elsif v_kind='respawn' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or v_source.health>0 then raise exception 'respawn_not_authorized'; end if;
+   v_pos:=p_event->'position';
+   if jsonb_typeof(v_pos)<>'array' or jsonb_array_length(v_pos)<3 then raise exception 'invalid_respawn_position'; end if;
+   v_dist:=sqrt(power((v_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-2,2)+power((v_pos->>2)::numeric-8,2));
+   if v_dist>5 then raise exception 'respawn_out_of_spawn_bounds'; end if;
+   update public.black_tide_match_players set health=100,armor=100,position=v_pos,position_initialized=true,last_event_at=v_now,last_shot_at=null,last_hit_at=null where match_id=p_match_id and user_id=v_source.user_id;
  elsif v_kind='position' then
    select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
    if v_source.user_id is null then raise exception 'unknown_player'; end if;

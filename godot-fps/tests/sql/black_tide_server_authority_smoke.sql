@@ -134,3 +134,59 @@ BEGIN
 END;
 $grenade$;
 ROLLBACK;
+
+BEGIN;
+DO $wallet_guard$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000041';
+  v_progress jsonb;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES(v_user,'authenticated','authenticated','bt-wallet-guard@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":999999,"gold":999999,"xp":10}'::jsonb);
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' THEN RAISE EXCEPTION 'Client forged initial wallet: %',v_progress; END IF;
+  UPDATE public.black_tide_progress SET progress='{"credits":888888,"gold":777777,"xp":20}'::jsonb WHERE user_id=v_user;
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'0' OR v_progress->>'gold'<>'0' OR v_progress->>'xp'<>'20' THEN RAISE EXCEPTION 'Client changed protected wallet fields: %',v_progress; END IF;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  UPDATE public.black_tide_progress SET progress='{"credits":30,"gold":40,"xp":30}'::jsonb WHERE user_id=v_user;
+  SELECT progress INTO v_progress FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_progress->>'credits'<>'30' OR v_progress->>'gold'<>'40' THEN RAISE EXCEPTION 'Trusted server wallet update was blocked: %',v_progress; END IF;
+  RAISE NOTICE 'Wallet guard smoke passed';
+END;
+$wallet_guard$;
+ROLLBACK;
+
+BEGIN;
+DO $iap_atomic$
+DECLARE
+  v_user uuid:='10000000-0000-4000-8000-000000000051';
+  v_other uuid:='10000000-0000-4000-8000-000000000052';
+  v_first jsonb;
+  v_duplicate jsonb;
+  v_gold bigint;
+  v_credits bigint;
+  v_mismatch_rejected boolean:=false;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_user,'authenticated','authenticated','bt-iap-user@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_other,'authenticated','authenticated','bt-iap-other@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  INSERT INTO public.black_tide_progress(user_id,progress) VALUES(v_user,'{"credits":0,"gold":0}'::jsonb),(v_other,'{"credits":0,"gold":0}'::jsonb);
+  v_first:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
+  v_duplicate:=public.bt_iap_apply_verified(v_user,'Google Play','test-receipt-10000001','gold_100');
+  SELECT (progress->>'gold')::bigint,(progress->>'credits')::bigint INTO v_gold,v_credits FROM public.black_tide_progress WHERE user_id=v_user;
+  IF v_gold<>100 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, wallet %, %',v_first,v_duplicate,v_gold,v_credits; END IF;
+  BEGIN
+    PERFORM public.bt_iap_apply_verified(v_other,'Google Play','test-receipt-10000001','gold_100');
+  EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=true;
+  END;
+  IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account'; END IF;
+  RAISE NOTICE 'Atomic IAP ledger smoke passed';
+END;
+$iap_atomic$;
+ROLLBACK;

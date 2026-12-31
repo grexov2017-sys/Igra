@@ -19,6 +19,7 @@ var outbound: Array[Dictionary] = []
 var snapshot: Dictionary = {"blue": [], "red": [], "phase": "waiting"}
 var heartbeat_elapsed := 0.0
 var match_uuid := ""
+var room_code := ""
 var host_authority := false
 var http: HTTPRequest
 var public_key := ""
@@ -37,7 +38,8 @@ func configure(supabase_url: String, public_key: String, uid: String, jwt_access
 
 func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "team_deathmatch") -> void:
     host_authority = true
-    var result: Variant = await _rpc("bt_create_match", {"p_room_code":room_code,"p_map_id":map_id,"p_mode":mode})
+    self.room_code = room_code.strip_edges()
+    var result: Variant = await _rpc("bt_create_match", {"p_room_code":self.room_code,"p_map_id":map_id,"p_mode":mode})
     if result == null or str(result).is_empty():
         offline_fallback.emit()
         return
@@ -48,6 +50,7 @@ func create_5v5(room_code: String, map_id: String = "shlyuz", mode: String = "te
 func join_5v5(room: String) -> void:
     host_authority = false
     var room_code := room.strip_edges()
+    self.room_code = room_code
     var result: Variant = await _rpc("bt_join_match", {"p_room_code":room_code})
     if result == null or str(result).is_empty():
         result = await _rpc("bt_create_match", {"p_room_code":room_code,"p_map_id":"shlyuz","p_mode":"team_deathmatch"})

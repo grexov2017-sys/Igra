@@ -393,3 +393,12 @@ func _on_multiplayer_event(event: Dictionary) -> void:
         elif remote_players.has(target_id):
             var remote_target: BlackTideRemoteCombatant = remote_players[target_id]
             remote_target.apply_server_result(result)
+        if bool(result.get("killed",false)):
+            if str(source_event.get("attacker_id","")) == local_uid:
+                match_kills += 1
+                var progression_node := get_node_or_null("ProgressionSystem")
+                if progression_node:
+                    progression_node.record_event("kills")
+            var match_node := get_node_or_null("GameManager")
+            if match_node:
+                match_node.record_elimination("blue" if str(result.get("attacker_team","")) == "blue" else "red")

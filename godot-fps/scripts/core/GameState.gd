@@ -70,8 +70,8 @@ func save_profile() -> void:
 func load_profile() -> void:
     var cfg := ConfigFile.new()
     if cfg.load(profile_path)!=OK: return
-    credits=int(cfg.get_value("wallet","credits",0))
-    gold=int(cfg.get_value("wallet","gold",0))
+    credits=int(cfg.get_value("wallet","credits",1200))
+    gold=int(cfg.get_value("wallet","gold",50))
     xp=int(cfg.get_value("progress","xp",0))
     battle_pass_level=int(cfg.get_value("progress","battle_pass_level",1))
     contracts=cfg.get_value("progress","contracts",contracts)

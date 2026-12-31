@@ -28,6 +28,7 @@ func _run() -> void:
     city.add_child(player)
     var streamer := Streamer.new()
     city.add_child(streamer)
+    streamer.set_player(player)
     for i in range(building_features.size()):
         var building := Node3D.new()
         building.name = "Building_%03d" % i
@@ -66,5 +67,7 @@ func _run() -> void:
             push_error("Far interior collision remained enabled")
             quit(1)
             return
+    city.queue_free()
+    await process_frame
     print("BLACK TIDE ALL 649 SHLYUZ INTERIOR STREAMING TESTS PASSED")
     quit(0)

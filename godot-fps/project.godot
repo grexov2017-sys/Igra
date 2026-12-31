@@ -27,6 +27,8 @@ vehicle_accelerate={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keyc
 vehicle_brake={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
 vehicle_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
 vehicle_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
+[editor_plugins]
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/export_scripts/plugin.cfg")
 [rendering]
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"

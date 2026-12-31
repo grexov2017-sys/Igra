@@ -1,6 +1,6 @@
 extends Node3D
-const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 class_name BlackTideKillstreakSystem
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 signal streak_changed(kills: int, available: Array[String])
 signal streak_activated(kind: String, message: String)
 signal tactical_scan(enemy_positions: Array[Vector3])

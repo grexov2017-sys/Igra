@@ -13,7 +13,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const tx=String(body.tx_id??""); const currency=String(body.currency??""); const amount=Number(body.amount); const reason=String(body.reason??"");
   if(!/^[a-f0-9]{32}$/i.test(tx)||!["credits","gold"].includes(currency)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>1000000||!reason) return Response.json({error:"invalid_transaction"},{status:400,headers:cors});
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:applied,error:applyError}=await admin.rpc("bt_wallet_apply",{p_user_id:data.user.id,p_tx_id:tx,p_currency:currency,p_amount:amount,p_reason:reason,p_metadata:{reference_id:String(body.reference_id??"")}});
+  const {data:applied,error:applyError}=await admin.rpc("bt_wallet_apply",{p_tx_id:tx,p_user_id:data.user.id,p_kind:reason,p_delta_credits:currency==="credits"?amount:0,p_delta_gold:currency==="gold"?amount:0});
   if(applyError) return Response.json({error:"wallet_apply_failed",details:applyError.message},{status:409,headers:cors});
   return Response.json({ok:true,tx_id:tx,result:applied},{headers:cors});
 });

@@ -7,6 +7,7 @@ var case_rng := RandomNumberGenerator.new()
 var credits=1200
 var gold=50
 var owned=["bt04_carbine"]
+var pending_purchases: Dictionary = {}
 var auth: RefCounted
 var billing: RefCounted
 func _ready() -> void:
@@ -18,18 +19,23 @@ func _ready() -> void:
     gold=int(save.get("gold",gold))
     owned.assign(save.get("owned",owned))
     _pull_authoritative_wallet()
+    var state := _wallet_state()
+    if state != null and state.has_signal("wallet_transaction_completed"):
+        var callback := Callable(self, "_on_wallet_transaction_completed")
+        if not state.is_connected("wallet_transaction_completed", callback):
+            state.connect("wallet_transaction_completed", callback)
 func purchase(item: String,cost: int) -> bool:
     _pull_authoritative_wallet()
     if cost<0 or cost>credits or owned.has(item): return false
     var state := _wallet_state()
     if state == null or not state.has_method("apply_wallet_delta"):
         return false
+    if pending_purchases.values().has(item):
+        return false
     var tx_id := str(state.apply_wallet_delta("credits",-cost,"store_purchase",item))
     if tx_id.is_empty():
         return false
-    owned.append(item)
-    _pull_authoritative_wallet()
-    save_local()
+    pending_purchases[tx_id] = item
     return true
 const GOLD_PACKS := {"gold_100":100,"gold_550":550,"gold_1200":1200,"gold_3000":3000}
 
@@ -58,6 +64,15 @@ func buy_gold_demo(sku: String) -> Dictionary:
     elif result.get("ok",false):
         result["reason"] = "purchase_pending_server_verification"
     return result
+func _on_wallet_transaction_completed(tx_id: String, success: bool, _result: Dictionary) -> void:
+    if not pending_purchases.has(tx_id):
+        return
+    var item := str(pending_purchases[tx_id])
+    pending_purchases.erase(tx_id)
+    if success and not owned.has(item):
+        owned.append(item)
+        save_local()
+
 func unlock_item(item_id: String) -> bool:
     var clean_id := item_id.strip_edges()
     if clean_id.is_empty() or owned.has(clean_id):

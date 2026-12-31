@@ -612,26 +612,39 @@ func _on_multiplayer_event(event: Dictionary) -> void:
         var match_node := get_node_or_null("GameManager")
         if match_node:
             match_node.apply_remote_bomb_event(source_kind,str(source_event.get("site","A")),int(source_event.get("seconds",35)))
-    elif source_kind == "grenade" and uid != local_uid:
+    elif source_kind == "grenade":
         var grenade_id := str(source_event.get("id",""))
         var stage := str(source_event.get("stage",""))
-        var position_data: Array = source_event.get("position",[])
+        var position_data: Array = result.get("position",source_event.get("position",[]))
         if position_data.size() >= 3:
             var grenade_position := Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
-            if stage == "thrown" and not grenade_id.is_empty() and not remote_grenades.has(grenade_id):
-                var velocity_data: Array = source_event.get("velocity",[])
+            if uid != local_uid and stage == "thrown" and not grenade_id.is_empty() and not remote_grenades.has(grenade_id):
+                var velocity_data: Array = result.get("velocity",source_event.get("velocity",[]))
                 var grenade_velocity := Vector3.ZERO
                 if velocity_data.size() >= 3:
                     grenade_velocity = Vector3(float(velocity_data[0]),float(velocity_data[1]),float(velocity_data[2]))
                 var replica: BlackTideRemoteGrenadeReplica = RemoteGrenade.new()
                 replica.name = "RemoteGrenade_"+grenade_id.left(12)
                 add_child(replica)
-                replica.configure_replica(grenade_id,str(source_event.get("grenade_type","M67-T")),grenade_position,grenade_velocity)
+                replica.configure_replica(grenade_id,str(result.get("grenade_type",source_event.get("grenade_type","M67-T"))),grenade_position,grenade_velocity)
                 remote_grenades[grenade_id] = replica
             elif stage == "detonated" and remote_grenades.has(grenade_id):
                 var replica: BlackTideRemoteGrenadeReplica = remote_grenades[grenade_id]
                 replica.apply_detonation(grenade_position)
                 remote_grenades.erase(grenade_id)
+        if stage == "detonated":
+            var affected_players: Array = result.get("affected",[])
+            for affected_value in affected_players:
+                if not affected_value is Dictionary:
+                    continue
+                var affected_id := str(affected_value.get("user_id",""))
+                if affected_id == local_uid:
+                    var local_blast_target := get_node_or_null("Player") as BlackTidePlayer
+                    if is_instance_valid(local_blast_target):
+                        local_blast_target.apply_server_damage(float(affected_value.get("damage",0.0)),float(affected_value.get("armor_damage",0.0)))
+                elif remote_players.has(affected_id):
+                    var remote_blast_target: BlackTideRemoteCombatant = remote_players[affected_id]
+                    remote_blast_target.apply_server_result({"damage":affected_value.get("damage",0.0),"armor_damage":affected_value.get("armor_damage",0.0),"killed":affected_value.get("killed",false)})
     elif source_kind == "destructible":
         var destructible_system := get_node_or_null("DestructibleSystem")
         if destructible_system and destructible_system.has_method("apply_authoritative_state"):

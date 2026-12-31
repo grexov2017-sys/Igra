@@ -47,7 +47,6 @@ func add_match_xp(amount: int) -> void:
     while xp >= _xp_for_next_level():
         xp -= _xp_for_next_level()
         level += 1
-        wallet.gold += 2
     _save()
     _sync_store_wallet()
     xp_changed.emit(level,xp,season_xp)
@@ -118,8 +117,13 @@ func _save() -> void:
 func award_match(kills: int, won: bool) -> void:
     record_event("wins" if won else "losses")
     var safe_kills := maxi(0,kills)
-    wallet.credits += 150 + safe_kills * 35 + (150 if won else 0)
+    # Match credits are issued only by bt_match_reward_claim after the server finalizes the result.
     add_match_xp(150 + safe_kills * 50 + (100 if won else 0))
+    _save()
+
+func apply_authoritative_wallet(credits: int, gold: int) -> void:
+    wallet["credits"] = maxi(0,credits)
+    wallet["gold"] = maxi(0,gold)
     _save()
     _sync_store_wallet()
     wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)

@@ -50,7 +50,7 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "platforms;android-36" "build-tools;36.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "platforms;android-35" "build-tools;35.0.0" "platforms;android-36" "build-tools;36.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
       - name: Install voice synthesis tools
         run: |
           sudo apt-get update
@@ -338,6 +338,31 @@ jobs:
           mkdir -p godot-fps/android/build
           unzip -q "$ANDROID_SOURCE" -d godot-fps/android/build
           test -f godot-fps/android/build/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+
+          config = Path("godot-fps/android/build/app/config.gradle")
+          text = config.read_text(encoding="utf-8")
+          replacements = {
+              "androidGradlePlugin: '8.2.0'": "androidGradlePlugin: '8.6.1'",
+              "compileSdk         : 34": "compileSdk         : 35",
+              "buildTools         : '34.0.0'": "buildTools         : '35.0.0'",
+          }
+          for old, new in replacements.items():
+              if old not in text:
+                  raise SystemExit(f"Godot Android template is missing expected setting: {old}")
+              text = text.replace(old, new, 1)
+          config.write_text(text, encoding="utf-8")
+
+          wrapper = Path("godot-fps/android/build/gradle/wrapper/gradle-wrapper.properties")
+          wrapper_text = wrapper.read_text(encoding="utf-8")
+          if "gradle-8.2-bin.zip" not in wrapper_text:
+              raise SystemExit("Godot Android template Gradle wrapper version changed unexpectedly")
+          wrapper.write_text(wrapper_text.replace("gradle-8.2-bin.zip", "gradle-8.7-bin.zip", 1), encoding="utf-8")
+          PY
+          grep -q "androidGradlePlugin: '8.6.1'" godot-fps/android/build/app/config.gradle
+          grep -q "compileSdk         : 35" godot-fps/android/build/app/config.gradle
+          grep -q "gradle-8.7-bin.zip" godot-fps/android/build/gradle/wrapper/gradle-wrapper.properties
           TEMPLATE_VERSION="$(tr -d '\r\n' < "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt")"
           test -n "$TEMPLATE_VERSION"
           printf '%s\n' "$TEMPLATE_VERSION" > godot-fps/android/.build_version

@@ -200,6 +200,8 @@ func _drain_host_events() -> void:
     host_rpc_busy = true
     while not host_event_queue.is_empty() and host_authority:
         var event_payload: Dictionary = host_event_queue.pop_front()
+        if str(event_payload.get("player_id","")).is_empty():
+            event_payload["player_id"] = player_id
         if str(event_payload.get("kind","")) == "hit" and not _validate_hit_with_combat_math(event_payload):
             push_warning("BLACK TIDE CombatMath rejected a remote hit before server commit.")
             continue

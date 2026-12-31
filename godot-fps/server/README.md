@@ -84,4 +84,4 @@ from cron.job
 where jobname = 'black-tide-managed-edge-20hz';
 ```
 
-The standalone container is built and type-checked in CI. The managed Edge worker is the active production tick source.
+The Deno worker and load-test entrypoints are type-checked in CI. The standalone container has not been built or deployed in CI; the managed Edge worker is the active production tick source.

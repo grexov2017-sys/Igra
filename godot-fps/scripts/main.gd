@@ -308,7 +308,7 @@ func _spawn_destructible_map_props() -> void:
 
 func _spawn_battle_entities(mode_id: String) -> void:
     for child in get_children():
-        if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_"):
+        if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_") or child.name == "CapturePoint" or child.name == "OfflineCaptureTimer":
             child.queue_free()
     if mode_id != "training":
         for index in range(4):
@@ -319,6 +319,55 @@ func _spawn_battle_entities(mode_id: String) -> void:
     if mode_id == "demolition":
         _add_bomb_site("A", Vector3(-32, 0.12, -16))
         _add_bomb_site("B", Vector3(32, 0.12, -16))
+    elif mode_id == "capture":
+        var point := MeshInstance3D.new()
+        point.name = "CapturePoint"
+        var point_mesh := CylinderMesh.new()
+        point_mesh.top_radius = 4.5
+        point_mesh.bottom_radius = 4.5
+        point_mesh.height = 0.16
+        point.mesh = point_mesh
+        var point_material := StandardMaterial3D.new()
+        point_material.albedo_color = Color(0.10, 0.68, 0.62, 0.72)
+        point_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        point_material.emission_enabled = true
+        point_material.emission = Color(0.04, 0.32, 0.30)
+        point.material_override = point_material
+        point.position = Vector3(0, 0.12, -12)
+        add_child(point)
+        var point_label := Label3D.new()
+        point_label.text = "CAPTURE ZONE"
+        point_label.position = Vector3(0, 1.6, -12)
+        add_child(point_label)
+        var capture_timer := Timer.new()
+        capture_timer.name = "OfflineCaptureTimer"
+        capture_timer.wait_time = 0.5
+        capture_timer.timeout.connect(_update_offline_capture_state)
+        add_child(capture_timer)
+        capture_timer.start()
+
+func _update_offline_capture_state() -> void:
+    var match_manager := get_node_or_null("GameManager")
+    var player := get_node_or_null("Player") as Node3D
+    if not is_instance_valid(match_manager) or not is_instance_valid(player) or bool(match_manager.get("match_resolved")):
+        return
+    var online_session := is_instance_valid(multiplayer_client) and bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")) and not str(multiplayer_client.get("match_uuid")).is_empty()
+    if online_session:
+        return
+    var point_position := Vector3(0, 0, -12)
+    var blue_present := player.global_position.distance_to(point_position) <= 9.0
+    var red_present := false
+    for bot in get_children():
+        if bot.name.begins_with("Bot_") and bool(bot.get("alive")) and bot is Node3D and bot.global_position.distance_to(point_position) <= 9.0:
+            red_present = true
+            break
+    var owner := str(match_manager.get("capture_owner"))
+    var contested := blue_present and red_present
+    if blue_present and not red_present:
+        owner = "blue"
+    elif red_present and not blue_present:
+        owner = "red"
+    match_manager.call("set_capture_state", owner, 100.0 if owner != "neutral" else 0.0, contested)
 
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader

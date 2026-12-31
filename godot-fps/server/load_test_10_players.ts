@@ -64,6 +64,10 @@ async function provisionTenPlayers():Promise<Provisioned>{
 }
 async function cleanupTemporaryMatch(test:Provisioned){
   if(test.matchId) {
+    for(const table of ["black_tide_grenade_states","black_tide_match_commands","black_tide_match_players"]){
+      const child=await adminFetch("/rest/v1/"+table+"?match_id=eq."+encodeURIComponent(test.matchId),{method:"DELETE"});
+      if(!child.ok) console.error("temporary_child_cleanup_failed",table,child.status,(await child.text()).slice(0,200));
+    }
     const deleted=await adminFetch("/rest/v1/black_tide_matches?id=eq."+encodeURIComponent(test.matchId),{method:"DELETE"});
     if(!deleted.ok) console.error("temporary_match_cleanup_failed",deleted.status,(await deleted.text()).slice(0,200));
   }

@@ -1,6 +1,6 @@
 extends CanvasLayer
-const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideSettingsMenu
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 
 const CONFIG_PATH := "user://settings.cfg"
 var config := ConfigFile.new()

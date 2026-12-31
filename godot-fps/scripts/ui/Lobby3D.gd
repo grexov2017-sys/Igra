@@ -9,7 +9,7 @@ const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
 const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
-const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
 
 const INK := Color("#07111b")
 const PANEL := Color("#0b1b29")

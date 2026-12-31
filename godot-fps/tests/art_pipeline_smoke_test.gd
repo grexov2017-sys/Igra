@@ -49,6 +49,33 @@ func _run() -> void:
         push_error("Operator weighted skin mesh / skeleton data is incomplete")
         quit(1)
         return
+    var animator := operator.find_child("OperatorRigAnimator", true, false) as BlackTideCharacterRigAnimator
+    if animator == null:
+        push_error("Operator rig animator is missing from the skinned operator")
+        quit(1)
+        return
+    animator.set_motion_state("walk")
+    animator._process(0.25)
+    var left_arm := skeleton.find_bone("left_upper_arm")
+    if left_arm < 0 or skeleton.get_bone_pose_rotation(left_arm).angle_to(Quaternion.IDENTITY) < 0.001:
+        push_error("Operator walk animation did not pose the upper arm")
+        quit(1)
+        return
+    animator.trigger_recoil(0.22)
+    animator.set_motion_state("fire")
+    animator._process(0.016)
+    var chest_bone := skeleton.find_bone("chest")
+    if chest_bone < 0 or skeleton.get_bone_pose_rotation(chest_bone).angle_to(Quaternion.IDENTITY) < 0.001:
+        push_error("Operator firing recoil did not affect the chest pose")
+        quit(1)
+        return
+    animator.trigger_reload()
+    animator._process(0.2)
+    var left_forearm := skeleton.find_bone("left_forearm")
+    if left_forearm < 0 or skeleton.get_bone_pose_rotation(left_forearm).angle_to(Quaternion.IDENTITY) < 0.001:
+        push_error("Operator reload animation did not pose the forearm")
+        quit(1)
+        return
     var ragdoll := Ragdoll.new()
     root.add_child(ragdoll)
     if not ragdoll.setup(skeleton) or ragdoll.physical_bones.size() < 17:

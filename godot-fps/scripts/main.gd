@@ -254,8 +254,8 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
         "battle":
             var player := get_node_or_null("Player") as BlackTidePlayer
             if is_instance_valid(player):
-                if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty():
-                    player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")))
+                if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty() and not lobby.vests.is_empty():
+                    player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")),str(lobby.vests[lobby.vest_index].get("id","vest_01")))
                 if player.weapon and not lobby.weapons.is_empty():
                     player.weapon.call("equip_catalog_weapon",lobby.weapons[lobby.weapon_index])
                     player.weapon.call("set_equipment_glove",str(lobby.gloves[lobby.glove_index].get("id","glove_01")))

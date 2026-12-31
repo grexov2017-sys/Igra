@@ -4,6 +4,7 @@ class_name BlackTideMultiplayerMatch
 signal lobby_updated(snapshot: Dictionary)
 signal match_event_received(event: Dictionary)
 signal offline_fallback()
+signal room_joined()
 
 const MAX_TEAM_SIZE := 5
 const HEARTBEAT_INTERVAL := 25.0

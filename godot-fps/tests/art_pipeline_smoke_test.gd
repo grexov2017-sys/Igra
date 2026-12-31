@@ -30,7 +30,7 @@ func _run() -> void:
         push_error("Modular cover mesh has no usable UV coordinates")
         quit(1)
         return
-    if PerformanceMonitor.classify_viewport(Vector2(720, 1600)) != "portrait_or_compact" or PerformanceMonitor.classify_viewport(Vector2(2400, 1080)) != "ultra_wide":
+    if PerformanceMonitor.classify_viewport(Vector2(1080, 1500)) != "portrait_or_compact" or PerformanceMonitor.classify_viewport(Vector2(2400, 1080)) != "ultra_wide":
         push_error("Mobile viewport classification is incorrect")
         quit(1)
         return

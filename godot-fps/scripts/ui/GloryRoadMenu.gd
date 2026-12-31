@@ -1,4 +1,5 @@
 extends CanvasLayer
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 var system
 var panel: PanelContainer
 var list: VBoxContainer
@@ -13,6 +14,7 @@ func _ready() -> void:
     var title=Label.new(); title.text="ПУТЬ К СЛАВЕ"; head.add_child(title)
     var close=Button.new(); close.text="ЗАКРЫТЬ"; close.pressed.connect(func(): visible=false); head.add_child(close)
     list=VBoxContainer.new(); col.add_child(list)
+    ThemeHelper.apply_to_screen(self)
     visible=false
 func open_menu() -> void:
     visible=true

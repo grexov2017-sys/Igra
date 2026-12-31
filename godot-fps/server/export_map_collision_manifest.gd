@@ -57,7 +57,8 @@ func _export() -> void:
         arena.queue_free()
         await process_frame
         print("BLACK TIDE collision export ",map_id,": ",entries.size()," server AABBs")
-    var file := FileAccess.open(output_path,FileAccess.WRITE)
+    var resolved_path := ProjectSettings.globalize_path(output_path) if output_path.begins_with("res://") or output_path.begins_with("user://") else output_path
+    var file := FileAccess.open(resolved_path,FileAccess.WRITE)
     if file == null:
         push_error("Could not write collision manifest: "+output_path)
         quit(1)

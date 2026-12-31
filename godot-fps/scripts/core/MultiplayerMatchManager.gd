@@ -9,6 +9,7 @@ signal room_joined()
 
 const MAX_TEAM_SIZE := 5
 const HEARTBEAT_INTERVAL := 25.0
+const SERVER_POSITION_INTERVAL_MS := 500
 
 var socket := WebSocketPeer.new()
 var connected := false
@@ -27,6 +28,7 @@ var http: HTTPRequest
 var public_key := ""
 var player_event_queue: Array[Dictionary] = []
 var player_rpc_busy := false
+var last_position_rpc_msec := 0
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
@@ -104,6 +106,7 @@ func _process(delta: float) -> void:
         connected = false
         joined = false
         outbound.clear()
+        player_event_queue.clear()
         offline_fallback.emit()
 
 func _join_room() -> void:
@@ -181,7 +184,17 @@ func _send_broadcast(kind: String, data: Dictionary) -> void:
     })
 
 func publish_transform(position: Vector3, yaw: float, animation: String = "idle") -> void:
-    publish("position", {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation})
+    if not connected or not joined:
+        return
+    var transform_data := {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation}
+    _send_broadcast("position",transform_data)
+    var now_msec := Time.get_ticks_msec()
+    if now_msec-last_position_rpc_msec >= SERVER_POSITION_INTERVAL_MS:
+        last_position_rpc_msec = now_msec
+        var server_event: Dictionary = transform_data.duplicate(true)
+        server_event["kind"] = "position"
+        server_event["player_id"] = player_id
+        _submit_player_event(server_event)
 
 func _submit_player_event(event_payload: Dictionary) -> void:
     if match_uuid.is_empty() or player_id.is_empty():
@@ -201,7 +214,8 @@ func _drain_player_events() -> void:
             push_warning("BLACK TIDE server rejected or could not commit the local player's event.")
             _send_broadcast("server_reject",{"event":event_payload})
         elif response is Dictionary and bool(response.get("ok",false)):
-            _send_broadcast("server_result",{"event":event_payload,"result":response})
+            if str(event_payload.get("kind","")) != "position":
+                _send_broadcast("server_result",{"event":event_payload,"result":response})
     player_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
@@ -229,6 +243,7 @@ func close_room() -> void:
     room_id = ""
     room_code = ""
     host_authority = false
+    last_position_rpc_msec = 0
 
 func _validate_hit_with_combat_math(event_payload: Dictionary) -> bool:
     var root := get_node_or_null("/root/BlackTide")

@@ -41,6 +41,10 @@ const MetaScreens=preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
 const SeasonEvents=preload("res://scripts/core/SeasonEventManager.gd")
 const CombatFXScript=preload("res://scripts/fx/CombatFX.gd")
 const PerformanceMonitorScript=preload("res://scripts/core/MobilePerformanceMonitor.gd")
+const PerformanceGuardScript=preload("res://scripts/core/MobilePerformanceGuard.gd")
+const DestructibleScript=preload("res://scripts/world/DestructibleSystem.gd")
+const ArtDirectionScript=preload("res://scripts/core/ArtDirection.gd")
+const InteriorBuilder=preload("res://scripts/world/InteriorComplexBuilder.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame

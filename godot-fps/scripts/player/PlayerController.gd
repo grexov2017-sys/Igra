@@ -134,7 +134,7 @@ func apply_damage(amount: float) -> void:
     health = maxf(0.0,health-health_damage)
     if health_damage > 0.0 and not first_wound_recovery_used:
         first_wound_recovery_used = true
-        var restore_pct := float(mask_stats.get("first_wound_restore_pct",0.0)) + float(glove_stats.get("first_wound_restore_pct",0.0))
+        var restore_pct := float(mask_stats.get("first_wound_restore_pct",0.0)) + float(glove_stats.get("first_wound_restore_pct",0.0)) + float(outfit_stats.get("first_wound_restore_pct",0.0))
         health = minf(max_health,health+max_health*clampf(restore_pct/100.0,0.0,0.2))
     var hp_bonus := float(mask_stats.get("max_hp_pct",0.0)) + float(glove_stats.get("max_hp_pct",0.0)) + float(outfit_stats.get("max_hp_pct",0.0))
     if mastery:

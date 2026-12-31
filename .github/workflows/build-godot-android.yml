@@ -315,14 +315,21 @@ jobs:
           test -n "$TEMPLATE_VERSION"
           printf '%s\n' "$TEMPLATE_VERSION" > godot-fps/android/.build_version
           test -s godot-fps/android/.build_version
+      - name: Fetch checksum-pinned Google Play Billing 3.3.0 plugin binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot-fps/scripts/fetch_google_play_billing.py
+          test -s godot-fps/addons/GodotGooglePlayBilling/bin/debug/GodotGooglePlayBilling-debug.aar
+          test -s godot-fps/addons/GodotGooglePlayBilling/bin/release/GodotGooglePlayBilling-release.aar
       - name: Export store packages and browser build
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p godot-fps/build/web
           godot --headless --verbose --path godot-fps --export-debug "Android_RuStore" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-rustore.log"
-          godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
-          godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
+          BLACK_TIDE_GOOGLE_PLAY_BILLING=1 godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
+          BLACK_TIDE_GOOGLE_PLAY_BILLING=1 godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
           godot --headless --verbose --path godot-fps --export-debug "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-appgallery.log"
           godot --headless --verbose --path godot-fps --export-debug "Android_GalaxyStore" build/BLACK-TIDE-GalaxyStore.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-galaxystore.log"
           godot --headless --verbose --path godot-fps --export-debug "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/godot-export-web.log"

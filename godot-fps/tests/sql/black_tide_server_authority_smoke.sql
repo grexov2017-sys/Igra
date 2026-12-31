@@ -136,6 +136,53 @@ $grenade$;
 ROLLBACK;
 
 BEGIN;
+DO $claymore$
+DECLARE
+  v_owner uuid:='10000000-0000-4000-8000-000000000061';
+  v_target uuid:='10000000-0000-4000-8000-000000000062';
+  v_match uuid;
+  v_response jsonb;
+  v_rejected boolean:=false;
+  v_status text;
+  v_target_health numeric;
+BEGIN
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES
+    (v_owner,'authenticated','authenticated','bt-claymore-owner@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),
+    (v_target,'authenticated','authenticated','bt-claymore-target@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
+  INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
+  VALUES('BTCLAYM',v_owner,'waiting','harbor','free_for_all') RETURNING id INTO v_match;
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
+  PERFORM public.bt_join_match('BTCLAYM');
+  PERFORM set_config('request.jwt.claim.sub',v_target::text,true);
+  PERFORM public.bt_join_match('BTCLAYM');
+  UPDATE public.black_tide_matches SET status='active',started_at=clock_timestamp(),tick_epoch=clock_timestamp() WHERE id=v_match;
+  UPDATE public.black_tide_match_players SET position='[-30,2,-19]'::jsonb,position_initialized=true WHERE match_id=v_match AND user_id=v_owner;
+  UPDATE public.black_tide_match_players SET position='[-30,2,-22]'::jsonb,position_initialized=true WHERE match_id=v_match AND user_id=v_target;
+  INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at,facing)
+  VALUES(v_match,'server-claymore-1',v_owner,'Claymore','flying','[-30,2.9,-19]'::jsonb,'[0,0,0]'::jsonb,clock_timestamp()-interval '1 second',clock_timestamp(),'[0,0,-1]'::jsonb);
+  PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  BEGIN
+    v_response:=public.bt_match_command(v_match,gen_random_uuid(),1,
+      jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-claymore-1','grenade_type','Claymore','stage','detonated'));
+  EXCEPTION WHEN OTHERS THEN
+    v_rejected:=SQLERRM='claymore_server_trigger_only';
+  END;
+  IF NOT v_rejected THEN RAISE EXCEPTION 'Client was able to trigger Claymore detonation: %',v_response; END IF;
+  PERFORM set_config('request.jwt.claim.role','service_role',true);
+  PERFORM public.bt_server_tick_all();
+  SELECT status INTO v_status FROM public.black_tide_grenade_states WHERE match_id=v_match AND grenade_id='server-claymore-1';
+  SELECT health INTO v_target_health FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_target;
+  IF v_status<>'detonated' OR v_target_health>=100 THEN
+    RAISE EXCEPTION 'Server Claymore tripwire failed: status %, target health %',v_status,v_target_health;
+  END IF;
+  RAISE NOTICE 'Server-only Claymore tripwire and detonation damage passed';
+END;
+$claymore$;
+ROLLBACK;
+
+BEGIN;
 DO $wallet_guard$
 DECLARE
   v_user uuid:='10000000-0000-4000-8000-000000000041';

@@ -198,7 +198,7 @@ func _events_page() -> void:
         )
         row.add_child(claim)
     _section("ЭКСКЛЮЗИВНЫЕ НАГРАДЫ СЕЗОНА")
-    for reward in season.SEASON_REWARDS:
+    for reward in season.get_season_rewards():
         var button := Button.new()
         button.text = "УРОВЕНЬ %d • %s" % [int(reward.level),str(reward.item)]
         button.disabled = season.season_claimed.has(str(reward.id)) or season.get_season_level() < int(reward.level)

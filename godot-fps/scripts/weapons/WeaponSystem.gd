@@ -76,10 +76,16 @@ func fire() -> void:
     var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + temporary_aim_bonus + equipped_aim_bonus - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
     var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
     var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node and multiplayer_node.has_method("publish_shot"):
+        multiplayer_node.call("publish_shot",start,aim_direction,weapon_id)
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
     query.exclude=[camera.get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
-    if hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
+    if hit and hit.collider is Node3D and hit.collider.has_meta("multiplayer_user_id"):
+        if multiplayer_node and multiplayer_node.has_method("publish_hit"):
+            multiplayer_node.call("publish_hit",str(hit.collider.get_meta("multiplayer_user_id")),str(hit.collider.get_meta("hitbox","chest")))
+    elif hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
         var target := hit.collider as Node3D
         var was_alive := bool(target.get("alive"))
         var base_damage: float = weapon_base_damage if weapon_type != "minigun" else 42.0

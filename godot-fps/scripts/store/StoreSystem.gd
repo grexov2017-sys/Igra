@@ -19,6 +19,9 @@ func _ready() -> void:
     owned.assign(save.get("owned",owned))
 func purchase(item: String,cost: int) -> bool:
     if cost<0 or cost>credits or owned.has(item): return false
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state and state.has_method("apply_wallet_delta"):
+        state.apply_wallet_delta("credits",-cost,"store_purchase",item)
     credits-=cost
     owned.append(item)
     save_local()
@@ -35,6 +38,9 @@ func buy_gold_demo(sku: String) -> Dictionary:
     else:
         result = billing.purchase_gold(sku)
     if result.get("ok",false) and bool(result.get("verified",false)):
+        var state := get_node_or_null("/root/BlackTideGameState")
+        if state and state.has_method("apply_wallet_delta"):
+            state.apply_wallet_delta("gold",int(result.get("gold",GOLD_PACKS.get(sku,0))),"verified_iap",str(result.get("purchase_id",sku)))
         gold += int(result.get("gold",GOLD_PACKS.get(sku,0)))
         save_local()
     elif result.get("ok",false):
@@ -66,6 +72,9 @@ func _sync_progression_wallet() -> void:
 func open_case(cost: int = 500) -> Dictionary:
     if cost < 0 or credits < cost:
         return {"ok":false,"reason":"insufficient_credits"}
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state and state.has_method("apply_wallet_delta"):
+        state.apply_wallet_delta("credits",-cost,"case_purchase","case:"+str(Time.get_unix_time_from_system()))
     credits -= cost
     var rarity: String = Economy.roll_case(case_rng)
     var reward: Dictionary = {"rarity":rarity,"credits":0,"gold":0}

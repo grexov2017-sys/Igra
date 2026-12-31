@@ -156,16 +156,25 @@ func activate(impulse: Vector3 = Vector3.ZERO, world_position: Vector3 = Vector3
     last_impulse = impulse
     simulator.physical_bones_start_simulation()
     await get_tree().physics_frame
+    var weights: Dictionary = {}
+    var total_weight := 0.0
     for physical in physical_bones:
         if not is_instance_valid(physical):
             continue
         var distance := physical.global_position.distance_to(world_position) if world_position != Vector3.ZERO else 0.0
         var falloff := 1.0 / (1.0 + distance * 0.12)
-        var distributed := impulse * falloff / maxf(1.0, float(physical_bones.size()))
+        var weight := maxf(0.01, physical.mass) * falloff
+        weights[physical.get_instance_id()] = weight
+        total_weight += weight
+    for physical in physical_bones:
+        if not is_instance_valid(physical):
+            continue
+        var weight := float(weights.get(physical.get_instance_id(), 0.0))
+        var distributed := impulse * weight / maxf(0.01, total_weight)
         if distributed.is_finite():
             physical.apply_central_impulse(distributed)
-        physical.linear_velocity = physical.linear_velocity.limit_length(22.0)
-        physical.angular_velocity = physical.angular_velocity.limit_length(12.0)
+        physical.linear_velocity = physical.linear_velocity.limit_length(20.0)
+        physical.angular_velocity = physical.angular_velocity.limit_length(10.0)
 
 func _physics_process(_delta: float) -> void:
     if not active:

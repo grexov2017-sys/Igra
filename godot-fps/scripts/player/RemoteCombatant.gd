@@ -84,6 +84,12 @@ func apply_snapshot(data: Dictionary) -> void:
         weapon_id = next_weapon
         _build_weapon_model()
 
+func trigger_remote_recoil() -> void:
+    if is_instance_valid(weapon_model):
+        var tween := create_tween()
+        tween.tween_property(weapon_model,"position:z",-0.43,0.04)
+        tween.tween_property(weapon_model,"position:z",-0.28,0.12)
+
 func apply_server_result(result: Dictionary) -> void:
     if str(result.get("kind","")) != "hit":
         return

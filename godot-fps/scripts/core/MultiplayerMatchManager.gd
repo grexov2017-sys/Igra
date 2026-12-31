@@ -25,8 +25,8 @@ var room_code := ""
 var host_authority := false
 var http: HTTPRequest
 var public_key := ""
-var host_event_queue: Array[Dictionary] = []
-var host_rpc_busy := false
+var player_event_queue: Array[Dictionary] = []
+var player_rpc_busy := false
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
     var ws_url := supabase_url.replace("https://", "wss://").trim_suffix("/")
@@ -85,8 +85,8 @@ func _connect_room() -> void:
         offline_fallback.emit()
 
 func _process(delta: float) -> void:
-    if host_authority and not host_rpc_busy and not host_event_queue.is_empty():
-        _drain_host_events()
+    if not player_rpc_busy and not player_event_queue.is_empty():
+        _drain_player_events()
     socket.poll()
     var state: int = socket.get_ready_state()
     if state == WebSocketPeer.STATE_OPEN:
@@ -153,16 +153,11 @@ func _handle_message(message: Dictionary) -> void:
         var data: Variant = payload.get("payload", {})
         if data is Dictionary:
             match_event_received.emit(data)
-            if host_authority and str(data.get("player_id","")) != player_id and str(data.get("kind","")) != "server_result":
-                var event_payload: Dictionary = data.get("data",{}).duplicate(true)
-                event_payload["kind"] = str(data.get("kind",""))
-                event_payload["player_id"] = str(data.get("player_id",""))
-                _submit_host_event(event_payload)
     elif event_name == "presence_state":
         snapshot["presence"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
         if host_authority and payload.size() >= 10:
-            _submit_host_event({"kind":"start"})
+            _submit_player_event({"kind":"start","player_id":player_id})
     elif event_name == "presence_diff":
         snapshot["presence_diff"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
@@ -170,11 +165,10 @@ func _handle_message(message: Dictionary) -> void:
 func publish(kind: String, data: Dictionary) -> void:
     if not connected or not joined:
         return
-    if host_authority:
-        var authoritative_event: Dictionary = data.duplicate(true)
-        authoritative_event["kind"] = kind
-        authoritative_event["player_id"] = player_id
-        _submit_host_event(authoritative_event)
+    var player_event: Dictionary = data.duplicate(true)
+    player_event["kind"] = kind
+    player_event["player_id"] = player_id
+    _submit_player_event(player_event)
     _send_broadcast(kind,data)
 
 func _send_broadcast(kind: String, data: Dictionary) -> void:
@@ -189,29 +183,26 @@ func _send_broadcast(kind: String, data: Dictionary) -> void:
 func publish_transform(position: Vector3, yaw: float, animation: String = "idle") -> void:
     publish("position", {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation})
 
-func _submit_host_event(event_payload: Dictionary) -> void:
-    if not host_authority or match_uuid.is_empty():
+func _submit_player_event(event_payload: Dictionary) -> void:
+    if match_uuid.is_empty() or player_id.is_empty():
         return
-    host_event_queue.append(event_payload.duplicate(true))
+    var owned_event := event_payload.duplicate(true)
+    owned_event["player_id"] = player_id
+    player_event_queue.append(owned_event)
 
-func _drain_host_events() -> void:
-    if host_rpc_busy or host_event_queue.is_empty():
+func _drain_player_events() -> void:
+    if player_rpc_busy or player_event_queue.is_empty():
         return
-    host_rpc_busy = true
-    while not host_event_queue.is_empty() and host_authority:
-        var event_payload: Dictionary = host_event_queue.pop_front()
-        if str(event_payload.get("player_id","")).is_empty():
-            event_payload["player_id"] = player_id
-        if str(event_payload.get("kind","")) == "hit" and not _validate_hit_with_combat_math(event_payload):
-            push_warning("BLACK TIDE CombatMath rejected a remote hit before server commit.")
-            continue
-        var response: Variant = await _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
+    player_rpc_busy = true
+    while not player_event_queue.is_empty() and connected and joined:
+        var event_payload: Dictionary = player_event_queue.pop_front()
+        var response: Variant = await _rpc("bt_player_event",{"p_match_id":match_uuid,"p_event":event_payload})
         if response == null:
-            push_warning("BLACK TIDE authoritative event rejected or unavailable.")
+            push_warning("BLACK TIDE server rejected or could not commit the local player's event.")
             _send_broadcast("server_reject",{"event":event_payload})
         elif response is Dictionary and bool(response.get("ok",false)):
             _send_broadcast("server_result",{"event":event_payload,"result":response})
-    host_rpc_busy = false
+    player_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
     publish("shot", {"origin":[origin.x,origin.y,origin.z],"direction":[direction.x,direction.y,direction.z],"weapon_id":weapon})
@@ -232,8 +223,8 @@ func close_room() -> void:
     connected = false
     joined = false
     outbound.clear()
-    host_event_queue.clear()
-    host_rpc_busy = false
+    player_event_queue.clear()
+    player_rpc_busy = false
     match_uuid = ""
     room_id = ""
     room_code = ""

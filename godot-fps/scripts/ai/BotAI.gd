@@ -72,8 +72,11 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
     else:
         var direction = global_position.direction_to(next)
-        velocity.x = direction.x * 3.2
-        velocity.z = direction.z * 3.2
+        var movement_multiplier := 1.0
+        if Time.get_ticks_msec() < int(get_meta("cryo_slow_until",0)):
+            movement_multiplier = float(get_meta("movement_speed_multiplier",0.65))
+        velocity.x = direction.x * 3.2 * movement_multiplier
+        velocity.z = direction.z * 3.2 * movement_multiplier
         look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)
     move_and_slide()
 
@@ -89,6 +92,8 @@ func _choose_cover_or_flank() -> void:
 
 func _shoot() -> void:
     fire_clock = fire_interval
+    if Time.get_ticks_msec() < int(get_meta("flash_blind_until",0)):
+        return
     if not is_instance_valid(target):
         return
     var origin = global_position + Vector3.UP * 1.45

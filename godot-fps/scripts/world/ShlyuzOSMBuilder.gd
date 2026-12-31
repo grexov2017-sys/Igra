@@ -142,6 +142,7 @@ func _extruded_building(poly: PackedVector2Array, height: float, style: String, 
     add_child(root)
     var base := _polygon_surface(poly, triangles, 0.0, height, style)
     root.add_child(base)
+    base.create_trimesh_collision()
     _add_building_details(root, poly, height, style, props)
     _maybe_build_interior(root, poly, height, style, props)
 
@@ -182,7 +183,6 @@ func _polygon_surface(poly: PackedVector2Array, triangles: PackedInt32Array, bas
         mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
     mat.metallic = 0.08 if style == "modern" else 0.0
     instance.material_override = mat
-    instance.create_trimesh_collision()
     return instance
 
 func _surface_prefix(style: String) -> String:

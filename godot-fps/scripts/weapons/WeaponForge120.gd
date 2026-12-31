@@ -9,7 +9,15 @@ static func build(weapon: Dictionary, skin_index: int = 0) -> Node3D:
     var weapon_id := str(weapon.get("id", "BT-AR01"))
     var category := str(weapon.get("category", "assault")).to_lower()
     var seed := absi(hash(weapon_id))
-    var root := Artistic.build(weapon, skin_index)
+    var root: Node3D
+    var glb_path := "res://assets/models/generated/" + weapon_id + ".glb"
+    if ResourceLoader.exists(glb_path):
+        var packed := load(glb_path) as PackedScene
+        root = packed.instantiate() as Node3D if packed else Artistic.build(weapon, skin_index)
+        root.set_meta("external_glb_model", true)
+    else:
+        root = Artistic.build(weapon, skin_index)
+        root.set_meta("external_glb_model", false)
     root.name = weapon_id.replace("-", "_")
     root.set_meta("forge_id", weapon_id)
     root.set_meta("forge_seed", seed)

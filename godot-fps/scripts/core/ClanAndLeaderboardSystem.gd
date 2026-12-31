@@ -67,10 +67,11 @@ func load_local() -> void:
         clan = parsed.get("clan",{})
         leaderboard = parsed.get("leaderboard",[])
 
-func configure_cloud(project_url: String, publishable_key: String, access_token: String) -> void:
+func configure_cloud(project_url: String, publishable_key: String, access_token: String, user_id: String = "") -> void:
     cloud_url = project_url.trim_suffix("/")
     cloud_key = publishable_key
     cloud_token = access_token
+    cloud_user_id = user_id
     if cloud_http == null:
         cloud_http = HTTPRequest.new()
         add_child(cloud_http)

@@ -20,10 +20,12 @@ var claimed: Array[String] = []
 var battle_pass_premium := false
 func _ready() -> void:
     load_progress()
+    _sync_store_wallet()
 func add_currency(kind: String,amount: int) -> bool:
     if not wallet.has(kind) or amount < 0: return false
     wallet[kind] = int(wallet[kind])+amount
     _save()
+    _sync_store_wallet()
     wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
     return true
 func add_match_xp(amount: int) -> void:
@@ -35,6 +37,7 @@ func add_match_xp(amount: int) -> void:
         level += 1
         wallet.gold += 2
     _save()
+    _sync_store_wallet()
     xp_changed.emit(level,xp,season_xp)
     wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
 func record_event(kind: String,amount: int=1) -> void:
@@ -53,6 +56,7 @@ func claim_contract(contract_id: String) -> bool:
             claimed.append(contract_id)
             wallet.credits += int(contract.reward)
             _save()
+            _sync_store_wallet()
             wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
             reward_claimed.emit(contract_id)
             return true
@@ -95,3 +99,21 @@ func _save() -> void:
     var data := {"wallet":wallet,"level":level,"xp":xp,"season_xp":season_xp,"stats":stats,"contract_progress":contract_progress,"claimed":claimed,"battle_pass_premium":battle_pass_premium}
     var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
     if file: file.store_string(JSON.stringify(data))
+
+func award_match(kills: int, won: bool) -> void:
+    record_event("wins" if won else "losses")
+    var safe_kills := maxi(0,kills)
+    wallet.credits += 150 + safe_kills * 35 + (150 if won else 0)
+    add_match_xp(150 + safe_kills * 50 + (100 if won else 0))
+    _save()
+    _sync_store_wallet()
+    wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
+
+func _sync_store_wallet() -> void:
+    var store := get_node_or_null("../StoreSystem")
+    if store == null:
+        return
+    store.set("credits",int(wallet.credits))
+    store.set("gold",int(wallet.gold))
+    if store.has_method("save_local"):
+        store.call("save_local")

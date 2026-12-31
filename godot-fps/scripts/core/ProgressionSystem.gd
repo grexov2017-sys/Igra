@@ -6,7 +6,7 @@ signal contract_completed(contract_id: String)
 signal reward_claimed(reward_id: String)
 const SAVE_PATH := "user://black_tide_progression.json"
 const CONTRACTS := [
-    {"id":"rifle_20","title":"Уничтожить 20 противников из автомата","target":20,"reward":450,"kind":"rifle_kills"},
+    {"id":"rifle_20","title":"Уничтожить 20 противников","target":20,"reward":450,"kind":"kills"},
     {"id":"headshots_5","title":"Сделать 5 попаданий в голову","target":5,"reward":350,"kind":"headshots"},
     {"id":"wins_3","title":"Одержать 3 победы","target":3,"reward":700,"kind":"wins"}
 ]

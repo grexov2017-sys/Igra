@@ -247,7 +247,7 @@ begin
  elsif v_kind='shot' then
    select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
    if v_source.user_id is null then raise exception 'unknown_shooter'; end if;
-   v_rpm:=case when v_source.weapon_id like 'BT-SR%' then 65 when v_source.weapon_id like 'BT-SMG%' then 850 when v_source.weapon_id like 'BT-MG%' then 600 when v_source.weapon_id like 'BT-SG%' then 80 when v_source.weapon_id like 'BT-PT%' then 400 else 545 end;
+   v_rpm:=case when v_source.weapon_id like 'BT-SR%' then 65 when v_source.weapon_id like 'BT-SMG%' then 850 when v_source.weapon_id like 'BT-MG%' then 600 when v_source.weapon_id like 'BT-SG%' then 80 when v_source.weapon_id like 'BT-PT%' then 400 when v_source.weapon_id like 'BT-BL%' then 120 else 545 end;
    if v_source.last_shot_at is not null and extract(epoch from (v_now-v_source.last_shot_at))<60.0/v_rpm then raise exception 'fire_rate_exceeded'; end if;
    update public.black_tide_match_players set last_shot_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
  elsif v_kind='hit' then

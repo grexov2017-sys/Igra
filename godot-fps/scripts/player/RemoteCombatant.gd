@@ -60,6 +60,7 @@ func apply_server_result(result: Dictionary) -> void:
     if str(result.get("kind","")) != "hit":
         return
     var damage := float(result.get("damage",0.0))
+    armor = maxf(0.0,armor-float(result.get("armor_damage",0.0)))
     health = maxf(0.0,health-damage)
     hit_flash_until = Time.get_ticks_msec()+180
     if health <= 0.0:

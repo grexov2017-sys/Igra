@@ -1,15 +1,23 @@
 extends Node
 class_name BlackTideStorePlatformManager
+
 signal provider_selected(provider_name: String, sandbox: bool)
+signal purchase_result(result: Dictionary)
+
+const NativeAdapter = preload("res://scripts/store/NativeBillingAdapter.gd")
+const Sandbox = preload("res://scripts/store/SandboxBillingProvider.gd")
+const PRODUCT_IDS: Array[String] = ["gold_100","gold_550","gold_1200","gold_3000"]
+
 enum Platform { RUSTORE, GOOGLE_PLAY, APPGALLERY, SAMSUNG, WEB }
 var platform := Platform.RUSTORE
-var adapter: Object
+var adapter: RefCounted
 var sandbox := true
+var plugin_singleton_name := ""
+
 func _ready() -> void:
     platform = _detect_platform()
-    adapter = SandboxBillingProvider.new()
-    sandbox = true
-    provider_selected.emit(platform_name(),true)
+    _select_provider()
+
 func _detect_platform() -> int:
     var hint := OS.get_environment("BLACK_TIDE_STORE").to_lower()
     match hint:
@@ -18,21 +26,62 @@ func _detect_platform() -> int:
         "samsung": return Platform.SAMSUNG
         "web": return Platform.WEB
         _: return Platform.RUSTORE
+
 func platform_name() -> String:
     return ["RuStore","Google Play","AppGallery","Galaxy Store","Web"][platform]
-func configure_adapter(candidate: Object) -> bool:
-    if candidate == null or not candidate.has_method("purchase"):
-        adapter = SandboxBillingProvider.new()
+
+func _select_provider() -> void:
+    var singleton_name := ""
+    match platform:
+        Platform.RUSTORE: singleton_name = "RuStoreBillingClient"
+        Platform.GOOGLE_PLAY: singleton_name = "GodotGooglePlayBilling"
+        Platform.APPGALLERY: singleton_name = "HMSInAppPurchases"
+        _: singleton_name = ""
+    plugin_singleton_name = singleton_name
+    if not singleton_name.is_empty() and Engine.has_singleton(singleton_name):
+        var native := NativeAdapter.new()
+        var application_id := OS.get_environment("RUSTORE_CONSOLE_APPLICATION_ID")
+        if native.configure(platform_name(),Engine.get_singleton(singleton_name),application_id):
+            adapter = native
+            sandbox = false
+            native.load_catalog(PRODUCT_IDS)
+            provider_selected.emit(platform_name(),false)
+            return
+    if OS.has_feature("editor") or OS.is_debug_build():
+        adapter = Sandbox.new()
         sandbox = true
+        provider_selected.emit(platform_name(),true)
+        return
+    adapter = null
+    sandbox = false
+    provider_selected.emit(platform_name(),false)
+    push_warning("BLACK TIDE native billing plugin is not installed for "+platform_name())
+
+func configure_adapter(candidate: RefCounted) -> bool:
+    if candidate == null or not candidate.has_method("purchase"):
+        _select_provider()
         return false
     adapter = candidate
-    sandbox = false
+    sandbox = candidate is SandboxBillingProvider
     return true
+
 func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
-    if adapter == null or not adapter.has_method("purchase"):
-        adapter = SandboxBillingProvider.new()
-        sandbox = true
+    if adapter == null:
+        return {"ok":false,"reason":"native_store_sdk_not_installed","platform":platform_name()}
     var result: Variant = adapter.call("purchase",sku,currency)
-    return result if result is Dictionary else {"ok":false,"reason":"invalid_provider_response","sandbox":sandbox}
+    var normalized: Dictionary = result if result is Dictionary else {"ok":false,"reason":"invalid_provider_response"}
+    normalized["sandbox"] = sandbox
+    if not sandbox and normalized.get("ok",false):
+        normalized["verification_required"] = true
+        normalized["verified"] = false
+    purchase_result.emit(normalized)
+    return normalized
+
+func restore_purchases() -> Dictionary:
+    if adapter == null or not adapter.has_method("restore_purchases"):
+        return {"ok":false,"purchases":[],"reason":"provider_unavailable"}
+    var result: Variant = adapter.call("restore_purchases")
+    return result if result is Dictionary else {"ok":false,"purchases":[]}
+
 func capability_report() -> Dictionary:
-    return {"platform":platform_name(),"sandbox_billing":sandbox,"native_store_sdk":"not bundled","push_sdk":"not bundled","production_signing_required":true}
+    return {"platform":platform_name(),"sandbox_billing":sandbox,"native_singleton":plugin_singleton_name,"native_plugin_present":Engine.has_singleton(plugin_singleton_name) if not plugin_singleton_name.is_empty() else false,"production_signing_required":true,"server_purchase_verification":"required"}

@@ -86,13 +86,7 @@ func open_menu() -> void:
     var premium_button := Button.new()
     premium_button.text = "ОТКРЫТЬ PREMIUM — 300 GOLD"
     premium_button.disabled = premium
-    premium_button.pressed.connect(func():
-        if await unlock_premium():
-            info.text = "Уровень %d / 50   XP %d   PREMIUM" % [level(),xp]
-            premium_button.disabled = true
-        else:
-            info.text = "Недостаточно GOLD (нужно 300)"
-    )
+    premium_button.pressed.connect(_on_unlock_premium_pressed.bind(info,premium_button))
     column.add_child(premium_button)
     var scroll := ScrollContainer.new()
     scroll.custom_minimum_size.y = 480
@@ -108,25 +102,30 @@ func open_menu() -> void:
         var free_button := Button.new()
         free_button.text = "ЗАБРАТЬ"
         free_button.disabled = tier.level > level() or claimed.has(tier.level*10)
-        free_button.pressed.connect(func():
-            var result: Dictionary = await claim(tier.level,false)
-            info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Награда пока недоступна"
-            free_button.disabled = true
-        )
+        free_button.pressed.connect(_on_claim_pressed.bind(int(tier.level),false,info,free_button))
         row.add_child(free_button)
         var tier_premium_button := Button.new()
         tier_premium_button.text = "PREMIUM"
         tier_premium_button.disabled = not premium or tier.level > level() or claimed.has(tier.level*10+1)
-        tier_premium_button.pressed.connect(func():
-            var result: Dictionary = await claim(tier.level,true)
-            info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Нужен PREMIUM"
-            tier_premium_button.disabled = true
-        )
+        tier_premium_button.pressed.connect(_on_claim_pressed.bind(int(tier.level),true,info,tier_premium_button))
         row.add_child(tier_premium_button)
         list.add_child(row)
     add_child(dialog)
     dialog.popup_centered()
 
+
+
+func _on_unlock_premium_pressed(info: Label, premium_button: Button) -> void:
+    if await unlock_premium():
+        info.text = "Уровень %d / 50   XP %d   PREMIUM" % [level(),xp]
+        premium_button.disabled = true
+    else:
+        info.text = "Недостаточно GOLD (нужно 300)"
+
+func _on_claim_pressed(level_id: int, premium_track: bool, info: Label, reward_button: Button) -> void:
+    var result: Dictionary = await claim(level_id,premium_track)
+    info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Награда пока недоступна"
+    reward_button.disabled = true
 
 func _load_pass() -> void:
     var config := ConfigFile.new()

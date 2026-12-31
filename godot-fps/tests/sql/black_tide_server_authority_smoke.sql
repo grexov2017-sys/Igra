@@ -373,6 +373,11 @@ DECLARE
   v_other_gold bigint;
   v_mismatch_rejected boolean:=false;
 BEGIN
+  IF has_function_privilege('anon','public.bt_iap_apply_verified(uuid,text,text,text)','EXECUTE')
+     OR has_function_privilege('authenticated','public.bt_iap_apply_verified(uuid,text,text,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.bt_iap_apply_verified(uuid,text,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Verified IAP RPC privilege boundary is not service-role-only';
+  END IF;
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   VALUES
     (v_user,'authenticated','authenticated','bt-iap-user@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp()),

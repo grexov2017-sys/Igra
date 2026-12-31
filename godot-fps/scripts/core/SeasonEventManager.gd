@@ -40,13 +40,15 @@ func record_event(kind: String, amount: int = 1) -> void:
     if amount <= 0:
         return
     _refresh_periods()
-    var normalized := "matches" if kind in ["wins","losses"] else ("grenades" if kind == "grenade" else kind)
+    var normalized := "grenades" if kind == "grenade" else kind
     for task in DAILY:
-        if str(task.kind) == normalized:
+        var matches_daily := str(task.kind) == normalized or (str(task.kind) == "matches" and kind in ["wins","losses"])
+        if matches_daily:
             daily_progress[task.id] = mini(int(task.target),int(daily_progress.get(task.id,0))+amount)
             task_progress_changed.emit(str(task.id),int(daily_progress[task.id]),int(task.target))
     for task in WEEKLY:
-        if str(task.kind) == normalized:
+        var matches_weekly := str(task.kind) == normalized or (str(task.kind) == "matches" and kind in ["wins","losses"])
+        if matches_weekly:
             weekly_progress[task.id] = mini(int(task.target),int(weekly_progress.get(task.id,0))+amount)
             task_progress_changed.emit(str(task.id),int(weekly_progress[task.id]),int(task.target))
     _save()

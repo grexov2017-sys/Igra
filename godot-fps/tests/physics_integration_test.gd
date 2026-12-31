@@ -49,7 +49,10 @@ func _test_ragdoll_physics() -> bool:
         if not ragdoll.setup(skeleton):
             push_error("Ragdoll physical skeleton setup failed")
             return false
-        await ragdoll.activate(Vector3(impulse_size, impulse_size * 0.12, 0.0), Vector3.ZERO)
+        await ragdoll.activate(Vector3(impulse_size, 0.0, 0.0), Vector3.ZERO)
+        if not is_equal_approx(ragdoll.last_impulse.length(), impulse_size):
+            push_error("Ragdoll did not receive the exact requested impulse magnitude")
+            return false
         for tick in range(60):
             await physics_frame
         var lowest_y := INF

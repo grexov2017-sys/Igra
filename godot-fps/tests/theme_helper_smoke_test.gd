@@ -18,7 +18,7 @@ func _run() -> void:
     var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
     var button_style := button.get_theme_stylebox("normal") as StyleBoxFlat
     var icon := IconAtlas.icon_texture("theme_validation")
-    if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(SIDE_TOP_LEFT) != 18:
+    if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(CORNER_TOP_LEFT) != 18:
         push_error("BLACK TIDE glass panel theme is not applied")
         quit(1)
         return

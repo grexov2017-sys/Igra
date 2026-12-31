@@ -18,11 +18,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Export collision AABBs from actual Godot map scenes
         env:
-          BLACK_TIDE_COLLISION_MANIFEST_OUTPUT: godot-fps/server/map_collision_manifest.json
+          BLACK_TIDE_COLLISION_MANIFEST_OUTPUT: res://server/map_collision_manifest.json
         run: |
           godot --headless --path godot-fps --script res://server/export_map_collision_manifest.gd
           test -s godot-fps/server/map_collision_manifest.json
-          grep -q 'BLACK TIDE COLLISION MANIFEST EXPORTED' godot-fps/server/map_collision_manifest.json || true
       - uses: actions/upload-artifact@v4
         with:
           name: black-tide-map-collision-manifest

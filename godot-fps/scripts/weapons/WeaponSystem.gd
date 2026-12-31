@@ -93,7 +93,7 @@ func fire() -> void:
     if multiplayer_node and multiplayer_node.has_method("publish_shot"):
         multiplayer_node.call("publish_shot",start,aim_direction,weapon_id)
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
-    query.exclude=[camera.get_parent()]
+    query.exclude=[camera.get_parent().get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
     if hit and hit.collider is Node3D and hit.collider.has_meta("multiplayer_user_id"):
         if multiplayer_node and multiplayer_node.has_method("publish_hit"):

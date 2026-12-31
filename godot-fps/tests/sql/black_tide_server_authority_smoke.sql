@@ -143,6 +143,7 @@ DECLARE
   v_match uuid;
   v_response jsonb;
   v_rejected boolean:=false;
+  v_type_mismatch_rejected boolean:=false;
   v_status text;
   v_target_health numeric;
 BEGIN
@@ -163,6 +164,13 @@ BEGIN
   INSERT INTO public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at,facing)
   VALUES(v_match,'server-claymore-1',v_owner,'Claymore','flying','[-30,2.9,-19]'::jsonb,'[0,0,0]'::jsonb,clock_timestamp()-interval '1 second',clock_timestamp(),'[0,0,-1]'::jsonb);
   PERFORM set_config('request.jwt.claim.sub',v_owner::text,true);
+  BEGIN
+    v_response:=public.bt_match_command(v_match,gen_random_uuid(),1,
+      jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-claymore-1','grenade_type','C4','stage','detonated'));
+  EXCEPTION WHEN OTHERS THEN
+    v_type_mismatch_rejected:=SQLERRM='grenade_type_mismatch';
+  END;
+  IF NOT v_type_mismatch_rejected THEN RAISE EXCEPTION 'Client changed stored grenade type: %',v_response; END IF;
   BEGIN
     v_response:=public.bt_match_command(v_match,gen_random_uuid(),1,
       jsonb_build_object('kind','grenade','player_id',v_owner::text,'id','server-claymore-1','grenade_type','Claymore','stage','detonated'));

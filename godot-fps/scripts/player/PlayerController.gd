@@ -189,6 +189,9 @@ func respawn(spawn_position: Vector3) -> void:
     gear_effect_speed_bonus = 0.0
     gear_effect_accuracy_bonus = 0.0
     set_meta("gear_accuracy_bonus",0.0)
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node:
+        multiplayer_node.call("publish","respawn",{"position":[spawn_position.x,spawn_position.y,spawn_position.z]})
 
 func _trigger_equipment_effects(profiles: Array[Dictionary]) -> void:
     if Time.get_ticks_msec() < gear_effect_until_ms:

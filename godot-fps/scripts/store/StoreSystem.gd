@@ -92,28 +92,5 @@ func _sync_progression_wallet() -> void:
     if progression.has_method("save_progress"):
         progression.call("save_progress")
 
-func open_case(cost: int = 500) -> Dictionary:
-    _pull_authoritative_wallet()
-    if cost < 0 or credits < cost:
-        return {"ok":false,"reason":"insufficient_credits"}
-    var state := _wallet_state()
-    if state == null or not state.has_method("apply_wallet_delta"):
-        return {"ok":false,"reason":"server_wallet_unavailable"}
-    var case_tx := str(state.apply_wallet_delta("credits",-cost,"case_purchase","case:"+str(Time.get_unix_time_from_system())+":"+str(Time.get_ticks_usec())))
-    if case_tx.is_empty():
-        return {"ok":false,"reason":"wallet_transaction_rejected"}
-    var rarity: String = Economy.roll_case(case_rng)
-    var reward: Dictionary = {"rarity":rarity,"credits":0,"gold":0}
-    match rarity:
-        "common": reward.credits = 150
-        "rare": reward.credits = 350
-        "epic": reward.gold = 8
-        "legendary": reward.gold = 20
-        "mythic": reward.gold = 75
-    if int(reward.credits) > 0:
-        state.apply_wallet_delta("credits",int(reward.credits),"case_reward",case_tx+":credits")
-    if int(reward.gold) > 0:
-        state.apply_wallet_delta("gold",int(reward.gold),"case_reward",case_tx+":gold")
-    _pull_authoritative_wallet()
-    save_local()
-    return {"ok":true,"reward":reward,"probabilities":Economy.CASE_DROP_RATES}
+func open_case(_cost: int = 500) -> Dictionary:
+    return {"ok":false,"reason":"server_atomic_case_reward_not_configured"}

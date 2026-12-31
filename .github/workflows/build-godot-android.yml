@@ -206,6 +206,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ORIGINAL ART PIPELINE TESTS PASSED" "$RUNNER_TEMP/godot-art-pipeline-test.log"
+      - name: Run real physics integration tests (ragdoll, Shlyuz and vehicle)
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/physics_integration_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-physics-integration-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-physics-integration-test.log"; then
+            echo "BLACK TIDE physics integration test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE PHYSICS INTEGRATION TESTS PASSED" "$RUNNER_TEMP/godot-physics-integration-test.log"
       - name: Run all 649 Shlyuz interior streaming tests
         shell: bash
         run: |

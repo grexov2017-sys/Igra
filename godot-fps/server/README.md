@@ -1,6 +1,6 @@
 # BLACK TIDE authoritative tick worker
 
-Production currently uses the managed Supabase Cron job `black-tide-server-20hz`, installed by migration `20261231182200_black_tide_managed_20hz_tick_schedule.sql`.
+Production currently uses 20 staggered managed Supabase Cron jobs (`black-tide-server-tick-00` through `black-tide-server-tick-19`), installed by migration `20261231182900_black_tide_staggered_20hz_tick_jobs.sql`.
 
 The managed job runs 20 authoritative simulation substeps per second inside Postgres. Each substep advances the match tick, applies elapsed status-effect damage, simulates active grenade motion and detonation, and updates server heartbeats. The job calls the service-role-only `bt_server_tick_all` RPC from a privileged Cron session. It is not executed by Android clients.
 
@@ -9,7 +9,8 @@ Verify production scheduling:
 ```sql
 select jobname, schedule, active
 from cron.job
-where jobname = 'black-tide-server-20hz';
+where jobname like 'black-tide-server-tick-%'
+order by jobname;
 ```
 
 Inspect the global worker heartbeat even when no matches are active:
@@ -27,7 +28,7 @@ Inspect recent tick job runs:
 ```sql
 select status, start_time, end_time, return_message
 from cron.job_run_details
-where jobid = (select jobid from cron.job where jobname = 'black-tide-server-20hz')
+where jobid in (select jobid from cron.job where jobname like 'black-tide-server-tick-%')
 order by start_time desc
 limit 10;
 ```
@@ -68,7 +69,9 @@ docker run -d --restart unless-stopped \
 Before enabling this standalone process, disable the managed job:
 
 ```sql
-select cron.unschedule('black-tide-server-20hz');
+select cron.unschedule(jobid)
+from cron.job
+where jobname like 'black-tide-server-tick-%';
 ```
 
 The Deno worker and load-test entrypoints are type-checked in CI. A standalone container deployment has not been exercised against production; the managed Supabase Cron job remains the active production tick source unless explicitly unscheduled.

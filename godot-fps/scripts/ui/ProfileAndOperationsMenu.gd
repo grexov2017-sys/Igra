@@ -98,7 +98,7 @@ func _section(value: String) -> void:
 
 func _profile_page() -> void:
     var progression := _progression()
-    var state := get_node_or_null("/root/BlackTideGameState")
+    var state := get_node_or_null("/root/BlackTide/StoreSystem")
     if progression == null:
         _label("Профиль прогресса пока недоступен.")
         return
@@ -115,7 +115,7 @@ func _profile_page() -> void:
     _label("K/D %.2f  •  W/L %.2f  •  Победы %d  •  Поражения %d" % [kd, wl, wins, losses])
     _label("Убийства %d  •  Смерти %d  •  Хэдшоты %d  •  Матчи %d" % [kills, deaths, int(stats.get("headshots", 0)), wins + losses])
     if state:
-        _label("Кредиты %d  •  GOLD %d  •  Боевой пропуск %d ур." % [int(state.credits), int(state.gold), int(state.battle_pass_level)])
+        _label("Кредиты %d  •  GOLD %d" % [int(state.credits), int(state.gold)])
     _section("ОРДЕНА И ДОСТИЖЕНИЯ")
     _label("Первые шаги  •  Победитель  •  Меткий стрелок — будут отмечаться по фактическим событиям матча.")
     _label("Примечание: профиль хранится локально; серверная статистика и подтверждённые медали ещё не подключены.", 13)
@@ -193,15 +193,14 @@ func _friends_page() -> void:
 
 func _equipment_page() -> void:
     _section("ЭКИПИРОВКА ОПЕРАТОРА")
-    var state := get_node_or_null("/root/BlackTideGameState")
-    if state == null:
+    var store := _store()
+    if store == null:
         _label("Инвентарь недоступен.")
         return
-    for kind in ["weapons", "masks", "gloves", "skins"]:
-        var items: Array = state.inventory.get(kind, [])
-        _label("%s  •  %d предметов" % [kind.to_upper(), items.size()])
-        for item in items:
-            _label("   " + str(item), 13)
+    var items: Array = store.owned
+    _label("Предметов в локальном инвентаре: %d" % items.size())
+    for item in items:
+        _label("   " + str(item), 13)
     _label("Выбор визуальной экипировки доступен в 3D-лобби. Серверная синхронизация инвентаря не подключена.", 13)
 
 func _store_page() -> void:

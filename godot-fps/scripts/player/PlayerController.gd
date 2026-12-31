@@ -4,6 +4,7 @@ signal eliminated(player: Node3D)
 const Weapon=preload("res://scripts/weapons/WeaponSystem.gd")
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
+const RagdollController = preload("res://scripts/player/RagdollController.gd")
 var look_delta=Vector2.ZERO
 var move_input=Vector2.ZERO
 var health=100.0
@@ -32,6 +33,8 @@ var equipment_mobility_bonus := 0.0
 var gear_rng := RandomNumberGenerator.new()
 var is_eliminated := false
 var reload_anim_until_ms := 0
+var ragdoll: Node
+var last_damage_impulse := Vector3.ZERO
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     gear_rng.randomize()
@@ -48,6 +51,7 @@ func _ready() -> void:
     weapon.name="WeaponSystem"
     camera.add_child(weapon)
     weapon.position=Vector3(0.32,-0.28,-0.58)
+    call_deferred("_setup_ragdoll")
     if not DisplayServer.is_touchscreen_available(): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED: look_delta+=event.relative
@@ -141,7 +145,19 @@ func toggle_crouch() -> void:
 func throw_grenade() -> void:
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_ui_tone(180,0.12)
-func apply_damage(amount: float) -> void:
+func _setup_ragdoll() -> void:
+    var skeleton := find_child("OperatorSkeleton", true, false) as Skeleton3D
+    if skeleton == null:
+        return
+    ragdoll = RagdollController.new()
+    ragdoll.name = "RagdollController"
+    add_child(ragdoll)
+    if not ragdoll.setup(skeleton):
+        ragdoll.queue_free()
+        ragdoll = null
+
+func apply_damage(amount: float, impulse: Vector3 = Vector3.ZERO) -> void:
+    last_damage_impulse = impulse
     if is_eliminated:
         return
     out_of_combat = 0.0
@@ -173,9 +189,13 @@ func apply_damage(amount: float) -> void:
     _trigger_equipment_effects([_item_profile(equipped_mask_id,"mask"),_item_profile(equipped_glove_id,"glove"),_item_profile(equipped_outfit_id,"outfit"),_item_profile(equipped_vest_id,"vest")])
     if health <= 0.0 and not is_eliminated:
         is_eliminated = true
+        if is_instance_valid(ragdoll):
+            ragdoll.activate(last_damage_impulse, global_position + Vector3.UP)
         eliminated.emit(self)
 
 func respawn(spawn_position: Vector3) -> void:
+    if is_instance_valid(ragdoll):
+        ragdoll.reset_simulation()
     is_eliminated = false
     global_position = spawn_position
     velocity = Vector3.ZERO

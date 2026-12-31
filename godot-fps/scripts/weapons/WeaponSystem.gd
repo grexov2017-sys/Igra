@@ -72,7 +72,8 @@ func fire() -> void:
     var glove_stats: Dictionary = glove_profile.get("stats",{})
     var operator := camera.get_parent().get_parent() as Node3D
     var temporary_aim_bonus := float(operator.get_meta("gear_accuracy_bonus",0.0)) if is_instance_valid(operator) else 0.0
-    var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + temporary_aim_bonus - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
+    var equipped_aim_bonus := float(operator.get_meta("equipment_accuracy_bonus",0.0)) if is_instance_valid(operator) else 0.0
+    var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + temporary_aim_bonus + equipped_aim_bonus - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
     var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
     var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
@@ -107,7 +108,8 @@ func reload() -> void:
         reload_bonus += float(reload_stats.get("reload_pct",0.0))/100.0
     var glove_profile: Dictionary = upgrade_manager.get_profile(equipped_glove_id,"glove") if is_instance_valid(upgrade_manager) else ItemProgression.profile(equipped_glove_id,"glove",1)
     reload_bonus += float(glove_profile.get("stats",{}).get("reload_pct",0.0))/100.0
-    if mastery: reload_bonus = float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
+    if mastery: reload_bonus += float(mastery.get_modifier("sniper_reload")) if weapon_type=="sniper" else float(mastery.get_modifier("rifle_reload"))
+    reload_bonus = clampf(reload_bonus,0.0,0.65)
     await get_tree().create_timer(0.6 * (1.0-reload_bonus)).timeout
     if audio: audio.play_reload_stage(1)
     await get_tree().create_timer(0.55 * (1.0-reload_bonus)).timeout

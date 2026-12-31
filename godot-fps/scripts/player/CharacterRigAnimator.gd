@@ -4,17 +4,32 @@ class_name BlackTideCharacterRigAnimator
 var skeleton: Skeleton3D
 var elapsed := 0.0
 var motion_state := "idle"
+var recoil_amount := 0.0
+var reload_phase := 0.0
+var reload_active := false
 
 func setup(target: Skeleton3D) -> void:
     skeleton = target
 
 func set_motion_state(state: String) -> void:
-    motion_state = state if state in ["idle","walk","run","aim"] else "idle"
+    motion_state = state if state in ["idle","walk","run","aim","reload","fire"] else "idle"
+
+func trigger_recoil(amount: float = 0.12) -> void:
+    recoil_amount = clampf(amount,0.02,0.35)
+
+func trigger_reload() -> void:
+    reload_active = true
+    reload_phase = 0.0
 
 func _process(delta: float) -> void:
     if not is_instance_valid(skeleton):
         return
     elapsed += delta
+    recoil_amount = move_toward(recoil_amount,0.0,delta*1.8)
+    if reload_active:
+        reload_phase += delta
+        if reload_phase >= 1.25:
+            reload_active = false
     var breath := sin(elapsed * 1.7) * 0.012
     var arm_swing := 0.0
     if motion_state == "walk":
@@ -23,17 +38,23 @@ func _process(delta: float) -> void:
         arm_swing = sin(elapsed * 10.0) * 0.38
     elif motion_state == "aim":
         arm_swing = -0.08
-    _pose("spine", Vector3(breath, 0.0, 0.0))
-    _pose("chest", Vector3(breath * 0.6, 0.0, 0.0))
+    elif motion_state == "reload" or reload_active:
+        arm_swing = sin(reload_phase*5.0)*0.12
+    _pose("spine", Vector3(breath-recoil_amount*0.35,0.0,0.0))
+    _pose("chest", Vector3(breath*0.6-recoil_amount,0.0,0.0))
     _pose("head", Vector3(-breath * 0.3, sin(elapsed * 0.55) * 0.025, 0.0))
     _pose("left_upper_arm", Vector3(arm_swing, 0.0, -0.12))
     _pose("right_upper_arm", Vector3(-arm_swing, 0.0, 0.12))
-    if motion_state == "aim":
-        _pose("left_forearm", Vector3(-0.2,0.0,0.0))
-        _pose("right_forearm", Vector3(-0.2,0.0,0.0))
+    if motion_state == "aim" or motion_state == "fire":
+        _pose("left_forearm",Vector3(-0.2-recoil_amount*0.4,0.0,0.0))
+        _pose("right_forearm",Vector3(-0.2-recoil_amount*0.4,0.0,0.0))
+    elif reload_active:
+        var reload_angle := sin(reload_phase*4.8)*0.38
+        _pose("left_forearm",Vector3(-0.45+reload_angle,0.0,0.12))
+        _pose("right_forearm",Vector3(-0.3-reload_angle,0.0,-0.12))
     else:
-        _pose("left_forearm", Vector3.ZERO)
-        _pose("right_forearm", Vector3.ZERO)
+        _pose("left_forearm",Vector3.ZERO)
+        _pose("right_forearm",Vector3.ZERO)
 
 func _pose(bone_name: String, euler: Vector3) -> void:
     var index := skeleton.find_bone(bone_name)

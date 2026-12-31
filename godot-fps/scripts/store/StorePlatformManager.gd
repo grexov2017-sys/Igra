@@ -111,7 +111,7 @@ func verify_purchase(purchase: Dictionary) -> Dictionary:
         return {"ok":true,"verified":true,"sandbox":true,"gold":int(purchase.get("gold",0))}
     if verify_http == null or verify_token.is_empty():
         return {"ok":false,"verified":false,"reason":"server_verification_not_configured"}
-    var body := {"platform":platform_name(),"purchase_id":str(purchase.get("purchase_id","")),"product_id":str(purchase.get("sku",""))}
+    var body := {"platform":platform_name(),"purchase_id":str(purchase.get("purchase_id","")),"purchase_token":str(purchase.get("purchase_token","")),"invoice_id":str(purchase.get("invoice_id","")),"purchase_uuid":str(purchase.get("purchase_uuid","")),"product_id":str(purchase.get("sku","")),"receipt":purchase.get("raw",{})}
     var headers := PackedStringArray(["apikey: "+verify_key,"Authorization: Bearer "+verify_token,"Content-Type: application/json"])
     var error_code := verify_http.request(verify_url+"/functions/v1/verify-store-purchase",headers,HTTPClient.METHOD_POST,JSON.stringify(body))
     if error_code != OK:

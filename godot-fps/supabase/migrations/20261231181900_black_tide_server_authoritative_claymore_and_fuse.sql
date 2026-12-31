@@ -122,6 +122,7 @@ BEGIN
 END;
 $function$
 
+;
 
 CREATE OR REPLACE FUNCTION public.bt_host_event(p_match_id uuid, p_event jsonb)
  RETURNS jsonb
@@ -365,6 +366,7 @@ begin
  return jsonb_build_object('ok',true,'kind',v_kind,'server_time',v_now,'damage',coalesce(v_health_damage,0),'armor_damage',coalesce(v_armor_absorbed,0),'target_id',p_event->>'target_id','killed',coalesce(v_killed,false),'attacker_team',v_source.team) || CASE WHEN v_kind='respawn' THEN jsonb_build_object('position',v_pos,'health',100,'armor',100,'weapon_id',v_source.weapon_id) ELSE '{}'::jsonb END;
 end $function$
 
+;
 
 REVOKE ALL ON FUNCTION private.bt_tick_active_grenades(timestamptz) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.bt_host_event(uuid,jsonb) FROM PUBLIC,anon;

@@ -53,12 +53,19 @@ func buy_gold_demo(sku: String) -> Dictionary:
         result = billing.purchase_gold(sku)
     if result.get("ok",false) and bool(result.get("verified",false)):
         var state := _wallet_state()
-        var wallet: Dictionary = result.get("wallet",{})
-        if state == null or wallet.is_empty() or not state.has_method("apply_authoritative_wallet"):
+        if state == null:
             result["ok"] = false
-            result["reason"] = "atomic_server_wallet_unavailable"
+            result["reason"] = "wallet_state_unavailable"
             return result
-        state.call("apply_authoritative_wallet",wallet)
+        if bool(result.get("sandbox",false)):
+            state.call("apply_authoritative_wallet",{"ok":true,"credits":int(state.get("credits")),"gold":int(state.get("gold"))+int(result.get("gold",GOLD_PACKS.get(sku,0)))})
+        else:
+            var wallet: Dictionary = result.get("wallet",{})
+            if wallet.is_empty() or not state.has_method("apply_authoritative_wallet"):
+                result["ok"] = false
+                result["reason"] = "atomic_server_wallet_unavailable"
+                return result
+            state.call("apply_authoritative_wallet",wallet)
         _pull_authoritative_wallet()
         save_local()
     elif result.get("ok",false):

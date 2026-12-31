@@ -125,7 +125,7 @@ func _on_unlock_premium_pressed(info: Label, premium_button: Button) -> void:
 func _on_claim_pressed(level_id: int, premium_track: bool, info: Label, reward_button: Button) -> void:
     var result: Dictionary = await claim(level_id,premium_track)
     info.text = "Получено: " + str(result.get("reward","")) if result.get("ok",false) else "Награда пока недоступна"
-    reward_button.disabled = true
+    reward_button.disabled = bool(result.get("ok",false))
 
 func _load_pass() -> void:
     var config := ConfigFile.new()

@@ -155,7 +155,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _build_damageable_parts() -> void:
-    var is_suv := vehicle_type == "suv"
+    var is_suv: bool = str(vehicle_type) == "suv"
     for side in [-1.0, 1.0]:
         var glass := Area3D.new()
         glass.name = "BreakableSideGlass_" + str(side)

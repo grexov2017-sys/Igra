@@ -2,6 +2,7 @@ extends Node3D
 class_name BlackTideWeapon
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D, hitbox: String)
 var ammo=30
@@ -29,7 +30,7 @@ func _ready() -> void:
             add_child(imported)
             ammo_changed.emit(ammo,reserve)
             return
-    procedural_model = MeshGen.make_weapon({"id":"BT-AR01"},0)
+    procedural_model = WeaponBuilder.build({"id":"BT-AR01","category":"assault"},0)
     procedural_model.name = "DetailedProceduralWeapon"
     add_child(procedural_model)
     flash=OmniLight3D.new()
@@ -107,7 +108,7 @@ func toggle_weapon() -> void:
             model.position=Vector3(0,-0.05,-0.35)
             add_child(model)
         else:
-            procedural_model = MeshGen.make_weapon({"id":"BT-SR01" if weapon_type=="sniper" else "BT-AR01"},1 if weapon_type=="sniper" else 0)
+            procedural_model = WeaponBuilder.build({"id":"BT-SR01" if weapon_type=="sniper" else "BT-AR01","category":"sniper" if weapon_type=="sniper" else "assault"},1 if weapon_type=="sniper" else 0)
             procedural_model.name = "DetailedProceduralWeapon"
             add_child(procedural_model)
     else:

@@ -33,8 +33,8 @@ func _run() -> void:
         push_error("Offline Demolition bots must navigate to a site and start a validated plant action")
         quit(1)
         return
-    if not bot_source.contains('match_manager.call("begin_bot_defuse")') or not match_source.contains('func begin_bot_defuse() -> bool:') or not match_source.contains('_finish_round(completed_team)'):
-        push_error("Offline Demolition bots must be able to defuse and resolve the round for their team")
+    if not bot_source.contains('str(match_manager.get("bomb_state")) == "idle"') or not bot_source.contains('_shoot()') or not match_source.contains('_finish_round(completed_team)'):
+        push_error("Offline Demolition bots must plant and then defend the planted bomb")
         quit(1)
         return
     if not bot_source.contains('func _process_capture_objective(delta: float) -> bool:') or not bot_source.contains('var point_position := Vector3(0, 0, -12)'):
@@ -129,8 +129,8 @@ func _run() -> void:
     defuse_match.start_match("demolition", "harbor")
     defuse_match.clock.stop()
     defuse_match.bomb_state = "planted"
-    if not defuse_match.begin_bot_defuse() or defuse_match.action_kind != "defuse" or defuse_match.action_team != "red":
-        push_error("Offline Demolition bot defuse must be a red-team round action")
+    if defuse_match.interact_bomb() != "Обезвреживание..." or defuse_match.action_kind != "defuse" or defuse_match.action_team != "blue":
+        push_error("Offline Demolition bomb defuse must remain a defending-player action")
         quit(1)
         return
     defuse_match.queue_free()

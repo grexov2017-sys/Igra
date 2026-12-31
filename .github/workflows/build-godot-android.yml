@@ -341,7 +341,14 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          config = Path("godot-fps/android/build/app/config.gradle")
+          build_root = Path("godot-fps/android/build")
+          config_candidates = [
+              path for path in build_root.rglob("config.gradle")
+              if "androidGradlePlugin: '8.2.0'" in path.read_text(encoding="utf-8")
+          ]
+          if len(config_candidates) != 1:
+              raise SystemExit(f"Expected one Godot Android config.gradle, found: {config_candidates}")
+          config = config_candidates[0]
           text = config.read_text(encoding="utf-8")
           replacements = {
               "androidGradlePlugin: '8.2.0'": "androidGradlePlugin: '8.6.1'",
@@ -355,15 +362,20 @@ jobs:
               text = text.replace(old, new, 1)
           config.write_text(text, encoding="utf-8")
 
-          wrapper = Path("godot-fps/android/build/gradle/wrapper/gradle-wrapper.properties")
+          wrapper_candidates = [
+              path for path in build_root.rglob("gradle-wrapper.properties")
+              if "gradle-8.2-bin.zip" in path.read_text(encoding="utf-8")
+          ]
+          if len(wrapper_candidates) != 1:
+              raise SystemExit(f"Expected one Godot Gradle wrapper properties file, found: {wrapper_candidates}")
+          wrapper = wrapper_candidates[0]
           wrapper_text = wrapper.read_text(encoding="utf-8")
-          if "gradle-8.2-bin.zip" not in wrapper_text:
-              raise SystemExit("Godot Android template Gradle wrapper version changed unexpectedly")
           wrapper.write_text(wrapper_text.replace("gradle-8.2-bin.zip", "gradle-8.7-bin.zip", 1), encoding="utf-8")
+          print(f"Patched Android build template at {config.parent} and {wrapper}")
           PY
-          grep -q "androidGradlePlugin: '8.6.1'" godot-fps/android/build/app/config.gradle
-          grep -q "compileSdk         : 35" godot-fps/android/build/app/config.gradle
-          grep -q "gradle-8.7-bin.zip" godot-fps/android/build/gradle/wrapper/gradle-wrapper.properties
+          grep -R -q "androidGradlePlugin: '8.6.1'" godot-fps/android/build
+          grep -R -q "compileSdk         : 35" godot-fps/android/build
+          grep -R -q "gradle-8.7-bin.zip" godot-fps/android/build
           TEMPLATE_VERSION="$(tr -d '\r\n' < "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt")"
           test -n "$TEMPLATE_VERSION"
           printf '%s\n' "$TEMPLATE_VERSION" > godot-fps/android/.build_version

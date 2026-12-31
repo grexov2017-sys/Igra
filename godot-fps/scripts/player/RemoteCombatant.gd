@@ -62,7 +62,7 @@ func _weapon_category() -> String:
         return "sniper"
     if weapon_id.begins_with("BT-SMG"):
         return "smg"
-    if weapon_id.begins_with("BT-LMG"):
+    if weapon_id.begins_with("BT-MG"):
         return "lmg"
     if weapon_id.begins_with("BT-SG"):
         return "shotgun"

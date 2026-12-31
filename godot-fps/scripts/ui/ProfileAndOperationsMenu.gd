@@ -51,7 +51,7 @@ func _build_shell() -> void:
     for entry in [["profile","ПРОФИЛЬ"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
         var button := Button.new()
         button.text = entry[1]
-        button.pressed.connect(func(): open_page(str(entry[0])))
+        button.pressed.connect(open_page.bind(str(entry[0])))
         tabs.add_child(button)
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -155,10 +155,7 @@ func _contracts_page() -> void:
         var action := Button.new()
         action.text = "ПОЛУЧЕНО" if bool(contract.claimed) else ("ЗАБРАТЬ " + str(contract.reward) + " CREDITS" if int(contract.progress) >= int(contract.target) else "%d / %d" % [int(contract.progress), int(contract.target)])
         action.disabled = bool(contract.claimed) or int(contract.progress) < int(contract.target)
-        action.pressed.connect(func():
-            progression.claim_contract(str(contract.id))
-            _refresh()
-        )
+        action.pressed.connect(_claim_contract.bind(progression, str(contract.id)))
         row.add_child(action)
 
 func _events_page() -> void:
@@ -233,3 +230,8 @@ func _store_page() -> void:
     )
     body.add_child(item_button)
     _label("Платежи реальными деньгами не подключены: покупки здесь только за внутриигровую валюту.", 13)
+
+
+func _claim_contract(progression: Node, contract_id: String) -> void:
+    progression.claim_contract(contract_id)
+    _refresh()

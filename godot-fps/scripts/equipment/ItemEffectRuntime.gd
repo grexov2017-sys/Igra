@@ -20,12 +20,16 @@ func try_apply(target: Node3D, profile: Dictionary) -> bool:
     var ticks := maxi(1,ceili(duration/interval))
     var tick_damage := total_damage/float(ticks)
     var effects: Dictionary = target.get_meta("active_item_effects",{})
-    effects[effect_id] = {"name":str(effect.get("name","Тактический эффект")),"until":Time.get_ticks_msec()+int(duration*1000.0)}
+    var now := Time.get_ticks_msec()
+    if effects.has(effect_id) and int(effects[effect_id].get("until",0)) > now:
+        return false
+    var token := Time.get_ticks_usec()
+    effects[effect_id] = {"name":str(effect.get("name","Тактический эффект")),"until":now+int(duration*1000.0),"token":token}
     target.set_meta("active_item_effects",effects)
-    _run_effect(target,effect_id,duration,ticks,tick_damage,interval)
+    _run_effect(target,effect_id,token,duration,ticks,tick_damage,interval)
     return true
 
-func _run_effect(target: Node3D, effect_id: String, duration: float, ticks: int, tick_damage: float, interval: float) -> void:
+func _run_effect(target: Node3D, effect_id: String, token: int, duration: float, ticks: int, tick_damage: float, interval: float) -> void:
     for index in range(ticks):
         await get_tree().create_timer(minf(interval,duration-float(index)*interval)).timeout
         if not is_instance_valid(target):
@@ -34,5 +38,6 @@ func _run_effect(target: Node3D, effect_id: String, duration: float, ticks: int,
             target.call("apply_damage",tick_damage)
     if is_instance_valid(target):
         var effects: Dictionary = target.get_meta("active_item_effects",{})
-        effects.erase(effect_id)
-        target.set_meta("active_item_effects",effects)
+        if effects.has(effect_id) and int(effects[effect_id].get("token",-1)) == token:
+            effects.erase(effect_id)
+            target.set_meta("active_item_effects",effects)

@@ -83,7 +83,7 @@ BEGIN
         UPDATE public.black_tide_match_players
         SET position=v_pos,position_initialized=true,health=100,armor=100,
             ammo_in_mag=v_magazine,reserve_ammo=v_magazine*3,reload_until=NULL,
-            last_event_at=v_now,last_shot_at=NULL,last_hit_at=NULL,last_shot_tick=NULL,
+            last_event_at=v_now,last_shot_at=NULL,last_hit_at=NULL,last_shot_tick=0,
             last_shot_origin=NULL,last_shot_direction=NULL,status_effects='{}'::jsonb,animation='idle'
         WHERE match_id=v_match.id AND user_id=v_player.user_id;
       END LOOP;

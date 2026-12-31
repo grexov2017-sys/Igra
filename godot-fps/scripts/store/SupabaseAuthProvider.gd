@@ -47,6 +47,11 @@ func load_progress() -> Dictionary:
             game_state.set("battle_pass_level",int(progress.get("battle_pass_level",game_state.get("battle_pass_level"))))
             game_state.set("contracts",progress.get("contracts",game_state.get("contracts")))
             game_state.set("inventory",progress.get("inventory",game_state.get("inventory")))
+            var progression := scene_tree.root.get_node_or_null("BlackTide/ProgressionSystem")
+            if progression != null:
+                var wallet: Dictionary = progression.get("wallet")
+                wallet["event_tokens"] = int(progress.get("event_tokens",wallet.get("event_tokens",0)))
+                progression.set("wallet",wallet)
             game_state.call("save_profile")
         return saved
     return {}

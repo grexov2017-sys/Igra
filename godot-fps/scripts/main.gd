@@ -77,6 +77,7 @@ func _ready() -> void:
     add_child(multiplayer)
     multiplayer_client = multiplayer
     multiplayer.match_event_received.connect(_on_multiplayer_event)
+    multiplayer.room_joined.connect(_publish_local_loadout)
     multiplayer.offline_fallback.connect(func(): push_warning("Realtime offline: use local bot match fallback."))
     var clans := Clans.new()
     clans.name = "ClanAndLeaderboardSystem"

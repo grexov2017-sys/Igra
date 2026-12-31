@@ -1,4 +1,5 @@
 extends CanvasLayer
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 class_name BlackTideProfileOperationsMenu
 
 var panel: PanelContainer
@@ -8,6 +9,7 @@ var active_page := "profile"
 func _ready() -> void:
     layer = 95
     _build_shell()
+    ThemeHelper.apply_to_screen(self)
     var clan_system := _clans()
     if clan_system:
         clan_system.clan_message_received.connect(_on_clan_message)

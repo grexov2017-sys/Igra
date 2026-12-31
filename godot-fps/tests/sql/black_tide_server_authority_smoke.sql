@@ -111,9 +111,9 @@ BEGIN
   IF v_runtime_calls<20 OR v_runtime_age>1500 THEN
     RAISE EXCEPTION 'Global server runtime heartbeat failed: calls %, age %ms',v_runtime_calls,v_runtime_age;
   END IF;
-  SELECT count(*) INTO v_scheduled_jobs FROM cron.job WHERE jobname LIKE 'black-tide-server-tick-%' AND active;
-  IF v_scheduled_jobs<>20 THEN RAISE EXCEPTION 'Expected 20 active staggered server tick jobs, found %',v_scheduled_jobs; END IF;
-  RAISE NOTICE '20 Hz staggered server tick jobs and global runtime heartbeat smoke passed';
+  SELECT count(*) INTO v_scheduled_jobs FROM cron.job WHERE jobname='black-tide-managed-edge-20hz' AND active;
+  IF v_scheduled_jobs<>1 THEN RAISE EXCEPTION 'Expected one active managed Edge tick job, found %',v_scheduled_jobs; END IF;
+  RAISE NOTICE 'Managed 20 Hz Edge worker schedule and global runtime heartbeat smoke passed';
 END;
 $tick_20hz$;
 ROLLBACK;

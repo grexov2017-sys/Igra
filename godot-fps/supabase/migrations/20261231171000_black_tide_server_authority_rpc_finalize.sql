@@ -80,7 +80,7 @@ begin
  update public.black_tide_match_commands set response=v_response where match_id=p_match_id and user_id=v_uid and event_id=p_event_id;
  return v_response;
 end;$function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.bt_match_snapshot(p_match_id uuid)
  RETURNS jsonb
@@ -98,7 +98,7 @@ begin
  select coalesce(jsonb_agg(jsonb_build_object('user_id',p.user_id,'team',p.team,'position',p.position,'rotation',p.rotation,'health',p.health,'armor',p.armor,'weapon_id',p.weapon_id,'animation',p.animation,'ammo_in_mag',p.ammo_in_mag,'reserve_ammo',p.reserve_ammo,'reload_until',p.reload_until,'kills',p.kills,'deaths',p.deaths) order by p.joined_at),'[]'::jsonb) into v_players from public.black_tide_match_players p where p.match_id=p_match_id;
  return jsonb_build_object('ok',true,'match_id',p_match_id,'status',v_match.status,'map_id',v_match.map_id,'mode',v_match.mode,'state',v_match.state,'blue_score',v_match.blue_score,'red_score',v_match.red_score,'winner',v_match.winner,'server_tick',v_match.server_tick,'tick_rate',v_match.tick_rate,'server_time',clock_timestamp(),'last_client_seq',v_last_seq,'self',jsonb_build_object('user_id',v_uid,'position',v_player.position,'rotation',v_player.rotation,'health',v_player.health,'armor',v_player.armor,'weapon_id',v_player.weapon_id,'ammo_in_mag',v_player.ammo_in_mag,'reserve_ammo',v_player.reserve_ammo,'reload_until',v_player.reload_until),'players',v_players);
 end;$function$
-
+;
 
 revoke all on function public.bt_match_snapshot(uuid) from public,anon;
 grant execute on function public.bt_match_snapshot(uuid) to authenticated;

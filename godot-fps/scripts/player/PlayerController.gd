@@ -1,5 +1,6 @@
 extends CharacterBody3D
 class_name BlackTidePlayer
+signal eliminated(player: Node3D)
 const Weapon=preload("res://scripts/weapons/WeaponSystem.gd")
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
@@ -29,6 +30,7 @@ var gear_effect_speed_bonus := 0.0
 var gear_effect_accuracy_bonus := 0.0
 var equipment_mobility_bonus := 0.0
 var gear_rng := RandomNumberGenerator.new()
+var is_eliminated := false
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     gear_rng.randomize()
@@ -75,6 +77,9 @@ func _process(delta: float) -> void:
         health = minf(max_health, health + regen * delta)
 
 func _physics_process(delta: float) -> void:
+    if is_eliminated:
+        velocity = Vector3.ZERO
+        return
     var axis=move_input if move_input.length()>0.05 else Input.get_vector("move_left","move_right","move_forward","move_back")
     var settings := ConfigFile.new()
     settings.load("user://settings.cfg")
@@ -104,6 +109,8 @@ func _footsteps(delta: float,moving: float) -> void:
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
         if audio: audio.play_footstep(global_position,surface)
 func fire() -> void:
+    if is_eliminated:
+        return
     weapon.call("fire")
 func reload() -> void:
     weapon.call("reload")
@@ -119,6 +126,8 @@ func throw_grenade() -> void:
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_ui_tone(180,0.12)
 func apply_damage(amount: float) -> void:
+    if is_eliminated:
+        return
     out_of_combat = 0.0
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     var mask_stats: Dictionary = _item_profile(equipped_mask_id,"mask").get("stats",{})
@@ -146,6 +155,24 @@ func apply_damage(amount: float) -> void:
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)
     _trigger_equipment_effects([_item_profile(equipped_mask_id,"mask"),_item_profile(equipped_glove_id,"glove"),_item_profile(equipped_outfit_id,"outfit"),_item_profile(equipped_vest_id,"vest")])
+    if health <= 0.0 and not is_eliminated:
+        is_eliminated = true
+        eliminated.emit(self)
+
+func respawn(spawn_position: Vector3) -> void:
+    is_eliminated = false
+    global_position = spawn_position
+    velocity = Vector3.ZERO
+    health = max_health
+    armor = max_armor
+    out_of_combat = 0.0
+    first_wound_recovery_used = false
+    gear_effect_until_ms = 0
+    gear_effect_heal_rate = 0.0
+    gear_effect_defense_bonus = 0.0
+    gear_effect_speed_bonus = 0.0
+    gear_effect_accuracy_bonus = 0.0
+    set_meta("gear_accuracy_bonus",0.0)
 
 func _trigger_equipment_effects(profiles: Array[Dictionary]) -> void:
     if Time.get_ticks_msec() < gear_effect_until_ms:

@@ -276,9 +276,9 @@ func _build_ui() -> void:
 
     var operator_card := PanelContainer.new()
     operator_card.anchor_left = 0.035
-    operator_card.anchor_top = 0.29
+    operator_card.anchor_top = 0.22
     operator_card.anchor_right = 0.31
-    operator_card.anchor_bottom = 0.70
+    operator_card.anchor_bottom = 0.81
     operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.92), Color(0.12, 0.36, 0.45, 0.9), 12))
     add_child(operator_card)
 

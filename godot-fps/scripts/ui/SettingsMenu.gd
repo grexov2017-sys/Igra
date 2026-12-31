@@ -247,21 +247,7 @@ func _apply_settings() -> void:
     Engine.max_fps = int(config.get_value("media", "fps", 60))
     var quality := str(config.get_value("media", "quality", "high"))
     var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.05}.get(quality,1.0))
-    var viewport := get_viewport()
-    viewport.scaling_3d_scale = scale
-    match quality:
-        "low":
-            viewport.msaa_3d = Viewport.MSAA_DISABLED
-            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-        "medium":
-            viewport.msaa_3d = Viewport.MSAA_2X
-            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-        "high":
-            viewport.msaa_3d = Viewport.MSAA_2X
-            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-        "ultra":
-            viewport.msaa_3d = Viewport.MSAA_4X
-            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+    _apply_viewport_profile(get_tree().root, quality, scale)
     var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:
         # The Mobile renderer does not support SSAO; keep it disabled to avoid renderer warnings.
@@ -277,6 +263,23 @@ func _apply_settings() -> void:
         if idx >= 0: AudioServer.set_bus_volume_db(idx,float(pair[1]))
     if is_instance_valid(player):
         player.camera.fov = float(config.get_value("media","fov",78))
+
+func _apply_viewport_profile(node: Node, quality: String, scale: float) -> void:
+    if node is Viewport:
+        var target := node as Viewport
+        target.scaling_3d_scale = scale
+        match quality:
+            "low":
+                target.msaa_3d = Viewport.MSAA_DISABLED
+                target.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+            "medium", "high":
+                target.msaa_3d = Viewport.MSAA_2X
+                target.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+            "ultra":
+                target.msaa_3d = Viewport.MSAA_4X
+                target.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+    for child in node.get_children():
+        _apply_viewport_profile(child, quality, scale)
 
 func _open_hud_editor() -> void:
     var popup := AcceptDialog.new()

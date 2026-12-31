@@ -1,0 +1,21 @@
+# BLACK TIDE authoritative tick worker
+
+This process must run as a persistent server-side container, not in the Android client.
+
+It calls the service-role-only `bt_server_tick_all` RPC on a 50 ms schedule (20 Hz). The database remains authoritative for match membership, accepted commands, health, ammo and combat results.
+
+Required runtime environment:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` (server secret only; never put this in the game client)
+
+Build from this directory:
+
+```sh
+docker build -t black-tide-tick-worker .
+docker run -d --restart unless-stopped \
+  -e SUPABASE_URL="$SUPABASE_URL" \
+  -e SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
+  black-tide-tick-worker
+```
+
+The worker logs periodic tick health. It is intentionally not bundled into the Android app. Deploy it on a persistent container host with outbound HTTPS access to Supabase. Until that deployment is running, the database derives ticks when authenticated match commands arrive; the continuous worker loop is not active.

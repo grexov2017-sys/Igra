@@ -8,6 +8,7 @@ var credits=1200
 var gold=50
 var owned=["bt04_carbine"]
 var pending_purchases: Dictionary = {}
+const PENDING_PURCHASES_PATH := "user://bt_pending_purchases.json"
 var auth: RefCounted
 var billing: RefCounted
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _ready() -> void:
     credits=int(save.get("credits",credits))
     gold=int(save.get("gold",gold))
     owned.assign(save.get("owned",owned))
+    _load_pending_purchases()
     _pull_authoritative_wallet()
     var state := _wallet_state()
     if state != null and state.has_signal("wallet_transaction_completed"):
@@ -36,6 +38,7 @@ func purchase(item: String,cost: int) -> bool:
     if tx_id.is_empty():
         return false
     pending_purchases[tx_id] = item
+    _save_pending_purchases()
     return true
 const GOLD_PACKS := {"gold_100":100,"gold_550":550,"gold_1200":1200,"gold_3000":3000}
 
@@ -64,11 +67,24 @@ func buy_gold_demo(sku: String) -> Dictionary:
     elif result.get("ok",false):
         result["reason"] = "purchase_pending_server_verification"
     return result
+func _load_pending_purchases() -> void:
+    if not FileAccess.file_exists(PENDING_PURCHASES_PATH):
+        return
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PENDING_PURCHASES_PATH))
+    if parsed is Dictionary:
+        pending_purchases = parsed
+
+func _save_pending_purchases() -> void:
+    var file := FileAccess.open(PENDING_PURCHASES_PATH, FileAccess.WRITE)
+    if file:
+        file.store_string(JSON.stringify(pending_purchases))
+
 func _on_wallet_transaction_completed(tx_id: String, success: bool, _result: Dictionary) -> void:
     if not pending_purchases.has(tx_id):
         return
     var item := str(pending_purchases[tx_id])
     pending_purchases.erase(tx_id)
+    _save_pending_purchases()
     if success and not owned.has(item):
         owned.append(item)
         save_local()

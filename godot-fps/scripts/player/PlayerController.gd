@@ -98,6 +98,10 @@ func _physics_process(delta: float) -> void:
     elif Input.is_action_just_pressed("jump"): velocity.y=6
     move_and_slide()
     _footsteps(delta,direction.length())
+    var operator_animator := find_child("OperatorRigAnimator",true,false)
+    if operator_animator and operator_animator.has_method("set_motion_state"):
+        var planar_speed := Vector2(velocity.x,velocity.z).length()
+        operator_animator.call("set_motion_state","aim" if ads else ("run" if planar_speed>4.0 else ("walk" if planar_speed>0.3 else "idle")))
 func _footsteps(delta: float,moving: float) -> void:
     if not is_on_floor() or moving<0.1: step_clock=0; return
     step_clock+=delta
@@ -111,8 +115,14 @@ func _footsteps(delta: float,moving: float) -> void:
 func fire() -> void:
     if is_eliminated:
         return
+    var operator_animator := find_child("OperatorRigAnimator",true,false)
+    if operator_animator and operator_animator.has_method("trigger_recoil"):
+        operator_animator.call("trigger_recoil",0.12)
     weapon.call("fire")
 func reload() -> void:
+    var operator_animator := find_child("OperatorRigAnimator",true,false)
+    if operator_animator and operator_animator.has_method("trigger_reload"):
+        operator_animator.call("trigger_reload")
     weapon.call("reload")
 func jump() -> void:
     if is_on_floor(): velocity.y=6

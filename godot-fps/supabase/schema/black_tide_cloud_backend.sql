@@ -330,6 +330,7 @@ returns uuid language plpgsql security invoker set search_path='' as $$
 declare v_uid uuid; v_invite uuid;
 begin
  if auth.uid() is null then raise exception 'authentication_required'; end if;
+ if char_length(trim(p_room_code)) not between 4 and 16 then raise exception 'invalid_room_code'; end if;
  select user_id into v_uid from public.black_tide_leaderboard where player_id=trim(p_player_id);
  if v_uid is null or v_uid=auth.uid() then raise exception 'friend_not_found'; end if;
  if not exists(select 1 from public.black_tide_friends f where f.status='accepted' and ((f.requester_id=auth.uid() and f.addressee_id=v_uid) or (f.addressee_id=auth.uid() and f.requester_id=v_uid))) then raise exception 'friendship_required'; end if;

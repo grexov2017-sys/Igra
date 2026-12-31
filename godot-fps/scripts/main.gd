@@ -5,7 +5,9 @@ var multiplayer_client: Node
 var meta_menu: CanvasLayer
 var match_kills := 0
 var remote_players: Dictionary = {}
+var remote_grenades: Dictionary = {}
 const RemoteCombatant = preload("res://scripts/player/RemoteCombatant.gd")
+const RemoteGrenade = preload("res://scripts/weapons/RemoteGrenadeReplica.gd")
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -403,6 +405,26 @@ func _on_multiplayer_event(event: Dictionary) -> void:
     elif source_kind == "shot" and remote_players.has(uid):
         var remote_shooter: BlackTideRemoteCombatant = remote_players[uid]
         remote_shooter.trigger_remote_recoil()
+    elif source_kind == "grenade" and uid != local_uid:
+        var grenade_id := str(source_event.get("id",""))
+        var stage := str(source_event.get("stage",""))
+        var position_data: Array = source_event.get("position",[])
+        if position_data.size() >= 3:
+            var grenade_position := Vector3(float(position_data[0]),float(position_data[1]),float(position_data[2]))
+            if stage == "thrown" and not grenade_id.is_empty() and not remote_grenades.has(grenade_id):
+                var velocity_data: Array = source_event.get("velocity",[])
+                var grenade_velocity := Vector3.ZERO
+                if velocity_data.size() >= 3:
+                    grenade_velocity = Vector3(float(velocity_data[0]),float(velocity_data[1]),float(velocity_data[2]))
+                var replica: BlackTideRemoteGrenadeReplica = RemoteGrenade.new()
+                replica.name = "RemoteGrenade_"+grenade_id.left(12)
+                replica.configure_replica(grenade_id,str(source_event.get("kind","M67-T")),grenade_position,grenade_velocity)
+                add_child(replica)
+                remote_grenades[grenade_id] = replica
+            elif stage == "detonated" and remote_grenades.has(grenade_id):
+                var replica: BlackTideRemoteGrenadeReplica = remote_grenades[grenade_id]
+                replica.apply_detonation(grenade_position)
+                remote_grenades.erase(grenade_id)
     elif source_kind == "hit":
         var target_id := str(source_event.get("target_id",""))
         if target_id == local_uid:

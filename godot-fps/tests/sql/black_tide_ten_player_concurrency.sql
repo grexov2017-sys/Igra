@@ -66,8 +66,7 @@ BEGIN
   FROM bt_load_test_users;
 
   INSERT INTO public.black_tide_matches(room_code,host_user_id,status,map_id,mode)
-  SELECT v_room,min(user_id),'waiting','harbor','free_for_all'
-  FROM bt_load_test_users
+  SELECT v_room,(SELECT user_id FROM bt_load_test_users ORDER BY user_id LIMIT 1),'waiting','harbor','free_for_all'
   RETURNING id INTO v_match;
 
   FOR v_user IN SELECT user_id FROM bt_load_test_users LOOP

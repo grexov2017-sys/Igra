@@ -2,6 +2,7 @@ extends RefCounted
 class_name BlackTideCharacterRigBuilder
 
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const RigAnimator = preload("res://scripts/player/CharacterRigAnimator.gd")
 
 static func build_operator(style_index: int = 0) -> Node3D:
     var root := Node3D.new()
@@ -63,6 +64,10 @@ static func build_operator(style_index: int = 0) -> Node3D:
         _attach_part(skeleton, bone_name, "KneeAndShinGuard", Vector3(0,-0.15,-0.015), Vector3(0.25,0.27,0.31), armor)
     for bone_name in ["left_boot","right_boot"]:
         _attach_part(skeleton, bone_name, "TacticalBoot", Vector3(0,-0.02,-0.1), Vector3(0.23,0.16,0.39), armor)
+    var animator := RigAnimator.new()
+    animator.name = "OperatorRigAnimator"
+    root.add_child(animator)
+    animator.setup(skeleton)
     root.set_meta("has_skeleton", true)
     root.set_meta("bone_count", skeleton.get_bone_count())
     root.set_meta("rig_type", "rigid_bone_attachments")

@@ -96,8 +96,9 @@ func _rpc_using(request_node: HTTPRequest, function_name: String, body: Dictiona
         return null
     var response: Array = await request_node.request_completed
     if response[1] < 200 or response[1] >= 300:
+        var error_body := response[3].get_string_from_utf8()
         push_warning("BLACK TIDE Supabase RPC failed: "+str(response[1]))
-        return null
+        return {"_rpc_error":true,"status":int(response[1]),"body":error_body}
     return JSON.parse_string(response[3].get_string_from_utf8())
 
 func _connect_room() -> void:
@@ -295,12 +296,35 @@ func _drain_player_events() -> void:
         if response is Dictionary and bool(response.get("ok",false)):
             player_event_queue.pop_front()
             _save_pending_match_events()
+        elif response is Dictionary and bool(response.get("_rpc_error",false)) and int(response.get("status",0)) in [400,409]:
+            var rejected_seq := int(event_payload.get("client_seq",0))
+            var rejected_status := int(response.get("status",0))
+            _drop_rejected_event_and_resequence(rejected_seq)
+            match_event_received.emit({"kind":"server_reject","data":{"event":event_payload.duplicate(true),"status":rejected_status,"body":str(response.get("body",""))}})
+            snapshot_ready = false
+            player_rpc_retry_remaining = 0.25
+            push_warning("BLACK TIDE command was rejected by the server; pending sequence was reconciled.")
+            break
         else:
-            # Keep the exact event id and sequence for idempotent retry after reconnect.
+            # Keep transient failures and authentication errors for retry after connectivity is restored.
             push_warning("BLACK TIDE command was not acknowledged; retaining it for retry.")
             player_rpc_retry_remaining = 1.0
             break
     player_rpc_busy = false
+
+func _drop_rejected_event_and_resequence(rejected_seq: int) -> void:
+    if player_event_queue.is_empty() or int(player_event_queue[0].get("client_seq",0)) != rejected_seq:
+        return
+    player_event_queue.pop_front()
+    var next_sequence := rejected_seq
+    for index in range(player_event_queue.size()):
+        var pending: Dictionary = player_event_queue[index].duplicate(true)
+        pending["client_seq"] = next_sequence
+        pending["event_id"] = _new_event_uuid()
+        player_event_queue[index] = pending
+        next_sequence += 1
+    next_client_seq = next_sequence
+    _save_pending_match_events()
 
 func _new_event_uuid() -> String:
     var bytes := Crypto.new().generate_random_bytes(16).hex_encode()

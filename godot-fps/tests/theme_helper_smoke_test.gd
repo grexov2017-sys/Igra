@@ -26,5 +26,21 @@ func _run() -> void:
         push_error("BLACK TIDE button/icon theme is incomplete")
         quit(1)
         return
+    var themed_screens := [
+        "res://scripts/ui/Lobby3D.gd",
+        "res://scripts/weapons/WeaponInspector3D.gd",
+        "res://scripts/ui/ItemUpgradeMenu.gd",
+        "res://scripts/ui/MasteryMenu.gd",
+        "res://scripts/ui/GloryRoadMenu.gd",
+        "res://scripts/ui/ProfileAndOperationsMenu.gd",
+        "res://scripts/ui/SettingsMenu.gd",
+        "res://scripts/ui/BattleHUD.gd"
+    ]
+    for path in themed_screens:
+        var source := FileAccess.get_file_as_string(path)
+        if not source.contains("ThemeHelper.apply_to_screen(self)"):
+            push_error("Shared theme is not connected to " + path)
+            quit(1)
+            return
     print("BLACK TIDE SHARED THEME TESTS PASSED")
     quit(0)

@@ -125,7 +125,7 @@ func _ready() -> void:
             if hitbox == "head":
                 progression_node.record_event("headshots")
     )
-    player.eliminated.connect(_on_player_eliminated.bind(player))
+    player.eliminated.connect(_on_player_eliminated)
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"
     add_child(vehicles)

@@ -22,6 +22,7 @@ var last_pointer := Vector2.ZERO
 var yaw := 0.0
 var info: Label
 var selected_map_id := "shlyuz"
+var selected_mode := "demolition"
 
 func _ready() -> void:
     layer = 80
@@ -101,7 +102,7 @@ func _build_ui() -> void:
     header.anchor_left = 0.035
     header.anchor_top = 0.035
     header.anchor_right = 0.55
-    header.anchor_bottom = 0.3
+    header.anchor_bottom = 0.48
     add_child(header)
     var title := Label.new()
     title.text = "BLACK TIDE  /  ОПЕРАТИВНАЯ БАЗА"
@@ -127,6 +128,32 @@ func _build_ui() -> void:
         selected_map_id = str(map_picker.get_item_metadata(index))
     )
     header.add_child(map_picker)
+    var mode_label := Label.new()
+    mode_label.text = "РЕЖИМ БОЯ"
+    header.add_child(mode_label)
+    var mode_picker := OptionButton.new()
+    mode_picker.custom_minimum_size = Vector2(360, 42)
+    var modes := [
+        ["team_deathmatch", "КОМАНДНЫЙ БОЙ  •  10 мин  •  5v5  •  50 устранений"],
+        ["demolition", "ЗАКЛАДКА  •  90 сек/раунд  •  5v5  •  5 раундов"],
+        ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ  •  8 мин  •  10 FFA  •  30 устранений"],
+        ["capture", "ЗАХВАТ  •  12 мин  •  5v5  •  удержание точек"],
+        ["arms_race", "ГОНКА ВООРУЖЕНИЙ  •  10 мин  •  5v5  •  цепочка оружия"],
+        ["sniper_duel", "СНАЙПЕРСКАЯ ДУЭЛЬ  •  6 мин  •  5v5  •  точность"],
+        ["hardcore", "ХАРДКОР  •  8 мин  •  5v5  •  повышенный урон"],
+        ["training", "ТРЕНИРОВКА  •  без таймера  •  боты и полигон"]
+    ]
+    for mode in modes:
+        mode_picker.add_item(str(mode[1]))
+        mode_picker.set_item_metadata(mode_picker.item_count - 1, str(mode[0]))
+    mode_picker.select(1)
+    mode_picker.item_selected.connect(func(index: int):
+        selected_mode = str(mode_picker.get_item_metadata(index))
+    )
+    header.add_child(mode_picker)
+    var mode_hint := Label.new()
+    mode_hint.text = "НАГРАДЫ: XP + кредиты за результат матча"
+    header.add_child(mode_hint)
     var menu := VBoxContainer.new()
     menu.anchor_left = 0.73
     menu.anchor_top = 0.16
@@ -153,9 +180,22 @@ func _build_ui() -> void:
     _cycle_button(gear_row,"БРОНЯ", "vest")
     _cycle_button(gear_row,"ПЕРЧАТКИ", "glove")
     _cycle_button(gear_row,"ОРУЖИЕ", "weapon")
+    var quick_links := HBoxContainer.new()
+    quick_links.anchor_left = 0.035
+    quick_links.anchor_top = 0.57
+    quick_links.anchor_right = 0.68
+    quick_links.anchor_bottom = 0.66
+    quick_links.add_theme_constant_override("separation", 6)
+    add_child(quick_links)
+    _quick_button(quick_links, "ПРОФИЛЬ", "profile")
+    _quick_button(quick_links, "РЕЙТИНГ", "rating")
+    _quick_button(quick_links, "КОНТРАКТЫ", "contracts")
+    _quick_button(quick_links, "СОБЫТИЯ", "events")
+    _quick_button(quick_links, "ДРУЗЬЯ / КЛАН", "friends")
+    _quick_button(quick_links, "БОЕВОЙ ПРОПУСК", "battlepass")
     var footer := Label.new()
     footer.anchor_left = 0.035
-    footer.anchor_top = 0.91
+    footer.anchor_top = 0.92
     footer.anchor_right = 0.68
     footer.anchor_bottom = 0.98
     footer.text = "СВАЙП ПО ОПЕРАТИВНИКУ — ВРАЩЕНИЕ МОДЕЛИ"
@@ -172,6 +212,21 @@ func _menu_button(parent: VBoxContainer, caption: String, section: String) -> vo
     skin.set_border_width_all(1)
     skin.set_corner_radius_all(12)
     button.add_theme_stylebox_override("normal",skin)
+    parent.add_child(button)
+
+func _quick_button(parent: HBoxContainer, caption: String, section: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(0, 42)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 12)
+    button.pressed.connect(func(): section_selected.emit(section))
+    var skin := StyleBoxFlat.new()
+    skin.bg_color = Color(0.035, 0.085, 0.12, 0.92)
+    skin.border_color = Color(0.18, 0.58, 0.72, 0.95)
+    skin.set_border_width_all(1)
+    skin.set_corner_radius_all(9)
+    button.add_theme_stylebox_override("normal", skin)
     parent.add_child(button)
 
 func _on_studio_input(event: InputEvent) -> void:

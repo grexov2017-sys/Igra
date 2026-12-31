@@ -146,6 +146,16 @@ jobs:
           fi
           grep -q "BLACK TIDE BOOT: MAIN_SCENE_LOADED" "$RUNNER_TEMP/godot-startup-smoke.log"
           grep -q "BLACK TIDE MAIN READY" "$RUNNER_TEMP/godot-startup-smoke.log"
+      - name: Run cinematic lobby visual structure regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/lobby_visual_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-lobby-visual-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-lobby-visual-test.log"; then
+            echo "BLACK TIDE lobby visual structure test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE CINEMATIC LOBBY VISUAL STRUCTURE TESTS PASSED" "$RUNNER_TEMP/godot-lobby-visual-test.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

@@ -3,8 +3,7 @@ extends SceneTree
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const CombatFX = preload("res://scripts/fx/CombatFX.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
-const WeaponBuilder = preload("res://scripts/weapons/WeaponForge120.gd"
-)
+const WeaponBuilder = preload("res://scripts/weapons/WeaponForge120.gd")
 const AttachmentBuilder = preload("res://scripts/weapons/AttachmentBuilder.gd")
 const Destructible = preload("res://scripts/world/DestructibleSystem.gd")
 const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
@@ -56,8 +55,8 @@ func _run() -> void:
             return
         variant_operator.free()
     var all_weapons: Array[Dictionary] = WeaponCatalog.all()
-    if all_weapons.size() != 120:
-        push_error("Weapon catalog must contain exactly 120 models")
+    if all_weapons.size() != 120 or WeaponCatalog.count_by_category("assault") != 20 or WeaponCatalog.count_by_category("smg") != 20 or WeaponCatalog.count_by_category("lmg") != 20 or WeaponCatalog.count_by_category("shotgun") != 20 or WeaponCatalog.count_by_category("sniper") != 20 or WeaponCatalog.count_by_category("sidearm") != 10 or WeaponCatalog.count_by_category("blade") != 10:
+        push_error("Weapon catalog class distribution must be 20/20/20/20/20/10/10")
         quit(1)
         return
     var signatures: Dictionary = {}
@@ -112,6 +111,11 @@ func _run() -> void:
     guard._adapt(30.0)
     if guard.render_scale > 0.8 or guard.particle_budget > 0.5:
         push_error("Mobile performance guard did not enter performance profile")
+        quit(1)
+        return
+    guard.report_thermal_state(true)
+    if guard.render_scale > 0.75 or guard.particle_budget > 0.4:
+        push_error("Thermal protection did not apply the emergency performance profile")
         quit(1)
         return
     var shader := load("res://shaders/black_tide_pbr.gdshader") as Shader

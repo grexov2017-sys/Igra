@@ -40,15 +40,8 @@ static func _font() -> Font:
 static func _style_tree(parent: Node) -> void:
     for child in parent.get_children():
         if child is PanelContainer or child is Panel:
-            var panel_style := StyleBoxFlat.new()
-            panel_style.bg_color = PANEL_COLOR
-            panel_style.border_color = Color(0.13, 0.55, 0.68, 0.88)
-            panel_style.set_border_width_all(1)
-            panel_style.set_corner_radius_all(18)
-            panel_style.content_margin_left = 14
-            panel_style.content_margin_right = 14
-            panel_style.content_margin_top = 12
-            panel_style.content_margin_bottom = 12
+            var rarity := _rarity_for(child)
+            var panel_style: StyleBox = rarity_style(rarity) if not rarity.is_empty() else _glass_panel_style()
             child.add_theme_stylebox_override("panel", panel_style)
         elif child is Button:
             _style_button(child as Button)
@@ -93,17 +86,72 @@ static func _style_button(button: Button) -> void:
         button.expand_icon = false
         button.add_theme_constant_override("h_separation",8)
 
-static func rarity_style(rarity: String) -> StyleBoxFlat:
+static func _glass_panel_style() -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
     style.bg_color = PANEL_COLOR
-    var color := Color("#9bb0bd")
-    match rarity.to_lower():
-        "common": color = Color("#9bb0bd")
-        "rare": color = Color("#35a7e8")
-        "epic": color = Color("#a56be8")
-        "legendary": color = Color("#f3a544")
-        "mythic": color = Color("#ed526a")
-    style.border_color = color
-    style.set_border_width_all(2)
+    style.border_color = Color(0.13, 0.55, 0.68, 0.88)
+    style.set_border_width_all(1)
     style.set_corner_radius_all(18)
+    style.content_margin_left = 14
+    style.content_margin_right = 14
+    style.content_margin_top = 12
+    style.content_margin_bottom = 12
     return style
+
+static func rarity_color(rarity: String) -> Color:
+    match rarity.to_lower():
+        "common", "обычное", "обычный": return Color("#9bb0bd")
+        "rare", "редкое", "редкий": return Color("#35a7e8")
+        "epic", "эпическое", "эпический": return Color("#a56be8")
+        "legendary", "легендарное", "легендарный": return Color("#f3a544")
+        "mythic", "мифическое", "мифический": return Color("#ed526a")
+    return Color("#9bb0bd")
+
+static func rarity_gradient_texture(rarity: String) -> GradientTexture2D:
+    var color := rarity_color(rarity)
+    var gradient := Gradient.new()
+    gradient.set_color(0, Color(0.025, 0.045, 0.068, 0.98))
+    gradient.set_color(1, color.darkened(0.38))
+    gradient.add_point(0.72, color.darkened(0.12))
+    gradient.add_point(0.9, color.lightened(0.28))
+    gradient.add_point(0.97, color)
+    var texture := GradientTexture2D.new()
+    texture.gradient = gradient
+    texture.width = 256
+    texture.height = 256
+    texture.fill = GradientTexture2D.FILL_RADIAL
+    texture.fill_from = Vector2(0.5, 0.5)
+    texture.fill_to = Vector2(0.5, 0.02)
+    texture.repeat = GradientTexture2D.REPEAT_NONE
+    return texture
+
+static func rarity_style(rarity: String) -> StyleBoxTexture:
+    var style := StyleBoxTexture.new()
+    style.texture = rarity_gradient_texture(rarity)
+    style.texture_margin_left = 7.0
+    style.texture_margin_top = 7.0
+    style.texture_margin_right = 7.0
+    style.texture_margin_bottom = 7.0
+    style.draw_center = true
+    style.modulate_color = Color(1.0, 1.0, 1.0, 0.96)
+    style.content_margin_left = 14.0
+    style.content_margin_right = 14.0
+    style.content_margin_top = 12.0
+    style.content_margin_bottom = 12.0
+    return style
+
+static func apply_rarity_card(card: Control, rarity: String) -> void:
+    if not is_instance_valid(card):
+        return
+    card.set_meta("rarity", rarity.to_lower())
+    if card is PanelContainer or card is Panel:
+        card.add_theme_stylebox_override("panel", rarity_style(rarity))
+
+static func _rarity_for(node: Node) -> String:
+    if node.has_meta("rarity"):
+        return str(node.get_meta("rarity"))
+    var key := str(node.name).to_lower()
+    for rarity in ["mythic", "legendary", "epic", "rare", "common"]:
+        if key.contains(rarity):
+            return rarity
+    return ""

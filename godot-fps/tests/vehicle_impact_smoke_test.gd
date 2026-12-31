@@ -22,8 +22,8 @@ func _run() -> void:
     await process_frame
     await physics_frame
     var windshield := vehicle.get_node_or_null("BreakableWindshield")
-    var left_headlamp := vehicle.get_node_or_null("Headlamp_-1.0")
-    var right_headlamp := vehicle.get_node_or_null("Headlamp_1.0")
+    var left_headlamp := vehicle.get_node_or_null("Headlamp_-1_0")
+    var right_headlamp := vehicle.get_node_or_null("Headlamp_1_0")
     var hood := vehicle.get_node_or_null("HoodPanel")
     if windshield == null or left_headlamp == null or right_headlamp == null or hood == null:
         var child_names: PackedStringArray = []

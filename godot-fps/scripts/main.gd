@@ -341,6 +341,8 @@ func _connect_cloud(provider: RefCounted) -> void:
 
 func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: BlackTidePlayer) -> void:
     var won := winner == "blue"
+    if is_instance_valid(multiplayer_client):
+        multiplayer_client.call("publish","finish",{"winner":winner,"state":{"rounds_a":_rounds_a,"rounds_b":_rounds_b}})
     var progression_node := get_node_or_null("ProgressionSystem")
     if progression_node:
         progression_node.award_match(match_kills,won)

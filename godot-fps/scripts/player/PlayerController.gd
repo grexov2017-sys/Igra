@@ -232,3 +232,13 @@ func set_equipment(mask_id: String, glove_id: String, outfit_id: String = "tacti
     set_meta("equipment_accuracy_bonus",aim_bonus)
     max_health = 100.0 * (1.0 + clampf(hp_bonus/100.0,0.0,0.5))
     health = minf(health,max_health)
+
+func apply_server_damage(health_damage: float, armor_damage: float = 0.0) -> void:
+    if is_eliminated:
+        return
+    armor = maxf(0.0,armor-maxf(0.0,armor_damage))
+    health = maxf(0.0,health-maxf(0.0,health_damage))
+    out_of_combat = 0.0
+    if health <= 0.0:
+        is_eliminated = true
+        eliminated.emit(self)

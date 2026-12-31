@@ -12,6 +12,7 @@ const PerformanceGuard = preload("res://scripts/core/MobilePerformanceGuard.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const PerformanceMonitor = preload("res://scripts/core/MobilePerformanceMonitor.gd")
+const Ragdoll = preload("res://scripts/player/RagdollController.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -45,6 +46,12 @@ func _run() -> void:
     var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0) if skinned_mesh and skinned_mesh.mesh else []
     if skeleton == null or skeleton.get_bone_count() < 18 or skinned_mesh == null or mesh_arrays.is_empty() or mesh_arrays[Mesh.ARRAY_BONES].is_empty() or mesh_arrays[Mesh.ARRAY_WEIGHTS].is_empty():
         push_error("Operator weighted skin mesh / skeleton data is incomplete")
+        quit(1)
+        return
+    var ragdoll := Ragdoll.new()
+    root.add_child(ragdoll)
+    if not ragdoll.setup(skeleton) or ragdoll.physical_bones.size() < 17:
+        push_error("Physical ragdoll did not build from the operator skeleton")
         quit(1)
         return
     for archetype in range(4):
@@ -140,5 +147,6 @@ func _run() -> void:
     operator.free()
     weapon.free()
     fx.queue_free()
+    ragdoll.queue_free()
     print("BLACK TIDE ORIGINAL ART PIPELINE TESTS PASSED")
     quit(0)

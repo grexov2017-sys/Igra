@@ -41,6 +41,7 @@ func _run() -> void:
         quit(1)
         return
     var operator := RigBuilder.build_operator(2)
+    root.add_child(operator)
     var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
     var skinned_mesh := operator.find_child("DeformingOperatorMesh", true, false) as MeshInstance3D
     var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0) if skinned_mesh and skinned_mesh.mesh else []

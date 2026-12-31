@@ -173,7 +173,7 @@ static func _rarity_in_descendants(node: Node) -> String:
         if child.has_meta("rarity"):
             return str(child.get_meta("rarity"))
         if child is Label or child is Button:
-            var content := (child as Control).get("text").to_lower()
+            var content: String = str((child as Control).get("text")).to_lower()
             if content.contains("миф") or content.contains("myth"):
                 return "mythic"
             if content.contains("легенд") or content.contains("legend"):

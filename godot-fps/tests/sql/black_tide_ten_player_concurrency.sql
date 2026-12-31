@@ -57,34 +57,20 @@ BEGIN
 
   FOR v_user IN SELECT user_id FROM bt_load_test_users LOOP
     v_job_name:=v_prefix||substr(replace(v_user::text,'-',''),1,8);
-    v_command:=format($fmt$
-      DO $player_tick$
-      DECLARE
-        v_user uuid := %L::uuid;
-        v_match uuid := %L::uuid;
-        v_position jsonb;
-        v_sequence bigint;
-        v_result jsonb;
-      BEGIN
-        PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
-        PERFORM set_config('request.jwt.claim.role','authenticated',true);
-        SELECT position INTO v_position
-        FROM public.black_tide_match_players
-        WHERE match_id=v_match AND user_id=v_user;
-        IF NOT FOUND THEN RAISE EXCEPTION 'load_test_player_not_joined'; END IF;
-        SELECT coalesce(max(client_seq),0) INTO v_sequence
-        FROM public.black_tide_match_commands
-        WHERE match_id=v_match AND user_id=v_user;
-        v_result:=public.bt_match_command(
-          v_match,gen_random_uuid(),v_sequence+1,
-          jsonb_build_object('kind','position','player_id',v_user::text,'position',v_position,'rotation','[0,0,0]'::jsonb)
-        );
-        IF coalesce((v_result->>'ok')::boolean,false) IS NOT TRUE THEN
-          RAISE EXCEPTION 'load_test_command_rejected: %',v_result;
-        END IF;
-      END;
-      $player_tick$;
-    $fmt$,v_user,v_match);
+    v_command:=
+      'DO $player_tick$ DECLARE '||
+      'v_user uuid := '||quote_literal(v_user::text)||'::uuid; '||
+      'v_match uuid := '||quote_literal(v_match::text)||'::uuid; '||
+      'v_position jsonb; v_sequence bigint; v_result jsonb; '||
+      'BEGIN '||
+      'PERFORM set_config(''request.jwt.claim.sub'',v_user::text,true); '||
+      'PERFORM set_config(''request.jwt.claim.role'',''authenticated'',true); '||
+      'SELECT position INTO v_position FROM public.black_tide_match_players WHERE match_id=v_match AND user_id=v_user; '||
+      'IF NOT FOUND THEN RAISE EXCEPTION ''load_test_player_not_joined''; END IF; '||
+      'SELECT coalesce(max(client_seq),0) INTO v_sequence FROM public.black_tide_match_commands WHERE match_id=v_match AND user_id=v_user; '||
+      'v_result:=public.bt_match_command(v_match,gen_random_uuid(),v_sequence+1,jsonb_build_object(''kind'',''position'',''player_id'',v_user::text,''position'',v_position,''rotation'',''[0,0,0]''::jsonb)); '||
+      'IF coalesce((v_result->>''ok'')::boolean,false) IS NOT TRUE THEN RAISE EXCEPTION ''load_test_command_rejected: %'',v_result; END IF; '||
+      'END; $player_tick$;';
     PERFORM cron.schedule(v_job_name,'1 second',v_command);
   END LOOP;
 

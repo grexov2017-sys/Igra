@@ -45,6 +45,7 @@ func build(id: String) -> void:
     _second_floor(Vector3(34,0,-35),theme)
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
+    _combat_details(theme)
 func _environment(theme: Dictionary) -> void:
     var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
     if world == null:
@@ -263,3 +264,54 @@ func _prop_cylinder(label: String, at: Vector3, radius: float, height: float, co
     node.material_override = mat
     node.position = at
     add_child(node)
+
+func _combat_details(theme: Dictionary) -> void:
+    for sector in [["A",Vector3(-55,0,0)],["B",Vector3(55,0,0)]]:
+        var label := str(sector[0])
+        var center: Vector3 = sector[1]
+        for index in range(7):
+            var angle := TAU*float(index)/7.0
+            var radius := 7.0+rng.randf_range(-1.0,2.0)
+            var cover_at := center+Vector3(cos(angle)*radius,1.0,sin(angle)*radius)
+            var cover_size := Vector3(rng.randf_range(2.0,4.2),rng.randf_range(1.3,2.2),rng.randf_range(1.4,2.5))
+            _box("Sector_%s_Cover_%02d" % [label,index],cover_at,cover_size,theme.wall.darkened(rng.randf_range(0.08,0.28)),true)
+        for side in [-1.0,1.0]:
+            _box("Sector_%s_Sandbag_%s" % [label,str(side)],center+Vector3(side*12.0,0.7,side*3.0),Vector3(5.5,1.4,2.0),theme.ground.darkened(0.16),true)
+        var beacon := OmniLight3D.new()
+        beacon.name = "Sector_%s_Floodlight" % label
+        beacon.position = center+Vector3(0,7,0)
+        beacon.light_color = theme.accent
+        beacon.light_energy = 1.6
+        beacon.omni_range = 24.0
+        beacon.shadow_enabled = false
+        add_child(beacon)
+        var dust := GPUParticles3D.new()
+        dust.name = "Sector_%s_Atmosphere" % label
+        dust.amount = 22
+        dust.lifetime = 4.5
+        dust.emitting = true
+        dust.visibility_aabb = AABB(Vector3(-12,-2,-12),Vector3(24,12,24))
+        var particle_material := ParticleProcessMaterial.new()
+        particle_material.direction = Vector3(0.15,0.25,0.0)
+        particle_material.spread = 55.0
+        particle_material.initial_velocity_min = 0.12
+        particle_material.initial_velocity_max = 0.55
+        particle_material.gravity = Vector3(0,0.025,0)
+        particle_material.scale_min = 0.035
+        particle_material.scale_max = 0.09
+        particle_material.color = Color(theme.accent.r,theme.accent.g,theme.accent.b,0.28)
+        dust.process_material = particle_material
+        var particle_mesh := SphereMesh.new()
+        particle_mesh.radius = 0.12
+        particle_mesh.height = 0.24
+        dust.draw_pass_1 = particle_mesh
+        dust.position = center+Vector3(0,0.5,0)
+        add_child(dust)
+    for index in range(4):
+        var lamp := OmniLight3D.new()
+        lamp.name = "Arena_Perimeter_Light_%d" % index
+        lamp.position = Vector3(-82.0+float(index%2)*164.0,9.0,-72.0+float(index/2)*144.0)
+        lamp.light_color = theme.accent.lightened(0.15)
+        lamp.light_energy = 1.15
+        lamp.omni_range = 26.0
+        add_child(lamp)

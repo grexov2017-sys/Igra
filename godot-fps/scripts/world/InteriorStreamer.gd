@@ -11,7 +11,11 @@ var _player: Node3D
 func register_building(building: Node3D, footprint: PackedVector2Array, height: float, props: Dictionary) -> void:
     if not is_instance_valid(building):
         return
-    _records.append({"building":building,"footprint":footprint.duplicate(),"height":height,"props":props.duplicate(true),"interior":null,"active":false})
+    var center := Vector2.ZERO
+    for point in footprint:
+        center += point
+    center /= float(maxi(1,footprint.size()))
+    _records.append({"building":building,"center":Vector3(center.x,0.0,center.y),"footprint":footprint.duplicate(),"height":height,"props":props.duplicate(true),"interior":null,"active":false})
 
 func _process(delta: float) -> void:
     _elapsed += delta
@@ -30,7 +34,7 @@ func _process(delta: float) -> void:
         var building := record.building as Node3D
         if not is_instance_valid(building):
             continue
-        var distance := building.global_position.distance_to(_player.global_position)
+        var distance := (record.center as Vector3).distance_to(_player.global_position)
         var should_activate := distance <= activation_distance
         if should_activate and not bool(record.active):
             var interior := record.interior as Node3D
@@ -50,6 +54,8 @@ func _set_interior_active(interior: Node3D, enabled: bool) -> void:
     interior.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
     for item in interior.find_children("*", "CollisionShape3D", true, false):
         (item as CollisionShape3D).disabled = not enabled
+    for mesh_item in interior.find_children("*", "GeometryInstance3D", true, false):
+        (mesh_item as GeometryInstance3D).visibility_range_end = activation_distance
 
 func registered_count() -> int:
     return _records.size()

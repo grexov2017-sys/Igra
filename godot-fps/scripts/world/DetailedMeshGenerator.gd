@@ -245,6 +245,26 @@ static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
         var detail := beveled_block(Vector3(0.025,0.025,0.045),steel,0.004)
         detail.position = Vector3(0.1,0.04,-0.1-float(detail_index)*0.12)
         root.add_child(detail)
+    if posmod(weapon_seed, 3) == 0:
+        var suppressor := _cylinder(root, Vector3(0,-0.005,-0.66-barrel_length*0.68), 0.045, 0.22, polymer, 24)
+        suppressor.rotation.x = PI/2
+    elif posmod(weapon_seed, 3) == 1:
+        var laser_body := beveled_block(Vector3(0.055,0.055,0.12), steel, 0.008)
+        laser_body.position = Vector3(0.12,-0.015,-0.48)
+        root.add_child(laser_body)
+        var laser_lens := _sphere(root, Vector3(0.12,-0.015,-0.55), 0.022, 0.022, glass)
+    else:
+        var side_rail := beveled_block(Vector3(0.018,0.035,0.36), steel, 0.003)
+        side_rail.position = Vector3(-0.09,0.015,-0.4)
+        root.add_child(side_rail)
+    if posmod(weapon_seed >> 4, 2) == 0 and not pistol:
+        var foregrip := beveled_block(Vector3(0.07,0.18,0.09), polymer, 0.012)
+        foregrip.position = Vector3(0,-0.18,-0.38)
+        root.add_child(foregrip)
+    if posmod(weapon_seed >> 7, 2) == 1 and not long_barrel:
+        var stock_pad := beveled_block(Vector3(0.16,0.12,0.07), polymer, 0.018)
+        stock_pad.position = Vector3(0,0.0,0.68)
+        root.add_child(stock_pad)
     root.set_meta("weapon_id",str(data.get("id","")))
     root.set_meta("weapon_category",category)
     root.set_meta("procedural_variant",posmod(weapon_seed,24))

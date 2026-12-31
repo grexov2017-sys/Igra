@@ -101,6 +101,11 @@ jobs:
           done
       - name: Configure headless Godot Android signing
         shell: bash
+        env:
+          BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+          BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS }}
+          BLACK_TIDE_ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.BLACK_TIDE_ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           keytool -genkeypair -v -keystore /tmp/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=BLACK TIDE,C=US" -keyalg RSA -keysize 2048 -validity 10000
@@ -118,6 +123,28 @@ jobs:
           cp "$HOME/.config/godot/editor_settings-4.4.tres" "$HOME/.config/godot/editor_settings-4.tres"
           sudo cp "$HOME/.config/godot/editor_settings-4.4.tres" /root/.config/godot/editor_settings-4.4.tres
           sudo cp "$HOME/.config/godot/editor_settings-4.tres" /root/.config/godot/editor_settings-4.tres
+          if [[ -n "$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_BASE64" && -n "$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_PASSWORD" && -n "$BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS" && -n "$BLACK_TIDE_ANDROID_RELEASE_KEY_PASSWORD" ]]; then
+            printf '%s' "$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > /tmp/black-tide-release.keystore
+            chmod 600 /tmp/black-tide-release.keystore
+            keytool -list -keystore /tmp/black-tide-release.keystore -storepass "$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_PASSWORD" -alias "$BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS" >/dev/null
+            cat >> "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          export/android/release_keystore = "/tmp/black-tide-release.keystore"
+          export/android/release_keystore_user = "$BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS"
+          export/android/release_keystore_pass = "$BLACK_TIDE_ANDROID_RELEASE_KEY_PASSWORD"
+          EOF
+            cp "$HOME/.config/godot/editor_settings-4.4.tres" "$HOME/.config/godot/editor_settings-4.tres"
+            sudo cp "$HOME/.config/godot/editor_settings-4.4.tres" /root/.config/godot/editor_settings-4.4.tres
+            sudo cp "$HOME/.config/godot/editor_settings-4.tres" /root/.config/godot/editor_settings-4.tres
+            echo "BLACK_TIDE_RELEASE_SIGNING=1" >> "$GITHUB_ENV"
+            echo "BLACK TIDE release signing configured"
+          else
+            if [[ -n "$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_BASE64$BLACK_TIDE_ANDROID_RELEASE_KEYSTORE_PASSWORD$BLACK_TIDE_ANDROID_RELEASE_KEY_ALIAS$BLACK_TIDE_ANDROID_RELEASE_KEY_PASSWORD" ]]; then
+              echo "Release signing secrets are incomplete" >&2
+              exit 1
+            fi
+            echo "BLACK_TIDE_RELEASE_SIGNING=0" >> "$GITHUB_ENV"
+            echo "BLACK TIDE debug signing configured; release keystore secrets are not present"
+          fi
           mkdir -p godot-fps/build
           test -s /tmp/debug.keystore
       - name: Generate BLACK TIDE 512x512 RGBA launcher icon
@@ -327,11 +354,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p godot-fps/build/web
-          godot --headless --verbose --path godot-fps --export-debug "Android_RuStore" build/BLACK-TIDE.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-rustore.log"
-          BLACK_TIDE_GOOGLE_PLAY_BILLING=1 godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab 2>&1 | tee "$RUNNER_TEMP/godot-export-play-aab.log"
-          BLACK_TIDE_GOOGLE_PLAY_BILLING=1 godot --headless --verbose --path godot-fps --export-debug "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-play-apk.log"
-          godot --headless --verbose --path godot-fps --export-debug "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-appgallery.log"
-          godot --headless --verbose --path godot-fps --export-debug "Android_GalaxyStore" build/BLACK-TIDE-GalaxyStore.apk 2>&1 | tee "$RUNNER_TEMP/godot-export-galaxystore.log"
+          export_android() {
+            local preset="$1" output="$2" log="$3" billing="${4:-0}" export_flag="--export-debug"
+            if [[ "${BLACK_TIDE_RELEASE_SIGNING:-0}" == "1" ]]; then export_flag="--export-release"; fi
+            if [[ "$billing" == "1" ]]; then
+              BLACK_TIDE_GOOGLE_PLAY_BILLING=1 godot --headless --verbose --path godot-fps "$export_flag" "$preset" "$output" 2>&1 | tee "$log"
+            else
+              godot --headless --verbose --path godot-fps "$export_flag" "$preset" "$output" 2>&1 | tee "$log"
+            fi
+          }
+          export_android "Android_RuStore" build/BLACK-TIDE.apk "$RUNNER_TEMP/godot-export-rustore.log"
+          export_android "Android_GooglePlay" build/BLACK-TIDE-GooglePlay.aab "$RUNNER_TEMP/godot-export-play-aab.log" 1
+          export_android "Android_GooglePlay_APK" build/BLACK-TIDE-GooglePlay.apk "$RUNNER_TEMP/godot-export-play-apk.log" 1
+          export_android "Android_AppGallery" build/BLACK-TIDE-AppGallery.apk "$RUNNER_TEMP/godot-export-appgallery.log"
+          export_android "Android_GalaxyStore" build/BLACK-TIDE-GalaxyStore.apk "$RUNNER_TEMP/godot-export-galaxystore.log"
           godot --headless --verbose --path godot-fps --export-debug "Web" build/web/index.html 2>&1 | tee "$RUNNER_TEMP/godot-export-web.log"
           for log in "$RUNNER_TEMP"/godot-export-*.log; do
             if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR: Cannot export" "$log"; then

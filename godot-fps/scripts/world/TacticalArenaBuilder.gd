@@ -1,6 +1,7 @@
 extends Node3D
 class_name BlackTideTacticalArenaBuilder
 const Catalog = preload("res://scripts/world/MapCatalog.gd")
+const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const THEMES = {
  "wet_industrial":{"ground":Color("#26383d"),"wall":Color("#53636a"),"accent":Color("#e4a344"),"sky":Color("#526a78")},
  "hot_desert":{"ground":Color("#a77a4b"),"wall":Color("#b88d5b"),"accent":Color("#e8c66b"),"sky":Color("#e5a65f")},
@@ -112,9 +113,21 @@ func _site(letter: String, at: Vector3, theme: Dictionary) -> void:
     label.modulate = Color.WHITE
     add_child(label)
 func _cover_cluster(at: Vector3, theme: Dictionary) -> void:
-    for i in range(8):
-        var side := -1.0 if i%2==0 else 1.0
-        _box("Cover_"+str(i),at+Vector3(side*float(5+(i/2)*4),1.0,float((i%3)*5-5)),Vector3(4.5,2.0,2.2),theme.wall.darkened(0.2),true)
+    for i in range(6):
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var cover := PropKit.build_cover_wall(3.8 if i % 3 == 0 else 3.2, 1.35 + float(i % 2) * 0.18, i)
+        cover.name = "AuthoredCover_%s_%02d" % [str(at.x), i]
+        cover.position = at + Vector3(side * float(5 + (i / 2) * 4), 0.0, float((i % 3) * 5 - 5))
+        cover.rotation.y = deg_to_rad(90.0 if i % 2 == 0 else 0.0)
+        add_child(cover)
+    var console := PropKit.build_interior_console()
+    console.name = "TacticalConsole_%s" % str(at.x)
+    console.position = at + Vector3(0, 0, 9.0)
+    add_child(console)
+    var pipe := PropKit.build_pipe_run(3.4, 0.075)
+    pipe.name = "ServicePipe_%s" % str(at.x)
+    pipe.position = at + Vector3(-8.0, 2.4, 6.0)
+    add_child(pipe)
 func _second_floor(at: Vector3, theme: Dictionary) -> void:
     _box("OverlookBuilding",at+Vector3(0,5,0),Vector3(24,10,18),theme.wall,true)
     _box("OverlookDeck",at+Vector3(0,10,0),Vector3(27,0.7,21),theme.accent.darkened(0.35),true)

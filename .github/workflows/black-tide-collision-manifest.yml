@@ -12,15 +12,13 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.4.1
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Export collision AABBs from actual Godot map scenes
         env:
-          BLACK_TIDE_COLLISION_MANIFEST_OUTPUT: res://server/map_collision_manifest.json
         run: |
-          godot --headless --path godot-fps --script res://server/export_map_collision_manifest.gd
+          docker run --rm -e BLACK_TIDE_COLLISION_MANIFEST_OUTPUT=res://server/map_collision_manifest.json -v "$GITHUB_WORKSPACE:/project" -w /project barichello/godot-ci:4.4.1 godot --headless --path godot-fps --script res://server/export_map_collision_manifest.gd
           test -s godot-fps/server/map_collision_manifest.json
       - name: Commit generated server collision manifest to the working branch
         run: |

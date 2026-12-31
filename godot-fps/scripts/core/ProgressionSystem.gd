@@ -65,6 +65,9 @@ func record_event(kind: String,amount: int=1) -> void:
                 contract_completed.emit(str(contract.id))
     _save()
 func claim_contract(contract_id: String) -> bool:
+    var cloud_state := get_node_or_null("/root/BlackTideGameState")
+    if cloud_state != null and not str(cloud_state.get("cloud_token")).is_empty():
+        return false
     for contract in CONTRACTS:
         if contract.id == contract_id and int(contract_progress[contract_id]) >= int(contract.target) and not claimed.has(contract_id):
             claimed.append(contract_id)

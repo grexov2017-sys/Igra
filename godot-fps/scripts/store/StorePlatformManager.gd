@@ -92,7 +92,7 @@ func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
 func restore_purchases() -> Dictionary:
     if adapter == null or not adapter.has_method("restore_purchases"):
         return {"ok":false,"purchases":[],"reason":"provider_unavailable"}
-    var result: Variant = adapter.call("restore_purchases")
+    var result: Variant = await adapter.call("restore_purchases")
     return result if result is Dictionary else {"ok":false,"purchases":[]}
 
 func capability_report() -> Dictionary:

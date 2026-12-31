@@ -6,7 +6,14 @@ func build(map_id: String) -> void:
     rng.seed=hash(map_id)
     var palette: Array=COLORS.get(map_id,COLORS.shlyuz)
     if map_id=="shlyuz":
-        _box("ShlyuzGround",Vector3(0,-1.0,0),Vector3(2400,2,2100),Color(0.22,0.27,0.23),true)
+        # Compact playable fallback for when the detailed OSM snapshot is absent.
+        # The previous branch returned after creating a kilometre-scale empty slab.
+        _box("ShlyuzGround",Vector3(0,-0.6,0),Vector3(220,1,220),palette[0],true)
+        _build_shlyuz(palette)
+        for i in range(12):
+            var x := -90.0 + float(i % 4) * 60.0
+            var z := -72.0 + float(i / 4) * 48.0
+            _box("ShlyuzStreetMarking_%02d" % i,Vector3(x,0.015,z),Vector3(2.2,0.025,7.0),Color("#d5c9a0"),false)
         return
     _box("Ground",Vector3(0,-0.6,0),Vector3(220,1,220),palette[0],true)
     for z in range(5):

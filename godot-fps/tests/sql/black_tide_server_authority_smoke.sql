@@ -21,6 +21,9 @@ DECLARE
   v_first_position jsonb;
   v_second_position jsonb;
   v_player_collision_clear boolean;
+  v_blocked_move jsonb;
+  v_player_overlap_move jsonb;
+  v_next_seq bigint;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   SELECT id,'authenticated','authenticated','bt-rpc-'||i||'@example.invalid','',clock_timestamp(),
@@ -67,6 +70,33 @@ BEGIN
   IF NOT private.bt_capsule_path_clear('harbor','[-60,2,-35]'::jsonb,'[-50,2,-35]'::jsonb,0.42,1.8) THEN
     RAISE EXCEPTION 'Clear harbor corridor was incorrectly blocked';
   END IF;
+
+  UPDATE public.black_tide_match_players
+  SET position='[-30,2,-83]'::jsonb,position_initialized=true,last_event_at=clock_timestamp()-interval '1 second'
+  WHERE match_id=v_match_id AND user_id=v_ids[1];
+  PERFORM set_config('request.jwt.claim.sub',v_ids[1]::text,true);
+  SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
+  FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
+  v_blocked_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
+    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[0,2,-83]'::jsonb,'rotation','[0,0,0]'::jsonb));
+  IF coalesce((v_blocked_move->>'ok')::boolean,true) THEN
+    RAISE EXCEPTION 'Server accepted player movement through static harbor geometry: %',v_blocked_move;
+  END IF;
+
+  UPDATE public.black_tide_match_players
+  SET position='[-60,2,-35]'::jsonb,position_initialized=true,last_event_at=clock_timestamp()-interval '1 second'
+  WHERE match_id=v_match_id AND user_id=v_ids[1];
+  UPDATE public.black_tide_match_players
+  SET position='[-50,2,-35]'::jsonb,position_initialized=true
+  WHERE match_id=v_match_id AND user_id=v_ids[2];
+  SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
+  FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
+  v_player_overlap_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
+    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-50,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
+  IF coalesce((v_player_overlap_move->>'ok')::boolean,true) THEN
+    RAISE EXCEPTION 'Server accepted movement into another player's capsule: %',v_player_overlap_move;
+  END IF;
+
   IF EXISTS(SELECT 1 FROM public.black_tide_match_players p WHERE p.match_id=v_match_id
     AND NOT private.bt_capsule_path_clear('harbor',p.position,p.position,0.42,1.8)) THEN
     RAISE EXCEPTION 'A player was placed inside static map geometry';

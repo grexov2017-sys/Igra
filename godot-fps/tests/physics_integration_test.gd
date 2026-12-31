@@ -142,16 +142,27 @@ func _test_shlyuz_interior_streaming() -> bool:
     return true
 
 func _street_midpoint(features: Array, street_name: String, builder: Variant) -> Vector3:
+    var best_distance := INF
+    var best_point := Vector3(INF, INF, INF)
     for feature in features:
         var props: Dictionary = feature.get("properties", {})
         if str(props.get("name", "")) != street_name or not props.has("highway"):
             continue
         var geometry: Dictionary = feature.get("geometry", {})
         var coordinates: Array = geometry.get("coordinates", [])
-        if geometry.get("type", "") == "LineString" and not coordinates.is_empty():
-            var point: Array = coordinates[int(coordinates.size() / 2)]
-            return builder.gps_to_world(float(point[0]), float(point[1]))
-    return Vector3(INF, INF, INF)
+        var candidates: Array = []
+        if geometry.get("type", "") == "Point":
+            candidates.append(coordinates)
+        elif geometry.get("type", "") == "LineString":
+            candidates = coordinates
+        for gps_point in candidates:
+            var candidate: Vector3 = builder.gps_to_world(float(gps_point[0]), float(gps_point[1]))
+            var nearest := _nearest_building_center(features, candidate, builder)
+            var distance := nearest.distance_to(candidate)
+            if distance < best_distance:
+                best_distance = distance
+                best_point = candidate
+    return best_point
 
 func _nearest_building_center(features: Array, road_point: Vector3, builder: Variant) -> Vector3:
     var best := INF

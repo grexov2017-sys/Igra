@@ -129,6 +129,7 @@ func _queue_google_consumption(purchase_token: String) -> void:
 func _retry_pending_google_consumption() -> void:
     if platform != Platform.GOOGLE_PLAY or adapter == null or not adapter.has_method("consume_verified_purchase"):
         return
+    await get_tree().create_timer(3.0).timeout
     var remaining: Array[String] = []
     for token in pending_google_consumption:
         var result: Dictionary = await adapter.call("consume_verified_purchase",token)
@@ -162,21 +163,11 @@ func verify_purchase(purchase: Dictionary) -> Dictionary:
     if parsed is Dictionary and bool(parsed.get("verified",false)):
         if platform == Platform.GOOGLE_PLAY:
             var purchase_token := str(purchase.get("purchase_token",""))
-            if purchase_token.is_empty():
-                parsed["consumed"] = false
-                parsed["consume_retry_required"] = true
-                parsed["consume_reason"] = "google_purchase_token_missing"
-            elif adapter != null and adapter.has_method("consume_verified_purchase"):
-                var consume_result: Dictionary = await adapter.call("consume_verified_purchase",purchase_token)
-                parsed["consumed"] = bool(consume_result.get("ok",false))
-                if not bool(parsed["consumed"]):
-                    _queue_google_consumption(purchase_token)
-                    parsed["consume_retry_required"] = true
-                    parsed["consume_reason"] = str(consume_result.get("reason","consume_failed"))
-            else:
+            if not bool(parsed.get("acknowledged",false)) and not purchase_token.is_empty():
                 _queue_google_consumption(purchase_token)
-                parsed["consumed"] = false
                 parsed["consume_retry_required"] = true
-                parsed["consume_reason"] = "google_consume_adapter_unavailable"
+                parsed["consume_reason"] = "server_consume_failed"
+            else:
+                parsed["consumed"] = bool(parsed.get("acknowledged",false))
         return parsed
     return {"ok":false,"verified":false,"reason":"receipt_not_verified"}

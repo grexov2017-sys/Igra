@@ -32,7 +32,7 @@ func _ready() -> void:
     _build_wheels()
     MeshGen.decorate_vehicle(self,vehicle_type)
     contact_monitor = true
-    max_contacts_reported = 16
+    max_contacts_reported = 8
     body_entered.connect(_on_collision_body_entered)
     _build_damageable_parts()
 func _build_body() -> void:

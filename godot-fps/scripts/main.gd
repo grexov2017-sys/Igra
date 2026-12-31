@@ -295,6 +295,7 @@ func _environment() -> void:
     sun.rotation_degrees=Vector3(-48,-32,0)
     sun.light_energy=1.25
     sun.shadow_enabled=true
+    sun.add_to_group("adaptive_shadow")
     sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     sun.directional_shadow_blend_splits=true
     sun.directional_shadow_max_distance=180.0

@@ -35,6 +35,17 @@ func _run() -> void:
         push_error("BLACK TIDE rarity gradient frame is incomplete")
         quit(1)
         return
+    var inferred_card := PanelContainer.new()
+    var inferred_label := Label.new()
+    inferred_label.text = "Легендарная награда"
+    inferred_card.add_child(inferred_label)
+    root_control.add_child(inferred_card)
+    ThemeHelper.apply_to_screen(root_control)
+    var inferred_style := inferred_card.get_theme_stylebox("panel") as StyleBoxTexture
+    if inferred_style == null or not inferred_style.texture is GradientTexture2D:
+        push_error("Rarity gradient was not inferred from an item card label")
+        quit(1)
+        return
     var rarity_names := ["Обычное", "Редкое", "Эпическое", "Легендарное", "Мифическое"]
     var rarity_colors: Array[Color] = []
     for rarity_name in rarity_names:

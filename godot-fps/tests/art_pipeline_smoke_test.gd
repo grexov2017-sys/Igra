@@ -46,6 +46,13 @@ func _run() -> void:
         push_error("Operator weighted skin mesh / skeleton data is incomplete")
         quit(1)
         return
+    for archetype in range(4):
+        var variant_operator := RigBuilder.build_operator(archetype)
+        if not bool(variant_operator.get_meta("skinned_mesh", false)):
+            push_error("A playable operator archetype is missing weighted skinning")
+            quit(1)
+            return
+        variant_operator.free()
     var weapon_data: Dictionary = WeaponCatalog.all()[0]
     var weapon := WeaponBuilder.build(weapon_data, 3)
     if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette"):
@@ -59,8 +66,8 @@ func _run() -> void:
     fx.spawn_muzzle(Vector3(0, 1, 0))
     fx.spawn_destruction(Vector3(1, 0, 0), Vector3.ONE)
     await process_frame
-    if fx.get_child_count() < 4:
-        push_error("Combat FX pipeline did not create effect nodes")
+    if fx.get_child_count() < 6 or fx.find_child("PersistentBulletMark", true, false) == null or fx.find_child("SpentBrassCasing", true, false) == null:
+        push_error("Combat FX pipeline did not create persistent impact and casing effects")
         quit(1)
         return
     var interior := Interiors.new()

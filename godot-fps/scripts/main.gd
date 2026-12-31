@@ -509,6 +509,10 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 var replica: BlackTideRemoteGrenadeReplica = remote_grenades[grenade_id]
                 replica.apply_detonation(grenade_position)
                 remote_grenades.erase(grenade_id)
+    elif source_kind == "destructible":
+        var destructible_system := get_node_or_null("DestructibleSystem")
+        if destructible_system and destructible_system.has_method("apply_authoritative_state"):
+            destructible_system.apply_authoritative_state(str(source_event.get("object_id","")),float(result.get("hp",0.0)),bool(result.get("destroyed",false)),int(result.get("revision",0)),str(result.get("source","bullet")))
     elif source_kind == "hit":
         var target_id := str(source_event.get("target_id",""))
         if target_id == local_uid:

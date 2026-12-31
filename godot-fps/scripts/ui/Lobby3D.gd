@@ -1,34 +1,48 @@
 extends CanvasLayer
 class_name BlackTideLobby
+
 signal section_selected(section: String)
+
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
 const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
-const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+
+const INK := Color("#07111b")
+const PANEL := Color("#0b1b29")
+const PANEL_LIGHT := Color("#122a3a")
+const CYAN := Color("#25c7d9")
+const AMBER := Color("#f3a544")
+const WHITE := Color("#edf5f7")
+const MUTED := Color("#9bb0bd")
+
 var masks: Array[Dictionary] = []
 var gloves: Array[Dictionary] = []
 var weapons: Array[Dictionary] = []
+var outfits: Array[Dictionary] = []
+var vests: Array[Dictionary] = []
 var mask_index := 0
 var glove_index := 0
 var weapon_index := 0
 var vest_index := 0
 var outfit_index := 0
-var outfits: Array[Dictionary] = []
-var vests: Array[Dictionary] = []
 var viewport: SubViewport
 var operator: Node3D
 var customizer: Node3D
 var lobby_weapon: Node3D
 var dragging := false
 var last_pointer := Vector2.ZERO
-var yaw := 0.0
+var yaw := PI
 var info: Label
+var wallet_label: Label
+var map_picker: OptionButton
+var mode_picker: OptionButton
 var selected_map_id := "shlyuz"
 var selected_mode := "demolition"
+var more_dialog: AcceptDialog
 
 func _ready() -> void:
     layer = 80
@@ -40,239 +54,516 @@ func _ready() -> void:
     _build_scene()
     _build_ui()
     _refresh_loadout()
+    _refresh_wallet()
+    print("BLACK TIDE CINEMATIC LOBBY READY")
+
+func _process(_delta: float) -> void:
+    _refresh_wallet()
 
 func _build_scene() -> void:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
+
     var studio := SubViewportContainer.new()
     studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     studio.stretch = true
+    studio.mouse_filter = Control.MOUSE_FILTER_STOP
     root.add_child(studio)
+
     viewport = SubViewport.new()
-    viewport.size = Vector2i(1280,720)
+    viewport.size = Vector2i(1600, 900)
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     viewport.own_world_3d = true
+    viewport.msaa_3d = Viewport.MSAA_2X
     studio.add_child(viewport)
+
     var world := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.018,0.035,0.055)
+    env.background_color = Color("#07121e")
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.42,0.53,0.62)
-    env.ambient_light_energy = 0.7
+    env.ambient_light_color = Color("#71899b")
+    env.ambient_light_energy = 0.72
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.glow_enabled = true
+    env.glow_intensity = 0.28
+    env.glow_strength = 0.8
+    env.fog_enabled = true
+    env.fog_light_color = Color("#172d3a")
+    env.fog_density = 0.009
     world.environment = env
     viewport.add_child(world)
-    var room := Node3D.new()
-    viewport.add_child(room)
-    _box(room,Vector3(0,-0.2,0),Vector3(16,0.4,12),Color(0.055,0.075,0.09))
-    _box(room,Vector3(0,3,-5.8),Vector3(16,6,0.3),Color(0.08,0.12,0.15))
-    _box(room,Vector3(-7.8,3,0),Vector3(0.3,6,12),Color(0.07,0.1,0.13))
-    _box(room,Vector3(7.8,3,0),Vector3(0.3,6,12),Color(0.07,0.1,0.13))
-    for i in range(5):
-        _box(room,Vector3(-5.5+i*2.7,1.3,-4.8),Vector3(1.9,0.12,0.7),Color(0.12,0.17,0.2))
-    var light := OmniLight3D.new()
-    light.position = Vector3(0,4,0)
-    light.light_energy = 4.0
-    light.omni_range = 15
-    room.add_child(light)
-    var camera := Camera3D.new()
-    camera.position = Vector3(0,2.1,7.2)
-    camera.current = true
-    viewport.add_child(camera)
-    camera.look_at(Vector3(0,1.1,0))
+
+    var stage := Node3D.new()
+    stage.name = "BLACK_TIDE_Operator_Stage"
+    viewport.add_child(stage)
+
+    _box(stage, "StageFloor", Vector3(0, -0.18, 0), Vector3(34, 0.36, 28), Color("#101e28"), 0.82, 0.48)
+    _box(stage, "RearBulkhead", Vector3(0, 5.2, -10.5), Vector3(34, 10.4, 0.6), Color("#102433"), 0.58, 0.42)
+    _box(stage, "LeftBulkhead", Vector3(-16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#0a1a26"), 0.52, 0.46)
+    _box(stage, "RightBulkhead", Vector3(16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#0a1a26"), 0.52, 0.46)
+
+    for index in range(7):
+        var x := -13.0 + float(index) * 4.3
+        _box(stage, "RearPanel_%02d" % index, Vector3(x, 4.7, -10.12), Vector3(3.55, 8.6, 0.12), Color("#172f3e") if index % 2 == 0 else Color("#0d202d"), 0.48, 0.56)
+        _box(stage, "PanelLight_%02d" % index, Vector3(x, 8.7, -9.98), Vector3(2.4, 0.045, 0.04), CYAN if index % 2 == 0 else AMBER, 0.18, 0.3, true)
+
+    for side in [-1.0, 1.0]:
+        _box(stage, "SideColumn_%s" % str(side), Vector3(side * 13.5, 4.0, -4.5), Vector3(1.0, 8.0, 1.1), Color("#203442"), 0.62, 0.45)
+        _box(stage, "SideAccent_%s" % str(side), Vector3(side * 13.5, 4.0, -3.88), Vector3(0.075, 5.8, 0.05), AMBER if side > 0 else CYAN, 0.1, 0.35, true)
+
+    for index in range(9):
+        var x := -14.0 + float(index) * 3.5
+        _box(stage, "FloorGuide_%02d" % index, Vector3(x, 0.012, 2.0), Vector3(0.035, 0.018, 13.0), Color("#1a3b4a"), 0.35, 0.6)
+    _box(stage, "StageFrontEdge", Vector3(0, 0.04, 7.0), Vector3(24, 0.06, 0.08), CYAN, 0.2, 0.35, true)
+
+    var platform := MeshInstance3D.new()
+    platform.name = "OperatorTurntable"
+    var disc := CylinderMesh.new()
+    disc.top_radius = 2.35
+    disc.bottom_radius = 2.5
+    disc.height = 0.22
+    disc.radial_segments = 64
+    platform.mesh = disc
+    platform.position = Vector3(0, 0.02, 0)
+    var platform_mat := StandardMaterial3D.new()
+    platform_mat.albedo_color = Color("#1b303c")
+    platform_mat.metallic = 0.72
+    platform_mat.roughness = 0.3
+    platform.material_override = platform_mat
+    stage.add_child(platform)
+
+    var ring := MeshInstance3D.new()
+    ring.name = "TurntableAccent"
+    var torus := TorusMesh.new()
+    torus.inner_radius = 2.32
+    torus.outer_radius = 2.39
+    torus.rings = 48
+    torus.ring_segments = 12
+    ring.mesh = torus
+    ring.position = Vector3(0, 0.16, 0)
+    var ring_mat := StandardMaterial3D.new()
+    ring_mat.albedo_color = CYAN
+    ring_mat.emission_enabled = true
+    ring_mat.emission = CYAN
+    ring_mat.emission_energy_multiplier = 1.35
+    ring.material_override = ring_mat
+    stage.add_child(ring)
+
+    var key_light := SpotLight3D.new()
+    key_light.position = Vector3(-4.2, 8.5, 3.0)
+    key_light.light_color = Color("#d8f3ff")
+    key_light.light_energy = 7.0
+    key_light.spot_range = 22.0
+    key_light.spot_angle = 52.0
+    key_light.look_at(Vector3(0, 1.0, 0))
+    stage.add_child(key_light)
+
+    var rim_light := SpotLight3D.new()
+    rim_light.position = Vector3(4.5, 6.8, -5.0)
+    rim_light.light_color = CYAN
+    rim_light.light_energy = 8.0
+    rim_light.spot_range = 18.0
+    rim_light.spot_angle = 48.0
+    rim_light.look_at(Vector3(0, 1.3, 0))
+    stage.add_child(rim_light)
+
+    var warm_light := OmniLight3D.new()
+    warm_light.position = Vector3(8.0, 3.0, 3.0)
+    warm_light.light_color = Color("#ffb35c")
+    warm_light.light_energy = 1.8
+    warm_light.omni_range = 11.0
+    stage.add_child(warm_light)
+
+    var fill_light := DirectionalLight3D.new()
+    fill_light.rotation_degrees = Vector3(-28, -24, 0)
+    fill_light.light_color = Color("#9bbdd0")
+    fill_light.light_energy = 0.58
+    fill_light.shadow_enabled = true
+    stage.add_child(fill_light)
+
     customizer = OperatorCustomizer.new()
     customizer.name = "LobbyOperatorCustomizer"
-    customizer.position = Vector3(0,0,0)
-    room.add_child(customizer)
+    customizer.position = Vector3(0, 0.16, 0)
+    customizer.rotation.y = yaw
+    customizer.scale = Vector3.ONE * 1.12
+    stage.add_child(customizer)
     operator = customizer
+
+    var camera := Camera3D.new()
+    camera.position = Vector3(0.15, 2.55, 8.7)
+    camera.fov = 39.0
+    camera.current = true
+    viewport.add_child(camera)
+    camera.look_at(Vector3(0, 1.12, -0.05))
+
     studio.gui_input.connect(_on_studio_input)
 
-func _box(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color) -> void:
+func _box(parent: Node3D, label: String, at: Vector3, dimensions: Vector3, color: Color, roughness: float = 0.72, metallic: float = 0.2, glow: bool = false) -> void:
     var mesh_instance := MeshInstance3D.new()
+    mesh_instance.name = label
     var mesh := BoxMesh.new()
     mesh.size = dimensions
     mesh_instance.mesh = mesh
     var material := StandardMaterial3D.new()
     material.albedo_color = color
-    material.metallic = 0.28
-    material.roughness = 0.72
+    material.metallic = metallic
+    material.roughness = roughness
+    if glow:
+        material.emission_enabled = true
+        material.emission = color
+        material.emission_energy_multiplier = 1.2
     mesh_instance.material_override = material
     mesh_instance.position = at
     parent.add_child(mesh_instance)
 
 func _build_ui() -> void:
     var shade := ColorRect.new()
-    shade.color = Color(0.01,0.02,0.035,0.28)
+    shade.color = Color(0.015, 0.03, 0.05, 0.23)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(shade)
-    var header := VBoxContainer.new()
-    header.anchor_left = 0.035
-    header.anchor_top = 0.035
-    header.anchor_right = 0.55
-    header.anchor_bottom = 0.48
-    add_child(header)
+
+    var top_brand := VBoxContainer.new()
+    top_brand.anchor_left = 0.035
+    top_brand.anchor_top = 0.035
+    top_brand.anchor_right = 0.34
+    top_brand.anchor_bottom = 0.19
+    top_brand.add_theme_constant_override("separation", 0)
+    add_child(top_brand)
+
     var title := Label.new()
-    title.text = "BLACK TIDE  /  ОПЕРАТИВНАЯ БАЗА"
-    title.add_theme_font_size_override("font_size",28)
-    header.add_child(title)
+    title.text = "BLACK TIDE"
+    title.add_theme_font_size_override("font_size", 39)
+    title.add_theme_color_override("font_color", WHITE)
+    title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+    title.add_theme_constant_override("shadow_offset_x", 2)
+    title.add_theme_constant_override("shadow_offset_y", 2)
+    top_brand.add_child(title)
+
+    var subtitle := Label.new()
+    subtitle.text = "SPECIAL OPERATIONS  /  SEASON 01"
+    subtitle.add_theme_font_size_override("font_size", 12)
+    subtitle.add_theme_color_override("font_color", CYAN)
+    top_brand.add_child(subtitle)
+
+    var wallet_panel := PanelContainer.new()
+    wallet_panel.anchor_left = 0.72
+    wallet_panel.anchor_top = 0.035
+    wallet_panel.anchor_right = 0.965
+    wallet_panel.anchor_bottom = 0.13
+    wallet_panel.add_theme_stylebox_override("panel", _panel_style(PANEL, CYAN, 10))
+    add_child(wallet_panel)
+
+    var wallet_row := HBoxContainer.new()
+    wallet_row.alignment = BoxContainer.ALIGNMENT_CENTER
+    wallet_row.add_theme_constant_override("separation", 22)
+    wallet_panel.add_child(wallet_row)
+
+    wallet_label = Label.new()
+    wallet_label.text = "CREDITS  0       GOLD  0"
+    wallet_label.add_theme_font_size_override("font_size", 17)
+    wallet_label.add_theme_color_override("font_color", WHITE)
+    wallet_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    wallet_row.add_child(wallet_label)
+
+    var settings_button := _button("⚙", "SETTINGS", false)
+    settings_button.custom_minimum_size = Vector2(54, 46)
+    settings_button.pressed.connect(func(): section_selected.emit("settings"))
+    wallet_row.add_child(settings_button)
+
+    var operator_card := PanelContainer.new()
+    operator_card.anchor_left = 0.035
+    operator_card.anchor_top = 0.29
+    operator_card.anchor_right = 0.31
+    operator_card.anchor_bottom = 0.70
+    operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.92), Color(0.12, 0.36, 0.45, 0.9), 12))
+    add_child(operator_card)
+
+    var card_content := VBoxContainer.new()
+    card_content.add_theme_constant_override("separation", 8)
+    operator_card.add_child(card_content)
+
+    var overline := Label.new()
+    overline.text = "ОПЕРАТИВНИК  /  001"
+    overline.add_theme_font_size_override("font_size", 12)
+    overline.add_theme_color_override("font_color", CYAN)
+    card_content.add_child(overline)
+
+    var operator_title := Label.new()
+    operator_title.text = "ВЕКТОР"
+    operator_title.add_theme_font_size_override("font_size", 29)
+    operator_title.add_theme_color_override("font_color", WHITE)
+    card_content.add_child(operator_title)
+
+    var operator_desc := Label.new()
+    operator_desc.text = "ШТУРМОВОЙ КЛАСС  •  УРОВЕНЬ 01"
+    operator_desc.add_theme_font_size_override("font_size", 11)
+    operator_desc.add_theme_color_override("font_color", MUTED)
+    card_content.add_child(operator_desc)
+
+    var divider := HSeparator.new()
+    card_content.add_child(divider)
+
     info = Label.new()
-    info.text = "ОПЕРАТИВНИК: BT-01   •   МАСКА: M-01   •   БРОНЕЖИЛЕТ: V-01\nПЕРЧАТКИ: G-01   •   ОРУЖИЕ: BT-AR01"
-    info.add_theme_font_size_override("font_size",16)
-    header.add_child(info)
-    var map_label := Label.new()
-    map_label.text = "ВЫБОР ЛОКАЦИИ / 21 КАРТА"
-    header.add_child(map_label)
-    var map_picker := OptionButton.new()
-    map_picker.custom_minimum_size = Vector2(360,46)
+    info.text = "BT-AR01  /  ШТУРМОВАЯ ВИНТОВКА"
+    info.add_theme_font_size_override("font_size", 14)
+    info.add_theme_color_override("font_color", WHITE)
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    card_content.add_child(info)
+
+    var map_caption := Label.new()
+    map_caption.text = "ЛОКАЦИЯ"
+    map_caption.add_theme_font_size_override("font_size", 10)
+    map_caption.add_theme_color_override("font_color", CYAN)
+    card_content.add_child(map_caption)
+
+    map_picker = OptionButton.new()
+    map_picker.custom_minimum_size = Vector2(0, 40)
+    map_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var map_index := 0
     for map_info in MapCatalog.all_maps():
         map_picker.add_item(str(map_info.name))
-        map_picker.set_item_metadata(map_index,str(map_info.id))
+        map_picker.set_item_metadata(map_index, str(map_info.id))
         if str(map_info.id) == selected_map_id:
             map_picker.select(map_index)
         map_index += 1
     map_picker.item_selected.connect(func(index: int):
         selected_map_id = str(map_picker.get_item_metadata(index))
     )
-    header.add_child(map_picker)
-    var mode_label := Label.new()
-    mode_label.text = "РЕЖИМ БОЯ"
-    header.add_child(mode_label)
-    var mode_picker := OptionButton.new()
-    mode_picker.custom_minimum_size = Vector2(360, 42)
+    _style_option(map_picker)
+    card_content.add_child(map_picker)
+
+    var mode_caption := Label.new()
+    mode_caption.text = "РЕЖИМ"
+    mode_caption.add_theme_font_size_override("font_size", 10)
+    mode_caption.add_theme_color_override("font_color", CYAN)
+    card_content.add_child(mode_caption)
+
+    mode_picker = OptionButton.new()
+    mode_picker.custom_minimum_size = Vector2(0, 40)
+    mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var modes := [
-        ["team_deathmatch", "КОМАНДНЫЙ БОЙ  •  10 мин  •  5v5  •  50 устранений"],
-        ["demolition", "ЗАКЛАДКА  •  90 сек/раунд  •  5v5  •  5 раундов"],
-        ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ  •  8 мин  •  10 FFA  •  30 устранений"],
-        ["capture", "ЗАХВАТ  •  12 мин  •  5v5  •  удержание точек"],
-        ["arms_race", "ГОНКА ВООРУЖЕНИЙ  •  10 мин  •  5v5  •  цепочка оружия"],
-        ["sniper_duel", "СНАЙПЕРСКАЯ ДУЭЛЬ  •  6 мин  •  5v5  •  точность"],
-        ["hardcore", "ХАРДКОР  •  8 мин  •  5v5  •  повышенный урон"],
-        ["training", "ТРЕНИРОВКА  •  без таймера  •  боты и полигон"]
+        ["demolition", "ЗАКЛАДКА  /  5 НА 5"],
+        ["team_deathmatch", "КОМАНДНЫЙ БОЙ"],
+        ["capture", "ЗАХВАТ ТОЧЕК"],
+        ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ"],
+        ["training", "ТРЕНИРОВКА"]
     ]
     for mode in modes:
         mode_picker.add_item(str(mode[1]))
         mode_picker.set_item_metadata(mode_picker.item_count - 1, str(mode[0]))
-    mode_picker.select(1)
+    mode_picker.select(0)
     mode_picker.item_selected.connect(func(index: int):
         selected_mode = str(mode_picker.get_item_metadata(index))
     )
-    header.add_child(mode_picker)
-    var mode_hint := Label.new()
-    mode_hint.text = "НАГРАДЫ: XP + кредиты за результат матча"
-    header.add_child(mode_hint)
-    var menu := VBoxContainer.new()
-    menu.anchor_left = 0.73
-    menu.anchor_top = 0.16
-    menu.anchor_right = 0.965
-    menu.anchor_bottom = 0.88
-    menu.add_theme_constant_override("separation",10)
-    add_child(menu)
-    _menu_button(menu,"В БОЙ","battle")
-    _menu_button(menu,"АРСЕНАЛ","arsenal")
-    _menu_button(menu,"ЭКИПИРОВКА","equipment")
-    _menu_button(menu,"УЛУЧШЕНИЯ 7 УР.","upgrades")
-    _menu_button(menu,"МАСТЕРСТВО","mastery")
-    _menu_button(menu,"ПУТЬ К СЛАВЕ","glory")
-    _menu_button(menu,"МАГАЗИН И КЕЙСЫ","store")
-    _menu_button(menu,"НАСТРОЙКИ","settings")
-    _menu_button(menu,"БОЕВЫЕ СЕРИИ","series")
-    var gear_row := HBoxContainer.new()
-    gear_row.anchor_left = 0.035
-    gear_row.anchor_top = 0.72
-    gear_row.anchor_right = 0.68
-    gear_row.anchor_bottom = 0.88
-    gear_row.add_theme_constant_override("separation",8)
-    add_child(gear_row)
-    _cycle_button(gear_row,"МАСКА", "mask")
-    _cycle_button(gear_row,"БРОНЯ", "vest")
-    _cycle_button(gear_row,"ПЕРЧАТКИ", "glove")
-    _cycle_button(gear_row,"ОРУЖИЕ", "weapon")
-    _cycle_button(gear_row,"КОСТЮМ", "outfit")
-    var quick_links := HBoxContainer.new()
-    quick_links.anchor_left = 0.035
-    quick_links.anchor_top = 0.57
-    quick_links.anchor_right = 0.68
-    quick_links.anchor_bottom = 0.66
-    quick_links.add_theme_constant_override("separation", 6)
-    add_child(quick_links)
-    _quick_button(quick_links, "ПРОФИЛЬ", "profile")
-    _quick_button(quick_links, "РЕЙТИНГ", "rating")
-    _quick_button(quick_links, "КОНТРАКТЫ", "contracts")
-    _quick_button(quick_links, "СОБЫТИЯ", "events")
-    _quick_button(quick_links, "ДРУЗЬЯ / КЛАН", "friends")
-    _quick_button(quick_links, "БОЕВОЙ ПРОПУСК", "battlepass")
-    var footer := Label.new()
-    footer.anchor_left = 0.035
-    footer.anchor_top = 0.92
-    footer.anchor_right = 0.68
-    footer.anchor_bottom = 0.98
-    footer.text = "СВАЙП ПО ОПЕРАТИВНИКУ — ВРАЩЕНИЕ МОДЕЛИ"
-    add_child(footer)
+    _style_option(mode_picker)
+    card_content.add_child(mode_picker)
 
-func _menu_button(parent: VBoxContainer, caption: String, section: String) -> void:
+    var loadout_row := HBoxContainer.new()
+    loadout_row.add_theme_constant_override("separation", 4)
+    card_content.add_child(loadout_row)
+    _cycle_button(loadout_row, "МАСКА", "mask")
+    _cycle_button(loadout_row, "БРОНЯ", "vest")
+    _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
+    _cycle_button(loadout_row, "ОРУЖИЕ", "weapon")
+    _cycle_button(loadout_row, "КОСТЮМ", "outfit")
+
+    var bottom_nav := HBoxContainer.new()
+    bottom_nav.anchor_left = 0.035
+    bottom_nav.anchor_top = 0.86
+    bottom_nav.anchor_right = 0.68
+    bottom_nav.anchor_bottom = 0.97
+    bottom_nav.add_theme_constant_override("separation", 8)
+    add_child(bottom_nav)
+    _nav_button(bottom_nav, "АРСЕНАЛ", "arsenal")
+    _nav_button(bottom_nav, "ОПЕРАТИВНИК", "equipment")
+    _nav_button(bottom_nav, "КЛАН", "friends")
+    _nav_button(bottom_nav, "СЕЗОН", "battlepass")
+    _nav_button(bottom_nav, "ЕЩЁ", "more")
+
+    var battle_panel := PanelContainer.new()
+    battle_panel.anchor_left = 0.72
+    battle_panel.anchor_top = 0.76
+    battle_panel.anchor_right = 0.965
+    battle_panel.anchor_bottom = 0.97
+    battle_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.95), AMBER, 12))
+    add_child(battle_panel)
+
+    var battle_content := VBoxContainer.new()
+    battle_content.alignment = BoxContainer.ALIGNMENT_CENTER
+    battle_content.add_theme_constant_override("separation", 6)
+    battle_panel.add_child(battle_content)
+
+    var battle_hint := Label.new()
+    battle_hint.text = "ОТРЯД ГОТОВ  •  5 × 5"
+    battle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    battle_hint.add_theme_font_size_override("font_size", 12)
+    battle_hint.add_theme_color_override("font_color", MUTED)
+    battle_content.add_child(battle_hint)
+
+    var battle_button := _button("НАЧАТЬ ОПЕРАЦИЮ", "BATTLE", true)
+    battle_button.custom_minimum_size = Vector2(0, 68)
+    battle_button.add_theme_font_size_override("font_size", 23)
+    battle_button.pressed.connect(func(): section_selected.emit("battle"))
+    battle_content.add_child(battle_button)
+
+    var rotate_hint := Label.new()
+    rotate_hint.text = "ПРОВЕДИТЕ ПО ОПЕРАТИВНИКУ, ЧТОБЫ ПОВЕРНУТЬ"
+    rotate_hint.anchor_left = 0.34
+    rotate_hint.anchor_top = 0.80
+    rotate_hint.anchor_right = 0.69
+    rotate_hint.anchor_bottom = 0.85
+    rotate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    rotate_hint.add_theme_font_size_override("font_size", 10)
+    rotate_hint.add_theme_color_override("font_color", MUTED)
+    rotate_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(rotate_hint)
+
+func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = color
+    style.border_color = border
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(radius)
+    style.content_margin_left = 14
+    style.content_margin_right = 14
+    style.content_margin_top = 12
+    style.content_margin_bottom = 12
+    return style
+
+func _button(caption: String, _role: String, primary: bool) -> Button:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(0,54)
-    button.pressed.connect(func(): section_selected.emit(section))
-    var skin := StyleBoxFlat.new()
-    skin.bg_color = Color(0.035,0.085,0.12,0.9)
-    skin.border_color = Color(0.18,0.58,0.72,0.95)
-    skin.set_border_width_all(1)
-    skin.set_corner_radius_all(12)
-    button.add_theme_stylebox_override("normal",skin)
-    parent.add_child(button)
-
-func _quick_button(parent: HBoxContainer, caption: String, section: String) -> void:
-    var button := Button.new()
-    button.text = caption
-    button.custom_minimum_size = Vector2(0, 42)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.add_theme_font_size_override("font_size", 12)
-    button.pressed.connect(func(): section_selected.emit(section))
-    var skin := StyleBoxFlat.new()
-    skin.bg_color = Color(0.035, 0.085, 0.12, 0.92)
-    skin.border_color = Color(0.18, 0.58, 0.72, 0.95)
-    skin.set_border_width_all(1)
-    skin.set_corner_radius_all(9)
-    button.add_theme_stylebox_override("normal", skin)
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = AMBER if primary else PANEL_LIGHT
+    normal.border_color = AMBER if primary else Color("#2a7181")
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(8)
+    normal.content_margin_left = 12
+    normal.content_margin_right = 12
+    normal.content_margin_top = 9
+    normal.content_margin_bottom = 9
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color("#ffc36f") if primary else Color("#1c4658")
+    hover.border_color = WHITE
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color("#c77b2a") if primary else Color("#0a2533")
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_stylebox_override("focus", hover)
+    button.add_theme_color_override("font_color", Color("#101923") if primary else WHITE)
+    button.add_theme_color_override("font_hover_color", Color("#07111b"))
+    button.add_theme_color_override("font_pressed_color", WHITE)
+    button.add_theme_font_size_override("font_size", 13)
+    return button
+
+func _nav_button(parent: HBoxContainer, caption: String, section: String) -> void:
+    var button := _button(caption, "NAV", false)
+    button.custom_minimum_size = Vector2(105, 50)
+    button.pressed.connect(func():
+        if section == "more":
+            _open_more()
+        else:
+            section_selected.emit(section)
+    )
     parent.add_child(button)
+
+func _style_option(option: OptionButton) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color("#102536")
+    normal.border_color = Color("#2a7181")
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(6)
+    normal.content_margin_left = 10
+    normal.content_margin_right = 10
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color("#1b4051")
+    option.add_theme_stylebox_override("normal", normal)
+    option.add_theme_stylebox_override("hover", hover)
+    option.add_theme_stylebox_override("pressed", hover)
+    option.add_theme_color_override("font_color", WHITE)
+    option.add_theme_color_override("font_hover_color", CYAN)
+    option.add_theme_font_size_override("font_size", 13)
+
+func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(0, 34)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 9)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color("#132d3d")
+    style.border_color = Color("#275d6b")
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(5)
+    button.add_theme_stylebox_override("normal", style)
+    button.add_theme_color_override("font_color", MUTED)
+    button.pressed.connect(func(): _cycle_loadout(kind))
+    parent.add_child(button)
+
+func _open_more() -> void:
+    if is_instance_valid(more_dialog):
+        more_dialog.queue_free()
+    more_dialog = AcceptDialog.new()
+    more_dialog.title = "ОПЕРАЦИОННЫЙ ЦЕНТР"
+    more_dialog.dialog_text = "Выберите раздел"
+    more_dialog.min_size = Vector2i(520, 520)
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 7)
+    more_dialog.add_child(content)
+    var entries := [
+        ["ПРОФИЛЬ", "profile"], ["РЕЙТИНГ", "rating"], ["КОНТРАКТЫ", "contracts"],
+        ["СОБЫТИЯ", "events"], ["УЛУЧШЕНИЯ", "upgrades"], ["МАСТЕРСТВО", "mastery"],
+        ["ПУТЬ К СЛАВЕ", "glory"], ["МАГАЗИН", "store"], ["БОЕВЫЕ СЕРИИ", "series"],
+        ["НАСТРОЙКИ", "settings"]
+    ]
+    for entry in entries:
+        var button := _button(str(entry[0]), "MORE", false)
+        button.custom_minimum_size.y = 42
+        button.pressed.connect(func():
+            more_dialog.hide()
+            section_selected.emit(str(entry[1]))
+        )
+        content.add_child(button)
+    add_child(more_dialog)
+    more_dialog.popup_centered()
 
 func _on_studio_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         dragging = event.pressed
         last_pointer = event.position
     elif event is InputEventScreenDrag and dragging:
-        yaw += (event.position.x-last_pointer.x)*0.012
-        operator.rotation.y = yaw
+        yaw += (event.position.x - last_pointer.x) * 0.012
+        _apply_operator_yaw()
         last_pointer = event.position
     elif event is InputEventMouseButton:
         dragging = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
         last_pointer = event.position
     elif event is InputEventMouseMotion and dragging:
-        yaw += event.relative.x*0.012
-        operator.rotation.y = yaw
+        yaw += event.relative.x * 0.012
+        _apply_operator_yaw()
 
-func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
-    var button := Button.new()
-    button.text = caption + "  ‹ / ›"
-    button.custom_minimum_size = Vector2(130,48)
-    button.pressed.connect(func(): _cycle_loadout(kind))
-    parent.add_child(button)
+func _apply_operator_yaw() -> void:
+    if is_instance_valid(operator):
+        operator.rotation.y = yaw
 
 func _cycle_loadout(kind: String) -> void:
     match kind:
         "mask":
-            mask_index = (mask_index + 1) % maxi(1,masks.size())
+            mask_index = posmod(mask_index + 1, maxi(1, masks.size()))
         "glove":
-            glove_index = (glove_index + 1) % maxi(1,gloves.size())
+            glove_index = posmod(glove_index + 1, maxi(1, gloves.size()))
         "weapon":
-            weapon_index = (weapon_index + 1) % maxi(1,weapons.size())
+            weapon_index = posmod(weapon_index + 1, maxi(1, weapons.size()))
         "vest":
-            vest_index = (vest_index + 1) % maxi(1,vests.size())
+            vest_index = posmod(vest_index + 1, maxi(1, vests.size()))
         "outfit":
-            outfit_index = (outfit_index + 1) % maxi(1,outfits.size())
+            outfit_index = posmod(outfit_index + 1, maxi(1, outfits.size()))
     _refresh_loadout()
 
 func _refresh_loadout() -> void:
@@ -281,24 +572,33 @@ func _refresh_loadout() -> void:
     var mask: Dictionary = masks[mask_index]
     var glove: Dictionary = gloves[glove_index]
     var weapon: Dictionary = weapons[weapon_index]
-    var outfit_name := str(outfits[outfit_index].get("name","Костюм")) if not outfits.is_empty() else "Костюм"
-    var vest_name := str(vests[vest_index].get("name","Бронежилет")) if not vests.is_empty() else "Бронежилет"
-    info.text = "ОПЕРАТИВНИК BT-01  •  %s  •  %s\nПЕРЧАТКИ: %s  •  ОРУЖИЕ: %s  •  ОБРАЗ: %s" % [str(mask.get("name","Маска")),vest_name,str(glove.get("name","Перчатки")),str(weapon.get("name",weapon.get("id","BT-AR01"))),outfit_name]
+    var outfit_id := str(outfits[outfit_index].get("id", "tactical_default")) if not outfits.is_empty() else "tactical_default"
+    var vest_name := str(vests[vest_index].get("name", "Броня")) if not vests.is_empty() else "Броня"
+    info.text = "%s  /  %s" % [str(weapon.get("name", weapon.get("id", "BT-AR01"))), vest_name]
     if is_instance_valid(customizer) and customizer.has_method("apply_catalog_loadout"):
-        customizer.call("apply_catalog_loadout",mask_index,vest_index,glove_index)
-    if is_instance_valid(customizer) and customizer.has_method("apply_costume") and not outfits.is_empty():
-        customizer.call("apply_costume",str(outfits[outfit_index].get("id","holiday_knit")))
+        customizer.call("apply_catalog_loadout", mask_index, vest_index, glove_index)
+    if is_instance_valid(customizer) and customizer.has_method("apply_costume"):
+        customizer.call("apply_costume", outfit_id)
     if is_instance_valid(lobby_weapon):
         lobby_weapon.queue_free()
     if is_instance_valid(customizer):
-        lobby_weapon = WeaponBuilder.build(weapon,weapon_index%6)
+        lobby_weapon = WeaponBuilder.build(weapon, weapon_index % 6)
         lobby_weapon.name = "SelectedLobbyWeapon"
-        lobby_weapon.position = Vector3(0.48,1.1,-0.28)
-        lobby_weapon.rotation = Vector3(deg_to_rad(-8),deg_to_rad(90),deg_to_rad(5))
-        lobby_weapon.scale = Vector3.ONE*0.72
+        lobby_weapon.position = Vector3(0.42, 1.08, -0.36)
+        lobby_weapon.rotation = Vector3(deg_to_rad(-8), deg_to_rad(90), deg_to_rad(5))
+        lobby_weapon.scale = Vector3.ONE * 0.72
         customizer.add_child(lobby_weapon)
     var state := get_node_or_null("/root/BlackTideGameState")
     if state:
-        state.unlock_item("masks",str(mask.get("id","")))
-        state.unlock_item("gloves",str(glove.get("id","")))
-        state.unlock_item("weapons",str(weapon.get("id","")))
+        state.unlock_item("masks", str(mask.get("id", "")))
+        state.unlock_item("gloves", str(glove.get("id", "")))
+        state.unlock_item("weapons", str(weapon.get("id", "")))
+
+func _refresh_wallet() -> void:
+    if not is_instance_valid(wallet_label):
+        return
+    var store := get_node_or_null("/root/BlackTide/StoreSystem")
+    if store:
+        wallet_label.text = "CREDITS  %s       GOLD  %s" % [str(store.get("credits")), str(store.get("gold"))]
+    else:
+        wallet_label.text = "CREDITS  0       GOLD  0"

@@ -23,8 +23,9 @@ func _run() -> void:
         push_error("Bomb sites must only spawn in Demolition")
         quit(1)
         return
-    if not main_source.contains('bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined"))'):
-        push_error("Disconnected multiplayer sessions must use local respawn")
+    var connected_session_guard := 'bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined"))'
+    if main_source.split(connected_session_guard).size() - 1 < 2:
+        push_error("Both offline scoring and respawn must reject disconnected multiplayer sessions")
         quit(1)
         return
 

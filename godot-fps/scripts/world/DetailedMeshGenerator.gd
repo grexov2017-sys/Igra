@@ -136,7 +136,17 @@ static func _cylinder(parent: Node3D, at: Vector3, radius: float, height: float,
     return node
 
 static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
+    var category := str(data.get("category", "assault"))
+    if category == "blade":
+        return make_blade(data, skin)
     var root := Node3D.new()
+    var weapon_seed := absi(hash(str(data.get("id", "BT"))))
+    var compact := category == "smg" or category == "sidearm"
+    var long_barrel := category == "sniper" or category == "shotgun"
+    var support_weapon := category == "lmg"
+    var shotgun := category == "shotgun"
+    var pistol := category == "sidearm"
+
     var palette: Array[Color] = [Color(0.12,0.16,0.15),Color(0.25,0.27,0.2),Color(0.08,0.2,0.24),Color(0.28,0.12,0.09),Color(0.45,0.43,0.34),Color(0.08,0.09,0.11)]
     var color: Color = palette[posmod(skin,palette.size())]
     var body_material := material_for("weapon_body_%d" % posmod(skin,6),color,0.72,0.38)
@@ -147,12 +157,21 @@ static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     glass.metallic = 0.35
     glass.roughness = 0.08
-    var receiver := beveled_block(Vector3(0.19,0.18,0.76),body_material,0.035)
+    var receiver_size := Vector3(0.19,0.18,0.76)
+    if compact: receiver_size = Vector3(0.17,0.16,0.57)
+    if long_barrel: receiver_size = Vector3(0.21,0.2,0.9)
+    if support_weapon: receiver_size = Vector3(0.23,0.2,0.82)
+    if pistol: receiver_size = Vector3(0.16,0.15,0.43)
+    var receiver := beveled_block(receiver_size,body_material,0.035)
     root.add_child(receiver)
     var handguard := beveled_block(Vector3(0.15,0.145,0.42),body_material,0.025)
     handguard.position.z = -0.34
     root.add_child(handguard)
-    var barrel := _cylinder(root,Vector3(0,-0.005,-0.66),0.025,0.58,steel,32)
+    var barrel_length := 0.58
+    if long_barrel: barrel_length = 0.92
+    if compact: barrel_length = 0.36
+    if pistol: barrel_length = 0.27
+    var barrel := _cylinder(root,Vector3(0,-0.005,-0.66-(barrel_length-0.58)*0.5),0.025,barrel_length,steel,32)
     barrel.rotation.x = PI/2
     var muzzle := _cylinder(root,Vector3(0,-0.005,-0.98),0.04,0.12,steel,32)
     muzzle.rotation.x = PI/2
@@ -168,7 +187,11 @@ static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
     grip.position = Vector3(0,-0.205,0.16)
     grip.rotation.x = deg_to_rad(-12)
     root.add_child(grip)
-    var magazine := beveled_block(Vector3(0.115,0.25,0.16),glass,0.012)
+    var magazine_size := Vector3(0.115,0.25,0.16)
+    if support_weapon: magazine_size = Vector3(0.17,0.31,0.2)
+    if shotgun: magazine_size = Vector3(0.11,0.31,0.12)
+    if pistol: magazine_size = Vector3(0.1,0.19,0.13)
+    var magazine := beveled_block(magazine_size,glass,0.012)
     magazine.position = Vector3(0,-0.19,-0.02)
     root.add_child(magazine)
     for round_index in range(8):
@@ -189,7 +212,42 @@ static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
     for bolt_index in range(8):
         var bolt := _sphere(root,Vector3(0.102,0.035-float(bolt_index%4)*0.025,-0.25+float(bolt_index/4)*0.34),0.012,0.024,steel)
         bolt.scale = Vector3(1,1,0.5)
+    if shotgun:
+        var pump := beveled_block(Vector3(0.17,0.12,0.27),polymer,0.025)
+        pump.position = Vector3(0,-0.11,-0.46)
+        root.add_child(pump)
+        var tube := _cylinder(root,Vector3(0,-0.13,-0.62),0.035,0.62,steel,20)
+        tube.rotation.x = PI/2
+    if support_weapon:
+        var carry := beveled_block(Vector3(0.12,0.07,0.32),steel,0.012)
+        carry.position = Vector3(0,0.19,-0.18)
+        root.add_child(carry)
+        var bipod := beveled_block(Vector3(0.025,0.23,0.025),steel,0.004)
+        bipod.position = Vector3(0,-0.19,-0.67)
+        root.add_child(bipod)
+    if long_barrel:
+        var cheek := beveled_block(Vector3(0.18,0.12,0.35),polymer,0.025)
+        cheek.position = Vector3(0,0.05,0.53)
+        root.add_child(cheek)
+        for leg_side in [-1.0,1.0]:
+            var bipod_leg := beveled_block(Vector3(0.025,0.26,0.025),steel,0.004)
+            bipod_leg.position = Vector3(leg_side*0.09,-0.16,-0.72)
+            root.add_child(bipod_leg)
+    if compact:
+        var folding_stock := beveled_block(Vector3(0.13,0.13,0.24),polymer,0.018)
+        folding_stock.position = Vector3(0,0.015,0.49)
+        root.add_child(folding_stock)
+    if pistol:
+        var slide := beveled_block(Vector3(0.14,0.09,0.31),steel,0.012)
+        slide.position = Vector3(0,0.115,-0.08)
+        root.add_child(slide)
+    for detail_index in range(3):
+        var detail := beveled_block(Vector3(0.025,0.025,0.045),steel,0.004)
+        detail.position = Vector3(0.1,0.04,-0.1-float(detail_index)*0.12)
+        root.add_child(detail)
     root.set_meta("weapon_id",str(data.get("id","")))
+    root.set_meta("weapon_category",category)
+    root.set_meta("procedural_variant",posmod(weapon_seed,24))
     return root
 
 static func make_operator(mask_material: Material = null, armor_material: Material = null) -> Node3D:
@@ -256,3 +314,28 @@ static func decorate_vehicle(vehicle: Node3D, vehicle_type: String) -> void:
     for side in [-1.0,1.0]:
         var lamp := _sphere(vehicle,Vector3(side*0.72,0.68,-2.1),0.13,0.13,glass_material())
         lamp.scale = Vector3(1.2,0.65,0.3)
+
+
+static func make_blade(data: Dictionary, skin: int = 0) -> Node3D:
+    var root := Node3D.new()
+    var palette: Array[Color] = [Color(0.18,0.22,0.24), Color(0.42,0.31,0.18), Color(0.12,0.3,0.34), Color(0.34,0.08,0.09), Color(0.62,0.65,0.68)]
+    var steel := material_for("blade_steel_%d" % posmod(skin, palette.size()), palette[posmod(skin, palette.size())], 0.92, 0.19)
+    var grip_mat := material_for("blade_grip_%d" % posmod(skin, palette.size()), Color(0.045,0.055,0.06), 0.12, 0.76)
+    var blade := beveled_block(Vector3(0.075,0.055,0.72), steel, 0.018)
+    blade.position.z = -0.39
+    root.add_child(blade)
+    var point := _sphere(root, Vector3(0,0,-0.77), 0.045, 0.12, steel)
+    point.scale = Vector3(0.5,0.6,2.4)
+    var grip := beveled_block(Vector3(0.105,0.09,0.28), grip_mat, 0.025)
+    grip.position.z = 0.12
+    root.add_child(grip)
+    var guard := beveled_block(Vector3(0.27,0.07,0.09), steel, 0.012)
+    guard.position.z = -0.015
+    root.add_child(guard)
+    for groove in range(4):
+        var ridge := beveled_block(Vector3(0.012,0.058,0.48), grip_mat, 0.002)
+        ridge.position = Vector3(-0.027+float(groove)*0.018,0.031,-0.4)
+        root.add_child(ridge)
+    root.set_meta("weapon_id", str(data.get("id", "")))
+    root.set_meta("weapon_category", "blade")
+    return root

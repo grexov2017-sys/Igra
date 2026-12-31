@@ -4,8 +4,10 @@ const SeasonEvents = preload("res://scripts/core/SeasonEventManager.gd")
 
 func _initialize() -> void:
     _check(2021,1,1,"2020-W53")
+    _check(2021,1,3,"2020-W53")
     _check(2021,1,4,"2021-W01")
     _check(2021,1,10,"2021-W01")
+    _check(2027,1,3,"2026-W53")
     _check(2021,1,11,"2021-W02")
     _check(2026,12,31,"2026-W53")
     _check(2027,1,1,"2026-W53")

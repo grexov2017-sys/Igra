@@ -19,6 +19,13 @@ jobs:
       BLACK_TIDE_LOAD_DURATION_SECONDS: ${{ inputs.duration_seconds }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build and start isolated 20 Hz server worker
+        run: |
+          docker build -t black-tide-tick-worker godot-fps/server
+          docker run -d --name black-tide-tick-worker \
+            -e SUPABASE_URL="$SUPABASE_URL" \
+            -e SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
+            black-tide-tick-worker
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.2.7
@@ -29,3 +36,8 @@ jobs:
           test -n "$SUPABASE_SERVICE_ROLE_KEY"
       - name: Run ten authenticated player clients
         run: deno run --allow-net --allow-env godot-fps/server/load_test_10_players.ts
+      - name: Stop and collect isolated tick worker
+        if: always()
+        run: |
+          docker logs black-tide-tick-worker || true
+          docker rm -f black-tide-tick-worker || true

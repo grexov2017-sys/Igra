@@ -276,7 +276,27 @@ begin
      update public.black_tide_match_players set kills=kills+1 where match_id=p_match_id and user_id=v_source.user_id;
      update public.black_tide_matches set blue_score=blue_score+case when v_source.team='blue' then 1 else 0 end,red_score=red_score+case when v_source.team='red' then 1 else 0 end where id=p_match_id;
    end if;
- elsif v_kind in ('grenade','bomb_plant','bomb_defuse','animation','score') then
+ elsif v_kind='grenade' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or coalesce(p_event->>'kind','') not in ('M67-T','V40','Flashbang','Thermite','Cryo','M18 White','Red Smoke','Blue Smoke','Green Smoke','Yellow Smoke','Tear Gas','C4','Claymore') then raise exception 'invalid_grenade_event'; end if;
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ elsif v_kind='bomb_plant' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or v_source.team<>'red' then raise exception 'only_attackers_can_plant'; end if;
+   if (v_match.state ? 'bomb_plant') and not (v_match.state ? 'bomb_defuse') then raise exception 'bomb_already_planted'; end if;
+   v_pos:=v_source.position;
+   if upper(coalesce(p_event->>'site','A'))='A' then v_dist:=sqrt(power((v_pos->>0)::numeric+32,2)+power((v_pos->>2)::numeric+16,2)); else v_dist:=sqrt(power((v_pos->>0)::numeric-32,2)+power((v_pos->>2)::numeric+16,2)); end if;
+   if v_dist>8 then raise exception 'plant_out_of_site_range'; end if;
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ elsif v_kind='bomb_defuse' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or v_source.team<>'blue' then raise exception 'only_defenders_can_defuse'; end if;
+   if not (v_match.state ? 'bomb_plant') or (v_match.state ? 'bomb_defuse') then raise exception 'no_active_bomb_to_defuse'; end if;
+   v_pos:=v_source.position;
+   if upper(coalesce(p_event->>'site','A'))='A' then v_dist:=sqrt(power((v_pos->>0)::numeric+32,2)+power((v_pos->>2)::numeric+16,2)); else v_dist:=sqrt(power((v_pos->>0)::numeric-32,2)+power((v_pos->>2)::numeric+16,2)); end if;
+   if v_dist>8 then raise exception 'defuse_out_of_site_range'; end if;
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ elsif v_kind in ('animation','score') then
    update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
  else raise exception 'unsupported_event'; end if;
  return jsonb_build_object('ok',true,'kind',v_kind,'server_time',v_now,'damage',coalesce(v_health_damage,0),'armor_damage',coalesce(v_armor_absorbed,0),'target_id',p_event->>'target_id','killed',coalesce(v_killed,false),'attacker_team',v_source.team);

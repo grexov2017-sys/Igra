@@ -270,7 +270,7 @@ func _friends_page() -> void:
     _label("Дружба и приглашения сохраняются в Supabase; доступ к отряду проверяется по принятой дружбе.",13)
 
 func _create_clan(clans: Node, clan_name: String, clan_tag: String, emblem_id: String) -> void:
-    var ok := await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),emblem_id.strip_edges())
+    var ok: bool = await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),emblem_id.strip_edges())
     if not ok:
         _label("Не удалось создать клан: проверьте авторизацию или подключение.")
     _refresh()

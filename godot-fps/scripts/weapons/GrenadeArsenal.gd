@@ -40,6 +40,9 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
     if multiplayer_node:
         multiplayer_node.call("publish","grenade",{"stage":"thrown","kind":kind,"position":[origin.x,origin.y,origin.z],"velocity":[body.linear_velocity.x,body.linear_velocity.y,body.linear_velocity.z]})
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression:
+        progression.record_event("grenades")
     var item_id := "grenade_" + kind.to_lower().replace(" ","_").replace("-","_")
     var item_profile: Dictionary = upgrade_manager.get_profile(item_id,"grenade") if is_instance_valid(upgrade_manager) else ItemProgression.profile(item_id,"grenade",1)
     body.set_meta("item_upgrade_profile",item_profile)

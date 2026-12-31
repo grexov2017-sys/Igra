@@ -292,7 +292,7 @@ func _join_clan(clans: Node, clan_id: String) -> void:
     _refresh()
 
 func _add_friend(clans: Node, player_id_value: String, button: Button) -> void:
-    var ok := await clans.add_friend_cloud(player_id_value.strip_edges())
+    var ok: bool = await clans.add_friend_cloud(player_id_value.strip_edges())
     button.text = "ЗАПРОС ОТПРАВЛЕН" if ok else "PLAYER ID НЕ НАЙДЕН / ОШИБКА"
     button.disabled = ok
 

@@ -3,6 +3,7 @@ class_name BlackTideSkinnedCharacterBuilder
 
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const Animator = preload("res://scripts/player/CharacterRigAnimator.gd")
+const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
 const ARCHETYPES := [
     {"name":"Вектор","fabric":Color("#263A3A"),"armor":Color("#101D24"),"accent":Color("#2EC4B6")},
     {"name":"Призрак","fabric":Color("#202A35"),"armor":Color("#0B1119"),"accent":Color("#8FA2B0")},
@@ -118,6 +119,6 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         var pouch := MeshGen.beveled_block(Vector3(0.1,0.13,0.08), armor, 0.015)
         pouch.position = Vector3(side*0.25,1.25,-0.18)
         root.add_child(pouch)
-    var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), ArtDirection.material(accent,0.3,0.4,true), 0.004)
+    var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), ArtDirection.shader_material(accent,0.55,0.32), 0.004)
     stripe.position = Vector3(0,1.55,-0.21)
     root.add_child(stripe)

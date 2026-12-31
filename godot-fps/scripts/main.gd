@@ -102,13 +102,15 @@ func _ready() -> void:
     blueprints.attach_stickers(player.weapon)
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
-    player.weapon.kill_confirmed.connect(func(_target):
+    player.weapon.kill_confirmed.connect(func(_target, hitbox: String):
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))
         multiplayer.publish_killstreak("kill")
         var progression_node := get_node_or_null("ProgressionSystem")
         if progression_node:
             progression_node.record_event("kills")
+            if hitbox == "head":
+                progression_node.record_event("headshots")
     )
     var vehicles=Vehicles.new()
     vehicles.name="VehicleManager"

@@ -80,8 +80,8 @@ func _detonate(body: Node3D,kind: String) -> void:
     var duration_multiplier := 1.0 + clampf(float(item_stats.get("duration_pct",0.0))/100.0,0.0,0.3)
     detonation.emit(kind,at)
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
-    if multiplayer_node:
-        multiplayer_node.call("publish","grenade",{"stage":"detonated","id":str(body.get_meta("multiplayer_grenade_id","")),"grenade_type":kind,"position":[at.x,at.y,at.z]})
+    if multiplayer_node and kind in ["C4","Claymore"]:
+        multiplayer_node.call("publish","grenade",{"stage":"detonated","id":str(body.get_meta("multiplayer_grenade_id","")),"grenade_type":kind})
     var fx := GPUParticles3D.new()
     fx.amount = 48
     fx.lifetime = 0.7 if kind != "M18 White" else 15.0

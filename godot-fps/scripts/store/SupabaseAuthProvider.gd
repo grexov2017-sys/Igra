@@ -10,6 +10,8 @@ func configure(project_url: String,publishable_key: String) -> void:
     key=publishable_key
     if http==null:
         http=HTTPRequest.new()
+        http.timeout = 8.0
+        http.max_redirects = 4
         Engine.get_main_loop().root.add_child(http)
 func sign_in_guest() -> Dictionary:
     if url.is_empty() or key.is_empty(): return {}

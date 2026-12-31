@@ -227,7 +227,7 @@ func _events_page() -> void:
         claim.text = "ПОЛУЧЕНО" if bool(task.claimed) else ("ЗАБРАТЬ %d CREDITS + %d ЖЕТОН(А)" % [int(task.credits),int(task.tokens)])
         claim.disabled = bool(task.claimed) or int(task.progress) < int(task.target)
         claim.pressed.connect(func():
-            season.claim_task(str(task.id))
+            await season.claim_task(str(task.id))
             _refresh()
         )
         row.add_child(claim)

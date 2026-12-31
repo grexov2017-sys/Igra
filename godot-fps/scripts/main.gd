@@ -471,6 +471,9 @@ func _connect_cloud(provider: RefCounted) -> void:
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
         multiplayer_client.call("join_5v5", "shlyuz-public")
+    var wallet_state := get_node_or_null("/root/BlackTideGameState")
+    if wallet_state and wallet_state.has_method("configure_cloud_session"):
+        wallet_state.call("configure_cloud_session","https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz",str(provider.get("token")),str(provider.get("user_id")))
     var battle_pass_node := get_node_or_null("BattlePassMenu")
     if battle_pass_node:
         battle_pass_node.call_deferred("_sync_cloud_pass")

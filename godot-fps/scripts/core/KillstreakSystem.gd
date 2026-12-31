@@ -446,9 +446,6 @@ func _damage_radius(center: Vector3, radius: float, damage: float) -> void:
     for bot in _bots():
         if bot.global_position.distance_to(center) <= radius:
             _apply_streak_damage(bot,damage)
-            var effects := get_node_or_null("/root/BlackTide/ItemEffectRuntime")
-            if effects and not active_streak_profile.is_empty():
-                effects.call("try_apply",bot,active_streak_profile)
 
 func _nearest_bot(center: Vector3, radius: float) -> Node3D:
     var selected: Node3D

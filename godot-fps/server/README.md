@@ -32,7 +32,7 @@ order by r.requested_at desc
 limit 10;
 ```
 
-The previous direct-Postgres Cron loop and the 20-job staggered experiment are superseded and unscheduled. A completed production worker response recorded 1,152 ticks in 59.039 seconds with zero RPC errors (19.51 Hz). The current production path is one Cron request plus one leased Edge Function worker.
+The previous direct-Postgres Cron loop and the 20-job staggered experiment are superseded and unscheduled. The latest completed production worker response recorded 1,146 ticks in 59.054 seconds with zero RPC errors (19.41 Hz); consecutive minute-boundary invocations succeeded. The current production path is one Cron request plus one leased Edge Function worker.
 
 ## Live ten-player concurrency check
 

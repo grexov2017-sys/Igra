@@ -266,6 +266,8 @@ func _validate_hit_with_combat_math(event_payload: Dictionary) -> bool:
         base_damage = 65.0
     elif weapon_id.begins_with("BT-PT"):
         base_damage = 34.0
+    elif weapon_id.begins_with("BT-BL"):
+        base_damage = 100.0
     var distance := attacker.global_position.distance_to(target.global_position)
     var validated_damage := CombatMath.calculate_damage(base_damage,str(event_payload.get("hitbox","chest")),distance,35.0,150.0,1.0,0.0,0.0)
     if validated_damage <= 0.0:

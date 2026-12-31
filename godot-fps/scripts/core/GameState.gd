@@ -4,6 +4,7 @@ signal currency_changed(credits: int, gold: int)
 signal wallet_transaction_completed(tx_id: String, success: bool, result: Dictionary)
 signal inventory_changed
 signal progression_changed
+signal match_reward_claimed(match_id: String, success: bool, result: Dictionary)
 var credits := 0
 var gold := 0
 var xp := 0
@@ -18,6 +19,8 @@ var cloud_token := ""
 var cloud_user_id := ""
 var cloud_busy := false
 var wallet_request: HTTPRequest
+var reward_request: HTTPRequest
+var reward_inflight_match_id := ""
 var wallet_queue: Array[Dictionary] = []
 var wallet_inflight := false
 var wallet_queue_path := "user://wallet_pending.json"
@@ -30,6 +33,10 @@ func _ready() -> void:
     wallet_request.name = "WalletApplyRequest"
     add_child(wallet_request)
     wallet_request.request_completed.connect(_on_wallet_response)
+    reward_request = HTTPRequest.new()
+    reward_request.name = "MatchRewardClaimRequest"
+    add_child(reward_request)
+    reward_request.request_completed.connect(_on_match_reward_response)
     load_profile()
     _load_cloud_session()
     _load_wallet_queue()
@@ -37,7 +44,8 @@ func _ready() -> void:
 func add_currency(kind: String, amount: int) -> void:
     apply_wallet_delta(kind,amount,"gameplay_reward")
 func add_match_rewards(base_credits: int, base_xp: int, credit_mult: float, xp_mult: float) -> void:
-    add_currency("credits",roundi(base_credits*credit_mult))
+    # Currency is never granted from client-provided match totals. Claim it with
+    # claim_match_reward(match_id) after the server finalizes the match.
     xp += roundi(base_xp*xp_mult)
     battle_pass_level = Economy.level_from_xp(xp)
     contracts["matches"] = int(contracts.get("matches",0))+1
@@ -156,6 +164,45 @@ func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id:
     _save_wallet_queue()
     _flush_wallet_queue()
     return tx_id
+
+func claim_match_reward(match_id: String) -> bool:
+    var normalized_match_id := match_id.strip_edges()
+    if normalized_match_id.is_empty() or reward_inflight_match_id != "":
+        return false
+    if cloud_url.is_empty() or cloud_key.is_empty() or cloud_token.is_empty():
+        push_warning("BLACK TIDE match reward claim deferred: cloud session is unavailable.")
+        return false
+    if not is_instance_valid(reward_request):
+        return false
+    var headers := PackedStringArray([
+        "apikey: " + cloud_key,
+        "Authorization: Bearer " + cloud_token,
+        "Content-Type: application/json"
+    ])
+    reward_inflight_match_id = normalized_match_id
+    var endpoint := cloud_url + "/rest/v1/rpc/bt_match_reward_claim"
+    var err := reward_request.request(endpoint, headers, HTTPClient.METHOD_POST,
+        JSON.stringify({"p_match_id": normalized_match_id}))
+    if err != OK:
+        reward_inflight_match_id = ""
+        push_warning("BLACK TIDE match reward claim could not start: %s" % error_string(err))
+        return false
+    return true
+
+func _on_match_reward_response(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+    var match_id := reward_inflight_match_id
+    reward_inflight_match_id = ""
+    var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+    var result: Dictionary = parsed if parsed is Dictionary else {}
+    var success := code >= 200 and code < 300 and bool(result.get("ok", false))
+    if success:
+        credits = maxi(0, int(result.get("credits", credits)))
+        gold = maxi(0, int(result.get("gold", gold)))
+        currency_changed.emit(credits, gold)
+        save_profile()
+    else:
+        push_warning("BLACK TIDE server match reward claim failed (HTTP %d): %s" % [code, str(result.get("message", result.get("code", "unknown_error")))])
+    match_reward_claimed.emit(match_id, success, result)
 
 func _new_transaction_id() -> String:
     var crypto := Crypto.new()

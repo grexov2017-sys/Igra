@@ -39,6 +39,18 @@ func unlock_item(item_id: String) -> bool:
 
 func save_local() -> void:
     auth.save_progress({"credits":credits,"gold":gold,"owned":owned})
+    _sync_progression_wallet()
+
+func _sync_progression_wallet() -> void:
+    var progression := get_node_or_null("../ProgressionSystem")
+    if progression == null:
+        return
+    var wallet: Dictionary = progression.get("wallet")
+    wallet["credits"] = int(credits)
+    wallet["gold"] = int(gold)
+    progression.set("wallet",wallet)
+    if progression.has_method("save_progress"):
+        progression.call("save_progress")
 
 func open_case(cost: int = 500) -> Dictionary:
     if cost < 0 or credits < cost:

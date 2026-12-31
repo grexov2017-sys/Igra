@@ -8,6 +8,9 @@ var active_page := "profile"
 func _ready() -> void:
     layer = 95
     _build_shell()
+    var clan_system := _clans()
+    if clan_system:
+        clan_system.clan_message_received.connect(_on_clan_message)
     visible = false
 
 func open_page(page: String) -> void:

@@ -29,6 +29,14 @@ func buy_gold_demo(sku: String) -> Dictionary:
         gold+=int(result.gold)
         save_local()
     return result
+func unlock_item(item_id: String) -> bool:
+    var clean_id := item_id.strip_edges()
+    if clean_id.is_empty() or owned.has(clean_id):
+        return false
+    owned.append(clean_id)
+    save_local()
+    return true
+
 func save_local() -> void:
     auth.save_progress({"credits":credits,"gold":gold,"owned":owned})
 

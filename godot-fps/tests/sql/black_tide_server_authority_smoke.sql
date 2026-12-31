@@ -84,6 +84,8 @@ DECLARE
   v_counter bigint;
   v_tick bigint;
   v_age numeric;
+  v_runtime_calls bigint;
+  v_runtime_age numeric;
 BEGIN
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   VALUES(v_user,'authenticated','authenticated','bt-tick-smoke@example.invalid','',clock_timestamp(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,clock_timestamp(),clock_timestamp());
@@ -103,7 +105,12 @@ BEGIN
   IF v_counter<18 OR v_tick<18 OR v_age>500 THEN
     RAISE EXCEPTION '20 Hz tick smoke failed: counter %, tick %, heartbeat age %ms',v_counter,v_tick,v_age;
   END IF;
-  RAISE NOTICE '20 Hz server tick database smoke passed';
+  SELECT tick_calls,extract(epoch from (clock_timestamp()-heartbeat_at))*1000
+  INTO v_runtime_calls,v_runtime_age FROM public.black_tide_server_runtime WHERE id=true;
+  IF v_runtime_calls<20 OR v_runtime_age>1500 THEN
+    RAISE EXCEPTION 'Global server runtime heartbeat failed: calls %, age %ms',v_runtime_calls,v_runtime_age;
+  END IF;
+  RAISE NOTICE '20 Hz server tick and global runtime heartbeat smoke passed';
 END;
 $tick_20hz$;
 ROLLBACK;

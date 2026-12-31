@@ -3,7 +3,7 @@ class_name BlackTideWeapon
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 signal ammo_changed(current: int,reserve: int)
-signal kill_confirmed(target: Node3D)
+signal kill_confirmed(target: Node3D, hitbox: String)
 var ammo=30
 var reserve=120
 var cooldown=0.0
@@ -68,7 +68,7 @@ func fire() -> void:
         var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus,armor_mitigation)
         target.call("apply_damage",damage)
         if was_alive and not bool(target.get("alive")):
-            kill_confirmed.emit(target)
+            kill_confirmed.emit(target, hitbox)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_weapon_shot(start,false)
 func reload() -> void:

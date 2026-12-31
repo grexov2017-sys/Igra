@@ -48,7 +48,7 @@ func consume_verified_purchase(purchase_token: String) -> Dictionary:
 func restore_purchases() -> Dictionary:
     if provider == null or not provider.has_method("restore_purchases"):
         return {"ok":false,"purchases":[],"reason":"restore_unavailable"}
-    var result: Variant = provider.call("restore_purchases")
+    var result: Variant = await provider.call("restore_purchases")
     return result if result is Dictionary else {"ok":false,"purchases":[]}
 
 func request_push_permission() -> bool:

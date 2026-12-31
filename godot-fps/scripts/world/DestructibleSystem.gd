@@ -61,7 +61,10 @@ func _destroy(target: Node3D, kind: String, source: String) -> void:
         size = (target as MeshInstance3D).mesh.get_aabb().size
     var fx := get_node_or_null(FX_PATH)
     if fx and fx.has_method("spawn_destruction"):
-        fx.spawn_destruction(at, size, target.get("material_override") as Material if target is MeshInstance3D else null)
+        var debris_material: Material = null
+        if target is MeshInstance3D:
+            debris_material = (target as MeshInstance3D).material_override
+        fx.spawn_destruction(at, size, debris_material)
     object_destroyed.emit(kind, at)
     target.queue_free()
     if kind == "barrel":

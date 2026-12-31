@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     var main_source := FileAccess.get_file_as_string("res://scripts/main.gd")
-    if not main_source.contains("bot.eliminated.connect(_on_offline_bot_eliminated)"):
+    if not main_source.contains('bot.connect("eliminated", Callable(self, "_on_offline_bot_eliminated"))'):
         push_error("Offline bot elimination signal is not connected")
         quit(1)
         return

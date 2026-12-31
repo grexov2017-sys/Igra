@@ -64,6 +64,19 @@ jobs:
           python3 godot-fps/scripts/fetch_shlyuz_data.py
       - name: Keep refreshed Shlyuz data in the build workspace
         run: echo "OSM refresh is used by this build; no branch push from CI."
+      - name: Generate 120 weapon and 25 attachment GLB models
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 godot-fps/tools/generate_3d_assets.py
+          test "$(find godot-fps/assets/models/generated -maxdepth 1 -name 'BT-*.glb' | wc -l)" -eq 120
+          test "$(find godot-fps/assets/models/generated/attachments -name '*.glb' | wc -l)" -eq 25
+          python3 - <<'PY'
+          import json
+          p='godot-fps/assets/models/generated/manifest.json'
+          m=json.load(open(p,encoding='utf-8'))
+          assert m['weapons']==120 and m['attachments']==25 and m['total']==145
+          PY
       - name: Normalize CC0 GLB files for Godot 4.4
         shell: bash
         run: |
@@ -129,6 +142,16 @@ jobs:
             echo "Godot script import reported errors"
             exit 1
           fi
+      - name: Run generated GLB and attachment socket regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/generated_glb_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-generated-glb-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-generated-glb-test.log"; then
+            echo "Generated GLB runtime test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE GENERATED GLB AND SOCKET TESTS PASSED" "$RUNNER_TEMP/godot-generated-glb-test.log"
       - name: Run Shlyuz OSM and PBR resource regression tests
         shell: bash
         run: |
@@ -233,5 +256,6 @@ jobs:
             godot-fps/build/BLACK-TIDE-AppGallery.apk
             godot-fps/build/BLACK-TIDE-GalaxyStore.apk
             godot-fps/build/BLACK-TIDE-Web.zip
+            godot-fps/assets/models/generated/manifest.json
           if-no-files-found: error
           retention-days: 14

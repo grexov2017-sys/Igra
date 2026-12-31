@@ -73,6 +73,15 @@ func _initialize() -> void:
     for step in range(3):
         mode_rules.record_player_elimination("alpha", "blue", "rifle")
     assert(int(mode_rules.player_weapon_levels.get("alpha", 0)) == 3, "Arms Race must advance the eliminator's weapon tier")
+    assert(str(mode_rules.get_player_standings()[0].player_id) == "alpha", "Arms Race standings must sort by weapon tier")
+    mode_rules.mode = "free_for_all"
+    mode_rules.player_scores = {"alpha":4,"bravo":2}
+    assert(mode_rules._winner_from_individual_scores(mode_rules.player_scores) == "alpha", "FFA timeout must select the highest individual score")
+    mode_rules.player_scores = {"alpha":4,"bravo":4}
+    assert(mode_rules._winner_from_individual_scores(mode_rules.player_scores) == "draw", "FFA timeout must preserve tied results")
+    mode_rules.mode = "arms_race"
+    mode_rules.player_weapon_levels = {"alpha":3,"bravo":7}
+    assert(mode_rules._winner_from_individual_scores(mode_rules.player_weapon_levels) == "bravo", "Arms Race timeout must use weapon ladder progress")
     mode_rules.mode = "capture"
     mode_rules.set_capture_state("blue", 65.0, false)
     assert(mode_rules.capture_owner == "blue" and is_equal_approx(mode_rules.capture_progress, 65.0), "Capture mode must retain objective ownership and progress")

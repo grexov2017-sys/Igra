@@ -16,6 +16,8 @@ func _ready() -> void:
     if _has_authenticated_cloud_session():
         _sync_cloud_pass()
 func add_match_xp(amount: int) -> void:
+    if _has_authenticated_cloud_session():
+        return
     xp = maxi(0,xp+amount)
     _save_pass()
 func level() -> int:

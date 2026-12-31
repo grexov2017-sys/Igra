@@ -71,4 +71,4 @@ Before enabling this standalone process, disable the managed job:
 select cron.unschedule('black-tide-server-20hz');
 ```
 
-The standalone worker is built and exercised separately in CI. The managed Supabase Cron job remains the active production tick source unless explicitly unscheduled.
+The Deno worker and load-test entrypoints are type-checked in CI. A standalone container deployment has not been exercised against production; the managed Supabase Cron job remains the active production tick source unless explicitly unscheduled.

@@ -26,7 +26,7 @@ var clock_label: Label
 func _ready() -> void:
     _build_overlay()
 
-func start_drill(weapon: BlackTideWeapon) -> void:
+func start_drill(weapon: Node3D) -> void:
     _clear_targets()
     shots = 0
     hits = 0
@@ -34,12 +34,15 @@ func start_drill(weapon: BlackTideWeapon) -> void:
     seconds_left = int(DRILL_DURATION)
     active = true
     if is_instance_valid(weapon):
-        if weapon.weapon_fired.is_connected(_on_weapon_fired):
-            weapon.weapon_fired.disconnect(_on_weapon_fired)
-        weapon.weapon_fired.connect(_on_weapon_fired)
-        if weapon.kill_confirmed.is_connected(_on_kill_confirmed):
-            weapon.kill_confirmed.disconnect(_on_kill_confirmed)
-        weapon.kill_confirmed.connect(_on_kill_confirmed)
+        var shot_callback := Callable(self, "_on_weapon_fired")
+        var kill_callback := Callable(self, "_on_kill_confirmed")
+        if weapon.has_signal("weapon_fired"):
+            if weapon.is_connected("weapon_fired", shot_callback):
+                weapon.disconnect("weapon_fired", shot_callback)
+            weapon.connect("weapon_fired", shot_callback)
+        if weapon.has_signal("kill_confirmed"):
+            if not weapon.is_connected("kill_confirmed", kill_callback):
+                weapon.connect("kill_confirmed", kill_callback)
     for index in range(TARGET_POSITIONS.size()):
         var target := _create_target(index)
         target.position = TARGET_POSITIONS[index]

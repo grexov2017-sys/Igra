@@ -14,7 +14,13 @@ func _export() -> void:
     var total_shapes := 0
     for map_info in Catalog.all_maps():
         var map_id := str(map_info.get("id",""))
-        if map_id.is_empty() or map_id == "shlyuz":
+        if map_id.is_empty():
+            continue
+        if map_id == "shlyuz":
+            var shlyuz_entries := _export_shlyuz_buildings()
+            document.maps.append({"map_id":"shlyuz","collision_aabbs":shlyuz_entries})
+            total_shapes += shlyuz_entries.size()
+            print("BLACK TIDE collision export shlyuz: ",shlyuz_entries.size()," OSM building AABBs")
             continue
         var arena := Arena.new()
         arena.name = "CollisionExport_"+map_id
@@ -84,3 +90,82 @@ func _shape_half_extents(shape: Shape3D) -> Vector3:
 
 func _round3(value: float) -> float:
     return snappedf(value,0.001)
+
+func _export_shlyuz_buildings() -> Array:
+    var entries: Array = []
+    var snapshot_path := "res://data/shlyuz-novosibirsk.json"
+    if not FileAccess.file_exists(snapshot_path):
+        push_error("Shlyuz OSM snapshot is missing")
+        return entries
+    var parsed = JSON.parse_string(FileAccess.get_file_as_string(snapshot_path))
+    if not parsed is Dictionary:
+        push_error("Shlyuz OSM snapshot is invalid")
+        return entries
+    var features: Array = parsed.get("features",[])
+    const lat0 := 54.8555
+    const lon0 := 83.0585
+    const meters_lon := 111320.0*cos(deg_to_rad(lat0))
+    const meters_lat := 110574.0
+    for feature in features:
+        if not feature is Dictionary:
+            continue
+        var props: Dictionary = feature.get("properties",{})
+        if not props.has("building"):
+            continue
+        var geometry: Dictionary = feature.get("geometry",{})
+        var kind := str(geometry.get("type",""))
+        var coords = geometry.get("coordinates",[])
+        var polygons: Array = []
+        if kind == "Polygon":
+            if not coords.is_empty():
+                polygons.append(coords[0])
+        elif kind == "MultiPolygon":
+            for polygon in coords:
+                if polygon is Array and not polygon.is_empty():
+                    polygons.append(polygon[0])
+        var height := _shlyuz_building_height(props)
+        for ring in polygons:
+            if not ring is Array or ring.size()<3:
+                continue
+            var min_x := INF
+            var min_z := INF
+            var max_x := -INF
+            var max_z := -INF
+            for point in ring:
+                if not point is Array or point.size()<2:
+                    continue
+                var world_x := (float(point[0])-lon0)*meters_lon
+                var world_z := -(float(point[1])-lat0)*meters_lat
+                min_x=minf(min_x,world_x)
+                max_x=maxf(max_x,world_x)
+                min_z=minf(min_z,world_z)
+                max_z=maxf(max_z,world_z)
+            if min_x<max_x and min_z<max_z:
+                var osm_id := str(props.get("osm_id",props.get("@id",entries.size())))
+                entries.append({"id":"osm_building_"+osm_id+"_"+str(entries.size()),"min":[_round3(min_x),0.0,_round3(min_z)],"max":[_round3(max_x),_round3(height),_round3(max_z)],"penetrable":false})
+    return entries
+
+func _shlyuz_building_height(props: Dictionary) -> float:
+    var height := _number_or_zero(props.get("height_m",0.0))
+    if height<=0.0:
+        height=_number_or_zero(props.get("height",0.0))
+    if height<=0.0:
+        height=_number_or_zero(props.get("levels",props.get("building:levels",0.0)))*3.0
+    if height<=0.0:
+        var kind := str(props.get("building",""))
+        if kind in ["school","kindergarten","commercial","industrial"]:
+            height=8.0
+        elif kind in ["garage","garages"]:
+            height=3.0
+        else:
+            height=9.0
+    return clampf(height,2.5,85.0)
+
+func _number_or_zero(value: Variant) -> float:
+    if value is int or value is float:
+        return float(value)
+    if value is String:
+        var cleaned := str(value).strip_edges().to_lower().replace("meters","").replace("meter","").replace("m","").strip_edges()
+        if cleaned.is_valid_float():
+            return cleaned.to_float()
+    return 0.0

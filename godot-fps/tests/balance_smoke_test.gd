@@ -36,7 +36,7 @@ func _initialize() -> void:
     assert(MasteryMenu != null and MetaScreens != null,"Meta UI screens must load")
     assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
     assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
-    assert(OutfitCatalog.all().size()==3,"Three seasonal and business outfits must be available")
+    assert(OutfitCatalog.all().size()==4,"Tactical, seasonal and business outfits must be available")
     var rig: Node3D = RigBuilder.build_operator()
     var skeleton := rig.get_node_or_null("OperatorSkeleton") as Skeleton3D
     assert(skeleton != null and skeleton.get_bone_count() >= 18,"Operator must have an articulated 18-bone Skeleton3D")

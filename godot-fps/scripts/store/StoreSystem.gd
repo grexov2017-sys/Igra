@@ -66,7 +66,7 @@ func buy_gold_demo(sku: String) -> Dictionary:
                 result["reason"] = "atomic_server_wallet_unavailable"
                 return result
             state.call("apply_authoritative_wallet",wallet)
-        _pull_authoritative_wallet()
+            _pull_authoritative_wallet()
         save_local()
     elif result.get("ok",false):
         result["reason"] = "purchase_pending_server_verification"

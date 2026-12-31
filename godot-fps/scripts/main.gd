@@ -306,17 +306,31 @@ func _spawn_destructible_map_props() -> void:
         current_map_root.add_child(body)
         system.register_object(body,str(spec.kind),float(spec.hp))
 
-func _spawn_battle_entities() -> void:
+func _spawn_battle_entities(mode_id: String) -> void:
     for child in get_children():
         if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_"):
             child.queue_free()
-    for index in range(4):
-        var bot: Node = Bot.new()
-        bot.name = "Bot_%02d" % index
-        bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
-        add_child(bot)
-    _add_bomb_site("A", Vector3(-32, 0.12, -16))
-    _add_bomb_site("B", Vector3(32, 0.12, -16))
+    if mode_id != "training":
+        for index in range(4):
+            var bot: Node = Bot.new()
+            bot.name = "Bot_%02d" % index
+            bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
+            if bot.has_signal("eliminated"):
+                bot.eliminated.connect(_on_offline_bot_eliminated)
+            add_child(bot)
+    if mode_id == "demolition":
+        _add_bomb_site("A", Vector3(-32, 0.12, -16))
+        _add_bomb_site("B", Vector3(32, 0.12, -16))
+
+func _on_offline_bot_eliminated(bot: Node3D) -> void:
+    var match_manager := get_node_or_null("GameManager")
+    if not is_instance_valid(match_manager) or bool(match_manager.get("match_resolved")):
+        return
+    var active_mode := str(match_manager.get("mode"))
+    if active_mode == "training":
+        return
+    var weapon_class := "sniper" if active_mode == "sniper_duel" else "rifle"
+    match_manager.call("record_player_elimination", str(bot.name), "red", weapon_class)
 
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
@@ -398,7 +412,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             else:
                 training_range.stop_drill()
             _spawn_trees()
-            _spawn_battle_entities()
+            _spawn_battle_entities(lobby.selected_mode)
             get_node("Lobby3D").visible = false
             hud.visible = true
             get_node("GameManager").start_match(lobby.selected_mode,lobby.selected_map_id)
@@ -533,7 +547,7 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
     if progression_node:
         progression_node.record_event("deaths")
     var match_node := get_node_or_null("GameManager")
-    var online_session := is_instance_valid(multiplayer_client) and not str(multiplayer_client.get("match_uuid")).is_empty()
+    var online_session := is_instance_valid(multiplayer_client) and bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")) and not str(multiplayer_client.get("match_uuid")).is_empty()
     if match_node and not online_session:
         match_node.record_elimination("red")
     await get_tree().create_timer(4.0).timeout

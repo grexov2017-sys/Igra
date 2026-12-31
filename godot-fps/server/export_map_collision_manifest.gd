@@ -104,7 +104,7 @@ func _export_shlyuz_buildings() -> Array:
     var features: Array = parsed.get("features",[])
     const lat0 := 54.8555
     const lon0 := 83.0585
-    const meters_lon := 111320.0*cos(deg_to_rad(lat0))
+    var meters_lon := 111320.0*cos(deg_to_rad(lat0))
     const meters_lat := 110574.0
     for feature in features:
         if not feature is Dictionary:

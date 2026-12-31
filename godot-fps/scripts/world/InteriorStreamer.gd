@@ -1,0 +1,62 @@
+extends Node3D
+class_name BlackTideInteriorStreamer
+
+const Generator = preload("res://scripts/world/InteriorGenerator.gd")
+@export var activation_distance := 80.0
+@export var update_interval := 0.3
+var _elapsed := 0.0
+var _records: Array[Dictionary] = []
+var _player: Node3D
+
+func register_building(building: Node3D, footprint: PackedVector2Array, height: float, props: Dictionary) -> void:
+    if not is_instance_valid(building):
+        return
+    _records.append({"building":building,"footprint":footprint.duplicate(),"height":height,"props":props.duplicate(true),"interior":null,"active":false})
+
+func _process(delta: float) -> void:
+    _elapsed += delta
+    if _elapsed < update_interval:
+        return
+    _elapsed = 0.0
+    if not is_instance_valid(_player):
+        _player = get_node_or_null("/root/BlackTide/Player") as Node3D
+        if not is_instance_valid(_player):
+            var camera := get_viewport().get_camera_3d()
+            if camera:
+                _player = camera
+    if not is_instance_valid(_player):
+        return
+    for record in _records:
+        var building := record.building as Node3D
+        if not is_instance_valid(building):
+            continue
+        var distance := building.global_position.distance_to(_player.global_position)
+        var should_activate := distance <= activation_distance
+        if should_activate and not bool(record.active):
+            var interior := record.interior as Node3D
+            if not is_instance_valid(interior):
+                interior = Generator.build(building, record.footprint, float(record.height), record.props)
+                record.interior = interior
+            _set_interior_active(interior, true)
+            record.active = true
+        elif not should_activate and bool(record.active):
+            _set_interior_active(record.interior as Node3D, false)
+            record.active = false
+
+func _set_interior_active(interior: Node3D, enabled: bool) -> void:
+    if not is_instance_valid(interior):
+        return
+    interior.visible = enabled
+    interior.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+    for item in interior.find_children("*", "CollisionShape3D", true, false):
+        (item as CollisionShape3D).disabled = not enabled
+
+func registered_count() -> int:
+    return _records.size()
+
+func active_count() -> int:
+    var count := 0
+    for record in _records:
+        if bool(record.active):
+            count += 1
+    return count

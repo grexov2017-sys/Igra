@@ -26,7 +26,7 @@ var clock_label: Label
 func _ready() -> void:
     _build_overlay()
 
-func start_drill(weapon: Node) -> void:
+func start_drill(weapon: BlackTideWeapon) -> void:
     _clear_targets()
     shots = 0
     hits = 0

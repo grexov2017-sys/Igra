@@ -22,7 +22,6 @@ func setup(target_skeleton: Skeleton3D) -> bool:
         physical.bone_name = bone_name
         physical.joint_type = PhysicalBone3D.JOINT_TYPE_CONE
         physical.mass = 2.0 if bone_name in ["chest", "spine", "pelvis"] else 0.8
-        physical.can_sleep = true
         simulator.add_child(physical)
         physical_bones.append(physical)
     return not physical_bones.is_empty()

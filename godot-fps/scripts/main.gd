@@ -396,6 +396,13 @@ func _on_multiplayer_event(event: Dictionary) -> void:
     elif source_kind == "loadout" and remote_players.has(uid):
         var remote_loadout: BlackTideRemoteCombatant = remote_players[uid]
         remote_loadout.weapon_id = str(source_event.get("weapon_id",remote_loadout.weapon_id))
+        remote_loadout.apply_snapshot({"weapon_id":remote_loadout.weapon_id})
+    elif source_kind == "animation" and remote_players.has(uid):
+        var remote_animation: BlackTideRemoteCombatant = remote_players[uid]
+        remote_animation.animation_state = str(source_event.get("animation","idle"))
+    elif source_kind == "shot" and remote_players.has(uid):
+        var remote_shooter: BlackTideRemoteCombatant = remote_players[uid]
+        remote_shooter.trigger_remote_recoil()
     elif source_kind == "hit":
         var target_id := str(source_event.get("target_id",""))
         if target_id == local_uid:

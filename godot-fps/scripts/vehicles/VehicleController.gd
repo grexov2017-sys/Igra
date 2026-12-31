@@ -12,6 +12,8 @@ var mobile_throttle=0.0
 var mobile_steer=0.0
 var mobile_brake=false
 var mobile_horn=false
+var vehicle_hp := 500.0
+var vehicle_destroyed := false
 func _ready() -> void:
     mass=1250.0 if vehicle_type=="suv" else 360.0
     var spring=SpringArm3D.new()
@@ -25,6 +27,7 @@ func _ready() -> void:
     _build_body()
     _build_wheels()
     MeshGen.decorate_vehicle(self,vehicle_type)
+    _build_damageable_parts()
 func _build_body() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
@@ -143,3 +146,74 @@ func _physics_process(_delta: float) -> void:
     if absf(throttle)>0.1 and Engine.get_physics_frames()%45==0:
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
         if audio: audio.play_ui_tone(90+speed_kmh,0.07)
+
+
+func _build_damageable_parts() -> void:
+    var is_suv := vehicle_type == "suv"
+    for side in [-1.0, 1.0]:
+        var glass := Area3D.new()
+        glass.name = "BreakableSideGlass_" + str(side)
+        glass.position = Vector3(side * (0.91 if is_suv else 0.39), 1.15 if is_suv else 0.92, -0.15)
+        glass.add_to_group("destructible")
+        glass.set_meta("destructible_kind", "glass")
+        glass.set_meta("destructible_hp", 1.0)
+        var pane := MeshInstance3D.new()
+        var pane_mesh := BoxMesh.new()
+        pane_mesh.size = Vector3(0.035, 0.52, 1.05) if is_suv else Vector3(0.025, 0.28, 0.55)
+        pane.mesh = pane_mesh
+        var glass_mat := StandardMaterial3D.new()
+        glass_mat.albedo_color = Color(0.25, 0.68, 0.76, 0.34)
+        glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        glass_mat.roughness = 0.12
+        pane.material_override = glass_mat
+        glass.add_child(pane)
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = pane_mesh.size
+        collision.shape = shape
+        glass.add_child(collision)
+        add_child(glass)
+        _add_vehicle_part("DoorPanel_" + str(side), Vector3(side * 1.0, 0.58, 0.0), Vector3(0.08, 0.62, 1.0), 70.0)
+    _add_vehicle_part("HoodPanel", Vector3(0,0.94,-1.45), Vector3(1.65,0.08,1.0), 95.0)
+
+func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: float) -> void:
+    var part := StaticBody3D.new()
+    part.name = label
+    part.position = at
+    part.add_to_group("destructible")
+    part.set_meta("destructible_kind", "vehicle_part")
+    part.set_meta("destructible_hp", hp)
+    part.set_meta("destructible_max_hp", hp)
+    var visual := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    visual.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color("#25343A")
+    material.metallic = 0.62
+    material.roughness = 0.38
+    visual.material_override = material
+    part.add_child(visual)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    part.add_child(collision)
+    add_child(part)
+
+func apply_damage(amount: float) -> void:
+    if vehicle_destroyed:
+        return
+    vehicle_hp = maxf(0.0, vehicle_hp - maxf(0.0, amount))
+    if vehicle_hp > 0.0:
+        return
+    vehicle_destroyed = true
+    var fx := get_node_or_null("/root/BlackTide/CombatFX")
+    if fx and fx.has_method("spawn_destruction"):
+        fx.call("spawn_destruction", global_position + Vector3.UP, Vector3(2.2,1.4,4.6))
+    var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
+    if destructibles and destructibles.has_method("blast"):
+        destructibles.call("blast", global_position, 6.0, 85.0)
+    if is_instance_valid(occupant) and occupant.has_method("apply_damage"):
+        occupant.call("apply_damage", 100.0)
+    queue_free()

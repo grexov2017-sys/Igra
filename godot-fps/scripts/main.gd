@@ -386,7 +386,17 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
         player.respawn(Vector3(0,2,8))
 
 func _on_multiplayer_event(event: Dictionary) -> void:
-    if str(event.get("kind","")) != "server_result":
+    var event_kind := str(event.get("kind",""))
+    if event_kind == "server_reject":
+        var rejected_data: Dictionary = event.get("data",{})
+        var rejected_event: Dictionary = rejected_data.get("event",{})
+        var rejected_kind := str(rejected_event.get("kind",""))
+        if rejected_kind in ["bomb_plant","bomb_defuse"]:
+            var game_manager := get_node_or_null("GameManager")
+            if game_manager:
+                game_manager.rollback_bomb_action(rejected_kind)
+        return
+    if event_kind != "server_result":
         return
     var data: Dictionary = event.get("data",{})
     var source_event: Dictionary = data.get("event",{})

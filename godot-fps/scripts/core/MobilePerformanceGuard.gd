@@ -63,6 +63,7 @@ func _apply_to_viewports() -> void:
     var fx := get_node_or_null("/root/BlackTide/CombatFX")
     if fx:
         fx.set_meta("particle_budget", particle_budget)
+        fx.set_meta("decal_budget", particle_budget)
 
 func report_thermal_state(serious: bool) -> void:
     if thermal_guard and serious:

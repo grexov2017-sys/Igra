@@ -118,6 +118,10 @@ func _initialize() -> void:
     assert(multiplayer_api.has_method("create_5v5") and multiplayer_api.has_method("join_5v5") and multiplayer_api.has_method("_validate_hit_with_combat_math"),"5v5 manager must expose room lifecycle and CombatMath validation")
     var clan_api := ClanSystem.new()
     assert(clan_api.has_method("create_clan_cloud") and clan_api.has_method("fetch_top100") and clan_api.has_method("invite_to_squad_cloud") and clan_api.has_method("send_clan_message"),"Cloud clan, leaderboard and social API must load")
+    clan_api.clan = {"members":[{"id":"test-user","cups":0}],"cups":0}
+    clan_api.cloud_token = "authenticated-test-token"
+    clan_api.add_cups("test-user",500)
+    assert(int(clan_api.clan.cups)==0 and int(clan_api.clan.members[0].cups)==0,"Cloud-connected clients must never mint local clan cups without a server clan identity")
     var billing_api := StorePlatform.new()
     assert(billing_api.has_method("purchase") and billing_api.has_method("verify_purchase") and billing_api.has_method("capability_report"),"Platform billing bridge must expose purchase and server verification")
     var native_billing_api := NativeBilling.new()

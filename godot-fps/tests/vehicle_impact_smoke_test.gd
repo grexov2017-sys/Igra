@@ -54,5 +54,9 @@ func _run() -> void:
     bot.set_script(load("res://tests/helpers/ImpactProbe.gd"))
     game.add_child(bot)
     destruction.apply_impact(bot,260.0,Vector3.ZERO,"vehicle")
+    if bot.damage_total <= 0.0 or not bot.last_impulse.is_finite():
+        push_error("Vehicle ram did not damage/impulse the bot target")
+        quit(1)
+        return
     print("BLACK TIDE VEHICLE KINETIC COLLISION TESTS PASSED")
     quit(0)

@@ -162,7 +162,7 @@ func send_clan_message(message: String) -> bool:
     var clean := message.strip_edges()
     if clan_id.is_empty() or clean.is_empty() or clean.length()>500:
         return false
-    var body := {"clan_id":clan_id,"body":clean}
+    var body := {"clan_id":clan_id,"user_id":cloud_user_id,"body":clean}
     var result: Variant = await _cloud_request("/rest/v1/black_tide_clan_chat",HTTPClient.METHOD_POST,body)
     if result == null:
         return false

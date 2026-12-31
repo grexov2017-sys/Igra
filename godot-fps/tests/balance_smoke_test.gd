@@ -68,6 +68,8 @@ func _run() -> void:
     _check(reward_migration.contains("bt_match_reward_claim") and reward_migration.contains("private.bt_wallet_apply") and reward_migration.contains("match_not_server_finalized") and reward_migration.contains("arms_race"),"Match rewards must be server-derived, finalized and wallet-idempotent for all supported winner types")
     var progression_source := FileAccess.get_file_as_string("res://scripts/core/ProgressionSystem.gd")
     _check(progression_source.contains("apply_authoritative_wallet") and not progression_source.contains("wallet.credits += 150 + safe_kills"),"Match currency must not be awarded from client-provided kill totals")
+    var game_state_source := FileAccess.get_file_as_string("res://scripts/core/GameState.gd")
+    _check(game_state_source.contains("var credits := 1200") and game_state_source.contains("var gold := 50"),"Fresh offline profiles must receive the starter wallet balance")
     var wallet_state := GameState.new()
     _check(wallet_state.has_method("claim_match_reward") and wallet_state.has_signal("match_reward_claimed"),"GameState must expose the authenticated server match reward claim")
     wallet_state.free()

@@ -6,6 +6,7 @@ var leaderboard: Array[Dictionary] = []
 var cloud_url := ""
 var cloud_key := ""
 var cloud_token := ""
+var cloud_user_id := ""
 var cloud_http: HTTPRequest
 var clan_socket := WebSocketPeer.new()
 var clan_channel_connected := false

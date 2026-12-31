@@ -62,6 +62,13 @@ jobs:
           python3 godot-fps/scripts/fetch_cc0_assets.py
           python3 godot-fps/scripts/generate_radio_voice.py
           python3 godot-fps/scripts/fetch_shlyuz_data.py
+      - name: Prepare BLACK TIDE MSDF UI font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot-fps/assets/fonts
+          curl -L --fail --retry 3 "https://github.com/google/fonts/raw/main/ofl/roboto/Roboto%5Bwdth,wght%5D.ttf" -o godot-fps/assets/fonts/Roboto-Medium.ttf
+          test -s godot-fps/assets/fonts/Roboto-Medium.ttf
       - name: Keep refreshed Shlyuz data in the build workspace
         run: echo "OSM refresh is used by this build; no branch push from CI."
       - name: Generate 120 weapon and 25 attachment GLB models

@@ -111,7 +111,7 @@ async function verifyHuawei(productId:string,purchaseToken:string):Promise<{rece
 async function confirmHuawei(purchaseToken:string,productId:string,accessToken:string,rootUrl:string):Promise<boolean>{
   const response=await fetch(rootUrl+"/applications/v2/purchases/confirm",{method:"POST",headers:{Authorization:"Basic "+btoa("APPAT:"+accessToken),"Content-Type":"application/json; charset=UTF-8",Accept:"application/json"},body:JSON.stringify({purchaseToken,productId})});
   const result=await response.json();
-  return response.ok&&["0","9"].includes(String(result.responseCode??"0"));
+  return response.ok&&["0","9"].includes(String(result.responseCode));
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {

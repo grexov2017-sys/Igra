@@ -123,6 +123,7 @@ static func apply_costume(skeleton: Skeleton3D, outfit_id: String) -> void:
         for side in [-1.0,1.0]:
             _costume_part(skeleton, "left_upper_arm" if side < 0 else "right_upper_arm", "Costume_LightSleeve", Vector3(0,-0.16,0), Vector3(0.205,0.39,0.225), green)
             _costume_part(skeleton, "left_thigh" if side < 0 else "right_thigh", "Costume_CasualTrousers", Vector3(0,-0.18,0.025), Vector3(0.255,0.43,0.3), dark)
+            _costume_part(skeleton, "left_boot" if side < 0 else "right_boot", "Costume_CasualSneaker", Vector3(0,-0.02,-0.11), Vector3(0.235,0.14,0.4), dark)
     else:
         _costume_part(skeleton, "chest", "Costume_ChristmasSweater", Vector3(0,0,-0.075), Vector3(0.59,0.5,0.2), red)
         _costume_part(skeleton, "chest", "Costume_SweaterCollar", Vector3(0,0.205,-0.17), Vector3(0.3,0.055,0.045), green)
@@ -130,6 +131,7 @@ static func apply_costume(skeleton: Skeleton3D, outfit_id: String) -> void:
         for side in [-1.0,1.0]:
             _costume_part(skeleton, "left_upper_arm" if side < 0 else "right_upper_arm", "Costume_KnitSleeve", Vector3(0,-0.16,0), Vector3(0.205,0.39,0.225), red)
             _costume_part(skeleton, "left_thigh" if side < 0 else "right_thigh", "Costume_WinterTrousers", Vector3(0,-0.18,0.025), Vector3(0.255,0.43,0.3), dark)
+            _costume_part(skeleton, "left_boot" if side < 0 else "right_boot", "Costume_WinterBoot", Vector3(0,-0.02,-0.11), Vector3(0.235,0.14,0.4), dark)
         for row in range(2):
             for col in range(5):
                 var snow := MeshGen.beveled_block(Vector3(0.035,0.035,0.018),shirt,0.004)

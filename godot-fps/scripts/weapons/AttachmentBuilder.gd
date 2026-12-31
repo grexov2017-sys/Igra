@@ -224,4 +224,44 @@ static func mount_attachment(weapon: Node3D, kind: String, model_index: int = 0)
     attachment.position = Vector3.ZERO
     attachment.rotation = Vector3.ZERO
     attachment.scale = Vector3.ONE
+    var bounds := _attachment_local_aabb(attachment)
+    if bounds.size.length_squared() > 0.000001:
+        var center := bounds.get_center()
+        match kind:
+            "optic":
+                attachment.position.y = -bounds.position.y
+                attachment.position.x = -center.x
+            "underbarrel", "magazine":
+                attachment.position.y = -bounds.end.y
+                attachment.position.x = -center.x
+            "muzzle":
+                attachment.position.y = -center.y
+                attachment.position.x = -center.x
+        attachment.set_meta("fit_aabb_min", bounds.position)
+        attachment.set_meta("fit_aabb_max", bounds.end)
+        attachment.set_meta("fit_contact_plane_y", 0.0)
+        attachment.set_meta("fit_valid", true)
+    else:
+        attachment.set_meta("fit_valid", false)
     return attachment
+
+static func _attachment_local_aabb(root: Node3D) -> AABB:
+    var result := AABB()
+    var has_bounds := false
+    var meshes := root.find_children("*", "MeshInstance3D", true, false)
+    for value in meshes:
+        var mesh_node := value as MeshInstance3D
+        if mesh_node.mesh == null:
+            continue
+        var local_transform := root.global_transform.affine_inverse() * mesh_node.global_transform
+        var source := mesh_node.mesh.get_aabb()
+        for x in [source.position.x, source.end.x]:
+            for y in [source.position.y, source.end.y]:
+                for z in [source.position.z, source.end.z]:
+                    var point := local_transform * Vector3(x, y, z)
+                    if not has_bounds:
+                        result = AABB(point, Vector3.ZERO)
+                        has_bounds = true
+                    else:
+                        result = result.expand(point)
+    return result

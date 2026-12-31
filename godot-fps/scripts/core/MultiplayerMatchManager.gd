@@ -218,6 +218,16 @@ func _drain_player_events() -> void:
                 _send_broadcast("server_result",{"event":event_payload,"result":response})
     player_rpc_busy = false
 
+func request_destructible_damage(object_id: String, object_kind: String, position: Vector3, damage: float, source: String) -> Dictionary:
+    if match_uuid.is_empty() or player_id.is_empty() or not connected or not joined:
+        return {}
+    var payload := {"p_match_id":match_uuid,"p_object_id":object_id,"p_object_kind":object_kind,"p_position":[position.x,position.y,position.z],"p_damage":clampf(damage,0.0,300.0),"p_source":source}
+    var response: Variant = await _rpc("bt_damage_destructible",payload)
+    if response is Dictionary and bool(response.get("ok",false)):
+        _send_broadcast("server_result",{"event":{"kind":"destructible","player_id":player_id,"object_id":object_id},"result":response})
+        return response
+    return {}
+
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:
     publish("shot", {"origin":[origin.x,origin.y,origin.z],"direction":[direction.x,direction.y,direction.z],"weapon_id":weapon})
 

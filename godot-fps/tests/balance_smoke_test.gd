@@ -3,6 +3,11 @@ extends SceneTree
 const Combat = preload("res://scripts/core/CombatMath.gd")
 const Economy = preload("res://scripts/core/EconomyBalance.gd")
 const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
+const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
+const Mastery = preload("res://scripts/core/MasterySystem.gd")
+const Match = preload("res://scripts/core/GameManager.gd")
+const MasteryMenu = preload("res://scripts/ui/MasteryMenu.gd")
+const MetaScreens = preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
 
 func _initialize() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
@@ -19,5 +24,10 @@ func _initialize() -> void:
     assert(Economy.case_drop_rates_valid(),"Case probabilities must total exactly 100.00 percent")
     assert(MapCatalog.all_maps().size()==21,"The catalog must contain Shlyuz plus 20 authored locations")
     assert(MapCatalog.is_valid_map("citadel"),"The final authored map must be available")
+    assert(Weapons.all().size()==120,"Weapon catalog must expose 120 catalogue entries")
+    assert(Mastery.TABS.size()==5,"Mastery must expose five skill branches")
+    assert(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
+    assert(Match.MODES.size()==8,"Eight battle modes must be selectable")
+    assert(MasteryMenu != null and MetaScreens != null,"Meta UI screens must load")
     print("BLACK TIDE BALANCE TESTS PASSED")
     quit(0)

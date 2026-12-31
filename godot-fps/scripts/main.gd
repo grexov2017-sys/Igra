@@ -257,7 +257,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                 if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty():
                     player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")))
                 if player.weapon and not lobby.weapons.is_empty():
-                    player.weapon.equip_catalog_weapon(lobby.weapons[lobby.weapon_index])
+                    player.weapon.call("equip_catalog_weapon",lobby.weapons[lobby.weapon_index])
             _load_map(lobby.selected_map_id)
             _spawn_trees()
             _spawn_battle_entities()
@@ -283,6 +283,16 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
         "series":
             hud.visible = true
             hud._open_killstreaks()
+        "upgrades":
+            get_node("Lobby3D").visible = false
+            var upgrade_menu_script = preload("res://scripts/ui/ItemUpgradeMenu.gd")
+            var upgrade_menu = upgrade_menu_script.new()
+            upgrade_menu.name = "ItemUpgradeMenu"
+            add_child(upgrade_menu)
+            upgrade_menu.tree_exited.connect(func():
+                if is_instance_valid(get_node_or_null("Lobby3D")):
+                    get_node("Lobby3D").visible = true
+            )
         "profile", "rating", "contracts", "events", "friends", "equipment", "store":
             if meta_menu == null:
                 meta_menu = MetaScreens.new()

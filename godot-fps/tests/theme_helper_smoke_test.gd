@@ -1,0 +1,30 @@
+extends SceneTree
+
+const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
+const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var root_control := Control.new()
+    root.add_child(root_control)
+    var panel := PanelContainer.new()
+    root_control.add_child(panel)
+    var button := Button.new()
+    button.text = "BLACK TIDE"
+    panel.add_child(button)
+    ThemeHelper.apply_to_screen(root_control)
+    var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+    var button_style := button.get_theme_stylebox("normal") as StyleBoxFlat
+    var icon := IconAtlas.icon_texture("theme_validation")
+    if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(SIDE_TOP_LEFT) != 18:
+        push_error("BLACK TIDE glass panel theme is not applied")
+        quit(1)
+        return
+    if button_style == null or button_style.get_corner_radius(SIDE_TOP_LEFT) != 18 or icon.get_width() != 256 or icon.get_height() != 256:
+        push_error("BLACK TIDE button/icon theme is incomplete")
+        quit(1)
+        return
+    print("BLACK TIDE SHARED THEME TESTS PASSED")
+    quit(0)

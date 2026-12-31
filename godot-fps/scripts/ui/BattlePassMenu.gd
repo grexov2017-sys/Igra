@@ -14,7 +14,7 @@ func _ready() -> void:
         tiers.append({"level":level,"xp":(level-1)*1000,"free":"Награда %02d" % level,"premium":"Премиум награда %02d" % level})
     _load_pass()
     if _has_authenticated_cloud_session():
-        _sync_cloud_pass()
+        call_deferred("_sync_cloud_pass")
 func add_match_xp(amount: int) -> void:
     if _has_authenticated_cloud_session():
         return

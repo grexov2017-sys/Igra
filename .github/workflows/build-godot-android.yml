@@ -156,6 +156,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE CINEMATIC LOBBY VISUAL STRUCTURE TESTS PASSED" "$RUNNER_TEMP/godot-lobby-visual-test.log"
+      - name: Run mobile battle HUD regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/battle_hud_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-battle-hud-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-battle-hud-test.log"; then
+            echo "BLACK TIDE mobile battle HUD test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE MOBILE BATTLE HUD TESTS PASSED" "$RUNNER_TEMP/godot-battle-hud-test.log"
       - name: Run combat and economy formula tests
         shell: bash
         run: |

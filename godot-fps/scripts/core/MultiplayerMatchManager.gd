@@ -96,7 +96,7 @@ func _rpc_using(request_node: HTTPRequest, function_name: String, body: Dictiona
         return null
     var response: Array = await request_node.request_completed
     if response[1] < 200 or response[1] >= 300:
-        var error_body := response[3].get_string_from_utf8()
+        var error_body: String = response[3].get_string_from_utf8()
         push_warning("BLACK TIDE Supabase RPC failed: "+str(response[1]))
         return {"_rpc_error":true,"status":int(response[1]),"body":error_body}
     return JSON.parse_string(response[3].get_string_from_utf8())

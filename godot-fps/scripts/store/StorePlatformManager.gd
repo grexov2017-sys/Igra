@@ -80,7 +80,7 @@ func configure_adapter(candidate: RefCounted) -> bool:
 func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
     if adapter == null:
         return {"ok":false,"reason":"native_store_sdk_not_installed","platform":platform_name()}
-    var result: Variant = adapter.call("purchase",sku,currency)
+    var result: Variant = await adapter.call("purchase",sku,currency)
     var normalized: Dictionary = result if result is Dictionary else {"ok":false,"reason":"invalid_provider_response"}
     normalized["sandbox"] = sandbox
     if not sandbox and normalized.get("ok",false):

@@ -108,17 +108,38 @@ static func _vertex(st: SurfaceTool, p: Vector3, a: int, b: int, blend: float, m
     st.set_material(material)
 
 static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent: Color) -> void:
+    var chest_anchor := BoneAttachment3D.new()
+    chest_anchor.name = "WeightedChestGear"
+    chest_anchor.bone_name = "chest"
+    skeleton.add_child(chest_anchor)
     var carrier := MeshGen.beveled_block(Vector3(0.48,0.4,0.13), armor, 0.04)
     carrier.name = "IntegratedPlateCarrier"
-    carrier.position = Vector3(0,1.35,-0.19)
-    root.add_child(carrier)
+    carrier.position = Vector3(0,-0.21,-0.19)
+    chest_anchor.add_child(carrier)
+    for side in [-1.0,1.0]:
+        var pouch := MeshGen.beveled_block(Vector3(0.1,0.13,0.08), armor, 0.015)
+        pouch.position = Vector3(side*0.25,-0.1,-0.18)
+        chest_anchor.add_child(pouch)
+    var pelvis_anchor := BoneAttachment3D.new()
+    pelvis_anchor.name = "WeightedBeltGear"
+    pelvis_anchor.bone_name = "pelvis"
+    skeleton.add_child(pelvis_anchor)
     for side in [-1.0,1.0]:
         var belt := MeshGen.beveled_block(Vector3(0.12,0.12,0.1), armor, 0.02)
-        belt.position = Vector3(side*0.23,1.0,-0.16)
-        root.add_child(belt)
-        var pouch := MeshGen.beveled_block(Vector3(0.1,0.13,0.08), armor, 0.015)
-        pouch.position = Vector3(side*0.25,1.25,-0.18)
-        root.add_child(pouch)
+        belt.position = Vector3(side*0.23,0.14,-0.16)
+        pelvis_anchor.add_child(belt)
+    var head_anchor := BoneAttachment3D.new()
+    head_anchor.name = "WeightedHeadGear"
+    head_anchor.bone_name = "head"
+    skeleton.add_child(head_anchor)
+    var helmet := MeshGen.beveled_block(Vector3(0.34,0.17,0.31), armor, 0.07)
+    helmet.name = "ModularHelmet"
+    helmet.position = Vector3(0,0.17,0.01)
+    head_anchor.add_child(helmet)
+    var visor := MeshGen.beveled_block(Vector3(0.26,0.055,0.025), ArtDirection.material(Color("#2EC4B6"),0.48,0.16,true), 0.012)
+    visor.name = "TacticalVisor"
+    visor.position = Vector3(0,0.02,-0.13)
+    head_anchor.add_child(visor)
     var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), ArtDirection.shader_material(accent,0.55,0.32), 0.004)
-    stripe.position = Vector3(0,1.55,-0.21)
-    root.add_child(stripe)
+    stripe.position = Vector3(0,-0.01,-0.21)
+    chest_anchor.add_child(stripe)

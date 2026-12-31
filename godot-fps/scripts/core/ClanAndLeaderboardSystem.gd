@@ -7,10 +7,29 @@ var cloud_url := ""
 var cloud_key := ""
 var cloud_token := ""
 var cloud_http: HTTPRequest
+var clan_socket := WebSocketPeer.new()
+var clan_channel_connected := false
+var clan_topic := ""
 signal cloud_error(message: String)
+signal clan_message_received(message: Dictionary)
 const SAVE_PATH := "user://black_tide_clans.json"
 func _ready() -> void:
     load_local()
+
+func _process(_delta: float) -> void:
+    if clan_socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+        if not clan_channel_connected and not clan_topic.is_empty():
+            _join_clan_realtime()
+        clan_socket.poll()
+        while clan_socket.get_available_packet_count() > 0:
+            var raw := clan_socket.get_packet().get_string_from_utf8()
+            var parsed: Variant = JSON.parse_string(raw)
+            if parsed is Dictionary and str(parsed.get("event","")) == "broadcast":
+                var payload: Dictionary = parsed.get("payload",{}).get("payload",{})
+                if str(payload.get("event","")) == "clan_chat":
+                    clan_message_received.emit(payload.get("data",{}))
+    elif clan_channel_connected:
+        clan_channel_connected = false
 func create_clan(tag: String, emblem: String, founder: String) -> bool:
     var clean := tag.strip_edges().to_upper()
     if clean.length() < 2 or clean.length() > 5 or not clean.is_valid_identifier():
@@ -55,6 +74,19 @@ func configure_cloud(project_url: String, publishable_key: String, access_token:
         cloud_http = HTTPRequest.new()
         add_child(cloud_http)
     fetch_top100()
+    if not str(clan.get("id","")).is_empty():
+        _connect_clan_channel()
+
+func _connect_clan_channel() -> void:
+    var clan_id := str(clan.get("id",""))
+    if clan_id.is_empty() or cloud_url.is_empty() or cloud_token.is_empty():
+        return
+    if clan_socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+        clan_socket.close()
+    var ws_url := cloud_url.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+cloud_key.uri_encode()+"&vsn=1.0.0"
+    if clan_socket.connect_to_url(ws_url) != OK:
+        return
+    clan_topic = "realtime:public:bt_clan_"+clan_id
 
 func _cloud_request(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}) -> Variant:
     if cloud_http == null or cloud_token.is_empty():
@@ -80,6 +112,7 @@ func create_clan_cloud(name: String, tag: String, emblem: String) -> bool:
         clan = rows[0]
         clan_changed.emit(clan.duplicate(true))
         save_local()
+        _connect_clan_channel()
         return true
     return false
 
@@ -102,6 +135,7 @@ func join_clan_cloud(clan_id: String) -> bool:
         clan = rows[0]
         clan_changed.emit(clan.duplicate(true))
         save_local()
+        _connect_clan_channel()
         return true
     return false
 
@@ -126,8 +160,18 @@ func send_clan_message(message: String) -> bool:
     var clean := message.strip_edges()
     if clan_id.is_empty() or clean.is_empty() or clean.length()>500:
         return false
-    var result: Variant = await _cloud_request("/rest/v1/black_tide_clan_chat",HTTPClient.METHOD_POST,{"clan_id":clan_id,"body":clean})
-    return result != null
+    var body := {"clan_id":clan_id,"body":clean}
+    var result: Variant = await _cloud_request("/rest/v1/black_tide_clan_chat",HTTPClient.METHOD_POST,body)
+    if result == null:
+        return false
+    _send_clan_broadcast(body)
+    return true
+
+func _send_clan_broadcast(data: Dictionary) -> void:
+    if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or not clan_channel_connected:
+        return
+    var packet := {"topic":clan_topic,"event":"broadcast","payload":{"type":"broadcast","event":"clan_chat","payload":{"event":"clan_chat","data":data}},"ref":str(Time.get_ticks_msec())}
+    clan_socket.send_text(JSON.stringify(packet))
 
 func fetch_clan_messages() -> Array[Dictionary]:
     var clan_id := str(clan.get("id",""))
@@ -144,3 +188,10 @@ func fetch_clan_messages() -> Array[Dictionary]:
 func invite_to_squad(multiplayer_node: Node, target_player_id: String) -> void:
     if is_instance_valid(multiplayer_node) and multiplayer_node.has_method("publish"):
         multiplayer_node.call("publish","squad_invite",{"target_player_id":target_player_id})
+
+func _join_clan_realtime() -> void:
+    if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or clan_topic.is_empty():
+        return
+    var packet := {"topic":clan_topic,"event":"phx_join","payload":{"config":{"private":true,"broadcast":{"self":true},"presence":{"key":cloud_token.left(12)}},"access_token":cloud_token},"ref":"1"}
+    clan_socket.send_text(JSON.stringify(packet))
+    clan_channel_connected = true

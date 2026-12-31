@@ -129,7 +129,7 @@ func _on_cloud_response(_result: int, response_code: int, _headers: PackedString
 
 
 func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id: String = "") -> String:
-    if amount == 0 or not ["credits", "gold"].has(kind):
+    if amount >= 0 or not ["credits", "gold"].has(kind):
         return ""
     if kind == "credits" and credits + amount < 0:
         return ""

@@ -81,7 +81,6 @@ func _environment(theme: Dictionary) -> void:
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = theme.wall
     env.ambient_light_energy = 0.42
-    env.ambient_color = Color(0.2,0.22,0.25)
     env.fog_enabled = false
     env.ssao_enabled = true
     env.ssao_intensity = 1.8

@@ -123,6 +123,9 @@ func reload() -> void:
     var operator_animator := find_child("OperatorRigAnimator",true,false)
     if operator_animator and operator_animator.has_method("trigger_reload"):
         operator_animator.call("trigger_reload")
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if multiplayer_node:
+        multiplayer_node.call("publish","animation",{"animation":"reload"})
     weapon.call("reload")
 func jump() -> void:
     if is_on_floor(): velocity.y=6

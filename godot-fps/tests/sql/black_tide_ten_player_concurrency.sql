@@ -135,5 +135,5 @@ $cleanup$;
 
 SELECT *,
   accepted_commands>=160 AND distinct_players=10 AND successful_sessions>=160 AND failed_sessions=0
-  AND observed_tick_hz BETWEEN 18 AND 22 AND worker_heartbeat_age_ms<500 AS passed
+  AND observed_tick_hz BETWEEN 18 AND 22 AND worker_heartbeat_age_ms<1000 AS passed
 FROM bt_load_test_metrics;

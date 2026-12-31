@@ -413,6 +413,10 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             add_child(remote)
             remote_players[uid] = remote
         remote.apply_snapshot(source_event)
+    elif source_kind == "respawn" and uid != local_uid:
+        var respawned_remote: BlackTideRemoteCombatant = remote_players.get(uid)
+        if is_instance_valid(respawned_remote):
+            respawned_remote.apply_respawn(source_event)
     elif source_kind == "loadout" and remote_players.has(uid):
         var remote_loadout: BlackTideRemoteCombatant = remote_players[uid]
         remote_loadout.weapon_id = str(source_event.get("weapon_id",remote_loadout.weapon_id))

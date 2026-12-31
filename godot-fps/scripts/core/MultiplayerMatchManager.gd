@@ -147,7 +147,7 @@ func _handle_message(message: Dictionary) -> void:
         var data: Variant = payload.get("payload", {})
         if data is Dictionary:
             match_event_received.emit(data)
-            if host_authority and str(data.get("player_id","")) != player_id:
+            if host_authority and (str(data.get("player_id","")) != player_id or str(data.get("kind","")) == "server_result"):
                 var event_payload: Dictionary = data.get("data",{}).duplicate(true)
                 event_payload["kind"] = str(data.get("kind",""))
                 event_payload["player_id"] = str(data.get("player_id",""))

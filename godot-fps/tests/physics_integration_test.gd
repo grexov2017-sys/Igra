@@ -289,7 +289,7 @@ func _test_vehicle_collision() -> bool:
         await physics_frame
         if not is_instance_valid(vehicle):
             break
-        peak_speed_kmh = maxf(peak_speed_kmh, vehicle.linear_velocity.length() * 3.6, vehicle.last_impact_speed_kmh)
+        peak_speed_kmh = maxf(peak_speed_kmh, maxf(vehicle.linear_velocity.length() * 3.6, vehicle.last_impact_speed_kmh))
     var glass_shattered: bool = destroyed_events["glass"] > 0 or not is_instance_valid(glass) or bool(glass.get_meta("destroyed", false))
     print("VEHICLE PHYSICS DEBUG: peak_speed=%.2f speed=%.2f impact_speed=%.2f target=%s position=%s velocity=%s glass=%s events=%d hp=%.1f fire=%s" % [peak_speed_kmh, vehicle.speed_kmh, vehicle.last_impact_speed_kmh, vehicle.last_impact_target_name, str(vehicle.global_position), str(vehicle.linear_velocity), str(glass_shattered), destroyed_events["glass"], vehicle.vehicle_hp, str(is_instance_valid(vehicle._engine_fire))])
     if peak_speed_kmh <= 25.0 or vehicle.last_impact_speed_kmh <= 25.0 or vehicle.last_impact_target_name != "PhysicsGlassBarrier" or not glass_shattered or destroyed_events["glass"] <= 0:

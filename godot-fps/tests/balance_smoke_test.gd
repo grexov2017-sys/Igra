@@ -33,7 +33,7 @@ const TrainingTarget = preload("res://scripts/core/TrainingTarget.gd")
 func _initialize() -> void:
     var watchdog := create_timer(180.0)
     watchdog.timeout.connect(_on_watchdog_timeout)
-    _run()
+    call_deferred("_run")
 
 func _on_watchdog_timeout() -> void:
     push_error("BLACK TIDE BALANCE TEST WATCHDOG TIMEOUT")

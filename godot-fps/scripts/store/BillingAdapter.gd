@@ -30,7 +30,7 @@ func load_catalog(skus: Array[String]) -> Array[Dictionary]:
 func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
     if provider == null or not provider.has_method("purchase"):
         return {"ok":false,"reason":"billing_provider_unavailable"}
-    var result: Variant = provider.call("purchase",sku,currency)
+    var result: Variant = await provider.call("purchase",sku,currency)
     if result is Dictionary:
         result["sandbox"] = is_sandbox
         if bool(result.get("ok",false)) and bool(result.get("verified",false)):

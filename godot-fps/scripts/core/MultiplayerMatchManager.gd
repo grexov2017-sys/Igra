@@ -185,8 +185,8 @@ func _send_broadcast(kind: String, data: Dictionary) -> void:
         "ref":str(Time.get_ticks_msec())
     })
 
-func publish_transform(position: Vector3, yaw: float) -> void:
-    publish("position", {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":"move"})
+func publish_transform(position: Vector3, yaw: float, animation: String = "idle") -> void:
+    publish("position", {"position":[position.x,position.y,position.z],"rotation":[0.0,yaw,0.0],"animation":animation})
 
 func _submit_host_event(event_payload: Dictionary) -> void:
     if not host_authority or match_uuid.is_empty():

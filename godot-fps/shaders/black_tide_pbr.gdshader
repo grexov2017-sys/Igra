@@ -15,6 +15,8 @@ uniform float anisotropy_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float visor_reflectivity : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 wear_color : source_color = vec4(0.34, 0.39, 0.42, 1.0);
 uniform vec4 dirt_color : source_color = vec4(0.045, 0.052, 0.055, 1.0);
+uniform vec4 rim_color : source_color = vec4(0.18, 0.78, 0.72, 1.0);
+uniform float rim_strength : hint_range(0.0, 2.0) = 0.28;
 
 void fragment() {
     vec4 texel = texture(albedo_map, UV);
@@ -30,4 +32,6 @@ void fragment() {
     ANISOTROPY = anisotropy_strength;
     CLEARCOAT = visor_reflectivity;
     CLEARCOAT_ROUGHNESS = mix(0.34, 0.08, visor_reflectivity);
+    float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.2);
+    EMISSION = rim_color.rgb * rim * rim_strength;
 }

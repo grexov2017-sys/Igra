@@ -11,7 +11,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const {data,error}=await userClient.auth.getUser(); if(error||!data.user) return Response.json({error:"invalid_session"},{status:401,headers:cors});
   let body: Record<string,unknown>; try{body=await req.json();}catch{return Response.json({error:"invalid_json"},{status:400,headers:cors});}
   const tx=String(body.tx_id??""); const currency=String(body.currency??""); const amount=Number(body.amount); const reason=String(body.reason??"");
-  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(tx)||!["credits","gold"].includes(currency)||!Number.isSafeInteger(amount)||amount>=0||Math.abs(amount)>1000000||!["store_purchase","case_purchase"].includes(reason)) return Response.json({error:"invalid_transaction"},{status:400,headers:cors});
+  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(tx)||!["credits","gold"].includes(currency)||!Number.isSafeInteger(amount)||amount>=0||Math.abs(amount)>1000000||!["store_purchase","case_purchase"].includes(reason)) return Response.json({error:"invalid_transaction"},{status:400,headers:cors});
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:applied,error:applyError}=await admin.rpc("bt_wallet_apply",{p_tx_id:tx,p_user_id:data.user.id,p_kind:reason,p_delta_credits:currency==="credits"?amount:0,p_delta_gold:currency==="gold"?amount:0});
   if(applyError) return Response.json({error:"wallet_apply_failed",details:applyError.message},{status:409,headers:cors});

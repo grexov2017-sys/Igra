@@ -164,9 +164,17 @@ static func beveled_block(size: Vector3, material: Material = null, bevel: float
         surface.begin(Mesh.PRIMITIVE_TRIANGLES)
         for face_variant in faces:
             var face: Array = face_variant
+            var face_normal := (vertices[int(face[1])] - vertices[int(face[0])]).cross(vertices[int(face[2])] - vertices[int(face[0])]).normalized()
             for index in [0,1,2,0,2,3]:
                 var vertex: Vector3 = vertices[int(face[index])]
-                surface.set_uv(Vector2(vertex.x,vertex.z))
+                var uv := Vector2.ZERO
+                if absf(face_normal.y) > 0.5:
+                    uv = Vector2(vertex.x / maxf(size.x, 0.001) + 0.5, vertex.z / maxf(size.z, 0.001) + 0.5)
+                elif absf(face_normal.x) > 0.5:
+                    uv = Vector2(vertex.z / maxf(size.z, 0.001) + 0.5, vertex.y / maxf(size.y, 0.001) + 0.5)
+                else:
+                    uv = Vector2(vertex.x / maxf(size.x, 0.001) + 0.5, vertex.y / maxf(size.y, 0.001) + 0.5)
+                surface.set_uv(uv)
                 surface.add_vertex(vertex)
         surface.generate_normals()
         mesh = surface.commit() as ArrayMesh

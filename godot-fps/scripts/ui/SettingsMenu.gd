@@ -246,13 +246,29 @@ func _set_choice(key: String, value) -> void:
 func _apply_settings() -> void:
     Engine.max_fps = int(config.get_value("media", "fps", 60))
     var quality := str(config.get_value("media", "quality", "high"))
-    var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.0}.get(quality,1.0))
-    get_viewport().scaling_3d_scale = scale
+    var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.05}.get(quality,1.0))
+    var viewport := get_viewport()
+    viewport.scaling_3d_scale = scale
+    match quality:
+        "low":
+            viewport.msaa_3d = Viewport.MSAA_DISABLED
+            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+        "medium":
+            viewport.msaa_3d = Viewport.MSAA_2X
+            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+        "high":
+            viewport.msaa_3d = Viewport.MSAA_2X
+            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+        "ultra":
+            viewport.msaa_3d = Viewport.MSAA_4X
+            viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
     var world := (get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment) if get_tree().current_scene else null
     if world and world.environment:
-        # Mobile renderer does not support SSAO; keep it disabled to avoid runtime renderer warnings.
+        # The Mobile renderer does not support SSAO; keep it disabled to avoid renderer warnings.
         world.environment.ssao_enabled = false
         world.environment.glow_enabled = quality == "ultra"
+        world.environment.glow_intensity = 0.18 if quality == "ultra" else 0.0
+        world.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     var music_db := linear_to_db(maxf(0.001,float(config.get_value("media","music",80))/100.0))
     var sfx_db := linear_to_db(maxf(0.001,float(config.get_value("media","sfx",85))/100.0))
     var voice_db := linear_to_db(maxf(0.001,float(config.get_value("media","voice",90))/100.0))

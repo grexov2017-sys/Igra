@@ -20,6 +20,7 @@ var bomb_site="A"
 var bomb_seconds=0.0
 var action_seconds=0.0
 var action_kind=""
+var match_resolved := false
 var clock: Timer
 func _ready() -> void:
     clock=Timer.new()
@@ -35,6 +36,7 @@ func start_match(mode_id: String,map_id: String) -> void:
     rounds_a=0
     rounds_b=0
     round_number=1
+    match_resolved = false
     score_changed.emit(0,0)
     if mode=="demolition": _start_round()
     else: clock.start()
@@ -91,8 +93,22 @@ func _tick() -> void:
     if seconds==30:
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
         if audio: audio.set_combat_intensity(1)
-    if mode=="demolition" and bomb_state=="idle" and seconds==0: _finish_round("red")
-    elif mode!="demolition" and seconds==0: clock.stop()
+    if mode=="demolition" and bomb_state=="idle" and seconds==0:
+        _finish_round("red")
+    elif mode!="demolition" and seconds==0:
+        _finish_match("blue" if team_a >= team_b else "red")
+
+func record_elimination(team: String) -> void:
+    if match_resolved or mode == "demolition":
+        return
+    if team == "red":
+        team_b += 1
+    else:
+        team_a += 1
+    score_changed.emit(team_a,team_b)
+    var target_score := 30 if mode == "free_for_all" else 50
+    if maxi(team_a,team_b) >= target_score:
+        _finish_match("blue" if team_a > team_b else "red")
 func _finish_round(winner: String) -> void:
     clock.stop()
     if winner=="blue": rounds_a+=1
@@ -103,11 +119,18 @@ func _finish_round(winner: String) -> void:
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.announce("victory" if winner=="blue" else "enemy_down")
     if rounds_a>=5 or rounds_b>=5:
-        match_finished.emit(winner,rounds_a,rounds_b)
-        mode="training"
+        _finish_match(winner)
         return
     round_number+=1
     await get_tree().create_timer(3).timeout
     _start_round()
 func get_time_label() -> String:
     return "%02d:%02d" % [seconds/60,seconds%60]
+
+func _finish_match(winner: String) -> void:
+    if match_resolved:
+        return
+    match_resolved = true
+    clock.stop()
+    match_finished.emit(winner,rounds_a,rounds_b)
+    mode = "training"

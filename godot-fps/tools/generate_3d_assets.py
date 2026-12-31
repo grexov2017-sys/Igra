@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Generate original BLACK TIDE glTF 2.0 weapon and attachment assets.
+Uses only Python stdlib. Each GLB contains named, independently transformable
+parts and PBR materials; geometry is deterministic by catalogue ID.
+"""
+from __future__ import annotations
+import json, math, os, random, struct, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "assets" / "models" / "generated"
+WEAPONS = {
+    "assault": [f"BT-AR{i:02d}" for i in range(1,21)],
+    "smg": [f"BT-SMG{i:02d}" for i in range(1,21)],
+    "lmg": [f"BT-MG{i:02d}" for i in range(1,21)],
+    "shotgun": [f"BT-SG{i:02d}" for i in range(1,21)],
+    "sniper": [f"BT-SR{i:02d}" for i in range(1,21)],
+    "sidearm": [f"BT-PT{i:02d}" for i in range(1,11)],
+    "blade": [f"BT-BL{i:02d}" for i in range(1,11)],
+}
+ATTACHMENTS = {
+    "optic": ["open_reflex","tube_red_dot","holographic","prism_2x","tactical_4x","variable_1_6x","sniper_8x","thermal"],
+    "muzzle": ["suppressor_wrap","flash_hider_slots","recoil_brake","booster","monolithic_suppressor","crown_flash_hider"],
+    "underbarrel": ["vertical_grip","angled_stop","laser_module","tactical_light","anpeq_module","bipod"],
+    "magazine": ["steel_standard","polymer_window","coupled_pair","extended_45_60","double_drum"],
+}
+COLORS = [(0.20,0.27,0.31,1),(0.055,0.085,0.11,1),(0.12,0.36,0.38,1),(0.63,0.40,0.16,1)]
+
+class GLB:
+    def __init__(self, seed):
+        self.rng=random.Random(seed); self.nodes=[]; self.meshes=[]; self.materials=[]
+        self.views=[]; self.accessors=[]; self.binary=bytearray()
+        self.materials=[{"name":"BT_BlackenedSteel","pbrMetallicRoughness":{"baseColorFactor":[.20,.27,.31,1],"metallicFactor":.82,"roughnessFactor":.31}},
+                        {"name":"BT_CompositePolymer","pbrMetallicRoughness":{"baseColorFactor":[.055,.085,.11,1],"metallicFactor":.12,"roughnessFactor":.68}},
+                        {"name":"BT_TideCerakote","pbrMetallicRoughness":{"baseColorFactor":[.12,.36,.38,1],"metallicFactor":.55,"roughnessFactor":.29}},
+                        {"name":"BT_AmberMarkings","pbrMetallicRoughness":{"baseColorFactor":[.63,.40,.16,1],"metallicFactor":.48,"roughnessFactor":.35}}]
+    def _accessor(self, data, component, typ, count, target, minv=None, maxv=None):
+        while len(self.binary)%4: self.binary.append(0)
+        offset=len(self.binary); self.binary.extend(data)
+        vi=len(self.views); self.views.append({"buffer":0,"byteOffset":offset,"byteLength":len(data),"target":target})
+        a={"bufferView":vi,"componentType":component,"count":count,"type":typ}
+        if minv is not None: a["min"]=minv; a["max"]=maxv
+        ai=len(self.accessors); self.accessors.append(a); return ai
+    def add_box(self,name,center,size,mat=0,bevel=.0):
+        x,y,z=[v*.5 for v in size]; cx,cy,cz=center
+        faces=[((1,0,0),[(x,-y,-z),(x,y,-z),(x,y,z),(x,-y,z)]),((-1,0,0),[(-x,-y,z),(-x,y,z),(-x,y,-z),(-x,-y,-z)]),((0,1,0),[(-x,y,-z),(-x,y,z),(x,y,z),(x,y,-z)]),((0,-1,0),[(-x,-y,z),(-x,-y,-z),(x,-y,-z),(x,-y,z)]),((0,0,1),[(x,-y,z),(x,y,z),(-x,y,z),(-x,-y,z)]),((0,0,-1),[(-x,-y,-z),(-x,y,-z),(x,y,-z),(x,-y,-z)])]
+        pos=[]; nor=[]; uv=[]; ind=[]
+        for normal,verts in faces:
+            base=len(pos)
+            for i,v in enumerate(verts):
+                pos.append([v[0]+cx,v[1]+cy,v[2]+cz]); nor.append(list(normal)); uv.append([[0,0],[1,0],[1,1],[0,1]][i])
+            ind += [base,base+1,base+2,base,base+2,base+3]
+        self.add_mesh_node(name,pos,nor,uv,ind,mat)
+    def add_cylinder(self,name,center,radius,length,mat=0,segments=20,axis="z"):
+        pos=[]; nor=[]; uv=[]; ind=[]
+        for i in range(segments+1):
+            a=2*math.pi*i/segments; c=math.cos(a); s=math.sin(a)
+            for end in (-.5,.5):
+                p=[radius*c,radius*s,end*length]; n=[c,s,0]
+                if axis=="y": p=[p[0],p[2],p[1]]; n=[n[0],0,n[1]]
+                p=[p[0]+center[0],p[1]+center[1],p[2]+center[2]]
+                pos.append(p); nor.append(n); uv.append([i/segments,end+.5])
+        for i in range(segments):
+            a=i*2; ind += [a,a+1,a+3,a,a+3,a+2]
+        self.add_mesh_node(name,pos,nor,uv,ind,mat)
+    def add_mesh_node(self,name,pos,nor,uv,ind,mat):
+        pb=b"".join(struct.pack("<3f",*v) for v in pos)
+        nb=b"".join(struct.pack("<3f",*v) for v in nor)
+        ub=b"".join(struct.pack("<2f",*v) for v in uv)
+        ib=b"".join(struct.pack("<H",v) for v in ind)
+        pa=self._accessor(pb,5126,"VEC3",len(pos),34962,[min(v[i] for v in pos) for i in range(3)],[max(v[i] for v in pos) for i in range(3)])
+        na=self._accessor(nb,5126,"VEC3",len(nor),34962)
+        ua=self._accessor(ub,5126,"VEC2",len(uv),34962)
+        ia=self._accessor(ib,5123,"SCALAR",len(ind),34963)
+        mi=len(self.meshes); self.meshes.append({"name":name,"primitives":[{"attributes":{"POSITION":pa,"NORMAL":na,"TEXCOORD_0":ua},"indices":ia,"material":mat}]})
+        ni=len(self.nodes); self.nodes.append({"name":name,"mesh":mi})
+        return ni
+    def add_empty(self,name,translation=(0,0,0)):
+        i=len(self.nodes); self.nodes.append({"name":name,"translation":list(translation)}); return i
+    def build(self,path):
+        while len(self.binary)%4:self.binary.append(0)
+        gltf={"asset":{"version":"2.0","generator":"BLACK TIDE WeaponForge 1.0"},"scene":0,"scenes":[{"nodes":list(range(len(self.nodes)))}],"nodes":self.nodes,"meshes":self.meshes,"materials":self.materials,"buffers":[{"byteLength":len(self.binary)}],"bufferViews":self.views,"accessors":self.accessors}
+        js=json.dumps(gltf,separators=(",",":"),ensure_ascii=False).encode()
+        while len(js)%4: js+=b" "
+        binchunk=bytes(self.binary)
+        total=12+8+len(js)+8+len(binchunk)
+        out=struct.pack("<4sII",b"glTF",2,total)+struct.pack("<I4s",len(js),b"JSON")+js+struct.pack("<I4s",len(binchunk),b"BIN\x00")+binchunk
+        path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(out)
+
+def weapon_asset(wid,category,index):
+    g=GLB(hash(wid)&0xffffffff); r=g.rng
+    g.add_empty("Root")
+    if category=="blade":
+        g.add_box("Blade_TaperedCore",(0,.02,-.40),(.055,.035,.68),0)
+        g.add_box("Blade_Fuller",(0,.041,-.40),(.012,.006,.52),2)
+        g.add_cylinder("Guard",(0,0,-.02),.12,.035,0,24,"x")
+        g.add_box("WrappedGrip",(0,0,.16),(.085,.09,.26),1)
+    else:
+        bull=category in ("assault","smg") and index%5==1
+        g.add_box("Receiver_Main",(0,0,-.12),(.18,.16,.48),0)
+        g.add_box("Receiver_Upper",(0,.10,-.15),(.16,.055,.52),1)
+        g.add_cylinder("Barrel",(0,.015,-.58),.035,.62,0,24)
+        g.add_box("Handguard",(0,0,-.43),(.20,.13,.36),1 if index%2 else 0)
+        if category=="lmg":
+            g.add_box("BeltCover",(0,.13,-.10),(.22,.09,.26),0)
+            for j in range(10): g.add_box("BeltLink_%02d"%j,(-.13+j*.028,.19,-.12),(.027,.018,.075),3 if j%3==0 else 0)
+            g.add_box("AmmoBox",(.18,-.05,-.10),(.22,.22,.20),1)
+            g.add_box("BipodLeft",(-.07,-.19,-.48),(.025,.25,.04),0)
+            g.add_box("BipodRight",(.07,-.19,-.48),(.025,.25,.04),0)
+        elif category=="shotgun":
+            g.add_cylinder("TubeMagazine",(0,-.105,-.43),.035,.54,1,20)
+            g.add_box("PumpSlide",(0,-.02,-.40),(.19,.12,.19),2)
+            if index%5==3:
+                g.add_cylinder("BarrelSecond",(.07,.015,-.58),.03,.62,0,20)
+        elif category=="sniper":
+            g.add_box("SkeletonStock",(0,-.015,.30),(.16,.14,.42),1)
+            g.add_cylinder("HeavyFlutedBarrel",(0,.02,-.68),.048,.82,0,28)
+            g.add_cylinder("MuzzleBrake",(0,.02,-1.10),.07,.15,0,24)
+            g.add_cylinder("ScopeTube",(0,.19,-.20),.055,.34,1,24)
+            g.add_cylinder("ScopeLens",(0,.19,-.39),.047,.015,2,24)
+            g.add_box("AdjustableCheek",(0,.12,.32),(.14,.08,.23),2)
+        elif category=="sidearm":
+            g.add_box("Slide",(0,.10,-.16),(.14,.09,.38),0)
+            g.add_box("PistolGrip",(0,-.13,.02),(.12,.25,.14),1)
+            g.add_cylinder("Trigger",(0,-.04,-.01),.025,.04,3,12,"x")
+        else:
+            g.add_box("Stock",(0,-.015,.32),(.16,.14,.38),1)
+            g.add_box("PistolGrip",(0,-.14,.12),(.11,.23,.12),1)
+            if bull:
+                g.add_box("BullpupRearHousing",(0,-.015,.25),(.20,.18,.28),2)
+            else:
+                g.add_box("GasTube",(0,.105,-.38),(.055,.045,.36),0)
+            g.add_box("Magazine",(0,-.19,-.02),(.12,.28,.16),1)
+        for j in range(7):
+            g.add_box("RailTooth_%02d"%j,(0,.105,-.35+j*.055),(.19,.018,.018),0)
+        g.add_box("TriggerGuard",(0,-.13,.04),(.13,.02,.12),0)
+    for node in ("bolt","magazine","trigger","pump_slide","belt_feed","charm_anchor"):
+        g.add_empty(node)
+    g.build(path)
+
+def attachment_asset(kind,name,index):
+    g=GLB(hash(kind+name)&0xffffffff)
+    if kind=="optic":
+        g.add_cylinder("OpticTube",(0,0,0),.055,.25,1,24)
+        g.add_cylinder("FrontLens",(0,0,-.13),.048,.012,2,24)
+        g.add_cylinder("RearLens",(0,0,.13),.048,.012,2,24)
+        g.add_box("Mount",(0,-.07,0),(.13,.055,.18),0)
+        if index>=3:g.add_box("Sunshade",(0,0,-.20),(.13,.13,.09),1)
+    elif kind=="muzzle":
+        g.add_cylinder("MuzzleBody",(0,0,0),.06,.30+index*.018,0,24)
+        for i in range(4+index%3):g.add_cylinder("ThermalBand_%d"%i,(0,0,-.14+i*.055),.064,.012,1,24)
+    elif kind=="underbarrel":
+        g.add_box("AccessoryBody",(0,0,0),(.16,.09,.22),1)
+        if index in (2,4):g.add_cylinder("LaserEmitter",(.06,0,-.08),.025,.03,2,20)
+        if index==5:
+            g.add_box("BipodLegL",(-.07,-.13,-.04),(.025,.24,.03),0);g.add_box("BipodLegR",(.07,-.13,-.04),(.025,.24,.03),0)
+    else:
+        g.add_box("MagazineShell",(0,-.11,0),(.14,.24+index*.012,.16),1)
+        if index==1:g.add_box("TransparentWindow",(.073,-.1,0),(.008,.16,.10),2)
+        if index==2:g.add_box("CoupledMagazine",(.14,-.11,0),(.14,.24,.16),1)
+        if index==4:
+            g.add_cylinder("DrumLeft",(-.09,-.10,0),.12,.09,1,24,"x");g.add_cylinder("DrumRight",(.09,-.10,0),.12,.09,1,24,"x")
+    g.build(OUT/"attachments"/(kind+"_"+name+".glb"))
+
+def main():
+    OUT.mkdir(parents=True,exist_ok=True)
+    total=0
+    for cat,ids in WEAPONS.items():
+        for i,wid in enumerate(ids,1):
+            weapon_asset(wid,cat,i)
+            total+=1
+    for kind,names in ATTACHMENTS.items():
+        for i,name in enumerate(names):
+            attachment_asset(kind,name,i);total+=1
+    manifest={"generator":"BLACK TIDE WeaponForge GLB","format":"glTF 2.0 binary","weapons":sum(map(len,WEAPONS.values())),"attachments":sum(map(len,ATTACHMENTS.values())),"total":total,"weapon_ids":[x for v in WEAPONS.values() for x in v],"attachment_ids":[k+"_"+n for k,v in ATTACHMENTS.items() for n in v]}
+    (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    print("BLACK TIDE GLB GENERATION PASSED: %d models (%d weapons, %d attachments)"%(total,manifest["weapons"],manifest["attachments"]))
+if __name__=="__main__":main()

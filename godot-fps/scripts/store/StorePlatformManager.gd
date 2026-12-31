@@ -4,8 +4,7 @@ class_name BlackTideStorePlatformManager
 signal provider_selected(provider_name: String, sandbox: bool)
 signal purchase_result(result: Dictionary)
 
-const NativeAdapter = preload("res://scripts/store/NativeBillingAdapter.gd")
-const Sandbox = preload("res://scripts/store/SandboxBillingProvider.gd")
+const BillingAdapter = preload("res://scripts/store/BillingAdapter.gd")
 const PRODUCT_IDS: Array[String] = ["gold_100","gold_550","gold_1200","gold_3000"]
 
 enum Platform { RUSTORE, GOOGLE_PLAY, APPGALLERY, SAMSUNG, WEB }
@@ -50,16 +49,18 @@ func _select_provider() -> void:
         _: singleton_name = ""
     plugin_singleton_name = singleton_name
     if not singleton_name.is_empty() and Engine.has_singleton(singleton_name):
-        var native := NativeAdapter.new()
+        var bridge := BillingAdapter.new()
         var application_id := OS.get_environment("RUSTORE_CONSOLE_APPLICATION_ID")
-        if native.configure(platform_name(),Engine.get_singleton(singleton_name),application_id):
-            adapter = native
+        if bridge.configure_native(platform_name(),Engine.get_singleton(singleton_name),application_id):
+            adapter = bridge
             sandbox = false
-            native.load_catalog(PRODUCT_IDS)
+            bridge.load_catalog(PRODUCT_IDS)
             provider_selected.emit(platform_name(),false)
             return
     if OS.has_feature("editor") or OS.is_debug_build():
-        adapter = Sandbox.new()
+        var bridge := BillingAdapter.new()
+        bridge.configure_sandbox()
+        adapter = bridge
         sandbox = true
         provider_selected.emit(platform_name(),true)
         return
@@ -73,7 +74,7 @@ func configure_adapter(candidate: RefCounted) -> bool:
         _select_provider()
         return false
     adapter = candidate
-    sandbox = candidate is SandboxBillingProvider
+    sandbox = bool(candidate.get("is_sandbox")) if candidate is Object else false
     return true
 
 func purchase(sku: String, currency: String = "GOLD") -> Dictionary:

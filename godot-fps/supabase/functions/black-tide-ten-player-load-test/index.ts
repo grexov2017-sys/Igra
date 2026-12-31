@@ -62,6 +62,7 @@ Deno.serve(async(req:Request)=>{
   let firstError="";
   let cleanupErrors=0;
   const started=Date.now();
+  let output:Record<string,unknown>={ok:false,error:"load_test_not_completed"};
 
   try {
     for(let i=0;i<PLAYER_COUNT;i++) {
@@ -147,7 +148,7 @@ Deno.serve(async(req:Request)=>{
     }));
 
     const elapsedMs=Date.now()-started;
-    return json({
+    output={
       ok:failed===0&&successful===PLAYER_COUNT*COMMANDS_PER_PLAYER,
       match_id:matchId,
       players:PLAYER_COUNT,
@@ -160,9 +161,9 @@ Deno.serve(async(req:Request)=>{
       max_latency_ms:Number(Math.max(0,...latencies).toFixed(2)),
       elapsed_ms:elapsedMs,
       first_error:firstError
-    });
+    };
   } catch(error) {
-    return json({ok:false,error:String(error).slice(0,400),players_created:users.length,successful_commands:successful,failed_commands:failed},500);
+    output={ok:false,error:String(error).slice(0,400),players_created:users.length,successful_commands:successful,failed_commands:failed};
   } finally {
     if(matchId) {
       for(const table of ["black_tide_match_commands","black_tide_match_players","black_tide_matches"]) {
@@ -177,4 +178,7 @@ Deno.serve(async(req:Request)=>{
       catch { cleanupErrors++; }
     }
   }
+  output.cleanup_errors=cleanupErrors;
+  output.ok=output.ok===true&&cleanupErrors===0;
+  return json(output,output.ok?200:500);
 });

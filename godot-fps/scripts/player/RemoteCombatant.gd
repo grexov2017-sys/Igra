@@ -92,6 +92,12 @@ func trigger_remote_recoil() -> void:
         tween.tween_property(weapon_model,"position:z",-0.43,0.04)
         tween.tween_property(weapon_model,"position:z",-0.28,0.12)
 
+func apply_respawn(snapshot: Dictionary) -> void:
+    health = 100.0
+    armor = 100.0
+    visible = true
+    apply_snapshot(snapshot)
+
 func apply_server_result(result: Dictionary) -> void:
     if str(result.get("kind","")) != "hit":
         return

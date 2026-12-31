@@ -143,13 +143,18 @@ func _build_account_tab() -> void:
     _label(page, "Резервная привязка: Email / Игровой ID")
     _button(page, "ПОДКЛЮЧИТЬ РЕЗЕРВНУЮ ПРИВЯЗКУ", func(): _notice("Для облачной привязки требуется вход через настроенный AuthAdapter."))
     _button(page, "ОТЧЁТ ОШИБКЕ", _copy_diagnostics)
-    var legal := HBoxContainer.new()
+    var legal := VBoxContainer.new()
+    legal.add_theme_constant_override("separation", 6)
     page.add_child(legal)
-    _button(legal, "КОНФИДЕНЦИАЛЬНОСТЬ", func(): _legal("КОНФИДЕНЦИАЛЬНОСТЬ", "Профиль хранит игровые настройки и прогресс. Облачная синхронизация выполняется только после подключения аккаунта. Не передавайте пароль и коды доступа."))
-    _button(legal, "УСЛОВИЯ ПОЛЬЗОВАНИЯ", func(): _legal("УСЛОВИЯ ПОЛЬЗОВАНИЯ", "Проект требует публикации полного юридического текста и реквизитов правообладателя до релиза. Этот экран является заглушкой, а не юридическим соглашением."))
+    _button(legal, "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ", func(): _show_legal_document("res://legal/PRIVACY_POLICY_RU.txt", "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ"))
+    _button(legal, "ЛИЦЕНЗИЯ И АВТОРСКИЕ ПРАВА", func(): _show_legal_document("res://legal/BLACK_TIDE_LICENSE_RU.txt", "ЛИЦЕНЗИЯ BLACK TIDE"))
+    _button(legal, "СТОРОННИЕ КОМПОНЕНТЫ И УВЕДОМЛЕНИЯ", func(): _show_legal_document("res://legal/THIRD_PARTY_NOTICES.txt", "СТОРОННИЕ КОМПОНЕНТЫ"))
+    _label(page, "© 2026 grexov2017 · BLACK TIDE · Все права на оригинальные материалы защищены.")
+    _label(page, "ПОДДЕРЖКА И ВОПРОСЫ ПО АВТОРСКИМ ПРАВАМ: grexov2017@gmail.com")
+    _button(page, "НАПИСАТЬ В ПОДДЕРЖКУ", _open_support_email)
     _label(page, "ВОЗРАСТНОЙ ОРИЕНТИР: 16+ (предварительная самооценка, не присвоенный рейтинг)")
     _button(page, "УДАЛЕНИЕ АККАУНТА И ЛОКАЛЬНЫХ ДАННЫХ", _request_account_deletion)
-    _button(page, "СВЕДЕНИЯ О ДАННЫХ И МИКРОФОНЕ", func(): _legal("ДАННЫЕ И МИКРОФОН", "Микрофон используется только при включённой голосовой передаче. Сетевой обмен и облачная синхронизация требуют отдельного согласия и опубликованной политики. Удаление серверных данных должно быть реализовано на сервере до коммерческого релиза."))
+    _button(page, "СВЕДЕНИЯ О ДАННЫХ И МИКРОФОНЕ", func(): _show_legal_document("res://legal/PRIVACY_POLICY_RU.txt", "ДАННЫЕ И МИКРОФОН"))
 
 func _label(parent: Control, text_value: String) -> void:
     var label := Label.new()
@@ -309,12 +314,52 @@ func _player_id() -> String:
         _save()
     return id
 
-func _legal(title_text: String, body_text: String) -> void:
-    var dialog := AcceptDialog.new()
-    dialog.title = title_text
-    dialog.dialog_text = body_text
-    add_child(dialog)
-    dialog.popup_centered()
+func _show_legal_document(document_path: String, title_text: String) -> void:
+    var document := FileAccess.get_file_as_string(document_path)
+    if document.is_empty():
+        _notice("Юридический документ не найден: " + document_path)
+        return
+    var window := Window.new()
+    window.title = title_text
+    window.min_size = Vector2i(560, 440)
+    window.size = Vector2i(760, 620)
+    window.transient = true
+    window.exclusive = true
+    window.close_requested.connect(window.queue_free)
+    var layout := VBoxContainer.new()
+    layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layout.add_theme_constant_override("separation", 10)
+    layout.add_theme_constant_override("margin_left", 14)
+    layout.add_theme_constant_override("margin_right", 14)
+    layout.add_theme_constant_override("margin_top", 14)
+    layout.add_theme_constant_override("margin_bottom", 14)
+    window.add_child(layout)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout.add_child(scroll)
+    var body := RichTextLabel.new()
+    body.bbcode_enabled = false
+    body.fit_content = false
+    body.selection_enabled = true
+    body.scroll_active = false
+    body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.text = document
+    scroll.add_child(body)
+    var close := Button.new()
+    close.text = "ЗАКРЫТЬ"
+    close.custom_minimum_size = Vector2(0, 44)
+    close.pressed.connect(window.queue_free)
+    layout.add_child(close)
+    add_child(window)
+    window.popup_centered(Vector2i(760, 620))
+
+func _open_support_email() -> void:
+    var result := OS.shell_open("mailto:grexov2017@gmail.com?subject=BLACK%20TIDE%20-%20Поддержка")
+    if result != OK:
+        _notice("Напишите в поддержку: grexov2017@gmail.com")
 
 func _notice(message_text: String) -> void:
     var dialog := AcceptDialog.new()

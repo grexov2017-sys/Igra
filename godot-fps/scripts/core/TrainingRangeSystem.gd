@@ -48,12 +48,12 @@ func start_drill(weapon: BlackTideWeapon) -> void:
     _refresh_overlay()
 
 func stop_drill() -> void:
-    if not active:
-        return
+    var was_active := active
     active = false
-    var accuracy := _accuracy()
-    drill_finished.emit(shots, hits, accuracy)
-    _refresh_overlay(true)
+    if was_active:
+        drill_finished.emit(shots, hits, _accuracy())
+        _refresh_overlay(true)
+    _clear_targets()
 
 func _process(delta: float) -> void:
     if not active:

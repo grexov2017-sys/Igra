@@ -37,14 +37,15 @@ jobs:
             echo "Load test skipped: required Supabase credentials are not configured." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          SERVICE_KEY="$(printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | tr -d '[:space:]')"
           status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1")
+            -H "apikey: $SERVICE_KEY" \
+            -H "Authorization: Bearer $SERVICE_KEY" \
+            "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1" || true)
           if [ "$status" != "200" ]; then
             status=$(curl -sS -o "$RUNNER_TEMP/supabase-admin-check.json" -w "%{http_code}" \
-              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-              "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1")
+              -H "apikey: $SERVICE_KEY" \
+              "$SUPABASE_URL/auth/v1/admin/users?page=1&perPage=1" || true)
           fi
           if [ "$status" != "200" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"

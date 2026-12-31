@@ -36,6 +36,7 @@ var player_rpc_retry_remaining := 0.0
 var last_position_rpc_msec := 0
 var next_client_seq := 1
 var snapshot_ready := false
+var room_join_signal_emitted := false
 var pending_match_events_path := "user://bt_pending_match_events.json"
 
 func configure(supabase_url: String, public_key: String, uid: String, jwt_access_token: String = "") -> void:
@@ -116,6 +117,7 @@ func _process(delta: float) -> void:
             connected = true
             joined = false
             snapshot_ready = false
+            room_join_signal_emitted = false
             _join_room()
         _read_packets()
         _flush_outbound()
@@ -170,7 +172,6 @@ func _handle_message(message: Dictionary) -> void:
             joined = true
             snapshot["phase"] = "waiting"
             lobby_updated.emit(snapshot.duplicate(true))
-            room_joined.emit()
             _restore_authoritative_snapshot()
         elif not response.is_empty():
             push_warning("BLACK TIDE Realtime join returned an error.")
@@ -236,6 +237,9 @@ func _restore_authoritative_snapshot() -> void:
     _save_pending_match_events()
     match_snapshot_restored.emit(result.duplicate(true))
     lobby_updated.emit(snapshot.duplicate(true))
+    if not room_join_signal_emitted:
+        room_join_signal_emitted = true
+        room_joined.emit()
     if not player_event_queue.is_empty():
         _drain_player_events()
 

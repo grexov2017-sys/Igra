@@ -55,7 +55,7 @@ func _run() -> void:
         push_error("Secondary operations menu did not open")
         quit(1)
         return
-    var operations_grid := hud.operations_dialog.find_child("", true, false) as GridContainer
+    var operations_grid := hud.operations_dialog.find_child("OperationsGrid", true, false) as GridContainer
     if operations_grid == null or operations_grid.get_child_count() < 16:
         push_error("Secondary actions are not available in the operations menu")
         quit(1)

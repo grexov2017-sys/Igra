@@ -12,13 +12,20 @@ static func build(weapon: Dictionary, skin_index: int = 0) -> Node3D:
     var polymer := Detailed.material_for("bt_weapon_polymer", Color("#151F27"), 0.12, 0.78)
     var accent := ArtDirection.shader_material(Color("#2EC4B6"), 0.62, 0.28)
     if category in ["assault", "rifle", "smg"]:
-        _rail(root, steel, -0.28, 8)
-        _cylinder(root, Vector3(0,0.13,-0.38), 0.027, 0.46, steel)
-        _vent_slots(root, polymer, -0.48, 5)
-        if category == "smg":
-            _folding_stock(root, polymer)
+        var serial := str(weapon.get("id", "BT-AR00"))
+        var variant := int(serial.right(2)) % 4
+        if category == "assault" and variant == 0:
+            _bullpup(root, steel, polymer)
         else:
-            _stock(root, polymer, false)
+            _rail(root, steel, -0.28, 8)
+            _cylinder(root, Vector3(0,0.13,-0.38), 0.027, 0.46, steel)
+            _vent_slots(root, polymer, -0.48, 5)
+            if category == "smg" or variant == 2:
+                _folding_stock(root, polymer)
+            else:
+                _stock(root, polymer, false)
+        _transparent_magazine(root, steel)
+        _laser_module(root, accent)
     elif category == "bullpup":
         _bullpup(root, steel, polymer)
     elif category == "lmg":
@@ -135,3 +142,24 @@ static func _blade_guard(root: Node3D, steel: Material) -> void:
     var guard := Detailed.beveled_block(Vector3(0.28,0.035,0.055),steel,0.01)
     guard.position = Vector3(0,-0.06,-0.12)
     root.add_child(guard)
+
+static func _transparent_magazine(root: Node3D, steel: Material) -> void:
+    var magazine := Detailed.beveled_block(Vector3(0.13,0.22,0.16), Detailed.glass_material(), 0.014)
+    magazine.position = Vector3(0,-0.23,-0.02)
+    root.add_child(magazine)
+    for i in range(4):
+        var round := Detailed._cylinder(root,Vector3(-0.035+float(i%2)*0.07,-0.18,-0.085-float(i/2)*0.055),0.012,0.105,steel,10)
+        round.rotation.x = PI/2
+
+static func _laser_module(root: Node3D, accent: Material) -> void:
+    var housing := Detailed.beveled_block(Vector3(0.075,0.065,0.13),accent,0.01)
+    housing.position = Vector3(0.105,-0.1,-0.45)
+    root.add_child(housing)
+    var beam := MeshInstance3D.new()
+    var line := BoxMesh.new()
+    line.size = Vector3(0.008,0.008,0.82)
+    beam.mesh = line
+    beam.material_override = accent
+    beam.position = Vector3(0.105,-0.1,-0.94)
+    beam.name = "LaserSightBeam"
+    root.add_child(beam)

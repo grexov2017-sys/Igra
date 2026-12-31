@@ -12,6 +12,16 @@ from cron.job
 where jobname = 'black-tide-server-20hz';
 ```
 
+Inspect the global worker heartbeat even when no matches are active:
+
+```sql
+select tick_calls, tick_rate, heartbeat_at,
+       extract(epoch from (clock_timestamp() - heartbeat_at)) * 1000 as heartbeat_age_ms,
+       active_matches, last_grenades_detonated
+from public.black_tide_server_runtime
+where id = true;
+```
+
 Inspect recent tick job runs:
 
 ```sql

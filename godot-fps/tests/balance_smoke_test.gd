@@ -8,6 +8,10 @@ const Mastery = preload("res://scripts/core/MasterySystem.gd")
 const Match = preload("res://scripts/core/GameManager.gd")
 const MasteryMenu = preload("res://scripts/ui/MasteryMenu.gd")
 const MetaScreens = preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
+const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
+const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
 
 func _initialize() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
@@ -29,5 +33,28 @@ func _initialize() -> void:
     assert(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
     assert(Match.MODES.size()==8,"Eight battle modes must be selectable")
     assert(MasteryMenu != null and MetaScreens != null,"Meta UI screens must load")
+    assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
+    assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
+    var rig: Node3D = RigBuilder.build_operator()
+    var skeleton := rig.get_node_or_null("OperatorSkeleton") as Skeleton3D
+    assert(skeleton != null and skeleton.get_bone_count() >= 18,"Operator must have an articulated 18-bone Skeleton3D")
+    assert(rig.get_node_or_null("OperatorRigAnimator") != null,"Operator must include procedural locomotion animation")
+    var mask_model: Node3D = GearFactory.create_mask(GearCatalog.masks()[0])
+    var glove_model: Node3D = GearFactory.create_gloves(GearCatalog.gloves()[0])
+    assert(mask_model.get_child_count() >= 5,"Mask model must include shell, visor, filters and details")
+    assert(glove_model.get_child_count() >= 2,"Glove model must include left and right hand assemblies")
+    for category in ["assault","smg","lmg","shotgun","sniper","sidearm","blade"]:
+        var entry: Dictionary = {}
+        for weapon in Weapons.all():
+            if str(weapon.category)==category:
+                entry=weapon
+                break
+        assert(not entry.is_empty(),"Every weapon family must have catalogue entries")
+        var weapon_model: Node3D = MeshGen.make_weapon(entry,3)
+        assert(str(weapon_model.get_meta("weapon_category",""))==category,"Weapon mesh must match its category")
+        weapon_model.free()
+    rig.free()
+    mask_model.free()
+    glove_model.free()
     print("BLACK TIDE BALANCE TESTS PASSED")
     quit(0)

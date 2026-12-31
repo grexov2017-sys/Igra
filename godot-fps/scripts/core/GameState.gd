@@ -5,8 +5,8 @@ signal wallet_transaction_completed(tx_id: String, success: bool, result: Dictio
 signal inventory_changed
 signal progression_changed
 signal match_reward_claimed(match_id: String, success: bool, result: Dictionary)
-var credits := 0
-var gold := 0
+var credits := 1200
+var gold := 50
 var xp := 0
 var battle_pass_level := 1
 var inventory: Dictionary = {"weapons":["bt_ar01"],"masks":[],"gloves":[],"skins":[],"cases":[]}

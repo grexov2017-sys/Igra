@@ -80,10 +80,10 @@ func purchase(sku: String, currency: String = "GOLD") -> Dictionary:
         elif plugin.has_method("purchase"):
             response = plugin.call("purchase",sku)
     if response is Dictionary:
-        var purchase_id := str(response.get("purchaseId",response.get("purchase_id",response.get("orderId",""))))
+        var purchase_id := str(response.get("invoiceId",response.get("purchaseToken",response.get("purchaseId",response.get("purchase_id",response.get("orderId",""))))))
         if purchase_id.is_empty():
             return {"ok":false,"reason":"missing_purchase_id","platform":platform_name}
-        return {"ok":true,"verified":false,"verification_required":true,"purchase_id":purchase_id,"sku":sku,"currency":currency,"platform":platform_name,"raw":response}
+        return {"ok":true,"verified":false,"verification_required":true,"purchase_id":purchase_id,"purchase_token":str(response.get("purchaseToken","")),"invoice_id":str(response.get("invoiceId","")),"purchase_uuid":str(response.get("purchaseId","")),"sku":sku,"currency":currency,"platform":platform_name,"raw":response}
     return {"ok":false,"reason":"native_purchase_failed_or_async_callback_required","platform":platform_name}
 
 func restore_purchases() -> Dictionary:

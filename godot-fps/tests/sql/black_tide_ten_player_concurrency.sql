@@ -88,7 +88,7 @@ END;
 $setup$;
 
 COMMIT;
-SELECT pg_sleep(10);
+SELECT pg_sleep(20);
 
 SELECT cron.unschedule(jobid) FROM bt_load_test_jobs;
 
@@ -134,6 +134,6 @@ END;
 $cleanup$;
 
 SELECT *,
-  accepted_commands>=80 AND distinct_players=10 AND successful_sessions>=80 AND failed_sessions=0
+  accepted_commands>=160 AND distinct_players=10 AND successful_sessions>=160 AND failed_sessions=0
   AND observed_tick_hz BETWEEN 18 AND 22 AND worker_heartbeat_age_ms<500 AS passed
 FROM bt_load_test_metrics;

@@ -48,7 +48,15 @@ The live Supabase SQL harness at `godot-fps/tests/sql/black_tide_ten_player_conc
 - All temporary users, match rows, command rows, and load-test Cron jobs were removed.
 - Result: passed.
 
-This validates concurrent database/RPC handling for ten authenticated identities under the live tick worker. It is not a substitute for a ten-device Godot/ENet network soak test. The GitHub Actions Deno harness additionally measures end-to-end authenticated RPC latency; it requires a valid `SUPABASE_SERVICE_ROLE_KEY` repository secret and fails explicitly if that secret is missing or rejected.
+A second, authenticated HTTP load test was also run through the Vault-HMAC-protected `black-tide-ten-player-load-test` Edge Function:
+
+- 10 real Supabase Auth users, each with its own user access token.
+- 600 position RPC commands (60 per player), 0 failed commands.
+- 92.27 commands/second; average latency 33.62 ms; P95 55.28 ms; maximum 296.56 ms.
+- 6.503 seconds total; 0 cleanup errors.
+- The test returned HTTP 200 and deleted all temporary accounts and match data.
+
+This validates concurrent database/RPC handling for ten authenticated identities under the live tick worker. It is not a substitute for a ten-device Godot/ENet network soak test. The GitHub Actions Deno harness remains a separate manual path and requires a valid `SUPABASE_SERVICE_ROLE_KEY` repository secret. The live HMAC-protected Edge harness above avoids exposing that key to GitHub.
 
 ## Optional standalone worker
 

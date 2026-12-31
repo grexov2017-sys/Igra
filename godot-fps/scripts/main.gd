@@ -3,6 +3,7 @@ var current_map_root: Node3D
 var raid_system: Node3D
 var multiplayer_client: Node
 var meta_menu: CanvasLayer
+var match_kills := 0
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -111,10 +112,13 @@ func _ready() -> void:
     blueprints.attach_stickers(player.weapon)
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
+    get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))
     player.weapon.kill_confirmed.connect(func(_target, hitbox: String):
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))
         multiplayer.publish_killstreak("kill")
+        match_kills += 1
+        get_node("GameManager").record_elimination("blue")
         var progression_node := get_node_or_null("ProgressionSystem")
         if progression_node:
             progression_node.record_event("kills")
@@ -252,6 +256,7 @@ func _environment() -> void:
 func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby) -> void:
     match section:
         "battle":
+            match_kills = 0
             var player := get_node_or_null("Player") as BlackTidePlayer
             if is_instance_valid(player):
                 if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty() and not lobby.vests.is_empty():
@@ -316,3 +321,21 @@ func _connect_cloud(provider: RefCounted) -> void:
         multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
         multiplayer_client.call("join_5v5", "shlyuz-public")
     await provider.load_progress()
+
+func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: BlackTidePlayer) -> void:
+    var won := winner == "blue"
+    var progression_node := get_node_or_null("ProgressionSystem")
+    if progression_node:
+        progression_node.award_match(match_kills,won)
+    var glory_node := get_node_or_null("GloryRoadSystem")
+    if glory_node:
+        glory_node.record_match(won)
+    var clan_node := get_node_or_null("ClanAndLeaderboardSystem")
+    if clan_node and won:
+        clan_node.add_cups("BT-01",25)
+    var radio_node := get_node_or_null("RadioVoiceManager")
+    if radio_node:
+        radio_node.announce("victory" if won else "enemy_down")
+    var recorder := get_node_or_null("KillcamRecorder")
+    if recorder and is_instance_valid(player):
+        recorder.play_best_moment(player)

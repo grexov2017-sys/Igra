@@ -43,6 +43,25 @@ func _run() -> void:
             quit(1)
             return
 
+    var leaderboard := hud.find_child("ModeLeaderboard", true, false) as Label
+    if leaderboard == null:
+        push_error("Mode leaderboard label is missing")
+        quit(1)
+        return
+    manager.mode = "free_for_all"
+    manager.player_scores = {"alpha":3,"bravo":2}
+    hud._update_mode_leaderboard()
+    if not leaderboard.visible or not leaderboard.text.contains("alpha"):
+        push_error("FFA leaderboard did not display individual player standings")
+        quit(1)
+        return
+    manager.mode = "team_deathmatch"
+    hud._update_mode_leaderboard()
+    if leaderboard.visible:
+        push_error("Individual leaderboard must be hidden in team modes")
+        quit(1)
+        return
+
     var movement_pad := hud.find_child("MovementPad", true, false) as GridContainer
     if movement_pad == null or movement_pad.get_child_count() != 9:
         push_error("Mobile movement pad is not arranged as a compact directional cluster")

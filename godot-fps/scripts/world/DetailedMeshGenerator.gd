@@ -3,6 +3,7 @@ class_name BlackTideDetailedMeshGenerator
 
 static var mesh_cache: Dictionary = {}
 static var material_cache: Dictionary = {}
+static var material_texture_cache: Dictionary = {}
 static var pbr_textures_ready: bool = false
 static var pbr_albedo: NoiseTexture2D
 static var pbr_normal: NoiseTexture2D
@@ -64,20 +65,87 @@ static func _build_pbr_textures() -> void:
 static func material_for(key: String, color: Color, metallic: float = 0.3, roughness: float = 0.65) -> StandardMaterial3D:
     if material_cache.has(key):
         return material_cache[key] as StandardMaterial3D
-    _build_pbr_textures()
+    var maps := _build_material_texture_set(key, color, metallic, roughness)
     var material := StandardMaterial3D.new()
     material.albedo_color = color
-    material.albedo_texture = pbr_albedo
+    material.albedo_texture = maps["albedo"] as Texture2D
     material.normal_enabled = true
-    material.normal_texture = pbr_normal
-    material.roughness_texture = pbr_roughness
-    material.metallic_texture = pbr_metallic
+    material.normal_texture = maps["normal"] as Texture2D
+    material.roughness_texture = maps["roughness"] as Texture2D
+    material.metallic_texture = maps["metallic"] as Texture2D
     material.metallic = metallic
     material.roughness = roughness
     material.uv1_triplanar = true
     material.uv1_triplanar_sharpness = 4.0
     material_cache[key] = material
     return material
+
+static func _build_material_texture_set(key: String, base_color: Color, metallic: float, roughness: float) -> Dictionary:
+    if material_texture_cache.has(key):
+        return material_texture_cache[key]
+    var seed_value := absi(hash(key))
+    var albedo_noise := FastNoiseLite.new()
+    albedo_noise.seed = seed_value
+    albedo_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    albedo_noise.frequency = 0.045
+    albedo_noise.fractal_octaves = 4
+    var albedo := NoiseTexture2D.new()
+    albedo.width = 256
+    albedo.height = 256
+    albedo.seamless = true
+    albedo.noise = albedo_noise
+    var albedo_ramp := Gradient.new()
+    albedo_ramp.set_color(0, base_color.darkened(0.22))
+    albedo_ramp.set_color(1, base_color.lightened(0.18))
+    albedo.color_ramp = albedo_ramp
+
+    var normal_noise := FastNoiseLite.new()
+    normal_noise.seed = seed_value ^ 0x5A17
+    normal_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+    normal_noise.frequency = 0.12
+    var normal_map := NoiseTexture2D.new()
+    normal_map.width = 256
+    normal_map.height = 256
+    normal_map.seamless = true
+    normal_map.noise = normal_noise
+    normal_map.as_normal_map = true
+    normal_map.bump_strength = 0.22
+
+    var rough_noise := FastNoiseLite.new()
+    rough_noise.seed = seed_value ^ 0x31C9
+    rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    rough_noise.frequency = 0.07
+    var rough_map := NoiseTexture2D.new()
+    rough_map.width = 256
+    rough_map.height = 256
+    rough_map.seamless = true
+    rough_map.noise = rough_noise
+    var rough_ramp := Gradient.new()
+    var rough_low := clampf(roughness - 0.16, 0.04, 0.96)
+    var rough_high := clampf(roughness + 0.16, 0.04, 0.96)
+    rough_ramp.set_color(0, Color(rough_low, rough_low, rough_low))
+    rough_ramp.set_color(1, Color(rough_high, rough_high, rough_high))
+    rough_map.color_ramp = rough_ramp
+
+    var metal_noise := FastNoiseLite.new()
+    metal_noise.seed = seed_value ^ 0x7B21
+    metal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    metal_noise.frequency = 0.025
+    var metal_map := NoiseTexture2D.new()
+    metal_map.width = 256
+    metal_map.height = 256
+    metal_map.seamless = true
+    metal_map.noise = metal_noise
+    var metal_ramp := Gradient.new()
+    var metal_low := clampf(metallic - 0.12, 0.0, 1.0)
+    var metal_high := clampf(metallic + 0.12, 0.0, 1.0)
+    metal_ramp.set_color(0, Color(metal_low, metal_low, metal_low))
+    metal_ramp.set_color(1, Color(metal_high, metal_high, metal_high))
+    metal_map.color_ramp = metal_ramp
+
+    var maps := {"albedo": albedo, "normal": normal_map, "roughness": rough_map, "metallic": metal_map}
+    material_texture_cache[key] = maps
+    return maps
 
 static func beveled_block(size: Vector3, material: Material = null, bevel: float = 0.08) -> MeshInstance3D:
     var key: String = "block_%s_%s" % [str(size),str(bevel)]

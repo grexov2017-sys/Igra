@@ -54,6 +54,9 @@ func add_match_xp(amount: int) -> void:
     wallet_changed.emit(wallet.credits,wallet.gold,wallet.case_keys,wallet.event_tokens)
 func record_event(kind: String,amount: int=1) -> void:
     if amount <= 0: return
+    var season_events := get_node_or_null("../SeasonEventManager")
+    if season_events:
+        season_events.record_event(kind,amount)
     if stats.has(kind): stats[kind] = int(stats[kind])+amount
     for contract in CONTRACTS:
         if contract.kind == kind and contract_progress.has(contract.id):

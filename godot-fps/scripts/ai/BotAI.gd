@@ -53,6 +53,8 @@ func _physics_process(delta: float) -> void:
     fire_clock -= delta
     if _process_demolition_objective(delta):
         return
+    if _process_capture_objective(delta):
+        return
     if is_instance_valid(target):
         var distance = global_position.distance_to(target.global_position)
         if distance < 30.0:
@@ -94,6 +96,31 @@ func _physics_process(delta: float) -> void:
         velocity.z = direction.z * 3.2 * movement_multiplier
         look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)
     move_and_slide()
+
+func _process_capture_objective(delta: float) -> bool:
+    var match_manager := get_node_or_null("/root/BlackTide/GameManager")
+    if not is_instance_valid(match_manager) or str(match_manager.get("mode")) != "capture" or bool(match_manager.get("match_resolved")):
+        return false
+    var point_position := Vector3(0, 0, -12)
+    var distance := global_position.distance_to(point_position)
+    if distance > 7.0:
+        agent.target_position = point_position
+        var next_position := agent.get_next_path_position()
+        var direction := global_position.direction_to(next_position) if not agent.is_navigation_finished() else global_position.direction_to(point_position)
+        direction.y = 0.0
+        velocity.x = direction.x * 3.2
+        velocity.z = direction.z * 3.2
+        look_at(Vector3(point_position.x, global_position.y, point_position.z), Vector3.UP)
+    else:
+        velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
+        velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
+        if is_instance_valid(target) and global_position.distance_to(target.global_position) <= 12.0 and fire_clock <= 0.0:
+            look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+            _shoot()
+    if not is_on_floor():
+        velocity.y -= 18.0 * delta
+    move_and_slide()
+    return true
 
 func _process_demolition_objective(delta: float) -> bool:
     var match_manager := get_node_or_null("/root/BlackTide/GameManager")

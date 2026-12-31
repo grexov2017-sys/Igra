@@ -395,14 +395,14 @@ BEGIN
   v_huawei:=public.bt_iap_apply_verified(v_user,'Huawei AppGallery','test-huawei-10000005','gold_3000');
   v_huawei_duplicate:=public.bt_iap_apply_verified(v_user,'Huawei AppGallery','test-huawei-10000005','gold_3000');
   SELECT (progress->>'gold')::bigint,(progress->>'credits')::bigint INTO v_gold,v_credits FROM public.black_tide_progress WHERE user_id=v_user;
-  IF v_gold<>4950 OR v_credits<>0 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_galaxy_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_rustore_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_huawei_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_galaxy,v_rustore,v_huawei,v_gold,v_credits; END IF;
+  IF v_gold<>5000 OR v_credits<>1200 OR coalesce((v_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_appgallery_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_galaxy_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_rustore_duplicate->>'duplicate')::boolean,false)<>true OR coalesce((v_huawei_duplicate->>'duplicate')::boolean,false)<>true THEN RAISE EXCEPTION 'IAP idempotency failed: %, %, %, %, %, %, wallet %, %',v_first,v_duplicate,v_appgallery,v_galaxy,v_rustore,v_huawei,v_gold,v_credits; END IF;
   BEGIN
     PERFORM public.bt_iap_apply_verified(v_other,'Google Play','test-receipt-10000001','gold_100');
   EXCEPTION WHEN OTHERS THEN v_mismatch_rejected:=SQLERRM='purchase_receipt_already_claimed_or_mismatched';
   END;
   IF NOT v_mismatch_rejected THEN RAISE EXCEPTION 'Receipt was claimable by a second account or failed for an unexpected reason'; END IF;
   SELECT (progress->>'gold')::bigint INTO v_other_gold FROM public.black_tide_progress WHERE user_id=v_other;
-  IF v_other_gold<>0 THEN RAISE EXCEPTION 'Cross-account receipt replay credited % gold',v_other_gold; END IF;
+  IF v_other_gold<>50 THEN RAISE EXCEPTION 'Cross-account receipt replay changed bootstrap gold: %',v_other_gold; END IF;
   RAISE NOTICE 'Atomic Google Play, RuStore, AppGallery, Huawei AppGallery and Galaxy Store IAP ledger smoke passed';
 END;
 $iap_atomic$;

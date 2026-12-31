@@ -20,8 +20,16 @@ func _run() -> void:
     vehicle.name = "TestSUV"
     game.add_child(vehicle)
     await process_frame
-    if vehicle.find_child("BreakableWindshield",true,false) == null or vehicle.find_child("Headlamp_-1.0",true,false) == null or vehicle.find_child("HoodPanel",true,false) == null:
-        push_error("Vehicle breakable glass, headlamps or hood parts are missing")
+    await physics_frame
+    var windshield := vehicle.get_node_or_null("BreakableWindshield")
+    var left_headlamp := vehicle.get_node_or_null("Headlamp_-1.0")
+    var right_headlamp := vehicle.get_node_or_null("Headlamp_1.0")
+    var hood := vehicle.get_node_or_null("HoodPanel")
+    if windshield == null or left_headlamp == null or right_headlamp == null or hood == null:
+        var child_names: PackedStringArray = []
+        for child in vehicle.get_children():
+            child_names.append(str(child.name))
+        push_error("Vehicle damageable parts missing: windshield=%s left_headlamp=%s right_headlamp=%s hood=%s children=%s" % [windshield != null, left_headlamp != null, right_headlamp != null, hood != null, ", ".join(child_names)])
         quit(1)
         return
     var wall := StaticBody3D.new()

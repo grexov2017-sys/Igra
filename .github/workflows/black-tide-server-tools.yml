@@ -1,0 +1,24 @@
+name: BLACK TIDE server tooling checks
+on:
+  push:
+    branches: [work/um-smart-brain-clean-2026-12-26]
+    paths: ['godot-fps/server/**', '.github/workflows/black-tide-server-tools.yml']
+  pull_request:
+    branches: [main]
+    paths: ['godot-fps/server/**', '.github/workflows/black-tide-server-tools.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.2.7
+      - name: Type-check server worker and ten-player load harness
+        run: |
+          deno check godot-fps/server/black_tide_tick_worker.ts
+          deno check godot-fps/server/load_test_10_players.ts

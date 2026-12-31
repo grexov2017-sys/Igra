@@ -6,6 +6,8 @@ const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd"
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D, hitbox: String)
+signal weapon_fired(origin: Vector3, direction: Vector3)
+signal bullet_impact(position: Vector3, normal: Vector3, surface: String)
 var ammo=30
 var reserve=120
 var cooldown=0.0
@@ -89,12 +91,17 @@ func fire() -> void:
     var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + temporary_aim_bonus + equipped_aim_bonus - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
     var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
     var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
+    weapon_fired.emit(start, aim_direction.normalized())
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
     if multiplayer_node and multiplayer_node.has_method("publish_shot"):
         multiplayer_node.call("publish_shot",start,aim_direction,weapon_id)
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
     query.exclude=[camera.get_parent().get_parent()]
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
+    if hit:
+        var impact_node := hit.collider as Node
+        var surface_type := str(impact_node.get_meta("surface_type", "concrete")) if impact_node else "concrete"
+        bullet_impact.emit(hit.position, hit.normal, surface_type)
     if hit and hit.collider is Node3D and hit.collider.has_meta("multiplayer_user_id"):
         if multiplayer_node and multiplayer_node.has_method("publish_hit"):
             multiplayer_node.call("publish_hit",str(hit.collider.get_meta("multiplayer_user_id")),str(hit.collider.get_meta("hitbox","chest")))

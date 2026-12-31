@@ -33,6 +33,7 @@ func _ready() -> void:
     MeshGen.decorate_vehicle(self,vehicle_type)
     contact_monitor = true
     max_contacts_reported = 8
+    continuous_cd = true
     body_entered.connect(_on_collision_body_entered)
     _build_damageable_parts()
 func _build_body() -> void:
@@ -239,12 +240,16 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     add_child(part)
 
 func _on_collision_body_entered(body: Node) -> void:
-    if vehicle_destroyed or _impact_cooldown > 0.0 or speed_kmh <= 15.0:
+    if body.is_in_group("glass_debris"):
+        return
+    var measured_speed_kmh := linear_velocity.length() * 3.6
+    speed_kmh = measured_speed_kmh
+    if vehicle_destroyed or _impact_cooldown > 0.0 or measured_speed_kmh <= 15.0:
         return
     if not body is Node3D or body == occupant or body == driver_visual:
         return
     var target := body as Node3D
-    last_impact_speed_kmh = speed_kmh
+    last_impact_speed_kmh = measured_speed_kmh
     last_impact_target_name = target.name
     var momentum := mass * linear_velocity.length()
     var impact_point := target.global_position

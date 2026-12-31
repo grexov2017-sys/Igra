@@ -31,6 +31,18 @@ func _run() -> void:
         push_error("BLACK TIDE button/icon theme is incomplete")
         quit(1)
         return
+    if button.icon != null:
+        push_error("Shared theme must not stamp a placeholder icon onto every action")
+        quit(1)
+        return
+    var explicit_icon_button := Button.new()
+    explicit_icon_button.icon = icon
+    root_control.add_child(explicit_icon_button)
+    ThemeHelper.apply_to_screen(root_control)
+    if explicit_icon_button.icon != icon:
+        push_error("Shared theme replaced a screen-specific semantic icon")
+        quit(1)
+        return
     if rarity_texture == null or rarity_texture.width != 256 or rarity_texture.height != 256 or rarity_style.draw_center == false:
         push_error("BLACK TIDE rarity gradient frame is incomplete")
         quit(1)

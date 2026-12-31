@@ -148,6 +148,7 @@ func _shatter_glass(target: Node3D) -> void:
             break
         var shard := RigidBody3D.new()
         shard.name = "GlassShard"
+        shard.add_to_group("glass_debris")
         shard.mass = 0.08
         shard.gravity_scale = 1.0
         var mesh := BoxMesh.new()

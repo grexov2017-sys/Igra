@@ -614,7 +614,7 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 var replica: BlackTideRemoteGrenadeReplica = RemoteGrenade.new()
                 replica.name = "RemoteGrenade_"+grenade_id.left(12)
                 add_child(replica)
-                replica.configure_replica(grenade_id,str(source_event.get("kind","M67-T")),grenade_position,grenade_velocity)
+                replica.configure_replica(grenade_id,str(source_event.get("grenade_type","M67-T")),grenade_position,grenade_velocity)
                 remote_grenades[grenade_id] = replica
             elif stage == "detonated" and remote_grenades.has(grenade_id):
                 var replica: BlackTideRemoteGrenadeReplica = remote_grenades[grenade_id]
@@ -625,7 +625,7 @@ func _on_multiplayer_event(event: Dictionary) -> void:
         if destructible_system and destructible_system.has_method("apply_authoritative_state"):
             destructible_system.apply_authoritative_state(str(source_event.get("object_id","")),float(result.get("hp",0.0)),bool(result.get("destroyed",false)),int(result.get("revision",0)),str(result.get("source","bullet")))
     elif source_kind == "hit":
-        var target_id := str(source_event.get("target_id",""))
+        var target_id := str(result.get("target_id",source_event.get("target_id","")) )
         if target_id == local_uid:
             var local_player := get_node_or_null("Player") as BlackTidePlayer
             if local_player:

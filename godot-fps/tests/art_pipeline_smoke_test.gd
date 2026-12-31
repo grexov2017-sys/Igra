@@ -54,6 +54,33 @@ func _run() -> void:
         push_error("Physical ragdoll did not build from the operator skeleton")
         quit(1)
         return
+    var impulse_cases := [
+        {"name":"pistol","magnitude":12.0},
+        {"name":"sniper","magnitude":65.0},
+        {"name":"c4","magnitude":180.0},
+        {"name":"vehicle_ram","magnitude":260.0}
+    ]
+    for impulse_case in impulse_cases:
+        await ragdoll.activate(Vector3(float(impulse_case.magnitude),float(impulse_case.magnitude)*0.12,0.0),skeleton.global_position)
+        await physics_frame
+        await physics_frame
+        for physical in ragdoll.physical_bones:
+            if not physical.global_position.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
+                push_error("Ragdoll produced non-finite state for " + str(impulse_case.name))
+                quit(1)
+                return
+            if physical.global_position.distance_to(skeleton.global_position) > 80.0 or physical.linear_velocity.length() > 25.0 or physical.angular_velocity.length() > 15.0:
+                push_error("Ragdoll impulse escaped safety envelope for " + str(impulse_case.name))
+                quit(1)
+                return
+        ragdoll.reset_simulation()
+        await physics_frame
+    for physical in ragdoll.physical_bones:
+        var profile: Dictionary = physical.get_meta("anatomical_joint_profile",{})
+        if profile.is_empty() or not is_equal_approx(physical.angular_damp,2.5):
+            push_error("Ragdoll anatomical limits/damping are missing for " + physical.bone_name)
+            quit(1)
+            return
     for archetype in range(4):
         var variant_operator := RigBuilder.build_operator(archetype)
         if not bool(variant_operator.get_meta("skinned_mesh", false)):

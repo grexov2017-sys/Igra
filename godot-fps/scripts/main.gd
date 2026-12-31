@@ -315,22 +315,10 @@ func _spawn_battle_entities(mode_id: String) -> void:
             var bot: Node = Bot.new()
             bot.name = "Bot_%02d" % index
             bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
-            if bot.has_signal("eliminated"):
-                bot.connect("eliminated", Callable(self, "_on_offline_bot_eliminated"))
             add_child(bot)
     if mode_id == "demolition":
         _add_bomb_site("A", Vector3(-32, 0.12, -16))
         _add_bomb_site("B", Vector3(32, 0.12, -16))
-
-func _on_offline_bot_eliminated(bot: Node3D) -> void:
-    var match_manager := get_node_or_null("GameManager")
-    if not is_instance_valid(match_manager) or bool(match_manager.get("match_resolved")):
-        return
-    var active_mode := str(match_manager.get("mode"))
-    if active_mode == "training":
-        return
-    var weapon_class := "sniper" if active_mode == "sniper_duel" else "rifle"
-    match_manager.call("record_player_elimination", "local_player", "blue", weapon_class)
 
 func _spawn_trees() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader

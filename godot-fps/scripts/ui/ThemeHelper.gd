@@ -22,7 +22,7 @@ static func apply_to_screen(root: Node) -> void:
 static func _font() -> Font:
     if _msdf_font:
         return _msdf_font
-    for path in ["res://assets/fonts/Inter-Medium.msdf", "res://assets/fonts/Roboto-Medium.msdf", "res://assets/fonts/Inter-Medium.ttf"]:
+    for path in ["res://assets/fonts/Inter-Medium.msdf", "res://assets/fonts/Roboto-Medium.msdf", "res://assets/fonts/Roboto-Medium.ttf", "res://assets/fonts/Inter-Medium.ttf"]:
         if ResourceLoader.exists(path):
             var candidate := load(path) as FontFile
             if candidate:

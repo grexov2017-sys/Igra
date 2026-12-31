@@ -56,8 +56,8 @@ func _run() -> void:
         push_error("Near building did not generate and activate its interior")
         quit(1)
         return
-    player.position = Vector3(10000,0,0)
-    streamer._process(0.31)
+    player.global_position = Vector3(150,0,0)
+    streamer.refresh_now()
     if streamer.active_count() != 0 or active_interior.visible:
         push_error("Far interiors were not deactivated")
         quit(1)

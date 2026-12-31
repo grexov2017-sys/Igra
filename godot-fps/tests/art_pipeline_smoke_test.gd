@@ -107,6 +107,10 @@ func _run() -> void:
             push_error("Anatomical angular limits are not active on " + joint.name)
             quit(1)
             return
+        if not is_equal_approx(float(joint.get("angular_limit_x/damping")), 0.15) or not is_equal_approx(float(joint.get("angular_limit_y/damping")), 0.15) or not is_equal_approx(float(joint.get("angular_limit_z/damping")), 0.15):
+            push_error("Anatomical joint damping is outside the stable range on " + joint.name)
+            quit(1)
+            return
     for archetype in range(4):
         var variant_operator := RigBuilder.build_operator(archetype)
         if not bool(variant_operator.get_meta("skinned_mesh", false)):

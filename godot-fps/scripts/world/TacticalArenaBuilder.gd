@@ -48,6 +48,8 @@ func build(id: String) -> void:
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
     _combat_details(theme)
+    _barrel(Vector3(-48,0.65,14), theme)
+    _barrel(Vector3(48,0.65,-14), theme)
     var sector_a := Interiors.new()
     sector_a.build_sector(Vector3(-37,0,49), "A")
     add_child(sector_a)
@@ -124,6 +126,9 @@ func _cover_cluster(at: Vector3, theme: Dictionary) -> void:
         var side := -1.0 if i % 2 == 0 else 1.0
         var cover := PropKit.build_cover_wall(3.8 if i % 3 == 0 else 3.2, 1.35 + float(i % 2) * 0.18, i)
         cover.name = "AuthoredCover_%s_%02d" % [str(at.x), i]
+        cover.add_to_group("destructible")
+        cover.set_meta("destructible_kind", "cover")
+        cover.set_meta("destructible_hp", 72.0)
         cover.position = at + Vector3(side * float(5 + (i / 2) * 4), 0.0, float((i % 3) * 5 - 5))
         cover.rotation.y = deg_to_rad(90.0 if i % 2 == 0 else 0.0)
         add_child(cover)
@@ -335,3 +340,30 @@ func _combat_details(theme: Dictionary) -> void:
         lamp.light_energy = 1.15
         lamp.omni_range = 26.0
         add_child(lamp)
+
+func _barrel(at: Vector3, theme: Dictionary) -> void:
+    var barrel := StaticBody3D.new()
+    barrel.name = "ExplosiveFuelDrum"
+    barrel.position = at
+    barrel.add_to_group("destructible")
+    barrel.set_meta("destructible_kind", "barrel")
+    barrel.set_meta("destructible_hp", 42.0)
+    var mesh := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.38
+    cylinder.bottom_radius = 0.38
+    cylinder.height = 1.3
+    mesh.mesh = cylinder
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color("#A64B32")
+    mat.metallic = 0.68
+    mat.roughness = 0.42
+    mesh.material_override = mat
+    barrel.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := CylinderShape3D.new()
+    shape.radius = 0.38
+    shape.height = 1.3
+    collision.shape = shape
+    barrel.add_child(collision)
+    add_child(barrel)

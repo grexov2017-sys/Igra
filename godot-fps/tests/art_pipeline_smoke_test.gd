@@ -138,7 +138,7 @@ func _run() -> void:
     for family in attachment_families:
         for model_index in range(attachment_families[family]):
             var attachment := AttachmentBuilder.build_attachment(str(family), model_index)
-            if str(attachment.get_meta("attachment_variant_name", "")).is_empty() or attachment.get_child_count() < 2:
+            if str(attachment.get_meta("attachment_variant_name", "")).is_empty() or attachment.find_children("*", "MeshInstance3D", true, false).is_empty():
                 push_error("Attachment model variant is incomplete: " + str(family) + "/" + str(model_index))
                 quit(1)
                 return

@@ -40,22 +40,28 @@ func _refresh_streaming() -> void:
                 _player = camera
     if not is_instance_valid(_player):
         return
+    var player_position := _player.global_position
     for record in _records:
         var building := record.building as Node3D
         if not is_instance_valid(building):
             continue
-        var center: Vector3 = record["center"]
-        var distance := center.distance_to(_player.global_position)
+        var local_center: Vector3 = record["center"]
+        var world_center := building.to_global(local_center)
+        var distance := world_center.distance_to(player_position)
         var should_activate := distance <= activation_distance
-        if should_activate and not bool(record.active):
-            var interior := record.interior as Node3D
-            if not is_instance_valid(interior):
-                interior = Generator.build(building, record.footprint, float(record.height), record.props)
-                record.interior = interior
-            _set_interior_active(interior, true)
-            record.active = true
-        elif not should_activate and bool(record.active):
-            _set_interior_active(record.interior as Node3D, false)
+        var interior := record.interior as Node3D
+        if should_activate:
+            if not bool(record.active):
+                if not is_instance_valid(interior):
+                    interior = Generator.build(building, record.footprint, float(record.height), record.props)
+                    record.interior = interior
+                _set_interior_active(interior, true)
+                record.active = true
+        else:
+            # Enforce the inactive state on every out-of-range refresh. This also
+            # repairs stale record flags or an interior left visible by a prior frame.
+            if is_instance_valid(interior):
+                _set_interior_active(interior, false)
             record.active = false
 
 func _set_interior_active(interior: Node3D, enabled: bool) -> void:

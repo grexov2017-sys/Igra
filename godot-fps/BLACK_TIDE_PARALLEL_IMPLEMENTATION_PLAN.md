@@ -1,0 +1,59 @@
+# BLACK TIDE — параллельная реализация полного набора систем
+
+Дата: 31.12.2026
+Ветка: `work/um-smart-brain-clean-2026-12-26`
+Область изменений: только `godot-fps/`
+
+## Правила выполнения
+
+- Не изменять `main` и файлы вне `godot-fps/`.
+- Не считать каталог, ID, UI-кнопку или mock provider готовой игровой функцией.
+- Сначала сохранять совместимость публичных API и форматов сохранения; изменения БД — только новыми timestamp migrations.
+- Каждая подсистема получает тесты логики, интеграционные проверки и проверку UI/runtime там, где это возможно.
+- Не включать ranked, real-money billing и production PvP, пока серверная авторизация не закрывает соответствующий путь.
+- Все материалы BLACK TIDE создаются независимо от Modern Ops.
+
+## Рабочие потоки
+
+| Поток | Системы | Результат / критерий приёмки |
+|---|---|---|
+| A — Match Authority | authoritative match server, movement/fire/hit/LOS validation, anti-cheat, matchmaking, reconnect, event log | Клиент не может сам назначить урон, убийство, счёт, победу или награду; 10-клиентский soak test |
+| B — Core Gameplay | TDM, Demolition, FFA, Capture, Arms Race, Sniper Duel, Hardcore, training | Для каждого режима есть отдельные правила, состояния раунда, HUD, победа/поражение, rewards и regression tests |
+| C — Maps & Physics | 3 finished arenas, spawn fairness, navmesh, cover, destructibles, streaming, LOD, grenade/vehicle interaction | Проверенные маршруты/коллизии/спавны, серверное состояние разрушений, бюджет debris и физики |
+| D — Weapons & Operators | 10 эталонных оружий, attachments, recoil, ADS, reload, cosmetics, skinned operator, IK/AnimationTree | Визуально и функционально завершённые образцы с сохранением loadout и тестами совместимости |
+| E — Social & Competitive | profile, stats/history, friends, party, clan HQ, MMR/leagues, leaderboard, reporting | Облачные данные, RLS, роли, идемпотентность, корректные reconnect/invite flows |
+| F — Progression & LiveOps | daily/weekly contracts, season events, battle pass, cloud rewards | Серверное время, cloud progress, idempotent claims, реальные предметы в инвентаре |
+| G — Store & Monetization | inventory ledger, RuStore/Google Play/AppGallery adapters, receipt verification, restore/refund, optional rewarded ads | Проверенные sandbox purchases на устройствах; duplicate receipt не создаёт повторную выдачу |
+| H — Mobile UX & Quality | HUD editor, minimap, scoreboard, killfeed, quick chat/voice, onboarding, accessibility, performance | Touch/safe-area QA, frame-time/memory budgets, device matrix и thermal soak |
+
+## Порядок параллельной интеграции
+
+1. **Foundation gate:** импорт Godot, parse/static checks, сцены загрузки, базовые smoke tests и CI должны быть зелёными. Блокирующие ошибки фиксируются до расширения зависимых потоков.
+2. Потоки B, C, D и H могут развиваться параллельно на независимых ресурсах и интерфейсах. Потоки E и F развиваются параллельно с ними, но все награды и рейтинги используют только авторитетные серверные события из A.
+3. Поток G может реализовывать UI и адаптеры независимо, но реальные выдачи остаются fail-closed до проверки чеков и серверного ledger.
+4. Финальная интеграция — end-to-end: login → lobby/party → matchmaking → match → scoreboard → server reward → cloud profile/inventory → return to lobby.
+5. Ranked и публичная монетизация включаются только после acceptance gates A и G соответственно.
+
+## Текущие известные блокеры
+
+- Realtime host остаётся доверенным клиентом; это не dedicated authoritative game server.
+- Первичная регистрация destructible object ещё должна быть привязана к серверному manifest карты, а не приниматься как истина от первого клиента.
+- Нужна проверка LOS/геометрии, скорострельности, ammo, позиции, частоты событий и server tick на доверенной стороне.
+- Нужны реальные 10-клиентские сетевые тесты и Android device/thermal tests.
+- Для production billing отсутствуют включённые native store SDK binaries и секреты внешнего vendor verifier; mock/sandbox не является доказательством реальной покупки.
+- В README указана команда запуска через `main.tscn`, тогда как `project.godot` указывает `scenes/boot_loading.tscn`; документацию запуска необходимо привести к фактической стартовой сцене после проверки дерева сцен.
+
+## Реестр статусов
+
+| Поток | Статус | Следующая проверка |
+|---|---|---|
+| A — Match Authority | BLOCKED / PARTIAL | Server-owned manifest + authoritative simulation |
+| B — Core Gameplay | PARTIAL | Отдельный integration test каждого режима |
+| C — Maps & Physics | PARTIAL | Map manifest, spawn/navmesh/physics tests |
+| D — Weapons & Operators | PARTIAL | Реальные модели, rig/animation and loadout tests |
+| E — Social & Competitive | PARTIAL | UI lifecycle + cloud/RLS integration |
+| F — Progression & LiveOps | PARTIAL | Cloud idempotent rewards |
+| G — Store & Monetization | BLOCKED | Native SDK + vendor receipt verification |
+| H — Mobile UX & Quality | PARTIAL | Device matrix and performance budgets |
+
+Этот документ — рабочий реестр, а не заявление о завершении перечисленных функций. Статус меняется только по результатам проверяемых тестов.

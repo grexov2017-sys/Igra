@@ -13,6 +13,8 @@ const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
+const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
+const GrenadeArsenal = preload("res://scripts/weapons/GrenadeArsenal.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 const KillstreakSystem = preload("res://scripts/core/KillstreakSystem.gd")
 
@@ -39,6 +41,8 @@ func _initialize() -> void:
     assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
     assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
     assert(OutfitCatalog.all().size()==4,"Tactical, seasonal and business outfits must be available")
+    assert(ArmorCatalog.all().size()==8,"Eight armor vest variants must be available")
+    assert(GrenadeArsenal.TYPES.size()==13,"Thirteen grenade and tactical device types must be available")
     var progression_samples: Array[Dictionary] = []
     for weapon_item in Weapons.all():
         progression_samples.append(ItemProgression.profile(str(weapon_item.id),"weapon",7))
@@ -48,9 +52,14 @@ func _initialize() -> void:
         progression_samples.append(ItemProgression.profile(str(glove_item.id),"glove",7))
     for outfit_item in OutfitCatalog.all():
         progression_samples.append(ItemProgression.profile(str(outfit_item.id),"outfit",7))
+    for vest_item in ArmorCatalog.all():
+        progression_samples.append(ItemProgression.profile(str(vest_item.id),"vest",7))
+    for grenade_name in GrenadeArsenal.TYPES:
+        var grenade_id := "grenade_" + str(grenade_name).to_lower().replace(" ","_").replace("-","_")
+        progression_samples.append(ItemProgression.profile(grenade_id,"grenade",7))
     for streak_item in KillstreakSystem.DEFINITIONS:
         progression_samples.append(ItemProgression.profile(str(streak_item.id),"killstreak",7))
-    assert(progression_samples.size()==204,"Every weapon, mask, glove, outfit and killstreak must have a seven-level profile")
+    assert(progression_samples.size()==225,"Every weapon, mask, glove, vest, outfit, grenade and killstreak must have a seven-level profile")
     for profile in progression_samples:
         var effect: Dictionary = profile.get("effect",{})
         assert(int(profile.get("level",0))==7,"Maximum item level must be seven")

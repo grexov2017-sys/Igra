@@ -67,14 +67,27 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= 18.0 * delta
     var next = agent.get_next_path_position()
-    if agent.is_navigation_finished() or agent.is_target_reached():
-        velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
-        velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+    var navigation_finished := agent.is_navigation_finished() or agent.is_target_reached()
+    var movement_multiplier := 1.0
+    if Time.get_ticks_msec() < int(get_meta("cryo_slow_until",0)):
+        movement_multiplier = float(get_meta("movement_speed_multiplier",0.65))
+    if navigation_finished:
+        if is_instance_valid(target):
+            var pursuit := target.global_position - global_position
+            pursuit.y = 0.0
+            if pursuit.length() > 10.0 and pursuit.length() < 30.0:
+                var direct_direction := pursuit.normalized()
+                velocity.x = direct_direction.x * 3.2 * movement_multiplier
+                velocity.z = direct_direction.z * 3.2 * movement_multiplier
+                look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+            else:
+                velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+                velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+        else:
+            velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+            velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
     else:
         var direction = global_position.direction_to(next)
-        var movement_multiplier := 1.0
-        if Time.get_ticks_msec() < int(get_meta("cryo_slow_until",0)):
-            movement_multiplier = float(get_meta("movement_speed_multiplier",0.65))
         velocity.x = direction.x * 3.2 * movement_multiplier
         velocity.z = direction.z * 3.2 * movement_multiplier
         look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)

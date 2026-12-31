@@ -3,6 +3,7 @@ class_name BlackTideTacticalArenaBuilder
 const Catalog = preload("res://scripts/world/MapCatalog.gd")
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
+const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
 const THEMES = {
  "wet_industrial":{"ground":Color("#26383d"),"wall":Color("#53636a"),"accent":Color("#e4a344"),"sky":Color("#526a78")},
  "hot_desert":{"ground":Color("#a77a4b"),"wall":Color("#b88d5b"),"accent":Color("#e8c66b"),"sky":Color("#e5a65f")},
@@ -71,7 +72,7 @@ func _environment(theme: Dictionary) -> void:
     sky_mat.sky_horizon_color = theme.sky.lightened(0.25)
     sky.sky_material = sky_mat
     env.sky = sky
-    env.tonemap_mode = Environment.TONE_MAPPER_ACES
+    ArtDirection.apply_environment(env)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = theme.wall
     env.ambient_light_energy = 0.42
@@ -85,6 +86,7 @@ func _environment(theme: Dictionary) -> void:
     sun.light_color = theme.accent.lightened(0.2)
     sun.light_energy = 1.35
     sun.shadow_enabled = true
+    sun.add_to_group("adaptive_shadow")
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
 func _base(team: String, at: Vector3, theme: Dictionary, alpha: bool) -> void:

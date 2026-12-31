@@ -70,6 +70,7 @@ func _run() -> void:
     _check(progression_source.contains("apply_authoritative_wallet") and not progression_source.contains("wallet.credits += 150 + safe_kills"),"Match currency must not be awarded from client-provided kill totals")
     var game_state_source := FileAccess.get_file_as_string("res://scripts/core/GameState.gd")
     _check(game_state_source.contains("var credits := 1200") and game_state_source.contains("var gold := 50"),"Fresh offline profiles must receive the starter wallet balance")
+    _check(game_state_source.contains('cfg.get_value("wallet","credits",1200)') and game_state_source.contains('cfg.get_value("wallet","gold",50)'),"Legacy offline profiles must retain starter balances when wallet keys are missing")
     var wallet_state := GameState.new()
     _check(wallet_state.has_method("claim_match_reward") and wallet_state.has_signal("match_reward_claimed"),"GameState must expose the authenticated server match reward claim")
     wallet_state.free()

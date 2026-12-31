@@ -194,7 +194,7 @@ func _initialize() -> void:
     assert(not multiplayer_source.contains("_submit_host_event"),"Remote players must not rely on the host client to relay authoritative events")
     assert(multiplayer_source.contains("SERVER_POSITION_INTERVAL_MS := 500"),"Database transform validation must be throttled while realtime snapshots remain responsive")
     var publish_start := multiplayer_source.find("func publish(kind: String")
-    var publish_end := multiplayer_source.find("func _send_broadcast",publish_start)
+    var publish_end := multiplayer_source.find("func publish_transform",publish_start)
     var publish_body := multiplayer_source.substr(publish_start,publish_end-publish_start)
     assert(not publish_body.contains("_send_broadcast"),"Gameplay events must not be broadcast before authenticated server commit")
     var drain_start := multiplayer_source.find("func _drain_player_events")

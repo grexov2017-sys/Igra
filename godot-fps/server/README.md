@@ -41,8 +41,9 @@ The live Supabase SQL concurrency harness at `godot-fps/tests/sql/black_tide_ten
 - 10 independent scheduled sessions issued 90 authoritative match RPC commands.
 - 90 successful sessions; 0 failed sessions.
 - After removing match-wide row locks from position-only RPCs, the repeat run completed 90 successful sessions with 0 failures.
-- Average server-side command duration: 35.89 ms.
-- P95: 82.47 ms; maximum: 91.59 ms.
+- With all 20 staggered tick jobs active, the repeat run completed 90 successful sessions with 0 failures.
+- Average server-side command duration: 55.48 ms.
+- P95: 123.12 ms; maximum: 156.36 ms.
 - All temporary users, match rows, command rows, and load-test Cron jobs were removed.
 - Result: passed.
 

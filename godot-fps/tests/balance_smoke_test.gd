@@ -218,7 +218,7 @@ func _run() -> void:
     _check(main_runtime_source_file != null,"Main runtime event router must be available")
     var main_runtime_source := main_runtime_source_file.get_as_text()
     main_runtime_source_file.close()
-    _check(main_runtime_source.contains("record_player_elimination(uid,attacker_team,attacker_weapon_class)"),"Online kills must be attributed to the actual player and weapon class")
+    _check(main_runtime_source.contains("record_player_elimination(authoritative_attacker_id,attacker_team,attacker_weapon_class"),"Online kills must be attributed to the actual player and weapon class")
     _check(main_runtime_source.contains('attacker_weapon_id.begins_with("BT-SR")'),"Sniper Duel scoring must classify sniper weapons from server state")
     _check(main_runtime_source.contains("training_range.start_drill(player.weapon)"),"Training mode must start the interactive shooting drill")
     _check(main_runtime_source.contains("training_range._on_kill_confirmed"),"Training target eliminations must update range accuracy")

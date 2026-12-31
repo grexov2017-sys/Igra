@@ -4,6 +4,8 @@ var raid_system: Node3D
 var multiplayer_client: Node
 var meta_menu: CanvasLayer
 var match_kills := 0
+var remote_players: Dictionary = {}
+const RemoteCombatant = preload("res://scripts/player/RemoteCombatant.gd")
 const Level=preload("res://scripts/world/LevelBuilder.gd")
 const Player=preload("res://scripts/player/PlayerController.gd")
 const HUD=preload("res://scripts/ui/BattleHUD.gd")
@@ -73,6 +75,7 @@ func _ready() -> void:
     multiplayer.name = "MultiplayerMatchManager"
     add_child(multiplayer)
     multiplayer_client = multiplayer
+    multiplayer.match_event_received.connect(_on_multiplayer_event)
     multiplayer.offline_fallback.connect(func(): push_warning("Realtime offline: use local bot match fallback."))
     var clans := Clans.new()
     clans.name = "ClanAndLeaderboardSystem"
@@ -356,3 +359,33 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
         return
     if not bool(match_node.get("match_resolved")):
         player.respawn(Vector3(0,2,8))
+
+func _on_multiplayer_event(event: Dictionary) -> void:
+    var kind := str(event.get("kind",""))
+    var uid := str(event.get("player_id",""))
+    var data: Dictionary = event.get("data",{})
+    var local_uid := str(multiplayer_client.get("player_id")) if is_instance_valid(multiplayer_client) else ""
+    if kind == "position" and not uid.is_empty() and uid != local_uid:
+        var remote: BlackTideRemoteCombatant = remote_players.get(uid)
+        if not is_instance_valid(remote):
+            remote = RemoteCombatant.new()
+            remote.name = "RemotePlayer_"+uid.left(8)
+            remote.configure_remote(uid)
+            add_child(remote)
+            remote_players[uid] = remote
+        remote.apply_snapshot(data)
+    elif kind == "loadout" and remote_players.has(uid):
+        var remote_loadout: BlackTideRemoteCombatant = remote_players[uid]
+        remote_loadout.weapon_id = str(data.get("weapon_id",remote_loadout.weapon_id))
+    elif kind == "server_result":
+        var source_event: Dictionary = data.get("event",{})
+        var result: Dictionary = data.get("result",{})
+        if str(source_event.get("kind","")) == "hit":
+            var target_id := str(source_event.get("target_id",""))
+            if target_id == local_uid:
+                var local_player := get_node_or_null("Player") as BlackTidePlayer
+                if local_player:
+                    local_player.apply_server_damage(float(result.get("damage",0.0)))
+            elif remote_players.has(target_id):
+                var remote_target: BlackTideRemoteCombatant = remote_players[target_id]
+                remote_target.apply_server_result(result)

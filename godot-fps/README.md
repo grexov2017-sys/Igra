@@ -2,7 +2,7 @@
 
 Independent Godot 4.4.1 project using the Mobile renderer. Existing Three.js code and protected portal modules are not modified.
 
-Run with Godot 4.4.1 by opening `project.godot` and launching `main.tscn`. Desktop: WASD, mouse look, left mouse fire, R reload, Space jump, Ctrl crouch. Touch controls remain supported.
+Run with Godot 4.4.1 by opening `project.godot`; the configured startup scene is `scenes/boot_loading.tscn`. Desktop: WASD, mouse look, left mouse fire, R reload, Space jump, Ctrl crouch. Touch controls remain supported.
 
 ## Implemented systems
 

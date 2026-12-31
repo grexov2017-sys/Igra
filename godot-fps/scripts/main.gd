@@ -20,6 +20,8 @@ const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
 const Mastery=preload("res://scripts/core/MasterySystem.gd")
+const ItemUpgrades=preload("res://scripts/equipment/ItemUpgradeManager.gd")
+const ItemEffects=preload("res://scripts/equipment/ItemEffectRuntime.gd")
 const Glory=preload("res://scripts/core/GloryRoadSystem.gd")
 const Multiplayer=preload("res://scripts/core/MultiplayerMatchManager.gd")
 const Clans=preload("res://scripts/core/ClanAndLeaderboardSystem.gd")
@@ -46,6 +48,12 @@ func _ready() -> void:
         node.name=pair[1]
         add_child(node)
         await get_tree().process_frame
+    var item_upgrade_system=ItemUpgrades.new()
+    item_upgrade_system.name="ItemUpgradeManager"
+    add_child(item_upgrade_system)
+    var item_effect_runtime=ItemEffects.new()
+    item_effect_runtime.name="ItemEffectRuntime"
+    add_child(item_effect_runtime)
     var mastery_system=Mastery.new()
     mastery_system.name="MasterySystem"
     add_child(mastery_system)

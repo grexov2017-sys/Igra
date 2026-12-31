@@ -404,7 +404,8 @@ func _connect_cloud(provider: RefCounted) -> void:
         online_lobby.call("set_network_status",bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")))
 
 func _on_match_finished(winner: String, _rounds_a: int, _rounds_b: int, player: BlackTidePlayer) -> void:
-    var won := winner == "blue"
+    var active_mode := str(get_node("GameManager").get("mode")) if is_instance_valid(get_node_or_null("GameManager")) else "team_deathmatch"
+    var won := winner == "blue" or (active_mode in ["free_for_all", "arms_race"] and winner == "local_player")
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("publish","finish",{"winner":winner,"state":{"rounds_a":_rounds_a,"rounds_b":_rounds_b}})
     var progression_node := get_node_or_null("ProgressionSystem")

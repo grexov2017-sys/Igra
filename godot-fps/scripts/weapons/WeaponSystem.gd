@@ -103,6 +103,9 @@ func fire() -> void:
         var impact_node := hit.collider as Node
         var surface_type := str(impact_node.get_meta("surface_type", "concrete")) if impact_node else "concrete"
         bullet_impact.emit(hit.position, hit.normal, surface_type)
+        var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
+        if destructibles and destructibles.has_method("hit_at"):
+            destructibles.call("hit_at", hit.position, 24.0, "bullet")
     if hit and hit.collider is Node3D and hit.collider.has_meta("multiplayer_user_id"):
         if multiplayer_node and multiplayer_node.has_method("publish_hit"):
             multiplayer_node.call("publish_hit",str(hit.collider.get_meta("multiplayer_user_id")),str(hit.collider.get_meta("hitbox","chest")))

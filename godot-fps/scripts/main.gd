@@ -157,7 +157,7 @@ func _ready() -> void:
         killcam.record_elimination(player,str(_target))
         multiplayer.publish_killstreak("kill")
         match_kills += 1
-        get_node("GameManager").record_elimination("blue")
+        get_node("GameManager").record_player_elimination("local_player","blue",str(player.weapon.get("weapon_type")),hitbox == "head")
         var progression_node := get_node_or_null("ProgressionSystem")
         if progression_node:
             progression_node.record_event("kills")

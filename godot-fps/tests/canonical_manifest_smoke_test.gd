@@ -17,6 +17,25 @@ func _initialize() -> void:
         assert(map.spawns.size() >= 4 and map.covers.size() >= 3)
         assert(map.sectors.has("A") and map.sectors.has("B"))
         assert(map.navigation_nodes.size() >= 4)
+        for spawn_index in range(map.spawns.size()):
+            var spawn := Vector3(map.spawns[spawn_index][0],map.spawns[spawn_index][1],map.spawns[spawn_index][2])
+            for other_index in range(spawn_index+1,map.spawns.size()):
+                var other := Vector3(map.spawns[other_index][0],map.spawns[other_index][1],map.spawns[other_index][2])
+                assert(spawn.distance_to(other) >= 8.0, "spawn points must keep safe separation")
+        var cover_ids := {}
+        for cover in map.covers:
+            assert(not cover_ids.has(str(cover.id)), "duplicate cover identity on map")
+            cover_ids[str(cover.id)] = true
+            var lo := Vector3(cover.min[0],cover.min[1],cover.min[2])
+            var hi := Vector3(cover.max[0],cover.max[1],cover.max[2])
+            assert(lo.x < hi.x and lo.y < hi.y and lo.z < hi.z, "cover AABB must have positive volume")
+        for nav in map.navigation_nodes:
+            var nav_point := Vector3(nav[0],nav[1],nav[2])
+            for cover in map.covers:
+                if not bool(cover.get("penetrable",false)):
+                    var lo := Vector3(cover.min[0],cover.min[1],cover.min[2])
+                    var hi := Vector3(cover.max[0],cover.max[1],cover.max[2])
+                    assert(not (nav_point.x >= lo.x and nav_point.x <= hi.x and nav_point.y >= lo.y and nav_point.y <= hi.y and nav_point.z >= lo.z and nav_point.z <= hi.z), "navigation node must not be inside solid cover")
         map_ids[map.map_id] = true
     assert(map_ids.size() == 21)
 

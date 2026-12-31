@@ -17,6 +17,13 @@ const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
 const GrenadeArsenal = preload("res://scripts/weapons/GrenadeArsenal.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 const KillstreakSystem = preload("res://scripts/core/KillstreakSystem.gd")
+const Multiplayer = preload("res://scripts/core/MultiplayerMatchManager.gd")
+const ClanSystem = preload("res://scripts/core/ClanAndLeaderboardSystem.gd")
+const SeasonEvents = preload("res://scripts/core/SeasonEventManager.gd")
+const StorePlatform = preload("res://scripts/store/StorePlatformManager.gd")
+const NativeBilling = preload("res://scripts/store/NativeBillingAdapter.gd")
+const RemoteOperator = preload("res://scripts/player/RemoteCombatant.gd")
+const RemoteGrenade = preload("res://scripts/weapons/RemoteGrenadeReplica.gd")
 
 func _initialize() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
@@ -37,6 +44,25 @@ func _initialize() -> void:
     assert(Mastery.TABS.size()==5,"Mastery must expose five skill branches")
     assert(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
     assert(Match.MODES.size()==8,"Eight battle modes must be selectable")
+    var multiplayer_api := Multiplayer.new()
+    assert(multiplayer_api.has_method("create_5v5") and multiplayer_api.has_method("join_5v5") and multiplayer_api.has_method("_validate_hit_with_combat_math"),"5v5 manager must expose room lifecycle and CombatMath validation")
+    var clan_api := ClanSystem.new()
+    assert(clan_api.has_method("create_clan_cloud") and clan_api.has_method("fetch_top100") and clan_api.has_method("invite_to_squad_cloud") and clan_api.has_method("send_clan_message"),"Cloud clan, leaderboard and social API must load")
+    var billing_api := StorePlatform.new()
+    assert(billing_api.has_method("purchase") and billing_api.has_method("verify_purchase") and billing_api.has_method("capability_report"),"Platform billing bridge must expose purchase and server verification")
+    var native_billing_api := NativeBilling.new()
+    assert(native_billing_api.has_method("load_catalog") and native_billing_api.has_method("restore_purchases"),"Native billing adapter must expose product catalog and restore")
+    assert(SeasonEvents.DAILY.size()>=4 and SeasonEvents.WEEKLY.size()>=4 and SeasonEvents.SEASON_REWARDS.size()>=5,"Season 01 must include daily, weekly and exclusive rewards")
+    var remote_operator := RemoteOperator.new()
+    assert(remote_operator.has_method("apply_snapshot") and remote_operator.has_method("apply_server_result"),"Remote operator replica must consume server-validated state")
+    var remote_grenade := RemoteGrenade.new()
+    assert(remote_grenade.has_method("configure_replica") and remote_grenade.has_method("apply_detonation"),"Remote grenade replica must support throw and detonation")
+    remote_operator.free()
+    remote_grenade.free()
+    native_billing_api = null
+    billing_api = null
+    clan_api = null
+    multiplayer_api = null
     assert(MasteryMenu != null and MetaScreens != null,"Meta UI screens must load")
     assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
     assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
@@ -71,7 +97,9 @@ func _initialize() -> void:
     var rig: Node3D = RigBuilder.build_operator()
     var skeleton := rig.get_node_or_null("OperatorSkeleton") as Skeleton3D
     assert(skeleton != null and skeleton.get_bone_count() >= 18,"Operator must have an articulated 18-bone Skeleton3D")
-    assert(rig.get_node_or_null("OperatorRigAnimator") != null,"Operator must include procedural locomotion animation")
+    var rig_animator := rig.get_node_or_null("OperatorRigAnimator")
+    assert(rig_animator != null,"Operator must include procedural locomotion animation")
+    assert(rig_animator.has_method("trigger_recoil") and rig_animator.has_method("trigger_reload"),"Operator rig must support firing recoil and reload poses")
     for outfit in OutfitCatalog.all():
         RigBuilder.apply_costume(skeleton,str(outfit.id))
         assert(str(skeleton.get_meta("equipped_costume",""))==str(outfit.id),"Every outfit must attach to the operator skeleton")

@@ -18,12 +18,21 @@ func _run() -> void:
     var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
     var button_style := button.get_theme_stylebox("normal") as StyleBoxFlat
     var icon := IconAtlas.icon_texture("theme_validation")
+    var rarity_card := PanelContainer.new()
+    root_control.add_child(rarity_card)
+    ThemeHelper.apply_rarity_card(rarity_card, "legendary")
+    var rarity_style := rarity_card.get_theme_stylebox("panel") as StyleBoxTexture
+    var rarity_texture := rarity_style.texture as GradientTexture2D if rarity_style else null
     if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(CORNER_TOP_LEFT) != 18:
         push_error("BLACK TIDE glass panel theme is not applied")
         quit(1)
         return
-    if button_style == null or button_style.get_corner_radius(SIDE_TOP_LEFT) != 18 or icon.get_width() != 256 or icon.get_height() != 256:
+    if button_style == null or button_style.get_corner_radius(CORNER_TOP_LEFT) != 18 or icon.get_width() != 256 or icon.get_height() != 256:
         push_error("BLACK TIDE button/icon theme is incomplete")
+        quit(1)
+        return
+    if rarity_texture == null or rarity_texture.width != 256 or rarity_texture.height != 256 or rarity_style.draw_center == false:
+        push_error("BLACK TIDE rarity gradient frame is incomplete")
         quit(1)
         return
     var themed_screens := [

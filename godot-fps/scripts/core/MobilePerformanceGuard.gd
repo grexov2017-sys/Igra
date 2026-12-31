@@ -25,6 +25,7 @@ func _process(delta: float) -> void:
     for sample in _samples:
         mean += sample
     mean /= float(maxi(1,_samples.size()))
+    _poll_thermal_bridge()
     _adapt(mean)
 
 func _adapt(fps: float) -> void:
@@ -64,6 +65,27 @@ func _apply_to_viewports() -> void:
     if fx:
         fx.set_meta("particle_budget", particle_budget)
         fx.set_meta("decal_budget", particle_budget)
+
+func _poll_thermal_bridge() -> void:
+    if not thermal_guard or OS.get_name() != "Android":
+        return
+    # Godot 4.4 does not expose OS.get_thermal_state(); accept it when a newer
+    # runtime or a platform plugin provides it, otherwise query the optional
+    # BLACK TIDE Android bridge (PowerManager thermal status 0..6).
+    if OS.has_method("get_thermal_state"):
+        var os_state: Variant = OS.call("get_thermal_state")
+        report_thermal_state(_thermal_state_is_serious(os_state))
+        return
+    if Engine.has_singleton("BlackTideThermal"):
+        var bridge: Object = Engine.get_singleton("BlackTideThermal")
+        if bridge != null and bridge.has_method("get_thermal_state"):
+            report_thermal_state(_thermal_state_is_serious(bridge.call("get_thermal_state")))
+
+func _thermal_state_is_serious(state: Variant) -> bool:
+    if state is int or state is float:
+        return int(state) >= 3
+    var normalized := str(state).to_lower()
+    return normalized in ["serious", "severe", "critical", "emergency", "shutdown"]
 
 func report_thermal_state(serious: bool) -> void:
     if thermal_guard and serious:

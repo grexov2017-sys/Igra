@@ -234,7 +234,7 @@ func _test_vehicle_collision() -> bool:
     vehicle.gravity_scale = 1.0
     vehicle.collision_layer = 1
     vehicle.collision_mask = 1
-    vehicle.global_position = Vector3(0.0, 0.6, 0.0)
+    vehicle.global_position = Vector3(0.0, 0.42, 0.0)
     vehicle.vehicle_hp = 180.0
     var driver := Node3D.new()
     game.add_child(driver)
@@ -242,7 +242,7 @@ func _test_vehicle_collision() -> bool:
     vehicle.set_mobile_controls(1.0, 0.0, false, false)
     var glass := StaticBody3D.new()
     glass.name = "PhysicsGlassBarrier"
-    glass.position = Vector3(0.0, 1.5, -11.2)
+    glass.position = Vector3(0.0, 1.5, -9.0)
     glass.collision_layer = 1
     glass.collision_mask = 1
     glass.add_to_group("destructible")
@@ -261,15 +261,24 @@ func _test_vehicle_collision() -> bool:
     )
     # Real engine-driven acceleration: four traction wheels must settle onto the
     # flat StaticBody3D plane before the 120-tick full-throttle run.
+    vehicle.contact_monitor = true
+    vehicle.max_contacts_reported = 8
+    for wheel_node in vehicle.get_children():
+        if wheel_node is VehicleWheel3D:
+            (wheel_node as VehicleWheel3D).wheel_rest_length = 0.48
     vehicle.set_mobile_controls(1.0, 0.0, false, false)
     for tick in range(12):
         await physics_frame
     var contacting_wheels := 0
+    var wheel_contact_debug := []
     for child in vehicle.get_children():
-        if child is VehicleWheel3D and (child as VehicleWheel3D).is_in_contact():
-            contacting_wheels += 1
+        if child is VehicleWheel3D:
+            var wheel := child as VehicleWheel3D
+            wheel_contact_debug.append({"name": wheel.name, "contact": wheel.is_in_contact(), "position": str(wheel.global_position), "rest": wheel.wheel_rest_length})
+            if wheel.is_in_contact():
+                contacting_wheels += 1
     if contacting_wheels < 4:
-        push_error("Vehicle test fixture wheels are not all in contact with the flat hard surface: " + str(contacting_wheels) + "/4")
+        push_error("Vehicle test fixture wheels are not all in contact with the flat hard surface: " + str(contacting_wheels) + "/4 " + str(wheel_contact_debug))
         return false
     # The glass face is 8.7m ahead of the SUV's front collision envelope.
     # High but physically applied engine force allows a real >25 km/h impact

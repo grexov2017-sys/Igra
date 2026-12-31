@@ -1,9 +1,16 @@
 extends Node3D
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 class_name BlackTideGrenadeArsenal
 signal detonation(kind: String, position: Vector3)
 const TYPES := ["M67-T","V40","Flashbang","Thermite","Cryo","M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","C4","Claymore"]
 var planted_charges: Array[Node3D] = []
 var active_projectiles: Array[Node3D] = []
+var upgrade_manager: Node
+var effect_runtime: Node
+
+func _ready() -> void:
+    upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    effect_runtime = get_node_or_null("/root/BlackTide/ItemEffectRuntime")
 func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: float = 12.0) -> Node3D:
     var body := RigidBody3D.new()
     body.name = kind.replace(" ","_")
@@ -30,6 +37,9 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.global_position = origin
     body.linear_velocity = direction.normalized()*strength + Vector3.UP*4.2
     body.set_meta("grenade_kind",kind)
+    var item_id := "grenade_" + kind.to_lower().replace(" ","_").replace("-","_")
+    var item_profile: Dictionary = upgrade_manager.get_profile(item_id,"grenade") if is_instance_valid(upgrade_manager) else ItemProgression.profile(item_id,"grenade",1)
+    body.set_meta("item_upgrade_profile",item_profile)
     active_projectiles.append(body)
     if kind == "C4":
         body.body_entered.connect(func(_other): body.freeze = true)
@@ -55,6 +65,11 @@ func trigger_tripwire(at: Vector3) -> void:
 func _detonate(body: Node3D,kind: String) -> void:
     if not is_instance_valid(body): return
     var at := body.global_position
+    var item_profile: Dictionary = body.get_meta("item_upgrade_profile",{})
+    var item_stats: Dictionary = item_profile.get("stats",{})
+    var damage_multiplier := 1.0 + clampf(float(item_stats.get("damage_pct",0.0))/100.0,0.0,0.5)
+    var radius_bonus := clampf(float(item_stats.get("status_radius",0.0)),0.0,2.0)
+    var duration_multiplier := 1.0 + clampf(float(item_stats.get("duration_pct",0.0))/100.0,0.0,0.3)
     detonation.emit(kind,at)
     var fx := GPUParticles3D.new()
     fx.amount = 48
@@ -75,10 +90,10 @@ func _detonate(body: Node3D,kind: String) -> void:
     fx.global_position = at
     fx.emitting = true
     if kind in ["M67-T","V40","Thermite","C4","Claymore"]:
-        _damage_nearby(at,7.0,45.0 if kind == "C4" else 30.0)
+        _damage_nearby(at,7.0+radius_bonus,(45.0 if kind == "C4" else 30.0)*damage_multiplier,item_profile)
     elif kind == "Flashbang":
         var player := get_tree().current_scene.find_child("Player",true,false)
-        if player and player.global_position.distance_to(at)<12.0:
+        if player and player.global_position.distance_to(at)<12.0+radius_bonus:
             var flash := ColorRect.new()
             flash.color = Color(1,1,1,0.92)
             flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -88,19 +103,42 @@ func _detonate(body: Node3D,kind: String) -> void:
             tween.tween_callback(flash.queue_free)
     if kind in ["M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","Cryo","Thermite"]:
         var area := Area3D.new()
+        area.set_meta("grenade_kind",kind)
+        area.set_meta("item_upgrade_profile",item_profile)
+        area.set_meta("effect_radius",5.0+radius_bonus)
         var shape_node := CollisionShape3D.new()
         var shape := SphereShape3D.new()
-        shape.radius = 5.0
+        shape.radius = 5.0+radius_bonus
         shape_node.shape = shape
         area.add_child(shape_node)
         get_tree().current_scene.add_child(area)
         area.global_position = at
-        get_tree().create_timer(15.0 if kind == "M18 White" else 6.0).timeout.connect(area.queue_free)
+        var area_duration := (15.0 if kind == "M18 White" else 6.0)*duration_multiplier
+        if kind == "Cryo" or kind == "Tear Gas":
+            _apply_grenade_control_effect(at,5.0+radius_bonus,kind,area_duration,item_profile)
+        get_tree().create_timer(area_duration).timeout.connect(area.queue_free)
     body.queue_free()
-func _damage_nearby(at: Vector3,radius: float,damage: float) -> void:
+func _damage_nearby(at: Vector3,radius: float,damage: float,item_profile: Dictionary = {}) -> void:
     for node in get_tree().current_scene.get_children():
         if node.has_method("apply_damage") and node is Node3D and node.global_position.distance_to(at)<=radius:
             node.apply_damage(damage)
+            if is_instance_valid(effect_runtime) and not item_profile.is_empty():
+                effect_runtime.call("try_apply",node,item_profile)
+
+func _apply_grenade_control_effect(at: Vector3, radius: float, kind: String, duration: float, item_profile: Dictionary) -> void:
+    var root := get_tree().current_scene
+    if root == null:
+        return
+    for node in root.get_children():
+        if not node is Node3D or not node.has_method("apply_damage") or node.global_position.distance_to(at)>radius:
+            continue
+        if kind == "Cryo":
+            node.set_meta("cryo_slow_until",Time.get_ticks_msec()+int(duration*1000.0))
+            node.set_meta("movement_speed_multiplier",0.65)
+        elif kind == "Tear Gas":
+            node.set_meta("gas_exposure_until",Time.get_ticks_msec()+int(duration*1000.0))
+            if is_instance_valid(effect_runtime):
+                effect_runtime.call("try_apply",node,item_profile)
 func _color_for(kind: String) -> Color:
     if kind.contains("Red"): return Color(0.9,0.12,0.08)
     if kind.contains("Blue"): return Color(0.08,0.35,0.95)

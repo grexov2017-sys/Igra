@@ -23,7 +23,7 @@ func _initialize() -> void:
 
     manager.close_room()
     assert(not bool(manager.get("reconnect_pending")), "Closing a room must cancel reconnect retries")
-    assert(str(manager.get("match_uuid","")).is_empty(), "Closing a room must clear the active match")
+    assert(str(manager.get("match_uuid")).is_empty(), "Closing a room must clear the active match")
     manager.queue_free()
     DirAccess.remove_absolute(ProjectSettings.globalize_path("user://multiplayer_protocol_smoke_test.json"))
     print("BLACK TIDE MULTIPLAYER QUEUE RECONNECT TESTS PASSED")

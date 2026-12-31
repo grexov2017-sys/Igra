@@ -33,6 +33,9 @@ var public_key := ""
 var player_event_queue: Array[Dictionary] = []
 var player_rpc_busy := false
 var player_rpc_retry_remaining := 0.0
+var reconnect_pending := false
+var reconnect_remaining := 0.0
+var reconnect_attempts := 0
 var last_position_rpc_msec := 0
 var next_client_seq := 1
 var snapshot_ready := false
@@ -98,14 +101,25 @@ func _rpc_using(request_node: HTTPRequest, function_name: String, body: Dictiona
     return JSON.parse_string(response[3].get_string_from_utf8())
 
 func _connect_room() -> void:
+    if match_uuid.is_empty() or endpoint.is_empty():
+        return
+    socket = WebSocketPeer.new()
     var error_code: Error = socket.connect_to_url(endpoint)
     if error_code != OK:
         connected = false
+        joined = false
+        snapshot_ready = false
+        _schedule_reconnect()
         offline_fallback.emit()
 
 func _process(delta: float) -> void:
     if player_rpc_retry_remaining > 0.0:
         player_rpc_retry_remaining = maxf(0.0,player_rpc_retry_remaining-delta)
+    if reconnect_pending:
+        reconnect_remaining = maxf(0.0,reconnect_remaining-delta)
+        if reconnect_remaining <= 0.0:
+            reconnect_pending = false
+            _connect_room()
     if player_rpc_retry_remaining <= 0.0 and joined and not snapshot_ready:
         _restore_authoritative_snapshot()
     elif player_rpc_retry_remaining <= 0.0 and snapshot_ready and not player_rpc_busy and not player_event_queue.is_empty():
@@ -115,6 +129,8 @@ func _process(delta: float) -> void:
     if state == WebSocketPeer.STATE_OPEN:
         if not connected:
             connected = true
+            reconnect_attempts = 0
+            reconnect_pending = false
             joined = false
             snapshot_ready = false
             room_join_signal_emitted = false
@@ -125,12 +141,22 @@ func _process(delta: float) -> void:
         if heartbeat_elapsed >= HEARTBEAT_INTERVAL:
             heartbeat_elapsed = 0.0
             _send_packet({"topic": "phoenix", "event": "heartbeat", "payload": {}, "ref": str(Time.get_ticks_msec())})
-    elif state == WebSocketPeer.STATE_CLOSED and connected:
-        connected = false
-        joined = false
-        outbound.clear()
-        _save_pending_match_events()
-        offline_fallback.emit()
+    elif state == WebSocketPeer.STATE_CLOSED and not match_uuid.is_empty() and not reconnect_pending:
+        if connected:
+            connected = false
+            joined = false
+            snapshot_ready = false
+            outbound.clear()
+            _save_pending_match_events()
+            offline_fallback.emit()
+        _schedule_reconnect()
+
+func _schedule_reconnect() -> void:
+    if match_uuid.is_empty():
+        return
+    reconnect_attempts += 1
+    reconnect_remaining = minf(15.0, pow(2.0, float(mini(reconnect_attempts, 4))))
+    reconnect_pending = true
 
 func _join_room() -> void:
     var topic := "realtime:public:bt_room_" + room_id
@@ -347,6 +373,9 @@ func close_room() -> void:
         socket.close()
     connected = false
     joined = false
+    reconnect_pending = false
+    reconnect_remaining = 0.0
+    reconnect_attempts = 0
     outbound.clear()
     _save_pending_match_events()
     destructible_rpc_queue.clear()

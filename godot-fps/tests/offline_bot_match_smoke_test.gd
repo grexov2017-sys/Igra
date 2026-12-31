@@ -1,22 +1,14 @@
 extends SceneTree
 
 const MatchScript = preload("res://scripts/core/GameManager.gd")
-const BotScript = preload("res://scripts/ai/BotAI.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
-    var bot_probe: Node = BotScript.new()
-    if not bot_probe.has_signal("eliminated"):
-        push_error("Offline bot must expose its elimination signal")
-        bot_probe.free()
-        quit(1)
-        return
-    bot_probe.free()
     var main_source := FileAccess.get_file_as_string("res://scripts/main.gd")
-    if not main_source.contains('bot.connect("eliminated", Callable(self, "_on_offline_bot_eliminated"))'):
-        push_error("Offline bot elimination signal is not connected")
+    if not main_source.contains('player.weapon.kill_confirmed.connect(func(_target, hitbox: String):') or not main_source.contains('get_node("GameManager").record_player_elimination("local_player","blue"'):
+        push_error("Offline weapon kills must advance the local player's match score")
         quit(1)
         return
     if not main_source.contains('if mode_id != "training":'):

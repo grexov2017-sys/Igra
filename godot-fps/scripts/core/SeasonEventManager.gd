@@ -36,7 +36,7 @@ var cloud_tasks: Dictionary = {}
 func _ready() -> void:
     _load()
     if _has_authenticated_cloud_session():
-        _sync_cloud_tasks()
+        call_deferred("_sync_cloud_tasks")
     else:
         _refresh_periods()
 
@@ -106,7 +106,7 @@ func claim_task(task_id: String) -> bool:
             return false
         cloud_tasks[task_id]["claimed"] = true
         _apply_cloud_reward(response)
-        _sync_cloud_tasks()
+        await _sync_cloud_tasks()
         return true
     _refresh_periods()
     for task in DAILY + WEEKLY:

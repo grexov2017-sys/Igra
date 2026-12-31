@@ -412,7 +412,7 @@ func _load_friend_inbox(clans: Node) -> void:
         var accept_invite := Button.new()
         accept_invite.text = "ПРИНЯТЬ ОТРЯД • "+str(invite.get("room_code",""))
         accept_invite.pressed.connect(func():
-            var ok := await clans.respond_squad_invite_cloud(str(invite.get("id","")),true)
+            var ok: bool = await clans.respond_squad_invite_cloud(str(invite.get("id","")),true)
             if ok:
                 var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
                 if multiplayer_node:

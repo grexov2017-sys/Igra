@@ -90,6 +90,11 @@ static func apply_costume(skeleton: Skeleton3D, outfit_id: String) -> void:
     for child in skeleton.get_children():
         if child.name.begins_with("Costume_"):
             child.queue_free()
+        if child is BoneAttachment3D:
+            child.visible = outfit_id == "tactical_default" or not str(child.name) in ["PelvisArmorAttachment","PlateCarrierAttachment","FrontPouchesAttachment","BallisticHelmetAttachment","EyeVisorAttachment","ForearmGuardAttachment","TacticalGloveAttachment","ThighUtilityPouchAttachment","KneeAndShinGuardAttachment","TacticalBootAttachment"]
+    if outfit_id == "tactical_default":
+        skeleton.set_meta("equipped_costume",outfit_id)
+        return
     var jacket := MeshGen.material_for("costume_%s_jacket" % outfit_id, Color(0.055,0.12,0.24) if outfit_id == "business_classic" else (Color(0.52,0.055,0.075) if outfit_id == "holiday_knit" else Color(0.055,0.24,0.16)), 0.08, 0.78)
     var accent := MeshGen.material_for("costume_%s_accent" % outfit_id, Color(0.82,0.68,0.34) if outfit_id == "business_classic" else Color(0.9,0.76,0.18), 0.18, 0.62)
     var shirt := MeshGen.material_for("costume_%s_shirt" % outfit_id, Color(0.88,0.88,0.82), 0.0, 0.9)

@@ -72,13 +72,13 @@ BEGIN
   END IF;
 
   UPDATE public.black_tide_match_players
-  SET position='[-30,2,-83]'::jsonb,position_initialized=true,last_event_at=clock_timestamp()-interval '1 second'
+  SET position='[-18,2,-83]'::jsonb,position_initialized=true,last_event_at=clock_timestamp()-interval '1 second'
   WHERE match_id=v_match_id AND user_id=v_ids[1];
   PERFORM set_config('request.jwt.claim.sub',v_ids[1]::text,true);
   SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
   FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
   v_blocked_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
-    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[0,2,-83]'::jsonb,'rotation','[0,0,0]'::jsonb));
+    jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-16,2,-83]'::jsonb,'rotation','[0,0,0]'::jsonb));
   IF coalesce((v_blocked_move->>'ok')::boolean,true) THEN
     RAISE EXCEPTION 'Server accepted player movement through static harbor geometry: %',v_blocked_move;
   END IF;

@@ -1,0 +1,349 @@
+CREATE OR REPLACE FUNCTION public.bt_match_command(p_match_id uuid, p_event_id uuid, p_client_seq bigint, p_event jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+ v_uid uuid:=auth.uid(); v_player public.black_tide_match_players%rowtype; v_target public.black_tide_match_players%rowtype; v_nearest_target public.black_tide_match_players%rowtype; v_nearest_projection numeric; v_match public.black_tide_matches%rowtype; v_existing public.black_tide_match_commands%rowtype;
+ v_last_seq bigint; v_kind text; v_payload jsonb; v_response jsonb; v_magazine integer; v_reload_until timestamptz;
+ v_origin_x numeric; v_origin_y numeric; v_origin_z numeric; v_yaw numeric; v_pitch numeric; v_dir_x numeric; v_dir_y numeric; v_dir_z numeric;
+ v_to_x numeric; v_to_y numeric; v_to_z numeric; v_projection numeric; v_perp numeric; v_tick bigint; v_now timestamptz:=clock_timestamp();
+ v_damage numeric; v_rpm numeric; v_armor_absorbed numeric; v_health_damage numeric; v_killed boolean; v_base_damage numeric;
+begin
+ if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
+ if p_match_id is null or p_event_id is null or p_client_seq is null or p_client_seq<1 or jsonb_typeof(p_event)<>'object' then raise exception 'invalid_match_command'; end if;
+ if p_event->>'player_id' is distinct from v_uid::text then raise exception 'player_identity_mismatch'; end if;
+ select * into v_player from public.black_tide_match_players where match_id=p_match_id and user_id=v_uid for update;
+ if not found then raise exception 'match_membership_required' using errcode='42501'; end if;
+ select * into v_existing from public.black_tide_match_commands where match_id=p_match_id and user_id=v_uid and event_id=p_event_id;
+ if found then
+  if v_existing.client_seq<>p_client_seq or v_existing.payload<>p_event then raise exception 'event_id_reused_with_different_payload'; end if;
+  return coalesce(v_existing.response,jsonb_build_object('ok',true,'duplicate',true));
+ end if;
+ select coalesce(max(client_seq),0) into v_last_seq from public.black_tide_match_commands where match_id=p_match_id and user_id=v_uid;
+ if p_client_seq<>v_last_seq+1 then raise exception 'client_sequence_gap' using detail=jsonb_build_object('expected',v_last_seq+1,'received',p_client_seq)::text; end if;
+ v_payload:=p_event-'event_id'-'client_seq'; v_kind:=coalesce(v_payload->>'kind','');
+ if v_kind='position' then
+  select * into v_match from public.black_tide_matches where id=p_match_id for share;
+ else
+  select * into v_match from public.black_tide_matches where id=p_match_id for update;
+ end if;
+ if not found or v_match.status not in ('waiting','active') then raise exception 'match_not_open'; end if;
+ v_tick:=greatest(v_match.server_tick,floor(extract(epoch from (v_now-v_match.tick_epoch))*v_match.tick_rate)::bigint);
+ if v_kind<>'position' then update public.black_tide_matches set server_tick=v_tick where id=p_match_id; end if;
+ insert into public.black_tide_match_commands(match_id,user_id,event_id,client_seq,payload) values(p_match_id,v_uid,p_event_id,p_client_seq,p_event);
+ if v_kind='shot' then
+  if v_match.status<>'active' then raise exception 'match_not_active'; end if;
+  select p.ammo_in_mag,p.reload_until,p.last_shot_at,b.rpm into v_player.ammo_in_mag,v_reload_until,v_player.last_shot_at,v_rpm from public.black_tide_match_players p join public.black_tide_weapon_balance b on b.weapon_id=p.weapon_id and b.enabled where p.match_id=p_match_id and p.user_id=v_uid;
+  if v_reload_until is not null and v_reload_until>v_now then raise exception 'weapon_reloading'; end if;
+  if v_player.ammo_in_mag<=0 then raise exception 'magazine_empty'; end if;
+  if v_player.last_shot_at is not null and extract(epoch from (v_now-v_player.last_shot_at))<60.0/v_rpm then raise exception 'fire_rate_exceeded'; end if;
+  update public.black_tide_match_players set ammo_in_mag=ammo_in_mag-1,last_shot_at=v_now,last_shot_tick=v_tick,
+      last_shot_origin=jsonb_build_array((position->>0)::numeric,(position->>1)::numeric+1.45,(position->>2)::numeric),
+      last_shot_direction=jsonb_build_array(-sin(coalesce((rotation->>1)::numeric,0))*cos(coalesce((rotation->>0)::numeric,0)),sin(coalesce((rotation->>0)::numeric,0)),-cos(coalesce((rotation->>1)::numeric,0))*cos(coalesce((rotation->>0)::numeric,0)))
+   where match_id=p_match_id and user_id=v_uid;
+  v_response:=jsonb_build_object('ok',true,'kind','shot','server_tick',v_tick,'ammo_in_mag',v_player.ammo_in_mag-1);
+ elsif v_kind='reload' then
+  select b.magazine,p.ammo_in_mag,p.reserve_ammo,p.reload_until into v_magazine,v_player.ammo_in_mag,v_player.reserve_ammo,v_reload_until
+   from public.black_tide_match_players p join public.black_tide_weapon_balance b on b.weapon_id=p.weapon_id and b.enabled where p.match_id=p_match_id and p.user_id=v_uid;
+  if v_reload_until is not null and v_reload_until>v_now then raise exception 'reload_already_in_progress'; end if;
+  if v_player.ammo_in_mag>=v_magazine or v_player.reserve_ammo<=0 then raise exception 'reload_not_needed_or_empty_reserve'; end if;
+  update public.black_tide_match_players set ammo_in_mag=least(v_magazine,ammo_in_mag+reserve_ammo),reserve_ammo=greatest(0,reserve_ammo-greatest(0,v_magazine-ammo_in_mag)),reload_until=v_now+interval '2 seconds' where match_id=p_match_id and user_id=v_uid;
+  v_response:=jsonb_build_object('ok',true,'kind','reload','reload_ms',2000,'server_tick',v_tick);
+ elsif v_kind='hit' then
+  if v_match.status<>'active' then raise exception 'match_not_active'; end if;
+  select * into v_player from public.black_tide_match_players where match_id=p_match_id and user_id=v_uid;
+  
+  if v_player.last_shot_at is null or extract(epoch from (v_now-v_player.last_shot_at))>0.35 or (v_player.last_hit_at is not null and v_player.last_hit_at>=v_player.last_shot_at) then raise exception 'shot_not_authorized'; end if;
+  v_origin_x:=(v_player.last_shot_origin->>0)::numeric; v_origin_y:=(v_player.last_shot_origin->>1)::numeric; v_origin_z:=(v_player.last_shot_origin->>2)::numeric;
+  v_dir_x:=(v_player.last_shot_direction->>0)::numeric; v_dir_y:=(v_player.last_shot_direction->>1)::numeric; v_dir_z:=(v_player.last_shot_direction->>2)::numeric;
+  v_nearest_projection:=null;
+  for v_target in select * from public.black_tide_match_players
+      where match_id=p_match_id and user_id<>v_uid and (v_match.mode IN ('free_for_all','arms_race') OR team<>v_player.team) and health>0
+  loop
+   v_to_x:=(v_target.position->>0)::numeric-v_origin_x;
+   v_to_y:=(v_target.position->>1)::numeric+0.95-v_origin_y;
+   v_to_z:=(v_target.position->>2)::numeric-v_origin_z;
+   v_projection:=v_to_x*v_dir_x+v_to_y*v_dir_y+v_to_z*v_dir_z;
+   if v_projection>0 and v_projection<=150 then
+    v_perp:=sqrt(greatest(0,v_to_x*v_to_x+v_to_y*v_to_y+v_to_z*v_to_z-v_projection*v_projection));
+    if v_perp<=0.85 and (v_nearest_projection is null or v_projection<v_nearest_projection) then
+     v_nearest_projection:=v_projection;
+     v_nearest_target:=v_target;
+    end if;
+   end if;
+  end loop;
+  if v_nearest_projection is null then raise exception 'shot_ray_missed_target'; end if;
+  v_target:=v_nearest_target;
+  v_projection:=v_nearest_projection;
+  if not private.bt_line_of_sight_clear(v_match.map_id,jsonb_build_array(v_origin_x,v_origin_y,v_origin_z),jsonb_build_array(v_origin_x+v_dir_x*v_projection,v_origin_y+v_dir_y*v_projection,v_origin_z+v_dir_z*v_projection)) then raise exception 'line_of_sight_blocked'; end if;
+  select damage into v_base_damage from public.black_tide_weapon_balance where weapon_id=v_player.weapon_id and enabled;
+  if v_base_damage is null then raise exception 'unknown_weapon_balance'; end if;
+  v_damage:=least(100,greatest(0,v_base_damage*greatest(0,1-greatest(0,v_projection-35)/115)));
+  v_armor_absorbed:=least(v_target.armor,v_damage*0.65); v_health_damage:=v_damage*0.35+greatest(0,v_damage*0.65-v_armor_absorbed); v_killed:=v_target.health-v_health_damage<=0;
+  update public.black_tide_match_players set armor=greatest(0,armor-v_armor_absorbed),health=greatest(0,health-v_health_damage),deaths=deaths+case when v_killed then 1 else 0 end where match_id=p_match_id and user_id=v_target.user_id;
+  update public.black_tide_match_players set last_hit_at=v_now where match_id=p_match_id and user_id=v_uid;
+  if v_killed then
+   update public.black_tide_match_players set kills=kills+1 where match_id=p_match_id and user_id=v_uid;
+   if v_match.mode not in ('free_for_all','arms_race') then
+    update public.black_tide_matches set blue_score=blue_score+case when v_player.team='blue' then 1 else 0 end,red_score=red_score+case when v_player.team='red' then 1 else 0 end where id=p_match_id;
+   end if;
+  end if;
+  v_response:=jsonb_build_object('ok',true,'kind','hit','server_tick',v_tick,'target_id',v_target.user_id,'damage',v_health_damage,'armor_damage',v_armor_absorbed,'killed',v_killed,'hitbox','chest','weapon_id',v_player.weapon_id,'attacker_team',v_player.team,'attacker_id',v_uid);
+ else
+  v_response:=public.bt_host_event(p_match_id,v_payload);
+  v_response:=coalesce(v_response,'{}'::jsonb)||jsonb_build_object('server_tick',v_tick);
+ end if;
+ v_response:=coalesce(v_response,'{}'::jsonb)||jsonb_build_object('event_id',p_event_id,'client_seq',p_client_seq,'duplicate',false);
+ update public.black_tide_match_commands set response=v_response where match_id=p_match_id and user_id=v_uid and event_id=p_event_id;
+ return v_response;
+end;$function$
+;
+CREATE OR REPLACE FUNCTION public.bt_host_event(p_match_id uuid, p_event jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+ v_match public.black_tide_matches%rowtype;
+ v_target public.black_tide_match_players%rowtype;
+ v_source public.black_tide_match_players%rowtype;
+ v_kind text; v_response jsonb;
+ v_now timestamptz:=clock_timestamp();
+ v_damage numeric;
+ v_base_damage numeric;
+ v_dist numeric;
+ v_pos jsonb;
+ v_target_pos jsonb;
+ v_killed boolean;
+ v_rpm numeric;
+ v_elapsed numeric; v_speed_limit numeric; v_movement_tolerance numeric:=0.75;
+ v_spawns jsonb; v_spawn record; v_offset record; v_spawn_found boolean:=false;
+ v_armor_absorbed numeric;
+ v_health_damage numeric;
+ v_player_count integer;
+ v_authoritative_winner text;
+ v_weapon jsonb;
+ v_attachment_damage numeric:=0;
+ v_yaw numeric; v_pitch numeric;
+ v_grenade_id text; v_grenade_type text; v_grenade_stage text;
+ v_grenade_pos jsonb; v_grenade_velocity jsonb; v_next_pos jsonb; v_grenade_thrown_at timestamptz; v_grenade_last_simulated_at timestamptz; v_facing jsonb;
+ v_elapsed_ticks integer; v_step integer; v_age numeric; v_fuse numeric;
+ v_gx numeric; v_gy numeric; v_gz numeric; v_gvx numeric; v_gvy numeric; v_gvz numeric;
+ v_nx numeric; v_ny numeric; v_nz numeric; v_blast_radius numeric; v_blast_damage numeric;
+ v_affected jsonb:='[]'::jsonb; v_effect_until timestamptz;
+begin
+ if auth.uid() is null then raise exception 'authentication_required'; end if;
+ v_kind:=coalesce(p_event->>'kind','');
+ if v_kind='position' then
+   select * into v_match from public.black_tide_matches where id=p_match_id for share;
+ else
+   select * into v_match from public.black_tide_matches where id=p_match_id for update;
+ end if;
+ if not found or v_match.status not in ('waiting','active') then raise exception 'match_not_open'; end if;
+ if v_kind in ('start','finish') then
+   if v_match.host_user_id<>auth.uid() or p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'host_lifecycle_event_only'; end if;
+ else
+   if not exists(select 1 from public.black_tide_match_players where match_id=p_match_id and user_id=auth.uid()) then raise exception 'match_membership_required'; end if;
+   if p_event->>'player_id' is distinct from auth.uid()::text then raise exception 'player_identity_mismatch'; end if;
+ end if;
+ if v_kind in ('shot','hit','grenade','bomb_plant','bomb_defuse','respawn') and v_match.status<>'active' then raise exception 'match_not_active'; end if;
+ if v_kind='start' then
+   if v_match.status<>'waiting' then raise exception 'match_not_waiting'; end if;
+   select count(*) into v_player_count from public.black_tide_match_players where match_id=p_match_id;
+   if v_player_count<>10 then raise exception 'room_requires_ten_players'; end if;
+   update public.black_tide_matches set status='active',started_at=v_now where id=p_match_id and status='waiting';
+ elsif v_kind='finish' then
+   if v_match.status<>'active' then raise exception 'match_not_active_or_already_finished'; end if;
+   -- The client may request finalization but cannot choose the winning team or inject reward state.
+   v_authoritative_winner:=private.bt_mode_winner(p_match_id);
+   update public.black_tide_matches set status='finished',winner=v_authoritative_winner,finished_at=v_now,state=state||jsonb_build_object('server_finalized',true) where id=p_match_id and status='active';
+   if not found then raise exception 'match_already_finalized'; end if;
+   insert into public.black_tide_leaderboard(user_id,player_id,display_name,cups,wins,kills,updated_at)
+   select p.user_id,p.user_id::text,'Operator',case when p.team=v_authoritative_winner then 25 else 0 end,case when p.team=v_authoritative_winner then 1 else 0 end,p.kills,v_now
+   from public.black_tide_match_players p where p.match_id=p_match_id
+   on conflict(user_id) do update set cups=public.black_tide_leaderboard.cups+excluded.cups,wins=public.black_tide_leaderboard.wins+excluded.wins,kills=public.black_tide_leaderboard.kills+excluded.kills,updated_at=excluded.updated_at;
+   if v_authoritative_winner in ('blue','red') then
+     update public.black_tide_clans c set cups=c.cups+25 where exists(select 1 from public.black_tide_clan_members cm join public.black_tide_match_players p on p.user_id=cm.user_id where cm.clan_id=c.id and p.match_id=p_match_id and p.team=v_authoritative_winner);
+   end if;
+ elsif v_kind='respawn' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=auth.uid();
+   if v_source.user_id is null or v_source.health>0 then raise exception 'respawn_not_authorized'; end if;
+   select spawns into v_spawns from public.black_tide_map_geometry_manifest where map_id=v_match.map_id;
+   if jsonb_typeof(v_spawns)<>'array' or jsonb_array_length(v_spawns)=0 then raise exception 'map_spawn_manifest_missing'; end if;
+   v_spawn_found:=false;
+   FOR v_spawn IN
+     SELECT value,ordinality FROM jsonb_array_elements(v_spawns) WITH ORDINALITY AS s(value,ordinality)
+     ORDER BY CASE WHEN v_source.team='red' AND ordinality<=2 THEN 0 WHEN v_source.team='blue' AND ordinality>2 THEN 0 ELSE 1 END,ordinality
+   LOOP
+     FOR v_offset IN
+       SELECT dx,dz FROM (VALUES
+         (0.0,0.0),(1.2,0.0),(-1.2,0.0),(0.0,1.2),(0.0,-1.2),
+         (1.2,1.2),(-1.2,1.2),(1.2,-1.2),(-1.2,-1.2),
+         (2.4,0.0),(-2.4,0.0),(0.0,2.4),(0.0,-2.4)
+       ) AS offsets(dx,dz)
+     LOOP
+       v_pos:=jsonb_build_array((v_spawn.value->>0)::numeric+v_offset.dx,2.0,(v_spawn.value->>2)::numeric+v_offset.dz);
+       IF private.bt_capsule_path_clear(v_match.map_id,v_pos,v_pos,0.42,1.8)
+          AND private.bt_player_capsules_clear(p_match_id,auth.uid(),v_pos,v_pos,0.42,1.8) THEN
+         v_spawn_found:=true;
+         EXIT;
+       END IF;
+     END LOOP;
+     EXIT WHEN v_spawn_found;
+   END LOOP;
+   IF NOT v_spawn_found THEN raise exception 'no_safe_respawn_point'; END IF;
+   update public.black_tide_match_players set health=100,armor=100,position=v_pos,position_initialized=true,last_event_at=v_now,last_shot_at=null,last_hit_at=null where match_id=p_match_id and user_id=v_source.user_id;
+ elsif v_kind='position' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null then raise exception 'unknown_player'; end if;
+   v_pos:=v_source.position; v_target_pos:=p_event->'position';
+   v_dist:=sqrt(power((v_pos->>0)::numeric-(v_target_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-(v_target_pos->>1)::numeric,2)+power((v_pos->>2)::numeric-(v_target_pos->>2)::numeric,2));
+   v_elapsed:=least(1.0,greatest(0.1,extract(epoch from (v_now-v_source.last_event_at))));
+   v_speed_limit:=7.0;
+   if coalesce((v_source.status_effects->>'cryo_slow_until')::numeric,0)>extract(epoch from v_now) then v_speed_limit:=4.2; end if;
+   if v_source.position_initialized and v_dist>v_speed_limit*v_elapsed+v_movement_tolerance then raise exception 'movement_speed_exceeded'; end if;
+    if v_source.position_initialized and abs((v_target_pos->>1)::numeric-(v_pos->>1)::numeric)>1.5 then raise exception 'movement_vertical_speed_exceeded'; end if;
+   if v_source.position_initialized and (not private.bt_capsule_path_clear(v_match.map_id,v_pos,v_target_pos,0.42,1.8) OR not private.bt_player_capsules_clear(p_match_id,auth.uid(),v_pos,v_target_pos,0.42,1.8)) then raise exception 'movement_capsule_collision'; end if;
+   update public.black_tide_match_players set position=p_event->'position',position_initialized=true,rotation=p_event->'rotation',animation=left(coalesce(p_event->>'animation','idle'),24),last_event_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
+ elsif v_kind='loadout' then
+   update public.black_tide_match_players set weapon_id=left(coalesce(p_event->>'weapon_id','BT-AR01'),48),skin_id=left(coalesce(p_event->>'skin_id',''),64) where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+ elsif v_kind='shot' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null then raise exception 'unknown_shooter'; end if;
+   select rpm into v_rpm from public.black_tide_weapon_balance where weapon_id=v_source.weapon_id and enabled;
+   if v_rpm is null then raise exception 'unknown_weapon_balance'; end if;
+   if v_source.last_shot_at is not null and extract(epoch from (v_now-v_source.last_shot_at))<60.0/v_rpm then raise exception 'fire_rate_exceeded'; end if;
+   update public.black_tide_match_players set last_shot_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
+ elsif v_kind='hit' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'attacker_id')::uuid;
+   select * into v_target from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'target_id')::uuid;
+   if v_source.user_id is null or v_target.user_id is null or v_source.user_id=v_target.user_id or (v_match.mode NOT IN ('free_for_all','arms_race') AND v_source.team=v_target.team) or v_target.health<=0 then raise exception 'invalid_target'; end if;
+   if (p_event->>'player_id') is null or (p_event->>'player_id')::uuid<>v_source.user_id then raise exception 'attacker_identity_mismatch'; end if;
+   if v_source.last_shot_at is null or extract(epoch from (v_now-v_source.last_shot_at))>2.0 or (v_source.last_hit_at is not null and v_source.last_hit_at>=v_source.last_shot_at) then raise exception 'shot_not_authorized'; end if;
+   v_pos:=v_source.position; v_target_pos:=v_target.position;
+   v_dist:=sqrt(power((v_pos->>0)::numeric-(v_target_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-(v_target_pos->>1)::numeric,2)+power((v_pos->>2)::numeric-(v_target_pos->>2)::numeric,2));
+   if v_dist>150 then raise exception 'hit_out_of_range'; end if;
+   if not private.bt_line_of_sight_clear(v_match.map_id,v_pos,v_target_pos) then raise exception 'line_of_sight_blocked'; end if;
+   select damage into v_base_damage from public.black_tide_weapon_balance where weapon_id=v_source.weapon_id and enabled;
+   if v_base_damage is null then raise exception 'unknown_weapon_balance'; end if;
+   select coalesce(sum(a.damage_delta),0) into v_attachment_damage from public.black_tide_weapon_attachments a where a.attachment_id in (select jsonb_array_elements_text(coalesce(p_event->'attachments','[]'::jsonb)));
+   v_base_damage:=greatest(0,v_base_damage+v_attachment_damage);
+   v_damage:=least(100,greatest(0,v_base_damage*case lower(coalesce(p_event->>'hitbox','chest')) when 'head' then 2.25 when 'limbs' then 0.75 when 'stomach' then 0.9 else 1 end*greatest(0,1-greatest(0,v_dist-35)/115)));
+   v_armor_absorbed:=least(v_target.armor,v_damage*0.65);
+   v_health_damage:=v_damage*0.35+greatest(0,v_damage*0.65-v_armor_absorbed);
+   v_killed:=v_target.health-v_health_damage<=0;
+   update public.black_tide_match_players set armor=greatest(0,armor-v_armor_absorbed),health=greatest(0,health-v_health_damage),deaths=deaths+case when v_killed then 1 else 0 end where match_id=p_match_id and user_id=v_target.user_id;
+   update public.black_tide_match_players set last_hit_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
+   if v_killed then
+     update public.black_tide_match_players set kills=kills+1 where match_id=p_match_id and user_id=v_source.user_id;
+     if v_match.mode not in ('free_for_all','arms_race') then
+       update public.black_tide_matches set blue_score=blue_score+case when v_source.team='blue' then 1 else 0 end,red_score=red_score+case when v_source.team='red' then 1 else 0 end where id=p_match_id;
+     end if;
+   end if;
+ elsif v_kind='grenade' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=auth.uid();
+   v_grenade_id:=left(coalesce(p_event->>'id',''),96);
+   v_grenade_type:=coalesce(p_event->>'grenade_type','');
+   v_grenade_stage:=coalesce(p_event->>'stage','');
+   if v_source.user_id is null or v_grenade_id='' or v_grenade_type not in ('M67-T','V40','Flashbang','Thermite','Cryo','M18 White','Red Smoke','Blue Smoke','Green Smoke','Yellow Smoke','Tear Gas','C4','Claymore') then raise exception 'invalid_grenade_event'; end if;
+   if v_grenade_stage='thrown' then
+     if exists(select 1 from public.black_tide_grenade_states where match_id=p_match_id and grenade_id=v_grenade_id) then raise exception 'grenade_id_already_used'; end if;
+     v_yaw:=coalesce((v_source.rotation->>1)::numeric,0);
+     v_pitch:=coalesce((v_source.rotation->>0)::numeric,0);
+     v_gx:=(v_source.position->>0)::numeric;
+     v_gy:=(v_source.position->>1)::numeric+1.25;
+     v_gz:=(v_source.position->>2)::numeric;
+     v_gvx:=-sin(v_yaw)*cos(v_pitch)*12.0;
+     v_gvy:=sin(v_pitch)*12.0+4.2;
+     v_gvz:=-cos(v_yaw)*cos(v_pitch)*12.0;
+     v_grenade_pos:=jsonb_build_array(v_gx,v_gy,v_gz);
+     v_grenade_velocity:=jsonb_build_array(v_gvx,v_gvy,v_gvz);
+     v_facing:=jsonb_build_array(-sin(v_yaw),0.0,-cos(v_yaw));
+     insert into public.black_tide_grenade_states(match_id,grenade_id,owner_user_id,grenade_type,status,position,velocity,thrown_at,last_simulated_at,facing)
+     values(p_match_id,v_grenade_id,auth.uid(),v_grenade_type,'flying',v_grenade_pos,v_grenade_velocity,v_now,v_now,v_facing);
+     v_response:=jsonb_build_object('ok',true,'kind','grenade','stage','thrown','id',v_grenade_id,'grenade_type',v_grenade_type,'position',v_grenade_pos,'velocity',v_grenade_velocity,'server_tick',v_match.server_tick);
+   elsif v_grenade_stage='detonated' then
+     if v_grenade_type='Claymore' then raise exception 'claymore_server_trigger_only'; end if;
+     select position,velocity,thrown_at,last_simulated_at,grenade_type into v_grenade_pos,v_grenade_velocity,v_grenade_thrown_at,v_grenade_last_simulated_at,v_grenade_type
+       from public.black_tide_grenade_states where match_id=p_match_id and grenade_id=v_grenade_id and owner_user_id=auth.uid() and status='flying' for update;
+     if not found then raise exception 'grenade_not_active'; end if;
+     if p_event->>'grenade_type' is distinct from v_grenade_type then raise exception 'grenade_type_mismatch'; end if;
+     v_age:=greatest(0,extract(epoch from (clock_timestamp()-v_grenade_thrown_at)));
+     v_fuse:=case v_grenade_type when 'V40' then 1.2 when 'Flashbang' then 2.5 when 'C4' then 0.0 else 3.0 end;
+     if v_age+0.05<v_fuse then raise exception 'grenade_fuse_not_elapsed'; end if;
+     v_elapsed_ticks:=least(200,greatest(0,floor(extract(epoch from (clock_timestamp()-v_grenade_last_simulated_at))/0.05)::integer));
+     v_gx:=(v_grenade_pos->>0)::numeric; v_gy:=(v_grenade_pos->>1)::numeric; v_gz:=(v_grenade_pos->>2)::numeric;
+     v_gvx:=(v_grenade_velocity->>0)::numeric; v_gvy:=(v_grenade_velocity->>1)::numeric; v_gvz:=(v_grenade_velocity->>2)::numeric;
+     for v_step in 1..v_elapsed_ticks loop
+       v_nx:=v_gx+v_gvx*0.05; v_ny:=v_gy+v_gvy*0.05-0.5*18.0*0.05*0.05; v_nz:=v_gz+v_gvz*0.05;
+       v_gvy:=v_gvy-18.0*0.05;
+       if v_ny<=0.12 then
+         v_ny:=0.12; v_gvy:=abs(v_gvy)*0.42; v_gvx:=v_gvx*0.72; v_gvz:=v_gvz*0.72;
+         if abs(v_gvy)<0.7 then v_gvy:=0; v_gvx:=v_gvx*0.75; v_gvz:=v_gvz*0.75; end if;
+       elsif not private.bt_line_of_sight_clear(v_match.map_id,jsonb_build_array(v_gx,v_gy,v_gz),jsonb_build_array(v_nx,v_ny,v_nz)) then
+         v_nx:=v_gx; v_ny:=v_gy; v_nz:=v_gz; v_gvx:=-v_gvx*0.48; v_gvy:=abs(v_gvy)*0.35; v_gvz:=-v_gvz*0.48;
+       end if;
+       v_gx:=v_nx; v_gy:=v_ny; v_gz:=v_nz;
+     end loop;
+     v_grenade_pos:=jsonb_build_array(v_gx,v_gy,v_gz);
+     if v_grenade_type in ('M67-T','V40','Thermite','C4','Claymore') then
+       v_blast_radius:=case when v_grenade_type='C4' then 8.0 else 7.0 end;
+       v_blast_damage:=case when v_grenade_type='C4' then 45.0 else 30.0 end;
+       for v_target in select * from public.black_tide_match_players where match_id=p_match_id and user_id<>v_source.user_id and (v_match.mode IN ('free_for_all','arms_race') OR team<>v_source.team) and health>0 for update loop
+         v_dist:=sqrt(power((v_target.position->>0)::numeric-v_gx,2)+power((v_target.position->>1)::numeric+0.9-v_gy,2)+power((v_target.position->>2)::numeric-v_gz,2));
+         if v_dist<=v_blast_radius and private.bt_line_of_sight_clear(v_match.map_id,v_grenade_pos,jsonb_build_array((v_target.position->>0)::numeric,(v_target.position->>1)::numeric+0.9,(v_target.position->>2)::numeric)) then
+           v_damage:=v_blast_damage*greatest(0,1-v_dist/v_blast_radius);
+           v_armor_absorbed:=least(v_target.armor,v_damage*0.65);
+           v_health_damage:=v_damage*0.35+greatest(0,v_damage*0.65-v_armor_absorbed);
+           v_killed:=v_target.health-v_health_damage<=0;
+           update public.black_tide_match_players set armor=greatest(0,armor-v_armor_absorbed),health=greatest(0,health-v_health_damage),deaths=deaths+case when v_killed then 1 else 0 end where match_id=p_match_id and user_id=v_target.user_id;
+           if v_killed then
+             update public.black_tide_match_players set kills=kills+1 where match_id=p_match_id and user_id=auth.uid();
+             if v_match.mode not in ('free_for_all','arms_race') then
+       update public.black_tide_matches set blue_score=blue_score+case when v_source.team='blue' then 1 else 0 end,red_score=red_score+case when v_source.team='red' then 1 else 0 end where id=p_match_id;
+     end if;
+           end if;
+           v_affected:=v_affected||jsonb_build_array(jsonb_build_object('user_id',v_target.user_id,'damage',v_health_damage,'armor_damage',v_armor_absorbed,'killed',v_killed));
+         end if;
+       end loop;
+     elsif v_grenade_type='Flashbang' then
+       v_effect_until:=clock_timestamp()+interval '2500 milliseconds';
+       for v_target in select * from public.black_tide_match_players where match_id=p_match_id and user_id<>v_source.user_id and (v_match.mode IN ('free_for_all','arms_race') OR team<>v_source.team) and health>0 loop
+         v_dist:=sqrt(power((v_target.position->>0)::numeric-v_gx,2)+power((v_target.position->>1)::numeric+0.9-v_gy,2)+power((v_target.position->>2)::numeric-v_gz,2));
+         if v_dist<=12 and private.bt_line_of_sight_clear(v_match.map_id,v_grenade_pos,jsonb_build_array((v_target.position->>0)::numeric,(v_target.position->>1)::numeric+0.9,(v_target.position->>2)::numeric)) then
+           update public.black_tide_match_players set status_effects=coalesce(status_effects,'{}'::jsonb)||jsonb_build_object('flash_blind_until',extract(epoch from v_effect_until)) where match_id=p_match_id and user_id=v_target.user_id;
+           v_affected:=v_affected||jsonb_build_array(jsonb_build_object('user_id',v_target.user_id,'effect','flash','until',extract(epoch from v_effect_until)));
+         end if;
+       end loop;
+     end if;
+     update public.black_tide_grenade_states set status='detonated',position=v_grenade_pos,last_simulated_at=clock_timestamp(),detonated_at=clock_timestamp() where match_id=p_match_id and grenade_id=v_grenade_id;
+     v_response:=jsonb_build_object('ok',true,'kind','grenade','stage','detonated','id',v_grenade_id,'grenade_type',v_grenade_type,'position',v_grenade_pos,'affected',v_affected,'server_tick',v_match.server_tick);
+   else
+     raise exception 'invalid_grenade_stage';
+   end if;
+   update public.black_tide_matches set state=state||jsonb_build_object('last_grenade',v_response) where id=p_match_id;
+ elsif v_kind='bomb_plant' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or v_source.team<>'red' then raise exception 'only_attackers_can_plant'; end if;
+   if (v_match.state ? 'bomb_plant') and not (v_match.state ? 'bomb_defuse') then raise exception 'bomb_already_planted'; end if;
+   v_pos:=v_source.position;
+   if upper(coalesce(p_event->>'site','A'))='A' then v_dist:=sqrt(power((v_pos->>0)::numeric+32,2)+power((v_pos->>2)::numeric+16,2)); else v_dist:=sqrt(power((v_pos->>0)::numeric-32,2)+power((v_pos->>2)::numeric+16,2)); end if;
+   if v_dist>8 then raise exception 'plant_out_of_site_range'; end if;
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ elsif v_kind='bomb_defuse' then
+   select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
+   if v_source.user_id is null or v_source.team<>'blue' then raise exception 'only_defenders_can_defuse'; end if;
+   if not (v_match.state ? 'bomb_plant') or (v_match.state ? 'bomb_defuse') then raise exception 'no_active_bomb_to_defuse'; end if;
+   v_pos:=v_source.position;
+   if upper(coalesce(p_event->>'site','A'))='A' then v_dist:=sqrt(power((v_pos->>0)::numeric+32,2)+power((v_pos->>2)::numeric+16,2)); else v_dist:=sqrt(power((v_pos->>0)::numeric-32,2)+power((v_pos->>2)::numeric+16,2)); end if;
+   if v_dist>8 then raise exception 'defuse_out_of_site_range'; end if;
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ elsif v_kind in ('animation','score') then
+   update public.black_tide_matches set state=state||jsonb_build_object(v_kind,p_event) where id=p_match_id;
+ else raise exception 'unsupported_event'; end if;
+ return jsonb_build_object('ok',true,'kind',v_kind,'server_time',v_now,'damage',coalesce(v_health_damage,0),'armor_damage',coalesce(v_armor_absorbed,0),'target_id',p_event->>'target_id','killed',coalesce(v_killed,false),'attacker_team',v_source.team) || CASE WHEN v_kind='respawn' THEN jsonb_build_object('position',v_pos,'health',100,'armor',100,'weapon_id',v_source.weapon_id) ELSE '{}'::jsonb END;
+end $function$
+;

@@ -22,6 +22,7 @@ const ClanSystem = preload("res://scripts/core/ClanAndLeaderboardSystem.gd")
 const SeasonEvents = preload("res://scripts/core/SeasonEventManager.gd")
 const StorePlatform = preload("res://scripts/store/StorePlatformManager.gd")
 const NativeBilling = preload("res://scripts/store/NativeBillingAdapter.gd")
+const BillingFacade = preload("res://scripts/store/BillingAdapter.gd")
 const RemoteOperator = preload("res://scripts/player/RemoteCombatant.gd")
 const RemoteGrenade = preload("res://scripts/weapons/RemoteGrenadeReplica.gd")
 
@@ -52,6 +53,10 @@ func _initialize() -> void:
     assert(billing_api.has_method("purchase") and billing_api.has_method("verify_purchase") and billing_api.has_method("capability_report"),"Platform billing bridge must expose purchase and server verification")
     var native_billing_api := NativeBilling.new()
     assert(native_billing_api.has_method("load_catalog") and native_billing_api.has_method("restore_purchases"),"Native billing adapter must expose product catalog and restore")
+    var billing_facade := BillingFacade.new()
+    billing_facade.configure_sandbox()
+    var sandbox_purchase: Dictionary = billing_facade.purchase("gold_100")
+    assert(bool(sandbox_purchase.get("ok",false)) and bool(sandbox_purchase.get("verified",false)) and int(sandbox_purchase.get("gold",0))==100,"Debug billing facade must complete deterministic sandbox purchases")
     assert(SeasonEvents.DAILY.size()>=4 and SeasonEvents.WEEKLY.size()>=4 and SeasonEvents.SEASON_REWARDS.size()>=5,"Season 01 must include daily, weekly and exclusive rewards")
     var remote_operator := RemoteOperator.new()
     assert(remote_operator.has_method("apply_snapshot") and remote_operator.has_method("apply_server_result"),"Remote operator replica must consume server-validated state")
@@ -60,6 +65,7 @@ func _initialize() -> void:
     remote_operator.free()
     remote_grenade.free()
     native_billing_api = null
+    billing_facade = null
     billing_api = null
     clan_api = null
     multiplayer_api = null

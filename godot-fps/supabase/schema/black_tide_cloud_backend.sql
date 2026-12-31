@@ -247,7 +247,7 @@ begin
  elsif v_kind='shot' then
    select * into v_source from public.black_tide_match_players where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
    if v_source.user_id is null then raise exception 'unknown_shooter'; end if;
-   v_rpm:=case when v_source.weapon_id like 'BT-SR%' then 65 when v_source.weapon_id like 'BT-SMG%' then 850 when v_source.weapon_id like 'BT-LMG%' then 600 when v_source.weapon_id like 'BT-SG%' then 80 when v_source.weapon_id like 'BT-P%' then 400 else 545 end;
+   v_rpm:=case when v_source.weapon_id like 'BT-SR%' then 65 when v_source.weapon_id like 'BT-SMG%' then 850 when v_source.weapon_id like 'BT-MG%' then 600 when v_source.weapon_id like 'BT-SG%' then 80 when v_source.weapon_id like 'BT-P%' then 400 else 545 end;
    if v_source.last_shot_at is not null and extract(epoch from (v_now-v_source.last_shot_at))<60.0/v_rpm then raise exception 'fire_rate_exceeded'; end if;
    update public.black_tide_match_players set last_shot_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
  elsif v_kind='hit' then
@@ -258,7 +258,7 @@ begin
    v_pos:=v_source.position; v_target_pos:=v_target.position;
    v_dist:=sqrt(power((v_pos->>0)::numeric-(v_target_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-(v_target_pos->>1)::numeric,2)+power((v_pos->>2)::numeric-(v_target_pos->>2)::numeric,2));
    if v_dist>150 then raise exception 'hit_out_of_range'; end if;
-   v_base_damage:=case when v_source.weapon_id like 'BT-SR%' then 88 when v_source.weapon_id like 'BT-SMG%' then 21 when v_source.weapon_id like 'BT-LMG%' then 30 when v_source.weapon_id like 'BT-SG%' then 65 when v_source.weapon_id like 'BT-P%' then 34 else 26 end;
+   v_base_damage:=case when v_source.weapon_id like 'BT-SR%' then 88 when v_source.weapon_id like 'BT-SMG%' then 21 when v_source.weapon_id like 'BT-MG%' then 30 when v_source.weapon_id like 'BT-SG%' then 65 when v_source.weapon_id like 'BT-P%' then 34 else 26 end;
    v_damage:=least(100,greatest(0,v_base_damage*case lower(coalesce(p_event->>'hitbox','chest')) when 'head' then 2.25 when 'limbs' then 0.75 when 'stomach' then 0.9 else 1 end*greatest(0,1-greatest(0,v_dist-35)/115)));
    v_armor_absorbed:=least(v_target.armor,v_damage*0.65);
    v_health_damage:=v_damage*0.35+greatest(0,v_damage*0.65-v_armor_absorbed);

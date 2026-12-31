@@ -1,6 +1,7 @@
 extends Node3D
 class_name BlackTideTacticalArenaBuilder
 const Catalog = preload("res://scripts/world/MapCatalog.gd")
+const Geometry = preload("res://scripts/world/MapGeometryManifest.gd")
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
 const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
 const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
@@ -34,6 +35,10 @@ func build(id: String) -> void:
     var theme: Dictionary = THEMES.get(str(info.theme),THEMES.wet_industrial)
     rng.seed = hash(id)
     _environment(theme)
+    var manifest_root := Node3D.new()
+    manifest_root.name = "CanonicalMapGeometry"
+    if Geometry.add_geometry(manifest_root,id,theme.wall):
+        add_child(manifest_root)
     _box("ArenaGround",Vector3(0,-0.8,0),Vector3(220,1.6,220),theme.ground,true)
     _build_lane("MID",Vector3(0,0,0),Vector3(0,0,-1),theme,44,12)
     _build_lane("ALPHA_FLANK",Vector3(-58,0,0),Vector3(0,0,-1),theme,20,7)

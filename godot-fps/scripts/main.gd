@@ -39,12 +39,24 @@ const BattlePass=preload("res://scripts/ui/BattlePassMenu.gd")
 const PlatformStore=preload("res://scripts/store/StorePlatformManager.gd")
 const MetaScreens=preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
 const SeasonEvents=preload("res://scripts/core/SeasonEventManager.gd")
+const CombatFXScript=preload("res://scripts/fx/CombatFX.gd")
+const PerformanceMonitorScript=preload("res://scripts/core/MobilePerformanceMonitor.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
     name="BlackTide"
     DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
     _environment()
+    var performance_monitor := PerformanceMonitorScript.new()
+    performance_monitor.name = "MobilePerformanceMonitor"
+    add_child(performance_monitor)
+    performance_monitor.sample_ready.connect(func(metrics: Dictionary):
+        if float(metrics.get("fps", 60.0)) < 30.0:
+            push_warning("BLACK TIDE low frame rate: %.1f FPS" % float(metrics.get("fps", 0.0)))
+    )
+    var combat_fx := CombatFXScript.new()
+    combat_fx.name = "CombatFX"
+    add_child(combat_fx)
     var cloud_auth_script = preload("res://scripts/store/SupabaseAuthProvider.gd")
     var cloud_auth = cloud_auth_script.new()
     cloud_auth.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz")
@@ -120,6 +132,12 @@ func _ready() -> void:
     player.position=Vector3(0,2,8)
     add_child(player)
     blueprints.attach_stickers(player.weapon)
+    player.weapon.weapon_fired.connect(func(origin: Vector3, direction: Vector3):
+        combat_fx.spawn_muzzle(origin + direction.normalized() * 0.55, direction)
+    )
+    player.weapon.bullet_impact.connect(func(position: Vector3, normal: Vector3, surface: String):
+        combat_fx.spawn_impact(position, normal, surface)
+    )
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
     get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))

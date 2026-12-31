@@ -16,13 +16,23 @@ var cloud_key := ""
 var cloud_token := ""
 var cloud_user_id := ""
 var cloud_busy := false
+var wallet_request: HTTPRequest
+var wallet_queue: Array[Dictionary] = []
+var wallet_inflight := false
+var wallet_queue_path := "user://wallet_pending.json"
 func _ready() -> void:
     cloud_request = HTTPRequest.new()
     cloud_request.name = "ProgressSyncRequest"
     add_child(cloud_request)
     cloud_request.request_completed.connect(_on_cloud_response)
+    wallet_request = HTTPRequest.new()
+    wallet_request.name = "WalletApplyRequest"
+    add_child(wallet_request)
+    wallet_request.request_completed.connect(_on_wallet_response)
     load_profile()
     _load_cloud_session()
+    _load_wallet_queue()
+    _flush_wallet_queue()
 func add_currency(kind: String, amount: int) -> void:
     if kind == "gold": gold = maxi(0,gold+amount)
     else: credits = maxi(0,credits+amount)
@@ -120,3 +130,56 @@ func _on_cloud_response(_result: int, response_code: int, _headers: PackedString
     cloud_busy = false
     if response_code < 200 or response_code >= 300:
         push_warning("BLACK TIDE cloud sync returned HTTP %d" % response_code)
+
+
+func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id: String = "") -> String:
+    if amount == 0 or not ["credits", "gold"].has(kind):
+        return ""
+    var tx_id := _new_transaction_id(reason, reference_id)
+    if kind == "gold":
+        gold = maxi(0, gold + amount)
+    else:
+        credits = maxi(0, credits + amount)
+    currency_changed.emit(credits, gold)
+    var entry := {"tx_id":tx_id,"currency":kind,"amount":amount,"reason":reason,"reference_id":reference_id}
+    wallet_queue.append(entry)
+    save_profile()
+    _save_wallet_queue()
+    _flush_wallet_queue()
+    return tx_id
+
+func _new_transaction_id(reason: String, reference_id: String) -> String:
+    var crypto := Crypto.new()
+    var bytes := crypto.generate_random_bytes(16)
+    return bytes.hex_encode()
+
+func _load_wallet_queue() -> void:
+    if not FileAccess.file_exists(wallet_queue_path):
+        return
+    var parsed = JSON.parse_string(FileAccess.get_file_as_string(wallet_queue_path))
+    if parsed is Array:
+        wallet_queue.assign(parsed)
+
+func _save_wallet_queue() -> void:
+    var file := FileAccess.open(wallet_queue_path, FileAccess.WRITE)
+    if file:
+        file.store_string(JSON.stringify(wallet_queue))
+
+func _flush_wallet_queue() -> void:
+    if wallet_inflight or wallet_queue.is_empty() or cloud_url.is_empty() or cloud_key.is_empty() or cloud_token.is_empty():
+        return
+    var entry: Dictionary = wallet_queue[0]
+    var headers := PackedStringArray(["apikey: " + cloud_key, "Authorization: Bearer " + cloud_token, "Content-Type: application/json"])
+    wallet_inflight = true
+    var err := wallet_request.request(cloud_url + "/functions/v1/bt-wallet", headers, HTTPClient.METHOD_POST, JSON.stringify(entry))
+    if err != OK:
+        wallet_inflight = false
+
+func _on_wallet_response(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+    wallet_inflight = false
+    if code >= 200 and code < 300 and not wallet_queue.is_empty():
+        wallet_queue.pop_front()
+        _save_wallet_queue()
+        _flush_wallet_queue()
+    else:
+        push_warning("BLACK TIDE wallet sync deferred; local transaction retained (HTTP %d)" % code)

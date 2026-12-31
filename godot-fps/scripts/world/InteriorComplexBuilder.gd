@@ -26,6 +26,7 @@ func build_sector(origin: Vector3, sector: String = "A") -> void:
     var doorway := Props.build_doorway(3.0,3.2)
     doorway.position = origin+Vector3(0,0,6.8)
     add_child(doorway)
+    _destructible_door(origin+Vector3(0,1.45,6.55), sector)
     for x in [-7.0,7.0]:
         var column := Props.build_pipe_run(5.5,0.11)
         column.rotation.z = PI/2
@@ -159,3 +160,25 @@ func _window(at: Vector3) -> void:
                 destructibles.hit_at(glass.global_position, 999.0, "impact")
     )
     add_child(glass)
+
+
+func _destructible_door(at: Vector3, sector: String) -> void:
+    var door := StaticBody3D.new()
+    door.name = "BreakableDoor_" + sector
+    door.position = at
+    door.add_to_group("destructible")
+    door.set_meta("destructible_kind", "door")
+    door.set_meta("destructible_hp", 90.0)
+    door.set_meta("destructible_max_hp", 90.0)
+    var visual := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(1.7, 2.8, 0.12)
+    visual.mesh = mesh
+    visual.material_override = Art.material(Color("#263640"), 0.38, 0.56)
+    door.add_child(visual)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = mesh.size
+    collision.shape = shape
+    door.add_child(collision)
+    add_child(door)

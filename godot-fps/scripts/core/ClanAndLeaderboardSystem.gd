@@ -56,12 +56,25 @@ func invite_member(uid: String) -> bool:
     clan_changed.emit(clan.duplicate(true))
     return true
 func add_cups(uid: String, amount: int) -> void:
-    if clan.is_empty(): return
+    if clan.is_empty():
+        return
+    if not cloud_token.is_empty() and not str(clan.get("id","")).is_empty():
+        _refresh_clan_cloud()
+        return
     clan.cups = int(clan.cups) + maxi(0,amount)
-    for member in clan.members:
-        if member.id == uid: member.cups = int(member.cups)+maxi(0,amount)
+    for member in clan.get("members",[]):
+        if str(member.get("id","")) == uid:
+            member["cups"] = int(member.get("cups",0))+maxi(0,amount)
     save_local()
     clan_changed.emit(clan.duplicate(true))
+
+func _refresh_clan_cloud() -> void:
+    var clan_id := str(clan.get("id",""))
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_clans?select=id,name,tag,emblem,cups&id=eq."+clan_id.uri_encode())
+    if rows is Array and not rows.is_empty():
+        clan = rows[0]
+        save_local()
+        clan_changed.emit(clan.duplicate(true))
 func set_global_leaderboard(rows: Array[Dictionary]) -> void:
     leaderboard = rows.duplicate(true)
     leaderboard.sort_custom(func(a,b): return int(a.get("cups",0)) > int(b.get("cups",0)))

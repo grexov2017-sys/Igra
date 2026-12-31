@@ -35,6 +35,30 @@ func _run() -> void:
         push_error("BLACK TIDE rarity gradient frame is incomplete")
         quit(1)
         return
+    var rarity_names := ["Обычное", "Редкое", "Эпическое", "Легендарное", "Мифическое"]
+    var rarity_colors: Array[Color] = []
+    for rarity_name in rarity_names:
+        var rarity_color: Color = ThemeHelper.rarity_color(rarity_name)
+        if rarity_color.a < 0.99:
+            push_error("Rarity color is not opaque for " + rarity_name)
+            quit(1)
+            return
+        rarity_colors.append(rarity_color)
+        var test_card := PanelContainer.new()
+        root_control.add_child(test_card)
+        ThemeHelper.apply_rarity_card(test_card, rarity_name)
+        var test_style := test_card.get_theme_stylebox("panel") as StyleBoxTexture
+        if test_style == null or not test_style.texture is GradientTexture2D:
+            push_error("Gradient rarity frame missing for " + rarity_name)
+            quit(1)
+            return
+        test_card.free()
+    for i in range(rarity_colors.size()):
+        for j in range(i + 1, rarity_colors.size()):
+            if rarity_colors[i].is_equal_approx(rarity_colors[j]):
+                push_error("Two rarity tiers share the same color")
+                quit(1)
+                return
     var themed_screens := [
         "res://scripts/ui/Lobby3D.gd",
         "res://scripts/weapons/WeaponInspector3D.gd",

@@ -73,6 +73,7 @@ func _build_scene() -> void:
     root.add_child(studio)
 
     viewport = SubViewport.new()
+    viewport.name = "LobbyViewport"
     viewport.size = Vector2i(1600, 900)
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     viewport.own_world_3d = true
@@ -275,6 +276,7 @@ func _build_ui() -> void:
     wallet_row.add_child(settings_button)
 
     var operator_card := PanelContainer.new()
+    operator_card.name = "OperatorCard"
     operator_card.anchor_left = 0.035
     operator_card.anchor_top = 0.22
     operator_card.anchor_right = 0.31
@@ -372,6 +374,7 @@ func _build_ui() -> void:
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
 
     var bottom_nav := HBoxContainer.new()
+    bottom_nav.name = "BottomNavigation"
     bottom_nav.anchor_left = 0.035
     bottom_nav.anchor_top = 0.86
     bottom_nav.anchor_right = 0.68
@@ -405,6 +408,7 @@ func _build_ui() -> void:
     battle_content.add_child(battle_hint)
 
     var battle_button := _button("НАЧАТЬ ОПЕРАЦИЮ", "BATTLE", true)
+    battle_button.name = "BattleButton"
     battle_button.custom_minimum_size = Vector2(0, 68)
     battle_button.add_theme_font_size_override("font_size", 23)
     battle_button.pressed.connect(func(): section_selected.emit("battle"))

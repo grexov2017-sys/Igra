@@ -272,6 +272,7 @@ func _open_operations() -> void:
     operations_dialog.dialog_text = "Дополнительные действия"
     operations_dialog.min_size = Vector2i(620, 560)
     var grid := GridContainer.new()
+    grid.name = "OperationsGrid"
     grid.columns = 2
     grid.custom_minimum_size = Vector2(570, 470)
     grid.add_theme_constant_override("h_separation", 8)

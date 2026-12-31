@@ -333,6 +333,8 @@ func _connect_cloud(provider: RefCounted) -> void:
         if is_instance_valid(multiplayer_client):
             multiplayer_client.call("close_room")
         return
+    while not is_instance_valid(multiplayer_client) or get_node_or_null("ClanAndLeaderboardSystem") == null or get_node_or_null("StorePlatformManager") == null:
+        await get_tree().process_frame
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
         multiplayer_client.call("join_5v5", "shlyuz-public")

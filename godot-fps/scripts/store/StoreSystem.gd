@@ -46,7 +46,7 @@ func buy_gold_demo(sku: String) -> Dictionary:
     var platform_manager := get_node_or_null("../StorePlatformManager")
     var result: Dictionary
     if platform_manager and platform_manager.has_method("purchase"):
-        result = platform_manager.call("purchase",sku,"GOLD")
+        result = await platform_manager.call("purchase",sku,"GOLD")
         if result.get("ok",false) and not bool(result.get("verified",false)):
             result = await platform_manager.verify_purchase(result)
     else:

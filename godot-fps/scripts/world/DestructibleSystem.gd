@@ -108,10 +108,18 @@ func apply_impact(target: Node3D, impulse: float, world_point: Vector3, source: 
     if not target.is_in_group("destructible"):
         return false
     var kind := str(target.get_meta("destructible_kind", "cover"))
+    var damage := clampf(strength * 0.025, 10.0, 220.0)
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if is_instance_valid(multiplayer_node) and bool(multiplayer_node.get("connected")) and bool(multiplayer_node.get("joined")):
+        var object_id := str(target.get_meta("destructible_id", ""))
+        if object_id.is_empty() or bool(_pending_server_hits.get(object_id, false)):
+            return false
+        _pending_server_hits[object_id] = true
+        _commit_server_hit(target, damage, source, object_id)
+        return true
     if kind == "glass":
         _shatter_glass(target)
         return true
-    var damage := clampf(strength * 0.025, 10.0, 220.0)
     var hp := float(target.get_meta("destructible_hp", 60.0)) - damage
     target.set_meta("destructible_hp", hp)
     target.set_meta("last_impact_impulse", strength)

@@ -4,11 +4,13 @@ const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
+const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 const SLOTS={"head":["Helmet","Balaclava","Respirator","NVG","Carbon mask","Hood","Headset","Gas mask"],"vest":["Light rig","Assault vest","Sniper rig","Belt","Plates","Recon rig"],"gloves":["Kevlar","Leather","Carbon","Winter","Assault","Fingerless"],"suit":["Urban","Forest","Desert","Black","Arctic","Gold","Graphite","Grey"]}
 var selected={"head":0,"vest":0,"gloves":0,"suit":1}
 var model: Node3D
 var render_root: Node3D
 var external_model=false
+var selected_outfit_id := "holiday_knit"
 func _ready() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     model=loader.instantiate_model_or_fallback("operator") if loader else Node3D.new()
@@ -34,6 +36,7 @@ func _ready() -> void:
         render_root.name="LoadoutAttachments"
         model.add_child(render_root)
     apply_loadout(selected)
+    apply_costume(selected_outfit_id)
 func apply_loadout(loadout: Dictionary) -> void:
     for slot in SLOTS:
         if loadout.has(slot): selected[slot]=clampi(int(loadout[slot]),0,SLOTS[slot].size()-1)
@@ -98,3 +101,16 @@ func apply_catalog_loadout(mask_index: int, vest_index: int, glove_index: int) -
     model.set_meta("equipped_mask",str(mask.get("id","")))
     model.set_meta("equipped_gloves",str(glove.get("id","")))
     model.set_meta("equipped_vest",vest_index)
+
+
+func apply_costume(outfit_id: String) -> void:
+    selected_outfit_id = outfit_id
+    if not is_instance_valid(model):
+        return
+    var skeleton := model.find_child("OperatorSkeleton",true,false) as Skeleton3D
+    if skeleton == null:
+        return
+    var outfit: Dictionary = OutfitCatalog.get_by_id(outfit_id)
+    RigBuilder.apply_costume(skeleton,str(outfit.get("id","holiday_knit")))
+    model.set_meta("equipped_costume",str(outfit.get("id","holiday_knit")))
+    model.set_meta("equipped_costume_name",str(outfit.get("name","Костюм")))

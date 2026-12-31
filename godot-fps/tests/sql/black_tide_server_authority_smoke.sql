@@ -91,13 +91,13 @@ BEGIN
   SET position='[-60,2,-35]'::jsonb,position_initialized=true,last_event_at=clock_timestamp()-interval '1 second'
   WHERE match_id=v_match_id AND user_id=v_ids[1];
   UPDATE public.black_tide_match_players
-  SET position='[-50,2,-35]'::jsonb,position_initialized=true
+  SET position='[-56,2,-35]'::jsonb,position_initialized=true
   WHERE match_id=v_match_id AND user_id=v_ids[2];
   SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
   FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
   BEGIN
     v_player_overlap_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
-      jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-50,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
+      jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-56,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
   EXCEPTION WHEN OTHERS THEN
     v_player_overlap_move:=jsonb_build_object('ok',false,'error',SQLERRM);
   END;

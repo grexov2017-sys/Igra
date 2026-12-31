@@ -162,9 +162,12 @@ func _handle_message(message: Dictionary) -> void:
         elif not response.is_empty():
             push_warning("BLACK TIDE Realtime join returned an error.")
     elif event_name == "broadcast":
-        var data: Variant = payload.get("payload", {})
-        if data is Dictionary:
-            match_event_received.emit(data)
+        # Gameplay state is accepted only from the reserved database-owned event.
+        # The Realtime RLS policy prevents authenticated clients from publishing this event name.
+        if str(payload.get("event", "")) == "server_result":
+            var data: Variant = payload.get("payload", {})
+            if data is Dictionary and str(data.get("kind", "")) == "server_result":
+                match_event_received.emit(data)
     elif event_name == "presence_state":
         snapshot["presence"] = payload
         lobby_updated.emit(snapshot.duplicate(true))
@@ -182,15 +185,6 @@ func publish(kind: String, data: Dictionary) -> void:
     player_event["player_id"] = player_id
     # Never fan out a gameplay event before the authenticated RPC has committed it.
     _submit_player_event(player_event)
-
-func _send_broadcast(kind: String, data: Dictionary) -> void:
-    var topic := "realtime:public:bt_room_" + room_id
-    outbound.append({
-        "topic":topic,
-        "event":"broadcast",
-        "payload":{"type":"broadcast","event":kind,"payload":{"player_id":player_id,"kind":kind,"data":data}},
-        "ref":str(Time.get_ticks_msec())
-    })
 
 func publish_transform(position: Vector3, yaw: float, animation: String = "idle") -> void:
     if not connected or not joined:
@@ -223,7 +217,7 @@ func _drain_player_events() -> void:
             # or let an uncommitted hit/kill/objective mutate remote match state.
             push_warning("BLACK TIDE server rejected or could not commit the local player's event.")
         elif response is Dictionary and bool(response.get("ok",false)):
-            _send_broadcast("server_result",{"event":event_payload,"result":response})
+            pass
     player_rpc_busy = false
 
 func request_destructible_damage(object_id: String, object_kind: String, position: Vector3, damage: float, source: String) -> Dictionary:
@@ -237,10 +231,7 @@ func request_destructible_damage(object_id: String, object_kind: String, positio
         await get_tree().process_frame
         if not connected:
             return {}
-    var response: Dictionary = ticket.result
-    if not response.is_empty():
-        _send_broadcast("server_result",{"event":{"kind":"destructible","player_id":player_id,"object_id":object_id,"source":source},"result":response})
-    return response
+    return ticket.result
 
 func _drain_destructible_rpc_queue() -> void:
     if destructible_rpc_busy:

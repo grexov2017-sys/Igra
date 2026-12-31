@@ -164,7 +164,9 @@ func _spawn_impact_mark(at: Vector3, normal: Vector3, surface: String) -> void:
     mark.global_position = at + normal.normalized()*0.012
     mark.look_at(mark.global_position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.94 else Vector3.FORWARD)
     _impact_marks.append(mark)
-    if _impact_marks.size() > _max_impact_marks:
+    var decal_budget := clampf(float(get_meta("decal_budget", 1.0)), 0.2, 1.0)
+    var active_limit := maxi(12, int(round(float(_max_impact_marks) * decal_budget)))
+    while _impact_marks.size() > active_limit:
         var oldest: Node3D = _impact_marks.pop_front()
         if is_instance_valid(oldest):
             oldest.queue_free()

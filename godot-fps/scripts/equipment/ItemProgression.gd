@@ -69,6 +69,10 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
         stats.status_damage = (0.2+float(posmod(seed >> 4,6))*0.05)*float(rank)
         stats.status_duration = (0.25+float(posmod(seed >> 8,5))*0.05)*float(rank)
         stats.duration_pct = (1.5+float(posmod(seed >> 12,6))*0.4)*float(rank)
+    elif category == "grenade":
+        stats.damage_pct = (0.7+float(posmod(seed,8))*0.15)*float(rank)
+        stats.duration_pct = (1.2+float(posmod(seed >> 4,7))*0.35)*float(rank)
+        stats.status_radius = (0.08+float(posmod(seed >> 8,5))*0.025)*float(rank)
     var effect_kind := "damage_over_time" if category in ["weapon","killstreak"] else str({"precision":"aim_focus","bulwark":"barrier","vitality":"vitality","recovery":"regeneration","status":"damage_over_time","mobility":"adrenaline","hybrid":"tactical_rhythm"}.get(role,"tactical_rhythm"))
     var effect_name: String = ["Метка цели","Импульс брони","Адреналиновый откат","Регенеративный контур","Термальный ожог","Лёгкий шаг","Тактическая синергия"][posmod(seed >> 7,7)]
     var effect_duration := 3.0 + float(posmod(seed >> 10,7))*0.5 + float(rank)*0.25

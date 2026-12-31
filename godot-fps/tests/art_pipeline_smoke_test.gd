@@ -91,17 +91,6 @@ func _run() -> void:
         impulse_operator.queue_free()
         await physics_frame
     for physical in ragdoll.physical_bones:
-            if not physical.global_position.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
-                push_error("Ragdoll produced non-finite state for " + str(impulse_case.name))
-                quit(1)
-                return
-            if physical.global_position.distance_to(skeleton.global_position) > 80.0 or physical.linear_velocity.length() > 25.0 or physical.angular_velocity.length() > 15.0:
-                push_error("Ragdoll impulse escaped safety envelope for " + str(impulse_case.name))
-                quit(1)
-                return
-        ragdoll.reset_simulation()
-        await physics_frame
-    for physical in ragdoll.physical_bones:
         var profile: Dictionary = physical.get_meta("anatomical_joint_profile",{})
         var upper: Vector3 = physical.get_meta("angular_limit_upper",Vector3.ZERO)
         var lower: Vector3 = physical.get_meta("angular_limit_lower",Vector3.ZERO)

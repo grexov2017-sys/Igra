@@ -13,6 +13,8 @@ const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
+const KillstreakSystem = preload("res://scripts/core/KillstreakSystem.gd")
 
 func _initialize() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
@@ -37,6 +39,26 @@ func _initialize() -> void:
     assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
     assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
     assert(OutfitCatalog.all().size()==4,"Tactical, seasonal and business outfits must be available")
+    var progression_samples: Array[Dictionary] = []
+    for weapon_item in Weapons.all():
+        progression_samples.append(ItemProgression.profile(str(weapon_item.id),"weapon",7))
+    for mask_item in GearCatalog.masks():
+        progression_samples.append(ItemProgression.profile(str(mask_item.id),"mask",7))
+    for glove_item in GearCatalog.gloves():
+        progression_samples.append(ItemProgression.profile(str(glove_item.id),"glove",7))
+    for outfit_item in OutfitCatalog.all():
+        progression_samples.append(ItemProgression.profile(str(outfit_item.id),"outfit",7))
+    for streak_item in KillstreakSystem.DEFINITIONS:
+        progression_samples.append(ItemProgression.profile(str(streak_item.id),"killstreak",7))
+    assert(progression_samples.size()==164,"Every weapon, mask, glove, outfit and killstreak must have a seven-level profile")
+    for profile in progression_samples:
+        var effect: Dictionary = profile.get("effect",{})
+        assert(int(profile.get("level",0))==7,"Maximum item level must be seven")
+        assert(float(effect.get("damage_total",0.0))>=10.0 and float(effect.get("damage_total",0.0))<=40.0,"Item effect damage must stay within 10-40 HP")
+        assert(float(effect.get("duration_sec",0.0))>=3.0 and float(effect.get("duration_sec",0.0))<=12.0,"Item effect duration must stay within 3-12 seconds")
+    assert(ItemProgression.upgrade_cost(1)==400,"First upgrade cost must be 400 credits")
+    assert(ItemProgression.upgrade_cost(6)==4900,"Final upgrade cost must be 4900 credits")
+    assert(not ItemProgression.can_upgrade(7),"Level seven must be the cap")
     var rig: Node3D = RigBuilder.build_operator()
     var skeleton := rig.get_node_or_null("OperatorSkeleton") as Skeleton3D
     assert(skeleton != null and skeleton.get_bone_count() >= 18,"Operator must have an articulated 18-bone Skeleton3D")

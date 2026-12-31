@@ -393,13 +393,32 @@ func _defaults() -> void:
 
 func _request_account_deletion() -> void:
     var dialog := ConfirmationDialog.new()
-    dialog.title = "УДАЛИТЬ ЛОКАЛЬНЫЙ ПРОФИЛЬ?"
-    dialog.dialog_text = "Будут удалены локальные настройки и идентификатор гостевого профиля. Удаление серверных данных сейчас недоступно: облачный endpoint удаления не настроен."
-    dialog.confirmed.connect(func():
-        DirAccess.remove_absolute("user://settings.cfg")
-        config.clear()
-        _load_settings()
-        _notice("Локальные настройки сброшены. Серверные данные не затронуты.")
-    )
+    dialog.title = "УДАЛИТЬ ЛОКАЛЬНЫЕ ДАННЫЕ?"
+    dialog.dialog_text = "Будут удалены локальный профиль, игровой прогресс, настройки, незавершённые покупки и сохранённая облачная сессия с этого устройства. Серверная учётная запись и облачные данные не удаляются этой операцией. Для полного удаления серверных данных обратитесь в поддержку: grexov2017@gmail.com."
+    dialog.confirmed.connect(_delete_local_account_data)
     add_child(dialog)
     dialog.popup_centered()
+
+func _delete_local_account_data() -> void:
+    var local_files := [
+        "user://settings.cfg",
+        "user://black_tide_profile.cfg",
+        "user://black_tide_progression.json",
+        "user://black_tide_season01_events.cfg",
+        "user://black_tide_battlepass.cfg",
+        "user://wallet_pending.json",
+        "user://bt_pending_purchases.json",
+        "user://bt_pending_google_consumption.json",
+        "user://supabase_session.cfg"
+    ]
+    for path in local_files:
+        if FileAccess.file_exists(path):
+            var error_code := DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+            if error_code != OK:
+                push_warning("BLACK TIDE could not remove local data file %s (error %d)." % [path,error_code])
+    var game_state := get_node_or_null("/root/BlackTideGameState")
+    if game_state != null and game_state.has_method("clear_cloud_session"):
+        game_state.call("clear_cloud_session")
+    config.clear()
+    _load_settings()
+    _notice("Локальные данные этого устройства удалены. Серверная учётная запись и облачные данные сохранены; для их удаления напишите grexov2017@gmail.com.")

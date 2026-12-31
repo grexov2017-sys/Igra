@@ -2,6 +2,7 @@ extends SceneTree
 
 const OSMBuilder = preload("res://scripts/world/ShlyuzOSMBuilder.gd")
 const AssetLoader = preload("res://scripts/world/AssetLoader.gd")
+const LevelBuilder = preload("res://scripts/world/LevelBuilder.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -23,6 +24,22 @@ func _run() -> void:
         push_error("OSM building:levels parsing failed")
         quit(1)
         return
+
+    var fallback := LevelBuilder.new()
+    root.add_child(fallback)
+    fallback.build("shlyuz")
+    var fallback_buildings := 0
+    var fallback_roads := 0
+    for child in fallback.get_children():
+        if child.name == "ApartmentBlock" and child is StaticBody3D:
+            fallback_buildings += 1
+        if str(child.name).begins_with("Balt") or str(child.name).begins_with("Siren") or str(child.name).begins_with("Truz"):
+            fallback_roads += 1
+    if fallback_buildings < 15 or fallback_roads < 3:
+        push_error("Shlyuz fallback must build a compact city grid, not an empty ground plane")
+        quit(1)
+        return
+    fallback.free()
 
     var loader := AssetLoader.new()
     root.add_child(loader)

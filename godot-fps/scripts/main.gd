@@ -466,11 +466,17 @@ func _connect_cloud(provider: RefCounted) -> void:
         if is_instance_valid(multiplayer_client):
             multiplayer_client.call("close_room")
         return
-    while not is_instance_valid(multiplayer_client) or get_node_or_null("ClanAndLeaderboardSystem") == null or get_node_or_null("StorePlatformManager") == null:
+    while not is_instance_valid(multiplayer_client) or get_node_or_null("ClanAndLeaderboardSystem") == null or get_node_or_null("StorePlatformManager") == null or get_node_or_null("BattlePassMenu") == null or get_node_or_null("SeasonEventManager") == null:
         await get_tree().process_frame
     if is_instance_valid(multiplayer_client):
         multiplayer_client.call("configure", "https://imlhbhmnmitryhonbqhl.supabase.co", "sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz", str(provider.get("user_id")), str(provider.get("token")))
         multiplayer_client.call("join_5v5", "shlyuz-public")
+    var battle_pass_node := get_node_or_null("BattlePassMenu")
+    if battle_pass_node:
+        battle_pass_node.call_deferred("_sync_cloud_pass")
+    var season_event_node := get_node_or_null("SeasonEventManager")
+    if season_event_node:
+        season_event_node.call_deferred("_sync_cloud_tasks")
     var store_platform := get_node_or_null("StorePlatformManager")
     if store_platform:
         store_platform.configure_verification("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz",str(provider.get("token")))

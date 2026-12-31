@@ -58,10 +58,16 @@ func _process(delta: float) -> void:
             if action_kind=="plant":
                 bomb_state="planted"
                 bomb_seconds=35
+                var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+                if multiplayer_node:
+                    multiplayer_node.call("publish","bomb_plant",{"site":bomb_site,"seconds":35})
                 var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
                 if radio: radio.announce("bomb_b" if bomb_site=="B" else "bomb_a")
             elif action_kind=="defuse":
                 bomb_state="defused"
+                var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+                if multiplayer_node:
+                    multiplayer_node.call("publish","bomb_defuse",{"site":bomb_site})
                 _finish_round("blue")
             action_kind=""
             bomb_state_changed.emit(bomb_state,int(bomb_seconds))

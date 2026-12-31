@@ -93,6 +93,8 @@ BEGIN
   UPDATE public.black_tide_match_players
   SET position='[-56,2,-35]'::jsonb,position_initialized=true
   WHERE match_id=v_match_id AND user_id=v_ids[2];
+  PERFORM set_config('request.jwt.claim.sub',v_ids[1]::text,true);
+  PERFORM set_config('request.jwt.claim.role','authenticated',true);
   SELECT coalesce(max(client_seq),0)+1 INTO v_next_seq
   FROM public.black_tide_match_commands WHERE match_id=v_match_id AND user_id=v_ids[1];
   BEGIN

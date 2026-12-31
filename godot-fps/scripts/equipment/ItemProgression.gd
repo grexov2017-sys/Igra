@@ -24,7 +24,7 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
     var seed := absi(hash(item_id + "|" + category))
     var role := archetype(item_id,category)
     var rank := safe_level - 1
-    var stats := {"accuracy_pct":0.0,"damage_pct":0.0,"defense_pct":0.0,"max_hp_pct":0.0,"regen_hp_per_sec":0.0,"first_wound_restore_pct":0.0,"reload_pct":0.0,"mobility_pct":0.0,"recoil_pct":0.0,"status_damage":0.0,"status_duration":0.0,"status_radius":0.0,"tradeoff_accuracy_pct":0.0,"tradeoff_defense_pct":0.0,"tradeoff_mobility_pct":0.0}
+    var stats := {"accuracy_pct":0.0,"damage_pct":0.0,"defense_pct":0.0,"max_hp_pct":0.0,"regen_hp_per_sec":0.0,"first_wound_restore_pct":0.0,"reload_pct":0.0,"mobility_pct":0.0,"recoil_pct":0.0,"status_damage":0.0,"status_duration":0.0,"status_radius":0.0,"duration_pct":0.0,"tradeoff_accuracy_pct":0.0,"tradeoff_defense_pct":0.0,"tradeoff_mobility_pct":0.0}
     var signature := str(["precision","bulwark","vitality","recovery","status","mobility","hybrid"][posmod(seed >> 4,7)])
     if role == "precision":
         stats.accuracy_pct = 1.2 + float(posmod(seed,8))*0.12
@@ -68,6 +68,7 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
         stats.damage_pct = (0.55+float(posmod(seed,7))*0.1)*float(rank)
         stats.status_damage = (0.2+float(posmod(seed >> 4,6))*0.05)*float(rank)
         stats.status_duration = (0.25+float(posmod(seed >> 8,5))*0.05)*float(rank)
+        stats.duration_pct = (1.5+float(posmod(seed >> 12,6))*0.4)*float(rank)
     var effect_kind := "damage_over_time" if category in ["weapon","killstreak"] else str({"precision":"aim_focus","bulwark":"barrier","vitality":"vitality","recovery":"regeneration","status":"damage_over_time","mobility":"adrenaline","hybrid":"tactical_rhythm"}.get(role,"tactical_rhythm"))
     var effect_name := ["Метка цели","Импульс брони","Адреналиновый откат","Регенеративный контур","Термальный ожог","Лёгкий шаг","Тактическая синергия"][posmod(seed >> 7,7)]
     var effect_duration := 3.0 + float(posmod(seed >> 10,7))*0.5 + float(rank)*0.25

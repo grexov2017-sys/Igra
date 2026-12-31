@@ -36,6 +36,7 @@ const SquadVoice=preload("res://scripts/audio/SquadVoiceAdapter.gd")
 const BattlePass=preload("res://scripts/ui/BattlePassMenu.gd")
 const PlatformStore=preload("res://scripts/store/StorePlatformManager.gd")
 const MetaScreens=preload("res://scripts/ui/ProfileAndOperationsMenu.gd")
+const SeasonEvents=preload("res://scripts/core/SeasonEventManager.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame

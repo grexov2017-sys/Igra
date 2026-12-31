@@ -167,16 +167,15 @@ func publish(kind: String, data: Dictionary) -> void:
         authoritative_event["kind"] = kind
         authoritative_event["player_id"] = player_id
         _submit_host_event(authoritative_event)
+    _send_broadcast(kind,data)
+
+func _send_broadcast(kind: String, data: Dictionary) -> void:
     var topic := "realtime:public:bt_room_" + room_id
     outbound.append({
-        "topic": topic,
-        "event": "broadcast",
-        "payload": {
-            "type": "broadcast",
-            "event": kind,
-            "payload": {"player_id": player_id, "kind": kind, "data": data}
-        },
-        "ref": str(Time.get_ticks_msec())
+        "topic":topic,
+        "event":"broadcast",
+        "payload":{"type":"broadcast","event":kind,"payload":{"player_id":player_id,"kind":kind,"data":data}},
+        "ref":str(Time.get_ticks_msec())
     })
 
 func publish_transform(position: Vector3, yaw: float) -> void:
@@ -196,6 +195,8 @@ func _drain_host_events() -> void:
         var response: Variant = await _rpc("bt_host_event",{"p_match_id":match_uuid,"p_event":event_payload})
         if response == null:
             push_warning("BLACK TIDE authoritative event rejected or unavailable.")
+        elif response is Dictionary and bool(response.get("ok",false)):
+            _send_broadcast("server_result",{"event":event_payload,"result":response})
     host_rpc_busy = false
 
 func publish_shot(origin: Vector3, direction: Vector3, weapon: String) -> void:

@@ -19,6 +19,7 @@ func spawn_impact(position: Vector3, normal: Vector3 = Vector3.UP, surface: Stri
     effect.look_at(position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD)
     effect.process_material = _particle_material(_spark_material if surface == "metal" else _impact_material, 1.2, 4.0 if surface == "metal" else 1.8)
     _schedule_free(effect, 1.4)
+    _play_impact_sound(surface)
 
 func spawn_dust(position: Vector3, radius: float = 1.0) -> void:
     var effect := _particle_burst(22, 1.2, 0.65)
@@ -36,14 +37,15 @@ func spawn_muzzle(position: Vector3, forward: Vector3 = Vector3.FORWARD) -> void
     sphere.rings = 6
     flash.mesh = sphere
     flash.material_override = _spark_material
-    flash.global_position = position
     add_child(flash)
+    flash.global_position = position
     var light := OmniLight3D.new()
     light.light_color = Color("#ffb45c")
     light.light_energy = 2.8
     light.omni_range = 3.8
     light.position = position
     add_child(light)
+    light.global_position = position
     var direction := forward.normalized()
     flash.position += direction * 0.08
     flash.scale = Vector3(1.0, 0.65, 1.8)
@@ -70,6 +72,7 @@ func spawn_destruction(position: Vector3, dimensions: Vector3, material: Materia
         tween.tween_property(shard, "scale", Vector3.ZERO, 0.35)
         tween.tween_callback(shard.queue_free)
     spawn_dust(position, maxf(dimensions.length() * 0.18, 0.8))
+    _play_impact_sound("debris")
 
 func _particle_burst(amount: int, lifetime: float, speed: float) -> GPUParticles3D:
     var particles := GPUParticles3D.new()
@@ -83,7 +86,6 @@ func _particle_burst(amount: int, lifetime: float, speed: float) -> GPUParticles
     mesh.radial_segments = 6
     mesh.rings = 3
     particles.draw_pass_1 = mesh
-    add_child(particles)
     particles.emitting = true
     return particles
 
@@ -113,3 +115,28 @@ func _make_material(color: Color, metallic: float, roughness: float, glow: bool 
 func _schedule_free(node: Node, seconds: float) -> void:
     add_child(node)
     get_tree().create_timer(seconds).timeout.connect(node.queue_free)
+
+func _play_impact_sound(surface: String) -> void:
+    var player := AudioStreamPlayer3D.new()
+    var stream := AudioStreamGenerator.new()
+    stream.mix_rate = 22050.0
+    stream.buffer_length = 0.16
+    player.stream = stream
+    player.volume_db = -13.0
+    add_child(player)
+    player.play()
+    var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
+    if playback == null:
+        player.queue_free()
+        return
+    var samples := PackedVector2Array()
+    var count := 2205
+    var tone := 165.0 if surface == "metal" else (92.0 if surface == "debris" else 118.0)
+    for index in range(count):
+        var t := float(index) / stream.mix_rate
+        var envelope := exp(-t * (24.0 if surface == "metal" else 17.0))
+        var grit := _rng.randf_range(-1.0, 1.0) * 0.22
+        var value := (sin(TAU * tone * t) * 0.58 + grit) * envelope * 0.32
+        samples.append(Vector2(value, value))
+    playback.push_buffer(samples)
+    get_tree().create_timer(0.24).timeout.connect(player.queue_free)

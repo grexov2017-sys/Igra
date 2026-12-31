@@ -148,15 +148,19 @@ func _initialize() -> void:
     root.add_child(season_api)
     season_api.daily_progress["daily_kills"] = 10
     season_api.season_xp = 50000
-    assert(not await season_api.claim_task("daily_kills"),"Cloud season task rewards must require a server-verified claim")
+    var cloud_task_claimed: bool = await season_api.claim_task("daily_kills")
+    assert(not cloud_task_claimed,"Cloud season task rewards must require a server-verified claim")
     assert(not season_api.claim_season_reward("season01_mask_frost"),"Cloud season item rewards must not be granted by local client state")
     var battle_pass_api := BattlePass.new()
     root.add_child(battle_pass_api)
     battle_pass_api.xp = 50000
     battle_pass_api.premium = true
-    assert(not bool((await battle_pass_api.claim(5,false)).get("ok",false)),"Cloud Battle Pass free rewards must require server verification")
-    assert(not bool((await battle_pass_api.claim(5,true)).get("ok",false)),"Cloud Battle Pass premium rewards must require server verification")
-    assert(not await battle_pass_api.unlock_premium(),"Cloud Battle Pass premium purchase must use server-authoritative billing")
+    var cloud_free_claim: Dictionary = await battle_pass_api.claim(5,false)
+    var cloud_premium_claim: Dictionary = await battle_pass_api.claim(5,true)
+    var cloud_premium_unlocked: bool = await battle_pass_api.unlock_premium()
+    assert(not bool(cloud_free_claim.get("ok",false)),"Cloud Battle Pass free rewards must require server verification")
+    assert(not bool(cloud_premium_claim.get("ok",false)),"Cloud Battle Pass premium rewards must require server verification")
+    assert(not cloud_premium_unlocked,"Cloud Battle Pass premium purchase must use server-authoritative billing")
     battle_pass_api.free()
     season_api.free()
     cloud_state.cloud_token = previous_cloud_token

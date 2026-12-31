@@ -1,0 +1,7 @@
+services:
+  black-tide-tick-worker:
+    image: ghcr.io/grexov2017-sys/black-tide-tick-worker:latest
+    restart: unless-stopped
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in the host environment}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?Set SUPABASE_SERVICE_ROLE_KEY in the host environment}

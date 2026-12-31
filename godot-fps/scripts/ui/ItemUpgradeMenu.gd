@@ -30,26 +30,26 @@ func _ready() -> void:
 func _build_data() -> void:
     item_data["Оружие"] = []
     for item in WeaponCatalog.all():
-        item_data["Оружие"].append({"id":str(item.id),"name":str(item.name),"category":"weapon"})
+        item_data["Оружие"].append({"id":str(item.id),"name":str(item.name),"category":"weapon","rarity":str(item.get("rarity","Обычное"))})
     item_data["Маски"] = []
     for item in GearCatalog.masks():
-        item_data["Маски"].append({"id":str(item.id),"name":str(item.name),"category":"mask"})
+        item_data["Маски"].append({"id":str(item.id),"name":str(item.name),"category":"mask","rarity":str(item.get("rarity","Редкое"))})
     item_data["Перчатки"] = []
     for item in GearCatalog.gloves():
-        item_data["Перчатки"].append({"id":str(item.id),"name":str(item.name),"category":"glove"})
+        item_data["Перчатки"].append({"id":str(item.id),"name":str(item.name),"category":"glove","rarity":str(item.get("rarity","Обычное"))})
     item_data["Бронежилеты"] = []
     for item in ArmorCatalog.all():
-        item_data["Бронежилеты"].append({"id":str(item.id),"name":str(item.name),"category":"vest"})
+        item_data["Бронежилеты"].append({"id":str(item.id),"name":str(item.name),"category":"vest","rarity":str(item.get("rarity","Эпическое"))})
     item_data["Костюмы"] = []
     for item in OutfitCatalog.all():
-        item_data["Костюмы"].append({"id":str(item.id),"name":str(item.name),"category":"outfit"})
+        item_data["Костюмы"].append({"id":str(item.id),"name":str(item.name),"category":"outfit","rarity":["Обычное","Редкое","Эпическое","Легендарное"][posmod(str(item.id).hash(),4)]})
     item_data["Гранаты"] = []
     for grenade_name in GrenadeArsenal.TYPES:
         var grenade_id := "grenade_" + str(grenade_name).to_lower().replace(" ","_").replace("-","_")
-        item_data["Гранаты"].append({"id":grenade_id,"name":str(grenade_name),"category":"grenade"})
+        item_data["Гранаты"].append({"id":grenade_id,"name":str(grenade_name),"category":"grenade","rarity":["Редкое","Эпическое","Легендарное"][posmod(grenade_id.hash(),3)]})
     item_data["Боевые серии"] = []
     for item in StreakSystem.DEFINITIONS:
-        item_data["Боевые серии"].append({"id":str(item.id),"name":str(item.name),"category":"killstreak"})
+        item_data["Боевые серии"].append({"id":str(item.id),"name":str(item.name),"category":"killstreak","rarity":["Редкое","Эпическое","Легендарное","Мифическое"][posmod(str(item.id).hash(),4)]})
 
 func _build_ui() -> void:
     var shade := ColorRect.new()

@@ -14,7 +14,7 @@ const STREET_WIDTHS := {
 var feature_data: Dictionary = {}
 var photo_data: Dictionary = {}
 var generated_interiors := 0
-const MAX_GENERATED_INTERIORS := 18
+var interior_streamer: BlackTideInteriorStreamer
 
 func gps_to_world(lon: float, lat: float) -> Vector3:
     return Vector3((lon - LON0) * METERS_PER_LON, 0.0, -(lat - LAT0) * METERS_PER_LAT)
@@ -30,6 +30,11 @@ func build_snapshot() -> bool:
         return false
     feature_data = parsed
     _load_photo_references()
+    generated_interiors = 0
+    if not is_instance_valid(interior_streamer):
+        interior_streamer = preload("res://scripts/world/InteriorStreamer.gd").new()
+        interior_streamer.name = "ShlyuzInteriorStreamer"
+        add_child(interior_streamer)
     var features: Array = parsed.features
     var building_count := 0
     var road_count := 0
@@ -138,7 +143,7 @@ func _extruded_building(poly: PackedVector2Array, height: float, style: String, 
     var base := _polygon_surface(poly, triangles, 0.0, height, style)
     root.add_child(base)
     _add_building_details(root, poly, height, style, props)
-    _maybe_build_interior(poly, height, style, props)
+    _maybe_build_interior(root, poly, height, style, props)
 
 func _polygon_surface(poly: PackedVector2Array, triangles: PackedInt32Array, base_y: float, height: float, style: String) -> MeshInstance3D:
     var st := SurfaceTool.new()
@@ -515,32 +520,24 @@ func _build_bus_stop(coords: Array,props: Dictionary) -> void:
     add_child(sign)
 
 
-func _maybe_build_interior(poly: PackedVector2Array, height: float, style: String, props: Dictionary) -> void:
-    if generated_interiors >= MAX_GENERATED_INTERIORS or height < 7.0:
+func _maybe_build_interior(building_root: Node3D, poly: PackedVector2Array, height: float, style: String, props: Dictionary) -> void:
+    if not is_instance_valid(building_root) or poly.size() < 3 or not is_instance_valid(interior_streamer):
         return
     var area := 0.0
-    var center := Vector2.ZERO
     for i in range(poly.size()):
         var a := poly[i]
         var b := poly[(i + 1) % poly.size()]
         area += a.x * b.y - b.x * a.y
-        center += a
     area = absf(area) * 0.5
-    center /= float(maxi(1, poly.size()))
-    var building_type := str(props.get("building", ""))
-    if area < 210.0 and building_type not in ["apartments", "residential", "school", "public", "commercial", "retail"]:
+    var building_type := str(props.get("building", "yes")).to_lower()
+    var supported := building_type in [
+        "yes", "apartments", "residential", "house", "detached", "semidetached_house",
+        "terrace", "dormitory", "school", "kindergarten", "university", "public",
+        "civic", "commercial", "retail", "office", "hospital", "hotel"
+    ]
+    if not supported or area < 24.0 or height < 2.5:
         return
-    if area < 320.0:
-        return
-    var interior_script := load("res://scripts/world/InteriorComplexBuilder.gd")
-    if interior_script == null:
-        return
-    var interior := interior_script.new() as Node3D
-    interior.name = "ShlyuzInterior_%02d_%s" % [generated_interiors, str(props.get("addr:housenumber", "building"))]
-    add_child(interior)
-    interior.call("build_sector", Vector3(center.x, 0.0, center.y), "SHLYUZ_%02d" % generated_interiors)
-    interior.set_meta("source_osm_properties", props)
-    interior.set_meta("source_footprint_area_m2", area)
-    interior.set_meta("source_building_height_m", height)
-    interior.set_meta("architecture_style", style)
+    interior_streamer.register_building(building_root, poly, height, props)
     generated_interiors += 1
+    building_root.set_meta("interior_stream_registered", true)
+    building_root.set_meta("interior_stream_distance_m", 80.0)

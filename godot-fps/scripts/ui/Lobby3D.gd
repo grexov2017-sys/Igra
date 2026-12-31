@@ -163,8 +163,8 @@ func _build_scene() -> void:
     key_light.light_energy = 7.0
     key_light.spot_range = 22.0
     key_light.spot_angle = 52.0
-    key_light.look_at(Vector3(0, 1.0, 0))
     stage.add_child(key_light)
+    key_light.look_at(Vector3(0, 1.0, 0))
 
     var rim_light := SpotLight3D.new()
     rim_light.position = Vector3(4.5, 6.8, -5.0)
@@ -172,8 +172,8 @@ func _build_scene() -> void:
     rim_light.light_energy = 8.0
     rim_light.spot_range = 18.0
     rim_light.spot_angle = 48.0
-    rim_light.look_at(Vector3(0, 1.3, 0))
     stage.add_child(rim_light)
+    rim_light.look_at(Vector3(0, 1.3, 0))
 
     var warm_light := OmniLight3D.new()
     warm_light.position = Vector3(8.0, 3.0, 3.0)

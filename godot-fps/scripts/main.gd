@@ -519,6 +519,24 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
         return
     player.respawn(Vector3(0,2,8))
 
+func _apply_authoritative_status_effects(target: Node, effects: Dictionary) -> void:
+    if not is_instance_valid(target):
+        return
+    var now_epoch := float(Time.get_unix_time_from_system())
+    var now_ticks := Time.get_ticks_msec()
+    var cryo_until := float(effects.get("cryo_slow_until",0.0))
+    if cryo_until > now_epoch:
+        target.set_meta("cryo_slow_until",now_ticks+roundi((cryo_until-now_epoch)*1000.0))
+    var flash_until := float(effects.get("flash_blind_until",0.0))
+    if target.name == "Player" and flash_until > now_epoch:
+        var flash_overlay := ColorRect.new()
+        flash_overlay.color = Color(1,1,1,0.92)
+        flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        get_tree().root.add_child(flash_overlay)
+        var flash_tween := flash_overlay.create_tween()
+        flash_tween.tween_property(flash_overlay,"color:a",0.0,flash_until-now_epoch)
+        flash_tween.tween_callback(flash_overlay.queue_free)
+
 func _on_authoritative_match_snapshot(state: Dictionary) -> void:
     var self_state: Dictionary = state.get("self",{})
     var local_player := get_node_or_null("Player") as BlackTidePlayer
@@ -534,6 +552,7 @@ func _on_authoritative_match_snapshot(state: Dictionary) -> void:
         local_player.health = float(self_state.get("health",local_player.health))
         local_player.armor = float(self_state.get("armor",local_player.armor))
         local_player.is_eliminated = local_player.health <= 0.0
+        _apply_authoritative_status_effects(local_player,self_state.get("status_effects",{}))
         if is_instance_valid(local_player.weapon):
             local_player.weapon.set("ammo",int(self_state.get("ammo_in_mag",int(local_player.weapon.get("ammo")))))
             local_player.weapon.set("reserve",int(self_state.get("reserve_ammo",int(local_player.weapon.get("reserve")))))
@@ -557,6 +576,7 @@ func _on_authoritative_match_snapshot(state: Dictionary) -> void:
             remote.apply_snapshot(item)
             remote.health = float(item.get("health",remote.health))
             remote.armor = float(item.get("armor",remote.armor))
+            _apply_authoritative_status_effects(remote,item.get("status_effects",{}))
             remote.visible = remote.health > 0.0
 
 func _on_multiplayer_event(event: Dictionary) -> void:

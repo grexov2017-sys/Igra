@@ -120,6 +120,9 @@ func fire() -> void:
         var armor_mitigation: float = float(target.get_meta("armor_mitigation",0.0))
         var item_damage_bonus := float(item_stats.get("damage_pct",0.0))
         var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus + item_damage_bonus/100.0,armor_mitigation)
+        var match_manager := get_node_or_null("/root/BlackTide/GameManager")
+        if match_manager and match_manager.has_method("get_damage_multiplier"):
+            damage *= float(match_manager.call("get_damage_multiplier"))
         target.call("apply_damage",damage)
         if is_instance_valid(effect_runtime):
             effect_runtime.call("try_apply",target,item_profile)

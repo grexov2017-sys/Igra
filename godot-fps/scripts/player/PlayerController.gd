@@ -96,6 +96,11 @@ func _physics_process(delta: float) -> void:
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery: speed *= 1.0 + float(mastery.get_modifier("run_speed"))
     speed *= 1.0 + gear_effect_speed_bonus + equipment_mobility_bonus
+    var cryo_until := int(get_meta("cryo_slow_until",0))
+    if cryo_until > Time.get_ticks_msec():
+        speed *= 0.65
+    elif cryo_until > 0:
+        set_meta("cryo_slow_until",0)
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()
     velocity.x=move_toward(velocity.x,direction.x*speed,22*delta)
     velocity.z=move_toward(velocity.z,direction.z*speed,22*delta)

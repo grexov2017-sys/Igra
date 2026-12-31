@@ -1,0 +1,104 @@
+extends RefCounted
+class_name BlackTideThemeHelper
+
+const IconAtlas = preload("res://scripts/ui/IconAtlasGenerator.gd")
+const PANEL_COLOR := Color(16.0/255.0, 24.0/255.0, 38.0/255.0, 0.62)
+const CYAN := Color("#25c7d9")
+const AMBER := Color("#f3a544")
+const TEXT := Color("#edf5f7")
+const MUTED := Color("#9bb0bd")
+static var _msdf_font: Font
+
+static func apply_to_screen(root: Node) -> void:
+    if not is_instance_valid(root):
+        return
+    var theme := Theme.new()
+    theme.default_font_size = 16
+    if _font():
+        theme.default_font = _font()
+    root.theme = theme
+    _style_tree(root)
+
+static func _font() -> Font:
+    if _msdf_font:
+        return _msdf_font
+    for path in ["res://assets/fonts/Inter-Medium.msdf", "res://assets/fonts/Roboto-Medium.msdf", "res://assets/fonts/Inter-Medium.ttf"]:
+        if ResourceLoader.exists(path):
+            var candidate := load(path) as FontFile
+            if candidate:
+                if path.ends_with(".msdf"):
+                    candidate.msdf = true
+                _msdf_font = candidate
+                return _msdf_font
+    return null
+
+static func _style_tree(parent: Node) -> void:
+    for child in parent.get_children():
+        if child is PanelContainer or child is Panel:
+            var panel_style := StyleBoxFlat.new()
+            panel_style.bg_color = PANEL_COLOR
+            panel_style.border_color = Color(0.13, 0.55, 0.68, 0.88)
+            panel_style.set_border_width_all(1)
+            panel_style.set_corner_radius_all(18)
+            panel_style.content_margin_left = 14
+            panel_style.content_margin_right = 14
+            panel_style.content_margin_top = 12
+            panel_style.content_margin_bottom = 12
+            child.add_theme_stylebox_override("panel", panel_style)
+        elif child is Button:
+            _style_button(child as Button)
+        elif child is Label:
+            var label := child as Label
+            label.add_theme_color_override("font_color", TEXT)
+            label.add_theme_color_override("font_shadow_color", Color(0.0,0.0,0.0,0.55))
+            label.add_theme_constant_override("shadow_offset_x", 1)
+            label.add_theme_constant_override("shadow_offset_y", 1)
+        elif child is OptionButton:
+            _style_button(child as Button)
+        if child.get_child_count() > 0:
+            _style_tree(child)
+
+static func _style_button(button: Button) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.035,0.075,0.11,0.82)
+    normal.border_color = Color(0.12,0.58,0.72,0.82)
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(18)
+    normal.content_margin_left = 12
+    normal.content_margin_right = 12
+    normal.content_margin_top = 9
+    normal.content_margin_bottom = 9
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.06,0.17,0.22,0.96)
+    hover.border_color = CYAN
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color(0.12,0.16,0.18,0.98)
+    pressed.border_color = AMBER
+    button.add_theme_stylebox_override("normal",normal)
+    button.add_theme_stylebox_override("hover",hover)
+    button.add_theme_stylebox_override("pressed",pressed)
+    button.add_theme_stylebox_override("focus",hover)
+    button.add_theme_color_override("font_color",TEXT)
+    button.add_theme_color_override("font_hover_color",CYAN)
+    button.add_theme_color_override("font_pressed_color",AMBER)
+    button.add_theme_font_size_override("font_size",15)
+    if button.icon == null:
+        var tint := AMBER if button.text.to_lower().contains("куп") or button.text.to_lower().contains("upgrade") else CYAN
+        button.icon = IconAtlas.icon_texture("black_tide_action",tint)
+        button.expand_icon = false
+        button.add_theme_constant_override("h_separation",8)
+
+static func rarity_style(rarity: String) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = PANEL_COLOR
+    var color := Color("#9bb0bd")
+    match rarity.to_lower():
+        "common": color = Color("#9bb0bd")
+        "rare": color = Color("#35a7e8")
+        "epic": color = Color("#a56be8")
+        "legendary": color = Color("#f3a544")
+        "mythic": color = Color("#ed526a")
+    style.border_color = color
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(18)
+    return style

@@ -62,9 +62,14 @@ func fire() -> void:
     ammo-=1
     ammo_changed.emit(ammo,reserve)
     if is_instance_valid(flash): flash.light_energy=4
-    var recoil=create_tween()
-    recoil.tween_property(self,"position:y",-0.035,0.035)
-    recoil.tween_property(self,"position:y",-0.28,0.11)
+    var recoil := create_tween()
+    recoil.set_parallel(true)
+    recoil.tween_property(self,"position:y",-0.20,0.035)
+    recoil.tween_property(self,"position:z",-0.68,0.035)
+    recoil.tween_property(self,"rotation:x",-0.09,0.035)
+    recoil.chain().tween_property(self,"position:y",-0.28,0.12)
+    recoil.parallel().tween_property(self,"position:z",-0.58,0.12)
+    recoil.parallel().tween_property(self,"rotation:x",0.0,0.12)
     var start=camera.global_position
     var item_profile: Dictionary = upgrade_manager.get_profile(weapon_id,"weapon") if is_instance_valid(upgrade_manager) else ItemProgression.profile(weapon_id,"weapon",1)
     var item_stats: Dictionary = item_profile.get("stats",{})
@@ -105,6 +110,12 @@ func fire() -> void:
 func reload() -> void:
     if reloading or ammo==magazine_size or reserve<=0: return
     reloading=true
+    var reload_animation := create_tween()
+    reload_animation.tween_property(self,"position:y",-0.43,0.18)
+    reload_animation.parallel().tween_property(self,"rotation:x",deg_to_rad(-18.0),0.18)
+    reload_animation.tween_interval(0.55)
+    reload_animation.tween_property(self,"position:y",-0.28,0.22)
+    reload_animation.parallel().tween_property(self,"rotation:x",0.0,0.22)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_reload_stage(0)
     var reload_bonus: float = 0.0

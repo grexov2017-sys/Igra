@@ -2,6 +2,7 @@ extends Node3D
 class_name BlackTideTacticalArenaBuilder
 const Catalog = preload("res://scripts/world/MapCatalog.gd")
 const PropKit = preload("res://scripts/world/TacticalPropKit.gd")
+const Interiors = preload("res://scripts/world/InteriorComplexBuilder.gd")
 const THEMES = {
  "wet_industrial":{"ground":Color("#26383d"),"wall":Color("#53636a"),"accent":Color("#e4a344"),"sky":Color("#526a78")},
  "hot_desert":{"ground":Color("#a77a4b"),"wall":Color("#b88d5b"),"accent":Color("#e8c66b"),"sky":Color("#e5a65f")},
@@ -47,6 +48,12 @@ func build(id: String) -> void:
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
     _combat_details(theme)
+    var sector_a := Interiors.new()
+    sector_a.build_sector(Vector3(-37,0,49), "A")
+    add_child(sector_a)
+    var sector_b := Interiors.new()
+    sector_b.build_sector(Vector3(37,0,-49), "B")
+    add_child(sector_b)
 func _environment(theme: Dictionary) -> void:
     var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
     if world == null:

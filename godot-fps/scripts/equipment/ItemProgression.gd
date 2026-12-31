@@ -65,9 +65,9 @@ static func profile(item_id: String, category: String, level: int = 1) -> Dictio
     for key in ["tradeoff_accuracy_pct","tradeoff_defense_pct","tradeoff_mobility_pct"]:
         stats[key] = snappedf(float(stats[key]) * float(rank),0.01)
     if category == "killstreak":
-        stats.damage_pct = maxf(float(stats.damage_pct),0.55+float(posmod(seed,7))*0.1)
-        stats.status_damage = 0.2+float(posmod(seed >> 4,6))*0.05
-        stats.status_duration = 0.25+float(posmod(seed >> 8,5))*0.05
+        stats.damage_pct = (0.55+float(posmod(seed,7))*0.1)*float(rank)
+        stats.status_damage = (0.2+float(posmod(seed >> 4,6))*0.05)*float(rank)
+        stats.status_duration = (0.25+float(posmod(seed >> 8,5))*0.05)*float(rank)
     var effect_kind := "damage_over_time" if category in ["weapon","killstreak"] else str({"precision":"aim_focus","bulwark":"barrier","vitality":"vitality","recovery":"regeneration","status":"damage_over_time","mobility":"adrenaline","hybrid":"tactical_rhythm"}.get(role,"tactical_rhythm"))
     var effect_name := ["Метка цели","Импульс брони","Адреналиновый откат","Регенеративный контур","Термальный ожог","Лёгкий шаг","Тактическая синергия"][posmod(seed >> 7,7)]
     var effect_duration := 3.0 + float(posmod(seed >> 10,7))*0.5 + float(rank)*0.25

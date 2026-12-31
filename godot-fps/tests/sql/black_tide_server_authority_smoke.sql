@@ -94,7 +94,7 @@ BEGIN
   v_player_overlap_move:=public.bt_match_command(v_match_id,gen_random_uuid(),v_next_seq,
     jsonb_build_object('kind','position','player_id',v_ids[1]::text,'position','[-50,2,-35]'::jsonb,'rotation','[0,0,0]'::jsonb));
   IF coalesce((v_player_overlap_move->>'ok')::boolean,true) THEN
-    RAISE EXCEPTION 'Server accepted movement into another player's capsule: %',v_player_overlap_move;
+    RAISE EXCEPTION 'Server accepted movement into another player capsule: %',v_player_overlap_move;
   END IF;
 
   IF EXISTS(SELECT 1 FROM public.black_tide_match_players p WHERE p.match_id=v_match_id

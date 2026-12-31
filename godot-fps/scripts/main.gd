@@ -258,6 +258,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                     player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")))
                 if player.weapon and not lobby.weapons.is_empty():
                     player.weapon.call("equip_catalog_weapon",lobby.weapons[lobby.weapon_index])
+                    player.weapon.call("set_equipment_glove",str(lobby.gloves[lobby.glove_index].get("id","glove_01")))
             _load_map(lobby.selected_map_id)
             _spawn_trees()
             _spawn_battle_entities()

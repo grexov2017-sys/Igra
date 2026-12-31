@@ -42,7 +42,7 @@ func _run() -> void:
     var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
     var skinned_mesh := operator.find_child("DeformingOperatorMesh", true, false) as MeshInstance3D
     var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0) if skinned_mesh and skinned_mesh.mesh else []
-    if skeleton == null or skeleton.get_bone_count() < 18 or skinned_mesh == null or mesh_arrays.is_empty() or (mesh_arrays[Mesh.ARRAY_BONES] as PackedInt32Array).is_empty() or (mesh_arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).is_empty():
+    if skeleton == null or skeleton.get_bone_count() < 18 or skinned_mesh == null or mesh_arrays.is_empty() or mesh_arrays[Mesh.ARRAY_BONES].is_empty() or mesh_arrays[Mesh.ARRAY_WEIGHTS].is_empty():
         push_error("Operator weighted skin mesh / skeleton data is incomplete")
         quit(1)
         return

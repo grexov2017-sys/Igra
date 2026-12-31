@@ -412,3 +412,16 @@ func _load_friend_inbox(clans: Node) -> void:
         row.add_child(decline)
     if invites.is_empty():
         _label("Новых приглашений нет.",13)
+
+func _load_clan_history(clans: Node) -> void:
+    var messages: Array[Dictionary] = await clans.fetch_clan_messages()
+    _refresh()
+    _section("ИСТОРИЯ КЛАНОВОГО ЧАТА")
+    for message in messages:
+        _label("%s: %s" % [str(message.get("user_id","")).left(8),str(message.get("body",""))],14)
+    if messages.is_empty():
+        _label("Сообщений пока нет.")
+
+func _on_clan_message(message: Dictionary) -> void:
+    if visible and active_page == "friends" and is_instance_valid(body):
+        _label("%s: %s" % [str(message.get("user_id","")).left(8),str(message.get("body",""))],14)

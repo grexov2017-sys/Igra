@@ -39,12 +39,12 @@ The previous direct-Postgres Cron loop and the 20-job staggered experiment are s
 The live Supabase SQL harness at `godot-fps/tests/sql/black_tide_ten_player_concurrency.sql` was executed while the managed Edge Function worker was ticking an active match:
 
 - 10 distinct authenticated test users joined one isolated match.
-- 10 independent scheduled sessions issued 80 authoritative match RPC commands.
-- 80 successful sessions; 0 failed sessions.
-- Average server-side command duration: 61.75 ms.
-- P95: 143.04 ms; maximum: 183.85 ms.
-- The active match advanced 195 simulation ticks over 10.07 seconds: 19.36 Hz.
-- Worker heartbeat age at test completion: 96.15 ms.
+- 10 independent scheduled sessions issued 180 authoritative match RPC commands over 20.10 seconds.
+- 180 successful sessions; 0 failed sessions.
+- Average server-side command duration: 37.89 ms.
+- P95: 105.84 ms; maximum: 201.24 ms.
+- The active match advanced 392 simulation ticks over 20.10 seconds: 19.50 Hz.
+- Worker heartbeat age at test completion: 102.88 ms.
 - All temporary users, match rows, command rows, and load-test Cron jobs were removed.
 - Result: passed.
 

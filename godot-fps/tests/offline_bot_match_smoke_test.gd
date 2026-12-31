@@ -37,6 +37,11 @@ func _run() -> void:
         push_error("Offline Capture bots must contest and hold the control zone")
         quit(1)
         return
+    var online_bot_guard := 'bool(network_manager.get("connected")) and bool(network_manager.get("joined"))'
+    if bot_source.split(online_bot_guard).size() - 1 < 2:
+        push_error("Offline bot objectives must not override authoritative online match state")
+        quit(1)
+        return
     if not main_source.contains('round_finished.connect(_on_demolition_round_finished)') or not main_source.contains('func _on_demolition_round_finished(_winner: String, _rounds_a: int, _rounds_b: int) -> void:'):
         push_error("Offline Demolition must restore eliminated bots between rounds")
         quit(1)

@@ -19,6 +19,8 @@ func add_match_xp(amount: int) -> void:
 func level() -> int:
     return mini(50,1+int(xp/1000))
 func unlock_premium(_sku: String = "season01_pass") -> bool:
+    if _has_authenticated_cloud_session():
+        return false
     const PREMIUM_PRICE_GOLD := 300
     if premium or store == null or store.gold < PREMIUM_PRICE_GOLD: return false
     store.gold -= PREMIUM_PRICE_GOLD
@@ -27,6 +29,8 @@ func unlock_premium(_sku: String = "season01_pass") -> bool:
     _save_pass()
     return true
 func claim(level_id: int, premium_track: bool = false) -> Dictionary:
+    if _has_authenticated_cloud_session():
+        return {"ok":false,"reason":"server_reward_claim_required"}
     if level_id < 1 or level_id > level() or (premium_track and not premium):
         return {"ok":false}
     var key := level_id*10+(1 if premium_track else 0)
@@ -109,3 +113,7 @@ func _save_pass() -> void:
     config.set_value("pass", "premium", premium)
     config.set_value("pass", "claimed", claimed)
     config.save(SAVE_PATH)
+
+func _has_authenticated_cloud_session() -> bool:
+    var state := get_node_or_null("/root/BlackTideGameState")
+    return state != null and not str(state.get("cloud_token")).is_empty()

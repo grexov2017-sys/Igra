@@ -14,6 +14,8 @@ var mobile_brake=false
 var mobile_horn=false
 var vehicle_hp := 500.0
 var vehicle_destroyed := false
+var _impact_cooldown := 0.0
+var _engine_fire: Node3D
 func _ready() -> void:
     mass=1250.0 if vehicle_type=="suv" else 360.0
     var spring=SpringArm3D.new()
@@ -27,6 +29,9 @@ func _ready() -> void:
     _build_body()
     _build_wheels()
     MeshGen.decorate_vehicle(self,vehicle_type)
+    contact_monitor = true
+    max_contacts_reported = 16
+    body_entered.connect(_on_collision_body_entered)
     _build_damageable_parts()
 func _build_body() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
@@ -129,6 +134,7 @@ func set_mobile_controls(gas: float,steer: float,braking: bool,horn: bool) -> vo
     mobile_brake=braking
     mobile_horn=horn
 func _physics_process(_delta: float) -> void:
+    _impact_cooldown = maxf(0.0, _impact_cooldown - _delta)
     if not is_instance_valid(occupant):
         engine_force=0
         brake=8
@@ -201,16 +207,66 @@ func _add_vehicle_part(label: String, at: Vector3, dimensions: Vector3, hp: floa
     part.add_child(collision)
     add_child(part)
 
+func _on_collision_body_entered(body: Node) -> void:
+    if vehicle_destroyed or _impact_cooldown > 0.0 or speed_kmh <= 15.0:
+        return
+    if not body is Node3D or body == occupant or body == driver_visual:
+        return
+    var target := body as Node3D
+    var momentum := mass * linear_velocity.length()
+    var impact_point := target.global_position
+    var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
+    var handled := false
+    if is_instance_valid(destructibles) and destructibles.has_method("apply_impact"):
+        handled = bool(destructibles.call("apply_impact", target, momentum, impact_point, "vehicle"))
+    if not handled and target.has_method("apply_damage"):
+        target.call("apply_damage", clampf(momentum * 0.025, 8.0, 180.0))
+        handled = true
+    if handled:
+        _impact_cooldown = 0.45
+        apply_damage(clampf(momentum * 0.018, 18.0, 115.0))
+        var fx := get_node_or_null("/root/BlackTide/CombatFX")
+        if fx and fx.has_method("spawn_impact"):
+            fx.call("spawn_impact", impact_point, (global_position - impact_point).normalized(), "metal")
+
+func _start_engine_fire() -> void:
+    if is_instance_valid(_engine_fire):
+        return
+    _engine_fire = Node3D.new()
+    _engine_fire.name = "EngineFireAndSmoke"
+    _engine_fire.position = Vector3(0,0.9,-1.45)
+    add_child(_engine_fire)
+    var flame := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
+    mesh.radius = 0.24
+    mesh.height = 0.6
+    flame.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(1.0,0.32,0.04,0.82)
+    material.emission_enabled = true
+    material.emission = Color(1.0,0.18,0.015)
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    flame.material_override = material
+    _engine_fire.add_child(flame)
+    var light := OmniLight3D.new()
+    light.light_color = Color(1.0,0.28,0.04)
+    light.light_energy = 2.4
+    light.omni_range = 5.0
+    _engine_fire.add_child(light)
+
 func apply_damage(amount: float) -> void:
     if vehicle_destroyed:
         return
     vehicle_hp = maxf(0.0, vehicle_hp - maxf(0.0, amount))
+    if vehicle_hp <= 150.0:
+        _start_engine_fire()
     if vehicle_hp > 0.0:
         return
     vehicle_destroyed = true
     var fx := get_node_or_null("/root/BlackTide/CombatFX")
     if fx and fx.has_method("spawn_destruction"):
         fx.call("spawn_destruction", global_position + Vector3.UP, Vector3(2.2,1.4,4.6))
+    var fire_at := global_position
     var destructibles := get_node_or_null("/root/BlackTide/DestructibleSystem")
     if destructibles and destructibles.has_method("blast"):
         destructibles.call("blast", global_position, 6.0, 85.0)

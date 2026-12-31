@@ -365,8 +365,11 @@ func _store_page() -> void:
         gold_button.pressed.connect(func(): _buy_gold(store,str(pack[0]),gold_button))
         body.add_child(gold_button)
     _section("КЕЙСЫ")
-    for item in [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]]:
+    var case_rarities := ["Обычное","Редкое","Эпическое","Легендарное","Мифическое"]
+    for case_index in range(5):
+        var item: Array = [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]][case_index]
         var case_button := Button.new()
+        ThemeHelper.apply_rarity_card(case_button, case_rarities[case_index])
         case_button.text = "%s  •  %d CREDITS" % [str(item[0]), int(item[1])]
         case_button.pressed.connect(_open_case.bind(store, int(item[1]), case_button, str(item[0])))
         body.add_child(case_button)

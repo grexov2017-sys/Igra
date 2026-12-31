@@ -326,24 +326,29 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             hud.visible = true
             hud._open_arsenal()
             ArtDirectionScript.style_ui(hud)
+            ArtDirectionScript.style_ui(hud)
         "mastery":
             get_node("Lobby3D").visible = false
             hud.visible = true
             hud._open_mastery()
+            ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "glory":
             get_node("Lobby3D").visible = false
             hud.visible = true
             hud._open_glory()
             ArtDirectionScript.style_ui(hud)
+            ArtDirectionScript.style_ui(hud)
         "settings":
             get_node("Lobby3D").visible = false
             hud.visible = true
             hud._open_settings()
             ArtDirectionScript.style_ui(hud)
+            ArtDirectionScript.style_ui(hud)
         "series":
             hud.visible = true
             hud._open_killstreaks()
+            ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "upgrades":
             get_node("Lobby3D").visible = false
@@ -351,6 +356,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             var upgrade_menu = upgrade_menu_script.new()
             upgrade_menu.name = "ItemUpgradeMenu"
             add_child(upgrade_menu)
+            ArtDirectionScript.style_ui(upgrade_menu)
             ArtDirectionScript.style_ui(upgrade_menu)
             upgrade_menu.tree_exited.connect(func():
                 if is_instance_valid(get_node_or_null("Lobby3D")):
@@ -362,6 +368,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                 meta_menu.name = "ProfileAndOperationsMenu"
                 add_child(meta_menu)
             meta_menu.open_page("equipment" if section == "equipment" else ("store" if section == "store" else section))
+            ArtDirectionScript.style_ui(meta_menu)
             ArtDirectionScript.style_ui(meta_menu)
         "battlepass":
             var battle_pass_menu := get_node_or_null("BattlePassMenu")

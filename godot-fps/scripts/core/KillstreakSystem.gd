@@ -1,4 +1,5 @@
 extends Node3D
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 class_name BlackTideKillstreakSystem
 signal streak_changed(kills: int, available: Array[String])
 signal streak_activated(kind: String, message: String)
@@ -25,9 +26,13 @@ var bonus_unlocks: Dictionary = {}
 var uav_node: Node3D
 var owner_player: Node3D
 var uav_clock: float = 0.0
+var upgrade_manager: Node
+var active_streak_profile: Dictionary = {}
+var streak_damage_multiplier := 1.0
 
 func _ready() -> void:
     rng.randomize()
+    upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     set_process(true)
 
 func _process(delta: float) -> void:
@@ -84,6 +89,9 @@ func activate(kind: String, operator: Node3D) -> bool:
     if definition.is_empty() or (kills < int(definition["kills"]) and not bonus_unlocks.has(kind)) or used.has(kind):
         return false
     owner_player = operator
+    active_streak_profile = get_streak_profile(kind)
+    var streak_stats: Dictionary = active_streak_profile.get("stats",{})
+    streak_damage_multiplier = 1.0 + clampf(float(streak_stats.get("damage_pct",0.0))/100.0,0.0,0.5)
     _play_streak_audio(kind)
     used[kind] = true
     bonus_unlocks.erase(kind)
@@ -266,7 +274,7 @@ func _run_turret(turret: Node3D, head: Node3D, ammo: Dictionary) -> void:
         var target: Node3D = _nearest_bot(turret.global_position,35.0)
         if target:
             head.look_at(target.global_position + Vector3.UP,Vector3.UP)
-            target.call("apply_damage",18.0)
+            target.call("apply_damage",18.0*streak_damage_multiplier)
             ammo.count = int(ammo.count)-1
             _effect_node(turret,head.global_position + Vector3(0,0,-0.7),Color(1.0,0.55,0.15),0.15)
         await get_tree().create_timer(0.24).timeout
@@ -337,7 +345,7 @@ func _run_cerberus(robot: Node3D) -> void:
         var target: Node3D = _nearest_bot(robot.global_position,30.0)
         if target:
             robot.look_at(target.global_position,Vector3.UP)
-            target.call("apply_damage",20.0)
+            target.call("apply_damage",20.0*streak_damage_multiplier)
         await get_tree().create_timer(1.0).timeout
         remaining -= 1.0
     if is_instance_valid(robot): robot.queue_free()
@@ -374,7 +382,7 @@ func _run_shark(helicopter: Node3D, rotor: Node3D) -> void:
         rotor.rotate_y(1.8)
         var target: Node3D = _nearest_bot(helicopter.global_position,55.0)
         if target:
-            target.call("apply_damage",12.0)
+            target.call("apply_damage",12.0*streak_damage_multiplier)
         await get_tree().create_timer(1.0).timeout
         remaining -= 1.0
     if is_instance_valid(helicopter): helicopter.queue_free()
@@ -427,7 +435,10 @@ func _activate_apogee() -> void:
 func _damage_radius(center: Vector3, radius: float, damage: float) -> void:
     for bot in _bots():
         if bot.global_position.distance_to(center) <= radius:
-            bot.call("apply_damage",damage)
+            bot.call("apply_damage",damage*streak_damage_multiplier)
+            var effects := get_node_or_null("/root/BlackTide/ItemEffectRuntime")
+            if effects and not active_streak_profile.is_empty():
+                effects.call("try_apply",bot,active_streak_profile)
 
 func _nearest_bot(center: Vector3, radius: float) -> Node3D:
     var selected: Node3D
@@ -454,3 +465,15 @@ func _play_streak_audio(kind: String) -> void:
     if audio and audio.has_method("play_ui_tone"):
         var frequencies: Dictionary = {"uav":620.0,"care_package":330.0,"counter_uav":180.0,"sentry":760.0,"fpv":920.0,"mortar":110.0,"cerberus":260.0,"shark":145.0,"juggernaut":480.0,"apogee":70.0}
         audio.call("play_ui_tone",float(frequencies.get(kind,760.0)),0.32)
+
+func get_streak_profile(kind: String) -> Dictionary:
+    if is_instance_valid(upgrade_manager):
+        return upgrade_manager.call("get_profile",kind,"killstreak")
+    return ItemProgression.profile(kind,"killstreak",1)
+
+func upgrade_streak(kind: String) -> Dictionary:
+    if not is_instance_valid(upgrade_manager):
+        upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    if not is_instance_valid(upgrade_manager):
+        return {"ok":false,"reason":"upgrade_manager_unavailable"}
+    return upgrade_manager.call("upgrade",kind,"killstreak")

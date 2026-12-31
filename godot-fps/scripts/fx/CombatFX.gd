@@ -9,6 +9,8 @@ var _impact_marks: Array[Node3D] = []
 var _max_impact_marks := 64
 var _live_casings := 0
 var _max_live_casings := 28
+var _live_destruction_shards := 0
+var _max_live_destruction_shards := 36
 
 func _ready() -> void:
     _rng.randomize()
@@ -63,7 +65,11 @@ func spawn_muzzle(position: Vector3, forward: Vector3 = Vector3.FORWARD) -> void
 
 func spawn_destruction(position: Vector3, dimensions: Vector3, material: Material = null) -> void:
     var debris_material := material if material != null else _dust_material
-    for index in range(9):
+    var budget := clampf(float(get_meta("particle_budget", 1.0)), 0.2, 1.0)
+    var requested := maxi(1, int(round(9.0 * budget)))
+    var available := maxi(0, _max_live_destruction_shards - _live_destruction_shards)
+    var shard_count := mini(requested, available)
+    for index in range(shard_count):
         var shard := MeshInstance3D.new()
         var mesh := BoxMesh.new()
         mesh.size = Vector3(_rng.randf_range(0.07, 0.2), _rng.randf_range(0.06, 0.18), _rng.randf_range(0.07, 0.22))
@@ -71,13 +77,19 @@ func spawn_destruction(position: Vector3, dimensions: Vector3, material: Materia
         shard.material_override = debris_material
         shard.position = position + Vector3(_rng.randf_range(-dimensions.x * 0.3, dimensions.x * 0.3), _rng.randf_range(0.0, dimensions.y * 0.5), _rng.randf_range(-dimensions.z * 0.3, dimensions.z * 0.3))
         add_child(shard)
+        _live_destruction_shards += 1
         var target := shard.position + Vector3(_rng.randf_range(-1.4, 1.4), _rng.randf_range(0.15, 1.8), _rng.randf_range(-1.4, 1.4))
         var tween := create_tween()
         tween.tween_property(shard, "position", target, _rng.randf_range(0.28, 0.55)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
         tween.parallel().tween_property(shard, "rotation", Vector3(_rng.randf_range(-3,3), _rng.randf_range(-3,3), _rng.randf_range(-3,3)), 0.5)
         tween.tween_property(shard, "scale", Vector3.ZERO, 0.35)
-        tween.tween_callback(shard.queue_free)
-    spawn_dust(position, maxf(dimensions.length() * 0.18, 0.8))
+        tween.tween_callback(func():
+            if is_instance_valid(shard):
+                shard.queue_free()
+            _live_destruction_shards = maxi(0, _live_destruction_shards - 1)
+        )
+    if shard_count > 0:
+        spawn_dust(position, maxf(dimensions.length() * 0.18, 0.8))
     _play_impact_sound("debris")
 
 func _particle_burst(amount: int, lifetime: float, speed: float, material: Material) -> GPUParticles3D:

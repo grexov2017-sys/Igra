@@ -3,6 +3,7 @@ var current_map_root: Node3D
 var raid_system: Node3D
 var multiplayer_client: Node
 var meta_menu: CanvasLayer
+var training_range: Node3D
 var match_kills := 0
 var remote_players: Dictionary = {}
 var remote_grenades: Dictionary = {}
@@ -45,6 +46,7 @@ const PerformanceGuardScript=preload("res://scripts/core/MobilePerformanceGuard.
 const DestructibleScript=preload("res://scripts/world/DestructibleSystem.gd")
 const ArtDirectionScript=preload("res://scripts/core/ArtDirection.gd")
 const InteriorBuilder=preload("res://scripts/world/InteriorComplexBuilder.gd")
+const TrainingRangeScript=preload("res://scripts/core/TrainingRangeSystem.gd")
 func _ready() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
@@ -67,6 +69,9 @@ func _ready() -> void:
     var destructibles := DestructibleScript.new()
     destructibles.name = "DestructibleSystem"
     add_child(destructibles)
+    training_range = TrainingRangeScript.new()
+    training_range.name = "TrainingRangeSystem"
+    add_child(training_range)
     var cloud_auth_script = preload("res://scripts/store/SupabaseAuthProvider.gd")
     var cloud_auth = cloud_auth_script.new()
     cloud_auth.configure("https://imlhbhmnmitryhonbqhl.supabase.co","sb_publishable_-4FXIAd8SY_3Ru_AIQlstA_rjyf_Psz")
@@ -152,6 +157,7 @@ func _ready() -> void:
     blueprints.attach_weapon_charm(player.weapon)
     get_node("GameManager").round_finished.connect(func(_winner,_a,_b): killcam.play_best_moment(player))
     get_node("GameManager").match_finished.connect(_on_match_finished.bind(player))
+    player.weapon.kill_confirmed.connect(training_range._on_kill_confirmed)
     player.weapon.kill_confirmed.connect(func(_target, hitbox: String):
         streak_system.register_kill()
         killcam.record_elimination(player,str(_target))
@@ -371,6 +377,10 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                     if is_instance_valid(multiplayer_client):
                         multiplayer_client.call("publish","loadout",{"weapon_id":str(selected_weapon.get("id","BT-AR01")),"skin_id":str(selected_weapon.get("skin_id",""))})
             _load_map(lobby.selected_map_id)
+            if lobby.selected_mode == "training":
+                training_range.start_drill(player.weapon)
+            else:
+                training_range.stop_drill()
             _spawn_trees()
             _spawn_battle_entities()
             get_node("Lobby3D").visible = false

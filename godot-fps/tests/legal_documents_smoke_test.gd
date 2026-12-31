@@ -31,7 +31,15 @@ func _run() -> void:
         "НАПИСАТЬ В ПОДДЕРЖКУ",
         "grexov2017@gmail.com",
         "res://legal/PRIVACY_POLICY_RU.txt",
-        "res://legal/BLACK_TIDE_LICENSE_RU.txt"
+        "res://legal/BLACK_TIDE_LICENSE_RU.txt",
+        "func _delete_local_account_data()",
+        "user://black_tide_profile.cfg",
+        "user://black_tide_progression.json",
+        "user://black_tide_season01_events.cfg",
+        "user://black_tide_battlepass.cfg",
+        "user://supabase_session.cfg",
+        "clear_cloud_session",
+        "Серверная учётная запись и облачные данные сохранены"
     ]
     for expected in required_settings_text:
         if not settings_source.contains(expected):

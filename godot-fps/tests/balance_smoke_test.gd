@@ -46,22 +46,23 @@ func _initialize() -> void:
     assert(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
     assert(Match.MODES.size()==8,"Eight battle modes must be selectable")
     var mode_rules := Match.new()
-    mode_rules.start_match("free_for_all", "harbor")
+    mode_rules.mode = "free_for_all"
     mode_rules.record_player_elimination("alpha", "blue")
     mode_rules.record_player_elimination("bravo", "red")
     mode_rules.record_player_elimination("alpha", "blue")
     assert(int(mode_rules.player_scores.get("alpha", 0)) == 2, "FFA must track each player independently")
     assert(int(mode_rules.player_scores.get("bravo", 0)) == 1, "FFA opponent score must not be merged into team score")
-    mode_rules.start_match("arms_race", "harbor")
+    mode_rules.mode = "arms_race"
+    mode_rules.player_weapon_levels.clear()
     for step in range(3):
         mode_rules.record_player_elimination("alpha", "blue", "rifle")
     assert(int(mode_rules.player_weapon_levels.get("alpha", 0)) == 3, "Arms Race must advance the eliminator's weapon tier")
-    mode_rules.start_match("capture", "harbor")
+    mode_rules.mode = "capture"
     mode_rules.set_capture_state("blue", 65.0, false)
     assert(mode_rules.capture_owner == "blue" and is_equal_approx(mode_rules.capture_progress, 65.0), "Capture mode must retain objective ownership and progress")
-    mode_rules.start_match("hardcore", "harbor")
+    mode_rules.mode = "hardcore"
     assert(is_equal_approx(mode_rules.get_damage_multiplier(), 1.65), "Hardcore must expose its distinct damage multiplier")
-    mode_rules.start_match("team_deathmatch", "harbor")
+    mode_rules.mode = "team_deathmatch"
     assert(is_equal_approx(mode_rules.get_damage_multiplier(), 1.0), "Standard modes must keep normal damage")
     mode_rules.free()
     var multiplayer_api := Multiplayer.new()

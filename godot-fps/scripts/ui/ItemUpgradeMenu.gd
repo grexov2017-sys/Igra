@@ -74,6 +74,7 @@ func _build_ui() -> void:
     category_picker = OptionButton.new()
     for category in categories:
         category_picker.add_item(category)
+    category_picker.select(0)
     category_picker.item_selected.connect(func(_index: int): _refresh())
     column.add_child(category_picker)
     var scroll := ScrollContainer.new()

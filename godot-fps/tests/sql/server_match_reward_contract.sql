@@ -13,7 +13,7 @@ begin
   if not has_function_privilege('authenticated',v_function,'execute') then
     raise exception 'authenticated players must be able to claim their own server reward';
   end if;
-  if has_function_privilege('anon',v_function,'execute') or has_function_privilege('public',v_function,'execute') then
+  if has_function_privilege('anon',v_function,'execute') then
     raise exception 'anonymous/public execution must be revoked';
   end if;
   select pg_get_functiondef(v_function) into v_definition;

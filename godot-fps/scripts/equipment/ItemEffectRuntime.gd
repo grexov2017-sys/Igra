@@ -30,8 +30,6 @@ func _run_effect(target: Node3D, effect_id: String, duration: float, ticks: int,
         await get_tree().create_timer(minf(interval,duration-float(index)*interval)).timeout
         if not is_instance_valid(target):
             return
-        if bool(target.get("alive")) == false and target.get("alive") != null:
-            break
         if target.has_method("apply_damage"):
             target.call("apply_damage",tick_damage)
     if is_instance_valid(target):

@@ -58,7 +58,10 @@ func invite_member(uid: String) -> bool:
 func add_cups(uid: String, amount: int) -> void:
     if clan.is_empty():
         return
-    if not cloud_token.is_empty() and not str(clan.get("id","")).is_empty():
+    if not cloud_token.is_empty():
+        if str(clan.get("id","")).is_empty():
+            cloud_error.emit("Cloud clan identity is missing; local cup awards are disabled.")
+            return
         _refresh_clan_cloud()
         return
     clan.cups = int(clan.cups) + maxi(0,amount)

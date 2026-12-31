@@ -27,6 +27,7 @@ create table if not exists public.black_tide_match_players (
  weapon_id text not null default 'BT-AR01',
  skin_id text not null default '',
  position jsonb not null default '[0,0,0]'::jsonb,
+ position_initialized boolean not null default false,
  rotation jsonb not null default '[0,0,0]'::jsonb,
  animation text not null default 'idle',
  health numeric not null default 100 check(health between 0 and 100),
@@ -247,8 +248,8 @@ begin
    v_pos:=v_source.position; v_target_pos:=p_event->'position';
    v_dist:=sqrt(power((v_pos->>0)::numeric-(v_target_pos->>0)::numeric,2)+power((v_pos->>1)::numeric-(v_target_pos->>1)::numeric,2)+power((v_pos->>2)::numeric-(v_target_pos->>2)::numeric,2));
    v_elapsed:=greatest(0.1,extract(epoch from (v_now-v_source.last_event_at)));
-   if v_dist>12.0*v_elapsed+1.5 then raise exception 'movement_speed_exceeded'; end if;
-   update public.black_tide_match_players set position=p_event->'position',rotation=p_event->'rotation',animation=left(coalesce(p_event->>'animation','idle'),24),last_event_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
+   if v_source.position_initialized and v_dist>12.0*v_elapsed+1.5 then raise exception 'movement_speed_exceeded'; end if;
+   update public.black_tide_match_players set position=p_event->'position',position_initialized=true,rotation=p_event->'rotation',animation=left(coalesce(p_event->>'animation','idle'),24),last_event_at=v_now where match_id=p_match_id and user_id=v_source.user_id;
  elsif v_kind='loadout' then
    update public.black_tide_match_players set weapon_id=left(coalesce(p_event->>'weapon_id','BT-AR01'),48),skin_id=left(coalesce(p_event->>'skin_id',''),64) where match_id=p_match_id and user_id=(p_event->>'player_id')::uuid;
  elsif v_kind='shot' then

@@ -1,6 +1,6 @@
 extends Node3D
-const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 class_name BlackTideGrenadeArsenal
+const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
 signal detonation(kind: String, position: Vector3)
 const TYPES := ["M67-T","V40","Flashbang","Thermite","Cryo","M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","C4","Claymore"]
 var planted_charges: Array[Node3D] = []

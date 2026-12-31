@@ -12,6 +12,7 @@ const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const RigBuilder = preload("res://scripts/player/CharacterRigBuilder.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const GearFactory = preload("res://scripts/equipment/GearMeshFactory.gd")
+const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 
 func _initialize() -> void:
     var head_damage: float = Combat.calculate_damage(100.0,"head",0.0,35.0,150.0,1.0,0.0,0.0)
@@ -35,10 +36,14 @@ func _initialize() -> void:
     assert(MasteryMenu != null and MetaScreens != null,"Meta UI screens must load")
     assert(GearCatalog.masks().size()==50,"Fifty mask models must be catalogued")
     assert(GearCatalog.gloves().size()==20,"Twenty glove models must be catalogued")
+    assert(OutfitCatalog.all().size()==3,"Three seasonal and business outfits must be available")
     var rig: Node3D = RigBuilder.build_operator()
     var skeleton := rig.get_node_or_null("OperatorSkeleton") as Skeleton3D
     assert(skeleton != null and skeleton.get_bone_count() >= 18,"Operator must have an articulated 18-bone Skeleton3D")
     assert(rig.get_node_or_null("OperatorRigAnimator") != null,"Operator must include procedural locomotion animation")
+    for outfit in OutfitCatalog.all():
+        RigBuilder.apply_costume(skeleton,str(outfit.id))
+        assert(str(skeleton.get_meta("equipped_costume",""))==str(outfit.id),"Every outfit must attach to the operator skeleton")
     var mask_model: Node3D = GearFactory.create_mask(GearCatalog.masks()[0])
     var glove_model: Node3D = GearFactory.create_gloves(GearCatalog.gloves()[0])
     assert(mask_model.get_child_count() >= 5,"Mask model must include shell, visor, filters and details")

@@ -49,6 +49,8 @@ func setup(target_skeleton: Skeleton3D) -> bool:
             "twist_span": float(profile.twist)
         })
         physical.set_meta("anatomical_joint_profile", profile.duplicate(true))
+        physical.set_meta("angular_limit_upper", Vector3(float(profile.swing),float(profile.twist),float(profile.twist)))
+        physical.set_meta("angular_limit_lower", Vector3(-float(profile.swing),-float(profile.twist),-float(profile.twist)))
         simulator.add_child(physical)
         physical_bones.append(physical)
     return not physical_bones.is_empty()

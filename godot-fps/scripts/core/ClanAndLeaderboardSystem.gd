@@ -188,8 +188,10 @@ func fetch_clan_messages() -> Array[Dictionary]:
     return result
 
 func invite_to_squad(multiplayer_node: Node, target_player_id: String) -> void:
-    if is_instance_valid(multiplayer_node) and multiplayer_node.has_method("publish"):
-        multiplayer_node.call("publish","squad_invite",{"target_player_id":target_player_id})
+    if not is_instance_valid(multiplayer_node):
+        return
+    var room_code_value := str(multiplayer_node.get("room_code"))
+    await invite_to_squad_cloud(target_player_id,room_code_value)
 
 func _join_clan_realtime() -> void:
     if clan_socket.get_ready_state() != WebSocketPeer.STATE_OPEN or clan_topic.is_empty():
@@ -197,3 +199,38 @@ func _join_clan_realtime() -> void:
     var packet := {"topic":clan_topic,"event":"phx_join","payload":{"config":{"private":true,"broadcast":{"self":true},"presence":{"key":cloud_user_id}},"access_token":cloud_token},"ref":"1"}
     clan_socket.send_text(JSON.stringify(packet))
     clan_channel_connected = true
+
+func fetch_friends_cloud() -> Array[Dictionary]:
+    if cloud_user_id.is_empty():
+        return []
+    var filter := "or=(requester_id.eq."+cloud_user_id+",addressee_id.eq."+cloud_user_id+")"
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_friends?select=requester_id,addressee_id,status,created_at&"+filter+"&order=created_at.desc")
+    var result: Array[Dictionary] = []
+    if rows is Array:
+        for row in rows:
+            if row is Dictionary:
+                result.append(row)
+    return result
+
+func respond_friend_cloud(requester_id: String, accept: bool) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_respond_friend",HTTPClient.METHOD_POST,{"p_requester_id":requester_id,"p_accept":accept})
+    return result != null and bool(result)
+
+func invite_to_squad_cloud(target_player_id: String, room_code_value: String) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_invite_friend",HTTPClient.METHOD_POST,{"p_player_id":target_player_id,"p_room_code":room_code_value})
+    return result != null and not str(result).is_empty()
+
+func fetch_squad_invites_cloud() -> Array[Dictionary]:
+    if cloud_user_id.is_empty():
+        return []
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_squad_invites?select=id,inviter_id,room_code,status,created_at&invitee_id=eq."+cloud_user_id.uri_encode()+"&status=eq.pending&order=created_at.desc")
+    var result: Array[Dictionary] = []
+    if rows is Array:
+        for row in rows:
+            if row is Dictionary:
+                result.append(row)
+    return result
+
+func respond_squad_invite_cloud(invite_id: String, accept: bool) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_respond_squad_invite",HTTPClient.METHOD_POST,{"p_invite_id":invite_id,"p_accept":accept})
+    return result != null and bool(result)

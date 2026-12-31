@@ -149,6 +149,16 @@ jobs:
             echo "Godot script import reported errors"
             exit 1
           fi
+      - name: Run multiplayer reconnect and offline command queue regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/multiplayer_protocol_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-multiplayer-protocol-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-multiplayer-protocol-test.log"; then
+            echo "BLACK TIDE multiplayer protocol test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE MULTIPLAYER QUEUE RECONNECT TESTS PASSED" "$RUNNER_TEMP/godot-multiplayer-protocol-test.log"
       - name: Run generated GLB and attachment socket regression tests
         shell: bash
         run: |

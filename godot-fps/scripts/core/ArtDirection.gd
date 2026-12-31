@@ -66,3 +66,15 @@ static func style_ui(root: Node) -> void:
             panel_style.set_corner_radius_all(12)
             child.add_theme_stylebox_override("panel", panel_style)
         style_ui(child)
+
+static func shader_material(base: Color, metal: float = 0.45, rough: float = 0.55) -> ShaderMaterial:
+    var shader := load("res://shaders/black_tide_pbr.gdshader") as Shader
+    var result := ShaderMaterial.new()
+    result.shader = shader
+    result.set_shader_parameter("base_color", base)
+    result.set_shader_parameter("metallic", metal)
+    result.set_shader_parameter("roughness", rough)
+    result.set_shader_parameter("rim_color", CYAN)
+    result.set_shader_parameter("rim_strength", 0.42)
+    result.set_shader_parameter("anisotropy_strength", 0.55 if metal > 0.6 else 0.12)
+    return result

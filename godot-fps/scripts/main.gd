@@ -266,8 +266,11 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                 if not lobby.masks.is_empty() and not lobby.gloves.is_empty() and not lobby.outfits.is_empty() and not lobby.vests.is_empty():
                     player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")),str(lobby.vests[lobby.vest_index].get("id","vest_01")))
                 if player.weapon and not lobby.weapons.is_empty():
-                    player.weapon.call("equip_catalog_weapon",lobby.weapons[lobby.weapon_index])
+                    var selected_weapon: Dictionary = lobby.weapons[lobby.weapon_index]
+                    player.weapon.call("equip_catalog_weapon",selected_weapon)
                     player.weapon.call("set_equipment_glove",str(lobby.gloves[lobby.glove_index].get("id","glove_01")))
+                    if is_instance_valid(multiplayer_client):
+                        multiplayer_client.call("publish","loadout",{"weapon_id":str(selected_weapon.get("id","BT-AR01")),"skin_id":str(selected_weapon.get("skin_id",""))})
             _load_map(lobby.selected_map_id)
             _spawn_trees()
             _spawn_battle_entities()

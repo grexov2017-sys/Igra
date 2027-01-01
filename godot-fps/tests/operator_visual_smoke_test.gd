@@ -1,0 +1,48 @@
+extends SceneTree
+
+const Detail = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
+
+var failures := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _check(condition: bool, message: String) -> void:
+    if not condition:
+        failures += 1
+        push_error("BLACK TIDE OPERATOR VISUAL CHECK FAILED: " + message)
+
+func _count_meshes(node: Node) -> int:
+    var count := 1 if node is MeshInstance3D and (node as MeshInstance3D).mesh != null else 0
+    for child in node.get_children():
+        count += _count_meshes(child)
+    return count
+
+func _run() -> void:
+    var operator := Detail.make_operator()
+    root.add_child(operator)
+    var mesh_count := _count_meshes(operator)
+    _check(mesh_count >= 35, "Operator must have layered silhouette, armor, pouches, backpack, boots and accessories")
+    for required in ["operator_fabric", "operator_armor", "operator_helmet", "operator_webbing", "operator_hard_polymer"]:
+        _check(Detail.material_cache.has(required), "Missing authored operator PBR material: " + required)
+        if Detail.material_cache.has(required):
+            var material := Detail.material_cache[required] as StandardMaterial3D
+            _check(material != null and material.albedo_texture != null, "Operator material must have an albedo texture: " + required)
+            _check(material != null and material.normal_enabled and material.normal_texture != null, "Operator material must have a normal map: " + required)
+            _check(material != null and material.roughness_texture != null, "Operator material must have roughness variation: " + required)
+            _check(material != null and material.metallic_texture != null, "Operator material must have metallic variation: " + required)
+            if material != null and material.albedo_texture is NoiseTexture2D:
+                _check((material.albedo_texture as NoiseTexture2D).width == 512, "Hero operator albedo texture must use 512px source resolution")
+    var weapon_data := Weapons.get_weapon("BT-AR01")
+    var weapon := Detail.make_weapon(weapon_data)
+    root.add_child(weapon)
+    _check(_count_meshes(weapon) >= 20, "Hero rifle must contain detailed receiver, barrel, rail, optic, magazine and controls")
+    _check(str(weapon.get_meta("weapon_id", "")) == "BT-AR01", "Weapon preview must preserve stable catalog identity")
+    operator.queue_free()
+    weapon.queue_free()
+    if failures > 0:
+        quit(1)
+        return
+    print("BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED: %d operator meshes" % mesh_count)
+    quit(0)

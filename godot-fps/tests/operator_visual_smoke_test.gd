@@ -3,6 +3,7 @@ extends SceneTree
 const Detail = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
 const Skinned = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
+const Customizer = preload("res://scripts/player/CharacterCustomizer.gd")
 
 var failures := 0
 
@@ -54,6 +55,21 @@ func _run() -> void:
             if skin_material != null and skin_material.albedo_texture is NoiseTexture2D:
                 var expected_resolution := 1024 if required in ["skin_fabric_Вектор","skin_armor_Вектор"] else 512
                 _check((skin_material.albedo_texture as NoiseTexture2D).width == expected_resolution, "Skinned operator hero PBR maps must use the configured 1K/512px resolution")
+    var customizer := Customizer.new()
+    root.add_child(customizer)
+    await process_frame
+    _check(customizer.selected_outfit_id == "tactical_default", "Main menu operator must default to the tactical uniform, not a seasonal costume")
+    _check(str(customizer.model.get_meta("equipped_costume", "")) == "tactical_default", "Main menu operator must apply tactical default outfit to the live model")
+    var live_skeleton := customizer.model.find_child("OperatorSkeleton", true, false) as Skeleton3D
+    if live_skeleton != null:
+        var visible_gear := 0
+        for attachment in live_skeleton.get_children():
+            if attachment is BoneAttachment3D and attachment.visible:
+                visible_gear += 1
+        _check(visible_gear >= 15, "Tactical default outfit must preserve articulated armor and equipment")
+    else:
+        _check(false, "Main menu fallback operator must expose its articulated skeleton")
+
     var weapon_data := Weapons.get_weapon("BT-AR01")
     var weapon := Detail.make_weapon(weapon_data)
     root.add_child(weapon)
@@ -63,6 +79,7 @@ func _run() -> void:
     operator.queue_free()
     skinned_operator.queue_free()
     weapon.queue_free()
+    customizer.queue_free()
     if failures > 0:
         quit(1)
         return

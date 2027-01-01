@@ -82,7 +82,7 @@ func _environment(theme: Dictionary) -> void:
     env.ambient_light_color = theme.wall
     env.ambient_light_energy = 0.42
     env.fog_enabled = false
-    env.ssao_enabled = true
+    env.ssao_enabled = RenderingServer.get_current_rendering_method() == "forward_plus"
     env.ssao_intensity = 1.45
     env.glow_enabled = true
     env.glow_intensity = 0.18

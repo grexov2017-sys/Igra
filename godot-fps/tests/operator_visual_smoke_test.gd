@@ -46,6 +46,12 @@ func _run() -> void:
     var skeleton := skinned_operator.find_child("OperatorSkeleton",true,false) as Skeleton3D
     _check(skeleton != null and skeleton.get_bone_count() >= 18, "Playable operator must retain its full weighted skeleton")
     _check(_count_meshes(skinned_operator) >= 25, "Playable operator must contain layered articulated gear, not only a low-detail body")
+    for detail_name in ["SegmentedStrikePlate_00", "SegmentedStrikePlate_01", "SegmentedStrikePlate_02", "LowerCarrierTraumaPad"]:
+        _check(skinned_operator.find_child(detail_name, true, false) != null, "Operator carrier is missing layered ballistic construction: " + detail_name)
+    var face_mesh := skinned_operator.find_child("OperatorAnatomyMesh", true, false) as MeshInstance3D
+    _check(face_mesh != null and face_mesh.mesh != null, "Operator must retain a separate anatomical skin surface")
+    if face_mesh != null and face_mesh.mesh is ArrayMesh:
+        _check((face_mesh.mesh as ArrayMesh).get_surface_count() == 1, "Anatomical skin surface must remain a dedicated skinned mesh")
     for surface_name in ["OperatorFabricMesh", "OperatorArmorMesh", "OperatorAnatomyMesh"]:
         var surface_node := skinned_operator.find_child(surface_name, true, false) as MeshInstance3D
         _check(surface_node != null and surface_node.mesh is ArrayMesh, "Operator must have a separate skinned material surface: " + surface_name)

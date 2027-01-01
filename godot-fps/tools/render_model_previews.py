@@ -33,8 +33,10 @@ def accessor(doc, binary, index):
     stride=view.get("byteStride",size*comps); start=view.get("byteOffset",0)+a.get("byteOffset",0)
     return [struct.unpack_from("<"+fmt*comps,binary,start+i*stride) for i in range(a["count"])]
 
-def render(wid, title, subtitle):
-    path=MODELS/(wid+".glb"); doc,binary=read_glb(path)
+def render(wid, title, subtitle, path=None, slug=None):
+    path = path or (MODELS/(wid+".glb"))
+    slug = slug or wid
+    doc,binary=read_glb(path)
     triangles=[]; all_points=[]
     mats=doc.get("materials",[])
     for node in doc.get("nodes",[]):
@@ -77,16 +79,36 @@ def render(wid, title, subtitle):
 <text x="52" y="510" fill="#f2f6f7" font-family="Arial,sans-serif" font-size="28" font-weight="700">{title}</text>
 <text x="52" y="536" fill="#9bb1bd" font-family="Arial,sans-serif" font-size="14">{subtitle}</text>
 <text x="846" y="520" text-anchor="end" fill="#d5a45a" font-family="Arial,sans-serif" font-size="14">{wid}</text></svg>'''
-    OUT.mkdir(parents=True,exist_ok=True); (OUT/(wid+".svg")).write_text(svg,encoding="utf-8")
+    OUT.mkdir(parents=True,exist_ok=True); (OUT/(slug+".svg")).write_text(svg,encoding="utf-8")
 
 def main():
-    for wid,(title,subtitle) in FEATURED.items(): render(wid,title,subtitle)
-    cards=[]
-    for wid,(title,subtitle) in FEATURED.items():
-        cards.append(f'<article><a href="previews/{wid}.svg"><img src="previews/{wid}.svg" alt="3D preview {title}"></a><h2>{title}</h2><p>{wid} · {subtitle}</p><a class="open" href="previews/{wid}.svg">Открыть 3D-превью</a> <a class="open" href="../{wid}.glb" download>GLB-модель</a></article>')
-    page='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE — 3D Model Preview</title><style>
-*{box-sizing:border-box}body{margin:0;background:#09121c;color:#edf3f5;font:16px/1.5 system-ui,sans-serif}header{padding:42px max(24px,calc((100vw - 1200px)/2));background:linear-gradient(115deg,#142838,#0a121b);border-bottom:1px solid #284353}h1{margin:0;color:#e3b66b;letter-spacing:.08em}header p{max-width:760px;color:#a9bdc7}.grid{max-width:1200px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}article{background:#101f2b;border:1px solid #284353;border-radius:16px;overflow:hidden;padding-bottom:18px}img{display:block;width:100%;height:auto;background:#102331}h2,p,.open{margin-left:18px;margin-right:18px}h2{margin-bottom:4px;color:#e6b96f}article p{margin-top:0;color:#9eb2bc;font-size:14px}.open{display:inline-block;color:#65d5d0;text-decoration:none;border:1px solid #327a7d;border-radius:7px;padding:7px 12px}footer{max-width:1200px;margin:20px auto;padding:20px;color:#8298a4;font-size:13px}</style></head><body><header><h1>BLACK TIDE / ОРУЖЕЙНАЯ ЛАБОРАТОРИЯ</h1><p>Оригинальные модели, созданные собственным генератором WeaponForge. Изометрические 3D-превью построены непосредственно по геометрии GLB, без сторонних моделей и внешних библиотек.</p></header><main class="grid">'''+''.join(cards)+'''</main><footer>BLACK TIDE · Original Geometry · GLB / glTF 2.0</footer></body></html>'''
-    (OUT/"index.html").write_text(page,encoding="utf-8")
-    print("BLACK TIDE MODEL PREVIEWS GENERATED: %d"%len(FEATURED))
-
+    OUT.mkdir(parents=True, exist_ok=True)
+    models = []
+    for wid, (title, subtitle) in FEATURED.items():
+        path = MODELS / (wid + ".glb")
+        if path.is_file():
+            render(wid, title, subtitle, path)
+            models.append((wid, title, subtitle, wid))
+    for path in sorted(MODELS.glob("BT-*.glb")):
+        wid = path.stem
+        if wid in FEATURED:
+            continue
+        title = wid
+        subtitle = "BLACK TIDE · оригинальная геометрия WeaponForge"
+        render(wid, title, subtitle, path)
+        models.append((wid, title, subtitle, wid))
+    for path in sorted((MODELS / "attachments").glob("*.glb")):
+        slug = "ATT-" + path.stem
+        title = path.stem.replace("_", " ").upper()
+        subtitle = "Оригинальный оружейный обвес BLACK TIDE"
+        render(title, title, subtitle, path, slug)
+        models.append((slug, title, subtitle, slug))
+    cards = []
+    for wid, title, subtitle, slug in models:
+        glb = ("attachments/" + slug[4:] + ".glb") if slug.startswith("ATT-") else (wid + ".glb")
+        cards.append(f'<article><a href="{slug}.svg"><img loading="lazy" src="{slug}.svg" alt="3D preview {title}"></a><h2>{title}</h2><p>{subtitle}</p><a class="open" href="{slug}.svg">Открыть 3D-превью</a> <a class="open" href="../{glb}" download>GLB-модель</a></article>')
+    page = '''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE — 3D Model Preview</title><style>
+*{box-sizing:border-box}body{margin:0;background:#09121c;color:#edf3f5;font:16px/1.5 system-ui,sans-serif}header{padding:42px max(24px,calc((100vw - 1200px)/2));background:linear-gradient(115deg,#142838,#0a121b);border-bottom:1px solid #284353}h1{margin:0;color:#e3b66b;letter-spacing:.08em}header p{max-width:760px;color:#a9bdc7}.grid{max-width:1200px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}article{background:#101f2b;border:1px solid #284353;border-radius:16px;overflow:hidden;padding-bottom:18px}img{display:block;width:100%;height:auto;background:#102331}h2,p,.open{margin-left:18px;margin-right:18px}h2{margin-bottom:4px;color:#e6b96f}article p{margin-top:0;color:#9eb2bc;font-size:14px}.open{display:inline-block;color:#65d5d0;text-decoration:none;border:1px solid #327a7d;border-radius:7px;padding:7px 12px}footer{max-width:1200px;margin:20px auto;padding:20px;color:#8298a4;font-size:13px}</style></head><body><header><h1>BLACK TIDE / ОРУЖЕЙНАЯ ЛАБОРАТОРИЯ</h1><p>Оригинальные модели WeaponForge. Изометрические 3D-превью построены по геометрии GLB без сторонних моделей и внешних библиотек.</p></header><main class="grid">'''+''.join(cards)+'''</main><footer>BLACK TIDE · Original Geometry · GLB / glTF 2.0 · %d моделей</footer></body></html>''' % len(models)
+    (OUT / "index.html").write_text(page, encoding="utf-8")
+    print("BLACK TIDE MODEL PREVIEWS GENERATED: %d" % len(models))
 if __name__=="__main__": main()

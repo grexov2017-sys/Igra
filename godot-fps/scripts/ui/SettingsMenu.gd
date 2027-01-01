@@ -254,7 +254,9 @@ func _apply_settings() -> void:
         world.environment.ssao_enabled = false
         world.environment.glow_enabled = quality == "ultra"
         world.environment.glow_intensity = 0.18 if quality == "ultra" else 0.0
+        world.environment.fog_enabled = quality in ["high","ultra"]
         world.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    _apply_light_profile(get_tree().root,quality)
     var music_db := linear_to_db(maxf(0.001,float(config.get_value("media","music",80))/100.0))
     var sfx_db := linear_to_db(maxf(0.001,float(config.get_value("media","sfx",85))/100.0))
     var voice_db := linear_to_db(maxf(0.001,float(config.get_value("media","voice",90))/100.0))
@@ -263,6 +265,20 @@ func _apply_settings() -> void:
         if idx >= 0: AudioServer.set_bus_volume_db(idx,float(pair[1]))
     if is_instance_valid(player):
         player.camera.fov = float(config.get_value("media","fov",78))
+
+func _apply_light_profile(node: Node, quality: String) -> void:
+    if node is DirectionalLight3D:
+        var light := node as DirectionalLight3D
+        light.shadow_enabled = quality in ["high","ultra"]
+        light.directional_shadow_max_distance = 55.0 if quality == "high" else 80.0
+    elif node is SpotLight3D:
+        var spot := node as SpotLight3D
+        spot.shadow_enabled = quality == "ultra"
+    elif node is OmniLight3D:
+        var omni := node as OmniLight3D
+        omni.shadow_enabled = quality == "ultra"
+    for child in node.get_children():
+        _apply_light_profile(child,quality)
 
 func _apply_viewport_profile(node: Node, quality: String, scale: float) -> void:
     if node is Viewport:

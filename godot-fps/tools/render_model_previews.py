@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Render original BLACK TIDE GLB assets into self-contained isometric SVG previews."""
+from __future__ import annotations
+import json, math, struct
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODELS = ROOT / "assets/models/generated"
+OUT = MODELS / "previews"
+FEATURED = {
+    "BT-SR12": ("ЛЕДНИК", "Криоимпульс · охлаждающий контур · фокусирующее кольцо"),
+    "BT-SMG10": ("МОЛНИЯ", "Дуговой разряд · индукционные катушки · накопитель"),
+    "BT-SG18": ("ВСПЫШКА", "Термозаряд · радиатор · излучатель"),
+    "BT-MG04": ("ВУЛКАН", "Коррозионный модуль · герметичный резервуар"),
+    "BT-AR09": ("ИМПУЛЬС", "Резонатор · импульсный излучатель"),
+}
+COMPONENTS = {"SCALAR":1,"VEC2":2,"VEC3":3,"VEC4":4}
+
+def read_glb(path: Path):
+    raw=path.read_bytes()
+    if raw[:4] != b"glTF": raise ValueError(f"Not GLB: {path}")
+    offset=12; length,kind=struct.unpack_from("<I4s",raw,offset); offset+=8
+    if kind != b"JSON": raise ValueError("GLB JSON chunk missing")
+    doc=json.loads(raw[offset:offset+length]); offset+=length
+    length,kind=struct.unpack_from("<I4s",raw,offset); offset+=8
+    if kind != b"BIN\x00": raise ValueError("GLB binary chunk missing")
+    return doc, memoryview(raw)[offset:offset+length]
+
+def accessor(doc, binary, index):
+    a=doc["accessors"][index]; view=doc["bufferViews"][a["bufferView"]]
+    comps=COMPONENTS[a["type"]]; typ=a["componentType"]
+    fmt={5126:"f",5123:"H",5125:"I"}[typ]; size=struct.calcsize("<"+fmt)
+    stride=view.get("byteStride",size*comps); start=view.get("byteOffset",0)+a.get("byteOffset",0)
+    return [struct.unpack_from("<"+fmt*comps,binary,start+i*stride) for i in range(a["count"])]
+
+def render(wid, title, subtitle):
+    path=MODELS/(wid+".glb"); doc,binary=read_glb(path)
+    triangles=[]; all_points=[]
+    mats=doc.get("materials",[])
+    for node in doc.get("nodes",[]):
+        if "mesh" not in node: continue
+        mesh=doc["meshes"][node["mesh"]]; trans=node.get("translation",[0,0,0])
+        for prim in mesh.get("primitives",[]):
+            pos=accessor(doc,binary,prim["attributes"]["POSITION"])
+            norms=accessor(doc,binary,prim["attributes"]["NORMAL"]) if "NORMAL" in prim["attributes"] else [(0,1,0)]*len(pos)
+            inds=accessor(doc,binary,prim["indices"]) if "indices" in prim else [(i,) for i in range(len(pos))]
+            mi=prim.get("material",0); pbr=mats[mi].get("pbrMetallicRoughness",{}) if mi<len(mats) else {}
+            base=pbr.get("baseColorFactor",[.3,.4,.45,1])
+            verts=[(v[0]+trans[0],v[1]+trans[1],v[2]+trans[2]) for v in pos]
+            for i in range(0,len(inds)-2,3):
+                ids=[inds[i][0],inds[i+1][0],inds[i+2][0]]
+                pts=[verts[k] for k in ids]; ns=[norms[k] for k in ids]
+                normal=tuple(sum(n[j] for n in ns)/3 for j in range(3))
+                light=max(.20, .34 + .66*max(0.0, sum(normal[j]*v for j,v in enumerate((-.35,.82,.44)))))
+                color=[max(0,min(255,int(c*light*255))) for c in base[:3]]
+                depth=sum(p[0]+p[1]*.8+p[2] for p in pts)/3
+                triangles.append((depth,pts,"#%02x%02x%02x"%tuple(color)))
+                all_points.extend(pts)
+    if not triangles: raise ValueError(f"No mesh geometry in {path}")
+    project=lambda p: ((p[0]-p[2])*.7071,(p[0]+p[2])*.4082-p[1]*.8165)
+    projected=[project(p) for p in all_points]
+    minx=min(p[0] for p in projected); maxx=max(p[0] for p in projected)
+    miny=min(p[1] for p in projected); maxy=max(p[1] for p in projected)
+    scale=min(690/max(maxx-minx,.01),360/max(maxy-miny,.01))
+    cx=450-(minx+maxx)*.5*scale; cy=340-(miny+maxy)*.5*scale
+    body=[]
+    for depth,pts,color in sorted(triangles,key=lambda x:x[0]):
+        q=[project(p) for p in pts]
+        xy=" ".join(f"{cx+x*scale:.1f},{cy+y*scale:.1f}" for x,y in q)
+        body.append(f'<polygon points="{xy}" fill="{color}" stroke="#111c27" stroke-width="0.7" stroke-linejoin="round"/>')
+    svg='''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1a2c3b"/><stop offset="1" stop-color="#09121c"/></linearGradient><radialGradient id="halo"><stop stop-color="#2c91a0" stop-opacity=".30"/><stop offset="1" stop-color="#2c91a0" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="560" rx="24" fill="url(#bg)"/><ellipse cx="450" cy="285" rx="390" ry="250" fill="url(#halo)"/>
+<g stroke="#6c8a9a" stroke-opacity=".13" stroke-width="1">'''+''.join(f'<path d="M {x} 70 V 490"/>' for x in range(60,900,60))+''.join(f'<path d="M 40 {y} H 860"/>' for y in range(70,500,40))+'''</g>
+<ellipse cx="450" cy="440" rx="320" ry="24" fill="#02070c" opacity=".55"/>
+'''+''.join(body)+f'''<text x="52" y="70" fill="#d5a45a" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">BLACK TIDE / WEAPON FORGE</text>
+<text x="52" y="510" fill="#f2f6f7" font-family="Arial,sans-serif" font-size="28" font-weight="700">{title}</text>
+<text x="52" y="536" fill="#9bb1bd" font-family="Arial,sans-serif" font-size="14">{subtitle}</text>
+<text x="846" y="520" text-anchor="end" fill="#d5a45a" font-family="Arial,sans-serif" font-size="14">{wid}</text></svg>'''
+    OUT.mkdir(parents=True,exist_ok=True); (OUT/(wid+".svg")).write_text(svg,encoding="utf-8")
+
+def main():
+    for wid,(title,subtitle) in FEATURED.items(): render(wid,title,subtitle)
+    cards=[]
+    for wid,(title,subtitle) in FEATURED.items():
+        cards.append(f'<article><a href="previews/{wid}.svg"><img src="previews/{wid}.svg" alt="3D preview {title}"></a><h2>{title}</h2><p>{wid} · {subtitle}</p><a class="open" href="previews/{wid}.svg">Открыть 3D-превью</a></article>')
+    page='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE — 3D Model Preview</title><style>
+*{box-sizing:border-box}body{margin:0;background:#09121c;color:#edf3f5;font:16px/1.5 system-ui,sans-serif}header{padding:42px max(24px,calc((100vw - 1200px)/2));background:linear-gradient(115deg,#142838,#0a121b);border-bottom:1px solid #284353}h1{margin:0;color:#e3b66b;letter-spacing:.08em}header p{max-width:760px;color:#a9bdc7}.grid{max-width:1200px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}article{background:#101f2b;border:1px solid #284353;border-radius:16px;overflow:hidden;padding-bottom:18px}img{display:block;width:100%;height:auto;background:#102331}h2,p,.open{margin-left:18px;margin-right:18px}h2{margin-bottom:4px;color:#e6b96f}article p{margin-top:0;color:#9eb2bc;font-size:14px}.open{display:inline-block;color:#65d5d0;text-decoration:none;border:1px solid #327a7d;border-radius:7px;padding:7px 12px}footer{max-width:1200px;margin:20px auto;padding:20px;color:#8298a4;font-size:13px}</style></head><body><header><h1>BLACK TIDE / ОРУЖЕЙНАЯ ЛАБОРАТОРИЯ</h1><p>Оригинальные модели, созданные собственным генератором WeaponForge. Изометрические 3D-превью построены непосредственно по геометрии GLB, без сторонних моделей и внешних библиотек.</p></header><main class="grid">'''+''.join(cards)+'''</main><footer>BLACK TIDE · Original Geometry · GLB / glTF 2.0</footer></body></html>'''
+    (OUT/"index.html").write_text(page,encoding="utf-8")
+    print("BLACK TIDE MODEL PREVIEWS GENERATED: %d"%len(FEATURED))
+
+if __name__=="__main__": main()

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Detail = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
+const Skinned = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
 
 var failures := 0
 
@@ -34,15 +35,34 @@ func _run() -> void:
             _check(material != null and material.metallic_texture != null, "Operator material must have metallic variation: " + required)
             if material != null and material.albedo_texture is NoiseTexture2D:
                 _check((material.albedo_texture as NoiseTexture2D).width == 512, "Hero operator albedo texture must use 512px source resolution")
+    var skinned_operator := Skinned.build(0)
+    root.add_child(skinned_operator)
+    var skeleton := skinned_operator.find_child("OperatorSkeleton",true,false) as Skeleton3D
+    _check(skeleton != null and skeleton.get_bone_count() >= 18, "Playable operator must retain its full weighted skeleton")
+    _check(_count_meshes(skinned_operator) >= 25, "Playable operator must contain layered articulated gear, not only a low-detail body")
+    if skeleton != null:
+        var attachment_count := 0
+        for child in skeleton.get_children():
+            if child is BoneAttachment3D:
+                attachment_count += 1
+        _check(attachment_count >= 15, "Armor, headset, backpack and utility gear must attach to articulated bones")
+    for required in ["skin_fabric_Вектор", "skin_armor_Вектор", "skin_webbing", "skin_hard_polymer"]:
+        _check(Detail.material_cache.has(required), "Playable operator is missing PBR material: " + required)
+        if Detail.material_cache.has(required):
+            var skin_material := Detail.material_cache[required] as StandardMaterial3D
+            _check(skin_material != null and skin_material.normal_enabled and skin_material.normal_texture != null, "Skinned operator must use normal-mapped PBR materials: " + required)
+            if skin_material != null and skin_material.albedo_texture is NoiseTexture2D:
+                _check((skin_material.albedo_texture as NoiseTexture2D).width == 512, "Skinned operator PBR source maps must use 512px resolution")
     var weapon_data := Weapons.get_weapon("BT-AR01")
     var weapon := Detail.make_weapon(weapon_data)
     root.add_child(weapon)
     _check(_count_meshes(weapon) >= 20, "Hero rifle must contain detailed receiver, barrel, rail, optic, magazine and controls")
     _check(str(weapon.get_meta("weapon_id", "")) == "BT-AR01", "Weapon preview must preserve stable catalog identity")
     operator.queue_free()
+    skinned_operator.queue_free()
     weapon.queue_free()
     if failures > 0:
         quit(1)
         return
-    print("BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED: %d operator meshes" % mesh_count)
+    print("BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED: %d procedural and %d skinned meshes" % [mesh_count, _count_meshes(skinned_operator)])
     quit(0)

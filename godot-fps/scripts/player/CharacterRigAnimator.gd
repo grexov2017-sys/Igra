@@ -47,11 +47,10 @@ func _process(delta: float) -> void:
     var gait := sin(elapsed * gait_speed)
     var opposite_gait := sin(elapsed * gait_speed + PI)
     var breath := sin(elapsed * 1.65) * 0.012
-    var settle := 1.0 - state_blend
     var reload_pose := reload_active or motion_state == "reload"
     var aiming := motion_state == "aim" or motion_state == "fire"
 
-    _pose("pelvis", Vector3(0.0, 0.0, sin(elapsed * gait_speed * 2.0) * (0.018 if moving else 0.0)))
+    _pose_position("pelvis", Vector3(0.0, sin(elapsed * gait_speed * 2.0) * (0.018 if moving else 0.0), 0.0))
     _pose("spine", Vector3(breath - recoil_amount * 0.3, 0.0, -gait * 0.025 * (1.0 if moving else 0.0)))
     _pose("chest", Vector3(breath * 0.55 - recoil_amount, 0.0, gait * 0.018 * (1.0 if moving else 0.0)))
     _pose("neck", Vector3(-breath * 0.18, 0.0, 0.0))
@@ -86,3 +85,8 @@ func _pose(bone_name: String, euler: Vector3) -> void:
     var index := skeleton.find_bone(bone_name)
     if index >= 0:
         skeleton.set_bone_pose_rotation(index, Quaternion.from_euler(euler))
+
+func _pose_position(bone_name: String, offset: Vector3) -> void:
+    var index := skeleton.find_bone(bone_name)
+    if index >= 0:
+        skeleton.set_bone_pose_position(index, offset)

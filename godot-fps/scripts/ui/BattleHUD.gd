@@ -309,6 +309,11 @@ func _floating_button(caption: String, action: Callable, anchor_x: float, anchor
     add_child(button)
     return button
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+        fire_held = false
+        _clear_movement_directions()
+
 func _process(_delta: float) -> void:
     if fire_held and is_instance_valid(player) and is_instance_valid(player.weapon):
         if float(player.weapon.get("cooldown")) <= 0.0 and int(player.weapon.get("ammo")) > 0 and not bool(player.weapon.get("reloading")):

@@ -268,7 +268,7 @@ static func make_weapon(data: Dictionary, skin: int = 0) -> Node3D:
     if support_weapon: magazine_size = Vector3(0.17,0.31,0.2)
     if shotgun: magazine_size = Vector3(0.11,0.31,0.12)
     if pistol: magazine_size = Vector3(0.1,0.19,0.13)
-    var magazine := beveled_block(magazine_size,glass,0.012)
+    var magazine := beveled_block(magazine_size,polymer,0.012)
     magazine.position = Vector3(0,-0.19,-0.02)
     root.add_child(magazine)
     for round_index in range(8):

@@ -83,6 +83,25 @@ static func material_for(key: String, color: Color, metallic: float = 0.3, rough
 static func _build_material_texture_set(key: String, base_color: Color, metallic: float, roughness: float) -> Dictionary:
     if material_texture_cache.has(key):
         return material_texture_cache[key]
+    var authored_pbr_name := ""
+    if key in ["operator_fabric","skin_fabric_Вектор"]:
+        authored_pbr_name = "operator_fabric"
+    elif key in ["operator_armor","operator_helmet","skin_armor_Вектор"]:
+        authored_pbr_name = "operator_armor"
+    elif key in ["operator_hard_polymer","skin_hard_polymer"]:
+        authored_pbr_name = "operator_polymer"
+    elif key in ["operator_webbing","skin_webbing"]:
+        authored_pbr_name = "operator_webbing"
+    if not authored_pbr_name.is_empty():
+        var texture_root := "res://assets/models/generated/textures/%s_" % authored_pbr_name
+        var authored_albedo := load(texture_root + "albedo.png") as Texture2D
+        var authored_normal := load(texture_root + "normal.png") as Texture2D
+        var authored_roughness := load(texture_root + "roughness.png") as Texture2D
+        var authored_metallic := load(texture_root + "metallic.png") as Texture2D
+        if authored_albedo != null and authored_normal != null and authored_roughness != null and authored_metallic != null:
+            var authored_maps := {"albedo":authored_albedo,"normal":authored_normal,"roughness":authored_roughness,"metallic":authored_metallic}
+            material_texture_cache[key] = authored_maps
+            return authored_maps
     var seed_value := absi(hash(key))
     var texture_resolution := 1024 if key.begins_with("skin_fabric_") or key.begins_with("skin_armor_") else (512 if key.begins_with("operator_") or key.begins_with("skin_") or key.begins_with("vehicle_") else 256)
     var albedo_noise := FastNoiseLite.new()

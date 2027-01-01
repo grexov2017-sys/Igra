@@ -33,6 +33,14 @@ func _count_authored_static_shapes(parent: Node) -> int:
         count += _count_authored_static_shapes(child)
     return count
 
+func _has_static_collision(node: Node) -> bool:
+    if not node is StaticBody3D:
+        return false
+    for child in node.get_children():
+        if child is CollisionShape3D and child.shape != null:
+            return true
+    return false
+
 func _count_valid_collision_shapes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
@@ -207,9 +215,15 @@ func _run() -> void:
             push_error("Arena %s is missing its fourth environmental service marker" % map_id)
             quit(1)
             return
-        for gantry_name in ["Arena_Gantry_Column_00_-1.0", "Arena_Gantry_CrossBeam_00", "Arena_Gantry_CableTray_00", "Arena_Gantry_CableRun_00"]:
+        for gantry_name in ["Arena_Gantry_Column_00_-1.0", "Arena_Gantry_BaseFoot_00_-1.0", "Arena_Gantry_CrossBeam_00", "Arena_Gantry_CableTray_00", "Arena_Gantry_CableRun_00"]:
             if _find_named_node(arena, gantry_name) == null:
                 push_error("Arena %s is missing structural service gantry component %s" % [map_id, gantry_name])
+                quit(1)
+                return
+        for physical_name in ["Arena_Gantry_Column_00_-1.0", "Arena_Gantry_BaseFoot_00_-1.0", "Arena_Gantry_CrossBeam_00", "Arena_Gantry_CableTray_00"]:
+            var physical_part := _find_named_node(arena, physical_name)
+            if physical_part == null or not _has_static_collision(physical_part):
+                push_error("Arena %s structural gantry part %s is missing its physical collision shape" % [map_id, physical_name])
                 quit(1)
                 return
         var cable_tray := _find_named_node(arena, "Arena_Gantry_CableTray_00")

@@ -316,7 +316,7 @@ def main():
     cube("COL_Room_BackWall", (0, 3.8, -6.9), (18, 8, 0.4), concrete, collision, 0.0)
     cube("COL_Room_LeftWall", (-8.9, 3.8, 0), (0.4, 8, 14), concrete, collision, 0.0)
     cube("COL_Room_RightWall", (8.9, 3.8, 0), (0.4, 8, 14), concrete, collision, 0.0)
-    # Keep the blast-door aperture physically open; a solid proxy here blocks player traversal.
+    # The full back-wall proxy already covers this closed door; avoid a redundant overlapping proxy.
 
     # UV unwrap each production tier and export independently. Godot can stream LOD1
     # at distance and use the collision GLB only to construct static physics bodies.

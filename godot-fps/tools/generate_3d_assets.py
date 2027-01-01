@@ -60,15 +60,46 @@ class GLB:
         a={"bufferView":vi,"componentType":component,"count":count,"type":typ}
         if minv is not None: a["min"]=minv; a["max"]=maxv
         ai=len(self.accessors); self.accessors.append(a); return ai
-    def add_box(self,name,center,size,mat=0,bevel=.0):
-        x,y,z=[v*.5 for v in size]; cx,cy,cz=center
-        faces=[((1,0,0),[(x,-y,-z),(x,y,-z),(x,y,z),(x,-y,z)]),((-1,0,0),[(-x,-y,z),(-x,y,z),(-x,y,-z),(-x,-y,-z)]),((0,1,0),[(-x,y,-z),(-x,y,z),(x,y,z),(x,y,-z)]),((0,-1,0),[(-x,-y,z),(-x,-y,-z),(x,-y,-z),(x,-y,z)]),((0,0,1),[(x,-y,z),(x,y,z),(-x,y,z),(-x,-y,z)]),((0,0,-1),[(-x,-y,-z),(-x,y,-z),(x,y,-z),(x,-y,-z)])]
+    def add_box(self,name,center,size,mat=0,bevel=None):
+        """Create a machined, edge-radiused solid instead of a razor-sharp cube.
+
+        The bevel is real mesh geometry (four profile segments), not a material
+        trick, so silhouettes and highlights survive export to Godot/glTF.
+        """
+        half=[max(0.0005,float(v)*.5) for v in size]
+        radius=min(min(half)*.22, .018 if bevel is None else max(0.0,float(bevel)))
+        cx,cy,cz=center
+        if radius < 0.0001:
+            radius=min(half)*.015
+        steps=4
+        faces=[
+            ((1,0,0),(0,1,0),(0,0,1)),
+            ((-1,0,0),(0,0,1),(0,1,0)),
+            ((0,1,0),(0,0,1),(1,0,0)),
+            ((0,-1,0),(1,0,0),(0,0,1)),
+            ((0,0,1),(1,0,0),(0,1,0)),
+            ((0,0,-1),(0,1,0),(1,0,0)),
+        ]
         pos=[]; nor=[]; uv=[]; ind=[]
-        for normal,verts in faces:
+        inner=[max(0.0001,h-radius) for h in half]
+        for face_n,u_axis,v_axis in faces:
             base=len(pos)
-            for i,v in enumerate(verts):
-                pos.append([v[0]+cx,v[1]+cy,v[2]+cz]); nor.append(list(normal)); uv.append([[0,0],[1,0],[1,1],[0,1]][i])
-            ind += [base,base+1,base+2,base,base+2,base+3]
+            for j in range(steps+1):
+                vv=-half[2]+2*half[2]*j/steps
+                for i in range(steps+1):
+                    uu=-half[1]+2*half[1]*i/steps
+                    raw=[face_n[k]*half[k]+u_axis[k]*uu+v_axis[k]*vv for k in range(3)]
+                    delta=[raw[k]-max(-inner[k],min(inner[k],raw[k])) for k in range(3)]
+                    length=math.sqrt(sum(q*q for q in delta)) or 1.0
+                    normal=[q/length for q in delta]
+                    point=[max(-inner[k],min(inner[k],raw[k]))+normal[k]*radius for k in range(3)]
+                    pos.append([point[0]+cx,point[1]+cy,point[2]+cz])
+                    nor.append(normal)
+                    uv.append([i/steps,j/steps])
+            for j in range(steps):
+                for i in range(steps):
+                    a=base+j*(steps+1)+i; b=a+1; d=a+steps+1; cc=d+1
+                    ind.extend((a,b,cc,a,cc,d))
         self.add_mesh_node(name,pos,nor,uv,ind,mat)
     def add_cylinder(self,name,center,radius,length,mat=0,segments=20,axis="z"):
         pos=[]; nor=[]; uv=[]; ind=[]

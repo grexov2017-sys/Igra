@@ -15,6 +15,8 @@ var store: BlackTideStore
 var vehicles: BlackTideVehicleManager
 var ammo_label: Label
 var health_label: Label
+var hp_bar: ProgressBar
+var armor_bar: ProgressBar
 var score_label: Label
 var message: Label
 var wallet: Label
@@ -52,6 +54,10 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     var radio=get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio: radio.callout.connect(func(t): message.text=t)
 func _build() -> void:
+    _add_hud_panel("ScorePanel", Vector2(0.33, 0.012), Vector2(0.67, 0.105), Color(0.018, 0.045, 0.065, 0.72))
+    _add_hud_panel("WalletPanel", Vector2(0.015, 0.012), Vector2(0.245, 0.082), Color(0.018, 0.045, 0.065, 0.72))
+    _add_hud_panel("AmmoPanel", Vector2(0.79, 0.105), Vector2(0.985, 0.205), Color(0.018, 0.045, 0.065, 0.72))
+    _add_hud_panel("VitalsPanel", Vector2(0.015, 0.555), Vector2(0.255, 0.685), Color(0.018, 0.045, 0.065, 0.78))
     score_label = Label.new()
     score_label.name = "MatchScore"
     score_label.anchor_left = 0.34
@@ -76,13 +82,15 @@ func _build() -> void:
 
     health_label = Label.new()
     health_label.name = "HealthArmor"
-    health_label.anchor_left = 0.02
-    health_label.anchor_right = 0.27
-    health_label.anchor_top = 0.58
-    health_label.anchor_bottom = 0.65
-    health_label.add_theme_font_size_override("font_size", 18)
+    health_label.anchor_left = 0.03
+    health_label.anchor_right = 0.24
+    health_label.anchor_top = 0.565
+    health_label.anchor_bottom = 0.605
+    health_label.add_theme_font_size_override("font_size", 13)
     health_label.add_theme_color_override("font_color", Color("#edf5f7"))
     add_child(health_label)
+    hp_bar = _make_vitals_bar("HealthBar", Vector2(0.03, 0.615), Vector2(0.235, 0.64), Color("#25c7d9"))
+    armor_bar = _make_vitals_bar("ArmorBar", Vector2(0.03, 0.65), Vector2(0.235, 0.675), Color("#f3a544"))
 
     wallet = Label.new()
     wallet.anchor_left = 0.02
@@ -214,6 +222,45 @@ func _build() -> void:
     _hold_button(vehicle_controls, "РУЛЬ ▶", func(): steer = 1.0, func(): steer = 0.0)
     _button(vehicle_controls, "СИГНАЛ", func(): horn = true)
 
+func _add_hud_panel(panel_name: String, top_left: Vector2, bottom_right: Vector2, color: Color) -> void:
+    var panel := Panel.new()
+    panel.name = panel_name
+    panel.anchor_left = top_left.x
+    panel.anchor_top = top_left.y
+    panel.anchor_right = bottom_right.x
+    panel.anchor_bottom = bottom_right.y
+    panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = color
+    style.border_color = Color(0.12, 0.55, 0.68, 0.62)
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(10)
+    panel.add_theme_stylebox_override("panel", style)
+    add_child(panel)
+
+func _make_vitals_bar(bar_name: String, top_left: Vector2, bottom_right: Vector2, fill: Color) -> ProgressBar:
+    var bar := ProgressBar.new()
+    bar.name = bar_name
+    bar.anchor_left = top_left.x
+    bar.anchor_top = top_left.y
+    bar.anchor_right = bottom_right.x
+    bar.anchor_bottom = bottom_right.y
+    bar.min_value = 0
+    bar.max_value = 100
+    bar.value = 100
+    bar.show_percentage = false
+    var background := StyleBoxFlat.new()
+    background.bg_color = Color(0.035, 0.07, 0.09, 0.95)
+    background.set_corner_radius_all(4)
+    var foreground := StyleBoxFlat.new()
+    foreground.bg_color = fill
+    foreground.set_corner_radius_all(4)
+    bar.add_theme_stylebox_override("background", background)
+    bar.add_theme_stylebox_override("fill", foreground)
+    bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(bar)
+    return bar
+
 func _spacer(parent: GridContainer, dimensions: Vector2) -> void:
     var spacer := Control.new()
     spacer.custom_minimum_size = dimensions
@@ -237,7 +284,9 @@ func _floating_button(caption: String, action: Callable, anchor_x: float, anchor
     return button
 
 func _process(_delta: float) -> void:
-    health_label.text="HP %d  ARM %d"%[int(player.health),int(player.armor)]
+    health_label.text = "VITALS  /  HP %d  •  ARM %d" % [int(player.health), int(player.armor)]
+    hp_bar.value = clampf(float(player.health), 0.0, 100.0)
+    armor_bar.value = clampf(float(player.armor), 0.0, 100.0)
     wallet.text="CREDITS %d  GOLD %d"%[store.credits,store.gold]
     speed_label.visible=vehicles.is_driving()
     speed_label.text="KM/H %03d"%int(vehicles.get_vehicle_speed())

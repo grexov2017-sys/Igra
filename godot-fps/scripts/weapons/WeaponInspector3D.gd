@@ -3,6 +3,7 @@ class_name BlackTideWeaponInspector3D
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 signal weapon_selected(weapon_id: String)
 signal equip_requested(weapon_id: String)
+signal upgrade_requested(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 var selected_id := "bt_ar01"
@@ -107,6 +108,11 @@ func _build() -> void:
     equip_button.text = "ЭКИПИРОВАТЬ"
     equip_button.pressed.connect(func(): equip_requested.emit(selected_id))
     row.add_child(equip_button)
+    var upgrade_button := Button.new()
+    upgrade_button.name = "UpgradeInspectedWeapon"
+    upgrade_button.text = "УЛУЧШИТЬ"
+    upgrade_button.pressed.connect(func(): upgrade_requested.emit(selected_id))
+    row.add_child(upgrade_button)
     studio.gui_input.connect(_on_viewport_input)
 func show_weapon(weapon_id: String) -> void:
     var data: Dictionary = Catalog.get_weapon(weapon_id)

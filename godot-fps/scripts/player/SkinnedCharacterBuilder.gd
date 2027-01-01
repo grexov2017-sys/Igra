@@ -251,7 +251,7 @@ static func _attach_authored_face(root: Node3D, skeleton: Skeleton3D, operator_n
         root.set_meta("facial_asset_missing", true)
         return
     face.name = "AuthoredFacialAnatomy_" + str(file_code)
-    face.position = Vector3(0.0, -0.08, 0.0)
+    face.position = Vector3(0.0, -0.16, 0.0)
     attachment.add_child(face)
     var controller_script := load("res://scripts/player/FacialExpressionController.gd") as Script
     if controller_script != null:

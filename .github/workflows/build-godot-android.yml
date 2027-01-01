@@ -79,6 +79,10 @@ jobs:
           set -euo pipefail
           python3 godot-fps/tools/generate_3d_assets.py
           test "$(find godot-fps/assets/models/generated -maxdepth 1 -name 'BT-*.glb' | wc -l)" -eq 123
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "Receiver_TorxFastener"
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "EjectionPort_Cover"
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "FireSelector_Lever"
+          strings godot-fps/assets/models/generated/BT-SR12.glb | grep -q "Grip_TexturePanel"
           python3 godot-fps/tools/generate_pbr_textures.py
           test -s godot-fps/assets/models/generated/textures/manifest.json
           test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 16

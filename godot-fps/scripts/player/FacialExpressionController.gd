@@ -110,7 +110,7 @@ func _scan(node: Node) -> void:
         var mesh_instance := node as MeshInstance3D
         if mesh_instance.mesh and mesh_instance.mesh.get_blend_shape_count() > 0:
             facial_meshes.append(mesh_instance)
-        if str(node.name).begins_with("EyeWhite_"):
+        if str(node.name).contains("EyeWhite_"):
             eye_nodes.append(node as Node3D)
     for child in node.get_children():
         _scan(child)

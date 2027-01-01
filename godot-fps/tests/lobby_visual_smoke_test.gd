@@ -30,15 +30,25 @@ func _run() -> void:
         quit(1)
         return
 
-    var face_key := lobby.find_child("OperatorFaceKeyLight", true, false) as OmniLight3D
-    var world_environment := viewport.find_child("WorldEnvironment", true, false) as WorldEnvironment
+    var key_light := lobby.find_child("KeyLight", true, false) as SpotLight3D
+    var rim_light := lobby.find_child("RimLight", true, false) as SpotLight3D
+    var face_key := lobby.find_child("FaceKeyLight", true, false) as OmniLight3D
+    var world_environment := viewport.get_node_or_null("LobbyWorldEnvironment") as WorldEnvironment
     if world_environment == null or world_environment.environment == null:
-        push_error("Lobby viewport has no configured WorldEnvironment")
+        push_error("Lobby viewport is missing its named WorldEnvironment or Environment resource")
         quit(1)
         return
     var lobby_environment: Environment = world_environment.environment
+    if key_light == null or key_light.light_energy <= 0.0:
+        push_error("Lobby key light is missing or disabled")
+        quit(1)
+        return
+    if rim_light == null or rim_light.light_energy <= 0.0:
+        push_error("Lobby cyan rim light is missing or disabled")
+        quit(1)
+        return
     if face_key == null or face_key.light_energy <= 0.0:
-        push_error("Warm operator face key light is missing")
+        push_error("Warm operator face key light is missing or disabled")
         quit(1)
         return
     if lobby_environment == null or lobby_environment.tonemap_mode != Environment.TONE_MAPPER_ACES:

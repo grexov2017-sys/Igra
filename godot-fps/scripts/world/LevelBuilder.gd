@@ -30,7 +30,7 @@ func build(map_id: String) -> void:
             var z := -72.0 + float(i / 4) * 48.0
             _box("ShlyuzStreetMarking_%02d" % i,Vector3(x,0.015,z),Vector3(2.2,0.025,7.0),Color("#d5c9a0"),false)
         return
-    if map_id in ["oil_rig","monastery","station","jungle","dam","cyber_lab","old_town","airport","chemical","stadium","sawmill","citadel"]:
+    if map_id in ["harbor","desert","snow","rooftops","night_dock","range","bunker","oil_rig","monastery","station","jungle","dam","cyber_lab","old_town","airport","chemical","stadium","sawmill","citadel"]:
         _build_specialized_map(map_id, palette)
         return
     _box("Ground",Vector3(0,-0.6,0),Vector3(220,1,220),palette[0],true)
@@ -153,6 +153,87 @@ func _build_mesh_collisions_recursive(parent: Node) -> void:
 func _build_specialized_map(map_id: String, palette: Array) -> void:
     _box("Arena_Ground", Vector3(0,-0.6,0), Vector3(220,1,220), palette[0], true)
     match map_id:
+        "harbor":
+            _box("Harbor_Quay_Deck",Vector3(0,0.3,18),Vector3(190,0.6,112),Color("#46565a"),true)
+            _box("Harbor_Basin_Water",Vector3(0,-1.2,-72),Vector3(220,0.25,44),Color("#0b3547"),false)
+            _box("Harbor_Cargo_Ship_Hull",Vector3(0,3,-58),Vector3(116,6,26),Color("#263f4a"),true)
+            _box("Harbor_Ship_Bridge",Vector3(38,10,-58),Vector3(18,14,20),Color("#d0d0c4"),true)
+            for x in [-78.0,-54.0,-30.0,-6.0,18.0,42.0,66.0]:
+                for z in [-12.0,10.0,32.0]:
+                    _box("Harbor_Stacked_Container",Vector3(x,2.4,z),Vector3(21,4.8,9),[Color("#8b4e3e"),Color("#315b68"),Color("#8b784a")][int(absf(x+z))%3],true)
+            _box("Harbor_Gantry_Crane_Tower",Vector3(-82,16,-24),Vector3(4,32,4),Color("#d49a3e"),true)
+            _box("Harbor_Gantry_Crane_Boom",Vector3(-48,31,-24),Vector3(72,2,2),Color("#d49a3e"),true)
+            _box("Harbor_Gantry_Crane_Leg",Vector3(-48,10,-24),Vector3(2,20,2),Color("#d49a3e"),true)
+            for x in [-88.0,88.0]:
+                _box("Harbor_Mooring_Bollard",Vector3(x,1,44),Vector3(3,2,3),Color("#202c31"),true)
+        "desert":
+            _box("Desert_Forward_Base",Vector3(0,0.2,0),Vector3(142,0.4,116),Color("#b79a6c"),true)
+            _box("Desert_Command_Bunker",Vector3(-48,5,-36),Vector3(34,10,26),Color("#8c7657"),true)
+            _box("Desert_Aircraft_Hangar",Vector3(48,8,-40),Vector3(48,16,34),Color("#8e8067"),true)
+            _box("Desert_Hangar_Shutter",Vector3(48,6,-22.7),Vector3(28,12,0.2),Color("#39464a"),false)
+            _box("Desert_Checkpoint_Gate",Vector3(0,5,50),Vector3(48,10,3),Color("#9c845e"),true)
+            for x in [-78.0,-42.0,42.0,78.0]:
+                _cylinder("Desert_Sandstone_Mesa",Vector3(x,3,18),9,6,Color("#a77c4f"),true)
+            for i in range(10):
+                _box("Desert_Hesco_Barrier",Vector3(-62+i*13,1.1,8),Vector3(10,2.2,3),Color("#827b5b"),true)
+            _box("Desert_Comms_Tower",Vector3(82,12,-72),Vector3(2,24,2),Color("#5c6260"),true)
+            _box("Desert_Tower_Platform",Vector3(82,20,-72),Vector3(12,1,12),Color("#77766d"),true)
+        "snow":
+            _box("Snow_Research_Main",Vector3(-35,7,-32),Vector3(58,14,34),Color("#a8b7b9"),true)
+            _box("Snow_Research_Glass",Vector3(-35,9,-14.7),Vector3(38,8,0.15),Color("#5c8f9b"),false)
+            _box("Snow_Aircraft_Hangar",Vector3(48,8,-38),Vector3(48,16,38),Color("#65747a"),true)
+            _box("Snow_Hangar_Door",Vector3(48,6,-18.7),Vector3(30,12,0.2),Color("#2b414c"),false)
+            _box("Snow_Generator_Hall",Vector3(42,5,48),Vector3(38,10,24),Color("#7c898c"),true)
+            for x in [-88.0,-62.0,62.0,88.0]:
+                _box("Snow_Perimeter_Wall",Vector3(x,3,0),Vector3(7,6,156),Color("#d1d9d8"),true)
+            for z in [-72.0,72.0]:
+                _box("Snow_Perimeter_Wall",Vector3(0,3,z),Vector3(180,6,7),Color("#d1d9d8"),true)
+            for x in [-62.0,62.0]:
+                _box("Snow_Heating_Pipe",Vector3(x,2,0),Vector3(1,2,130),Color("#c1a05b"),true)
+        "rooftops":
+            _box("Rooftops_Tower_A",Vector3(-52,18,-40),Vector3(54,36,54),Color("#46545b"),true)
+            _box("Rooftops_Tower_B",Vector3(52,23,42),Vector3(58,46,58),Color("#56636a"),true)
+            _box("Rooftops_Tower_C",Vector3(55,14,-48),Vector3(42,28,40),Color("#394a53"),true)
+            _box("Rooftops_Aerial_Skybridge",Vector3(0,26,0),Vector3(76,2,10),Color("#788b8d"),true)
+            _box("Rooftops_Skybridge_Glass",Vector3(0,28,0),Vector3(72,2,0.2),Color("#4a9aa5"),false)
+            for p in [Vector3(-65,37,-54),Vector3(64,48,42),Vector3(70,29,-52)]:
+                _box("Rooftops_HVAC_Plant",p,Vector3(18,5,14),Color("#26363e"),true)
+            for x in [-80.0,-58.0,58.0,80.0]:
+                _box("Rooftops_Parapet",Vector3(x,20,0),Vector3(1.2,2.4,142),Color("#a1a9a8"),true)
+            _box("Rooftops_Elevator_Core",Vector3(0,15,0),Vector3(20,30,18),Color("#69767b"),true)
+        "night_dock":
+            _box("NightDock_Pier",Vector3(0,0.3,18),Vector3(190,0.6,100),Color("#263840"),true)
+            _box("NightDock_Water",Vector3(0,-1,-72),Vector3(220,0.25,48),Color("#071c2a"),false)
+            _box("NightDock_Warehouse",Vector3(-52,8,-38),Vector3(54,16,34),Color("#293b45"),true)
+            _box("NightDock_ColdStore",Vector3(52,7,30),Vector3(48,14,30),Color("#34434b"),true)
+            for x in [-76.0,-48.0,-20.0,8.0,36.0,64.0]:
+                _box("NightDock_Container",Vector3(x,2.4,4),Vector3(24,4.8,9),Color("#254f5d"),true)
+            for x in [-82.0,-42.0,42.0,82.0]:
+                _box("NightDock_Light_Mast",Vector3(x,13,48),Vector3(0.7,26,0.7),Color("#a1b5b7"),true)
+                _box("NightDock_Light_Head",Vector3(x,26,48),Vector3(5,0.6,2),Color("#36c4d2"),false)
+            _box("NightDock_Overhead_Catwalk",Vector3(0,12,-6),Vector3(145,1,5),Color("#52666d"),true)
+        "range":
+            _box("Range_Firing_Lane",Vector3(0,0.1,-28),Vector3(160,0.2,130),Color("#69715d"),true)
+            _box("Range_Command_Building",Vector3(0,6,64),Vector3(48,12,24),Color("#5d685f"),true)
+            _box("Range_Observation_Tower",Vector3(-72,12,40),Vector3(8,24,8),Color("#5c665d"),true)
+            _box("Range_Tower_Deck",Vector3(-72,25,40),Vector3(16,1,16),Color("#a58a55"),true)
+            for x in [-60.0,-30.0,0.0,30.0,60.0]:
+                _box("Range_Target_Berm",Vector3(x,3,-70),Vector3(18,6,8),Color("#726d59"),true)
+                _box("Range_Target_Board",Vector3(x,5,-63),Vector3(3,4,0.3),Color("#d5d0bd"),false)
+                _box("Range_Ballistic_Barrier",Vector3(x,1.4,12),Vector3(8,2.8,2),Color("#7e765e"),true)
+            for z in [-44.0,-12.0,20.0,52.0]:
+                _box("Range_Lane_Marking",Vector3(0,0.23,z),Vector3(152,0.04,0.35),Color("#d4c18b"),false)
+        "bunker":
+            _box("Bunker_Main_Chamber",Vector3(0,6,0),Vector3(138,12,118),Color("#354149"),true)
+            _box("Bunker_Ceiling",Vector3(0,12.5,0),Vector3(140,1,120),Color("#28343a"),true)
+            _box("Bunker_Command_Room",Vector3(-42,5,-34),Vector3(42,10,30),Color("#48575b"),true)
+            _box("Bunker_Server_Room",Vector3(42,5,34),Vector3(42,10,30),Color("#273c47"),true)
+            _box("Bunker_Blast_Door",Vector3(0,5,-58),Vector3(18,10,1.2),Color("#6b716c"),true)
+            for x in [-55.0,-35.0,-15.0,15.0,35.0,55.0]:
+                _box("Bunker_Support_Pillar",Vector3(x,6,0),Vector3(2,12,2),Color("#65716f"),true)
+            for z in [-46.0,46.0]:
+                _box("Bunker_Pipe_Run",Vector3(0,10,z),Vector3(120,0.8,0.8),Color("#bd8d43"),true)
+            _box("Bunker_Central_Control",Vector3(0,2,0),Vector3(18,4,12),Color("#243d4a"),true)
         "oil_rig":
             _box("Rig_Main_Deck", Vector3(0,1.0,0), Vector3(150,1.2,112), Color("#26363b"), true)
             for x in [-58.0, -20.0, 20.0, 58.0]:

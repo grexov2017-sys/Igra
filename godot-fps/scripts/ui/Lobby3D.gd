@@ -51,6 +51,7 @@ var profile_xp_bar: ProgressBar
 var mission_map_label: Label
 var mission_mode_label: Label
 var mission_objective_label: Label
+var mission_map_brief_label: Label
 var more_dialog: AcceptDialog
 
 func _ready() -> void:
@@ -172,6 +173,13 @@ func _build_mission_intel() -> void:
     mission_mode_label.add_theme_font_size_override("font_size", 11)
     mission_mode_label.add_theme_color_override("font_color", MUTED)
     content.add_child(mission_mode_label)
+    mission_map_brief_label = Label.new()
+    mission_map_brief_label.name = "MissionMapTacticalBrief"
+    mission_map_brief_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    mission_map_brief_label.custom_minimum_size.y = 68
+    mission_map_brief_label.add_theme_font_size_override("font_size", 11)
+    mission_map_brief_label.add_theme_color_override("font_color", MUTED)
+    content.add_child(mission_map_brief_label)
     var line := HSeparator.new()
     content.add_child(line)
     mission_objective_label = Label.new()
@@ -199,6 +207,9 @@ func _refresh_mission_intel() -> void:
         mode_name = mode_picker.get_item_text(mode_picker.selected)
     mission_map_label.text = "SECTOR  /  " + map_name
     mission_mode_label.text = mode_name + ("  •  5 VS 5" if selected_mode in ["team_deathmatch", "demolition", "capture"] else "  •  SOLO / TRAINING")
+    var intel: Dictionary = MapCatalog.get_intel(selected_map_id)
+    if is_instance_valid(mission_map_brief_label):
+        mission_map_brief_label.text = str(intel.get("brief","")) + "\nМАРШРУТ: " + str(intel.get("lanes","")) + "\nРИСК: " + str(intel.get("risk",""))
     match selected_mode:
         "demolition":
             mission_objective_label.text = "ЗАДАЧА: ЗАКЛАДКА И ЗАЩИТА ЗАРЯДА. ИЛИ ОБЕЗВРЕЖИВАНИЕ УСТРОЙСТВА ПРОТИВНИКА."

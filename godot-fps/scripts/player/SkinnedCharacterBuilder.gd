@@ -56,6 +56,11 @@ static func build(style_index: int = 0) -> Node3D:
     var fabric := MeshGen.material_for("skin_fabric_" + str(style.name), style.fabric, 0.08, 0.84)
     var armor := MeshGen.material_for("skin_armor_" + str(style.name), style.armor, 0.72, 0.38)
     var skin := MeshGen.material_for("skin_head", Color("#75513D"), 0.0, 0.9)
+    # The operator mesh is viewed from every angle in the lobby and can be mirrored by skinning transforms.
+    # Double-sided rendering prevents thin weighted anatomy/armor surfaces from disappearing on WebGL/mobile.
+    fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
+    armor.cull_mode = BaseMaterial3D.CULL_DISABLED
+    skin.cull_mode = BaseMaterial3D.CULL_DISABLED
     var fabric_tool := SurfaceTool.new()
     var armor_tool := SurfaceTool.new()
     var skin_tool := SurfaceTool.new()

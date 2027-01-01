@@ -60,6 +60,7 @@ func _ready() -> void:
     outfits = OutfitCatalog.all()
     vests = ArmorCatalog.all()
     weapons = WeaponCatalog.all()
+    _restore_saved_loadout_indices()
     _build_scene()
     _build_ui()
     _refresh_loadout()
@@ -775,6 +776,30 @@ func _refresh_loadout() -> void:
         state.unlock_item("masks", str(mask.get("id", "")))
         state.unlock_item("gloves", str(glove.get("id", "")))
         state.unlock_item("weapons", str(weapon.get("id", "")))
+        state.call("set_equipped_item","weapon",str(weapon.get("id","BT-AR01")))
+        state.call("set_equipped_item","mask",str(mask.get("id","mask_default")))
+        state.call("set_equipped_item","glove",str(glove.get("id","glove_01")))
+        state.call("set_equipped_item","outfit",outfit_id)
+        state.call("set_equipped_item","vest",str(vests[vest_index].get("id","vest_01")) if not vests.is_empty() else "vest_01")
+
+func _restore_saved_loadout_indices() -> void:
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if not is_instance_valid(state):
+        return
+    var loadout: Dictionary = state.get("equipped_loadout")
+    weapon_index = _find_catalog_index(weapons,str(loadout.get("weapon","BT-AR01")))
+    mask_index = _find_catalog_index(masks,str(loadout.get("mask","")))
+    glove_index = _find_catalog_index(gloves,str(loadout.get("glove","glove_01")))
+    outfit_index = _find_catalog_index(outfits,str(loadout.get("outfit","")))
+    vest_index = _find_catalog_index(vests,str(loadout.get("vest","vest_01")))
+
+func _find_catalog_index(items: Array[Dictionary], item_id: String) -> int:
+    if item_id.is_empty():
+        return 0
+    for index in range(items.size()):
+        if str(items[index].get("id","")) == item_id:
+            return index
+    return 0
 
 func set_network_status(online: bool) -> void:
     if not is_instance_valid(network_status_label):

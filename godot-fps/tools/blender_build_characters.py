@@ -74,6 +74,12 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     cornea=material(code+"_Cornea",(0.72,0.88,0.96,1),0.04,0.0)
     # Sculpted base skull and facial planes, facing -Y.
     head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,48,32)
+    sculpt = bmesh.new()
+    sculpt.from_mesh(head.data)
+    bmesh.ops.recalc_face_normals(sculpt, faces=list(sculpt.faces))
+    bmesh.ops.smooth_vert(sculpt, verts=list(sculpt.verts), factor=0.18, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    sculpt.to_mesh(head.data)
+    sculpt.free()
     # Shape-key targets with localized vertex displacement; exported as glTF morph targets.
     head.shape_key_add(name="Basis")
     for key, fn in [

@@ -85,7 +85,7 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     if "Coat Weight" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Weight"].default_value = 1.0
     if "Coat Roughness" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Roughness"].default_value = 0.04
     # Sculpted base skull and facial planes, facing -Y.
-    head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,48,32)
+    head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,96,64)
     sculpt = bmesh.new()
     sculpt.from_mesh(head.data)
     bmesh.ops.recalc_face_normals(sculpt, faces=list(sculpt.faces))
@@ -95,18 +95,18 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     # Shape-key targets with localized vertex displacement; exported as glTF morph targets.
     head.shape_key_add(name="Basis")
     for key, fn in [
-        ("Blink_L",lambda x,y,z: abs(x+0.058)<0.045 and 0.045<z<0.105),
-        ("Blink_R",lambda x,y,z: abs(x-0.058)<0.045 and 0.045<z<0.105),
-        ("Brow_Frown",lambda x,y,z: abs(x)<0.105 and 0.105<z<0.17),
-        ("Brow_Raise",lambda x,y,z: abs(x)<0.11 and 0.13<z<0.19),
-        ("Eye_Squint",lambda x,y,z: abs(abs(x)-0.058)<0.05 and 0.035<z<0.12),
-        ("Mouth_Open",lambda x,y,z: abs(x)<0.06 and -0.10<z<-0.045),
-        ("Jaw_Drop",lambda x,y,z: abs(x)<0.075 and -0.18<z<-0.08),
-        ("Viseme_A",lambda x,y,z: abs(x)<0.055 and -0.12<z<-0.055),
-        ("Viseme_O",lambda x,y,z: abs(x)<0.045 and -0.13<z<-0.05),
-        ("Viseme_E",lambda x,y,z: abs(x)<0.065 and -0.11<z<-0.055),
-        ("Snarl_Combat",lambda x,y,z: abs(x)<0.14 and -0.08<z<0.02),
-        ("Smirk_Lobby",lambda x,y,z: -0.14<x<-0.035 and -0.13<z<-0.06),
+        ("Blink_L",lambda x,y,z: abs(x+0.058)<0.045 and -0.025<z<0.035),
+        ("Blink_R",lambda x,y,z: abs(x-0.058)<0.045 and -0.025<z<0.035),
+        ("Brow_Frown",lambda x,y,z: abs(x)<0.105 and 0.05<z<0.10),
+        ("Brow_Raise",lambda x,y,z: abs(x)<0.11 and 0.07<z<0.13),
+        ("Eye_Squint",lambda x,y,z: abs(abs(x)-0.058)<0.05 and -0.035<z<0.045),
+        ("Mouth_Open",lambda x,y,z: abs(x)<0.06 and -0.18<z<-0.12),
+        ("Jaw_Drop",lambda x,y,z: abs(x)<0.075 and -0.205<z<-0.10),
+        ("Viseme_A",lambda x,y,z: abs(x)<0.055 and -0.19<z<-0.13),
+        ("Viseme_O",lambda x,y,z: abs(x)<0.045 and -0.195<z<-0.12),
+        ("Viseme_E",lambda x,y,z: abs(x)<0.065 and -0.19<z<-0.13),
+        ("Snarl_Combat",lambda x,y,z: abs(x)<0.14 and -0.19<z<-0.05),
+        ("Smirk_Lobby",lambda x,y,z: -0.14<x<-0.035 and -0.195<z<-0.12),
     ]:
         k=head.shape_key_add(name=key)
         for i,v in enumerate(head.data.vertices):

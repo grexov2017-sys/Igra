@@ -483,10 +483,12 @@ func _build_ui() -> void:
 
     var operator_card := PanelContainer.new()
     operator_card.name = "OperatorCard"
-    operator_card.anchor_left = 0.015
+    operator_card.anchor_left = 0.0
     operator_card.anchor_top = 0.17
-    operator_card.anchor_right = 0.205
+    operator_card.anchor_right = 0.0
     operator_card.anchor_bottom = 0.82
+    operator_card.offset_left = 20
+    operator_card.offset_right = 240
     operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.88), Color(0.12, 0.36, 0.45, 0.72), 10))
     add_child(operator_card)
     var card_content := VBoxContainer.new()

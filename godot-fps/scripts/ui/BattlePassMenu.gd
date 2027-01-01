@@ -7,6 +7,7 @@ var claimed: Array[int] = []
 var billing := Billing.new()
 var store: BlackTideStore
 var tiers: Array[Dictionary] = []
+var challenges: Array[Dictionary] = []
 const SAVE_PATH := "user://black_tide_battlepass.cfg"
 func _ready() -> void:
     store = get_node_or_null("/root/BlackTide/StoreSystem") as BlackTideStore
@@ -110,6 +111,29 @@ func open_menu() -> void:
         tier_premium_button.pressed.connect(_on_claim_pressed.bind(int(tier.level),true,info,tier_premium_button))
         row.add_child(tier_premium_button)
         list.add_child(row)
+    if _has_authenticated_cloud_session():
+        var challenge_title := Label.new()
+        challenge_title.text = "ЕЖЕДНЕВНЫЕ И ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ"
+        challenge_title.add_theme_font_size_override("font_size", 20)
+        list.add_child(challenge_title)
+        for challenge in challenges:
+            var challenge_row := HBoxContainer.new()
+            var cadence := "ЕЖЕДНЕВНОЕ" if str(challenge.get("cadence", "")) == "daily" else "ЕЖЕНЕДЕЛЬНОЕ"
+            var progress_value := int(challenge.get("progress", 0))
+            var target_value := int(challenge.get("target", 0))
+            var challenge_label := Label.new()
+            challenge_label.text = "%s · %s  %d/%d  |  +%d CREDITS  +%d EVENT" % [
+                cadence, str(challenge.get("id", "")), progress_value, target_value,
+                int(challenge.get("credits", 0)), int(challenge.get("event_tokens", 0))]
+            challenge_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            challenge_row.add_child(challenge_label)
+            var challenge_button := Button.new()
+            challenge_button.text = "ПОЛУЧИТЬ"
+            challenge_button.disabled = bool(challenge.get("claimed", false)) or progress_value < target_value or target_value <= 0
+            challenge_button.pressed.connect(_on_claim_challenge_pressed.bind(
+                str(challenge.get("id", "")), str(challenge.get("period_key", "")), info, challenge_button))
+            challenge_row.add_child(challenge_button)
+            list.add_child(challenge_row)
     add_child(dialog)
     dialog.popup_centered()
 
@@ -160,7 +184,31 @@ func _sync_cloud_pass() -> void:
         claimed.append(int(value)*10)
     for value in response.get("claimed_premium",[]):
         claimed.append(int(value)*10+1)
+    challenges.clear()
+    var server_challenges: Variant = response.get("challenges", [])
+    if server_challenges is Array:
+        for entry in server_challenges:
+            if entry is Dictionary:
+                challenges.append(entry.duplicate(true))
     _save_pass()
+
+func _on_claim_challenge_pressed(challenge_id: String, period_key: String, info: Label, reward_button: Button) -> void:
+    var manager := _match_manager()
+    if manager == null or challenge_id.is_empty() or period_key.is_empty():
+        info.text = "Задание недоступно: нет соединения с сервером"
+        return
+    reward_button.disabled = true
+    var response: Variant = await manager.call("_rpc", "bt_battle_pass_claim_task", {
+        "p_challenge_id": challenge_id,
+        "p_period_key": period_key
+    })
+    if response is Dictionary and bool(response.get("ok", false)):
+        _apply_cloud_wallet(response.get("wallet", {}))
+        info.text = "Задание выполнено: +" + str(response.get("credits", 0)) + " CREDITS"
+        await _sync_cloud_pass()
+    else:
+        reward_button.disabled = false
+        info.text = "Награда не получена: проверьте прогресс задания"
 
 func _apply_cloud_wallet(wallet: Variant) -> void:
     if not (wallet is Dictionary) or wallet.is_empty():

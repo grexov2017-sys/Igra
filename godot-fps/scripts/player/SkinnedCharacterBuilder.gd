@@ -52,12 +52,18 @@ static func build(style_index: int = 0) -> Node3D:
     var fabric := MeshGen.material_for("skin_fabric_" + str(style.name), style.fabric, 0.08, 0.84)
     var armor := MeshGen.material_for("skin_armor_" + str(style.name), style.armor, 0.72, 0.38)
     var skin := MeshGen.material_for("skin_head", Color("#75513D"), 0.0, 0.9)
-    var surface_tool := SurfaceTool.new()
-    surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    _ellipsoid(surface_tool, Vector3(0,0.9,0), Vector3(0.24,0.19,0.16), 1, 2, 0.22, fabric)
-    _ellipsoid(surface_tool, Vector3(0,1.31,0), Vector3(0.29,0.34,0.17), 2, 3, 0.38, fabric)
-    _ellipsoid(surface_tool, Vector3(0,1.35,-0.025), Vector3(0.31,0.23,0.19), 3, 2, 0.18, armor)
-    _ellipsoid(surface_tool, Vector3(0,1.86,0), Vector3(0.15,0.19,0.14), 5, 4, 0.2, skin)
+    var fabric_tool := SurfaceTool.new()
+    var armor_tool := SurfaceTool.new()
+    var skin_tool := SurfaceTool.new()
+    fabric_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+    armor_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+    skin_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+    _ellipsoid(fabric_tool, Vector3(0,0.9,0), Vector3(0.24,0.19,0.16), 1, 2, 0.22)
+    _ellipsoid(fabric_tool, Vector3(0,1.31,0), Vector3(0.29,0.34,0.17), 2, 3, 0.38)
+    _ellipsoid(fabric_tool, Vector3(0,1.16,0.005), Vector3(0.235,0.20,0.15), 2, 3, 0.30)
+    _ellipsoid(armor_tool, Vector3(0,1.35,-0.025), Vector3(0.31,0.23,0.19), 3, 2, 0.18)
+    _ellipsoid(skin_tool, Vector3(0,1.68,0), Vector3(0.105,0.16,0.11), 4, 3, 0.18)
+    _ellipsoid(skin_tool, Vector3(0,1.86,0), Vector3(0.15,0.19,0.14), 5, 4, 0.2)
     for side in [-1.0, 1.0]:
         var left: bool = side < 0.0
         var upper := 6 if left else 9
@@ -66,23 +72,23 @@ static func build(style_index: int = 0) -> Node3D:
         var thigh := 12 if left else 15
         var shin := 13 if left else 16
         var boot := 14 if left else 17
-        _ellipsoid(surface_tool, Vector3(side*0.39,1.43,0), Vector3(0.135,0.25,0.14), upper, 3, 0.18, fabric)
-        _ellipsoid(surface_tool, Vector3(side*0.44,1.12,-0.015), Vector3(0.105,0.22,0.11), fore, upper, 0.24, fabric)
-        _ellipsoid(surface_tool, Vector3(side*0.46,0.91,-0.04), Vector3(0.105,0.1,0.12), hand, fore, 0.2, armor)
-        _ellipsoid(surface_tool, Vector3(side*0.17,0.63,0), Vector3(0.145,0.3,0.15), thigh, 1, 0.2, fabric)
-        _ellipsoid(surface_tool, Vector3(side*0.17,0.27,0.015), Vector3(0.105,0.27,0.11), shin, thigh, 0.26, fabric)
-        _ellipsoid(surface_tool, Vector3(side*0.17,0.08,-0.07), Vector3(0.13,0.1,0.22), boot, shin, 0.18, armor)
-        _ellipsoid(surface_tool, Vector3(side*0.46,0.89,-0.14), Vector3(0.035,0.045,0.035), hand, fore, 0.32, armor)
-    var body_mesh := surface_tool.commit()
-    var mesh_instance := MeshInstance3D.new()
-    mesh_instance.name = "DeformingOperatorMesh"
-    mesh_instance.mesh = body_mesh
-    mesh_instance.skeleton = NodePath("../OperatorSkeleton")
+        _ellipsoid(fabric_tool, Vector3(side*0.36,1.49,0), Vector3(0.16,0.18,0.15), upper, 3, 0.18)
+        _ellipsoid(fabric_tool, Vector3(side*0.39,1.39,0), Vector3(0.125,0.20,0.13), upper, 3, 0.18)
+        _ellipsoid(fabric_tool, Vector3(side*0.44,1.12,-0.015), Vector3(0.105,0.22,0.11), fore, upper, 0.24)
+        _ellipsoid(armor_tool, Vector3(side*0.46,0.91,-0.04), Vector3(0.105,0.1,0.12), hand, fore, 0.2)
+        _ellipsoid(fabric_tool, Vector3(side*0.17,0.63,0), Vector3(0.145,0.3,0.15), thigh, 1, 0.2)
+        _ellipsoid(fabric_tool, Vector3(side*0.17,0.27,0.015), Vector3(0.105,0.27,0.11), shin, thigh, 0.26)
+        _ellipsoid(armor_tool, Vector3(side*0.17,0.08,-0.07), Vector3(0.13,0.1,0.22), boot, shin, 0.18)
+        _ellipsoid(armor_tool, Vector3(side*0.46,0.89,-0.14), Vector3(0.035,0.045,0.035), hand, fore, 0.32)
+    fabric_tool.set_material(fabric)
+    armor_tool.set_material(armor)
+    skin_tool.set_material(skin)
     var skin_resource := Skin.new()
     for bone in range(skeleton.get_bone_count()):
         skin_resource.add_bind(bone, skeleton.get_bone_global_rest(bone).affine_inverse())
-    mesh_instance.skin = skin_resource
-    root.add_child(mesh_instance)
+    _add_skinned_surface(root, "OperatorFabricMesh", fabric_tool.commit(), skin_resource)
+    _add_skinned_surface(root, "OperatorArmorMesh", armor_tool.commit(), skin_resource)
+    _add_skinned_surface(root, "OperatorAnatomyMesh", skin_tool.commit(), skin_resource)
     _detail(root, skeleton, armor, style.accent)
     _attach_authored_face(root, skeleton, str(style.name))
     var animator := Animator.new()
@@ -105,9 +111,17 @@ static func _attach_gear(skeleton: Skeleton3D, bone_name: String, mesh_node: Mes
     mesh_node.position = local_position
     attachment.add_child(mesh_node)
 
-static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float, material: Material) -> void:
-    var rings := 10
-    var segments := 16
+static func _add_skinned_surface(root: Node3D, mesh_name: String, mesh: ArrayMesh, skin_resource: Skin) -> void:
+    var instance := MeshInstance3D.new()
+    instance.name = mesh_name
+    instance.mesh = mesh
+    instance.skeleton = NodePath("../OperatorSkeleton")
+    instance.skin = skin_resource
+    root.add_child(instance)
+
+static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float) -> void:
+    var rings := 18
+    var segments := 32
     for ring in range(rings):
         var v0 := float(ring) / float(rings) * PI
         var v1 := float(ring + 1) / float(rings) * PI
@@ -118,21 +132,20 @@ static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primar
             var p01 := center + Vector3(radius.x*sin(v0)*cos(u1), radius.y*cos(v0), radius.z*sin(v0)*sin(u1))
             var p10 := center + Vector3(radius.x*sin(v1)*cos(u0), radius.y*cos(v1), radius.z*sin(v1)*sin(u0))
             var p11 := center + Vector3(radius.x*sin(v1)*cos(u1), radius.y*cos(v1), radius.z*sin(v1)*sin(u1))
+            _vertex(st,p00,center,radius,primary,secondary,blend)
+            _vertex(st,p10,center,radius,primary,secondary,blend)
+            _vertex(st,p11,center,radius,primary,secondary,blend)
             _vertex(st,p00,primary,secondary,blend,material)
-            _vertex(st,p10,primary,secondary,blend,material)
             _vertex(st,p11,primary,secondary,blend,material)
-            _vertex(st,p00,primary,secondary,blend,material)
-            _vertex(st,p11,primary,secondary,blend,material)
-            _vertex(st,p01,primary,secondary,blend,material)
+            _vertex(st,p01,center,radius,primary,secondary,blend)
 
-static func _vertex(st: SurfaceTool, p: Vector3, a: int, b: int, blend: float, material: Material) -> void:
-    var normal := Vector3(p.x, p.y-1.0, p.z).normalized()
+static func _vertex(st: SurfaceTool, p: Vector3, center: Vector3, radius: Vector3, a: int, b: int, blend: float) -> void:
+    var normal := Vector3((p.x-center.x)/(radius.x*radius.x),(p.y-center.y)/(radius.y*radius.y),(p.z-center.z)/(radius.z*radius.z)).normalized()
     st.set_normal(normal)
     st.set_bones(PackedInt32Array([a,b,0,0]))
     st.set_weights(PackedFloat32Array([1.0-blend,blend,0.0,0.0]))
     st.set_uv(Vector2(p.x*2.0,p.y*2.0))
     st.add_vertex(p)
-    st.set_material(material)
 
 static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent: Color) -> void:
     var chest_anchor := BoneAttachment3D.new()

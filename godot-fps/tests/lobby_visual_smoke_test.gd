@@ -21,6 +21,10 @@ func _run() -> void:
         push_error("Lobby viewport is missing")
         quit(1)
         return
+    if lobby.find_child("HangarRearWall",true,false) == null or lobby.find_child("HangarBayGlass_01",true,false) == null or lobby.find_child("CeilingPractical_01",true,false) == null:
+        push_error("Cinematic lobby is missing the layered operations hangar backdrop and practical lights")
+        quit(1)
+        return
     if viewport.get_camera_3d() == null:
         push_error("Lobby viewport has no active camera")
         quit(1)

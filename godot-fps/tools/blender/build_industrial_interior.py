@@ -304,6 +304,41 @@ def main():
             for y in (0.35, 7.0):
                 cylinder("Structural_Bolt_Head", (x, y, z), 0.035, 0.018, amber, lod0, "Y", 12)
 
+    # Side-wall service infrastructure: inspection hatches, conduit, pressure gauges and safety equipment.
+    for side in (-1, 1):
+        wall_x = side * 8.67
+        for index, z in enumerate((-4.9, -1.65, 1.65, 4.9)):
+            cube("Wall_Service_Panel_Frame", (wall_x, 2.45, z), (0.075, 1.75, 1.18), steel, lod0, 0.035)
+            cube("Wall_Service_Panel_Inset", (wall_x - side * 0.045, 2.45, z), (0.035, 1.48, 0.92), painted, lod0, 0.02)
+            for fastener_y in (1.82, 3.08):
+                for fastener_z in (z - 0.43, z + 0.43):
+                    cylinder("Wall_Panel_Fastener", (wall_x - side * 0.07, fastener_y, fastener_z), 0.028, 0.025, amber, lod0, "X", 12)
+            cylinder("Wall_Pressure_Gauge_Bezel", (wall_x - side * 0.085, 2.65, z), 0.19, 0.07, steel, lod0, "X", 32)
+            cylinder("Wall_Pressure_Gauge_Face", (wall_x - side * 0.13, 2.65, z), 0.145, 0.018, glass, lod0, "X", 32)
+            pipe("Wall_Gauge_Needle", [(wall_x - side * 0.145, 2.65, z), (wall_x - side * 0.15, 2.73, z + 0.055)], 0.012, amber, lod0)
+        pipe("Wall_Conduit_Main", [(wall_x, 0.65, -6.1), (wall_x, 0.65, 6.1)], 0.045, steel, lod0)
+        pipe("Wall_Conduit_Upper", [(wall_x, 5.85, -6.1), (wall_x, 5.85, 6.1)], 0.035, painted, lod0)
+        for z in range(-5, 6, 2):
+            cube("Wall_Conduit_Clamp", (wall_x - side * 0.04, 0.65, float(z)), (0.10, 0.12, 0.16), amber, lod0, 0.012)
+
+    # Fire suppression cylinders with brackets and pull handles; readable safety props at human scale.
+    for z in (-3.8, 3.8):
+        cylinder("Fire_Suppression_Cylinder", (8.25, 1.15, z), 0.19, 1.05, amber, lod0, "Y", 32)
+        cylinder("Fire_Cylinder_Neck", (8.25, 1.72, z), 0.075, 0.18, steel, lod0, "Y", 20)
+        pipe("Fire_Cylinder_Handle", [(8.25, 1.83, z), (8.25, 1.98, z), (8.42, 1.98, z)], 0.025, steel, lod0)
+        cube("Fire_Cylinder_Wall_Bracket", (8.52, 1.12, z), (0.10, 0.65, 0.55), steel, lod0, 0.02)
+
+    # High-visibility floor hazard hatching around service equipment and machinery clearance.
+    for stripe in range(12):
+        x = -4.4 + stripe * 0.8
+        cube("Floor_Hazard_Hatch", (x, 0.027, -3.25), (0.34, 0.018, 0.72), amber, lod0, 0.004).rotation_euler[1] = math.radians(28)
+        cube("Floor_Hazard_Hatch", (x, 0.027, 3.25), (0.34, 0.018, 0.72), amber, lod0, 0.004).rotation_euler[1] = math.radians(-28)
+
+    # Service-bay identity plate and stencilled bay numbering, built as geometry for GLB portability.
+    cube("Bay_Identification_Plate", (0, 5.75, -6.62), (2.1, 0.72, 0.055), steel, lod0, 0.025)
+    for x in (-0.78, -0.26, 0.26, 0.78):
+        cube("Bay_Plate_Indicator", (x, 5.75, -6.575), (0.22, 0.12, 0.018), amber if x < 0 else glass, lod0, 0.008)
+
     # LOD1: restrained proxies, grouped and named independently for distance use.
     cube("LOD1_Floor", (0, -0.18, 0), (18, 0.36, 14), concrete, lod1, 0.0)
     cube("LOD1_BackWall", (0, 3.8, -6.85), (18, 8, 0.3), concrete, lod1, 0.0)

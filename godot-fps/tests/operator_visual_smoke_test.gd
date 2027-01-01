@@ -38,6 +38,7 @@ func _run() -> void:
             if material != null:
                 _check(material.albedo_texture != null and material.albedo_texture.get_width() == 2048, "Hero operator albedo must use authored 2K PBR maps")
                 _check(material.normal_texture != null and material.normal_texture.get_width() == 2048, "Hero operator normal map must use authored 2K PBR maps")
+                _check(material.normal_scale >= 1.4 and material.normal_scale <= 1.8, "Hero operator normal map strength must stay in the 1.4-1.8 detail range")
                 _check(material.roughness_texture != null and material.roughness_texture.get_width() == 2048, "Hero operator roughness map must use authored 2K PBR maps")
                 _check(material.metallic_texture != null and material.metallic_texture.get_width() == 2048, "Hero operator metallic map must use authored 2K PBR maps")
     var skinned_operator := Skinned.build(0)
@@ -68,6 +69,7 @@ func _run() -> void:
             if skin_material != null:
                 _check(skin_material.albedo_texture != null and skin_material.albedo_texture.get_width() == 2048, "Skinned operator albedo must use authored 2K PBR maps")
                 _check(skin_material.normal_texture != null and skin_material.normal_texture.get_width() == 2048, "Skinned operator normal map must use authored 2K PBR maps")
+                _check(skin_material.normal_scale >= 1.4 and skin_material.normal_scale <= 1.8, "Skinned operator normal map strength must stay in the 1.4-1.8 detail range")
                 _check(skin_material.roughness_texture != null and skin_material.roughness_texture.get_width() == 2048, "Skinned operator roughness map must use authored 2K PBR maps")
                 _check(skin_material.metallic_texture != null and skin_material.metallic_texture.get_width() == 2048, "Skinned operator metallic map must use authored 2K PBR maps")
     var customizer := Customizer.new()

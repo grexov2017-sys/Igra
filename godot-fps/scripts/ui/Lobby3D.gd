@@ -787,11 +787,13 @@ func _refresh_loadout() -> void:
         state.unlock_item("masks", str(mask.get("id", "")))
         state.unlock_item("gloves", str(glove.get("id", "")))
         state.unlock_item("weapons", str(weapon.get("id", "")))
-        state.call("set_equipped_item","weapon",str(weapon.get("id","BT-AR01")))
-        state.call("set_equipped_item","mask",str(mask.get("id","mask_default")))
-        state.call("set_equipped_item","glove",str(glove.get("id","glove_01")))
-        state.call("set_equipped_item","outfit",outfit_id)
-        state.call("set_equipped_item","vest",str(vests[vest_index].get("id","vest_01")) if not vests.is_empty() else "vest_01")
+        state.call("set_equipped_loadout",{
+            "weapon":str(weapon.get("id","BT-AR01")),
+            "mask":str(mask.get("id","mask_default")),
+            "glove":str(glove.get("id","glove_01")),
+            "outfit":outfit_id,
+            "vest":str(vests[vest_index].get("id","vest_01")) if not vests.is_empty() else "vest_01"
+        })
 
 func _restore_saved_loadout_indices() -> void:
     var state := get_node_or_null("/root/BlackTideGameState")

@@ -24,6 +24,7 @@ func _run() -> void:
     root.add_child(cryo)
     _check(runtime.apply_weapon_hit(cryo, "BT-SR12"), "BT-SR12 must apply its original cryo effect")
     _check(float(cryo.get_meta("weapon_slow_multiplier", 1.0)) <= 0.5, "Cryo hit must strongly reduce movement speed")
+    _check(int(cryo.get_meta("weapon_frozen_until", 0)) > Time.get_ticks_msec(), "Cryo hit must briefly freeze movement")
     _check(int(cryo.get_meta("weapon_slow_until", 0)) > Time.get_ticks_msec(), "Cryo slow must have a finite active duration")
     _check(str(cryo.get_meta("last_weapon_effect", {}).get("id", "")) == "cryo", "Cryo effect identity must be exposed to HUD and FX")
     _check(not runtime.apply_weapon_hit(cryo, "BT-SR12"), "Repeated cryo procs must respect the per-target cooldown")

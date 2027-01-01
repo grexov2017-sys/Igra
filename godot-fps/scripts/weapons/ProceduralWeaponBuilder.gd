@@ -36,31 +36,21 @@ static func _add_default_attachments(root: Node3D, weapon: Dictionary, skin_inde
         grip.position = Vector3(0,-0.17,-0.36)
         root.add_child(grip)
     root.set_meta("attachment_slots", ["optic","muzzle","magazine","grip","sticker_1","sticker_2","sticker_3","charm"])
+    root.set_meta("equipped_cosmetics", [])
     root.set_meta("skin_variant", skin_index)
 
 static func _add_cosmetic_slots(root: Node3D, weapon: Dictionary, skin_index: int) -> void:
-    var decal_colors: Array[Color] = [Color(0.95,0.56,0.16),Color(0.12,0.68,0.82),Color(0.68,0.78,0.24),Color(0.72,0.24,0.3),Color(0.72,0.76,0.82),Color(0.45,0.34,0.78)]
-    var decal_material := StandardMaterial3D.new()
-    decal_material.albedo_color = decal_colors[posmod(skin_index,decal_colors.size())]
-    decal_material.metallic = 0.3
-    decal_material.roughness = 0.42
-    for index in range(3):
-        var sticker := MeshInstance3D.new()
-        var mesh := BoxMesh.new()
-        mesh.size = Vector3(0.045,0.052,0.008)
-        sticker.mesh = mesh
-        sticker.material_override = decal_material
-        sticker.position = Vector3(0.101,0.045-float(index)*0.065,-0.17-float(index)*0.1)
-        sticker.name = "StickerSlot_%d" % (index+1)
-        root.add_child(sticker)
-    var charm_mount := Detailed._cylinder(root,Vector3(0.12,-0.12,0.18),0.018,0.07,Detailed.steel_material(),12)
-    var charm := MeshInstance3D.new()
-    var charm_mesh := SphereMesh.new()
-    charm_mesh.radius = 0.045
-    charm_mesh.height = 0.09
-    charm.mesh = charm_mesh
-    charm.position = Vector3(0.12,-0.2,0.18)
-    charm.material_override = decal_material
-    charm.name = "WeaponCharm3D"
-    root.add_child(charm)
+    # Cosmetic geometry is deliberately not spawned by default: empty slots keep
+    # the receiver silhouette clean until the player equips a decal or charm.
+    root.set_meta("cosmetic_slots", ["sticker_1","sticker_2","sticker_3","charm"])
     root.set_meta("weapon_id",str(weapon.get("id","")))
+
+static func set_cosmetic_visible(root: Node3D, slot_name: String, visible: bool) -> void:
+    if not is_instance_valid(root):
+        return
+    var slot := str(slot_name).to_lower()
+    if slot not in ["sticker_1","sticker_2","sticker_3","charm"]:
+        return
+    var node := root.find_child("Cosmetic_" + slot, true, false)
+    if is_instance_valid(node):
+        node.visible = visible

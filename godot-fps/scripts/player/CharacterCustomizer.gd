@@ -114,3 +114,25 @@ func apply_costume(outfit_id: String) -> void:
     RigBuilder.apply_costume(skeleton,str(outfit.get("id","holiday_knit")))
     model.set_meta("equipped_costume",str(outfit.get("id","holiday_knit")))
     model.set_meta("equipped_costume_name",str(outfit.get("name","Костюм")))
+
+var face_mask_removed := false
+
+func toggle_face_mask() -> bool:
+    if not is_instance_valid(model):
+        return false
+    var mask := model.find_child("SelectedMask", true, false) as Node3D
+    if mask == null:
+        return false
+    mask.visible = not mask.visible
+    face_mask_removed = not mask.visible
+    model.set_meta("face_mask_removed", face_mask_removed)
+    return face_mask_removed
+
+func set_facial_expression(expression_name: String, strength: float = 0.65) -> bool:
+    if not is_instance_valid(model):
+        return false
+    var facial := model.find_child("FacialExpressionController", true, false)
+    if facial == null or not facial.has_method("set_expression"):
+        return false
+    facial.call("set_expression", expression_name, strength)
+    return true

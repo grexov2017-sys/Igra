@@ -489,7 +489,8 @@ jobs:
       pages: write
       id-token: write
     environment:
-      name: github-pages
+      name: black-tide-preview
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Download browser export artifact
         uses: actions/download-artifact@v4

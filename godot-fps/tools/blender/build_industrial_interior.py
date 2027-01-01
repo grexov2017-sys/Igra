@@ -269,39 +269,43 @@ def main():
     cube("COL_Room_RightWall", (8.9, 3.8, 0), (0.4, 8, 14), concrete, collision, 0.0)
     cube("COL_DoorOpening", (0, 3.2, -6.4), (3.1, 6.5, 0.3), concrete, collision, 0.0)
 
-    # UV unwrap every visible mesh. Export all three named collections for Godot LOD/collision filtering.
-    for obj in list(lod0.objects) + list(lod1.objects) + list(collision.objects):
-        uv_project(obj)
-        if obj.type == "MESH":
-            obj["bt_uv"] = "UVMap"
-            obj["bt_lod"] = "LOD0" if obj.name in lod0.objects else ("LOD1" if obj.name in lod1.objects else "COLLISION")
-    for obj in lod1.objects:
-        obj.hide_render = True
-    for obj in collision.objects:
-        obj.hide_render = True
-        obj.display_type = "WIRE"
+    # UV unwrap each production tier and export independently. Godot can stream LOD1
+    # at distance and use the collision GLB only to construct static physics bodies.
+    for label, col in (("LOD0", lod0), ("LOD1", lod1), ("COLLISION", collision)):
+        for obj in col.objects:
+            uv_project(obj)
+            if obj.type == "MESH":
+                obj["bt_uv"] = "UVMap"
+                obj["bt_lod"] = label
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in lod0.objects:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = next(iter(lod0.objects))
-    bpy.ops.export_scene.gltf(
-        filepath=str(OUT),
-        export_format="GLB",
-        use_selection=True,
-        export_apply=True,
-        export_materials="EXPORT",
-        export_image_format="AUTO",
-        export_texcoords=True,
-        export_normals=True,
-        export_tangents=True,
-        export_cameras=False,
-        export_lights=False,
+    exports = (
+        (lod0, OUT),
+        (lod1, OUT.with_name("black_tide_industrial_interior_lod1.glb")),
+        (collision, OUT.with_name("black_tide_industrial_interior_collision.glb")),
     )
-    if not OUT.is_file() or OUT.stat().st_size < 500_000:
-        raise RuntimeError(f"Interior export is missing or unexpectedly small: {OUT}")
-    print(f"BLACK TIDE INDUSTRIAL INTERIOR EXPORTED: {OUT} ({OUT.stat().st_size} bytes)")
+    for col, destination in exports:
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in col.objects:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = next(iter(col.objects))
+        bpy.ops.export_scene.gltf(
+            filepath=str(destination),
+            export_format="GLB",
+            use_selection=True,
+            export_apply=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+            export_texcoords=True,
+            export_normals=True,
+            export_tangents=True,
+            export_cameras=False,
+            export_lights=False,
+        )
+        minimum = 500_000 if col == lod0 else 10_000
+        if not destination.is_file() or destination.stat().st_size < minimum:
+            raise RuntimeError(f"Interior export is missing or unexpectedly small: {destination}")
+        print(f"BLACK TIDE INTERIOR {col.name} EXPORTED: {destination} ({destination.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

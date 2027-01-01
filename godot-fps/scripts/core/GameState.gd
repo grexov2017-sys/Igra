@@ -9,7 +9,9 @@ var credits := 1200
 var gold := 50
 var xp := 0
 var battle_pass_level := 1
-var inventory: Dictionary = {"weapons":["bt_ar01"],"masks":[],"gloves":[],"skins":[],"cases":[]}
+var inventory: Dictionary = {"weapons":["BT-AR01"],"masks":[],"gloves":[],"skins":[],"cases":[]}
+var equipped_weapon_id := "BT-AR01"
+var equipped_loadout: Dictionary = {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"}
 var contracts: Dictionary = {"wins":0,"kills":0,"matches":0}
 var profile_path := "user://black_tide_profile.cfg"
 var cloud_request: HTTPRequest
@@ -51,6 +53,15 @@ func add_match_rewards(_base_credits: int, base_xp: int, _credit_mult: float, xp
     contracts["matches"] = int(contracts.get("matches",0))+1
     progression_changed.emit()
     save_profile()
+func set_equipped_item(slot: String, item_id: String) -> void:
+    if slot.is_empty() or item_id.is_empty():
+        return
+    equipped_loadout[slot] = item_id
+    if slot == "weapon":
+        equipped_weapon_id = item_id
+    save_profile()
+    inventory_changed.emit()
+
 func unlock_item(kind: String, item_id: String) -> void:
     if not inventory.has(kind): inventory[kind]=[]
     if not inventory[kind].has(item_id):
@@ -65,6 +76,8 @@ func save_profile() -> void:
     cfg.set_value("progress","battle_pass_level",battle_pass_level)
     cfg.set_value("progress","contracts",contracts)
     cfg.set_value("inventory","items",inventory)
+    cfg.set_value("loadout","equipped",equipped_loadout)
+    cfg.set_value("loadout","weapon_id",equipped_weapon_id)
     cfg.save(profile_path)
     sync_cloud()
 func load_profile() -> void:
@@ -76,6 +89,8 @@ func load_profile() -> void:
     battle_pass_level=int(cfg.get_value("progress","battle_pass_level",1))
     contracts=cfg.get_value("progress","contracts",contracts)
     inventory=cfg.get_value("inventory","items",inventory)
+    equipped_loadout=cfg.get_value("loadout","equipped",equipped_loadout)
+    equipped_weapon_id=str(cfg.get_value("loadout","weapon_id",equipped_loadout.get("weapon","BT-AR01")))
 
 func configure_cloud_session(url: String, publishable_key: String, access_token: String, user_id: String) -> void:
     cloud_url = url.trim_suffix("/")

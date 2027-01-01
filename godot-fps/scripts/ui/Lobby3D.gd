@@ -316,7 +316,9 @@ func _build_scene() -> void:
     env.ssao_horizon = 0.06
     env.ssao_sharpness = 0.9
     env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
-    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.tonemap_mode = Environment.TONE_MAPPER_ACES
+    env.tonemap_exposure = 0.92
+    env.tonemap_white = 1.18
     env.glow_enabled = true
     env.glow_intensity = 0.07
     env.glow_strength = 0.48
@@ -406,6 +408,16 @@ func _build_scene() -> void:
     rim_light.shadow_enabled = false
     stage.add_child(rim_light)
     rim_light.basis = Basis.looking_at(Vector3(0, 1.3, 0) - rim_light.position, Vector3.UP)
+
+    var face_key_light := OmniLight3D.new()
+    face_key_light.name = "OperatorFaceKeyLight"
+    face_key_light.position = Vector3(-1.35, 2.45, 1.85)
+    face_key_light.light_color = Color("#ffd0a0")
+    face_key_light.light_energy = 1.65
+    face_key_light.omni_range = 7.5
+    face_key_light.shadow_enabled = true
+    face_key_light.shadow_blur = 0.8
+    stage.add_child(face_key_light)
 
     var warm_light := OmniLight3D.new()
     warm_light.position = Vector3(8.0, 3.0, 3.0)

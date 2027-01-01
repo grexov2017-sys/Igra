@@ -231,6 +231,66 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         var headset := MeshGen.beveled_block(Vector3(0.075,0.11,0.12),polymer,0.018)
         headset.name = "CommsEarCup_%s" % str(side)
         _attach_gear(skeleton,"head",headset,Vector3(side*0.15,-0.015,0.005))
+    # Authored garment construction details: reinforced seams, fabric panels and articulated closures.
+    var seam := MeshGen.material_for("skin_garment_seam",Color("#182522"),0.02,0.94)
+    var stitch := MeshGen.material_for("skin_garment_stitch",Color("#697064"),0.0,0.98)
+    var rubber := MeshGen.material_for("skin_boot_rubber",Color("#090d10"),0.02,0.88)
+    var ceramic := MeshGen.material_for("skin_helmet_ceramic",Color("#27343a"),0.48,0.42)
+    # Double-stitched carrier perimeter and segmented MOLLE channels.
+    for side in [-1.0, 1.0]:
+        var carrier_edge := MeshGen.beveled_block(Vector3(0.018,0.36,0.018),seam,0.003)
+        carrier_edge.position = Vector3(side*0.225,-0.205,-0.274)
+        chest_anchor.add_child(carrier_edge)
+        for row in range(3):
+            var molle := MeshGen.beveled_block(Vector3(0.19,0.018,0.012),webbing,0.003)
+            molle.position = Vector3(side*0.105,-0.105-float(row)*0.065,-0.268)
+            chest_anchor.add_child(molle)
+        var shoulder_patch := MeshGen.beveled_block(Vector3(0.105,0.075,0.012),fabric_edge,0.012)
+        shoulder_patch.name = "UnitPatch_%s" % str(side)
+        _attach_gear(skeleton,"left_upper_arm" if side < 0 else "right_upper_arm",shoulder_patch,Vector3(side*0.015,0.19,-0.092))
+        var sleeve_reinforcement := MeshGen.beveled_block(Vector3(0.145,0.11,0.018),seam,0.012)
+        sleeve_reinforcement.name = "SleeveElbowReinforcement_%s" % str(side)
+        _attach_gear(skeleton,"left_forearm" if side < 0 else "right_forearm",sleeve_reinforcement,Vector3(0,-0.12,-0.102))
+        var forearm_band := MeshGen.beveled_block(Vector3(0.22,0.025,0.018),webbing,0.004)
+        _attach_gear(skeleton,"left_forearm" if side < 0 else "right_forearm",forearm_band,Vector3(0,-0.205,-0.005))
+        var boot_outsole := MeshGen.beveled_block(Vector3(0.205,0.035,0.29),rubber,0.012)
+        boot_outsole.name = "TreadedBootOutsole_%s" % str(side)
+        _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",boot_outsole,Vector3(0,-0.045,-0.015))
+        var boot_toe := MeshGen.beveled_block(Vector3(0.17,0.105,0.13),ceramic,0.022)
+        boot_toe.name = "ReinforcedBootToe_%s" % str(side)
+        _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",boot_toe,Vector3(0,0.035,-0.14))
+        # Individual lace bridges and eyelets add readable boot construction at close range.
+        for lace in range(4):
+            var lace_bridge := MeshGen.beveled_block(Vector3(0.095,0.012,0.014),steel,0.003)
+            lace_bridge.position = Vector3(0,0.085-float(lace)*0.027,-0.115)
+            _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",lace_bridge,Vector3(0,0,0))
+        var glove_knuckle := MeshGen.beveled_block(Vector3(0.105,0.055,0.055),ceramic,0.012)
+        glove_knuckle.name = "GloveKnuckleGuard_%s" % str(side)
+        _attach_gear(skeleton,"left_hand" if side < 0 else "right_hand",glove_knuckle,Vector3(0,-0.025,-0.035))
+    # Helmet accessory rail, front mount and rear retention hardware.
+    var helmet_mount := MeshGen.beveled_block(Vector3(0.11,0.065,0.08),steel,0.012)
+    helmet_mount.name = "HelmetNightVisionMount"
+    _attach_gear(skeleton,"head",helmet_mount,Vector3(0,0.105,-0.145))
+    for side in [-1.0,1.0]:
+        var helmet_rail := MeshGen.beveled_block(Vector3(0.025,0.11,0.19),ceramic,0.006)
+        helmet_rail.name = "HelmetAccessoryRail_%s" % str(side)
+        _attach_gear(skeleton,"head",helmet_rail,Vector3(side*0.17,0.12,-0.005))
+        var retention := MeshGen.beveled_block(Vector3(0.018,0.14,0.018),webbing,0.004)
+        _attach_gear(skeleton,"head",retention,Vector3(side*0.11,-0.025,-0.105))
+    # Backpack compression straps and external utility loops.
+    for row in range(3):
+        var pack_strap := MeshGen.beveled_block(Vector3(0.34,0.022,0.018),webbing,0.004)
+        pack_strap.name = "BackpackCompressionStrap_%02d" % row
+        pack_strap.position = Vector3(0,-0.30+float(row)*0.15,0.275)
+        chest_anchor.add_child(pack_strap)
+        var pack_buckle := MeshGen.beveled_block(Vector3(0.045,0.035,0.018),steel,0.005)
+        pack_buckle.position = Vector3(0.12,-0.30+float(row)*0.15,0.29)
+        chest_anchor.add_child(pack_buckle)
+    for side in [-1.0,1.0]:
+        var thigh_seam := MeshGen.beveled_block(Vector3(0.018,0.25,0.018),seam,0.003)
+        _attach_gear(skeleton,"left_thigh" if side < 0 else "right_thigh",thigh_seam,Vector3(side*0.095,0,-0.085))
+        var cargo_flap := MeshGen.beveled_block(Vector3(0.12,0.045,0.018),fabric_edge,0.006)
+        _attach_gear(skeleton,"left_thigh" if side < 0 else "right_thigh",cargo_flap,Vector3(0.07,0.055,-0.14))
     var belt_buckle := MeshGen.beveled_block(Vector3(0.12,0.065,0.035),steel,0.01)
     belt_buckle.name = "BeltBuckle"
     _attach_gear(skeleton,"pelvis",belt_buckle,Vector3(0,-0.02,-0.17))

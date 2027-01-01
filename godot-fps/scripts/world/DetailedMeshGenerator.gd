@@ -84,14 +84,15 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     if material_texture_cache.has(key):
         return material_texture_cache[key]
     var seed_value := absi(hash(key))
+    var texture_resolution := 512 if key.begins_with("operator_") or key.begins_with("vehicle_") else 256
     var albedo_noise := FastNoiseLite.new()
     albedo_noise.seed = seed_value
     albedo_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
     albedo_noise.frequency = 0.045
     albedo_noise.fractal_octaves = 4
     var albedo := NoiseTexture2D.new()
-    albedo.width = 256
-    albedo.height = 256
+    albedo.width = texture_resolution
+    albedo.height = texture_resolution
     albedo.seamless = true
     albedo.noise = albedo_noise
     var albedo_ramp := Gradient.new()
@@ -104,8 +105,8 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     normal_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
     normal_noise.frequency = 0.12
     var normal_map := NoiseTexture2D.new()
-    normal_map.width = 256
-    normal_map.height = 256
+    normal_map.width = texture_resolution
+    normal_map.height = texture_resolution
     normal_map.seamless = true
     normal_map.noise = normal_noise
     normal_map.as_normal_map = true
@@ -116,8 +117,8 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
     rough_noise.frequency = 0.07
     var rough_map := NoiseTexture2D.new()
-    rough_map.width = 256
-    rough_map.height = 256
+    rough_map.width = texture_resolution
+    rough_map.height = texture_resolution
     rough_map.seamless = true
     rough_map.noise = rough_noise
     var rough_ramp := Gradient.new()
@@ -132,8 +133,8 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     metal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
     metal_noise.frequency = 0.025
     var metal_map := NoiseTexture2D.new()
-    metal_map.width = 256
-    metal_map.height = 256
+    metal_map.width = texture_resolution
+    metal_map.height = texture_resolution
     metal_map.seamless = true
     metal_map.noise = metal_noise
     var metal_ramp := Gradient.new()

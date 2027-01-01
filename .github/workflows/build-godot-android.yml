@@ -292,7 +292,7 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE GENERATED GLB AND SOCKET TESTS PASSED" "$RUNNER_TEMP/godot-generated-glb-test.log"
-      - name: Run Shlyuz OSM, PBR and all 21 arena regression tests
+      - name: Run Shlyuz OSM, PBR, 21-map geometry and collision regression tests
         shell: bash
         run: |
           set -euo pipefail

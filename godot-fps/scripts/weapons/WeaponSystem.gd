@@ -43,6 +43,7 @@ func _ready() -> void:
             imported.position=Vector3(0,-0.05,-0.35)
             add_child(imported)
             ammo_changed.emit(ammo,reserve)
+            _restore_saved_weapon()
             return
     procedural_model = WeaponBuilder.build({"id":"BT-AR01","category":"assault"},0)
     procedural_model.name = "DetailedProceduralWeapon"
@@ -54,13 +55,19 @@ func _ready() -> void:
     flash.position.z=-0.78
     add_child(flash)
     ammo_changed.emit(ammo,reserve)
+    _restore_saved_weapon()
+
+func _restore_saved_weapon() -> void:
     var game_state := get_node_or_null("/root/BlackTideGameState")
-    if is_instance_valid(game_state):
-        var saved_id := str(game_state.get("equipped_weapon_id"))
-        if not saved_id.is_empty() and saved_id != weapon_id:
-            var saved_data := WeaponCatalog.get_weapon(saved_id)
-            if not saved_data.is_empty():
-                equip_catalog_weapon(saved_data)
+    if not is_instance_valid(game_state):
+        return
+    var saved_id := str(game_state.get("equipped_weapon_id"))
+    if saved_id.is_empty() or saved_id == weapon_id:
+        return
+    var saved_data := WeaponCatalog.get_weapon(saved_id)
+    if not saved_data.is_empty():
+        equip_catalog_weapon(saved_data)
+
 func _process(delta: float) -> void:
     cooldown=maxf(0,cooldown-delta)
     if is_instance_valid(flash): flash.light_energy=move_toward(flash.light_energy,0,delta*80)

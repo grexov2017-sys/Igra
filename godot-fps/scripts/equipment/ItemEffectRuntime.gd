@@ -41,3 +41,40 @@ func _run_effect(target: Node3D, effect_id: String, token: int, duration: float,
         if effects.has(effect_id) and int(effects[effect_id].get("token",-1)) == token:
             effects.erase(effect_id)
             target.set_meta("active_item_effects",effects)
+
+
+const WEAPON_EFFECTS := {
+    "BT-SR12": {"id":"cryo","name":"Криоимпульс","slow":0.48,"duration":3.2,"damage":8.0,"ticks":2,"cooldown":1.8},
+    "BT-SMG10": {"id":"arc","name":"Дуговой разряд","slow":0.72,"duration":2.0,"damage":12.0,"ticks":3,"cooldown":2.4},
+    "BT-SG18": {"id":"thermal","name":"Термозаряд","slow":1.0,"duration":3.0,"damage":18.0,"ticks":3,"cooldown":2.0},
+    "BT-MG04": {"id":"corrosion","name":"Коррозионный след","slow":0.88,"duration":4.0,"damage":16.0,"ticks":4,"cooldown":2.8},
+    "BT-AR09": {"id":"pulse","name":"Импульсная метка","slow":0.82,"duration":2.4,"damage":6.0,"ticks":2,"cooldown":2.2}
+}
+
+func apply_weapon_hit(target: Node3D, weapon_id: String) -> bool:
+    if not is_instance_valid(target) or not target.has_method("apply_damage") or not WEAPON_EFFECTS.has(weapon_id):
+        return false
+    var spec: Dictionary = WEAPON_EFFECTS[weapon_id]
+    var now := Time.get_ticks_msec()
+    var effect_id := str(spec["id"])
+    var cooldowns: Dictionary = target.get_meta("weapon_effect_cooldowns", {})
+    if int(cooldowns.get(effect_id, 0)) > now:
+        return false
+    cooldowns[effect_id] = now + int(float(spec["cooldown"]) * 1000.0)
+    target.set_meta("weapon_effect_cooldowns", cooldowns)
+    if float(spec["slow"]) < 0.99:
+        target.set_meta("weapon_slow_until", maxi(int(target.get_meta("weapon_slow_until", 0)), now + int(float(spec["duration"]) * 1000.0)))
+        target.set_meta("weapon_slow_multiplier", minf(float(target.get_meta("weapon_slow_multiplier", 1.0)), float(spec["slow"])))
+    target.set_meta("last_weapon_effect", {"id":effect_id,"name":str(spec["name"]),"until":now+int(float(spec["duration"])*1000.0)})
+    _run_weapon_damage(target, effect_id, float(spec["damage"]), int(spec["ticks"]), float(spec["duration"]))
+    return true
+
+func _run_weapon_damage(target: Node3D, effect_id: String, total_damage: float, ticks: int, duration: float) -> void:
+    var count := maxi(1, ticks)
+    var interval := duration / float(count)
+    for _index in range(count):
+        await get_tree().create_timer(interval).timeout
+        if not is_instance_valid(target):
+            return
+        if target.has_method("apply_damage"):
+            target.call("apply_damage", total_damage / float(count))

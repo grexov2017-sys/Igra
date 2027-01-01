@@ -67,6 +67,9 @@ func _run() -> void:
             if child is BoneAttachment3D:
                 attachment_count += 1
         _check(attachment_count >= 15, "Armor, headset, backpack and utility gear must attach to articulated bones")
+        _check(attachment_count >= 30, "Operator rig must include layered garment reinforcements, boot construction and helmet hardware")
+        for gear_name in ["HelmetNightVisionMountAttachment", "GloveKnuckleGuard_-1.0Attachment", "TreadedBootOutsole_-1.0Attachment", "SleeveElbowReinforcement_-1.0Attachment", "UnitPatch_-1.0Attachment"]:
+            _check(skeleton.find_child(gear_name, true, false) != null, "Missing authored articulated equipment detail: " + gear_name)
     for required in ["skin_fabric_Вектор", "skin_armor_Вектор", "skin_webbing", "skin_hard_polymer"]:
         _check(Detail.material_cache.has(required), "Playable operator is missing PBR material: " + required)
         if Detail.material_cache.has(required):

@@ -213,7 +213,7 @@ func _run() -> void:
                 quit(1)
                 return
         var cable_tray := _find_named_node(arena, "Arena_Gantry_CableTray_00")
-        var cable_mesh := cable_tray.find_child("*", "MeshInstance3D", true, false) if cable_tray != null else null
+        var cable_mesh := cable_tray.find_child("*", true, false) as MeshInstance3D if cable_tray != null else null
         if cable_mesh == null or cable_mesh.material_override == null:
             push_error("Arena %s gantry cable tray is missing its authored PBR surface" % map_id)
             quit(1)

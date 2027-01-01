@@ -63,7 +63,11 @@ func _build_shlyuz(palette: Array) -> void:
             if row==0 and col==2: continue
             var floors=rng.randi_range(4,10)
             var h=floors*2.8
-            _building(Vector3(-88+col*42,h/2,-56+row*37),Vector3(23,h,19),palette[1],floors)
+            if row == 1 and col == 2:
+                _box("Shlyuz_Authored_Apartment_Entrance",Vector3(-4,1.8,-19),Vector3(20,3.6,15),Color("#777d79"),true)
+                _instantiate_authored_module("shlyuz_apartment_07",Vector3(-4,0,-19),"BLACK_TIDE_Shlyuz_Apartment_07")
+            else:
+                _building(Vector3(-88+col*42,h/2,-56+row*37),Vector3(23,h,19),palette[1],floors)
 func _building(pos: Vector3,size: Vector3,color: Color,floors: int) -> void:
     _building_index += 1
     _box("ApartmentBlock_%02d" % _building_index,pos,size,color,true)
@@ -391,6 +395,13 @@ func _build_specialized_map(map_id: String, palette: Array) -> void:
             _box("Citadel_Gate_Opening",Vector3(0,4,67.1),Vector3(12,8,0.2),Color("#514f4b"),false)
             _box("Citadel_Battlement_Walk",Vector3(0,19,0),Vector3(120,1.2,6),Color("#8d897e"),true)
 
+    if map_id == "harbor":
+        _instantiate_authored_module("harbor_warehouse_interior",Vector3(52,0,44),"BLACK_TIDE_Harbor_Warehouse_Interior")
+    elif map_id == "bunker":
+        _instantiate_authored_module("bunker_command_interior",Vector3(0,0,78),"BLACK_TIDE_Bunker_Command_Interior")
+    elif map_id == "cyber_lab":
+        _instantiate_authored_module("cyber_lab_interior",Vector3(0,0,78),"BLACK_TIDE_Cyber_Lab_Interior")
+
     # Every arena receives authored combat cover with a stable, seeded layout.
     for i in range(18):
         var side := -1.0 if i % 2 == 0 else 1.0
@@ -445,3 +456,39 @@ func _sphere(label: String, pos: Vector3, scale: Vector3, color: Color) -> void:
     material.roughness = 0.94
     instance.material_override = material
     add_child(instance)
+
+
+func _instantiate_authored_module(module_id: String, world_position: Vector3, instance_name: String) -> Node3D:
+    var module_path := "res://assets/models/environment/modular/%s.glb" % module_id
+    if not ResourceLoader.exists(module_path):
+        push_warning("BLACK TIDE Blender module is not present in this build: " + module_path)
+        return null
+    var packed := load(module_path) as PackedScene
+    if packed == null:
+        push_warning("BLACK TIDE Blender module could not be loaded: " + module_path)
+        return null
+    var instance := packed.instantiate() as Node3D
+    if instance == null:
+        push_warning("BLACK TIDE Blender module root is not Node3D: " + module_path)
+        return null
+    instance.name = instance_name
+    instance.position = world_position
+    instance.set_meta("art_pipeline","Blender-authored modular interior")
+    instance.set_meta("module_id",module_id)
+    add_child(instance)
+    _build_module_collisions_recursive(instance)
+    return instance
+
+
+func _build_module_collisions_recursive(parent: Node) -> void:
+    for child in parent.get_children():
+        if child is MeshInstance3D and child.mesh != null:
+            var body := StaticBody3D.new()
+            body.name = "%s_CollisionBody" % child.name
+            body.transform = child.transform
+            var shape_node := CollisionShape3D.new()
+            shape_node.shape = child.mesh.create_trimesh_shape()
+            if shape_node.shape != null:
+                body.add_child(shape_node)
+                child.add_child(body)
+        _build_module_collisions_recursive(child)

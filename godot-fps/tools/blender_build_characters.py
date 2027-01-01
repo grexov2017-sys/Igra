@@ -24,7 +24,7 @@ def material(name, color, rough=0.55, metallic=0.0, sss=0.0):
     if "Subsurface Radius" in p.inputs: p.inputs["Subsurface Radius"].default_value=(1.0,0.42,0.22)
     return m
 
-def apply_skin_pbr(mat):
+def apply_skin_pbr(mat, tint):
     root = Path(__file__).resolve().parents[1] / "assets" / "models" / "generated" / "characters" / "textures"
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
@@ -34,7 +34,15 @@ def apply_skin_pbr(mat):
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = image
         tex.label = filename
-        links.new(tex.outputs["Color"], bsdf.inputs[socket])
+        if socket == "Base Color":
+            multiply = nodes.new("ShaderNodeMixRGB")
+            multiply.blend_type = "MULTIPLY"
+            multiply.inputs[0].default_value = 1.0
+            multiply.inputs[2].default_value = tint
+            links.new(tex.outputs["Color"], multiply.inputs[1])
+            links.new(multiply.outputs["Color"], bsdf.inputs[socket])
+        else:
+            links.new(tex.outputs["Color"], bsdf.inputs[socket])
     normal_image = bpy.data.images.load(str(root / "skin_pore_normal_2k.png"), check_existing=True)
     normal_image.colorspace_settings.name = "Non-Color"
     tex = nodes.new("ShaderNodeTexImage")
@@ -64,7 +72,7 @@ def bevel_cube(name, loc, scale, mat, bevel=0.04):
 def build(code, display, iris_color, skin_color, hair_style, beard):
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     skin=material(code+"_Skin_Pores",skin_color,0.48,0.0,0.22)
-    apply_skin_pbr(skin)
+    apply_skin_pbr(skin, skin_color)
     lip=material(code+"_Lips",(0.32,0.12,0.10,1),0.38,0,0.18)
     dark=material(code+"_Cavities",(0.045,0.025,0.022,1),0.8)
     hair=material(code+"_Hair",(0.035,0.028,0.024,1),0.72)
@@ -72,6 +80,10 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     iris=material(code+"_Iris",iris_color,0.24,0.08)
     pupil=material(code+"_Pupil",(0.006,0.008,0.01,1),0.1)
     cornea=material(code+"_Cornea",(0.72,0.88,0.96,1),0.04,0.0)
+    cornea_bsdf = cornea.node_tree.nodes.get("Principled BSDF")
+    if "IOR" in cornea_bsdf.inputs: cornea_bsdf.inputs["IOR"].default_value = 1.376
+    if "Coat Weight" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Weight"].default_value = 1.0
+    if "Coat Roughness" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Roughness"].default_value = 0.04
     # Sculpted base skull and facial planes, facing -Y.
     head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,48,32)
     sculpt = bmesh.new()

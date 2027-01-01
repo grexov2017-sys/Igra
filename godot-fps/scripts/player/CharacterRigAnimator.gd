@@ -84,9 +84,12 @@ func _process(delta: float) -> void:
 func _pose(bone_name: String, euler: Vector3) -> void:
     var index := skeleton.find_bone(bone_name)
     if index >= 0:
-        skeleton.set_bone_pose_rotation(index, Quaternion.from_euler(euler))
+        var target := Quaternion.from_euler(euler)
+        var current := skeleton.get_bone_pose_rotation(index)
+        skeleton.set_bone_pose_rotation(index, current.slerp(target, clampf(state_blend, 0.0, 1.0)))
 
 func _pose_position(bone_name: String, offset: Vector3) -> void:
     var index := skeleton.find_bone(bone_name)
     if index >= 0:
-        skeleton.set_bone_pose_position(index, offset)
+        var current := skeleton.get_bone_pose_position(index)
+        skeleton.set_bone_pose_position(index, current.lerp(offset, clampf(state_blend, 0.0, 1.0)))

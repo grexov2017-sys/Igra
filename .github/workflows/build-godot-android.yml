@@ -364,6 +364,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ISO SEASON CALENDAR TESTS PASSED" "$RUNNER_TEMP/godot-season-calendar-test.log"
+      - name: Run Battle Pass and season challenge UI regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/battle_pass_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-battle-pass-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-battle-pass-test.log"; then
+            echo "BLACK TIDE Battle Pass UI test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE BATTLE PASS AND SEASON CHALLENGE UI TESTS PASSED" "$RUNNER_TEMP/godot-battle-pass-test.log"
       - name: Run offline bot match regression tests
         shell: bash
         run: |

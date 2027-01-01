@@ -52,7 +52,8 @@ func _run() -> void:
             var skin_material := Detail.material_cache[required] as StandardMaterial3D
             _check(skin_material != null and skin_material.normal_enabled and skin_material.normal_texture != null, "Skinned operator must use normal-mapped PBR materials: " + required)
             if skin_material != null and skin_material.albedo_texture is NoiseTexture2D:
-                _check((skin_material.albedo_texture as NoiseTexture2D).width == 512, "Skinned operator PBR source maps must use 512px resolution")
+                var expected_resolution := 1024 if required in ["skin_fabric_Вектор","skin_armor_Вектор"] else 512
+                _check((skin_material.albedo_texture as NoiseTexture2D).width == expected_resolution, "Skinned operator hero PBR maps must use the configured 1K/512px resolution")
     var weapon_data := Weapons.get_weapon("BT-AR01")
     var weapon := Detail.make_weapon(weapon_data)
     root.add_child(weapon)

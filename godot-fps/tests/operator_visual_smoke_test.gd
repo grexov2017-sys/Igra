@@ -76,6 +76,11 @@ func _run() -> void:
         _check(attachment_count >= 30, "Operator rig must include layered garment reinforcements, boot construction and helmet hardware")
         for gear_name in ["HelmetNightVisionMountAttachment", "GloveKnuckleGuard_-1.0Attachment", "TreadedBootOutsole_-1.0Attachment", "SleeveElbowReinforcement_-1.0Attachment", "UnitPatch_-1.0Attachment"]:
             _check(skeleton.find_child(gear_name, true, false) != null, "Missing authored articulated equipment detail: " + gear_name)
+        for finger_name in ["left_index_1", "left_index_2", "left_index_3", "right_thumb_1", "right_pinky_3"]:
+            var finger_bone := skeleton.find_bone(finger_name)
+            _check(finger_bone >= 0, "Operator glove rig is missing articulated finger bone: " + finger_name)
+            var finger_attachment := skeleton.find_child("Glove_" + finger_name.replace("_", "_", true) + "_Attachment", true, false)
+            _check(finger_attachment != null, "Operator glove is missing a weighted phalanx attachment: " + finger_name)
     for required in ["skin_fabric_Вектор", "skin_armor_Вектор", "skin_webbing", "skin_hard_polymer"]:
         _check(Detail.material_cache.has(required), "Playable operator is missing PBR material: " + required)
         if Detail.material_cache.has(required):

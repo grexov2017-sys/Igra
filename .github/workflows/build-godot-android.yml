@@ -245,6 +245,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ORIGINAL ART PIPELINE TESTS PASSED" "$RUNNER_TEMP/godot-art-pipeline-test.log"
+      - name: Run operator and weapon visual quality regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/operator_visual_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-operator-visual-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-operator-visual-test.log"; then
+            echo "BLACK TIDE operator and weapon visual quality test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED" "$RUNNER_TEMP/godot-operator-visual-test.log"
       - name: Run real physics integration tests (ragdoll, Shlyuz and vehicle)
         shell: bash
         run: |

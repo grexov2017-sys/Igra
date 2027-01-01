@@ -41,6 +41,15 @@ func _count_geometry_with_range(parent: Node, expected_begin: float, expected_en
         count += _count_geometry_with_range(child, expected_begin, expected_end)
     return count
 
+func _find_named_node(parent: Node, target_name: String) -> Node:
+    for child in parent.get_children():
+        if str(child.name) == target_name:
+            return child
+        var nested := _find_named_node(child, target_name)
+        if nested != null:
+            return nested
+    return null
+
 func _count_road_nodes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
@@ -111,6 +120,10 @@ func _run() -> void:
         var collision_root := factory.get_node_or_null("BLACK_TIDE_Industrial_Interior_Collision")
         if collision_root == null or (collision_root is Node3D and collision_root.visible):
             push_error("Factory collision source must remain hidden from rendering")
+            quit(1)
+            return
+        if _find_named_node(collision_root, "COL_DoorOpening") != null:
+            push_error("Factory blast-door aperture must remain open to player traversal")
             quit(1)
             return
         print("BLACK TIDE BLENDER INTERIOR, RUNTIME LOD RANGES AND COLLISION SHAPES PASSED")

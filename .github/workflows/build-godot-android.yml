@@ -79,6 +79,9 @@ jobs:
           set -euo pipefail
           python3 godot-fps/tools/generate_3d_assets.py
           test "$(find godot-fps/assets/models/generated -maxdepth 1 -name 'BT-*.glb' | wc -l)" -eq 120
+          python3 godot-fps/tools/render_model_previews.py
+          test -s godot-fps/assets/models/generated/previews/index.html
+          test -s godot-fps/assets/models/generated/previews/BT-SR12.svg
           test "$(find godot-fps/assets/models/generated/attachments -name '*.glb' | wc -l)" -eq 25
           python3 - <<'PY'
           import json
@@ -503,6 +506,9 @@ jobs:
           test -s public/web/index.html
           cp -a public/web/. public/
           rm -rf public/web
+          test -s release/build/BLACK-TIDE-Generated-GLB.zip
+          unzip -q release/build/BLACK-TIDE-Generated-GLB.zip -d public/models
+          test -s public/models/generated/previews/index.html
           cat > public/404.html <<'EOF'
           <!doctype html>
           <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE</title><body style="margin:0;background:#101824;color:#e7eef2;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><main><h1>BLACK TIDE</h1><p>Загрузка тестовой версии…</p><p><a style="color:#2ec4b6" href="./">Открыть игру</a></p></main></body></html>

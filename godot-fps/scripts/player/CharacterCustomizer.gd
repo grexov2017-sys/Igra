@@ -10,7 +10,7 @@ var selected={"head":0,"vest":0,"gloves":0,"suit":1}
 var model: Node3D
 var render_root: Node3D
 var external_model=false
-var selected_outfit_id := "holiday_knit"
+var selected_outfit_id := "tactical_default"
 func _ready() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     model=loader.instantiate_model_or_fallback("operator") if loader else Node3D.new()

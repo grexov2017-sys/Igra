@@ -297,7 +297,9 @@ func _refresh_map_preview() -> void:
     var intel: Dictionary = MapCatalog.get_intel(selected_map_id)
     var title_text := str(map_info.get("name", selected_map_id)).to_upper()
     var map_kind := str(map_info.get("theme", "operations")).replace("_", " ").to_upper()
-    var tactical_map := map_preview_dialog.find_child("SelectedLocationTacticalMap", true, false) as Control if is_instance_valid(map_preview_dialog) else null
+    var tactical_map: Control = null
+    if is_instance_valid(map_preview_dialog):
+        tactical_map = map_preview_dialog.find_child("SelectedLocationTacticalMap", true, false) as Control
     if tactical_map != null:
         tactical_map.set("map_id", selected_map_id)
     map_preview_body.clear()

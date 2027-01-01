@@ -38,6 +38,7 @@ static func build(style_index: int = 0) -> Node3D:
         skeleton.add_bone(str(eye[0]))
         skeleton.set_bone_parent(eye_index, 5)
         skeleton.set_bone_rest(eye_index, Transform3D(Basis.IDENTITY, eye[1]))
+    var glove_armor := MeshGen.material_for("skin_glove_phalanx", Color("#111a20"), 0.46, 0.48)
     for side in ["left", "right"]:
         var hand_bone := 8 if side == "left" else 11
         for finger in ["thumb", "index", "middle", "ring", "pinky"]:
@@ -48,7 +49,7 @@ static func build(style_index: int = 0) -> Node3D:
                 skeleton.set_bone_parent(finger_index, parent_bone)
                 var spread := -0.035 if finger in ["thumb", "index"] else (0.035 if finger in ["ring", "pinky"] else 0.0)
                 skeleton.set_bone_rest(finger_index, Transform3D(Basis.IDENTITY, Vector3(spread, -0.025, -0.018)))
-                var phalanx_mesh := MeshGen.beveled_block(Vector3(0.034, 0.058, 0.026), armor, 0.008)
+                var phalanx_mesh := MeshGen.beveled_block(Vector3(0.034, 0.058, 0.026), glove_armor, 0.008)
                 phalanx_mesh.name = "Glove_%s_%s_Phalanx_%d" % [side, finger, phalanx]
                 _attach_gear(skeleton, "%s_%s_%d" % [side, finger, phalanx], phalanx_mesh, Vector3(0.0, -0.025, -0.012))
                 parent_bone = finger_index

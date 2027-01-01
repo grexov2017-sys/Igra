@@ -227,12 +227,12 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         _attach_gear(skeleton,"pelvis",belt_cell,Vector3(side*0.28,0.08,-0.02))
 
 static func _attach_authored_face(root: Node3D, skeleton: Skeleton3D, operator_name: String) -> void:
-    var file_code := {
+    var file_code: String = str({
         "Вектор": "Vector",
         "Призрак": "Ghost",
         "Сокол": "Falcon",
         "Бастион": "Bastion"
-    }.get(operator_name, "Vector")
+    }.get(operator_name, "Vector"))
     var scene_path := "res://assets/models/generated/characters/" + str(file_code) + ".glb"
     if not ResourceLoader.exists(scene_path):
         root.set_meta("facial_asset_missing", true)

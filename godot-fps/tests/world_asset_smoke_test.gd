@@ -113,8 +113,8 @@ func _run() -> void:
             return
         var lod0_geometry := _count_geometry_with_range(authored_interior, 0.0, 38.0)
         var lod1_geometry := _count_geometry_with_range(factory.get_node("BLACK_TIDE_Industrial_Interior_LOD1"), 38.0, 110.0)
-        if lod0_geometry < 1 or lod1_geometry < 1:
-            push_error("Factory LOD geometry does not have the expected camera visibility ranges (LOD0=%d LOD1=%d)" % [lod0_geometry, lod1_geometry])
+        if lod0_geometry < 1 or lod1_geometry < 7:
+            push_error("Factory LOD geometry/ranges are incomplete (LOD0=%d LOD1=%d)" % [lod0_geometry, lod1_geometry])
             quit(1)
             return
         var collision_root := factory.get_node_or_null("BLACK_TIDE_Industrial_Interior_Collision")

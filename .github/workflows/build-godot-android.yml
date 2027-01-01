@@ -101,6 +101,7 @@ jobs:
           strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "blackened_steel_normal.png"
           strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "blackened_steel_metallic_roughness.png"
           strings godot-fps/assets/models/generated/attachments/optic_thermal.glb | grep -q "../textures/blackened_steel_albedo.png"
+          python3 godot-fps/tools/validate_pbr_glb_assets.py
           test -s godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/previews/BT-SR12.svg
           test -s godot-fps/assets/models/generated/previews/ATT-optic_thermal.svg

@@ -2,6 +2,7 @@ extends Control
 class_name BlackTideWeaponInspector3D
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 signal weapon_selected(weapon_id: String)
+signal equip_requested(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 var selected_id := "bt_ar01"
@@ -101,6 +102,11 @@ func _build() -> void:
     optic8.text = "8X"
     optic8.pressed.connect(func(): camera_distance = 1.2; camera.position.z = camera_distance)
     row.add_child(optic8)
+    var equip_button := Button.new()
+    equip_button.name = "EquipInspectedWeapon"
+    equip_button.text = "ЭКИПИРОВАТЬ"
+    equip_button.pressed.connect(func(): equip_requested.emit(selected_id))
+    row.add_child(equip_button)
     studio.gui_input.connect(_on_viewport_input)
 func show_weapon(weapon_id: String) -> void:
     var data: Dictionary = Catalog.get_weapon(weapon_id)

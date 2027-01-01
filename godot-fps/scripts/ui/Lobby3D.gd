@@ -4,6 +4,7 @@ class_name BlackTideLobby
 signal section_selected(section: String)
 
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
+const Economy = preload("res://scripts/core/EconomyBalance.gd")
 const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
 const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
 const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
@@ -126,7 +127,7 @@ func _refresh_player_identity() -> void:
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     var level := int(progression.get("level")) if progression else 1
     var xp := int(progression.get("xp")) if progression else 0
-    var xp_needed := maxi(100, level * 100)
+    var xp_needed := Economy.xp_next(level)
     var rank := "RECRUIT"
     if level >= 50:
         rank = "LEGEND"
@@ -291,16 +292,27 @@ func _build_scene() -> void:
 
     var world := WorldEnvironment.new()
     var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color("#172633")
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color("#a9bdc9")
-    env.ambient_light_energy = 1.05
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color("#263e52")
+    sky_material.sky_horizon_color = Color("#87939a")
+    sky_material.ground_bottom_color = Color("#111a22")
+    sky_material.ground_horizon_color = Color("#343c40")
+    sky_material.sun_angle_max = 18.0
+    sky_material.use_debanding = true
+    sky.sky_material = sky_material
+    env.background_mode = Environment.BG_SKY
+    env.sky = sky
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    env.ambient_light_energy = 0.72
+    env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.glow_enabled = true
-    env.glow_intensity = 0.16
-    env.glow_strength = 0.55
-    env.fog_enabled = false
+    env.glow_intensity = 0.12
+    env.glow_strength = 0.48
+    env.fog_enabled = true
+    env.fog_light_color = Color("#71818a")
+    env.fog_density = 0.004
     world.environment = env
     viewport.add_child(world)
 
@@ -352,6 +364,8 @@ func _build_scene() -> void:
     key_light.light_energy = 5.2
     key_light.spot_range = 22.0
     key_light.spot_angle = 52.0
+    key_light.shadow_enabled = true
+    key_light.shadow_blur = 2.0
     stage.add_child(key_light)
     key_light.look_at(Vector3(0, 1.0, 0))
 
@@ -361,6 +375,7 @@ func _build_scene() -> void:
     rim_light.light_energy = 4.2
     rim_light.spot_range = 18.0
     rim_light.spot_angle = 48.0
+    rim_light.shadow_enabled = false
     stage.add_child(rim_light)
     rim_light.look_at(Vector3(0, 1.3, 0))
 
@@ -376,6 +391,7 @@ func _build_scene() -> void:
     fill_light.light_color = Color("#9bbdd0")
     fill_light.light_energy = 0.82
     fill_light.shadow_enabled = true
+    fill_light.shadow_blur = 1.5
     stage.add_child(fill_light)
 
     customizer = OperatorCustomizer.new()

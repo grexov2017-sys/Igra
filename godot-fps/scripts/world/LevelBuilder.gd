@@ -14,7 +14,7 @@ func build(map_id: String) -> void:
             if interior_scene != null:
                 var interior := interior_scene.instantiate()
                 interior.name = "BLACK_TIDE_Authored_Industrial_Interior"
-                interior.set_meta("art_pipeline", "Blender 4.x / authored modular GLB")
+                interior.set_meta("art_pipeline", "Blender 4.x/5.x / authored modular GLB")
                 interior.set_meta("lod1_resource", "res://assets/models/environment/black_tide_industrial_interior_lod1.glb")
                 interior.set_meta("collision_resource", "res://assets/models/environment/black_tide_industrial_interior_collision.glb")
                 add_child(interior)

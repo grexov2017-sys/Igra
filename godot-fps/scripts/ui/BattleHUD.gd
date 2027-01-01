@@ -214,6 +214,7 @@ func _build() -> void:
     inspector.visible = false
     add_child(inspector)
     inspector.equip_requested.connect(_equip_inspected_weapon)
+    inspector.upgrade_requested.connect(_upgrade_inspected_weapon)
     weapon_picker = OptionButton.new()
     weapon_picker.anchor_left = 0.28
     weapon_picker.anchor_right = 0.72
@@ -468,6 +469,20 @@ func _on_match_finished(winner: String, _a: int, _b: int) -> void:
     var mastery := get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery and won: mastery.add_points(1)
 
+func _upgrade_inspected_weapon(weapon_id: String) -> void:
+    var upgrade_manager := get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    if not is_instance_valid(upgrade_manager):
+        message.text = "СИСТЕМА УЛУЧШЕНИЙ НЕДОСТУПНА"
+        return
+    var result: Dictionary = upgrade_manager.call("upgrade",weapon_id,"weapon")
+    if bool(result.get("ok",false)):
+        var profile: Dictionary = result.get("profile",{})
+        var stats: Dictionary = profile.get("stats",{})
+        message.text = "УЛУЧШЕНО ДО УР. %d  ·  УРОН +%.1f%%  ·  ТОЧНОСТЬ +%.1f%%" % [int(result.get("level",1)),float(stats.get("damage_pct",0.0)),float(stats.get("accuracy_pct",0.0))]
+    else:
+        var reason := str(result.get("reason","unknown"))
+        message.text = "МАКСИМАЛЬНЫЙ УРОВЕНЬ" if reason == "max_level" else ("НЕДОСТАТОЧНО КРЕДИТОВ" if reason == "insufficient_credits" else "УЛУЧШЕНИЕ НЕДОСТУПНО")
+
 func _open_arsenal() -> void:
     var opening = not inspector.visible
     inspector.visible = opening
@@ -484,7 +499,13 @@ func _equip_inspected_weapon(weapon_id: String) -> void:
     if data.is_empty():
         message.text = "МОДЕЛЬ ОРУЖИЯ НЕ НАЙДЕНА"
         return
-    player.weapon.call("equip_catalog_weapon", data)
+    var equipped := bool(player.weapon.call("equip_catalog_weapon", data))
+    if not equipped:
+        message.text = "НЕ УДАЛОСЬ ЭКИПИРОВАТЬ ОРУЖИЕ"
+        return
+    var game_state := get_node_or_null("/root/BlackTideGameState")
+    if is_instance_valid(game_state) and game_state.has_method("set_equipped_item"):
+        game_state.call("set_equipped_item","weapon",weapon_id)
     if is_instance_valid(weapon_picker):
         for index in range(weapon_picker.item_count):
             if str(weapon_picker.get_item_metadata(index)) == weapon_id:

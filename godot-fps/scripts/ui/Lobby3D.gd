@@ -32,6 +32,7 @@ var weapon_index := 0
 var vest_index := 0
 var outfit_index := 0
 var face_emotion_index := 0
+var last_face_expression := "Smirk_Lobby"
 var viewport: SubViewport
 var operator: Node3D
 var lobby_camera: Camera3D
@@ -798,16 +799,18 @@ func _cycle_loadout(kind: String) -> void:
         "face_mask":
             if customizer and customizer.has_method("toggle_face_mask"):
                 var removed: bool = bool(customizer.call("toggle_face_mask"))
-                if is_instance_valid(info):
-                    info.text = "ЛИЦО ОТКРЫТО  /  МАСКА СНЯТА" if removed else "ТАКТИЧЕСКАЯ МАСКА НАДЕТА"
         "face_emotion":
             var expressions := ["Smirk_Lobby", "Brow_Raise", "Brow_Frown", "Snarl_Combat", "Eye_Squint"]
             if customizer and customizer.has_method("set_facial_expression"):
-                customizer.call("set_facial_expression", expressions[face_emotion_index], 0.72)
+                last_face_expression = expressions[face_emotion_index]
+                customizer.call("set_facial_expression", last_face_expression, 0.72)
                 face_emotion_index = posmod(face_emotion_index + 1, expressions.size())
-                if is_instance_valid(info):
-                    info.text = "FACE PERFORMANCE  /  " + expressions[posmod(face_emotion_index - 1, expressions.size())]
     _refresh_loadout()
+    if is_instance_valid(info) and kind == "face_mask":
+        var mask_removed := bool(customizer.get("face_mask_removed")) if is_instance_valid(customizer) else false
+        info.text = "ЛИЦО ОТКРЫТО  /  МАСКА СНЯТА" if mask_removed else "ТАКТИЧЕСКАЯ МАСКА НАДЕТА"
+    elif is_instance_valid(info) and kind == "face_emotion":
+        info.text = "FACE PERFORMANCE  /  " + last_face_expression
 
 func _refresh_loadout() -> void:
     if masks.is_empty() or gloves.is_empty() or weapons.is_empty():

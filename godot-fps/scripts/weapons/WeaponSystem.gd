@@ -270,24 +270,6 @@ func enable_minigun(duration: float) -> void:
         ammo_changed.emit(ammo,reserve)
 
 
-func equip_catalog_weapon(item: Dictionary) -> void:
-    weapon_id = str(item.get("id","BT-AR01"))
-    weapon_type = str(item.get("category","assault"))
-    weapon_base_damage = float(item.get("damage",26.0))
-    weapon_rpm = maxf(60.0,float(item.get("rpm",545.0)))
-    magazine_size = maxi(1,int(item.get("magazine",30)))
-    ammo = magazine_size
-    reserve = magazine_size * 4
-    if is_instance_valid(imported_model):
-        imported_model.queue_free()
-        imported_model = null
-    if is_instance_valid(procedural_model):
-        procedural_model.queue_free()
-    procedural_model = WeaponBuilder.build(item,absi(hash(weapon_id))%7)
-    procedural_model.name = "DetailedProceduralWeapon"
-    add_child(procedural_model)
-    ammo_changed.emit(ammo,reserve)
-
 func set_equipment_glove(glove_id: String) -> void:
     equipped_glove_id = glove_id
 

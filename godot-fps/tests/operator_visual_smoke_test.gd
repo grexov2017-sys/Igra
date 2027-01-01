@@ -4,6 +4,7 @@ const Detail = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
 const Skinned = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
 const Customizer = preload("res://scripts/player/CharacterCustomizer.gd")
+const ArtisticWeapons = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
 
 var failures := 0
 
@@ -41,6 +42,14 @@ func _run() -> void:
     var skeleton := skinned_operator.find_child("OperatorSkeleton",true,false) as Skeleton3D
     _check(skeleton != null and skeleton.get_bone_count() >= 18, "Playable operator must retain its full weighted skeleton")
     _check(_count_meshes(skinned_operator) >= 25, "Playable operator must contain layered articulated gear, not only a low-detail body")
+    var rig_animator := skinned_operator.find_child("OperatorRigAnimator", true, false)
+    _check(rig_animator != null and rig_animator.has_method("set_motion_state") and rig_animator.has_method("trigger_reload"), "Playable operator must expose locomotion and reload animation controls")
+    if rig_animator != null:
+        rig_animator.call("set_motion_state", "run")
+        rig_animator.call("trigger_recoil", 0.18)
+        await process_frame
+        _check(str(rig_animator.get("motion_state")) == "reload", "Reload animation must take control after a running state")
+        _check(float(rig_animator.get("recoil_amount")) > 0.0, "Firing recoil must be represented by the procedural rig animator")
     if skeleton != null:
         var attachment_count := 0
         for child in skeleton.get_children():
@@ -73,12 +82,19 @@ func _run() -> void:
     var weapon_data := Weapons.get_weapon("BT-AR01")
     var weapon := Detail.make_weapon(weapon_data)
     root.add_child(weapon)
+    var artistic_weapon := ArtisticWeapons.build(weapon_data)
+    root.add_child(artistic_weapon)
+    var laser_beam := artistic_weapon.find_child("LaserSightBeam", true, false) as MeshInstance3D
+    _check(laser_beam == null or not laser_beam.visible, "Laser sight beam must stay hidden unless the attachment is equipped")
+    _check(artistic_weapon.find_child("WeaponCharm3D", true, false) == null, "Unequipped weapon must not spawn decorative charms")
+    _check(artistic_weapon.find_child("StickerSlot_1", true, false) == null, "Unequipped weapon must not spawn decorative stickers")
     _check(_count_meshes(weapon) >= 20, "Hero rifle must contain detailed receiver, barrel, rail, optic, magazine and controls")
     _check(str(weapon.get_meta("weapon_id", "")) == "BT-AR01", "Weapon preview must preserve stable catalog identity")
     var skinned_mesh_count := _count_meshes(skinned_operator)
     operator.queue_free()
     skinned_operator.queue_free()
     weapon.queue_free()
+    artistic_weapon.queue_free()
     customizer.queue_free()
     if failures > 0:
         quit(1)

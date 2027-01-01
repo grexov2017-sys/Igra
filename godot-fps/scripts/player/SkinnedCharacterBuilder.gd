@@ -86,7 +86,8 @@ static func _attach_gear(skeleton: Skeleton3D, bone_name: String, mesh_node: Mes
     skeleton.add_child(attachment)
     mesh_node.position = local_position
     attachment.add_child(mesh_node)
-\nstatic func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float, material: Material) -> void:
+
+static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float, material: Material) -> void:
     var rings := 10
     var segments := 16
     for ring in range(rings):
@@ -197,9 +198,12 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         var thigh_pouch := MeshGen.beveled_block(Vector3(0.13,0.18,0.075),fabric_edge,0.018)
         _attach_gear(skeleton,"left_thigh" if side < 0 else "right_thigh",thigh_pouch,Vector3(0.07,-0.02,-0.095))
         var headset := MeshGen.beveled_block(Vector3(0.075,0.11,0.12),polymer,0.018)
-        _attach_gear(skeleton,"head","CommsEarCup_%s" % str(side),headset,Vector3(side*0.15,-0.015,0.005))
+        headset.name = "CommsEarCup_%s" % str(side)
+        _attach_gear(skeleton,"head",headset,Vector3(side*0.15,-0.015,0.005))
     var belt_buckle := MeshGen.beveled_block(Vector3(0.12,0.065,0.035),steel,0.01)
-    _attach_gear(skeleton,"pelvis","BeltBuckle",belt_buckle,Vector3(0,-0.02,-0.17))
+    belt_buckle.name = "BeltBuckle"
+    _attach_gear(skeleton,"pelvis",belt_buckle,Vector3(0,-0.02,-0.17))
     for side in [-1.0,1.0]:
         var belt_cell := MeshGen.beveled_block(Vector3(0.12,0.13,0.1),polymer,0.015)
-        _attach_gear(skeleton,"pelvis","UtilityCell_%s" % str(side),belt_cell,Vector3(side*0.28,0.08,-0.02))
+        belt_cell.name = "UtilityCell_%s" % str(side)
+        _attach_gear(skeleton,"pelvis",belt_cell,Vector3(side*0.28,0.08,-0.02))

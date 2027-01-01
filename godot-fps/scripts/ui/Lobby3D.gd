@@ -657,7 +657,7 @@ func _style_option(option: OptionButton) -> void:
     popup.add_theme_color_override("font_hover_color", Color("#07111b"))
     popup.add_theme_color_override("font_selected_color", CYAN)
 
-func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
+func _cycle_button(parent: Container, caption: String, kind: String) -> void:
     var button := Button.new()
     button.text = caption
     button.expand_icon = true

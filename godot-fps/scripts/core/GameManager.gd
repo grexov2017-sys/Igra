@@ -3,6 +3,7 @@ class_name BlackTideMatch
 
 signal score_changed(a: int, b: int)
 signal player_score_changed(scores: Dictionary)
+signal elimination_feed(killer_id: String, team: String, weapon_class: String, headshot: bool)
 signal arms_race_weapon_changed(player_id: String, weapon_id: String, level: int)
 signal time_changed(seconds: int)
 signal bomb_state_changed(state: String, seconds: int)
@@ -220,6 +221,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
     if match_resolved or mode in ["demolition", "training"] or player_id.strip_edges().is_empty():
         return
     if mode == "free_for_all":
+        elimination_feed.emit(player_id, team, weapon_class, headshot)
         player_scores[player_id] = int(player_scores.get(player_id, 0)) + 1
         player_score_changed.emit(player_scores.duplicate(true))
         if int(player_scores[player_id]) >= FFA_SCORE_LIMIT:
@@ -231,6 +233,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
             return
         if current_level == ARMS_RACE_LEVELS - 1 and weapon_class.to_lower() not in ["blade", "melee"]:
             return
+        elimination_feed.emit(player_id, team, weapon_class, headshot)
         var next_level := current_level + 1
         player_weapon_levels[player_id] = next_level
         if next_level < ARMS_RACE_LEVELS:
@@ -241,6 +244,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
         return
     if mode == "sniper_duel" and weapon_class.to_lower() not in ["sniper", "sniper_rifle"]:
         return
+    elimination_feed.emit(player_id, team, weapon_class, headshot)
     if team == "red":
         team_b += 1
     else:

@@ -58,11 +58,12 @@ func _run() -> void:
     root.add_child(weapon)
     _check(_count_meshes(weapon) >= 20, "Hero rifle must contain detailed receiver, barrel, rail, optic, magazine and controls")
     _check(str(weapon.get_meta("weapon_id", "")) == "BT-AR01", "Weapon preview must preserve stable catalog identity")
+    var skinned_mesh_count := _count_meshes(skinned_operator)
     operator.queue_free()
     skinned_operator.queue_free()
     weapon.queue_free()
     if failures > 0:
         quit(1)
         return
-    print("BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED: %d procedural and %d skinned meshes" % [mesh_count, _count_meshes(skinned_operator)])
+    print("BLACK TIDE OPERATOR AND WEAPON VISUAL QUALITY TESTS PASSED: %d procedural and %d skinned meshes" % [mesh_count, skinned_mesh_count])
     quit(0)

@@ -99,6 +99,9 @@ class GLB:
         i=len(self.nodes); self.nodes.append({"name":name,"translation":list(translation)}); return i
     def build(self,path):
         while len(self.binary)%4:self.binary.append(0)
+        for image in self.images:
+            filename=Path(image["uri"]).name
+            image["uri"]=Path(os.path.relpath(OUT/"textures"/filename,path.parent)).as_posix()
         gltf={"asset":{"version":"2.0","generator":"BLACK TIDE WeaponForge 1.1 PBR"},"scene":0,"scenes":[{"nodes":list(range(len(self.nodes)))}],"nodes":self.nodes,"meshes":self.meshes,"materials":self.materials,"images":self.images,"textures":self.textures,"samplers":self.samplers,"buffers":[{"byteLength":len(self.binary)}],"bufferViews":self.views,"accessors":self.accessors}
         js=json.dumps(gltf,separators=(",",":"),ensure_ascii=False).encode()
         while len(js)%4: js+=b" "

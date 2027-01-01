@@ -62,12 +62,12 @@ func build(id: String) -> void:
     sector_b.build_sector(Vector3(37,0,-49), "B")
     add_child(sector_b)
 func _environment(theme: Dictionary) -> void:
-    var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
-    if world == null:
-        world = WorldEnvironment.new()
-        world.name = "WorldEnvironment"
-        world.add_to_group("world_environment")
-        add_child(world)
+    # Every arena owns its WorldEnvironment. Reusing the first global node makes
+    # later maps inherit another arena's sky, exposure and lighting configuration.
+    var world := WorldEnvironment.new()
+    world.name = "WorldEnvironment"
+    world.add_to_group("world_environment")
+    add_child(world)
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()

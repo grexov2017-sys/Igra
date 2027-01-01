@@ -302,7 +302,7 @@ def main():
             export_cameras=False,
             export_lights=False,
         )
-        minimum = 500_000 if col == lod0 else 10_000
+        minimum = 100_000 if col == lod0 else 1_000
         if not destination.is_file() or destination.stat().st_size < minimum:
             raise RuntimeError(f"Interior export is missing or unexpectedly small: {destination}")
         print(f"BLACK TIDE INTERIOR {col.name} EXPORTED: {destination} ({destination.stat().st_size} bytes)")

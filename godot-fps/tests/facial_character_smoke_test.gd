@@ -38,9 +38,12 @@ func _run() -> void:
             _collect_meshes(face, meshes)
             for item in meshes:
                 var mesh_instance := item as MeshInstance3D
-                if mesh_instance.mesh != null:
-                    for shape_index in range(mesh_instance.mesh.get_blend_shape_count()):
-                        found[mesh_instance.mesh.get_blend_shape_name(shape_index)] = true
+                var facial_mesh := mesh_instance.mesh as ArrayMesh
+                _check(facial_mesh != null, name + " facial and eye meshes must import as ArrayMesh resources")
+                if facial_mesh == null:
+                    continue
+                for shape_index in range(facial_mesh.get_blend_shape_count()):
+                    found[facial_mesh.get_blend_shape_name(shape_index)] = true
                 if str(mesh_instance.name).contains("EyeWhite_"):
                     eye_count += 1
             for shape_name in REQUIRED_SHAPES:
@@ -48,7 +51,10 @@ func _run() -> void:
             var skin_sss_found := false
             for item in meshes:
                 var mesh_instance := item as MeshInstance3D
-                for surface in range(mesh_instance.mesh.get_surface_count()):
+                var facial_mesh := mesh_instance.mesh as ArrayMesh
+                if facial_mesh == null:
+                    continue
+                for surface in range(facial_mesh.get_surface_count()):
                     var skin_material := mesh_instance.get_active_material(surface) as StandardMaterial3D
                     if skin_material != null and skin_material.subsurf_scatter_enabled:
                         skin_sss_found = skin_material.subsurf_scatter_strength >= 0.44 and skin_material.subsurf_scatter_strength <= 0.46 and skin_material.subsurf_scatter_skin_mode

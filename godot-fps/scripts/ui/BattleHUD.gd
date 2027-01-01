@@ -178,7 +178,7 @@ func _build() -> void:
     _hold_button(movement_pad, "▼", func(): _set_movement_direction("down", true), func(): _set_movement_direction("down", false))
     _spacer(movement_pad, Vector2(58, 48))
 
-    var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(92, 92))
+    var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(68, 68))
     fire_button.name = "FireButton"
     fire_button.add_theme_font_size_override("font_size", 16)
     var aim_button := _floating_button("ADS", func(): player.toggle_ads(), 0.80, 0.80, Vector2(68, 68))
@@ -298,6 +298,8 @@ func _floating_button(caption: String, action: Callable, anchor_x: float, anchor
     button.offset_top = -dimensions.y * 0.5
     button.offset_bottom = dimensions.y * 0.5
     button.custom_minimum_size = dimensions
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width", 28)
     _style_button(button)
     button.pressed.connect(action)
     add_child(button)
@@ -345,6 +347,8 @@ func _hold_button(parent: Container, label: String, down: Callable, up: Callable
     var button := Button.new()
     button.text = label
     button.custom_minimum_size = Vector2(58, 48)
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width", 28)
     _style_button(button)
     button.button_down.connect(down)
     button.button_up.connect(up)

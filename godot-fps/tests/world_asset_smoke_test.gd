@@ -33,7 +33,7 @@ func _run() -> void:
     for child in fallback.get_children():
         if str(child.name).begins_with("ApartmentBlock") and child is StaticBody3D:
             fallback_buildings += 1
-        if str(child.name).begins_with("Balt") or str(child.name).begins_with("Siren") or str(child.name).begins_with("Truz"):
+        if str(child.name).begins_with("Balt") or str(child.name).begins_with("Сирен") or str(child.name).begins_with("Truz"):
             fallback_roads += 1
     if fallback_buildings < 15 or fallback_roads < 3:
         push_error("Shlyuz fallback must build a compact city grid, not an empty ground plane")

@@ -105,6 +105,29 @@ jobs:
                           assert slot and 0 <= slot.get("index", -1) < len(textures), f"{path}: broken PBR texture slot"
               print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials, {len(doc.get('images', []))} images")
           PY
+      - name: Generate original Shlyuz and arena modular interiors with Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --python godot-fps/tools/blender/build_modular_interiors.py
+          for module in shlyuz_apartment_07 harbor_warehouse_interior bunker_command_interior cyber_lab_interior; do
+            test -s "godot-fps/assets/models/environment/modular/$module.glb"
+            python3 - "$module" <<'PY'
+          import json, struct, sys
+          from pathlib import Path
+          name = sys.argv[1]
+          path = Path("godot-fps/assets/models/environment/modular") / f"{name}.glb"
+          raw = path.read_bytes()
+          assert raw[:4] == b"glTF" and struct.unpack_from("<I", raw, 4)[0] == 2, path
+          length, kind = struct.unpack_from("<I4s", raw, 12)
+          assert kind == b"JSON", path
+          doc = json.loads(raw[20:20+length])
+          assert len(doc.get("nodes", [])) >= 25, (name, len(doc.get("nodes", [])))
+          assert len(doc.get("meshes", [])) >= 20, (name, len(doc.get("meshes", [])))
+          assert len(doc.get("materials", [])) >= 5, (name, len(doc.get("materials", [])))
+          print(f"Validated Blender interior {name}: {len(doc['nodes'])} nodes, {len(doc['meshes'])} meshes")
+          PY
+          done
       - name: Download original and CC0 assets
         shell: bash
         run: |

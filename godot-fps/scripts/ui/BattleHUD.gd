@@ -213,6 +213,7 @@ func _build() -> void:
     inspector.name = "WeaponInspector3D"
     inspector.visible = false
     add_child(inspector)
+    inspector.equip_requested.connect(_equip_inspected_weapon)
     weapon_picker = OptionButton.new()
     weapon_picker.anchor_left = 0.28
     weapon_picker.anchor_right = 0.72
@@ -472,7 +473,24 @@ func _open_arsenal() -> void:
     inspector.visible = opening
     weapon_picker.visible = opening
     if opening:
-        inspector.show_weapon(str(weapon_picker.get_item_metadata(weapon_picker.selected)))
+        var selected_index := clampi(weapon_picker.selected, 0, maxi(0, weapon_picker.item_count - 1))
+        inspector.show_weapon(str(weapon_picker.get_item_metadata(selected_index)))
+
+func _equip_inspected_weapon(weapon_id: String) -> void:
+    if not is_instance_valid(player) or not is_instance_valid(player.weapon):
+        message.text = "ОРУЖИЕ НЕДОСТУПНО"
+        return
+    var data: Dictionary = WeaponCatalogScript.get_weapon(weapon_id)
+    if data.is_empty():
+        message.text = "МОДЕЛЬ ОРУЖИЯ НЕ НАЙДЕНА"
+        return
+    player.weapon.call("equip_catalog_weapon", data)
+    if is_instance_valid(weapon_picker):
+        for index in range(weapon_picker.item_count):
+            if str(weapon_picker.get_item_metadata(index)) == weapon_id:
+                weapon_picker.select(index)
+                break
+    message.text = "ЭКИПИРОВАНО: " + str(data.get("name", weapon_id))
 func _style_button(button: Button) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.025, 0.075, 0.11, 0.58)

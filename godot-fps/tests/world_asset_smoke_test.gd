@@ -15,6 +15,14 @@ func _count_building_bodies(parent: Node) -> int:
         count += _count_building_bodies(child)
     return count
 
+func _count_collision_bodies(parent: Node) -> int:
+    var count := 0
+    for child in parent.get_children():
+        if child is StaticBody3D and str(child.name).ends_with("_CollisionBody"):
+            count += 1
+        count += _count_collision_bodies(child)
+    return count
+
 func _count_road_nodes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
@@ -68,7 +76,15 @@ func _run() -> void:
             push_error("Factory interior LOD1 or collision asset is missing")
             quit(1)
             return
-        print("BLACK TIDE BLENDER INTERIOR INTEGRATION PASSED")
+        if factory.get_node_or_null("BLACK_TIDE_Industrial_Interior_LOD1") == null:
+            push_error("Factory runtime LOD1 scene was not instantiated")
+            quit(1)
+            return
+        if _count_collision_bodies(factory) < 1:
+            push_error("Factory collision GLB did not produce runtime StaticBody3D shapes")
+            quit(1)
+            return
+        print("BLACK TIDE BLENDER INTERIOR, RUNTIME LOD AND COLLISION INTEGRATION PASSED")
     else:
         push_error("Blender-authored factory interior GLB was not generated")
         quit(1)

@@ -31,6 +31,7 @@ var glove_index := 0
 var weapon_index := 0
 var vest_index := 0
 var outfit_index := 0
+var face_emotion_index := 0
 var viewport: SubViewport
 var operator: Node3D
 var lobby_camera: Camera3D
@@ -580,6 +581,8 @@ func _build_ui() -> void:
     _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
     _cycle_button(loadout_row, "ОРУЖИЕ", "weapon")
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
+    _cycle_button(loadout_row, "ЛИЦО / МАСКА", "face_mask")
+    _cycle_button(loadout_row, "ЭМОЦИЯ", "face_emotion")
 
     var battle_panel := PanelContainer.new()
     battle_panel.anchor_left = 0.72
@@ -792,6 +795,18 @@ func _cycle_loadout(kind: String) -> void:
             vest_index = posmod(vest_index + 1, maxi(1, vests.size()))
         "outfit":
             outfit_index = posmod(outfit_index + 1, maxi(1, outfits.size()))
+        "face_mask":
+            if customizer and customizer.has_method("toggle_face_mask"):
+                var removed: bool = bool(customizer.call("toggle_face_mask"))
+                if is_instance_valid(info):
+                    info.text = "ЛИЦО ОТКРЫТО  /  МАСКА СНЯТА" if removed else "ТАКТИЧЕСКАЯ МАСКА НАДЕТА"
+        "face_emotion":
+            var expressions := ["Smirk_Lobby", "Brow_Raise", "Brow_Frown", "Snarl_Combat", "Eye_Squint"]
+            if customizer and customizer.has_method("set_facial_expression"):
+                customizer.call("set_facial_expression", expressions[face_emotion_index], 0.72)
+                face_emotion_index = posmod(face_emotion_index + 1, expressions.size())
+                if is_instance_valid(info):
+                    info.text = "FACE PERFORMANCE  /  " + expressions[posmod(face_emotion_index - 1, expressions.size())]
     _refresh_loadout()
 
 func _refresh_loadout() -> void:

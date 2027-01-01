@@ -190,6 +190,68 @@ def weapon_asset(wid,category,index):
         for j in range(7):
             g.add_box("RailTooth_%02d"%j,(0,.105,-.35+j*.055),(.19,.018,.018),0)
         g.add_box("TriggerGuard",(0,-.13,.04),(.13,.02,.12),0)
+    # Original surface-construction pass: layered machined panels, tactile interfaces,
+    # recessed fasteners, heat management and distinct silhouette accents per family.
+    if category != "blade":
+        # Receiver side plates are inset from the silhouette and carry independent
+        # material breaks so the receiver reads as assembled metal, not one block.
+        for side in (-1, 1):
+            g.add_box("Receiver_SidePlate_%s" % ("L" if side < 0 else "R"),
+                      (side*.093, .008, -.13), (.012, .105, .31), 2 if index % 4 == 0 else 0, .006)
+            g.add_box("Receiver_ServiceSeam_%s" % ("L" if side < 0 else "R"),
+                      (side*.101, .025, -.13), (.004, .004, .24), 3, .001)
+            for k in range(3):
+                g.add_cylinder("Receiver_T25_%s_%02d" % ("L" if side < 0 else "R", k),
+                               (side*.105, .045, -.25+k*.105), .009, .008, 3, 12, "x")
+        # A layered front sight and protected rear sight are separate moving parts.
+        if category not in ("sniper", "sidearm"):
+            g.add_box("FrontSight_Base", (0, .18, -.69), (.085, .035, .075), 0, .008)
+            g.add_box("FrontSight_Post", (0, .215, -.69), (.018, .055, .018), 3, .004)
+            g.add_box("RearSight_Housing", (0, .18, -.02), (.10, .045, .09), 0, .008)
+            g.add_box("RearSight_Notch", (0, .205, -.02), (.035, .008, .035), 1, .002)
+        # Grip and stock tactile geometry; distinct materials create rubber overmould.
+        if category not in ("sniper", "blade"):
+            for side in (-1, 1):
+                for rib in range(6):
+                    g.add_box("Grip_Checkering_%s_%02d" % ("L" if side < 0 else "R", rib),
+                              (side*.064, -.16, .025+rib*.018), (.008, .012, .012), 0, .002)
+        if category in ("assault", "smg", "lmg", "sniper"):
+            g.add_box("Stock_RecoilPad", (0, -.015, .515), (.17, .15, .035), 2, .012)
+            for rib in range(5):
+                g.add_box("Stock_PadGroove_%02d" % rib,
+                          (-.055+rib*.027, -.015, .535), (.008, .085, .006), 0, .002)
+        # Barrel crown and gas-system fittings are modelled as discrete turned parts.
+        if category not in ("blade", "sidearm"):
+            g.add_cylinder("Barrel_ShoulderRing", (0, .015, -.84), .043, .025, 2, 28)
+            g.add_cylinder("Muzzle_Crown", (0, .015, -.91), .041, .035, 0, 28)
+            if category in ("assault", "smg"):
+                g.add_cylinder("GasBlock", (0, .105, -.59), .052, .10, 0, 20)
+                g.add_cylinder("GasRegulator", (.055, .105, -.59), .018, .035, 3, 16, "x")
+        if category == "sidearm":
+            g.add_box("Pistol_Beavertail", (0, -.12, .105), (.13, .075, .075), 2, .018)
+            g.add_box("Pistol_TriggerShoe", (0, -.055, -.035), (.035, .025, .055), 3, .006)
+            g.add_box("Pistol_MagBaseplate", (0, -.265, .02), (.14, .025, .17), 0, .006)
+        elif category == "shotgun":
+            g.add_box("Shotgun_HeatShield", (0, .105, -.45), (.17, .035, .39), 2, .012)
+            for k in range(7):
+                g.add_box("Shotgun_HeatSlot_%02d" % k, (.087, .126, -.59+k*.045), (.008, .012, .022), 1, .002)
+            g.add_box("Shotgun_ShellCarrier", (.12, -.015, -.10), (.045, .19, .23), 0, .008)
+            for k in range(5):
+                g.add_cylinder("Shotgun_ShellRim_%02d" % k, (.15, -.085+k*.035, -.10), .022, .012, 3, 16, "x")
+        elif category == "sniper":
+            g.add_box("Sniper_HandStop", (0, -.12, -.43), (.11, .10, .12), 2, .018)
+            g.add_box("Sniper_CheekPad", (0, .105, .34), (.15, .035, .19), 2, .012)
+            g.add_cylinder("Sniper_Turret_Left", (.105, .19, -.20), .045, .065, 0, 24, "x")
+            g.add_cylinder("Sniper_Turret_Top", (0, .255, -.20), .04, .055, 3, 24, "y")
+        elif category == "blade":
+            # Tang, guard collars and segmented grip wrap give each blade a crafted,
+            # serviceable construction rather than a single primitive silhouette.
+            g.add_box("Blade_Tang", (0, .0, .12), (.045, .045, .25), 0, .008)
+            for k in range(8):
+                g.add_box("Blade_Grip_Wrap_%02d" % k,
+                          (0, .048, .055+k*.025), (.092, .012, .012), 3, .003)
+            g.add_cylinder("Blade_Guard_Collar", (0, 0, .025), .065, .035, 2, 24)
+    # End of authored weapon surface pass.
     # Fine mechanical detailing shared by the catalogue: controls, fasteners and service panels.
     if category != "blade":
         for side in (-1, 1):

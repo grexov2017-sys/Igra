@@ -284,6 +284,19 @@ func _architectural_detail_pass(theme: Dictionary) -> void:
         marker.position = anchor + Vector3(0.0, 2.05, side_z * 2.9)
         marker.rotation.y = PI if side_x > 0.0 else 0.0
         add_child(marker)
+        # Compact service gantry: load-bearing uprights, a cross member and a
+        # cable tray make the perimeter read as built infrastructure, not props.
+        for post_side in [-1.0, 1.0]:
+            _box("Arena_Gantry_Column_%02d_%s" % [index, str(post_side)], anchor + Vector3(post_side * 3.2, 3.1, side_z * 4.2), Vector3(0.34, 6.2, 0.34), theme.wall.darkened(0.24), true)
+            _box("Arena_Gantry_BaseFoot_%02d_%s" % [index, str(post_side)], anchor + Vector3(post_side * 3.2, 0.18, side_z * 4.2), Vector3(0.72, 0.36, 0.72), theme.accent.darkened(0.38), true)
+        _box("Arena_Gantry_CrossBeam_%02d" % index, anchor + Vector3(0.0, 6.15, side_z * 4.2), Vector3(7.0, 0.42, 0.42), theme.wall.darkened(0.18), true)
+        _box("Arena_Gantry_CableTray_%02d" % index, anchor + Vector3(0.0, 5.65, side_z * 4.2), Vector3(6.6, 0.12, 0.28), theme.accent.darkened(0.34), true)
+        var cable_run := PropKit.build_pipe_run(5.8, 0.045)
+        cable_run.name = "Arena_Gantry_CableRun_%02d" % index
+        cable_run.position = anchor + Vector3(0.0, 5.42, side_z * 4.2)
+        cable_run.rotation.y = PI * 0.5
+        cable_run.set_meta("environment_role", "overhead_cable_tray")
+        add_child(cable_run)
 
 func _base(team: String, at: Vector3, theme: Dictionary, alpha: bool) -> void:
     var tint: Color = Color("#327eaa") if alpha else Color("#a64c3c")

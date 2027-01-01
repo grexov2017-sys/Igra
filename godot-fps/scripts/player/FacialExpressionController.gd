@@ -1,0 +1,108 @@
+extends Node
+class_name BlackTideFacialExpressionController
+
+@export var blink_interval_min := 3.0
+@export var blink_interval_max := 5.0
+@export var blink_duration := 0.13
+@export var eye_tracking_strength := 0.28
+var facial_meshes: Array[MeshInstance3D] = []
+var eye_nodes: Array[Node3D] = []
+var blink_clock := 0.0
+var next_blink := 4.0
+var blink_phase := -1.0
+var look_target: Node3D
+var expression_weights: Dictionary = {}
+
+func _ready() -> void:
+    randomize()
+    next_blink = randf_range(blink_interval_min, blink_interval_max)
+    _scan(get_parent())
+    _apply_skin_scattering()
+
+func _process(delta: float) -> void:
+    blink_clock += delta
+    if blink_phase < 0.0 and blink_clock >= next_blink:
+        blink_phase = 0.0
+        blink_clock = 0.0
+    if blink_phase >= 0.0:
+        blink_phase += delta
+        var half := blink_duration * 0.5
+        var weight := clampf(blink_phase / half, 0.0, 1.0) if blink_phase <= half else clampf((blink_duration - blink_phase) / half, 0.0, 1.0)
+        set_expression("Blink_L", weight)
+        set_expression("Blink_R", weight)
+        if blink_phase >= blink_duration:
+            blink_phase = -1.0
+            next_blink = randf_range(blink_interval_min, blink_interval_max)
+            set_expression("Blink_L", 0.0)
+            set_expression("Blink_R", 0.0)
+    _update_eye_tracking(delta)
+
+func set_expression(shape_name: String, weight: float) -> void:
+    expression_weights[shape_name] = clampf(weight, 0.0, 1.0)
+    for mesh_instance in facial_meshes:
+        if not is_instance_valid(mesh_instance) or mesh_instance.mesh == null:
+            continue
+        for index in range(mesh_instance.mesh.get_blend_shape_count()):
+            if mesh_instance.mesh.get_blend_shape_name(index) == shape_name:
+                mesh_instance.set_blend_shape_value(index, expression_weights[shape_name])
+
+func set_combat_state(aiming: bool, firing: bool, damaged: bool) -> void:
+    set_expression("Brow_Frown", 0.72 if aiming or firing else 0.0)
+    set_expression("Eye_Squint", 0.8 if aiming else 0.0)
+    set_expression("Snarl_Combat", 0.75 if firing or damaged else 0.0)
+    if firing:
+        trigger_blink(0.35)
+
+func set_lobby_expression(enabled: bool) -> void:
+    set_expression("Smirk_Lobby", 0.28 if enabled else 0.0)
+    set_expression("Brow_Raise", 0.12 if enabled else 0.0)
+
+func set_viseme(viseme: String, strength: float = 0.8) -> void:
+    for name in ["Viseme_A", "Viseme_O", "Viseme_E", "Mouth_Open", "Jaw_Drop"]:
+        set_expression(name, 0.0)
+    if viseme in ["Viseme_A", "Viseme_O", "Viseme_E"]:
+        set_expression(viseme, strength)
+        set_expression("Mouth_Open", strength * 0.65)
+        set_expression("Jaw_Drop", strength * 0.35)
+
+func trigger_blink(strength: float = 1.0) -> void:
+    set_expression("Blink_L", strength)
+    set_expression("Blink_R", strength)
+    blink_phase = -1.0
+    blink_clock = 0.0
+    next_blink = randf_range(blink_interval_min, blink_interval_max)
+
+func set_look_target(target: Node3D) -> void:
+    look_target = target
+
+func _scan(node: Node) -> void:
+    if node is MeshInstance3D:
+        var mesh_instance := node as MeshInstance3D
+        if mesh_instance.mesh and mesh_instance.mesh.get_blend_shape_count() > 0:
+            facial_meshes.append(mesh_instance)
+        if str(node.name).begins_with("EyeWhite_"):
+            eye_nodes.append(node as Node3D)
+    for child in node.get_children():
+        _scan(child)
+
+func _apply_skin_scattering() -> void:
+    for mesh_instance in facial_meshes:
+        for surface in range(mesh_instance.mesh.get_surface_count()):
+            var material := mesh_instance.get_active_material(surface) as StandardMaterial3D
+            if material == null:
+                continue
+            material.subsurf_scatter_enabled = true
+            material.subsurf_scatter_strength = 0.45
+            material.subsurf_scatter_transmittance_color = Color(1.0, 0.48, 0.32, 1.0)
+            material.subsurf_scatter_transmittance_depth = 0.08
+            material.roughness = 0.48
+
+func _update_eye_tracking(delta: float) -> void:
+    if not is_instance_valid(look_target):
+        return
+    for eye in eye_nodes:
+        var local_target := eye.to_local(look_target.global_position)
+        var desired := Vector3(-local_target.x, 0.0, -local_target.z).normalized()
+        if desired.length_squared() > 0.01:
+            var target_rotation := Vector3(desired.x * eye_tracking_strength, 0.0, 0.0)
+            eye.rotation.x = lerpf(eye.rotation.x, target_rotation.x, clampf(delta * 5.0, 0.0, 1.0))

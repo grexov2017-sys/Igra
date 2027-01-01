@@ -32,6 +32,7 @@ var steer=0.0
 var braking=false
 var horn=false
 var movement_directions := {"up":false,"down":false,"left":false,"right":false}
+var fire_held := false
 var inspector: Control
 var weapon_picker: OptionButton
 var settings_menu: CanvasLayer
@@ -180,6 +181,9 @@ func _build() -> void:
 
     var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(68, 68))
     fire_button.name = "FireButton"
+    fire_button.pressed.disconnect(fire_button.pressed.get_connections()[0].callable) if fire_button.pressed.get_connections().size() > 0 else null
+    fire_button.button_down.connect(_begin_fire)
+    fire_button.button_up.connect(_end_fire)
     fire_button.add_theme_font_size_override("font_size", 16)
     var aim_button := _floating_button("ADS", func(): player.toggle_ads(), 0.80, 0.80, Vector2(68, 68))
     aim_button.name = "AimButton"
@@ -306,6 +310,9 @@ func _floating_button(caption: String, action: Callable, anchor_x: float, anchor
     return button
 
 func _process(_delta: float) -> void:
+    if fire_held and is_instance_valid(player) and is_instance_valid(player.weapon):
+        if float(player.weapon.get("cooldown")) <= 0.0 and int(player.weapon.get("ammo")) > 0 and not bool(player.weapon.get("reloading")):
+            player.fire()
     health_label.text = "VITALS  /  HP %d  •  ARM %d" % [int(player.health), int(player.armor)]
     hp_bar.value = clampf(float(player.health), 0.0, 100.0)
     armor_bar.value = clampf(float(player.armor), 0.0, 100.0)
@@ -342,6 +349,16 @@ func _update_mode_leaderboard() -> void:
         var title := str(entry.get("player_id","")).left(12)
         var value := str(entry.get("score",0))
         leaderboard_label.text += "%d. %s  %s\n" % [index+1,title,value]
+
+func _begin_fire() -> void:
+    if fire_held:
+        return
+    fire_held = true
+    if is_instance_valid(player):
+        player.fire()
+
+func _end_fire() -> void:
+    fire_held = false
 
 func _hold_button(parent: Container, label: String, down: Callable, up: Callable) -> Button:
     var button := Button.new()

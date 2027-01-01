@@ -75,11 +75,16 @@ def validate(path: Path) -> None:
             if not path.name.startswith("BT-SR"):
                 required_parts.update({"Grip_Checkering_L", "Grip_Checkering_R"})
         missing = sorted(required_parts - node_names)
-        # Checkering is authored as a family of independently modeled ribs.
+        # Tactile grip detail may be authored as checkering or as the
+        # separate reinforced rib family used by the current WeaponForge pass.
+        # Validate real left/right geometry without requiring one naming variant.
         for side in ("L", "R"):
-            family = f"Grip_Checkering_{side}"
-            if family in missing and any(name.startswith(family + "_") for name in node_names):
-                missing.remove(family)
+            checkering = f"Grip_Checkering_{side}"
+            reinforced_ribs = f"Grip_Rib_{side}_"
+            has_checkering = any(name == checkering or name.startswith(checkering + "_") for name in node_names)
+            has_reinforced_ribs = sum(1 for name in node_names if name.startswith(reinforced_ribs)) >= 3
+            if checkering in missing and (has_checkering or has_reinforced_ribs):
+                missing.remove(checkering)
         if missing:
             raise ValueError(f"{path}: missing authored weapon construction details: {missing}")
 

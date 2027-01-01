@@ -95,7 +95,31 @@ func _run() -> void:
     killstreaks.free()
     _check(MapCatalog.all_maps().size()==21,"The catalog must contain Shlyuz plus 20 authored locations")
     _check(MapCatalog.is_valid_map("citadel"),"The final authored map must be available")
-    _check(Weapons.all().size()==120,"Weapon catalog must expose 120 catalogue entries")
+    var weapon_entries: Array[Dictionary] = Weapons.all()
+    _check(weapon_entries.size()==120,"Weapon catalog must expose 120 catalogue entries")
+    var weapon_ids: Dictionary = {}
+    var weapon_categories: Dictionary = {}
+    for weapon in weapon_entries:
+        var weapon_id := str(weapon.get("id",""))
+        var category := str(weapon.get("category",""))
+        var damage := float(weapon.get("damage",0.0))
+        var rpm := float(weapon.get("rpm",0.0))
+        var magazine := int(weapon.get("magazine",-1))
+        _check(not weapon_id.is_empty() and not weapon_ids.has(weapon_id),"Every weapon must have a unique stable id")
+        weapon_ids[weapon_id] = true
+        weapon_categories[category] = int(weapon_categories.get(category,0))+1
+        _check(damage>0.0 and rpm>0.0,"Every weapon must define positive damage and fire cadence")
+        if category == "blade":
+            _check(magazine==0,"Melee weapons must not use a firearm magazine")
+        else:
+            _check(magazine>0,"Every firearm must have a positive magazine capacity")
+            var shots_to_kill := ceili(100.0/damage)
+            var theoretical_ttk := float(maxi(0,shots_to_kill-1))*60.0/rpm
+            _check(shots_to_kill<=magazine,"A full magazine must be sufficient for a 100 HP chest-only elimination")
+            _check(theoretical_ttk>=0.0 and theoretical_ttk<1.0,"The theoretical 100 HP chest TTK must stay inside the current one-second design envelope")
+    _check(weapon_ids.size()==120,"All 120 weapon ids must be unique")
+    for category in Weapons.categories():
+        _check(int(weapon_categories.get(category,0))>0,"Every supported weapon category must contain catalog entries")
     _check(Mastery.TABS.size()==5,"Mastery must expose five skill branches")
     _check(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
     _check(Match.MODES.size()==8,"Eight battle modes must be selectable")

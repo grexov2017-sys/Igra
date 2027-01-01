@@ -40,9 +40,7 @@ func build(id: String) -> void:
     if Geometry.add_geometry(manifest_root,id,theme.wall):
         add_child(manifest_root)
     _box("ArenaGround",Vector3(0,-0.8,0),Vector3(220,1.6,220),theme.ground,true)
-    _build_lane("MID",Vector3(0,0,0),Vector3(0,0,-1),theme,44,12)
-    _build_lane("ALPHA_FLANK",Vector3(-58,0,0),Vector3(0,0,-1),theme,20,7)
-    _build_lane("BRAVO_FLANK",Vector3(58,0,0),Vector3(0,0,-1),theme,20,7)
+    _build_location_route_network(theme)
     _base("ALPHA",Vector3(0,0,83),theme,true)
     _base("BRAVO",Vector3(0,0,-83),theme,false)
     _site("A",Vector3(-55,0,0),theme)
@@ -93,6 +91,119 @@ func _environment(theme: Dictionary) -> void:
     sun.add_to_group("adaptive_shadow")
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
+
+func _build_location_route_network(theme: Dictionary) -> void:
+    # Each location gets a different navigable route grammar; objectives and
+    # canonical spawn/cover coordinates remain owned by MapGeometryManifest.
+    match map_id:
+        "harbor":
+            for x in [-72.0, -36.0, 36.0, 72.0]:
+                _box("Harbor_Container_Row", Vector3(x, 2.4, 0), Vector3(22, 4.8, 8), theme.accent.darkened(0.28), true)
+            for z in [-42.0, 42.0]:
+                _box("Harbor_Quay_Service_Road", Vector3(0, 0.1, z), Vector3(180, 0.2, 13), theme.ground.lightened(0.18), false)
+        "desert":
+            for i in range(7):
+                var x := -72.0 + float(i) * 24.0
+                var z := -34.0 if i % 2 == 0 else 34.0
+                _box("Desert_Staggered_Sandstone_Cover", Vector3(x, 2.2, z), Vector3(15, 4.4, 9), theme.wall, true)
+            _box("Desert_Wadi_Traversal", Vector3(0, -0.15, 0), Vector3(170, 0.3, 18), theme.ground.darkened(0.12), false)
+        "snow":
+            for x in [-62.0, 0.0, 62.0]:
+                _box("Polar_Research_Habitat", Vector3(x, 4.0, 0), Vector3(27, 8, 31), theme.wall, true)
+                _box("Polar_Connecting_Corridor", Vector3(x, 2.0, 24), Vector3(9, 4, 17), theme.accent.darkened(0.24), true)
+        "rooftops":
+            for x in [-62.0, 62.0]:
+                _box("Rooftop_Tower_Block", Vector3(x, 12, 0), Vector3(35, 24, 42), theme.wall, true)
+            for z in [-42.0, 42.0]:
+                _box("Rooftop_Elevated_Catwalk", Vector3(0, 8, z), Vector3(95, 1.0, 8), theme.accent.darkened(0.25), true)
+        "factory":
+            for x in [-72.0, -36.0, 36.0, 72.0]:
+                _box("Factory_Production_Hall", Vector3(x, 7, 0), Vector3(22, 14, 88), theme.wall, true)
+            _box("Factory_Conveyor_Crossing", Vector3(0, 3.2, 0), Vector3(160, 0.7, 5), theme.accent.darkened(0.3), true)
+        "night_dock":
+            for x in [-72.0, -36.0, 36.0, 72.0]:
+                _box("NightDock_Pier", Vector3(x, 0.2, 0), Vector3(18, 0.4, 170), theme.wall, true)
+            for z in [-55.0, 55.0]:
+                _box("NightDock_CrossPier", Vector3(0, 0.25, z), Vector3(170, 0.5, 12), theme.accent.darkened(0.3), true)
+        "range":
+            for x in [-72.0, -36.0, 0.0, 36.0, 72.0]:
+                _box("Range_Firing_Berm", Vector3(x, 1.7, 0), Vector3(4, 3.4, 180), theme.wall, true)
+            for z in [-62.0, 62.0]:
+                _box("Range_Target_Bank", Vector3(0, 2.2, z), Vector3(165, 4.4, 7), theme.accent.darkened(0.3), true)
+        "bunker":
+            _box("Bunker_Main_Tunnel", Vector3(0, 3.2, 0), Vector3(170, 6.4, 18), theme.wall, true)
+            _box("Bunker_Cross_Tunnel", Vector3(0, 3.2, 0), Vector3(18, 6.4, 170), theme.wall, true)
+            for z in [-58.0, 58.0]:
+                _box("Bunker_Side_Chamber", Vector3(0, 2.5, z), Vector3(70, 5, 24), theme.accent.darkened(0.3), true)
+        "oil_rig":
+            _box("OilRig_Main_Deck", Vector3(0, 0.4, 0), Vector3(165, 0.8, 110), theme.wall, true)
+            for x in [-58.0, 58.0]:
+                _box("OilRig_Pipe_Rack", Vector3(x, 5, 0), Vector3(7, 10, 95), theme.accent.darkened(0.25), true)
+            for z in [-42.0, 42.0]:
+                _box("OilRig_Catwalk", Vector3(0, 2.0, z), Vector3(155, 0.5, 7), theme.accent, true)
+        "monastery":
+            for side in [-1.0, 1.0]:
+                _box("Monastery_Cloister_Wing", Vector3(side * 62.0, 5, 0), Vector3(18, 10, 112), theme.wall, true)
+                _box("Monastery_Courtyard_Arcade", Vector3(side * 28.0, 3.5, 0), Vector3(5, 7, 86), theme.accent.darkened(0.28), true)
+            _box("Monastery_Courtyard", Vector3(0, 0.12, 0), Vector3(45, 0.24, 60), theme.ground.lightened(0.12), false)
+        "station":
+            for z in [-58.0, -20.0, 20.0, 58.0]:
+                _box("Station_Rail_Bed", Vector3(0, 0.15, z), Vector3(170, 0.3, 5), theme.wall.darkened(0.25), true)
+                _box("Station_Platform", Vector3(0, 0.6, z + 9.0), Vector3(165, 1.2, 8), theme.accent.darkened(0.35), true)
+            _box("Station_Concourse", Vector3(0, 6, 0), Vector3(32, 12, 75), theme.wall, true)
+        "jungle":
+            for i in range(6):
+                var x := -68.0 + float(i) * 27.0
+                var z := -45.0 if i % 2 == 0 else 45.0
+                _box("Jungle_Research_Block", Vector3(x, 3, z), Vector3(18, 6, 24), theme.wall, true)
+            _box("Jungle_Central_Trail", Vector3(0, 0.1, 0), Vector3(14, 0.2, 170), theme.ground.lightened(0.18), false)
+        "dam":
+            _box("Dam_Crest_Wall", Vector3(0, 14, -66), Vector3(180, 28, 12), theme.wall, true)
+            _box("Dam_Service_Deck", Vector3(0, 2.5, 0), Vector3(155, 0.8, 18), theme.accent.darkened(0.25), true)
+            for x in [-48.0, 48.0]:
+                _box("Dam_Turbine_Gallery", Vector3(x, 4, 25), Vector3(28, 8, 24), theme.wall, true)
+        "cyber_lab":
+            for x in [-60.0, 60.0]:
+                _box("CyberLab_Clean_Room", Vector3(x, 4, 0), Vector3(30, 8, 88), theme.wall, true)
+            for z in [-42.0, 42.0]:
+                _box("CyberLab_Glass_Corridor", Vector3(0, 3, z), Vector3(92, 6, 8), theme.accent.darkened(0.28), true)
+        "old_town":
+            for x in [-68.0, -28.0, 28.0, 68.0]:
+                _box("OldTown_Street_Block", Vector3(x, 7, 0), Vector3(24, 14, 56), theme.wall, true)
+            for z in [-56.0, 56.0]:
+                _box("OldTown_Cross_Street", Vector3(0, 0.1, z), Vector3(170, 0.2, 12), theme.ground.lightened(0.15), false)
+        "airport":
+            _box("Airport_Terminal_Wing", Vector3(0, 8, -66), Vector3(160, 16, 25), theme.wall, true)
+            _box("Airport_Runway", Vector3(0, 0.12, 38), Vector3(180, 0.24, 42), theme.ground.lightened(0.12), false)
+            for x in [-55.0, 55.0]:
+                _box("Airport_Hangar", Vector3(x, 7, 5), Vector3(26, 14, 34), theme.accent.darkened(0.3), true)
+        "chemical":
+            for x in [-66.0, -22.0, 22.0, 66.0]:
+                _prop_cylinder("Chemical_Process_Tank", Vector3(x, 7, -30), 10, 14, theme.wall)
+                _box("Chemical_Containment_Bund", Vector3(x, 0.7, -30), Vector3(25, 1.4, 25), theme.accent.darkened(0.32), true)
+            _box("Chemical_Pipe_Rack", Vector3(0, 12, 42), Vector3(160, 2, 5), theme.accent, true)
+        "stadium":
+            for side in [-1.0, 1.0]:
+                _box("Stadium_Grandstand", Vector3(side * 70.0, 8, 0), Vector3(24, 16, 145), theme.wall, true)
+            _box("Stadium_Pitch", Vector3(0, 0.12, 0), Vector3(92, 0.24, 112), Color("#315c43"), false)
+            for z in [-62.0, 62.0]:
+                _box("Stadium_End_Stand", Vector3(0, 6, z), Vector3(105, 12, 16), theme.accent.darkened(0.3), true)
+        "sawmill":
+            _box("Sawmill_Main_Shed", Vector3(0, 7, -62), Vector3(100, 14, 32), theme.wall, true)
+            for x in [-68.0, -42.0, 42.0, 68.0]:
+                _box("Sawmill_Log_Stack", Vector3(x, 2.5, 30), Vector3(18, 5, 34), theme.accent.darkened(0.28), true)
+            _box("Sawmill_Sorting_Conveyor", Vector3(0, 2, 0), Vector3(9, 0.8, 155), theme.wall, true)
+        "citadel":
+            for x in [-70.0, 70.0]:
+                _box("Citadel_Curtain_Wall", Vector3(x, 9, 0), Vector3(12, 18, 140), theme.wall, true)
+            for z in [-62.0, 62.0]:
+                _box("Citadel_Cross_Wall", Vector3(0, 8, z), Vector3(145, 16, 10), theme.wall, true)
+            _box("Citadel_Keep", Vector3(0, 12, 0), Vector3(34, 24, 34), theme.accent.darkened(0.3), true)
+        _:
+            _build_lane("MID", Vector3.ZERO, Vector3(0, 0, -1), theme, 44, 12)
+            _build_lane("ALPHA_FLANK", Vector3(-58, 0, 0), Vector3(0, 0, -1), theme, 20, 7)
+            _build_lane("BRAVO_FLANK", Vector3(58, 0, 0), Vector3(0, 0, -1), theme, 20, 7)
+
 func _base(team: String, at: Vector3, theme: Dictionary, alpha: bool) -> void:
     var tint: Color = Color("#327eaa") if alpha else Color("#a64c3c")
     _box(team+"_SpawnHall",at,Vector3(34,10,26),theme.wall.darkened(0.18),true)

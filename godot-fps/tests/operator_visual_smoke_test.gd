@@ -35,8 +35,11 @@ func _run() -> void:
             _check(material != null and material.normal_enabled and material.normal_texture != null, "Operator material must have a normal map: " + required)
             _check(material != null and material.roughness_texture != null, "Operator material must have roughness variation: " + required)
             _check(material != null and material.metallic_texture != null, "Operator material must have metallic variation: " + required)
-            if material != null and material.albedo_texture is NoiseTexture2D:
-                _check((material.albedo_texture as NoiseTexture2D).width == 512, "Hero operator albedo texture must use 512px source resolution")
+            if material != null:
+                _check(material.albedo_texture != null and material.albedo_texture.get_width() == 2048, "Hero operator albedo must use authored 2K PBR maps")
+                _check(material.normal_texture != null and material.normal_texture.get_width() == 2048, "Hero operator normal map must use authored 2K PBR maps")
+                _check(material.roughness_texture != null and material.roughness_texture.get_width() == 2048, "Hero operator roughness map must use authored 2K PBR maps")
+                _check(material.metallic_texture != null and material.metallic_texture.get_width() == 2048, "Hero operator metallic map must use authored 2K PBR maps")
     var skinned_operator := Skinned.build(0)
     root.add_child(skinned_operator)
     var skeleton := skinned_operator.find_child("OperatorSkeleton",true,false) as Skeleton3D
@@ -62,9 +65,11 @@ func _run() -> void:
         if Detail.material_cache.has(required):
             var skin_material := Detail.material_cache[required] as StandardMaterial3D
             _check(skin_material != null and skin_material.normal_enabled and skin_material.normal_texture != null, "Skinned operator must use normal-mapped PBR materials: " + required)
-            if skin_material != null and skin_material.albedo_texture is NoiseTexture2D:
-                var expected_resolution := 1024 if required in ["skin_fabric_Вектор","skin_armor_Вектор"] else 512
-                _check((skin_material.albedo_texture as NoiseTexture2D).width == expected_resolution, "Skinned operator hero PBR maps must use the configured 1K/512px resolution")
+            if skin_material != null:
+                _check(skin_material.albedo_texture != null and skin_material.albedo_texture.get_width() == 2048, "Skinned operator albedo must use authored 2K PBR maps")
+                _check(skin_material.normal_texture != null and skin_material.normal_texture.get_width() == 2048, "Skinned operator normal map must use authored 2K PBR maps")
+                _check(skin_material.roughness_texture != null and skin_material.roughness_texture.get_width() == 2048, "Skinned operator roughness map must use authored 2K PBR maps")
+                _check(skin_material.metallic_texture != null and skin_material.metallic_texture.get_width() == 2048, "Skinned operator metallic map must use authored 2K PBR maps")
     var customizer := Customizer.new()
     root.add_child(customizer)
     await process_frame

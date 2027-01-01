@@ -84,10 +84,12 @@ class GLB:
         inner=[max(0.0001,h-radius) for h in half]
         for face_n,u_axis,v_axis in faces:
             base=len(pos)
+            u_index=next(k for k,value in enumerate(u_axis) if value)
+            v_index=next(k for k,value in enumerate(v_axis) if value)
             for j in range(steps+1):
-                vv=-half[2]+2*half[2]*j/steps
+                vv=-half[v_index]+2*half[v_index]*j/steps
                 for i in range(steps+1):
-                    uu=-half[1]+2*half[1]*i/steps
+                    uu=-half[u_index]+2*half[u_index]*i/steps
                     raw=[face_n[k]*half[k]+u_axis[k]*uu+v_axis[k]*vv for k in range(3)]
                     delta=[raw[k]-max(-inner[k],min(inner[k],raw[k])) for k in range(3)]
                     length=math.sqrt(sum(q*q for q in delta)) or 1.0

@@ -19,7 +19,7 @@ func _count_road_nodes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
         var node_name := str(child.name)
-        if node_name.begins_with("Balt") or node_name.begins_with("Сирен") or node_name.begins_with("Truz"):
+        if node_name.begins_with("Balt") or node_name.begins_with("Siren") or node_name.begins_with("Сирен") or node_name.begins_with("Truz"):
             count += 1
         count += _count_road_nodes(child)
     return count

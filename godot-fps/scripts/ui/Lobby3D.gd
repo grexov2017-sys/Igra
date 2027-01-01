@@ -57,6 +57,8 @@ var mission_mode_label: Label
 var mission_objective_label: Label
 var mission_map_brief_label: Label
 var more_dialog: AcceptDialog
+var map_preview_dialog: AcceptDialog
+var map_preview_body: RichTextLabel
 
 func _ready() -> void:
     layer = 80
@@ -184,9 +186,21 @@ func _build_mission_intel() -> void:
         map_index += 1
     map_picker.item_selected.connect(func(index: int):
         selected_map_id = str(map_picker.get_item_metadata(index))
+        _refresh_mission_intel()
+        _refresh_map_preview()
     )
     _style_option(map_picker)
-    content.add_child(map_picker)
+    var location_row := HBoxContainer.new()
+    location_row.add_theme_constant_override("separation", 6)
+    location_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    location_row.add_child(map_picker)
+    var map_button := _button("КАРТА", "LOCATION_MAP", false)
+    map_button.name = "LocationMapButton"
+    map_button.custom_minimum_size = Vector2(82, 34)
+    map_button.pressed.connect(_open_location_map)
+    location_row.add_child(map_button)
+    content.add_child(location_row)
+    _build_location_map_dialog()
     var mode_caption := Label.new()
     mode_caption.text = "РЕЖИМ"
     mode_caption.add_theme_font_size_override("font_size", 9)
@@ -242,6 +256,48 @@ func _build_mission_intel() -> void:
     status.add_theme_color_override("font_color", CYAN)
     content.add_child(status)
     _refresh_mission_intel()
+
+
+func _build_location_map_dialog() -> void:
+    map_preview_dialog = AcceptDialog.new()
+    map_preview_dialog.name = "LocationTacticalMapDialog"
+    map_preview_dialog.title = "ТАКТИЧЕСКАЯ КАРТА ЛОКАЦИИ"
+    map_preview_dialog.min_size = Vector2i(620, 480)
+    map_preview_dialog.exclusive = true
+    add_child(map_preview_dialog)
+    var layout := VBoxContainer.new()
+    layout.custom_minimum_size = Vector2(580, 390)
+    layout.add_theme_constant_override("separation", 10)
+    map_preview_dialog.add_child(layout)
+    map_preview_body = RichTextLabel.new()
+    map_preview_body.name = "LocationMapBriefing"
+    map_preview_body.bbcode_enabled = true
+    map_preview_body.fit_content = true
+    map_preview_body.scroll_active = true
+    map_preview_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    map_preview_body.add_theme_color_override("default_color", WHITE)
+    layout.add_child(map_preview_body)
+    _refresh_map_preview()
+
+func _open_location_map() -> void:
+    _refresh_map_preview()
+    if is_instance_valid(map_preview_dialog):
+        map_preview_dialog.popup_centered()
+
+func _refresh_map_preview() -> void:
+    if not is_instance_valid(map_preview_body):
+        return
+    var map_info: Dictionary = MapCatalog.get_map(selected_map_id)
+    var intel: Dictionary = MapCatalog.get_intel(selected_map_id)
+    var title_text := str(map_info.get("name", selected_map_id)).to_upper()
+    var map_kind := str(map_info.get("theme", "operations")).replace("_", " ").to_upper()
+    map_preview_body.clear()
+    map_preview_body.append_text("[font_size=22][color=#25c7d9]%s[/color][/font_size]\n" % title_text)
+    map_preview_body.append_text("[color=#f3a544]BLACK TIDE  /  %s  /  SECTOR A — B[/color]\n\n" % map_kind)
+    map_preview_body.append_text("[b]ОБСТАНОВКА[/b]\n%s\n\n" % str(intel.get("brief", "")))
+    map_preview_body.append_text("[b]МАРШРУТЫ[/b]\n%s\n\n" % str(intel.get("lanes", "")))
+    map_preview_body.append_text("[b]ТАКТИЧЕСКИЙ РИСК[/b]\n%s\n\n" % str(intel.get("risk", "")))
+    map_preview_body.append_text("[color=#25c7d9]КАРТА ПРИВЯЗАНА К ВЫБРАННОЙ ЛОКАЦИИ. СМЕНИТЕ ЛОКАЦИЮ, ЧТОБЫ ЗАГРУЗИТЬ ЕЁ ОПИСАНИЕ.[/color]")
 
 func _refresh_mission_intel() -> void:
     if not is_instance_valid(mission_map_label):
@@ -566,8 +622,8 @@ func _build_ui() -> void:
     nav_title.add_theme_color_override("font_color", CYAN)
     card_content.add_child(nav_title)
     var nav_entries := [
-        ["ОПЕРАТИВНИК", "equipment"], ["АРСЕНАЛ", "arsenal"], ["ЭКИПИРОВКА", "equipment"],
-        ["МАСТЕРСТВО", "mastery"], ["ПУТЬ К СЛАВЕ", "glory"], ["МАГАЗИН", "store"], ["НАСТРОЙКИ", "settings"]
+        ["ОПЕРАТОР", "equipment"], ["АРСЕНАЛ", "arsenal"],
+        ["МАСТЕРСТВО", "mastery"], ["ПУТЬ К СЛАВЕ", "glory"], ["МАГАЗИН", "store"]
     ]
     for entry in nav_entries:
         var tab_button := _button(str(entry[0]), "SIDE_NAV", false)

@@ -38,13 +38,18 @@ func _run() -> void:
 
     var battle_button := lobby.find_child("BattleButton", true, false) as Button
     var operator_card := lobby.find_child("OperatorCard", true, false) as PanelContainer
-    var navigation := lobby.find_child("BottomNavigation", true, false) as HBoxContainer
-    if battle_button == null or operator_card == null or navigation == null:
+    if battle_button == null or operator_card == null:
         push_error("Primary lobby controls are incomplete")
         quit(1)
         return
-    if navigation.get_child_count() < 5:
-        push_error("Compact navigation is missing one or more primary sections")
+    if operator_card.get_child_count() == 0 or lobby.find_child("BottomNavigation", true, false) != null:
+        push_error("Edge-aligned compact navigation is missing or legacy bottom navigation remains")
+        quit(1)
+        return
+    if lobby.find_child("MapPicker", true, false) != null:
+        push_error("Legacy oversized map picker remains in the operator column")
+        quit(1)
+        return
         quit(1)
         return
     if lobby.find_child("PlayerIdentityCard", true, false) == null:

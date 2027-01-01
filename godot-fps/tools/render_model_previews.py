@@ -106,7 +106,33 @@ def main():
     cards = []
     for wid, title, subtitle, slug in models:
         glb = ("attachments/" + slug[4:] + ".glb") if slug.startswith("ATT-") else (wid + ".glb")
-        cards.append(f'<article><a href="{slug}.svg"><img loading="lazy" src="{slug}.svg" alt="3D preview {title}"></a><h2>{title}</h2><p>{subtitle}</p><a class="open" href="{slug}.svg">Открыть 3D-превью</a> <a class="open" href="../{glb}" download>GLB-модель</a></article>')
+        cards.append(f'<article><a href="viewer.html?model=../{glb}"><img loading="lazy" src="{slug}.svg" alt="BLACK TIDE {title} model preview"></a><h2>{title}</h2><p>{subtitle}</p><a class="open" href="viewer.html?model=../{glb}">Открыть интерактивную 3D-модель</a> <a class="open" href="../{glb}" download>GLB-модель</a></article>')
+    viewer = """<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACK TIDE — Interactive Weapon Viewer</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07111a;color:#eaf2f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 16px}
+h1{font-size:clamp(18px,3vw,26px);letter-spacing:.08em;color:#e6b96f;margin:0}
+a{color:#69d7d0;text-decoration:none;border:1px solid #347a7c;border-radius:8px;padding:8px 12px}
+.viewer{height:min(72vh,760px);min-height:420px;border:1px solid #294454;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#234b5b 0%,#102633 42%,#07111a 100%)}
+model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:#e4b66b;--progress-mask:#0b1822}
+footer{color:#9cb1bc;font-size:13px;padding:14px 2px}
+@media(max-width:600px){main{padding:10px}.viewer{height:70vh;min-height:360px}header{align-items:flex-start;flex-direction:column}}
+</style></head><body><main><header><h1>BLACK TIDE / WEAPON FORGE</h1><a href="index.html">← Каталог моделей</a></header>
+<div class="viewer"><model-viewer id="model" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1200"
+rotation-per-second="18deg" shadow-intensity="1.15" shadow-softness="0.85" exposure="1.15"
+environment-image="neutral" tone-mapping="commerce" camera-orbit="35deg 68deg auto"
+min-camera-orbit="auto 12deg auto" max-camera-orbit="auto 168deg auto"
+interaction-prompt="auto" loading="eager" reveal="auto"></model-viewer></div>
+<footer>Реальная геометрия GLB · PBR-материалы · Управление вращением и масштабом касанием или мышью.</footer>
+</main><script>
+const params=new URLSearchParams(location.search),src=params.get("model");
+if(src&&/^(\.\.\/)+(BT-[A-Z0-9]+\.glb|attachments\/[a-z0-9_]+\.glb)$/.test(src)){document.querySelector("#model").src=src;}
+else{document.querySelector("footer").textContent="Модель не указана или путь некорректен. Вернитесь в каталог и выберите оружие.";}
+</script></body></html>"""
+    (OUT / "viewer.html").write_text(viewer, encoding="utf-8")
     texture_manifest = json.loads((MODELS / "textures" / "manifest.json").read_text(encoding="utf-8"))
     texture_cards = []
     for material, maps in texture_manifest["materials"].items():

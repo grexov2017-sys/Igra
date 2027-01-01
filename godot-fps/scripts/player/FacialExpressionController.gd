@@ -7,6 +7,7 @@ class_name BlackTideFacialExpressionController
 @export var eye_tracking_strength := 0.28
 var facial_meshes: Array[MeshInstance3D] = []
 var eye_nodes: Array[Node3D] = []
+var eye_layers: Array[Node3D] = []
 var blink_clock := 0.0
 var next_blink := 4.0
 var blink_phase := -1.0
@@ -33,11 +34,13 @@ func _process(delta: float) -> void:
         var weight := clampf(blink_phase / half, 0.0, 1.0) if blink_phase <= half else clampf((blink_duration - blink_phase) / half, 0.0, 1.0)
         set_expression("Blink_L", weight)
         set_expression("Blink_R", weight)
+        _set_eye_blink(weight)
         if blink_phase >= blink_duration:
             blink_phase = -1.0
             next_blink = randf_range(blink_interval_min, blink_interval_max)
             set_expression("Blink_L", 0.0)
             set_expression("Blink_R", 0.0)
+            _set_eye_blink(0.0)
     _sync_combat_rig()
     _update_eye_tracking(delta)
 
@@ -73,6 +76,7 @@ func set_viseme(viseme: String, strength: float = 0.8) -> void:
 func trigger_blink(strength: float = 1.0) -> void:
     set_expression("Blink_L", strength)
     set_expression("Blink_R", strength)
+    _set_eye_blink(strength)
     blink_phase = -1.0
     blink_clock = 0.0
     next_blink = randf_range(blink_interval_min, blink_interval_max)
@@ -110,8 +114,11 @@ func _scan(node: Node) -> void:
         var mesh_instance := node as MeshInstance3D
         if mesh_instance.mesh and mesh_instance.mesh.get_blend_shape_count() > 0:
             facial_meshes.append(mesh_instance)
-        if str(node.name).contains("EyeWhite_"):
+        var eye_name := str(node.name)
+        if eye_name.contains("EyeWhite_") or eye_name.contains("_Iris_") or eye_name.contains("_Pupil_") or eye_name.contains("_Cornea_"):
             eye_nodes.append(node as Node3D)
+        if eye_name.contains("EyeWhite_") or eye_name.contains("_Iris_") or eye_name.contains("_Pupil_") or eye_name.contains("_Cornea_") or eye_name.contains("_Tearline_"):
+            eye_layers.append(node as Node3D)
     for child in node.get_children():
         _scan(child)
 
@@ -129,6 +136,11 @@ func _apply_skin_scattering() -> void:
             material.subsurf_scatter_transmittance_color = Color(1.0, 0.48, 0.32, 1.0)
             material.subsurf_scatter_transmittance_depth = 0.08
             material.roughness = 0.48
+
+func _set_eye_blink(weight: float) -> void:
+    for layer in eye_layers:
+        if is_instance_valid(layer):
+            layer.visible = weight < 0.92
 
 func _update_eye_tracking(delta: float) -> void:
     if not is_instance_valid(look_target):

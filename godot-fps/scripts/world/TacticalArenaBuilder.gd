@@ -51,6 +51,7 @@ func build(id: String) -> void:
     _second_floor(Vector3(34,0,-35),theme)
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
+    _instantiate_authored_map_interior()
     _architectural_detail_pass(theme)
     _combat_details(theme)
     _barrel(Vector3(-48,0.65,14), theme)
@@ -439,8 +440,10 @@ func _unique_landmarks(theme: Dictionary) -> void:
                 _prop_cylinder("FoundryStack",Vector3(x,17,-70),5,34,theme.wall)
             _box("OverheadCrane",Vector3(0,22,10),Vector3(150,1.4,2),theme.accent,true)
         "night_dock":
-            for x in [-65.0,65.0]:
+            for index in range(2):
+                var x := -65.0 if index == 0 else 65.0
                 var light := OmniLight3D.new()
+                light.name = "NightDock_SodiumLight_%02d" % index
                 light.position = Vector3(x,12,-55)
                 light.light_color = theme.accent
                 light.light_energy = 5.0
@@ -503,6 +506,56 @@ func _unique_landmarks(theme: Dictionary) -> void:
                 for z in [-70.0,70.0]:
                     _box("CitadelBastion",Vector3(x,13,z),Vector3(20,26,20),theme.wall,true)
             _box("KeepTower",Vector3(0,20,0),Vector3(28,40,28),theme.accent.darkened(0.3),true)
+func _instantiate_authored_map_interior() -> void:
+    var module_id := ""
+    var instance_name := ""
+    var world_position := Vector3.ZERO
+    match map_id:
+        "harbor":
+            module_id = "harbor_warehouse_interior"
+            instance_name = "BLACK_TIDE_Harbor_Warehouse_Interior"
+            world_position = Vector3(-72.0, 0.0, 62.0)
+        "bunker":
+            module_id = "bunker_command_interior"
+            instance_name = "BLACK_TIDE_Bunker_Command_Interior"
+            world_position = Vector3(0.0, 0.0, 76.0)
+        "cyber_lab":
+            module_id = "cyber_lab_interior"
+            instance_name = "BLACK_TIDE_Cyber_Lab_Interior"
+            world_position = Vector3(0.0, 0.0, 76.0)
+    if module_id.is_empty():
+        return
+    var module_path := "res://assets/models/environment/modular/%s.glb" % module_id
+    if not ResourceLoader.exists(module_path):
+        push_warning("BLACK TIDE authored map interior is missing: " + module_path)
+        return
+    var packed := load(module_path) as PackedScene
+    if packed == null:
+        push_warning("BLACK TIDE authored map interior could not be loaded: " + module_path)
+        return
+    var instance := packed.instantiate() as Node3D
+    if instance == null:
+        push_warning("BLACK TIDE authored map interior root is not Node3D: " + module_path)
+        return
+    instance.name = instance_name
+    instance.position = world_position
+    instance.set_meta("art_pipeline", "Blender-authored modular interior")
+    instance.set_meta("module_id", module_id)
+    add_child(instance)
+    _build_authored_module_collisions(instance)
+
+func _build_authored_module_collisions(parent: Node) -> void:
+    for child in parent.get_children():
+        if child is MeshInstance3D and child.mesh != null:
+            var body := StaticBody3D.new()
+            body.name = "%s_CollisionBody" % child.name
+            var shape_node := CollisionShape3D.new()
+            shape_node.shape = child.mesh.create_trimesh_shape()
+            if shape_node.shape != null:
+                body.add_child(shape_node)
+                child.add_child(body)
+        _build_authored_module_collisions(child)
+
 func _prop_cylinder(label: String, at: Vector3, radius: float, height: float, color: Color) -> void:
     var node := MeshInstance3D.new()
     node.name = label

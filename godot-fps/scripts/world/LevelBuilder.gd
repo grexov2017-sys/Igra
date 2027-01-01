@@ -117,6 +117,8 @@ func _integrate_factory_lod_and_collision(lod0_root: Node3D) -> void:
     if collision_scene != null:
         var collision_root := collision_scene.instantiate()
         collision_root.name = "BLACK_TIDE_Industrial_Interior_Collision"
+        if collision_root is Node3D:
+            collision_root.visible = false
         add_child(collision_root)
         _build_mesh_collisions_recursive(collision_root)
 

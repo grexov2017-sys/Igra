@@ -60,11 +60,14 @@ static func _style_button(button: Button) -> void:
     normal.bg_color = Color(0.035,0.075,0.11,0.82)
     normal.border_color = Color(0.12,0.58,0.72,0.82)
     normal.set_border_width_all(1)
-    normal.set_corner_radius_all(18)
+    normal.set_corner_radius_all(9)
     normal.content_margin_left = 12
     normal.content_margin_right = 12
     normal.content_margin_top = 9
     normal.content_margin_bottom = 9
+    normal.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
+    normal.shadow_size = 3
+    normal.shadow_offset = Vector2(0, 2)
     var hover := normal.duplicate() as StyleBoxFlat
     hover.bg_color = Color(0.06,0.17,0.22,0.96)
     hover.border_color = CYAN
@@ -92,7 +95,7 @@ static func _glass_panel_style() -> StyleBoxFlat:
     style.bg_color = PANEL_COLOR
     style.border_color = Color(0.13, 0.55, 0.68, 0.88)
     style.set_border_width_all(1)
-    style.set_corner_radius_all(18)
+    style.set_corner_radius_all(10)
     style.content_margin_left = 14
     style.content_margin_right = 14
     style.content_margin_top = 12

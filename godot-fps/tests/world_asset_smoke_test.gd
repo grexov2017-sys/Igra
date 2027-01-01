@@ -23,6 +23,24 @@ func _count_collision_bodies(parent: Node) -> int:
         count += _count_collision_bodies(child)
     return count
 
+func _count_valid_collision_shapes(parent: Node) -> int:
+    var count := 0
+    for child in parent.get_children():
+        if child is StaticBody3D and str(child.name).ends_with("_CollisionBody"):
+            for shape_node in child.get_children():
+                if shape_node is CollisionShape3D and shape_node.shape != null:
+                    count += 1
+        count += _count_valid_collision_shapes(child)
+    return count
+
+func _count_geometry_with_range(parent: Node, expected_begin: float, expected_end: float) -> int:
+    var count := 0
+    for child in parent.get_children():
+        if child is GeometryInstance3D and is_equal_approx(child.visibility_range_begin, expected_begin) and is_equal_approx(child.visibility_range_end, expected_end):
+            count += 1
+        count += _count_geometry_with_range(child, expected_begin, expected_end)
+    return count
+
 func _count_road_nodes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
@@ -80,11 +98,22 @@ func _run() -> void:
             push_error("Factory runtime LOD1 scene was not instantiated")
             quit(1)
             return
-        if _count_collision_bodies(factory) < 1:
-            push_error("Factory collision GLB did not produce runtime StaticBody3D shapes")
+        if _count_collision_bodies(factory) < 1 or _count_valid_collision_shapes(factory) < 1:
+            push_error("Factory collision GLB did not produce valid runtime StaticBody3D collision shapes")
             quit(1)
             return
-        print("BLACK TIDE BLENDER INTERIOR, RUNTIME LOD AND COLLISION INTEGRATION PASSED")
+        var lod0_geometry := _count_geometry_with_range(authored_interior, 0.0, 38.0)
+        var lod1_geometry := _count_geometry_with_range(factory.get_node("BLACK_TIDE_Industrial_Interior_LOD1"), 38.0, 110.0)
+        if lod0_geometry < 1 or lod1_geometry < 1:
+            push_error("Factory LOD geometry does not have the expected camera visibility ranges (LOD0=%d LOD1=%d)" % [lod0_geometry, lod1_geometry])
+            quit(1)
+            return
+        var collision_root := factory.get_node_or_null("BLACK_TIDE_Industrial_Interior_Collision")
+        if collision_root == null or (collision_root is Node3D and collision_root.visible):
+            push_error("Factory collision source must remain hidden from rendering")
+            quit(1)
+            return
+        print("BLACK TIDE BLENDER INTERIOR, RUNTIME LOD RANGES AND COLLISION SHAPES PASSED")
     else:
         push_error("Blender-authored factory interior GLB was not generated")
         quit(1)

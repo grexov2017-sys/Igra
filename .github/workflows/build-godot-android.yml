@@ -66,6 +66,7 @@ jobs:
           test -s godot-fps/assets/models/environment/black_tide_industrial_interior.glb
           test -s godot-fps/assets/models/environment/black_tide_industrial_interior_lod1.glb
           test -s godot-fps/assets/models/environment/black_tide_industrial_interior_collision.glb
+          test -s godot-fps/assets/models/environment/interior-preview.html
           python3 - <<'PY'
           import json, struct
           from pathlib import Path
@@ -547,7 +548,7 @@ jobs:
           test -s godot-fps/build/BLACK-TIDE-GooglePlay.aab
           test -s godot-fps/build/web/index.html
           (cd godot-fps/build && zip -qr BLACK-TIDE-Web.zip web)
-          (cd godot-fps/assets/models && zip -qr ../../build/BLACK-TIDE-Generated-GLB.zip generated)
+          (cd godot-fps/assets/models && zip -qr ../../build/BLACK-TIDE-Generated-GLB.zip generated environment)
           ls -lh godot-fps/build/*
       - uses: actions/upload-artifact@v4
         with:
@@ -594,6 +595,7 @@ jobs:
           test -s release/build/BLACK-TIDE-Generated-GLB.zip
           unzip -q release/build/BLACK-TIDE-Generated-GLB.zip -d public/models
           test -s public/models/generated/previews/index.html
+          test -s public/models/environment/interior-preview.html
           cat > public/404.html <<'EOF'
           <!doctype html>
           <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE</title><body style="margin:0;background:#101824;color:#e7eef2;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><main><h1>BLACK TIDE</h1><p>Загрузка тестовой версии…</p><p><a style="color:#2ec4b6" href="./">Открыть игру</a></p></main></body></html>

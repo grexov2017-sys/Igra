@@ -51,6 +51,10 @@ func _run() -> void:
                     var skin_material := mesh_instance.get_active_material(surface) as StandardMaterial3D
                     if skin_material != null and skin_material.subsurf_scatter_enabled:
                         skin_sss_found = skin_material.subsurf_scatter_strength >= 0.44 and skin_material.subsurf_scatter_strength <= 0.46 and skin_material.subsurf_scatter_skin_mode
+                        _check(skin_material.albedo_texture != null and skin_material.albedo_texture.get_width() == 2048, name + " skin albedo must be 2K")
+                        _check(skin_material.normal_texture != null and skin_material.normal_texture.get_width() == 2048, name + " skin pore normal must be 2K")
+                        _check(skin_material.roughness_texture != null and skin_material.roughness_texture.get_width() == 2048, name + " skin roughness must be 2K")
+                        _check(skin_material.normal_scale >= 1.4 and skin_material.normal_scale <= 1.8, name + " skin normal strength must be between 1.4 and 1.8")
             _check(skin_sss_found, name + " skin material must enable skin-mode SSS at 0.45 strength")
         _check(eye_count >= 2, name + " must include separate layered eye whites")
         if controller != null:

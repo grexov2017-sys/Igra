@@ -18,8 +18,6 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment:
-      name: github-pages
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -462,13 +460,30 @@ jobs:
             godot-fps/assets/models/generated/manifest.json
           if-no-files-found: error
           retention-days: 14
+  deploy_web:
+    if: github.event_name != 'pull_request'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - name: Download browser export artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: black-tide-store-release-candidates
+          path: release
       - name: Prepare browser test site
-        if: github.event_name != 'pull_request'
+        shell: bash
         run: |
           set -euo pipefail
-          test -s godot-fps/build/BLACK-TIDE-Web.zip
+          test -s release/godot-fps/build/BLACK-TIDE-Web.zip
           mkdir -p public
-          unzip -q godot-fps/build/BLACK-TIDE-Web.zip -d public
+          unzip -q release/godot-fps/build/BLACK-TIDE-Web.zip -d public
           test -s public/web/index.html
           cp -a public/web/. public/
           rm -rf public/web
@@ -477,14 +492,11 @@ jobs:
           <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE</title><body style="margin:0;background:#101824;color:#e7eef2;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><main><h1>BLACK TIDE</h1><p>Загрузка тестовой версии…</p><p><a style="color:#2ec4b6" href="./">Открыть игру</a></p></main></body></html>
           EOF
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - name: Upload browser test site
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - name: Deploy browser test site
-        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4

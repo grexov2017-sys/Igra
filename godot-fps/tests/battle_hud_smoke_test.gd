@@ -63,6 +63,11 @@ func _run() -> void:
             quit(1)
             return
 
+    var fire_control := hud.find_child("FireButton",true,false) as Button
+    if fire_control == null or fire_control.custom_minimum_size.x > 76.0 or fire_control.custom_minimum_size.y > 76.0:
+        push_error("Primary fire control exceeds the mobile compact touch target")
+        quit(1)
+        return
     if hud.find_child("HealthBar", true, false) == null or hud.find_child("ArmorBar", true, false) == null:
         push_error("Combat HUD is missing live health and armor bars")
         quit(1)

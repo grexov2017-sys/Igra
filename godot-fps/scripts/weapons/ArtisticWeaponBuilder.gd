@@ -6,7 +6,18 @@ const BaseBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 const ArtDirection = preload("res://scripts/core/ArtDirection.gd")
 
 static func build(weapon: Dictionary, skin_index: int = 0) -> Node3D:
-    var root := BaseBuilder.build(weapon, skin_index)
+    var weapon_id := str(weapon.get("id", ""))
+    var authored_path := "res://assets/models/generated/" + weapon_id + ".glb"
+    var authored_scene := load(authored_path) as PackedScene if not weapon_id.is_empty() and ResourceLoader.exists(authored_path) else null
+    var root: Node3D = authored_scene.instantiate() as Node3D if authored_scene != null else BaseBuilder.build(weapon, skin_index)
+    if authored_scene != null:
+        root.name = "AuthoredWeapon_" + weapon_id
+        root.set_meta("weapon_id", weapon_id)
+        root.set_meta("authored_glb", authored_path)
+        root.set_meta("authored_pbr", true)
+        root.set_meta("art_profile", str(weapon.get("category", "assault")).to_lower())
+        root.set_meta("unique_silhouette", true)
+        return root
     var category := str(weapon.get("category", "assault")).to_lower()
     var steel := Detailed.steel_material()
     var polymer := Detailed.material_for("bt_weapon_polymer", Color("#151F27"), 0.12, 0.78)

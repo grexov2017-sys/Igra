@@ -134,6 +134,24 @@ def weapon_asset(wid,category,index):
         for j in range(7):
             g.add_box("RailTooth_%02d"%j,(0,.105,-.35+j*.055),(.19,.018,.018),0)
         g.add_box("TriggerGuard",(0,-.13,.04),(.13,.02,.12),0)
+    # Fine mechanical detailing shared by the catalogue: controls, fasteners and service panels.
+    if category != "blade":
+        for side in (-1, 1):
+            for z in (-.29, -.08):
+                g.add_cylinder("Receiver_TorxFastener_%s_%s" % ("L" if side < 0 else "R", str(z).replace("-", "m").replace(".", "p")), (side*.094, .045, z), .012, .012, 3, 12, "x")
+            g.add_cylinder("Receiver_PivotPin_%s" % ("L" if side < 0 else "R"), (side*.094, -.015, .105), .018, .012, 0, 16, "x")
+        g.add_box("EjectionPort_Recess", (.096, .035, -.205), (.012, .065, .13), 1)
+        g.add_box("EjectionPort_Cover", (.104, .035, -.205), (.008, .047, .105), 0)
+        g.add_box("ChargingHandle", (-.105, .105, -.075), (.055, .035, .075), 3)
+        g.add_cylinder("FireSelector_Axle", (.101, -.035, .055), .025, .014, 0, 16, "x")
+        g.add_box("FireSelector_Lever", (.112, -.035, .085), (.025, .018, .065), 3)
+        g.add_box("SerialPlate", (.0, .084, -.015), (.095, .008, .045), 2)
+        for j in range(5):
+            g.add_box("Handguard_Vent_%02d" % j, (.0, .068, -.52+j*.045), (.105, .008, .012), 0)
+        for side in (-1, 1):
+            g.add_box("Grip_TexturePanel_%s" % ("L" if side < 0 else "R"), (side*.061, -.145, .105), (.008, .115, .085), 0)
+            for j in range(4):
+                g.add_box("Grip_Rib_%s_%02d" % ("L" if side < 0 else "R", j), (side*.067, -.145, .072+j*.021), (.008, .008, .012), 3)
     # Signature BLACK TIDE energy systems: geometry is authored here, not sourced externally.
     signature = {"BT-SR12":"cryo", "BT-SMG10":"arc", "BT-SG18":"thermal", "BT-MG04":"corrosion", "BT-AR09":"pulse"}.get(wid, "")
     if signature == "cryo":

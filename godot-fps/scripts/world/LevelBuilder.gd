@@ -2,8 +2,10 @@ extends Node3D
 class_name BlackTideLevel
 const COLORS={"shlyuz":[Color(0.34,0.39,0.35),Color(0.43,0.45,0.43)],"harbor":[Color(0.25,0.31,0.34),Color(0.37,0.39,0.38)],"desert":[Color(0.55,0.43,0.28),Color(0.62,0.52,0.36)],"snow":[Color(0.57,0.66,0.69),Color(0.42,0.49,0.53)],"rooftops":[Color(0.28,0.32,0.34),Color(0.43,0.44,0.43)],"factory":[Color(0.31,0.34,0.32),Color(0.42,0.39,0.33)],"night_dock":[Color(0.10,0.16,0.22),Color(0.23,0.28,0.30)],"range":[Color(0.35,0.43,0.31),Color(0.43,0.44,0.37)],"bunker":[Color(0.23,0.26,0.27),Color(0.34,0.36,0.35)]}
 var rng=RandomNumberGenerator.new()
+var _building_index := 0
 func build(map_id: String) -> void:
     rng.seed=hash(map_id)
+    _building_index = 0
     var palette: Array=COLORS.get(map_id,COLORS.shlyuz)
     if map_id=="shlyuz":
         # Compact playable fallback for when the detailed OSM snapshot is absent.
@@ -47,7 +49,8 @@ func _build_shlyuz(palette: Array) -> void:
             var h=floors*2.8
             _building(Vector3(-88+col*42,h/2,-56+row*37),Vector3(23,h,19),palette[1],floors)
 func _building(pos: Vector3,size: Vector3,color: Color,floors: int) -> void:
-    _box("ApartmentBlock",pos,size,color,true)
+    _building_index += 1
+    _box("ApartmentBlock_%02d" % _building_index,pos,size,color,true)
     for floor in range(maxi(1,floors)):
         _box("Window",pos+Vector3(0,-size.y/2+1.6+floor*2.8,size.z/2+0.04),Vector3(2.2,1.5,0.08),Color(0.12,0.2,0.25),false)
         _box("Balcony",pos+Vector3(size.x*0.3,-size.y/2+1.7+floor*2.8,size.z*0.56),Vector3(2.6,0.2,0.8),color.darkened(0.25),true)

@@ -175,25 +175,25 @@ func _run() -> void:
         quit(1)
         return
     var specialized_landmarks := {
-        "harbor":"Harbor_Cargo_Ship_Hull",
-        "desert":"Desert_Aircraft_Hangar",
-        "snow":"Snow_Research_Main",
-        "rooftops":"Rooftops_Aerial_Skybridge",
-        "night_dock":"NightDock_Warehouse",
-        "range":"Range_Command_Building",
-        "bunker":"Bunker_Main_Chamber",
-        "oil_rig":"Rig_Drilling_Tower",
-        "monastery":"Monastery_Chapel",
-        "station":"Station_Concourse",
-        "jungle":"Jungle_Research_Lab",
-        "dam":"Dam_Main_Spillway",
-        "cyber_lab":"CyberLab_White_Core",
-        "old_town":"OldTown_Main_Square",
-        "airport":"Airport_Terminal",
-        "chemical":"Chemical_Main_Plant",
-        "stadium":"Stadium_Field",
-        "sawmill":"Sawmill_Main_Shed",
-        "citadel":"Citadel_Keep"
+        "harbor":"DockContainer",
+        "desert":"SandstoneArchPillar",
+        "snow":"IcebreakerHull",
+        "rooftops":"Skybridge",
+        "night_dock":"NightDock_SodiumLight_00",
+        "range":"TrainingTrench",
+        "bunker":"BlastDoor",
+        "oil_rig":"DrillDeck",
+        "monastery":"BellTower",
+        "station":"StationConcourse",
+        "jungle":"ResearchBunker",
+        "dam":"HydroDamWall",
+        "cyber_lab":"GlassTestCapsule",
+        "old_town":"TownSquare",
+        "airport":"AirportTerminal",
+        "chemical":"ChemicalTank",
+        "stadium":"Grandstand",
+        "sawmill":"TimberWarehouse",
+        "citadel":"KeepTower"
     }
     for map_id in specialized_landmarks:
         var arena := ArenaBuilder.new()

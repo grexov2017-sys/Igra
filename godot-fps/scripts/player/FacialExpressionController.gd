@@ -102,7 +102,8 @@ func _update_eye_tracking(delta: float) -> void:
         return
     for eye in eye_nodes:
         var local_target := eye.to_local(look_target.global_position)
-        var desired := Vector3(-local_target.x, 0.0, -local_target.z).normalized()
-        if desired.length_squared() > 0.01:
-            var target_rotation := Vector3(desired.x * eye_tracking_strength, 0.0, 0.0)
-            eye.rotation.x = lerpf(eye.rotation.x, target_rotation.x, clampf(delta * 5.0, 0.0, 1.0))
+        var horizontal := maxf(0.001, absf(local_target.y))
+        var target_yaw := clampf(atan2(-local_target.x, horizontal), -eye_tracking_strength, eye_tracking_strength)
+        var target_pitch := clampf(atan2(local_target.z, horizontal), -eye_tracking_strength * 0.65, eye_tracking_strength * 0.65)
+        eye.rotation.y = lerp_angle(eye.rotation.y, target_yaw, clampf(delta * 5.0, 0.0, 1.0))
+        eye.rotation.x = lerpf(eye.rotation.x, -target_pitch, clampf(delta * 5.0, 0.0, 1.0))

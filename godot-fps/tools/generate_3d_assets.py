@@ -258,6 +258,32 @@ def attachment_asset(kind,name,index):
         if index==2:g.add_box("CoupledMagazine",(.14,-.11,0),(.14,.24,.16),1)
         if index==4:
             g.add_cylinder("DrumLeft",(-.09,-.10,0),.12,.09,1,24,"x");g.add_cylinder("DrumRight",(.09,-.10,0),.12,.09,1,24,"x")
+    # Attachment-specific machining: knurling, fasteners, vents and tactile controls.
+    if kind == "optic":
+        for z in (-.105, .105):
+            g.add_cylinder("Optic_RetainingRing_" + str(z).replace("-", "m").replace(".", "p"), (0, 0, z), .061, .022, 3, 32)
+        g.add_cylinder("Optic_WindageTurret", (.075, 0, .015), .035, .075, 0, 20, "x")
+        g.add_cylinder("Optic_ElevationTurret", (0, .075, .015), .035, .075, 0, 20, "y")
+        for side in (-1, 1):
+            g.add_cylinder("Optic_MountBolt_" + str(side), (side*.047, -.102, 0), .012, .012, 3, 12, "x")
+    elif kind == "muzzle":
+        for j in range(6):
+            a = math.tau*j/6
+            g.add_box("Muzzle_Vent_%02d" % j, (.058*math.cos(a), .058*math.sin(a), -.035), (.018, .018, .055), 2)
+        for z in (-.11, .11):
+            g.add_cylinder("Muzzle_LockRing_" + str(z), (0, 0, z), .068, .018, 3, 28)
+    elif kind == "underbarrel":
+        g.add_box("Accessory_PicatinnyClamp", (0, .065, .015), (.19, .035, .12), 0)
+        for side in (-1, 1):
+            g.add_cylinder("Accessory_ClampBolt_" + str(side), (side*.075, .09, .015), .014, .02, 3, 12, "x")
+        for j in range(4):
+            g.add_box("Accessory_GripRib_%02d" % j, (0, -.052, -.07+j*.045), (.17, .012, .012), 0)
+    else:
+        for side in (-1, 1):
+            g.add_box("Magazine_ReinforcementRail_" + str(side), (side*.075, -.11, 0), (.012, .17, .10), 0)
+            g.add_cylinder("Magazine_BaseplatePin_" + str(side), (side*.055, -.245-index*.006, 0), .012, .012, 3, 12, "x")
+        for j in range(5):
+            g.add_box("Magazine_WitnessMark_%02d" % j, (.076, -.19+j*.035, .0), (.006, .012, .028), 3)
     g.build(OUT/"attachments"/(kind+"_"+name+".glb"))
 
 def main():

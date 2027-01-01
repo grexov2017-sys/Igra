@@ -95,6 +95,29 @@ func _run() -> void:
         push_error("Operations center is missing map-specific route and threat intelligence")
         quit(1)
         return
+    var location_map_button := lobby.find_child("LocationMapButton", true, false) as Button
+    var map_dialog := lobby.find_child("LocationTacticalMapDialog", true, false) as AcceptDialog
+    var map_canvas := lobby.find_child("SelectedLocationTacticalMap", true, false) as Control
+    if location_map_button == null or map_dialog == null or map_canvas == null:
+        push_error("Location map must be opened from the location row and have its own tactical layout")
+        quit(1)
+        return
+    if map_dialog.visible:
+        push_error("Location tactical map must remain hidden until the location-row map button is pressed")
+        quit(1)
+        return
+    if lobby.find_child("Navigation_equipment", true, false) == null or lobby.find_child("Navigation_settings", true, false) != null:
+        push_error("Operator navigation still contains duplicate or misplaced menu actions")
+        quit(1)
+        return
+    lobby.selected_map_id = "bunker"
+    lobby._refresh_map_preview()
+    if str(map_canvas.get("map_id")) != "bunker":
+        push_error("Tactical map preview did not switch to the selected location")
+        quit(1)
+        return
+    lobby.selected_map_id = "harbor"
+    lobby._refresh_map_preview()
     if lobby.battle_hint_label == null:
         push_error("Lobby squad readiness status is not connected")
         quit(1)

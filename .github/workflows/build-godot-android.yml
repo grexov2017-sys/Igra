@@ -132,6 +132,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 godot-fps/tools/generate_skin_textures.py
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          root = Path("godot-fps/assets/models/generated/characters/textures")
+          for name in ["skin_pore_albedo_2k.png", "skin_pore_normal_2k.png", "skin_roughness_2k.png"]:
+              raw = (root / name).read_bytes()
+              assert raw[:8] == bytes((137,80,78,71,13,10,26,10)), name
+              assert struct.unpack_from(">II", raw, 16) == (2048,2048), name
+          print("Validated 2K skin pore albedo, normal and roughness maps")
+          PY
           blender --background --factory-startup --python godot-fps/tools/blender_build_characters.py
           python3 - <<'PY'
           import json, struct
@@ -155,6 +166,9 @@ jobs:
                   target_names.update(mesh.get("extras",{}).get("targetNames",[]))
               assert shapes.issubset(target_names), f"{name}: missing morph targets {sorted(shapes-target_names)}"
               assert len(doc.get("materials",[])) >= 5, f"{name}: missing layered skin/eye materials"
+              assert len(doc.get("images",[])) >= 3, f"{name}: missing embedded 2K skin PBR maps"
+              for image in doc.get("images",[]):
+                  assert "bufferView" in image or "uri" in image, f"{name}: missing skin texture payload"
               print(f"Validated {name}: {len(nodes)} facial/eye nodes, {len(target_names)} morph targets")
           PY
       - name: Download original and CC0 assets

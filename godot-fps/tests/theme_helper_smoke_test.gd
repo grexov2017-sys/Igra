@@ -23,11 +23,11 @@ func _run() -> void:
     ThemeHelper.apply_rarity_card(rarity_card, "legendary")
     var rarity_style := rarity_card.get_theme_stylebox("panel") as StyleBoxTexture
     var rarity_texture := rarity_style.texture as GradientTexture2D if rarity_style else null
-    if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(CORNER_TOP_LEFT) != 18:
+    if panel_style == null or not is_equal_approx(panel_style.bg_color.a,0.62) or panel_style.get_corner_radius(CORNER_TOP_LEFT) != 10:
         push_error("BLACK TIDE glass panel theme is not applied")
         quit(1)
         return
-    if button_style == null or button_style.get_corner_radius(CORNER_TOP_LEFT) != 18 or icon.get_width() != 256 or icon.get_height() != 256:
+    if button_style == null or button_style.get_corner_radius(CORNER_TOP_LEFT) != 9 or icon.get_width() != 256 or icon.get_height() != 256:
         push_error("BLACK TIDE button/icon theme is incomplete")
         quit(1)
         return

@@ -15,6 +15,7 @@ static func build(style_index: int = 0) -> Node3D:
     var style: Dictionary = ARCHETYPES[posmod(style_index, ARCHETYPES.size())]
     var root := Node3D.new()
     root.name = "BT_Skinned_Operator_" + str(style.name)
+    root.add_to_group("player_operator")
     var skeleton := Skeleton3D.new()
     skeleton.name = "OperatorSkeleton"
     root.add_child(skeleton)

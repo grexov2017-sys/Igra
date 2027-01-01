@@ -92,7 +92,10 @@ func _apply_skin_scattering() -> void:
             if material == null:
                 continue
             material.subsurf_scatter_enabled = true
+            material.subsurf_scatter_skin_mode = true
             material.subsurf_scatter_strength = 0.45
+            material.subsurf_scatter_transmittance_enabled = true
+            material.subsurf_scatter_transmittance_boost = 0.28
             material.subsurf_scatter_transmittance_color = Color(1.0, 0.48, 0.32, 1.0)
             material.subsurf_scatter_transmittance_depth = 0.08
             material.roughness = 0.48

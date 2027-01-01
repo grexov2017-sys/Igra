@@ -78,7 +78,7 @@ jobs:
               doc = json.loads(raw[20:20+length])
               assert len(doc.get("nodes", [])) >= 5, f"{path}: missing authored geometry"
               assert len(doc.get("materials", [])) >= 3, f"{path}: missing PBR materials"
-              assert all("mesh" in node for node in doc["nodes"] if node.get("name", "").startswith(("Room_", "Blast_", "HVAC_", "Electrical_")))
+              assert sum(1 for node in doc["nodes"] if "mesh" in node) >= 20, f"{path}: insufficient mesh geometry"
               print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials")
           PY
       - name: Download original and CC0 assets

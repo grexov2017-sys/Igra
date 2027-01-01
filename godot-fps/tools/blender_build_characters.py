@@ -85,7 +85,7 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     if "Coat Weight" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Weight"].default_value = 1.0
     if "Coat Roughness" in cornea_bsdf.inputs: cornea_bsdf.inputs["Coat Roughness"].default_value = 0.04
     # Sculpted base skull and facial planes, facing -Y.
-    head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,96,64)
+    head=uv_sphere(code+"_Face_MorphMesh",(0,0,0.08),(0.155,0.125,0.205),skin,48,32)
     sculpt = bmesh.new()
     sculpt.from_mesh(head.data)
     bmesh.ops.recalc_face_normals(sculpt, faces=list(sculpt.faces))
@@ -111,8 +111,15 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
         displacement -= 0.008 * gaussian(0.0, -0.215, 0.060, 0.025) # chin plane
         vertex.co.y += displacement * front
     head.data.update()
-    # Shape-key targets with localized vertex displacement; exported as glTF morph targets.
+    bpy.context.view_layer.objects.active = head
+    head.select_set(True)
+    subdivision = head.modifiers.new("Applied sculpt subdivision", "SUBSURF")
+    subdivision.levels = 2
+    subdivision.render_levels = 2
+    bpy.ops.object.modifier_apply(modifier=subdivision.name)
+    # Shape-key targets are authored after subdivision so every morph retains matching high-density topology.
     head.shape_key_add(name="Basis")
+    # Shape-key targets with localized vertex displacement; exported as glTF morph targets.
     for key, fn in [
         ("Blink_L",lambda x,y,z: abs(x+0.058)<0.045 and -0.025<z<0.035),
         ("Blink_R",lambda x,y,z: abs(x-0.058)<0.045 and -0.025<z<0.035),
@@ -138,7 +145,6 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
                 elif key=="Viseme_E": k.data[i].co.x*=1.08
                 elif key=="Snarl_Combat": k.data[i].co.z-=0.009
                 elif key=="Smirk_Lobby": k.data[i].co.z+=0.008
-    sub=head.modifiers.new("Sculpture smoothing","SUBSURF"); sub.levels=2; sub.render_levels=2
     # Brow ridges, nose bridge/tip, cheek pads, jaw/chin, ears and neck tendons.
     for side in (-1,1):
         side_label = "L" if side < 0 else "R"

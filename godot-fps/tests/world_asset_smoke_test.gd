@@ -7,12 +7,12 @@ const LevelBuilder = preload("res://scripts/world/LevelBuilder.gd")
 func _initialize() -> void:
     call_deferred("_run")
 
-func _count_named_nodes(parent: Node, prefix: String, expected_type: Variant) -> int:
+func _count_building_bodies(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
-        if str(child.name).begins_with(prefix) and is_instance_of(child, expected_type):
+        if child is StaticBody3D and str(child.name).begins_with("ApartmentBlock"):
             count += 1
-        count += _count_named_nodes(child, prefix, expected_type)
+        count += _count_building_bodies(child)
     return count
 
 func _count_road_nodes(parent: Node) -> int:
@@ -45,7 +45,7 @@ func _run() -> void:
     var fallback := LevelBuilder.new()
     root.add_child(fallback)
     fallback.build("shlyuz")
-    var fallback_buildings := _count_named_nodes(fallback, "ApartmentBlock", StaticBody3D)
+    var fallback_buildings := _count_building_bodies(fallback)
     var fallback_roads := _count_road_nodes(fallback)
     print("SHLYUZ FALLBACK COUNTS: buildings=%d roads=%d children=%d" % [fallback_buildings, fallback_roads, fallback.get_child_count()])
     if fallback_buildings < 15 or fallback_roads < 3:

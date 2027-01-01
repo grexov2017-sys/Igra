@@ -113,6 +113,12 @@ func _physics_process(delta: float) -> void:
         speed *= 0.65
     elif cryo_until > 0:
         set_meta("cryo_slow_until",0)
+    var weapon_slow_until := int(get_meta("weapon_slow_until",0))
+    if weapon_slow_until > Time.get_ticks_msec():
+        speed *= clampf(float(get_meta("weapon_slow_multiplier",1.0)),0.35,1.0)
+    elif weapon_slow_until > 0:
+        set_meta("weapon_slow_until",0)
+        set_meta("weapon_slow_multiplier",1.0)
     var direction=(transform.basis*Vector3(axis.x,0,axis.y)).normalized()
     velocity.x=move_toward(velocity.x,direction.x*speed,22*delta)
     velocity.z=move_toward(velocity.z,direction.z*speed,22*delta)

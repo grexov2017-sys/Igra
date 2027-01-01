@@ -146,7 +146,7 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     bpy.ops.object.select_all(action="DESELECT")
     for o in bpy.context.scene.objects: o.select_set(True)
     bpy.context.view_layer.objects.active=head
-    bpy.ops.export_scene.gltf(filepath=str(OUT/(code+".glb")),export_format="GLB",use_selection=True,export_apply=True,export_morph=True,export_materials="EXPORT")
+    bpy.ops.export_scene.gltf(filepath=str(OUT/(code+".glb")),export_format="GLB",use_selection=True,export_apply=False,export_morph=True,export_materials="EXPORT")
     print("BLACK TIDE AAA CHARACTER HEAD EXPORTED",display,code,len(head.data.shape_keys.key_blocks))
 
 for args in OPS: build(*args)

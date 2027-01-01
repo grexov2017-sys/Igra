@@ -39,6 +39,13 @@ var ragdoll: Node
 var last_damage_impulse := Vector3.ZERO
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
+    var saved_state := get_node_or_null("/root/BlackTideGameState")
+    if is_instance_valid(saved_state):
+        var saved_loadout: Dictionary = saved_state.get("equipped_loadout")
+        equipped_mask_id = str(saved_loadout.get("mask",equipped_mask_id))
+        equipped_glove_id = str(saved_loadout.get("glove",equipped_glove_id))
+        equipped_outfit_id = str(saved_loadout.get("outfit",equipped_outfit_id))
+        equipped_vest_id = str(saved_loadout.get("vest",equipped_vest_id))
     gear_rng.randomize()
     _refresh_control_settings()
     head=Node3D.new()
@@ -53,6 +60,7 @@ func _ready() -> void:
     weapon=Weapon.new()
     weapon.name="WeaponSystem"
     camera.add_child(weapon)
+    weapon.set("equipped_glove_id",equipped_glove_id)
     weapon.position=Vector3(0.32,-0.28,-0.58)
     call_deferred("_setup_ragdoll")
     if not DisplayServer.is_touchscreen_available(): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED

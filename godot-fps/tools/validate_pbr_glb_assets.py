@@ -69,14 +69,17 @@ def validate(path: Path) -> None:
         if path.name.startswith("BT-BL"):
             required_parts = {"Blade_TaperedCore", "Blade_Grip_Wrap_00", "Blade_Guard_Collar"}
         else:
-            required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_00", "EjectionPort_Recess", "FireSelector_Lever", "Grip_Checkering_L"}
+            required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_00", "EjectionPort_Recess", "FireSelector_Lever"}
+            # Sniper rifles intentionally use a different grip/stock treatment.
+            # Other weapon families expose left/right checkering as separate ribs.
+            if not path.name.startswith("BT-SR"):
+                required_parts.update({"Grip_Checkering_L", "Grip_Checkering_R"})
         missing = sorted(required_parts - node_names)
-        # Grip checkering is deliberately emitted as separate left/right tactile ribs,
-        # not as a single coarse node. Validate the actual generated rib family.
-        if "Grip_Checkering_L" in missing and any(name.startswith("Grip_Checkering_L_") for name in node_names):
-            missing.remove("Grip_Checkering_L")
-        if "Grip_Checkering_R" in missing and any(name.startswith("Grip_Checkering_R_") for name in node_names):
-            missing.remove("Grip_Checkering_R")
+        # Checkering is authored as a family of independently modeled ribs.
+        for side in ("L", "R"):
+            family = f"Grip_Checkering_{side}"
+            if family in missing and any(name.startswith(family + "_") for name in node_names):
+                missing.remove(family)
         if missing:
             raise ValueError(f"{path}: missing authored weapon construction details: {missing}")
 

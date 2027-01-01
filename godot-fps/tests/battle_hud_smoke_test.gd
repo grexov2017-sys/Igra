@@ -43,6 +43,16 @@ func _run() -> void:
             quit(1)
             return
 
+    if hud.find_child("HealthBar", true, false) == null or hud.find_child("ArmorBar", true, false) == null:
+        push_error("Combat HUD is missing live health and armor bars")
+        quit(1)
+        return
+    for panel_name in ["ScorePanel", "WalletPanel", "AmmoPanel", "VitalsPanel"]:
+        if hud.find_child(panel_name, true, false) == null:
+            push_error("Combat HUD tactical panel is missing: " + panel_name)
+            quit(1)
+            return
+
     var leaderboard := hud.find_child("ModeLeaderboard", true, false) as Label
     if leaderboard == null:
         push_error("Mode leaderboard label is missing")

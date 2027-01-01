@@ -26,7 +26,7 @@ def main():
     manifest = {}
     for name, (base, rough, metal, seed) in MATERIALS.items():
         rng = random.Random(seed)
-        albedo, roughness, metallic, normal = [], [], [], []
+        albedo, roughness, metallic, normal, metallic_roughness = [], [], [], [], []
         phases = [rng.random()*math.tau for _ in range(8)]
         for y in range(SIZE):
             for x in range(SIZE):
@@ -41,6 +41,8 @@ def main():
                 r = max(0,min(255,int((rough + .035*math.sin(x*.035)*math.cos(y*.041))*255)))
                 m = max(0,min(255,int((metal + .025*math.sin(x*.021+y*.013))*255)))
                 roughness.extend((r,r,r)); metallic.extend((m,m,m))
+                # glTF packs roughness into G and metallic into B; R remains full-strength AO.
+                metallic_roughness.extend((255, r, m))
                 nx = int(128 + 12*math.sin(x*.11+phases[4]) + 4*math.sin(y*.27))
                 ny = int(128 + 10*math.cos(y*.09+phases[5]) + 3*math.sin(x*.23))
                 normal.extend((max(0,min(255,nx)),max(0,min(255,ny)),252))
@@ -49,15 +51,17 @@ def main():
             "roughness": f"{name}_roughness.png",
             "metallic": f"{name}_metallic.png",
             "normal": f"{name}_normal.png",
+            "metallic_roughness": f"{name}_metallic_roughness.png",
         }
         png(OUT/files["albedo"], albedo)
         png(OUT/files["roughness"], roughness)
         png(OUT/files["metallic"], metallic)
         png(OUT/files["normal"], normal)
+        png(OUT/files["metallic_roughness"], metallic_roughness)
         manifest[name] = files
     import json
     (OUT/"manifest.json").write_text(json.dumps({"generator":"BLACK TIDE Procedural PBR Forge","resolution":SIZE,"materials":manifest},indent=2),encoding="utf-8")
-    print("BLACK TIDE PBR TEXTURES GENERATED: %d materials, %d maps, %dx%d" % (len(MATERIALS),len(MATERIALS)*4,SIZE,SIZE))
+    print("BLACK TIDE PBR TEXTURES GENERATED: %d materials, %d maps, %dx%d" % (len(MATERIALS),len(MATERIALS)*5,SIZE,SIZE))
 
 if __name__ == "__main__":
     main()

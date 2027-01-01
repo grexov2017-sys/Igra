@@ -207,6 +207,20 @@ func _run() -> void:
             push_error("Arena %s is missing its fourth environmental service marker" % map_id)
             quit(1)
             return
+        var arena_world := _find_named_node(arena, "WorldEnvironment") as WorldEnvironment
+        if arena_world == null or arena_world.environment == null or not arena_world.environment.glow_enabled:
+            push_error("Arena %s is missing its configured cinematic PBR environment and restrained glow" % map_id)
+            quit(1)
+            return
+        for fill_index in range(4):
+            if _find_named_node(arena, "Arena_Architectural_Fill_%02d" % fill_index) == null:
+                push_error("Arena %s is missing architectural fill light %d" % [map_id, fill_index])
+                quit(1)
+                return
+        if _find_named_node(arena, "Arena_Objective_Rim_Light") == null:
+            push_error("Arena %s is missing objective rim lighting" % map_id)
+            quit(1)
+            return
         if _count_authored_static_shapes(arena) < 10:
             push_error("Specialized arena %s is missing physical collision for its authored environment" % map_id)
             quit(1)

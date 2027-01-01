@@ -12,11 +12,14 @@ var next_blink := 4.0
 var blink_phase := -1.0
 var look_target: Node3D
 var expression_weights: Dictionary = {}
+var rig_animator: Node
+var _was_firing := false
 
 func _ready() -> void:
     randomize()
     next_blink = randf_range(blink_interval_min, blink_interval_max)
     _scan(get_parent())
+    rig_animator = _find_rig_animator()
     _apply_skin_scattering()
 
 func _process(delta: float) -> void:
@@ -35,6 +38,7 @@ func _process(delta: float) -> void:
             next_blink = randf_range(blink_interval_min, blink_interval_max)
             set_expression("Blink_L", 0.0)
             set_expression("Blink_R", 0.0)
+    _sync_combat_rig()
     _update_eye_tracking(delta)
 
 func set_expression(shape_name: String, weight: float) -> void:
@@ -50,8 +54,9 @@ func set_combat_state(aiming: bool, firing: bool, damaged: bool) -> void:
     set_expression("Brow_Frown", 0.72 if aiming or firing else 0.0)
     set_expression("Eye_Squint", 0.8 if aiming else 0.0)
     set_expression("Snarl_Combat", 0.75 if firing or damaged else 0.0)
-    if firing:
+    if firing and not _was_firing:
         trigger_blink(0.35)
+    _was_firing = firing
 
 func set_lobby_expression(enabled: bool) -> void:
     set_expression("Smirk_Lobby", 0.28 if enabled else 0.0)
@@ -74,6 +79,31 @@ func trigger_blink(strength: float = 1.0) -> void:
 
 func set_look_target(target: Node3D) -> void:
     look_target = target
+
+func speak_visemes(sequence: Array[String], interval: float = 0.12) -> void:
+    for viseme in sequence:
+        set_viseme(viseme, 0.78)
+        await get_tree().create_timer(maxf(0.04, interval)).timeout
+    for name in ["Viseme_A", "Viseme_O", "Viseme_E", "Mouth_Open", "Jaw_Drop"]:
+        set_expression(name, 0.0)
+
+func _find_rig_animator() -> Node:
+    var ancestor: Node = get_parent()
+    while ancestor != null:
+        var found := ancestor.find_child("OperatorRigAnimator", true, false)
+        if found != null:
+            return found
+        ancestor = ancestor.get_parent()
+    return null
+
+func _sync_combat_rig() -> void:
+    if not is_instance_valid(rig_animator):
+        return
+    var state := str(rig_animator.get("motion_state"))
+    var recoil := float(rig_animator.get("recoil_amount"))
+    var aiming := state == "aim" or state == "fire"
+    var firing := state == "fire" or recoil > 0.16
+    set_combat_state(aiming, firing, recoil > 0.24)
 
 func _scan(node: Node) -> void:
     if node is MeshInstance3D:

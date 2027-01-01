@@ -23,6 +23,16 @@ func _count_collision_bodies(parent: Node) -> int:
         count += _count_collision_bodies(child)
     return count
 
+func _count_authored_static_shapes(parent: Node) -> int:
+    var count := 0
+    for child in parent.get_children():
+        if child is StaticBody3D:
+            for shape_node in child.get_children():
+                if shape_node is CollisionShape3D and shape_node.shape != null:
+                    count += 1
+        count += _count_authored_static_shapes(child)
+    return count
+
 func _count_valid_collision_shapes(parent: Node) -> int:
     var count := 0
     for child in parent.get_children():
@@ -174,6 +184,10 @@ func _run() -> void:
             return
         if arena.get_child_count() < 20:
             push_error("Specialized arena %s has insufficient authored environment geometry" % map_id)
+            quit(1)
+            return
+        if _count_authored_static_shapes(arena) < 10:
+            push_error("Specialized arena %s is missing physical collision for its authored environment" % map_id)
             quit(1)
             return
         arena.free()

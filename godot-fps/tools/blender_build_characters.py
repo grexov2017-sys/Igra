@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "models" / "generated" / "characters"
 OUT.mkdir(parents=True, exist_ok=True)
 OPS = [
-    ("Vector", "Вектор", (0.32,0.19,0.13,1), (0.12,0.08,0.05,1), "short_hair", False),
-    ("Ghost", "Призрак", (0.48,0.50,0.52,1), (0.18,0.16,0.14,1), "close_crop", True),
-    ("Falcon", "Сокол", (0.22,0.34,0.48,1), (0.08,0.05,0.03,1), "textured_crop", False),
-    ("Bastion", "Бастион", (0.18,0.42,0.25,1), (0.25,0.20,0.16,1), "beard", True),
+    ("Vector", "Вектор", (0.32,0.19,0.13,1), (0.42,0.26,0.19,1), "short_hair", False),
+    ("Ghost", "Призрак", (0.48,0.50,0.52,1), (0.72,0.58,0.48,1), "close_crop", True),
+    ("Falcon", "Сокол", (0.22,0.34,0.48,1), (0.56,0.39,0.27,1), "textured_crop", False),
+    ("Bastion", "Бастион", (0.18,0.42,0.25,1), (0.32,0.21,0.15,1), "beard", True),
 ]
 
 def material(name, color, rough=0.55, metallic=0.0, sss=0.0):

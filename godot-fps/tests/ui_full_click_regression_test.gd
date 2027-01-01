@@ -84,7 +84,9 @@ func _collect_controls(node: Node, output: Array[Node]) -> void:
         _collect_controls(child, output)
 
 func _is_transaction_control(button: BaseButton) -> bool:
-    var identity := (str(button.name) + " " + str(button.get("text"))).to_lower()
+    var identity := str(button.name).to_lower()
+    if button is Button:
+        identity += " " + (button as Button).text.to_lower()
     for token in ["purchase", "buy", "checkout", "оплатить", "купить", "покупка", "real money", "реальные деньги"]:
         if identity.contains(token):
             return true

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Builder = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
+const Customizer = preload("res://scripts/player/CharacterCustomizer.gd")
 const REQUIRED_SHAPES := ["Blink_L","Blink_R","Brow_Frown","Brow_Raise","Eye_Squint","Mouth_Open","Jaw_Drop","Viseme_A","Viseme_O","Viseme_E","Snarl_Combat","Smirk_Lobby"]
 var failures := 0
 
@@ -63,6 +64,20 @@ func _run() -> void:
             controller.call("set_combat_state", true, true, false)
             await process_frame
         operator.queue_free()
+    var customizer := Customizer.new()
+    root.add_child(customizer)
+    await process_frame
+    customizer.call("apply_catalog_loadout", 0, 0, 0)
+    var selected_mask := customizer.find_child("SelectedMask", true, false) as Node3D
+    _check(selected_mask != null and selected_mask.visible, "lobby inspection must start with the tactical mask visible")
+    var removed := bool(customizer.call("toggle_face_mask"))
+    _check(removed and selected_mask != null and not selected_mask.visible, "lobby inspection must reveal the authored face when the mask is removed")
+    customizer.call("apply_catalog_loadout", 0, 0, 0)
+    selected_mask = customizer.find_child("SelectedMask", true, false) as Node3D
+    _check(selected_mask != null and not selected_mask.visible, "loadout refresh must preserve the open-face inspection state")
+    _check(bool(customizer.call("set_facial_expression", "Brow_Raise", 0.7)), "lobby must expose the facial expression preview")
+    customizer.queue_free()
+    await process_frame
     if failures > 0:
         quit(1)
         return

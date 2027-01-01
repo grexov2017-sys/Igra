@@ -2,7 +2,7 @@
 
 ## Авторский источник
 
-`tools/blender/build_industrial_interior.py` — воспроизводимый Blender 4.x authoring script. Он строит оригинальный индустриальный сервисный зал, а не набор внешних моделей. Все видимые части получают именованные mesh-объекты, bevelled hard-surface edges, UVMap и экспортируемые image-based PBR материалы.
+`tools/blender/build_industrial_interior.py` — воспроизводимый Blender 4.x/5.x-compatible authoring script. Он строит оригинальный индустриальный сервисный зал, а не набор внешних моделей. Все видимые части получают именованные mesh-объекты, bevelled hard-surface edges, UVMap и экспортируемые image-based PBR материалы.
 
 ## Выходные ресурсы
 

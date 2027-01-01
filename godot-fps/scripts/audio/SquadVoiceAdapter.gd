@@ -8,6 +8,9 @@ var muted := false
 var transmitting := false
 var native_adapter: Object
 var microphone_player: AudioStreamPlayer
+var voice_animation_clock := 0.0
+var voice_viseme_index := 0
+const VOICE_VISEMES := ["Viseme_A", "Viseme_E", "Viseme_O", "Viseme_A", "Viseme_O"]
 func _ready() -> void:
     if OS.has_feature("android"):
         OS.request_permissions()
@@ -26,8 +29,30 @@ func press_to_talk(down: bool) -> void:
 func set_muted(value: bool) -> void:
     muted = value
     _set_transmitting(mode == Mode.OPEN_MIC and not muted)
+func _process(delta: float) -> void:
+    if not transmitting:
+        return
+    voice_animation_clock += delta
+    if voice_animation_clock >= 0.14:
+        voice_animation_clock = 0.0
+        var facial := _local_facial_controller()
+        if facial != null and facial.has_method("set_viseme"):
+            facial.call("set_viseme", VOICE_VISEMES[voice_viseme_index], 0.58)
+        voice_viseme_index = posmod(voice_viseme_index + 1, VOICE_VISEMES.size())
+
+func _local_facial_controller() -> Node:
+    var operators := get_tree().get_nodes_in_group("player_operator")
+    if operators.is_empty():
+        return null
+    return operators[0].find_child("FacialExpressionController", true, false)
+
 func _set_transmitting(value: bool) -> void:
     transmitting = value
+    if not transmitting:
+        voice_animation_clock = 0.0
+        var facial := _local_facial_controller()
+        if facial != null and facial.has_method("set_viseme"):
+            facial.call("set_viseme", "", 0.0)
     if microphone_player:
         if transmitting and not microphone_player.playing: microphone_player.play()
         elif not transmitting and microphone_player.playing: microphone_player.stop()

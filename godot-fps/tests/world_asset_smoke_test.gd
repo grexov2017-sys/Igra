@@ -60,7 +60,7 @@ func _run() -> void:
     var interior_path := "res://assets/models/environment/black_tide_industrial_interior.glb"
     if ResourceLoader.exists(interior_path):
         var authored_interior := factory.get_node_or_null("BLACK_TIDE_Authored_Industrial_Interior")
-        if authored_interior == null or not bool(authored_interior.get_meta("art_pipeline", "").begins_with("Blender")):
+        if authored_interior == null or not str(authored_interior.get_meta("art_pipeline", "")).begins_with("Blender"):
             push_error("Factory arena did not instantiate the Blender-authored industrial interior")
             quit(1)
             return

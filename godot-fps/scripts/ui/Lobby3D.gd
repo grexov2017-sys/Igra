@@ -33,6 +33,7 @@ var vest_index := 0
 var outfit_index := 0
 var viewport: SubViewport
 var operator: Node3D
+var lobby_camera: Camera3D
 var customizer: Node3D
 var lobby_weapon: Node3D
 var dragging := false
@@ -435,12 +436,14 @@ func _build_scene() -> void:
     if lobby_animator and lobby_animator.has_method("set_motion_state"):
         lobby_animator.call("set_motion_state","aim")
 
-    var camera := Camera3D.new()
-    camera.position = Vector3(0.15, 2.55, 8.7)
-    camera.fov = 39.0
-    camera.current = true
-    viewport.add_child(camera)
-    camera.basis = Basis.looking_at(Vector3(0, 1.12, -0.05) - camera.position, Vector3.UP)
+    lobby_camera = Camera3D.new()
+    lobby_camera.name = "LobbyOperatorLookCamera"
+    lobby_camera.position = Vector3(0.15, 2.55, 8.7)
+    lobby_camera.fov = 39.0
+    lobby_camera.current = true
+    viewport.add_child(lobby_camera)
+    lobby_camera.basis = Basis.looking_at(Vector3(0, 1.12, -0.05) - lobby_camera.position, Vector3.UP)
+    _configure_lobby_facial_controller()
 
     studio.gui_input.connect(_on_studio_input)
 
@@ -762,6 +765,16 @@ func _on_studio_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and dragging:
         yaw += event.relative.x * 0.012
         _apply_operator_yaw()
+
+func _configure_lobby_facial_controller() -> void:
+    if not is_instance_valid(customizer) or not is_instance_valid(lobby_camera):
+        return
+    var facial := customizer.find_child("FacialExpressionController", true, false)
+    if facial != null:
+        if facial.has_method("set_look_target"):
+            facial.call("set_look_target", lobby_camera)
+        if facial.has_method("set_lobby_expression"):
+            facial.call("set_lobby_expression", true)
 
 func _apply_operator_yaw() -> void:
     if is_instance_valid(operator):

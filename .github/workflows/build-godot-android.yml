@@ -85,7 +85,7 @@ jobs:
                   textures = doc.get("textures", [])
                   images = doc.get("images", [])
                   bin_length, bin_kind = struct.unpack_from("<I4s", raw, 20 + length)
-                  assert bin_kind == b"BIN\\x00", f"{path}: missing binary image chunk"
+                  assert bin_kind == b"BIN\x00", f"{path}: missing binary image chunk"
                   bin_start = 20 + length + 8
                   for image in images:
                       assert "bufferView" in image or "uri" in image, f"{path}: image has no embedded or external source"

@@ -385,7 +385,7 @@ func _build_scene() -> void:
     key_light.shadow_enabled = true
     key_light.shadow_blur = 2.0
     stage.add_child(key_light)
-    key_light.look_at(Vector3(0, 1.0, 0))
+    key_light.basis = Basis.looking_at(Vector3(0, 1.0, 0) - key_light.position, Vector3.UP)
 
     var rim_light := SpotLight3D.new()
     rim_light.position = Vector3(4.5, 6.8, -5.0)
@@ -395,7 +395,7 @@ func _build_scene() -> void:
     rim_light.spot_angle = 48.0
     rim_light.shadow_enabled = false
     stage.add_child(rim_light)
-    rim_light.look_at(Vector3(0, 1.3, 0))
+    rim_light.basis = Basis.looking_at(Vector3(0, 1.3, 0) - rim_light.position, Vector3.UP)
 
     var warm_light := OmniLight3D.new()
     warm_light.position = Vector3(8.0, 3.0, 3.0)
@@ -428,7 +428,7 @@ func _build_scene() -> void:
     camera.fov = 39.0
     camera.current = true
     viewport.add_child(camera)
-    camera.look_at(Vector3(0, 1.12, -0.05))
+    camera.basis = Basis.looking_at(Vector3(0, 1.12, -0.05) - camera.position, Vector3.UP)
 
     studio.gui_input.connect(_on_studio_input)
 

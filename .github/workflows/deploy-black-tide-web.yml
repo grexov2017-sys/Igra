@@ -44,7 +44,8 @@ jobs:
           mkdir -p public
           unzip -q release/BLACK-TIDE-Web.zip -d public
           test -s public/web/index.html
-          cp public/web/index.html public/index.html
+          cp -a public/web/. public/
+          rm -rf public/web
           cat > public/404.html <<'EOF'
           <!doctype html>
           <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE</title><body style="margin:0;background:#101824;color:#e7eef2;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><main><h1>BLACK TIDE</h1><p>Загрузка тестовой версии…</p><p><a style="color:#2ec4b6" href="./">Открыть игру</a></p></main></body></html>

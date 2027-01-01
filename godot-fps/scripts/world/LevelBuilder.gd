@@ -18,6 +18,7 @@ func build(map_id: String) -> void:
                 interior.set_meta("lod1_resource", "res://assets/models/environment/black_tide_industrial_interior_lod1.glb")
                 interior.set_meta("collision_resource", "res://assets/models/environment/black_tide_industrial_interior_collision.glb")
                 add_child(interior)
+                _integrate_factory_lod_and_collision(interior)
                 return
     if map_id=="shlyuz":
         # Compact playable fallback for when the detailed OSM snapshot is absent.
@@ -99,3 +100,43 @@ func _box(label: String,pos: Vector3,size: Vector3,color: Color,solid:=false) ->
         node.add_child(visual)
     node.position=pos
     add_child(node)
+
+
+func _integrate_factory_lod_and_collision(lod0_root: Node3D) -> void:
+    _set_visibility_range_recursive(lod0_root, 0.0, 38.0)
+    var lod1_path := "res://assets/models/environment/black_tide_industrial_interior_lod1.glb"
+    var lod1_scene: PackedScene = load(lod1_path) as PackedScene if ResourceLoader.exists(lod1_path) else null
+    if lod1_scene != null:
+        var lod1_root := lod1_scene.instantiate() as Node3D
+        if lod1_root != null:
+            lod1_root.name = "BLACK_TIDE_Industrial_Interior_LOD1"
+            _set_visibility_range_recursive(lod1_root, 38.0, 110.0)
+            add_child(lod1_root)
+    var collision_path := "res://assets/models/environment/black_tide_industrial_interior_collision.glb"
+    var collision_scene: PackedScene = load(collision_path) as PackedScene if ResourceLoader.exists(collision_path) else null
+    if collision_scene != null:
+        var collision_root := collision_scene.instantiate()
+        collision_root.name = "BLACK_TIDE_Industrial_Interior_Collision"
+        add_child(collision_root)
+        _build_mesh_collisions_recursive(collision_root)
+
+func _set_visibility_range_recursive(parent: Node, range_begin: float, range_end: float) -> void:
+    for child in parent.get_children():
+        if child is GeometryInstance3D:
+            child.visibility_range_begin = range_begin
+            child.visibility_range_end = range_end
+            child.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+        _set_visibility_range_recursive(child, range_begin, range_end)
+
+func _build_mesh_collisions_recursive(parent: Node) -> void:
+    for child in parent.get_children():
+        if child is MeshInstance3D and child.mesh != null:
+            var body := StaticBody3D.new()
+            body.name = "%s_CollisionBody" % child.name
+            body.transform = child.global_transform
+            var shape_node := CollisionShape3D.new()
+            shape_node.shape = child.mesh.create_trimesh_shape()
+            if shape_node.shape != null:
+                body.add_child(shape_node)
+                add_child(body)
+        _build_mesh_collisions_recursive(child)

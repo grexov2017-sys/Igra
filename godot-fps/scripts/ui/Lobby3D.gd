@@ -424,10 +424,10 @@ func _build_ui() -> void:
     add_child(shade)
 
     var top_brand := VBoxContainer.new()
-    top_brand.anchor_left = 0.035
-    top_brand.anchor_top = 0.035
-    top_brand.anchor_right = 0.34
-    top_brand.anchor_bottom = 0.19
+    top_brand.anchor_left = 0.36
+    top_brand.anchor_top = 0.025
+    top_brand.anchor_right = 0.68
+    top_brand.anchor_bottom = 0.13
     top_brand.add_theme_constant_override("separation", 0)
     add_child(top_brand)
 

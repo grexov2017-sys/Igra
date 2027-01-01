@@ -64,6 +64,19 @@ func _ready() -> void:
     weapon.position=Vector3(0.32,-0.28,-0.58)
     call_deferred("_setup_ragdoll")
     if not DisplayServer.is_touchscreen_available(): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+func isolate_first_person_viewmodel(operator_root: Node) -> void:
+    if is_instance_valid(camera):
+        camera.cull_mask = 1
+    if not is_instance_valid(operator_root):
+        return
+    var pending: Array[Node] = [operator_root]
+    while not pending.is_empty():
+        var current: Node = pending.pop_back()
+        if current is VisualInstance3D:
+            (current as VisualInstance3D).layers = 2
+        for child in current.get_children():
+            pending.append(child)
+
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED: look_delta+=event.relative
     elif event is InputEventScreenDrag: look_delta+=event.relative*0.65

@@ -80,7 +80,14 @@ jobs:
               assert len(doc.get("materials", [])) >= 1, f"{path}: missing PBR materials"
               minimum_meshes = 20 if path.name == "black_tide_industrial_interior.glb" else 4
               assert sum(1 for node in doc["nodes"] if "mesh" in node) >= minimum_meshes, f"{path}: insufficient mesh geometry"
-              print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials")
+              if path.name == "black_tide_industrial_interior.glb":
+                  assert len(doc.get("images", [])) >= 12, f"{path}: expected baked PBR image maps"
+                  for material in doc["materials"]:
+                      pbr = material.get("pbrMetallicRoughness", {})
+                      assert "baseColorTexture" in pbr, f"{path}: missing albedo texture"
+                      assert "metallicRoughnessTexture" in pbr, f"{path}: missing packed metallic/roughness texture"
+                      assert "normalTexture" in material, f"{path}: missing normal texture"
+              print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials, {len(doc.get('images', []))} images")
           PY
       - name: Download original and CC0 assets
         shell: bash

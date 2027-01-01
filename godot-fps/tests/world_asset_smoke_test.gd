@@ -54,6 +54,27 @@ func _run() -> void:
         return
     fallback.free()
 
+    var factory := LevelBuilder.new()
+    root.add_child(factory)
+    factory.build("factory")
+    var interior_path := "res://assets/models/environment/black_tide_industrial_interior.glb"
+    if ResourceLoader.exists(interior_path):
+        var authored_interior := factory.get_node_or_null("BLACK_TIDE_Authored_Industrial_Interior")
+        if authored_interior == null or not bool(authored_interior.get_meta("art_pipeline", "").begins_with("Blender")):
+            push_error("Factory arena did not instantiate the Blender-authored industrial interior")
+            quit(1)
+            return
+        if not ResourceLoader.exists("res://assets/models/environment/black_tide_industrial_interior_lod1.glb") or not ResourceLoader.exists("res://assets/models/environment/black_tide_industrial_interior_collision.glb"):
+            push_error("Factory interior LOD1 or collision asset is missing")
+            quit(1)
+            return
+        print("BLACK TIDE BLENDER INTERIOR INTEGRATION PASSED")
+    else:
+        push_error("Blender-authored factory interior GLB was not generated")
+        quit(1)
+        return
+    factory.free()
+
     var loader := AssetLoader.new()
     root.add_child(loader)
     var material := loader.load_pbr_material("brick")

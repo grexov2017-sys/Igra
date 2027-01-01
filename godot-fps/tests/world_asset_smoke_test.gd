@@ -199,6 +199,14 @@ func _run() -> void:
             push_error("Specialized arena %s has insufficient authored environment geometry" % map_id)
             quit(1)
             return
+        if _find_named_node(arena, "Arena_Service_Console_00") == null or _find_named_node(arena, "Arena_Utility_Pipe_00") == null or _find_named_node(arena, "Arena_Service_Status_Light_00") == null:
+            push_error("Arena %s is missing perimeter utility dressing, service piping or status lighting" % map_id)
+            quit(1)
+            return
+        if _find_named_node(arena, "Arena_Service_Marker_03") == null:
+            push_error("Arena %s is missing its fourth environmental service marker" % map_id)
+            quit(1)
+            return
         if _count_authored_static_shapes(arena) < 10:
             push_error("Specialized arena %s is missing physical collision for its authored environment" % map_id)
             quit(1)

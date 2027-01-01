@@ -212,6 +212,10 @@ func _run() -> void:
             push_error("Arena %s is missing its configured cinematic PBR environment and restrained glow" % map_id)
             quit(1)
             return
+        if arena_world != null and arena_world.get_parent() != arena:
+            push_error("Arena %s must own an isolated WorldEnvironment instead of borrowing another map's lighting" % map_id)
+            quit(1)
+            return
         for fill_index in range(4):
             if _find_named_node(arena, "Arena_Architectural_Fill_%02d" % fill_index) == null:
                 push_error("Arena %s is missing architectural fill light %d" % [map_id, fill_index])

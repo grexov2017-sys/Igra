@@ -144,12 +144,20 @@ static func _blade_guard(root: Node3D, steel: Material) -> void:
     root.add_child(guard)
 
 static func _transparent_magazine(root: Node3D, steel: Material) -> void:
-    var magazine := Detailed.beveled_block(Vector3(0.13,0.22,0.16), Detailed.glass_material(), 0.014)
+    # Standard opaque polymer magazine; exposed cartridges are reserved for
+    # weapon variants that explicitly request a translucent magazine.
+    var polymer := Detailed.material_for("bt_magazine_polymer", Color("#11191d"), 0.08, 0.86)
+    var magazine := Detailed.beveled_block(Vector3(0.13,0.22,0.16), polymer, 0.014)
     magazine.position = Vector3(0,-0.23,-0.02)
+    magazine.name = "StandardPolymerMagazine"
     root.add_child(magazine)
-    for i in range(4):
-        var round := Detailed._cylinder(root,Vector3(-0.035+float(i%2)*0.07,-0.18,-0.085-float(i/2)*0.055),0.012,0.105,steel,10)
-        round.rotation.x = PI/2
+    for i in range(3):
+        var rib := Detailed.beveled_block(Vector3(0.006,0.13,0.012), steel, 0.002)
+        rib.position = Vector3(0.068,-0.23,-0.065+float(i)*0.045)
+        root.add_child(rib)
+    var floorplate := Detailed.beveled_block(Vector3(0.145,0.025,0.17), steel, 0.004)
+    floorplate.position = Vector3(0,-0.345,-0.02)
+    root.add_child(floorplate)
 
 static func _laser_module(root: Node3D, accent: Material) -> void:
     var housing := Detailed.beveled_block(Vector3(0.075,0.065,0.13),accent,0.01)
@@ -162,4 +170,14 @@ static func _laser_module(root: Node3D, accent: Material) -> void:
     beam.material_override = accent
     beam.position = Vector3(0.105,-0.1,-0.94)
     beam.name = "LaserSightBeam"
+    beam.visible = false
     root.add_child(beam)
+    root.set_meta("laser_sight_equipped", false)
+
+static func set_laser_sight_enabled(root: Node3D, enabled: bool) -> void:
+    if not is_instance_valid(root):
+        return
+    var beam := root.find_child("LaserSightBeam", true, false) as MeshInstance3D
+    if is_instance_valid(beam):
+        beam.visible = enabled
+        root.set_meta("laser_sight_equipped", enabled)

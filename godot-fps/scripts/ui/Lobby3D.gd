@@ -12,6 +12,7 @@ const MapCatalog = preload("res://scripts/world/MapCatalog.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
+const TacticalMapPreview = preload("res://scripts/ui/LocationTacticalMapPreview.gd")
 
 const INK := Color("#07111b")
 const PANEL := Color("#0b1b29")
@@ -262,13 +263,18 @@ func _build_location_map_dialog() -> void:
     map_preview_dialog = AcceptDialog.new()
     map_preview_dialog.name = "LocationTacticalMapDialog"
     map_preview_dialog.title = "ТАКТИЧЕСКАЯ КАРТА ЛОКАЦИИ"
-    map_preview_dialog.min_size = Vector2i(620, 480)
+    map_preview_dialog.min_size = Vector2i(620, 610)
     map_preview_dialog.exclusive = true
     add_child(map_preview_dialog)
     var layout := VBoxContainer.new()
-    layout.custom_minimum_size = Vector2(580, 390)
+    layout.custom_minimum_size = Vector2(580, 520)
     layout.add_theme_constant_override("separation", 10)
     map_preview_dialog.add_child(layout)
+    var tactical_map := TacticalMapPreview.new()
+    tactical_map.name = "SelectedLocationTacticalMap"
+    tactical_map.map_id = selected_map_id
+    tactical_map.custom_minimum_size = Vector2(560, 270)
+    layout.add_child(tactical_map)
     map_preview_body = RichTextLabel.new()
     map_preview_body.name = "LocationMapBriefing"
     map_preview_body.bbcode_enabled = true
@@ -291,6 +297,9 @@ func _refresh_map_preview() -> void:
     var intel: Dictionary = MapCatalog.get_intel(selected_map_id)
     var title_text := str(map_info.get("name", selected_map_id)).to_upper()
     var map_kind := str(map_info.get("theme", "operations")).replace("_", " ").to_upper()
+    var tactical_map := map_preview_dialog.find_child("SelectedLocationTacticalMap", true, false) as Control if is_instance_valid(map_preview_dialog) else null
+    if tactical_map != null:
+        tactical_map.set("map_id", selected_map_id)
     map_preview_body.clear()
     map_preview_body.append_text("[font_size=22][color=#25c7d9]%s[/color][/font_size]\n" % title_text)
     map_preview_body.append_text("[color=#f3a544]BLACK TIDE  /  %s  /  SECTOR A — B[/color]\n\n" % map_kind)

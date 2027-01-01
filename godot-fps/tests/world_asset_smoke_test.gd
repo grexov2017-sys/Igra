@@ -207,6 +207,17 @@ func _run() -> void:
             push_error("Arena %s is missing its fourth environmental service marker" % map_id)
             quit(1)
             return
+        for gantry_name in ["Arena_Gantry_Column_00_-1.0", "Arena_Gantry_CrossBeam_00", "Arena_Gantry_CableTray_00", "Arena_Gantry_CableRun_00"]:
+            if _find_named_node(arena, gantry_name) == null:
+                push_error("Arena %s is missing structural service gantry component %s" % [map_id, gantry_name])
+                quit(1)
+                return
+        var cable_tray := _find_named_node(arena, "Arena_Gantry_CableTray_00")
+        var cable_mesh := cable_tray.find_child("*", "MeshInstance3D", true, false) if cable_tray != null else null
+        if cable_mesh == null or cable_mesh.material_override == null:
+            push_error("Arena %s gantry cable tray is missing its authored PBR surface" % map_id)
+            quit(1)
+            return
         var arena_world := _find_named_node(arena, "WorldEnvironment") as WorldEnvironment
         if arena_world == null or arena_world.environment == null or not arena_world.environment.glow_enabled:
             push_error("Arena %s is missing its configured cinematic PBR environment and restrained glow" % map_id)

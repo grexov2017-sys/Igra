@@ -27,7 +27,7 @@ func _run() -> void:
         push_error("BLACK TIDE glass panel theme is not applied")
         quit(1)
         return
-    if button_style == null or button_style.get_corner_radius(CORNER_TOP_LEFT) != 9 or icon.get_width() != 256 or icon.get_height() != 256:
+    if button_style == null or button_style.get_corner_radius(CORNER_TOP_LEFT) != 9 or icon.get_width() != 48 or icon.get_height() != 48:
         push_error("BLACK TIDE button/icon theme is incomplete")
         quit(1)
         return

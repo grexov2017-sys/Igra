@@ -287,7 +287,7 @@ func _build_scene() -> void:
     viewport.size = Vector2i(1600, 900)
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     viewport.own_world_3d = true
-    viewport.msaa_3d = Viewport.MSAA_2X
+    viewport.msaa_3d = Viewport.MSAA_4X
     studio.add_child(viewport)
 
     var world := WorldEnvironment.new()
@@ -304,15 +304,22 @@ func _build_scene() -> void:
     env.background_mode = Environment.BG_SKY
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    env.ambient_light_energy = 0.72
+    env.ambient_light_energy = 0.48
+    env.ssao_enabled = true
+    env.ssao_radius = 2.0
+    env.ssao_intensity = 1.25
+    env.ssao_power = 1.35
+    env.ssao_detail = 0.5
+    env.ssao_horizon = 0.06
+    env.ssao_sharpness = 0.9
     env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.glow_enabled = true
-    env.glow_intensity = 0.12
+    env.glow_intensity = 0.07
     env.glow_strength = 0.48
     env.fog_enabled = true
     env.fog_light_color = Color("#71818a")
-    env.fog_density = 0.004
+    env.fog_density = 0.0015
     world.environment = env
     viewport.add_child(world)
 
@@ -383,7 +390,7 @@ func _build_scene() -> void:
     key_light.spot_range = 22.0
     key_light.spot_angle = 52.0
     key_light.shadow_enabled = true
-    key_light.shadow_blur = 2.0
+    key_light.shadow_blur = 0.7
     stage.add_child(key_light)
     key_light.basis = Basis.looking_at(Vector3(0, 1.0, 0) - key_light.position, Vector3.UP)
 
@@ -409,7 +416,12 @@ func _build_scene() -> void:
     fill_light.light_color = Color("#9bbdd0")
     fill_light.light_energy = 0.82
     fill_light.shadow_enabled = true
-    fill_light.shadow_blur = 1.5
+    fill_light.shadow_blur = 0.65
+    fill_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    fill_light.directional_shadow_max_distance = 70.0
+    fill_light.directional_shadow_split_1 = 0.08
+    fill_light.directional_shadow_split_2 = 0.22
+    fill_light.directional_shadow_split_3 = 0.5
     stage.add_child(fill_light)
 
     customizer = OperatorCustomizer.new()

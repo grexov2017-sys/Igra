@@ -136,7 +136,22 @@ jobs:
           strings godot-fps/assets/models/generated/attachments/magazine_extended_45_60.glb | grep -q "Magazine_WitnessMark"
           python3 godot-fps/tools/generate_pbr_textures.py
           test -s godot-fps/assets/models/generated/textures/manifest.json
-          test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 20
+          test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 24
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          root = Path("godot-fps/assets/models/generated/textures")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assert manifest["resolution"] == [2048, 2048]
+          assert len(manifest["materials"]) == 4
+          for path in root.glob("*.png"):
+              raw = path.read_bytes()
+              assert raw[:8] == bytes((137, 80, 78, 71, 13, 10, 26, 10)), path
+              assert struct.unpack_from(">II", raw, 16) == (2048, 2048), path
+          for material in manifest["materials"].values():
+              assert set(material) == {"albedo", "roughness", "metallic", "normal", "ao", "metallic_roughness"}
+          print("Validated 24 original 2048x2048 PBR maps including AO")
+          PY
           python3 godot-fps/tools/render_model_previews.py
           grep -q "ОРИГИНАЛЬНЫЕ PBR-МАТЕРИАЛЫ" godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/textures/blackened_steel_albedo.png

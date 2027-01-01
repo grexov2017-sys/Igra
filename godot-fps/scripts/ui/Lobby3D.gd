@@ -45,6 +45,12 @@ var selected_map_id := "harbor"
 var selected_mode := "team_deathmatch"
 var network_status_label: Label
 var battle_hint_label: Label
+var profile_rank_label: Label
+var profile_xp_label: Label
+var profile_xp_bar: ProgressBar
+var mission_map_label: Label
+var mission_mode_label: Label
+var mission_objective_label: Label
 var more_dialog: AcceptDialog
 
 func _ready() -> void:
@@ -63,6 +69,150 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
     _refresh_wallet()
+    _refresh_player_identity()
+    _refresh_mission_intel()
+
+func _build_player_identity() -> void:
+    var card := PanelContainer.new()
+    card.name = "PlayerIdentityCard"
+    card.anchor_left = 0.35
+    card.anchor_top = 0.035
+    card.anchor_right = 0.69
+    card.anchor_bottom = 0.145
+    card.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.92), Color("#426273"), 10))
+    add_child(card)
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 12)
+    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    card.add_child(row)
+    var emblem := Label.new()
+    emblem.text = "BT"
+    emblem.custom_minimum_size = Vector2(48, 42)
+    emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    emblem.add_theme_font_size_override("font_size", 22)
+    emblem.add_theme_color_override("font_color", AMBER)
+    row.add_child(emblem)
+    var details := VBoxContainer.new()
+    details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    details.add_theme_constant_override("separation", 1)
+    row.add_child(details)
+    profile_rank_label = Label.new()
+    profile_rank_label.text = "RECRUIT  /  УРОВЕНЬ 01"
+    profile_rank_label.add_theme_font_size_override("font_size", 13)
+    profile_rank_label.add_theme_color_override("font_color", WHITE)
+    details.add_child(profile_rank_label)
+    profile_xp_bar = ProgressBar.new()
+    profile_xp_bar.custom_minimum_size.y = 7
+    profile_xp_bar.show_percentage = false
+    profile_xp_bar.max_value = 100
+    details.add_child(profile_xp_bar)
+    profile_xp_label = Label.new()
+    profile_xp_label.text = "0 / 100 XP  •  ПРОФИЛЬ ОПЕРАТОРА"
+    profile_xp_label.add_theme_font_size_override("font_size", 9)
+    profile_xp_label.add_theme_color_override("font_color", MUTED)
+    details.add_child(profile_xp_label)
+    var profile_button := _button("ПРОФИЛЬ", "PROFILE", false)
+    profile_button.custom_minimum_size = Vector2(88, 40)
+    profile_button.pressed.connect(func(): section_selected.emit("profile"))
+    row.add_child(profile_button)
+    _refresh_player_identity()
+
+func _refresh_player_identity() -> void:
+    if not is_instance_valid(profile_rank_label):
+        return
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    var level := int(progression.get("level")) if progression else 1
+    var xp := int(progression.get("xp")) if progression else 0
+    var xp_needed := maxi(100, level * 100)
+    var rank := "RECRUIT"
+    if level >= 50:
+        rank = "LEGEND"
+    elif level >= 35:
+        rank = "ELITE"
+    elif level >= 20:
+        rank = "VETERAN"
+    elif level >= 10:
+        rank = "SPECIALIST"
+    profile_rank_label.text = "%s  /  УРОВЕНЬ %02d" % [rank, level]
+    profile_xp_bar.max_value = xp_needed
+    profile_xp_bar.value = xp % xp_needed
+    profile_xp_label.text = "%d / %d XP  •  PLAYER PROFILE" % [xp % xp_needed, xp_needed]
+
+func _build_mission_intel() -> void:
+    var card := PanelContainer.new()
+    card.name = "MissionIntelCard"
+    card.anchor_left = 0.72
+    card.anchor_top = 0.17
+    card.anchor_right = 0.965
+    card.anchor_bottom = 0.69
+    card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.91), Color("#426273"), 12))
+    add_child(card)
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 8)
+    card.add_child(content)
+    var eyebrow := Label.new()
+    eyebrow.text = "ОПЕРАЦИОННЫЙ ЦЕНТР  /  BRIEFING"
+    eyebrow.add_theme_font_size_override("font_size", 10)
+    eyebrow.add_theme_color_override("font_color", CYAN)
+    content.add_child(eyebrow)
+    var heading := Label.new()
+    heading.text = "ТАКТИЧЕСКАЯ ОПЕРАЦИЯ"
+    heading.add_theme_font_size_override("font_size", 20)
+    heading.add_theme_color_override("font_color", WHITE)
+    content.add_child(heading)
+    mission_map_label = Label.new()
+    mission_map_label.text = "SECTOR 01  /  HARBOR"
+    mission_map_label.add_theme_font_size_override("font_size", 15)
+    mission_map_label.add_theme_color_override("font_color", AMBER)
+    content.add_child(mission_map_label)
+    mission_mode_label = Label.new()
+    mission_mode_label.text = "TEAM DEATHMATCH  •  5 VS 5"
+    mission_mode_label.add_theme_font_size_override("font_size", 11)
+    mission_mode_label.add_theme_color_override("font_color", MUTED)
+    content.add_child(mission_mode_label)
+    var line := HSeparator.new()
+    content.add_child(line)
+    mission_objective_label = Label.new()
+    mission_objective_label.text = "ЗАДАЧА: УСТРАНИТЬ ПРОТИВНИКА И ОБЕСПЕЧИТЬ ПРЕВОСХОДСТВО ОТРЯДА."
+    mission_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    mission_objective_label.custom_minimum_size.y = 48
+    mission_objective_label.add_theme_font_size_override("font_size", 12)
+    mission_objective_label.add_theme_color_override("font_color", WHITE)
+    content.add_child(mission_objective_label)
+    var status := Label.new()
+    status.text = "●  БОЕВАЯ СЕССИЯ ГОТОВА"
+    status.add_theme_font_size_override("font_size", 10)
+    status.add_theme_color_override("font_color", CYAN)
+    content.add_child(status)
+    _refresh_mission_intel()
+
+func _refresh_mission_intel() -> void:
+    if not is_instance_valid(mission_map_label):
+        return
+    var map_name := selected_map_id.replace("_", " ").to_upper()
+    if map_picker and map_picker.selected >= 0:
+        map_name = map_picker.get_item_text(map_picker.selected).to_upper()
+    var mode_name := selected_mode.replace("_", " ").to_upper()
+    if mode_picker and mode_picker.selected >= 0:
+        mode_name = mode_picker.get_item_text(mode_picker.selected)
+    mission_map_label.text = "SECTOR  /  " + map_name
+    mission_mode_label.text = mode_name + ("  •  5 VS 5" if selected_mode in ["team_deathmatch", "demolition", "capture"] else "  •  SOLO / TRAINING")
+    match selected_mode:
+        "demolition":
+            mission_objective_label.text = "ЗАДАЧА: ЗАКЛАДКА И ЗАЩИТА ЗАРЯДА. ИЛИ ОБЕЗВРЕЖИВАНИЕ УСТРОЙСТВА ПРОТИВНИКА."
+        "capture":
+            mission_objective_label.text = "ЗАДАЧА: ЗАХВАТЫВАТЬ И УДЕРЖИВАТЬ КОНТРОЛЬНЫЕ ТОЧКИ."
+        "free_for_all":
+            mission_objective_label.text = "ЗАДАЧА: ЗАНЯТЬ ПЕРВОЕ МЕСТО ПО КОЛИЧЕСТВУ УСТРАНЕНИЙ."
+        "arms_race":
+            mission_objective_label.text = "ЗАДАЧА: ПОВЫШАТЬ УРОВЕНЬ ОРУЖИЯ ЗА УСТРАНЕНИЯ И ДОЙТИ ДО ФИНАЛЬНОГО ЭТАПА."
+        "sniper_duel":
+            mission_objective_label.text = "ЗАДАЧА: ПОБЕДИТЬ В СЕРИИ СНАЙПЕРСКИХ ПРОТИВОСТОЯНИЙ."
+        "training":
+            mission_objective_label.text = "ТРЕНИРОВКА: ОСВОЙТЕ ПЕРЕМЕЩЕНИЕ, СТРЕЛЬБУ И ЭКИПИРОВКУ."
+        _:
+            mission_objective_label.text = "ЗАДАЧА: УСТРАНИТЬ ПРОТИВНИКА И ОБЕСПЕЧИТЬ ПРЕВОСХОДСТВО ОТРЯДА."
 
 func _build_scene() -> void:
     var root := Control.new()
@@ -281,6 +431,9 @@ func _build_ui() -> void:
     settings_button.pressed.connect(func(): section_selected.emit("settings"))
     wallet_row.add_child(settings_button)
 
+    _build_player_identity()
+    _build_mission_intel()
+
     var operator_card := PanelContainer.new()
     operator_card.name = "OperatorCard"
     operator_card.anchor_left = 0.035
@@ -411,6 +564,7 @@ func _build_ui() -> void:
 
     var battle_hint := Label.new()
     battle_hint.text = "ОТРЯД ГОТОВ  •  5 × 5"
+    battle_hint_label = battle_hint
     battle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     battle_hint.add_theme_font_size_override("font_size", 12)
     battle_hint.add_theme_color_override("font_color", MUTED)

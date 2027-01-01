@@ -67,6 +67,7 @@ static func build(style_index: int = 0) -> Node3D:
     mesh_instance.skin = skin_resource
     root.add_child(mesh_instance)
     _detail(root, skeleton, armor, style.accent)
+    _attach_authored_face(root, skeleton, str(style.name))
     var animator := Animator.new()
     animator.name = "OperatorRigAnimator"
     root.add_child(animator)
@@ -207,3 +208,40 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         var belt_cell := MeshGen.beveled_block(Vector3(0.12,0.13,0.1),polymer,0.015)
         belt_cell.name = "UtilityCell_%s" % str(side)
         _attach_gear(skeleton,"pelvis",belt_cell,Vector3(side*0.28,0.08,-0.02))
+
+static func _attach_authored_face(root: Node3D, skeleton: Skeleton3D, operator_name: String) -> void:
+    var file_code := {
+        "Вектор": "Vector",
+        "Призрак": "Ghost",
+        "Сокол": "Falcon",
+        "Бастион": "Bastion"
+    }.get(operator_name, "Vector")
+    var scene_path := "res://assets/models/generated/characters/" + str(file_code) + ".glb"
+    if not ResourceLoader.exists(scene_path):
+        root.set_meta("facial_asset_missing", true)
+        return
+    var packed := load(scene_path) as PackedScene
+    if packed == null:
+        root.set_meta("facial_asset_missing", true)
+        return
+    var attachment := BoneAttachment3D.new()
+    attachment.name = "AuthoredFaceAttachment"
+    attachment.bone_name = "head"
+    skeleton.add_child(attachment)
+    var face := packed.instantiate() as Node3D
+    if face == null:
+        attachment.queue_free()
+        root.set_meta("facial_asset_missing", true)
+        return
+    face.name = "AuthoredFacialAnatomy_" + str(file_code)
+    face.position = Vector3(0.0, -0.08, 0.0)
+    attachment.add_child(face)
+    var controller_script := load("res://scripts/player/FacialExpressionController.gd") as Script
+    if controller_script != null:
+        var controller := Node.new()
+        controller.name = "FacialExpressionController"
+        controller.set_script(controller_script)
+        face.add_child(controller)
+    root.set_meta("facial_asset_missing", false)
+    root.set_meta("facial_blend_shapes", 12)
+    root.set_meta("facial_asset", scene_path)

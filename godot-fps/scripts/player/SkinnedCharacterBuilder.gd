@@ -182,7 +182,7 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         edge_rail.name = "StrikePlateEdgeRail_%02d" % plate_index
         edge_rail.position = Vector3(plate_x+0.061,-0.205,-0.287)
         chest_anchor.add_child(edge_rail)
-    var trauma_pad := MeshGen.beveled_block(Vector3(0.115,0.075,0.025),webbing if false else armor,0.012)
+    var trauma_pad := MeshGen.beveled_block(Vector3(0.115,0.075,0.025),armor,0.012)
     trauma_pad.name = "LowerCarrierTraumaPad"
     trauma_pad.position = Vector3(0,-0.405,-0.24)
     chest_anchor.add_child(trauma_pad)

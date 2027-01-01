@@ -123,7 +123,7 @@ func _run() -> void:
             quit(1)
             return
         if _find_named_node(collision_root, "COL_DoorOpening") != null:
-            push_error("Factory blast-door aperture must remain open to player traversal")
+            push_error("Factory collision must not contain the obsolete overlapping door-opening proxy")
             quit(1)
             return
         print("BLACK TIDE BLENDER INTERIOR, RUNTIME LOD RANGES AND COLLISION SHAPES PASSED")

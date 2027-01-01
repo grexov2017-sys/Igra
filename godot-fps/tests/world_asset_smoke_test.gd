@@ -97,6 +97,19 @@ func _run() -> void:
         push_error("Shlyuz fallback must build a compact city grid, not an empty ground plane (buildings=%d roads=%d)" % [fallback_buildings, fallback_roads])
         quit(1)
         return
+    var shlyuz_interior := fallback.get_node_or_null("BLACK_TIDE_Shlyuz_Apartment_07")
+    if shlyuz_interior == null or shlyuz_interior.get_meta("art_pipeline","") != "Blender-authored modular interior":
+        push_error("Shlyuz must instantiate its Blender-authored apartment interior")
+        quit(1)
+        return
+    if _find_named_node(shlyuz_interior,"Kitchen_Counter") == null or _find_named_node(shlyuz_interior,"Bedroom_Bed_Frame") == null or _find_named_node(shlyuz_interior,"Apartment_Electrical_Cabinet") == null:
+        push_error("Shlyuz apartment interior is missing authored kitchen, bedroom or electrical details")
+        quit(1)
+        return
+    if _count_authored_static_shapes(shlyuz_interior) < 20:
+        push_error("Shlyuz apartment interior collision coverage is incomplete")
+        quit(1)
+        return
     fallback.free()
 
     var factory := LevelBuilder.new()
@@ -190,6 +203,23 @@ func _run() -> void:
             push_error("Specialized arena %s is missing physical collision for its authored environment" % map_id)
             quit(1)
             return
+        var module_name := ""
+        if map_id == "harbor":
+            module_name = "BLACK_TIDE_Harbor_Warehouse_Interior"
+        elif map_id == "bunker":
+            module_name = "BLACK_TIDE_Bunker_Command_Interior"
+        elif map_id == "cyber_lab":
+            module_name = "BLACK_TIDE_Cyber_Lab_Interior"
+        if not module_name.is_empty():
+            var module_node := arena.get_node_or_null(module_name)
+            if module_node == null:
+                push_error("Map %s did not instantiate its Blender-authored interior" % map_id)
+                quit(1)
+                return
+            if _count_authored_static_shapes(module_node) < 20:
+                push_error("Map %s Blender interior collision coverage is incomplete" % map_id)
+                quit(1)
+                return
         arena.free()
     print("BLACK TIDE 21-MAP CATALOGUE AND 19 SPECIALIZED ARENA LAYOUTS PASSED")
 

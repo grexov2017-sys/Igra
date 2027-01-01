@@ -39,6 +39,7 @@ var operator: Node3D
 var lobby_camera: Camera3D
 var customizer: Node3D
 var lobby_weapon: Node3D
+var lobby_weapon_mount: BoneAttachment3D
 var dragging := false
 var last_pointer := Vector2.ZERO
 var yaw := PI
@@ -515,6 +516,12 @@ func _build_scene() -> void:
     customizer.rotation.y = yaw
     customizer.scale = Vector3.ONE * 1.12
     stage.add_child(customizer)
+    var operator_skeleton := customizer.find_child("OperatorSkeleton", true, false) as Skeleton3D
+    if operator_skeleton != null:
+        lobby_weapon_mount = BoneAttachment3D.new()
+        lobby_weapon_mount.name = "LobbyWeaponMount"
+        lobby_weapon_mount.bone_name = "right_hand"
+        operator_skeleton.add_child(lobby_weapon_mount)
     operator = customizer
     var lobby_animator := customizer.find_child("OperatorRigAnimator", true, false)
     if lobby_animator and lobby_animator.has_method("set_motion_state"):
@@ -913,10 +920,13 @@ func _refresh_loadout() -> void:
     if is_instance_valid(customizer):
         lobby_weapon = WeaponBuilder.build(weapon, weapon_index % 6)
         lobby_weapon.name = "SelectedLobbyWeapon"
-        lobby_weapon.position = Vector3(0.42, 1.08, -0.36)
+        lobby_weapon.position = Vector3(-0.03, -0.06, -0.345) if is_instance_valid(lobby_weapon_mount) else Vector3(0.42, 1.08, -0.36)
         lobby_weapon.rotation = Vector3(deg_to_rad(-8), deg_to_rad(90), deg_to_rad(5))
         lobby_weapon.scale = Vector3.ONE * 0.72
-        customizer.add_child(lobby_weapon)
+        if is_instance_valid(lobby_weapon_mount):
+            lobby_weapon_mount.add_child(lobby_weapon)
+        else:
+            customizer.add_child(lobby_weapon)
     var state := get_node_or_null("/root/BlackTideGameState")
     if state:
         state.unlock_item("masks", str(mask.get("id", "")))

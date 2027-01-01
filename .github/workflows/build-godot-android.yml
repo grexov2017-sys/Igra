@@ -245,6 +245,12 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE ORIGINAL ART PIPELINE TESTS PASSED" "$RUNNER_TEMP/godot-art-pipeline-test.log"
+      - name: Run weapon elemental status effect regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/weapon_status_effects_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-weapon-status-effects.log"
+
       - name: Run operator and weapon visual quality regression tests
         shell: bash
         run: |

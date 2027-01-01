@@ -44,7 +44,7 @@ func _run_effect(target: Node3D, effect_id: String, token: int, duration: float,
 
 
 const WEAPON_EFFECTS := {
-    "BT-SR12": {"id":"cryo","name":"Криоимпульс","slow":0.48,"duration":3.2,"damage":8.0,"ticks":2,"cooldown":1.8},
+    "BT-SR12": {"id":"cryo","name":"Криоимпульс","slow":0.48,"freeze_duration":1.0,"duration":3.2,"damage":8.0,"ticks":2,"cooldown":1.8},
     "BT-SMG10": {"id":"arc","name":"Дуговой разряд","slow":0.72,"duration":2.0,"damage":12.0,"ticks":3,"cooldown":2.4},
     "BT-SG18": {"id":"thermal","name":"Термозаряд","slow":1.0,"duration":3.0,"damage":18.0,"ticks":3,"cooldown":2.0},
     "BT-MG04": {"id":"corrosion","name":"Коррозионный след","slow":0.88,"duration":4.0,"damage":16.0,"ticks":4,"cooldown":2.8},
@@ -65,6 +65,9 @@ func apply_weapon_hit(target: Node3D, weapon_id: String) -> bool:
     if float(spec["slow"]) < 0.99:
         target.set_meta("weapon_slow_until", maxi(int(target.get_meta("weapon_slow_until", 0)), now + int(float(spec["duration"]) * 1000.0)))
         target.set_meta("weapon_slow_multiplier", minf(float(target.get_meta("weapon_slow_multiplier", 1.0)), float(spec["slow"])))
+    var freeze_duration := float(spec.get("freeze_duration", 0.0))
+    if freeze_duration > 0.0:
+        target.set_meta("weapon_frozen_until", maxi(int(target.get_meta("weapon_frozen_until", 0)), now + int(freeze_duration * 1000.0)))
     target.set_meta("last_weapon_effect", {"id":effect_id,"name":str(spec["name"]),"until":now+int(float(spec["duration"])*1000.0)})
     _run_weapon_damage(target, effect_id, float(spec["damage"]), int(spec["ticks"]), float(spec["duration"]))
     return true

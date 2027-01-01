@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import math
 import os
+import random
+from array import array
 from pathlib import Path
 
 import bpy
@@ -21,34 +23,81 @@ COLLECTIONS = ("BT_INTERIOR_LOD0", "BT_INTERIOR_LOD1", "BT_INTERIOR_COLLISION")
 NAVY = (0.025, 0.055, 0.075, 1.0)
 
 
+def _packed_texture(name, pixels, color_space="sRGB"):
+    image = bpy.data.images.new(name, width=512, height=512, alpha=True, float_buffer=False)
+    image.colorspace_settings.name = color_space
+    image.pixels.foreach_set(pixels)
+    image.filepath_raw = str(OUT.parent / "textures" / (name + ".png"))
+    image.file_format = "PNG"
+    Path(image.filepath_raw).parent.mkdir(parents=True, exist_ok=True)
+    image.save()
+    image.pack()
+    return image
+
+
 def material(name, color, metallic, roughness, noise_scale=42.0, bump_strength=0.12):
+    """Create exportable image-based PBR maps, not Blender-only procedural shaders."""
+    rng = random.Random(name)
+    size = 512
+    albedo = array("f")
+    rough = array("f")
+    metal = array("f")
+    normal = array("f")
+    phase_a = rng.random() * math.tau
+    phase_b = rng.random() * math.tau
+    for y in range(size):
+        v = y / (size - 1)
+        for x in range(size):
+            u = x / (size - 1)
+            fine = rng.uniform(-0.035, 0.035)
+            grain = math.sin(x * 0.17 + phase_a) * math.sin(y * 0.11 + phase_b) * 0.018
+            broad = math.sin(x * 0.019 + phase_b) * math.sin(y * 0.023 + phase_a) * 0.025
+            variation = fine + grain + broad
+            for channel in range(3):
+                albedo.append(max(0.0, min(1.0, color[channel] * (1.0 + variation))))
+            albedo.append(1.0)
+            r = max(0.0, min(1.0, roughness + fine * 0.55 + abs(grain) * 0.7))
+            rough.extend((r, r, r, 1.0))
+            m = max(0.0, min(1.0, metallic + broad * 0.25))
+            metal.extend((m, m, m, 1.0))
+            nx = 0.5 + math.sin(x * 0.21 + phase_a) * bump_strength * 0.18
+            ny = 0.5 + math.cos(y * 0.19 + phase_b) * bump_strength * 0.18
+            normal.extend((nx, ny, 1.0, 1.0))
+
+    albedo_image = _packed_texture(name + "_Albedo", albedo, "sRGB")
+    rough_image = _packed_texture(name + "_Roughness", rough, "Non-Color")
+    metal_image = _packed_texture(name + "_Metallic", metal, "Non-Color")
+    normal_image = _packed_texture(name + "_Normal", normal, "Non-Color")
+
     mat = bpy.data.materials.new(name)
     mat.diffuse_color = color
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
     bsdf = nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = noise_scale
-    noise.inputs["Detail"].default_value = 3.0
-    noise.inputs["Roughness"].default_value = 0.72
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.18
-    ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[0].color = tuple(v * 0.72 for v in color[:3]) + (1.0,)
-    ramp.color_ramp.elements[1].color = tuple(min(1.0, v * 1.18) for v in color[:3]) + (1.0,)
-    bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = bump_strength
-    bump.inputs["Distance"].default_value = 0.018
-    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-    links.new(noise.outputs["Fac"], bump.inputs["Height"])
-    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-    return mat
 
+    def texture_node(label, image):
+        node = nodes.new("ShaderNodeTexImage")
+        node.name = label
+        node.label = label
+        node.image = image
+        node.interpolation = "Linear"
+        return node
+
+    base_node = texture_node(name + "_Albedo_Map", albedo_image)
+    rough_node = texture_node(name + "_Roughness_Map", rough_image)
+    metal_node = texture_node(name + "_Metallic_Map", metal_image)
+    normal_node = texture_node(name + "_Normal_Map", normal_image)
+    links.new(base_node.outputs["Color"], bsdf.inputs["Base Color"])
+    links.new(rough_node.outputs["Color"], bsdf.inputs["Roughness"])
+    links.new(metal_node.outputs["Color"], bsdf.inputs["Metallic"])
+    normal_map = nodes.new("ShaderNodeNormalMap")
+    normal_map.inputs["Strength"].default_value = 0.65
+    links.new(normal_node.outputs["Color"], normal_map.inputs["Color"])
+    links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
 
 def move_to_collection(obj, collection):
     for old in list(obj.users_collection):

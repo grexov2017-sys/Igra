@@ -3,6 +3,7 @@ extends SceneTree
 const OSMBuilder = preload("res://scripts/world/ShlyuzOSMBuilder.gd")
 const AssetLoader = preload("res://scripts/world/AssetLoader.gd")
 const LevelBuilder = preload("res://scripts/world/LevelBuilder.gd")
+const ArenaBuilder = preload("res://scripts/world/TacticalArenaBuilder.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -195,7 +196,7 @@ func _run() -> void:
         "citadel":"Citadel_Keep"
     }
     for map_id in specialized_landmarks:
-        var arena := LevelBuilder.new()
+        var arena := ArenaBuilder.new()
         root.add_child(arena)
         arena.build(map_id)
         var landmark := _find_named_node(arena, str(specialized_landmarks[map_id]))

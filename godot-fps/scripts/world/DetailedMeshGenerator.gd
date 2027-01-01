@@ -84,9 +84,9 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     if material_texture_cache.has(key):
         return material_texture_cache[key]
     var authored_pbr_name := ""
-    if key in ["operator_fabric","skin_fabric_Вектор"]:
+    if key == "operator_fabric" or key.begins_with("skin_fabric_"):
         authored_pbr_name = "operator_fabric"
-    elif key in ["operator_armor","operator_helmet","skin_armor_Вектор"]:
+    elif key in ["operator_armor","operator_helmet"] or key.begins_with("skin_armor_"):
         authored_pbr_name = "operator_armor"
     elif key in ["operator_hard_polymer","skin_hard_polymer"]:
         authored_pbr_name = "operator_polymer"

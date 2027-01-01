@@ -81,8 +81,17 @@ func _run() -> void:
             _check(finger_bone >= 0, "Operator glove rig is missing articulated finger bone: " + finger_name)
             var parts := finger_name.split("_")
             var finger_attachment_name := "Glove_%s_%s_Phalanx_%sAttachment" % [parts[0], parts[1], parts[2]]
-            var finger_attachment := skeleton.find_child(finger_attachment_name, true, false)
+            var finger_attachment := skeleton.find_child(finger_attachment_name, true, false) as BoneAttachment3D
             _check(finger_attachment != null, "Operator glove is missing a weighted phalanx attachment: " + finger_name)
+            if finger_attachment != null:
+                _check(finger_attachment.bone_name == finger_name, "Glove phalanx must be bound to its exact finger bone: " + finger_name)
+                var phalanx_mesh := finger_attachment.get_child(0) as MeshInstance3D if finger_attachment.get_child_count() > 0 else null
+                _check(phalanx_mesh != null and phalanx_mesh.mesh != null, "Glove phalanx attachment must contain renderable geometry: " + finger_name)
+                if phalanx_mesh != null:
+                    var phalanx_material := phalanx_mesh.material_override as StandardMaterial3D
+                    _check(phalanx_material != null, "Glove phalanx must use its dedicated polymer PBR material: " + finger_name)
+                    if phalanx_material != null:
+                        _check(is_equal_approx(phalanx_material.metallic, 0.46) and is_equal_approx(phalanx_material.roughness, 0.48), "Glove phalanx PBR response must retain the specified metallic and roughness values: " + finger_name)
     for required in ["skin_fabric_Вектор", "skin_armor_Вектор", "skin_webbing", "skin_hard_polymer"]:
         _check(Detail.material_cache.has(required), "Playable operator is missing PBR material: " + required)
         if Detail.material_cache.has(required):

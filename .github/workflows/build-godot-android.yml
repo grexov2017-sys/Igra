@@ -82,6 +82,9 @@ jobs:
           python3 godot-fps/tools/render_model_previews.py
           test -s godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/previews/BT-SR12.svg
+          test -s godot-fps/assets/models/generated/previews/ATT-optic_thermal.svg
+          test "$(find godot-fps/assets/models/generated/previews -maxdepth 1 -name "*.svg" -type f | wc -l)" -eq 145
+          grep -q "145 моделей" godot-fps/assets/models/generated/previews/index.html
           test "$(find godot-fps/assets/models/generated/attachments -name '*.glb' | wc -l)" -eq 25
           python3 - <<'PY'
           import json

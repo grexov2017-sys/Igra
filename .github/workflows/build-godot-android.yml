@@ -481,9 +481,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s release/godot-fps/build/BLACK-TIDE-Web.zip
+          test -s release/build/BLACK-TIDE-Web.zip
           mkdir -p public
-          unzip -q release/godot-fps/build/BLACK-TIDE-Web.zip -d public
+          unzip -q release/build/BLACK-TIDE-Web.zip -d public
           test -s public/web/index.html
           cp -a public/web/. public/
           rm -rf public/web

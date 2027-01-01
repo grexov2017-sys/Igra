@@ -30,22 +30,44 @@ def main():
         phases = [rng.random()*math.tau for _ in range(8)]
         for y in range(SIZE):
             for x in range(SIZE):
-                u, v = x/SIZE, y/SIZE
-                grain = rng.uniform(-8, 8) + 3*math.sin(y*.19+phases[0]) + 2*math.sin(x*.07+phases[1])
-                # Fine anisotropic machining lines and subtle stamped panel seams.
-                seam = -18 if (x % 128 in (0,1) or y % 128 in (0,1)) else 0
-                micro = 2.5*math.sin(x*.91+phases[2])*math.sin(y*.67+phases[3])
-                panel = 1.0 if ((x//64 + y//64) % 2) else -1.0
-                value = grain + seam + micro + panel*1.8
-                for c in base: albedo.append(max(0,min(255,int(c+value))))
-                r = max(0,min(255,int((rough + .035*math.sin(x*.035)*math.cos(y*.041))*255)))
-                m = max(0,min(255,int((metal + .025*math.sin(x*.021+y*.013))*255)))
-                roughness.extend((r,r,r)); metallic.extend((m,m,m))
-                # glTF packs roughness into G and metallic into B; R remains full-strength AO.
+                # Layered microstructure: directional machining, fine pitting, panel seams,
+                # coating wear and material-specific grain. All maps are authored locally.
+                directional = math.sin(y * .31 + phases[0]) * 3.2 + math.sin(y * .87 + phases[1]) * 1.4
+                cross_grain = math.sin(x * .045 + phases[2]) * 1.7
+                machining = math.sin(x * .72 + phases[3]) * math.sin(y * .09 + phases[4]) * 1.8
+                seam = -20 if (x % 128 in (0, 1) or y % 128 in (0, 1)) else 0
+                edge_distance = min(x % 128, 127 - (x % 128), y % 128, 127 - (y % 128))
+                edge_wear = max(0.0, 1.0 - edge_distance / 5.0)
+                pits = rng.uniform(-3.5, 3.5)
+                if name == "composite_polymer":
+                    stipple = 2.8 * math.sin(x * .83 + phases[5]) * math.sin(y * .79 + phases[6])
+                    material_detail = stipple - 2.0 * edge_wear
+                    rough_detail = .10 * (0.5 + 0.5 * math.sin(x * .19) * math.cos(y * .17))
+                    metal_detail = 0.0
+                elif name == "tide_cerakote":
+                    ceramic_flake = 1.8 * math.sin(x * .37 + phases[5]) * math.sin(y * .41 + phases[6])
+                    material_detail = ceramic_flake - 8.0 * edge_wear
+                    rough_detail = .045 * math.sin(x * .08 + y * .06)
+                    metal_detail = .035 * edge_wear
+                elif name == "amber_markings":
+                    material_detail = -10.0 * edge_wear + 1.5 * math.sin(x * .48 + phases[5])
+                    rough_detail = .08 * edge_wear
+                    metal_detail = -.08 * edge_wear
+                else:
+                    material_detail = directional + cross_grain + machining + pits - 5.0 * edge_wear
+                    rough_detail = .055 * math.sin(x * .035 + phases[6]) * math.cos(y * .041 + phases[7])
+                    metal_detail = .035 * edge_wear
+                value = directional + cross_grain + machining + material_detail + seam + pits
+                for c in base:
+                    albedo.append(max(0, min(255, int(c + value))))
+                r = max(0, min(255, int((rough + rough_detail + rng.uniform(-.012, .012)) * 255)))
+                m = max(0, min(255, int((metal + metal_detail + rng.uniform(-.008, .008)) * 255)))
+                roughness.extend((r, r, r)); metallic.extend((m, m, m))
+                # glTF metallic-roughness convention: AO in R, roughness in G, metalness in B.
                 metallic_roughness.extend((255, r, m))
-                nx = int(128 + 12*math.sin(x*.11+phases[4]) + 4*math.sin(y*.27))
-                ny = int(128 + 10*math.cos(y*.09+phases[5]) + 3*math.sin(x*.23))
-                normal.extend((max(0,min(255,nx)),max(0,min(255,ny)),252))
+                nx = int(128 + 15 * math.sin(x * .11 + phases[4]) + 5 * math.sin(y * .27 + phases[5]))
+                ny = int(128 + 12 * math.cos(y * .09 + phases[6]) + 4 * math.sin(x * .23 + phases[7]))
+                normal.extend((max(0, min(255, nx)), max(0, min(255, ny)), 250))
         files = {
             "albedo": f"{name}_albedo.png",
             "roughness": f"{name}_roughness.png",
@@ -60,7 +82,7 @@ def main():
         png(OUT/files["metallic_roughness"], metallic_roughness)
         manifest[name] = files
     import json
-    (OUT/"manifest.json").write_text(json.dumps({"generator":"BLACK TIDE Procedural PBR Forge","resolution":SIZE,"materials":manifest},indent=2),encoding="utf-8")
+    (OUT/"manifest.json").write_text(json.dumps({"generator":"BLACK TIDE SurfaceLab — layered material microstructure forge","resolution":SIZE,"materials":manifest},indent=2),encoding="utf-8")
     print("BLACK TIDE PBR TEXTURES GENERATED: %d materials, %d maps, %dx%d" % (len(MATERIALS),len(MATERIALS)*5,SIZE,SIZE))
 
 if __name__ == "__main__":

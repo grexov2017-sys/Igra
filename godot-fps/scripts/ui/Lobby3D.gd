@@ -636,6 +636,7 @@ func _build_ui() -> void:
     ]
     for entry in nav_entries:
         var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
+        tab_button.name = "Navigation_" + str(entry[1])
         tab_button.custom_minimum_size = Vector2(0, 38)
         tab_button.add_theme_font_size_override("font_size", 11)
         tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))

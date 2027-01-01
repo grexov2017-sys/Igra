@@ -1,0 +1,58 @@
+name: BLACK TIDE Browser Test Deployment
+on:
+  workflow_run:
+    workflows: ["BLACK TIDE Godot Android"]
+    types: [completed]
+    branches: [work/um-smart-brain-clean-2026-12-26]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: black-tide-browser-test
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'work/um-smart-brain-clean-2026-12-26')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download successful browser build artifact
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: black-tide-store-release-candidates
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: release
+      - name: Download latest successful browser build for manual deployment
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh run download -R "${GITHUB_REPOSITORY}" -n black-tide-store-release-candidates -D release
+      - name: Prepare Web export
+        run: |
+          set -euo pipefail
+          test -s release/BLACK-TIDE-Web.zip
+          mkdir -p public
+          unzip -q release/BLACK-TIDE-Web.zip -d public
+          test -s public/web/index.html
+          cp public/web/index.html public/index.html
+          cat > public/404.html <<'EOF'
+          <!doctype html>
+          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE</title><body style="margin:0;background:#101824;color:#e7eef2;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><main><h1>BLACK TIDE</h1><p>Загрузка тестовой версии…</p><p><a style="color:#2ec4b6" href="./">Открыть игру</a></p></main></body></html>
+          EOF
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

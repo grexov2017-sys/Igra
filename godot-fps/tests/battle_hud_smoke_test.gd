@@ -68,6 +68,10 @@ func _run() -> void:
         push_error("Primary fire control exceeds the mobile compact touch target")
         quit(1)
         return
+    if not fire_control.button_down.is_connected(Callable(hud, "_begin_fire")) or not fire_control.button_up.is_connected(Callable(hud, "_end_fire")):
+        push_error("Mobile fire control must support press-and-hold automatic fire and release")
+        quit(1)
+        return
     if hud.find_child("HealthBar", true, false) == null or hud.find_child("ArmorBar", true, false) == null:
         push_error("Combat HUD is missing live health and armor bars")
         quit(1)

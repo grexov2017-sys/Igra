@@ -42,8 +42,8 @@ def texture_source(doc: dict, texture_index: int, path: Path, label: str) -> Non
     if raw[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)) or len(raw) < 24:
         raise ValueError(f"{path}: invalid PNG {uri}")
     width, height = struct.unpack_from(">II", raw, 16)
-    if (width, height) != (512, 512):
-        raise ValueError(f"{path}: {uri} is {width}x{height}, expected 512x512")
+    if (width, height) != (2048, 2048):
+        raise ValueError(f"{path}: {uri} is {width}x{height}, expected 2048x2048")
 
 
 def validate(path: Path) -> None:

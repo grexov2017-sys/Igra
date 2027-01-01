@@ -262,8 +262,8 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         # Individual lace bridges and eyelets add readable boot construction at close range.
         for lace in range(4):
             var lace_bridge := MeshGen.beveled_block(Vector3(0.095,0.012,0.014),steel,0.003)
-            lace_bridge.position = Vector3(0,0.085-float(lace)*0.027,-0.115)
-            _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",lace_bridge,Vector3(0,0,0))
+            lace_bridge.name = "BootLaceBridge_%s_%02d" % [str(side),lace]
+            _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",lace_bridge,Vector3(0,0.085-float(lace)*0.027,-0.115))
         var glove_knuckle := MeshGen.beveled_block(Vector3(0.105,0.055,0.055),ceramic,0.012)
         glove_knuckle.name = "GloveKnuckleGuard_%s" % str(side)
         _attach_gear(skeleton,"left_hand" if side < 0 else "right_hand",glove_knuckle,Vector3(0,-0.025,-0.035))

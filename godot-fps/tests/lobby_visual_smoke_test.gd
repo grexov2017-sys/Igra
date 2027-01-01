@@ -55,6 +55,11 @@ func _run() -> void:
         push_error("Lobby mission briefing panel is missing")
         quit(1)
         return
+    var map_brief := lobby.find_child("MissionMapTacticalBrief",true,false) as Label
+    if map_brief == null or map_brief.text.is_empty() or not map_brief.text.contains("МАРШРУТ"):
+        push_error("Operations center is missing map-specific route and threat intelligence")
+        quit(1)
+        return
     if lobby.battle_hint_label == null:
         push_error("Lobby squad readiness status is not connected")
         quit(1)

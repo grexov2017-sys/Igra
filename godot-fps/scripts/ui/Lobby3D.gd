@@ -77,9 +77,9 @@ func _process(_delta: float) -> void:
 func _build_player_identity() -> void:
     var card := PanelContainer.new()
     card.name = "PlayerIdentityCard"
-    card.anchor_left = 0.35
+    card.anchor_left = 0.02
     card.anchor_top = 0.035
-    card.anchor_right = 0.69
+    card.anchor_right = 0.34
     card.anchor_bottom = 0.145
     card.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.92), Color("#426273"), 10))
     add_child(card)
@@ -163,6 +163,49 @@ func _build_mission_intel() -> void:
     heading.add_theme_font_size_override("font_size", 20)
     heading.add_theme_color_override("font_color", WHITE)
     content.add_child(heading)
+    var map_caption := Label.new()
+    map_caption.text = "ЛОКАЦИЯ"
+    map_caption.add_theme_font_size_override("font_size", 9)
+    map_caption.add_theme_color_override("font_color", CYAN)
+    content.add_child(map_caption)
+    map_picker = OptionButton.new()
+    map_picker.custom_minimum_size = Vector2(0, 34)
+    map_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var map_index := 0
+    for map_info in MapCatalog.all_maps():
+        map_picker.add_item(str(map_info.name))
+        map_picker.set_item_metadata(map_index, str(map_info.id))
+        if str(map_info.id) == selected_map_id:
+            map_picker.select(map_index)
+        map_index += 1
+    map_picker.item_selected.connect(func(index: int):
+        selected_map_id = str(map_picker.get_item_metadata(index))
+    )
+    _style_option(map_picker)
+    content.add_child(map_picker)
+    var mode_caption := Label.new()
+    mode_caption.text = "РЕЖИМ"
+    mode_caption.add_theme_font_size_override("font_size", 9)
+    mode_caption.add_theme_color_override("font_color", CYAN)
+    content.add_child(mode_caption)
+    mode_picker = OptionButton.new()
+    mode_picker.custom_minimum_size = Vector2(0, 34)
+    mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var modes := [
+        ["team_deathmatch", "КОМАНДНЫЙ БОЙ"], ["demolition", "ЗАКЛАДКА / 5 НА 5"],
+        ["capture", "ЗАХВАТ ТОЧЕК"], ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ"],
+        ["arms_race", "ГОНКА ВООРУЖЕНИЙ"], ["sniper_duel", "СНАЙПЕРСКАЯ ДУЭЛЬ"],
+        ["hardcore", "ХАРДКОР"], ["training", "ТРЕНИРОВКА"]
+    ]
+    for mode in modes:
+        mode_picker.add_item(str(mode[1]))
+        mode_picker.set_item_metadata(mode_picker.item_count - 1, str(mode[0]))
+    mode_picker.select(0)
+    mode_picker.item_selected.connect(func(index: int):
+        selected_mode = str(mode_picker.get_item_metadata(index))
+    )
+    _style_option(mode_picker)
+    content.add_child(mode_picker)
     mission_map_label = Label.new()
     mission_map_label.text = "SECTOR 01  /  HARBOR"
     mission_map_label.add_theme_font_size_override("font_size", 15)
@@ -235,7 +278,7 @@ func _build_scene() -> void:
     var studio := SubViewportContainer.new()
     studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     studio.stretch = true
-    studio.mouse_filter = Control.MOUSE_FILTER_STOP
+    studio.mouse_filter = Control.MOUSE_FILTER_PASS
     root.add_child(studio)
 
     viewport = SubViewport.new()
@@ -266,15 +309,7 @@ func _build_scene() -> void:
     viewport.add_child(stage)
 
     _box(stage, "StageFloor", Vector3(0, -0.18, 0), Vector3(34, 0.36, 28), Color("#26343b"), 0.88, 0.22)
-    _box(stage, "RearBulkhead", Vector3(0, 5.2, -10.5), Vector3(34, 10.4, 0.6), Color("#263943"), 0.72, 0.28)
-    _box(stage, "LeftBulkhead", Vector3(-16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#1b2b34"), 0.72, 0.25)
-    _box(stage, "RightBulkhead", Vector3(16.5, 4.8, -1.5), Vector3(0.5, 9.6, 18), Color("#0a1a26"), 0.52, 0.46)
-
-    _box(stage, "RearWallTrim", Vector3(0, 0.18, -10.08), Vector3(25, 0.12, 0.08), Color("#536875"), 0.55, 0.35)
-
-    for side in [-1.0, 1.0]:
-        _box(stage, "SideColumn_%s" % str(side), Vector3(side * 13.5, 4.0, -4.5), Vector3(1.0, 8.0, 1.1), Color("#203442"), 0.62, 0.45)
-        _box(stage, "SideAccent_%s" % str(side), Vector3(side * 13.5, 4.0, -3.88), Vector3(0.075, 5.8, 0.05), AMBER if side > 0 else CYAN, 0.1, 0.35, true)
+    # Open stage preserves a clear silhouette around the full-height operator.
 
     _box(stage, "StageFrontEdge", Vector3(0, 0.04, 7.0), Vector3(18, 0.035, 0.06), Color("#526b76"), 0.4, 0.25)
 
@@ -448,118 +483,52 @@ func _build_ui() -> void:
 
     var operator_card := PanelContainer.new()
     operator_card.name = "OperatorCard"
-    operator_card.anchor_left = 0.035
-    operator_card.anchor_top = 0.22
-    operator_card.anchor_right = 0.31
-    operator_card.anchor_bottom = 0.81
-    operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.065, 0.09, 0.92), Color(0.12, 0.36, 0.45, 0.9), 12))
+    operator_card.anchor_left = 0.015
+    operator_card.anchor_top = 0.17
+    operator_card.anchor_right = 0.205
+    operator_card.anchor_bottom = 0.82
+    operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.88), Color(0.12, 0.36, 0.45, 0.72), 10))
     add_child(operator_card)
-
     var card_content := VBoxContainer.new()
-    card_content.add_theme_constant_override("separation", 8)
+    card_content.add_theme_constant_override("separation", 5)
     operator_card.add_child(card_content)
-
-    var overline := Label.new()
-    overline.text = "ОПЕРАТИВНИК  /  001"
-    overline.add_theme_font_size_override("font_size", 12)
-    overline.add_theme_color_override("font_color", CYAN)
-    card_content.add_child(overline)
-
-    var operator_title := Label.new()
-    operator_title.text = "ВЕКТОР"
-    operator_title.add_theme_font_size_override("font_size", 29)
-    operator_title.add_theme_color_override("font_color", WHITE)
-    card_content.add_child(operator_title)
-
-    var operator_desc := Label.new()
-    operator_desc.text = "ШТУРМОВОЙ КЛАСС  •  УРОВЕНЬ 01"
-    operator_desc.add_theme_font_size_override("font_size", 11)
-    operator_desc.add_theme_color_override("font_color", MUTED)
-    card_content.add_child(operator_desc)
-
-    var divider := HSeparator.new()
-    card_content.add_child(divider)
-
-    info = Label.new()
-    info.text = "BT-AR01  /  ШТУРМОВАЯ ВИНТОВКА"
-    info.add_theme_font_size_override("font_size", 14)
-    info.add_theme_color_override("font_color", WHITE)
-    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    card_content.add_child(info)
-
-    var map_caption := Label.new()
-    map_caption.text = "ЛОКАЦИЯ"
-    map_caption.add_theme_font_size_override("font_size", 10)
-    map_caption.add_theme_color_override("font_color", CYAN)
-    card_content.add_child(map_caption)
-
-    map_picker = OptionButton.new()
-    map_picker.custom_minimum_size = Vector2(0, 40)
-    map_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    var map_index := 0
-    for map_info in MapCatalog.all_maps():
-        map_picker.add_item(str(map_info.name))
-        map_picker.set_item_metadata(map_index, str(map_info.id))
-        if str(map_info.id) == selected_map_id:
-            map_picker.select(map_index)
-        map_index += 1
-    map_picker.item_selected.connect(func(index: int):
-        selected_map_id = str(map_picker.get_item_metadata(index))
-    )
-    _style_option(map_picker)
-    card_content.add_child(map_picker)
-
-    var mode_caption := Label.new()
-    mode_caption.text = "РЕЖИМ"
-    mode_caption.add_theme_font_size_override("font_size", 10)
-    mode_caption.add_theme_color_override("font_color", CYAN)
-    card_content.add_child(mode_caption)
-
-    mode_picker = OptionButton.new()
-    mode_picker.custom_minimum_size = Vector2(0, 40)
-    mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    var modes := [
-        ["team_deathmatch", "КОМАНДНЫЙ БОЙ"],
-        ["demolition", "ЗАКЛАДКА  /  5 НА 5"],
-        ["capture", "ЗАХВАТ ТОЧЕК"],
-        ["free_for_all", "КАЖДЫЙ ЗА СЕБЯ"],
-        ["arms_race", "ГОНКА ВООРУЖЕНИЙ"],
-        ["sniper_duel", "СНАЙПЕРСКАЯ ДУЭЛЬ"],
-        ["hardcore", "ХАРДКОР"],
-        ["training", "ТРЕНИРОВКА"]
+    var nav_title := Label.new()
+    nav_title.text = "ОПЕРАЦИОННЫЙ ШТАБ"
+    nav_title.add_theme_font_size_override("font_size", 11)
+    nav_title.add_theme_color_override("font_color", CYAN)
+    card_content.add_child(nav_title)
+    var nav_entries := [
+        ["ОПЕРАТИВНИК", "equipment"], ["АРСЕНАЛ", "arsenal"], ["ЭКИПИРОВКА", "equipment"],
+        ["МАСТЕРСТВО", "mastery"], ["ПУТЬ К СЛАВЕ", "glory"], ["МАГАЗИН", "store"], ["НАСТРОЙКИ", "settings"]
     ]
-    for mode in modes:
-        mode_picker.add_item(str(mode[1]))
-        mode_picker.set_item_metadata(mode_picker.item_count - 1, str(mode[0]))
-    mode_picker.select(0)
-    mode_picker.item_selected.connect(func(index: int):
-        selected_mode = str(mode_picker.get_item_metadata(index))
-    )
-    _style_option(mode_picker)
-    card_content.add_child(mode_picker)
-
-    var loadout_row := HBoxContainer.new()
-    loadout_row.add_theme_constant_override("separation", 4)
+    for entry in nav_entries:
+        var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
+        tab_button.custom_minimum_size = Vector2(0, 38)
+        tab_button.add_theme_font_size_override("font_size", 11)
+        tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))
+        card_content.add_child(tab_button)
+    var loadout_title := Label.new()
+    loadout_title.text = "АКТИВНЫЙ КОМПЛЕКТ"
+    loadout_title.add_theme_font_size_override("font_size", 10)
+    loadout_title.add_theme_color_override("font_color", AMBER)
+    card_content.add_child(loadout_title)
+    info = Label.new()
+    info.name = "SelectedLoadoutInfo"
+    info.text = "BT-AR01  /  ШТУРМОВАЯ ВИНТОВКА"
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    info.add_theme_font_size_override("font_size", 11)
+    info.add_theme_color_override("font_color", WHITE)
+    card_content.add_child(info)
+    var loadout_row := GridContainer.new()
+    loadout_row.columns = 2
+    loadout_row.add_theme_constant_override("h_separation", 4)
+    loadout_row.add_theme_constant_override("v_separation", 4)
     card_content.add_child(loadout_row)
     _cycle_button(loadout_row, "МАСКА", "mask")
     _cycle_button(loadout_row, "БРОНЯ", "vest")
     _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
     _cycle_button(loadout_row, "ОРУЖИЕ", "weapon")
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
-
-    var bottom_nav := HBoxContainer.new()
-    bottom_nav.name = "BottomNavigation"
-    bottom_nav.anchor_left = 0.035
-    bottom_nav.anchor_top = 0.86
-    bottom_nav.anchor_right = 0.68
-    bottom_nav.anchor_bottom = 0.97
-    bottom_nav.add_theme_constant_override("separation", 8)
-    add_child(bottom_nav)
-    _nav_button(bottom_nav, "АРСЕНАЛ", "arsenal")
-    _nav_button(bottom_nav, "ОПЕРАТИВНИК", "equipment")
-    _nav_button(bottom_nav, "КЛАН", "friends")
-    _nav_button(bottom_nav, "СЕЗОН", "battlepass")
-    _nav_button(bottom_nav, "ЕЩЁ", "more")
 
     var battle_panel := PanelContainer.new()
     battle_panel.anchor_left = 0.72
@@ -591,10 +560,10 @@ func _build_ui() -> void:
 
     var rotate_hint := Label.new()
     rotate_hint.text = "ПРОВЕДИТЕ ПО ОПЕРАТИВНИКУ, ЧТОБЫ ПОВЕРНУТЬ"
-    rotate_hint.anchor_left = 0.34
-    rotate_hint.anchor_top = 0.80
-    rotate_hint.anchor_right = 0.69
-    rotate_hint.anchor_bottom = 0.85
+    rotate_hint.anchor_left = 0.25
+    rotate_hint.anchor_top = 0.84
+    rotate_hint.anchor_right = 0.70
+    rotate_hint.anchor_bottom = 0.89
     rotate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     rotate_hint.add_theme_font_size_override("font_size", 10)
     rotate_hint.add_theme_color_override("font_color", MUTED)
@@ -616,6 +585,8 @@ func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
 func _button(caption: String, _role: String, primary: bool) -> Button:
     var button := Button.new()
     button.text = caption
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width", 28)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.055, 0.13, 0.17, 0.84) if primary else Color(0.025, 0.075, 0.11, 0.62)
@@ -687,6 +658,8 @@ func _style_option(option: OptionButton) -> void:
 func _cycle_button(parent: HBoxContainer, caption: String, kind: String) -> void:
     var button := Button.new()
     button.text = caption
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width", 28)
     button.custom_minimum_size = Vector2(0, 34)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 9)

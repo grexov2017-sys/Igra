@@ -5,6 +5,7 @@ const MatchScript = preload("res://scripts/core/GameManager.gd")
 const StoreScript = preload("res://scripts/store/StoreSystem.gd")
 const VehiclesScript = preload("res://scripts/vehicles/VehicleManager.gd")
 const HUDScript = preload("res://scripts/ui/BattleHUD.gd")
+const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -36,6 +37,25 @@ func _run() -> void:
     game_root.add_child(hud)
     hud.setup(player, manager, store, vehicles)
     await process_frame
+
+    var inspector := hud.find_child("WeaponInspector3D",true,false)
+    if inspector == null or inspector.find_child("EquipInspectedWeapon",true,false) == null or inspector.find_child("UpgradeInspectedWeapon",true,false) == null:
+        push_error("Arsenal inspector is missing equip or upgrade actions")
+        quit(1)
+        return
+    var original_weapon_id := str(player.weapon.get("weapon_id"))
+    var test_weapon := WeaponCatalog.get_weapon("BT-AR02")
+    if test_weapon.is_empty() or not bool(player.weapon.call("equip_catalog_weapon",test_weapon)):
+        push_error("Arsenal could not equip a catalog weapon into the live combat weapon system")
+        quit(1)
+        return
+    if str(player.weapon.get("weapon_id")) != "BT-AR02" or int(player.weapon.get("ammo")) != int(test_weapon.get("magazine",30)):
+        push_error("Equipped weapon stats and magazine were not applied to combat state")
+        quit(1)
+        return
+    var original_data := WeaponCatalog.get_weapon(original_weapon_id)
+    if not original_data.is_empty():
+        player.weapon.call("equip_catalog_weapon",original_data)
 
     for node_name in ["MatchScore", "AmmoCounter", "HealthArmor", "MovementPad", "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton", "SwapWeaponButton", "GrenadeButton", "OperationsButton", "GPSButton"]:
         if hud.find_child(node_name, true, false) == null:

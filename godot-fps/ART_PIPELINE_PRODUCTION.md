@@ -16,7 +16,7 @@ Blender экспортирует три самостоятельных GLB:
 
 ## Интеграция
 
-`LevelBuilder.gd` загружает LOD0 в арене `factory`. LOD1 и collision экспортируются отдельно и проверяются CI; переключение LOD и конвертация collision proxy в физические тела остаются отдельным runtime этапом, поэтому наличие файлов само по себе не означает, что эти два уровня уже задействованы в игре.
+`LevelBuilder.gd` загружает LOD0 в арене `factory`, назначает ему диапазон видимости 0–38 м, инстанцирует LOD1 с диапазоном 38–110 м и создаёт физические `StaticBody3D`/`CollisionShape3D` из collision proxy после добавления исходной сцены в дерево. Исходная collision-сцена скрыта от рендера. Это runtime-интеграция, а не только наличие экспортированных файлов; её корректность дополнительно проверяется Godot smoke test.
 
 ## Проверки
 
@@ -25,9 +25,9 @@ Android CI:
 2. Запускает генератор в background mode.
 3. Проверяет GLB 2.0 headers, геометрию, материалы и PBR texture slots.
 4. Импортирует проект в Godot.
-5. Запускает world asset smoke test, который проверяет, что factory arena реально инстанцирует Blender-authored GLB.
+5. Запускает world asset smoke test, который проверяет инстанцирование Blender-authored LOD0 и LOD1, наличие runtime collision bodies, а также OSM-геометрию и загрузку PBR-ресурса.
 6. Экспортирует Android и Web builds.
 
 ## Художественный контроль
 
-Автопроверки доказывают структуру файлов и ссылки на ресурсы, но не художественное качество. Для релизного gate всё ещё нужны Blender/Godot viewport captures, сравнение материалов при реальном освещении, проверка UV stretch, texel density, collision fit, LOD transitions и GPU frame-time на устройствах. Не маркировать интерьер как финальный production art до этого визуального review.
+Автопроверки доказывают структуру файлов и ссылки на ресурсы, но не художественное качество. Для релизного gate всё ещё нужны Blender/Godot viewport captures, сравнение материалов при реальном освещении, проверка UV stretch, texel density, collision fit, визуальная оценка LOD transitions и GPU frame-time на целевых устройствах. Smoke test подтверждает наличие runtime-узлов, но не заменяет визуальную и физическую проверку на устройстве. Не маркировать интерьер как финальный production art до этого визуального review.

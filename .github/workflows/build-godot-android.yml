@@ -88,13 +88,19 @@ jobs:
           strings godot-fps/assets/models/generated/attachments/magazine_extended_45_60.glb | grep -q "Magazine_WitnessMark"
           python3 godot-fps/tools/generate_pbr_textures.py
           test -s godot-fps/assets/models/generated/textures/manifest.json
-          test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 16
+          test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 20
           python3 godot-fps/tools/render_model_previews.py
           grep -q "ОРИГИНАЛЬНЫЕ PBR-МАТЕРИАЛЫ" godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/textures/blackened_steel_albedo.png
           test -s godot-fps/assets/models/generated/textures/composite_polymer_normal.png
           test -s godot-fps/assets/models/generated/textures/tide_cerakote_roughness.png
           test -s godot-fps/assets/models/generated/textures/amber_markings_metallic.png
+          test -s godot-fps/assets/models/generated/textures/blackened_steel_metallic_roughness.png
+          test -s godot-fps/assets/models/generated/textures/composite_polymer_metallic_roughness.png
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "blackened_steel_albedo.png"
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "blackened_steel_normal.png"
+          strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "blackened_steel_metallic_roughness.png"
+          strings godot-fps/assets/models/generated/attachments/optic_thermal.glb | grep -q "../textures/blackened_steel_albedo.png"
           test -s godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/previews/BT-SR12.svg
           test -s godot-fps/assets/models/generated/previews/ATT-optic_thermal.svg

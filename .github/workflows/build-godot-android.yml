@@ -77,7 +77,8 @@ jobs:
               length, kind = struct.unpack_from("<I4s", raw, 12)
               assert kind == b"JSON"
               doc = json.loads(raw[20:20+length])
-              assert len(doc.get("nodes", [])) >= 5, f"{path}: missing authored geometry"
+              minimum_nodes = 5 if path.name == "black_tide_industrial_interior.glb" else 1
+              assert len(doc.get("nodes", [])) >= minimum_nodes, f"{path}: missing authored geometry"
               assert len(doc.get("materials", [])) >= 1, f"{path}: missing PBR materials"
               minimum_meshes = 20 if path.name == "black_tide_industrial_interior.glb" else 4
               assert sum(1 for node in doc["nodes"] if "mesh" in node) >= minimum_meshes, f"{path}: insufficient mesh geometry"

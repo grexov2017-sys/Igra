@@ -251,6 +251,14 @@ def weapon_asset(wid,category,index):
                 g.add_box("Blade_Grip_Wrap_%02d" % k,
                           (0, .048, .055+k*.025), (.092, .012, .012), 3, .003)
             g.add_cylinder("Blade_Guard_Collar", (0, 0, .025), .065, .035, 2, 24)
+    # Blade construction is a separate family: it must run outside the
+    # firearm-only detail block above so every BT-BL model receives these parts.
+    if category == "blade":
+        g.add_box("Blade_Tang", (0, .0, .12), (.045, .045, .25), 0, .008)
+        for k in range(8):
+            g.add_box("Blade_Grip_Wrap_%02d" % k,
+                      (0, .048, .055+k*.025), (.092, .012, .012), 3, .003)
+        g.add_cylinder("Blade_Guard_Collar", (0, 0, .025), .065, .035, 2, 24)
     # End of authored weapon surface pass.
     # Fine mechanical detailing shared by the catalogue: controls, fasteners and service panels.
     if category != "blade":

@@ -241,6 +241,10 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
         var carrier_edge := MeshGen.beveled_block(Vector3(0.018,0.36,0.018),seam,0.003)
         carrier_edge.position = Vector3(side*0.225,-0.205,-0.274)
         chest_anchor.add_child(carrier_edge)
+        for stitch_index in range(6):
+            var stitch_mark := MeshGen.beveled_block(Vector3(0.008,0.008,0.006),stitch,0.001)
+            stitch_mark.position = Vector3(side*0.225,-0.34+float(stitch_index)*0.055,-0.286)
+            chest_anchor.add_child(stitch_mark)
         for row in range(3):
             var molle := MeshGen.beveled_block(Vector3(0.19,0.018,0.012),webbing,0.003)
             molle.position = Vector3(side*0.105,-0.105-float(row)*0.065,-0.268)

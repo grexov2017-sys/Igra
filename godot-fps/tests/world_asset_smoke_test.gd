@@ -137,6 +137,41 @@ func _run() -> void:
         return
     factory.free()
 
+    var map_catalog := preload("res://scripts/world/MapCatalog.gd")
+    if map_catalog.all_maps().size() != 21:
+        push_error("BLACK TIDE map catalogue must expose all 21 planned locations")
+        quit(1)
+        return
+    var specialized_landmarks := {
+        "oil_rig":"Rig_Drilling_Tower",
+        "monastery":"Monastery_Chapel",
+        "station":"Station_Concourse",
+        "jungle":"Jungle_Research_Lab",
+        "dam":"Dam_Main_Spillway",
+        "cyber_lab":"CyberLab_White_Core",
+        "old_town":"OldTown_Main_Square",
+        "airport":"Airport_Terminal",
+        "chemical":"Chemical_Main_Plant",
+        "stadium":"Stadium_Field",
+        "sawmill":"Sawmill_Main_Shed",
+        "citadel":"Citadel_Keep"
+    }
+    for map_id in specialized_landmarks:
+        var arena := LevelBuilder.new()
+        root.add_child(arena)
+        arena.build(map_id)
+        var landmark := _find_named_node(arena, str(specialized_landmarks[map_id]))
+        if landmark == null:
+            push_error("Specialized arena %s is missing its authored landmark %s" % [map_id, specialized_landmarks[map_id]])
+            quit(1)
+            return
+        if arena.get_child_count() < 20:
+            push_error("Specialized arena %s has insufficient authored environment geometry" % map_id)
+            quit(1)
+            return
+        arena.free()
+    print("BLACK TIDE 21-MAP CATALOGUE AND 12 SPECIALIZED ARENA LAYOUTS PASSED")
+
     var loader := AssetLoader.new()
     root.add_child(loader)
     var material := loader.load_pbr_material("brick")

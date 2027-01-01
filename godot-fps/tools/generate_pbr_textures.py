@@ -22,6 +22,10 @@ MATERIALS = {
     "composite_polymer": ((19, 30, 38), 0.72, 0.08, 29, "polymer"),
     "tide_cerakote": ((28, 91, 94), 0.34, 0.56, 41, "ceramic"),
     "amber_markings": ((166, 102, 39), 0.39, 0.50, 53, "paint"),
+    "operator_fabric": ((48, 59, 48), 0.91, 0.04, 67, "polymer"),
+    "operator_armor": ((24, 34, 36), 0.58, 0.48, 71, "ceramic"),
+    "operator_polymer": ((13, 19, 22), 0.78, 0.08, 79, "polymer"),
+    "operator_webbing": ((38, 43, 31), 0.94, 0.02, 83, "fabric"),
 }
 
 
@@ -55,7 +59,13 @@ def make_maps(name: str, base: tuple[int, int, int], rough: float, metal: float,
     edge_wear = np.clip(1.0 - edge_distance / 12.0, 0.0, 1.0)
     seams = np.where(((x.astype(np.int32) % 512) < 2) | ((y.astype(np.int32) % 512) < 2), 1.0, 0.0)
     pits = np.clip(-fine * 0.5 - 1.0, 0.0, 3.0)
-    if kind == "polymer":
+    if kind == "fabric":
+        weave = np.sin(x * 1.15 + phase[7]) * np.sin(y * 1.15 + phase[8]) * 2.2
+        detail = weave - edge_wear * 1.8
+        rough_detail = 0.055 * np.sin(x * 0.13) * np.cos(y * 0.11)
+        metal_detail = np.zeros_like(detail)
+        height = weave * 0.7 + fine * 0.12
+    elif kind == "polymer":
         micro = np.sin(x * 0.83 + phase[7]) * np.sin(y * 0.79 + phase[8]) * 2.7
         detail = micro - edge_wear * 2.4
         rough_detail = 0.11 * np.sin(x * 0.19) * np.cos(y * 0.17)

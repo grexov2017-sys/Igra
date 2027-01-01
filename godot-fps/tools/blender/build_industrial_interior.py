@@ -306,7 +306,9 @@ def main():
 
     # LOD1: restrained proxies, grouped and named independently for distance use.
     cube("LOD1_Floor", (0, -0.18, 0), (18, 0.36, 14), concrete, lod1, 0.0)
-    cube("LOD1_Walls", (0, 3.8, -6.85), (18, 8, 0.3), concrete, lod1, 0.0)
+    cube("LOD1_BackWall", (0, 3.8, -6.85), (18, 8, 0.3), concrete, lod1, 0.0)
+    cube("LOD1_LeftWall", (-8.85, 3.8, 0), (0.3, 8, 14), concrete, lod1, 0.0)
+    cube("LOD1_RightWall", (8.85, 3.8, 0), (0.3, 8, 14), concrete, lod1, 0.0)
     cube("LOD1_Ceiling", (0, 7.85, 0), (18, 0.3, 14), concrete, lod1, 0.0)
     cube("LOD1_HVAC", (0, 6.65, 1.1), (13.8, 0.72, 1.05), steel, lod1, 0.0)
     cube("LOD1_Door", (0, 3.2, -6.31), (2.85, 5.85, 0.22), painted, lod1, 0.0)

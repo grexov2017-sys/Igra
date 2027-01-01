@@ -46,6 +46,12 @@ func _run() -> void:
     var skeleton := skinned_operator.find_child("OperatorSkeleton",true,false) as Skeleton3D
     _check(skeleton != null and skeleton.get_bone_count() >= 18, "Playable operator must retain its full weighted skeleton")
     _check(_count_meshes(skinned_operator) >= 25, "Playable operator must contain layered articulated gear, not only a low-detail body")
+    for surface_name in ["OperatorFabricMesh", "OperatorArmorMesh", "OperatorAnatomyMesh"]:
+        var surface_node := skinned_operator.find_child(surface_name, true, false) as MeshInstance3D
+        _check(surface_node != null and surface_node.mesh is ArrayMesh, "Operator must have a separate skinned material surface: " + surface_name)
+        if surface_node != null and surface_node.mesh is ArrayMesh:
+            var surface_mesh := surface_node.mesh as ArrayMesh
+            _check(surface_mesh.get_surface_count() == 1 and surface_mesh.surface_get_material(0) != null, "Operator surface must retain its own PBR material: " + surface_name)
     var rig_animator := skinned_operator.find_child("OperatorRigAnimator", true, false)
     _check(rig_animator != null and rig_animator.has_method("set_motion_state") and rig_animator.has_method("trigger_reload"), "Playable operator must expose locomotion and reload animation controls")
     if rig_animator != null:

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": "black-tide-balance-2026-12-31",
+  "revision": "black-tide-weapon-catalog-2027-01-01",
   "deterministic": true,
   "weapons": [
     {
       "id": "BT-AR01",
-      "name": "BT-AR01 «Вектор»",
+      "name": "M4A1 «Вектор»",
       "category": "assault",
       "damage": 36,
       "rpm": 563,
@@ -17,7 +17,7 @@
     },
     {
       "id": "BT-AR02",
-      "name": "BT-AR02 «Шторм»",
+      "name": "AK-12 «Шторм»",
       "category": "assault",
       "damage": 38,
       "rpm": 464,
@@ -29,7 +29,7 @@
     },
     {
       "id": "BT-AR03",
-      "name": "BT-AR03 «Молот»",
+      "name": "HK416 «Молот»",
       "category": "assault",
       "damage": 40,
       "rpm": 945,
@@ -41,7 +41,7 @@
     },
     {
       "id": "BT-AR04",
-      "name": "BT-AR04 «Буря»",
+      "name": "FN SCAR-L «Буря»",
       "category": "assault",
       "damage": 42,
       "rpm": 846,
@@ -53,7 +53,7 @@
     },
     {
       "id": "BT-AR05",
-      "name": "BT-AR05 «Гранит»",
+      "name": "SIG MCX «Гранит»",
       "category": "assault",
       "damage": 44,
       "rpm": 747,
@@ -65,7 +65,7 @@
     },
     {
       "id": "BT-AR06",
-      "name": "BT-AR06 «Кобра»",
+      "name": "CZ BREN 2 «Кобра»",
       "category": "assault",
       "damage": 46,
       "rpm": 648,
@@ -77,7 +77,7 @@
     },
     {
       "id": "BT-AR07",
-      "name": "BT-AR07 «Фантом»",
+      "name": "Steyr AUG «Фантом»",
       "category": "assault",
       "damage": 48,
       "rpm": 549,
@@ -89,7 +89,7 @@
     },
     {
       "id": "BT-AR08",
-      "name": "BT-AR08 «Титан»",
+      "name": "IWI Tavor X95 «Титан»",
       "category": "assault",
       "damage": 50,
       "rpm": 450,
@@ -113,7 +113,7 @@
     },
     {
       "id": "BT-AR10",
-      "name": "BT-AR10 «Кварц»",
+      "name": "QBZ-191 «Кварц»",
       "category": "assault",
       "damage": 54,
       "rpm": 832,
@@ -245,7 +245,7 @@
     },
     {
       "id": "BT-SMG01",
-      "name": "BT-SMG01 «Оса»",
+      "name": "MP5 «Оса»",
       "category": "smg",
       "damage": 28,
       "rpm": 664,
@@ -257,7 +257,7 @@
     },
     {
       "id": "BT-SMG02",
-      "name": "BT-SMG02 «Вихрь»",
+      "name": "UMP45 «Вихрь»",
       "category": "smg",
       "damage": 30,
       "rpm": 565,
@@ -269,7 +269,7 @@
     },
     {
       "id": "BT-SMG03",
-      "name": "BT-SMG03 «Шершень»",
+      "name": "Kriss Vector «Шершень»",
       "category": "smg",
       "damage": 32,
       "rpm": 466,
@@ -281,7 +281,7 @@
     },
     {
       "id": "BT-SMG04",
-      "name": "BT-SMG04 «Стриж»",
+      "name": "PP-19 Vityaz «Стриж»",
       "category": "smg",
       "damage": 34,
       "rpm": 947,
@@ -293,7 +293,7 @@
     },
     {
       "id": "BT-SMG05",
-      "name": "BT-SMG05 «Искра»",
+      "name": "P90 «Раптор»",
       "category": "smg",
       "damage": 36,
       "rpm": 848,
@@ -485,7 +485,7 @@
     },
     {
       "id": "BT-MG01",
-      "name": "BT-MG01 «Ураган»",
+      "name": "FN Minimi «Шквал»",
       "category": "lmg",
       "damage": 55,
       "rpm": 765,
@@ -497,7 +497,7 @@
     },
     {
       "id": "BT-MG02",
-      "name": "BT-MG02 «Бастион»",
+      "name": "PKP Pecheneg «Тайфун»",
       "category": "lmg",
       "damage": 57,
       "rpm": 666,
@@ -509,7 +509,7 @@
     },
     {
       "id": "BT-MG03",
-      "name": "BT-MG03 «Монолит»",
+      "name": "M249 «Гром»",
       "category": "lmg",
       "damage": 59,
       "rpm": 567,
@@ -725,7 +725,7 @@
     },
     {
       "id": "BT-SG01",
-      "name": "BT-SG01 «Гром»",
+      "name": "Benelli M4 «Кувалда»",
       "category": "shotgun",
       "damage": 102,
       "rpm": 866,
@@ -737,7 +737,7 @@
     },
     {
       "id": "BT-SG02",
-      "name": "BT-SG02 «Таран»",
+      "name": "Remington 870 «Таран»",
       "category": "shotgun",
       "damage": 94,
       "rpm": 767,
@@ -965,7 +965,7 @@
     },
     {
       "id": "BT-SR01",
-      "name": "BT-SR01 «Сокол»",
+      "name": "AWM «Полярис»",
       "category": "sniper",
       "damage": 96,
       "rpm": 967,
@@ -977,7 +977,7 @@
     },
     {
       "id": "BT-SR02",
-      "name": "BT-SR02 «Призрак»",
+      "name": "Barrett M82 «Колосс»",
       "category": "sniper",
       "damage": 98,
       "rpm": 868,
@@ -989,7 +989,7 @@
     },
     {
       "id": "BT-SR03",
-      "name": "BT-SR03 «Беркут»",
+      "name": "SVD «Рубеж»",
       "category": "sniper",
       "damage": 100,
       "rpm": 769,
@@ -1205,7 +1205,7 @@
     },
     {
       "id": "BT-PT01",
-      "name": "BT-PT01 «Ястреб»",
+      "name": "Glock 17 «Искра»",
       "category": "sidearm",
       "damage": 31,
       "rpm": 488,
@@ -1217,7 +1217,7 @@
     },
     {
       "id": "BT-PT02",
-      "name": "BT-PT02 «Тень»",
+      "name": "SIG Sauer P320 «Страж»",
       "category": "sidearm",
       "damage": 33,
       "rpm": 969,

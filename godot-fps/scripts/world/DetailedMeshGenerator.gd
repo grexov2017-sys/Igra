@@ -84,7 +84,7 @@ static func _build_material_texture_set(key: String, base_color: Color, metallic
     if material_texture_cache.has(key):
         return material_texture_cache[key]
     var seed_value := absi(hash(key))
-    var texture_resolution := 512 if key.begins_with("operator_") or key.begins_with("skin_") or key.begins_with("vehicle_") else 256
+    var texture_resolution := 1024 if key.begins_with("skin_fabric_") or key.begins_with("skin_armor_") else (512 if key.begins_with("operator_") or key.begins_with("skin_") or key.begins_with("vehicle_") else 256)
     var albedo_noise := FastNoiseLite.new()
     albedo_noise.seed = seed_value
     albedo_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX

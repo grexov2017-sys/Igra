@@ -47,8 +47,9 @@ func _run() -> void:
     fallback.build("shlyuz")
     var fallback_buildings := _count_named_nodes(fallback, "ApartmentBlock", StaticBody3D)
     var fallback_roads := _count_road_nodes(fallback)
+    print("SHLYUZ FALLBACK COUNTS: buildings=%d roads=%d children=%d" % [fallback_buildings, fallback_roads, fallback.get_child_count()])
     if fallback_buildings < 15 or fallback_roads < 3:
-        push_error("Shlyuz fallback must build a compact city grid, not an empty ground plane")
+        push_error("Shlyuz fallback must build a compact city grid, not an empty ground plane (buildings=%d roads=%d)" % [fallback_buildings, fallback_roads])
         quit(1)
         return
     fallback.free()

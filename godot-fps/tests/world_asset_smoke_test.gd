@@ -143,6 +143,13 @@ func _run() -> void:
         quit(1)
         return
     var specialized_landmarks := {
+        "harbor":"Harbor_Cargo_Ship_Hull",
+        "desert":"Desert_Aircraft_Hangar",
+        "snow":"Snow_Research_Main",
+        "rooftops":"Rooftops_Aerial_Skybridge",
+        "night_dock":"NightDock_Warehouse",
+        "range":"Range_Command_Building",
+        "bunker":"Bunker_Main_Chamber",
         "oil_rig":"Rig_Drilling_Tower",
         "monastery":"Monastery_Chapel",
         "station":"Station_Concourse",
@@ -170,7 +177,7 @@ func _run() -> void:
             quit(1)
             return
         arena.free()
-    print("BLACK TIDE 21-MAP CATALOGUE AND 12 SPECIALIZED ARENA LAYOUTS PASSED")
+    print("BLACK TIDE 21-MAP CATALOGUE AND 19 SPECIALIZED ARENA LAYOUTS PASSED")
 
     var loader := AssetLoader.new()
     root.add_child(loader)

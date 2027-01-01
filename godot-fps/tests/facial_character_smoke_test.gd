@@ -40,7 +40,7 @@ func _run() -> void:
                 if mesh_instance.mesh != null:
                     for shape_index in range(mesh_instance.mesh.get_blend_shape_count()):
                         found[mesh_instance.mesh.get_blend_shape_name(shape_index)] = true
-                if str(mesh_instance.name).begins_with("EyeWhite_"):
+                if str(mesh_instance.name).contains("EyeWhite_"):
                     eye_count += 1
             for shape_name in REQUIRED_SHAPES:
                 _check(found.has(shape_name), name + " missing facial morph target " + shape_name)

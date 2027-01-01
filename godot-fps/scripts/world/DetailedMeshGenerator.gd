@@ -71,6 +71,7 @@ static func material_for(key: String, color: Color, metallic: float = 0.3, rough
     material.albedo_texture = maps["albedo"] as Texture2D
     material.normal_enabled = true
     material.normal_texture = maps["normal"] as Texture2D
+    material.normal_scale = 1.6
     material.roughness_texture = maps["roughness"] as Texture2D
     material.metallic_texture = maps["metallic"] as Texture2D
     material.metallic = metallic

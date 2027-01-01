@@ -160,7 +160,7 @@ jobs:
               doc = json.loads(raw[20:20+length])
               nodes = [node.get("name","") for node in doc.get("nodes",[])]
               assert any("Face_MorphMesh" in node for node in nodes), f"{name}: missing sculpted face mesh"
-              assert any("EyeWhite_L" in node for node in nodes) and any("EyeWhite_R" in node for node in nodes), f"{name}: missing separate eye layers"
+              assert any("EyeWhite_L" in node for node in nodes) and any("EyeWhite_R" in node for node in nodes), f"{name}: missing separate left/right eye layers"
               target_names = set()
               for mesh in doc.get("meshes",[]):
                   target_names.update(mesh.get("extras",{}).get("targetNames",[]))

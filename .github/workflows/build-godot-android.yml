@@ -56,7 +56,31 @@ jobs:
       - name: Install voice synthesis tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y espeak-ng sox
+          sudo apt-get install -y espeak-ng sox blender
+      - name: Generate original BLACK TIDE industrial interior with Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --version | head -n 1
+          blender --background --factory-startup --python godot-fps/tools/blender/build_industrial_interior.py
+          test -s godot-fps/assets/models/environment/black_tide_industrial_interior.glb
+          test -s godot-fps/assets/models/environment/black_tide_industrial_interior_lod1.glb
+          test -s godot-fps/assets/models/environment/black_tide_industrial_interior_collision.glb
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          root = Path("godot-fps/assets/models/environment")
+          for path in sorted(root.glob("black_tide_industrial_interior*.glb")):
+              raw = path.read_bytes()
+              assert raw[:4] == b"glTF" and struct.unpack_from("<I", raw, 4)[0] == 2
+              length, kind = struct.unpack_from("<I4s", raw, 12)
+              assert kind == b"JSON"
+              doc = json.loads(raw[20:20+length])
+              assert len(doc.get("nodes", [])) >= 5, f"{path}: missing authored geometry"
+              assert len(doc.get("materials", [])) >= 3, f"{path}: missing PBR materials"
+              assert all("mesh" in node for node in doc["nodes"] if node.get("name", "").startswith(("Room_", "Blast_", "HVAC_", "Electrical_")))
+              print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials")
+          PY
       - name: Download original and CC0 assets
         shell: bash
         run: |

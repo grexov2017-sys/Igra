@@ -24,6 +24,27 @@ def material(name, color, rough=0.55, metallic=0.0, sss=0.0):
     if "Subsurface Radius" in p.inputs: p.inputs["Subsurface Radius"].default_value=(1.0,0.42,0.22)
     return m
 
+def apply_skin_pbr(mat):
+    root = Path(__file__).resolve().parents[1] / "assets" / "models" / "generated" / "characters" / "textures"
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    for filename, socket in [("skin_pore_albedo_2k.png", "Base Color"), ("skin_roughness_2k.png", "Roughness")]:
+        image = bpy.data.images.load(str(root / filename), check_existing=True)
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = image
+        tex.label = filename
+        links.new(tex.outputs["Color"], bsdf.inputs[socket])
+    normal_image = bpy.data.images.load(str(root / "skin_pore_normal_2k.png"), check_existing=True)
+    normal_image.colorspace_settings.name = "Non-Color"
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = normal_image
+    tex.label = "2K skin pore normal"
+    normal = nodes.new("ShaderNodeNormalMap")
+    normal.inputs["Strength"].default_value = 1.55
+    links.new(tex.outputs["Color"], normal.inputs["Color"])
+    links.new(normal.outputs["Normal"], bsdf.inputs["Normal"])
+
 def uv_sphere(name, loc, scale, mat, seg=32, rings=20):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, radius=1, location=loc)
     o=bpy.context.object; o.name=name; o.scale=scale; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
@@ -43,6 +64,7 @@ def bevel_cube(name, loc, scale, mat, bevel=0.04):
 def build(code, display, iris_color, skin_color, hair_style, beard):
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     skin=material(code+"_Skin_Pores",skin_color,0.48,0.0,0.22)
+    apply_skin_pbr(skin)
     lip=material(code+"_Lips",(0.32,0.12,0.10,1),0.38,0,0.18)
     dark=material(code+"_Cavities",(0.045,0.025,0.022,1),0.8)
     hair=material(code+"_Hair",(0.035,0.028,0.024,1),0.72)

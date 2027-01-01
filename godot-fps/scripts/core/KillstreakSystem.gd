@@ -89,6 +89,9 @@ func activate(kind: String, operator: Node3D) -> bool:
     var definition: Dictionary = _definition(kind)
     if definition.is_empty() or (kills < int(definition["kills"]) and not bonus_unlocks.has(kind)) or used.has(kind):
         return false
+    # Do not consume a streak if the match scene or operator is not ready.
+    if not is_instance_valid(operator) or _root() == null:
+        return false
     owner_player = operator
     active_streak_profile = get_streak_profile(kind)
     var streak_stats: Dictionary = active_streak_profile.get("stats",{})

@@ -64,6 +64,15 @@ def validate(path: Path) -> None:
             if not isinstance(slot, dict) or "index" not in slot:
                 raise ValueError(f"{path}: {name} has no {label} texture")
             texture_source(doc, int(slot["index"]), path, f"{name}/{label}")
+    if path.parent == MODELS and path.name.startswith("BT-") and path.name not in {"BT-XR01.glb", "BT-XR02.glb", "BT-XR03.glb"}:
+        node_names = {str(node.get("name", "")) for node in doc.get("nodes", [])}
+        if path.name.startswith("BT-BL"):
+            required_parts = {"Blade_TaperedCore", "Blade_Grip_Wrap_00", "Blade_Guard_Collar"}
+        else:
+            required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_0", "EjectionPort_Recess", "FireSelector_Lever", "Grip_Checkering_L"}
+        missing = sorted(required_parts - node_names)
+        if missing:
+            raise ValueError(f"{path}: missing authored weapon construction details: {missing}")
 
 
 def main() -> None:

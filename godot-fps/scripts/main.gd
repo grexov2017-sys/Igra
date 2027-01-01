@@ -486,6 +486,13 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                     if is_instance_valid(multiplayer_client):
                         multiplayer_client.call("publish","loadout",{"weapon_id":str(selected_weapon.get("id","BT-AR01")),"skin_id":str(selected_weapon.get("skin_id",""))})
             _load_map(lobby.selected_map_id)
+            # Let render transforms and the physics broadphase settle before spawning the player.
+            await get_tree().process_frame
+            await get_tree().physics_frame
+            if is_instance_valid(player):
+                player.global_position = Vector3(0.0, 2.0, 8.0)
+                player.velocity = Vector3.ZERO
+                player.global_rotation = Vector3.ZERO
             if lobby.selected_mode == "training":
                 training_range.start_drill(player.weapon)
             else:

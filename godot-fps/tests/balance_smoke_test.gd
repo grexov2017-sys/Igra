@@ -49,8 +49,23 @@ func _run() -> void:
     _check(is_equal_approx(float(armor_split["armor_absorbed"]),65.0),"Armor must absorb 65 percent")
     _check(is_equal_approx(float(armor_split["health_damage"]),35.0),"Health must receive 35 percent")
     _check(Economy.xp_next(1)==1000,"Level 1 XP threshold must be 1000")
+    _check(Economy.xp_next(2)==2540,"Level 2 XP threshold must follow the 1.35 power curve")
+    _check(Economy.xp_next(0)==1000,"XP thresholds must clamp invalid levels to level one")
+    _check(Economy.level_from_xp(999)==1,"XP below the first threshold must remain level one")
+    _check(Economy.level_from_xp(1000)==2,"Exactly one level threshold must advance the level")
+    _check(Economy.level_from_xp(3540)==3,"Cumulative XP thresholds must advance sequentially")
     _check(Economy.credits_for_match(2,1,1,true,1.25)==319,"Credit reward formula must round to nearest integer")
+    _check(Economy.credits_for_match(-5,-2,-1,false,1.0)==0,"Negative match statistics must never mint credits")
     _check(Economy.case_drop_rates_valid(),"Case probabilities must total exactly 100.00 percent")
+    var case_rng := RandomNumberGenerator.new()
+    case_rng.seed = 8128
+    for _case_roll in range(500):
+        _check(["common","rare","epic","legendary","mythic"].has(Economy.roll_case(case_rng)),"Case roll must always return a declared rarity")
+    var progression := preload("res://scripts/core/ProgressionSystem.gd").new()
+    _check(progression._xp_for_next_level()==Economy.xp_next(1),"Live progression must use the audited XP curve")
+    progression.level = 2
+    _check(progression._xp_for_next_level()==Economy.xp_next(2),"Live progression must update XP threshold after level-up")
+    progression.free()
     _check(MapCatalog.all_maps().size()==21,"The catalog must contain Shlyuz plus 20 authored locations")
     _check(MapCatalog.is_valid_map("citadel"),"The final authored map must be available")
     _check(Weapons.all().size()==120,"Weapon catalog must expose 120 catalogue entries")

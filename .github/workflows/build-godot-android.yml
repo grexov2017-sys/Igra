@@ -128,6 +128,35 @@ jobs:
           print(f"Validated Blender interior {name}: {len(doc['nodes'])} nodes, {len(doc['meshes'])} meshes")
           PY
           done
+      - name: Generate four original AAA operator faces and facial morph targets with Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --python godot-fps/tools/blender_build_characters.py
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          root = Path("godot-fps/assets/models/generated/characters")
+          expected = ["Vector", "Ghost", "Falcon", "Bastion"]
+          shapes = {"Blink_L","Blink_R","Brow_Frown","Brow_Raise","Eye_Squint","Mouth_Open","Jaw_Drop","Viseme_A","Viseme_O","Viseme_E","Snarl_Combat","Smirk_Lobby"}
+          for name in expected:
+              path = root / f"{name}.glb"
+              assert path.is_file() and path.stat().st_size > 10000, f"missing or too-small authored face: {path}"
+              raw = path.read_bytes()
+              assert raw[:4] == b"glTF" and struct.unpack_from("<I", raw, 4)[0] == 2, path
+              length, kind = struct.unpack_from("<I4s", raw, 12)
+              assert kind == b"JSON", path
+              doc = json.loads(raw[20:20+length])
+              nodes = [node.get("name","") for node in doc.get("nodes",[])]
+              assert any("Face_MorphMesh" in node for node in nodes), f"{name}: missing sculpted face mesh"
+              assert any("EyeWhite_L" in node for node in nodes) and any("EyeWhite_R" in node for node in nodes), f"{name}: missing separate eye layers"
+              target_names = set()
+              for mesh in doc.get("meshes",[]):
+                  target_names.update(mesh.get("extras",{}).get("targetNames",[]))
+              assert shapes.issubset(target_names), f"{name}: missing morph targets {sorted(shapes-target_names)}"
+              assert len(doc.get("materials",[])) >= 5, f"{name}: missing layered skin/eye materials"
+              print(f"Validated {name}: {len(nodes)} facial/eye nodes, {len(target_names)} morph targets")
+          PY
       - name: Download original and CC0 assets
         shell: bash
         run: |
@@ -383,6 +412,16 @@ jobs:
           set -o pipefail
           godot --headless --path godot-fps --script res://tests/weapon_status_effects_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-weapon-status-effects.log"
 
+      - name: Run four operator facial morph and skin scattering regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/facial_character_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-facial-character-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-facial-character-test.log"; then
+            echo "BLACK TIDE facial character test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE FOUR AAA FACIAL RIG TESTS PASSED" "$RUNNER_TEMP/godot-facial-character-test.log"
       - name: Run operator and weapon visual quality regression tests
         shell: bash
         run: |

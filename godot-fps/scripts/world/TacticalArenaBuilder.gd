@@ -82,8 +82,37 @@ func _environment(theme: Dictionary) -> void:
     env.ambient_light_energy = 0.42
     env.fog_enabled = false
     env.ssao_enabled = true
-    env.ssao_intensity = 1.8
+    env.ssao_intensity = 1.45
+    env.glow_enabled = true
+    env.glow_intensity = 0.18
+    env.glow_strength = 0.72
+    env.glow_bloom = 0.08
+    env.adjustment_enabled = true
+    env.adjustment_contrast = 1.08
+    env.adjustment_saturation = 1.06
     world.environment = env
+    # Low-energy bounced fill and cool rim lights add readable material separation
+    # while the directional key remains the primary shadow-casting source.
+    for index in range(4):
+        var side_x := -1.0 if index % 2 == 0 else 1.0
+        var side_z := -1.0 if index < 2 else 1.0
+        var fill := OmniLight3D.new()
+        fill.name = "Arena_Architectural_Fill_%02d" % index
+        fill.position = Vector3(side_x * 68.0, 9.0, side_z * 58.0)
+        fill.light_color = theme.sky.lightened(0.32)
+        fill.light_energy = 0.48
+        fill.omni_range = 42.0
+        fill.omni_attenuation = 1.35
+        fill.shadow_enabled = false
+        add_child(fill)
+    var objective_rim := OmniLight3D.new()
+    objective_rim.name = "Arena_Objective_Rim_Light"
+    objective_rim.position = Vector3(0.0, 8.5, 0.0)
+    objective_rim.light_color = theme.accent
+    objective_rim.light_energy = 0.34
+    objective_rim.omni_range = 34.0
+    objective_rim.shadow_enabled = false
+    add_child(objective_rim)
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48,-35,0)
     sun.light_color = theme.accent.lightened(0.2)

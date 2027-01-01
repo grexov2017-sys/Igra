@@ -141,6 +141,8 @@ func fire() -> void:
         target.call("apply_damage",damage)
         if is_instance_valid(effect_runtime):
             effect_runtime.call("try_apply",target,item_profile)
+        if is_instance_valid(effect_runtime) and effect_runtime.has_method("apply_weapon_hit"):
+            effect_runtime.call("apply_weapon_hit",target,weapon_id)
         if was_alive and not bool(target.get("alive")):
             kill_confirmed.emit(target, hitbox)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")

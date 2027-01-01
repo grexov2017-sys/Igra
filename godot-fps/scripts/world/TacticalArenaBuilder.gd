@@ -51,6 +51,7 @@ func build(id: String) -> void:
     _second_floor(Vector3(34,0,-35),theme)
     _thematic_landmarks(theme,str(info.name))
     _unique_landmarks(theme)
+    _architectural_detail_pass(theme)
     _combat_details(theme)
     _barrel(Vector3(-48,0.65,14), theme)
     _barrel(Vector3(48,0.65,-14), theme)
@@ -203,6 +204,57 @@ func _build_location_route_network(theme: Dictionary) -> void:
             _build_lane("MID", Vector3.ZERO, Vector3(0, 0, -1), theme, 44, 12)
             _build_lane("ALPHA_FLANK", Vector3(-58, 0, 0), Vector3(0, 0, -1), theme, 20, 7)
             _build_lane("BRAVO_FLANK", Vector3(58, 0, 0), Vector3(0, 0, -1), theme, 20, 7)
+
+
+func _architectural_detail_pass(theme: Dictionary) -> void:
+    # Perimeter service infrastructure adds readable scale and material layering
+    # without obstructing the canonical combat lanes or objective approaches.
+    for index in range(4):
+        var side_x := -1.0 if index % 2 == 0 else 1.0
+        var side_z := -1.0 if index < 2 else 1.0
+        var anchor := Vector3(side_x * 88.0, 0.0, side_z * 78.0)
+        var console := PropKit.build_interior_console()
+        console.name = "Arena_Service_Console_%02d" % index
+        console.position = anchor
+        console.rotation.y = 0.0 if side_x < 0.0 else PI
+        console.scale = Vector3(0.72, 0.72, 0.72)
+        console.set_meta("environment_role", "perimeter_utility")
+        add_child(console)
+        var pipe := PropKit.build_pipe_run(7.5, 0.085)
+        pipe.name = "Arena_Utility_Pipe_%02d" % index
+        pipe.position = anchor + Vector3(0.0, 2.45, side_z * 2.6)
+        pipe.rotation.y = PI * 0.5 if index % 2 == 0 else 0.0
+        pipe.set_meta("environment_role", "perimeter_service_pipe")
+        add_child(pipe)
+        var junction := MeshInstance3D.new()
+        junction.name = "Arena_Conduit_Junction_%02d" % index
+        var junction_mesh := BoxMesh.new()
+        junction_mesh.size = Vector3(0.42, 0.36, 0.24)
+        junction.mesh = junction_mesh
+        var junction_material := StandardMaterial3D.new()
+        junction_material.albedo_color = theme.wall.darkened(0.32)
+        junction_material.metallic = 0.68
+        junction_material.roughness = 0.42
+        junction.material_override = junction_material
+        junction.position = anchor + Vector3(-side_x * 1.2, 2.45, side_z * 2.6)
+        add_child(junction)
+        var status_light := OmniLight3D.new()
+        status_light.name = "Arena_Service_Status_Light_%02d" % index
+        status_light.position = anchor + Vector3(-side_x * 1.2, 3.0, side_z * 2.6)
+        status_light.light_color = theme.accent
+        status_light.light_energy = 0.42
+        status_light.omni_range = 5.5
+        status_light.shadow_enabled = false
+        add_child(status_light)
+        var marker := Label3D.new()
+        marker.name = "Arena_Service_Marker_%02d" % index
+        marker.text = "UTILITY / 0%d" % (index + 1)
+        marker.font_size = 24
+        marker.pixel_size = 0.012
+        marker.modulate = theme.accent.lightened(0.2)
+        marker.position = anchor + Vector3(0.0, 2.05, side_z * 2.9)
+        marker.rotation.y = PI if side_x > 0.0 else 0.0
+        add_child(marker)
 
 func _base(team: String, at: Vector3, theme: Dictionary, alpha: bool) -> void:
     var tint: Color = Color("#327eaa") if alpha else Color("#a64c3c")

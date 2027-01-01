@@ -58,6 +58,7 @@ class GLB:
             for end in (-.5,.5):
                 p=[radius*c,radius*s,end*length]; n=[c,s,0]
                 if axis=="y": p=[p[0],p[2],p[1]]; n=[n[0],0,n[1]]
+                elif axis=="x": p=[p[2],p[1],-p[0]]; n=[0,n[1],-n[0]]
                 p=[p[0]+center[0],p[1]+center[1],p[2]+center[2]]
                 pos.append(p); nor.append(n); uv.append([i/segments,end+.5])
         for i in range(segments):

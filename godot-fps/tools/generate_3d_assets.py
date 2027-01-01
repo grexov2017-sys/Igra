@@ -134,6 +134,36 @@ def weapon_asset(wid,category,index):
         for j in range(7):
             g.add_box("RailTooth_%02d"%j,(0,.105,-.35+j*.055),(.19,.018,.018),0)
         g.add_box("TriggerGuard",(0,-.13,.04),(.13,.02,.12),0)
+    # Signature BLACK TIDE energy systems: geometry is authored here, not sourced externally.
+    signature = {"BT-SR12":"cryo", "BT-SMG10":"arc", "BT-SG18":"thermal", "BT-MG04":"corrosion", "BT-AR09":"pulse"}.get(wid, "")
+    if signature == "cryo":
+        g.add_box("Cryo_InsulatedReservoir", (0.15, .02, -.24), (.16, .22, .34), 2)
+        g.add_cylinder("Cryo_CoolantCell", (.15, .02, -.24), .075, .29, 3, 24)
+        for j in range(5): g.add_cylinder("Cryo_HeatExchangerFin_%02d" % j, (0, .02, -.42-j*.065), .060, .018, 2, 28)
+        g.add_cylinder("Cryo_MuzzleFocusingRing", (0, .015, -1.02), .082, .045, 2, 32)
+        g.add_box("Cryo_PressureGauge", (.24, .12, -.18), (.055, .07, .12), 3)
+        g.add_empty("FX_CryoMuzzle"); g.add_empty("FX_CryoImpact")
+    elif signature == "arc":
+        g.add_box("Arc_CapacitorHousing", (.15, .08, -.22), (.16, .18, .32), 0)
+        for j in range(4): g.add_cylinder("Arc_InductionCoil_%02d" % j, (.15, .08, -.34+j*.075), .065, .035, 2, 24)
+        g.add_box("Arc_ChargeWindow", (.235, .08, -.22), (.012, .10, .22), 3)
+        g.add_empty("FX_ArcMuzzle"); g.add_empty("FX_ArcImpact")
+    elif signature == "thermal":
+        g.add_box("Thermal_EmitterCore", (.13, .06, -.36), (.15, .17, .30), 3)
+        for j in range(6): g.add_box("Thermal_RadiatorFin_%02d" % j, (.13, .06, -.48+j*.045), (.20, .025, .018), 0)
+        g.add_cylinder("Thermal_FocusingCrown", (0, .015, -.99), .095, .065, 3, 32)
+        g.add_empty("FX_ThermalMuzzle"); g.add_empty("FX_ThermalImpact")
+    elif signature == "corrosion":
+        g.add_box("Corrosion_SealedReservoir", (.16, -.01, -.20), (.18, .24, .31), 2)
+        g.add_cylinder("Corrosion_PressureCanister", (.16, -.01, -.20), .085, .28, 3, 24)
+        g.add_box("Corrosion_DoseMeter", (.255, .10, -.18), (.035, .07, .10), 0)
+        g.add_cylinder("Corrosion_DeliveryNozzle", (.08, -.03, -.73), .055, .16, 3, 20)
+        g.add_empty("FX_CorrosionMuzzle"); g.add_empty("FX_CorrosionImpact")
+    elif signature == "pulse":
+        g.add_box("Pulse_EmitterHousing", (.14, .09, -.20), (.18, .19, .30), 0)
+        for j in range(3): g.add_cylinder("Pulse_ResonatorRing_%02d" % j, (0, .02, -.84-j*.055), .075+j*.012, .022, 2, 32)
+        g.add_box("Pulse_ChargeIndicator", (.24, .10, -.20), (.012, .08, .20), 3)
+        g.add_empty("FX_PulseMuzzle"); g.add_empty("FX_PulseImpact")
     for node in ("bolt","magazine","trigger","pump_slide","belt_feed","charm_anchor"):
         g.add_empty(node)
     g.build(OUT / (wid + ".glb"))

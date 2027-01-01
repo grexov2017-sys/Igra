@@ -64,7 +64,6 @@ func _build_shlyuz(palette: Array) -> void:
             var floors=rng.randi_range(4,10)
             var h=floors*2.8
             if row == 1 and col == 2:
-                _box("Shlyuz_Authored_Apartment_Entrance",Vector3(-4,1.8,-19),Vector3(20,3.6,15),Color("#777d79"),true)
                 _instantiate_authored_module("shlyuz_apartment_07",Vector3(-4,0,-19),"BLACK_TIDE_Shlyuz_Apartment_07")
             else:
                 _building(Vector3(-88+col*42,h/2,-56+row*37),Vector3(23,h,19),palette[1],floors)
@@ -400,7 +399,7 @@ func _build_specialized_map(map_id: String, palette: Array) -> void:
     elif map_id == "bunker":
         _instantiate_authored_module("bunker_command_interior",Vector3(0,0,78),"BLACK_TIDE_Bunker_Command_Interior")
     elif map_id == "cyber_lab":
-        _instantiate_authored_module("cyber_lab_interior",Vector3(0,0,78),"BLACK_TIDE_Cyber_Lab_Interior")
+        _instantiate_authored_module("cyber_lab_interior",Vector3(0,0,95),"BLACK_TIDE_Cyber_Lab_Interior")
 
     # Every arena receives authored combat cover with a stable, seeded layout.
     for i in range(18):

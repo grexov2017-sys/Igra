@@ -48,6 +48,9 @@ Do not copy Modern Ops screenshots, models, UI assets, maps, names, icons, sound
 - Changed the first-match defaults to the Harbor arena and Team Deathmatch so first play does not immediately build the heavy Shlyuz OSM scene or require bomb interaction.
 - Added direct-pursuit fallback movement so offline bots can approach the player when no navigation mesh is baked.
 - Added a lobby regression test for the active 3D camera, operator facing, compact navigation, primary battle CTA and loadout cycling.
+- Added a Blender 4.x authoring pipeline for an original industrial service-bay interior: structural portal frames, blast door, HVAC, process pipes, electrical cabinets, cable trays, maintenance bench, luminaires and fasteners.
+- The interior pipeline exports separate LOD0, LOD1 and collision-proxy GLBs, with 512×512 image-based Albedo, Roughness, Metallic and Normal maps; the factory arena loads the authored LOD0 GLB when imported.
+- CI validates the generated GLB material slots and embedded texture dimensions, then runs the Godot world-asset integration test. This is structural/resource validation, not a substitute for art-direction review or device profiling.
 
 ## Next production-art steps
 

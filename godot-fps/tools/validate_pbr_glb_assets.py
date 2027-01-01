@@ -69,7 +69,7 @@ def validate(path: Path) -> None:
         if path.name.startswith("BT-BL"):
             required_parts = {"Blade_TaperedCore", "Blade_Grip_Wrap_00", "Blade_Guard_Collar"}
         else:
-            required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_0", "EjectionPort_Recess", "FireSelector_Lever", "Grip_Checkering_L"}
+            required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_00", "EjectionPort_Recess", "FireSelector_Lever", "Grip_Checkering_L"}
         missing = sorted(required_parts - node_names)
         if missing:
             raise ValueError(f"{path}: missing authored weapon construction details: {missing}")

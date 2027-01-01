@@ -73,24 +73,27 @@ jobs:
           test -s godot-fps/assets/fonts/Roboto-Medium.ttf
       - name: Keep refreshed Shlyuz data in the build workspace
         run: echo "OSM refresh is used by this build; no branch push from CI."
-      - name: Generate 120 weapon and 25 attachment GLB models
+      - name: Generate 120 catalogue weapons, 25 attachments and 3 experimental prototypes
         shell: bash
         run: |
           set -euo pipefail
           python3 godot-fps/tools/generate_3d_assets.py
-          test "$(find godot-fps/assets/models/generated -maxdepth 1 -name 'BT-*.glb' | wc -l)" -eq 120
+          test "$(find godot-fps/assets/models/generated -maxdepth 1 -name 'BT-*.glb' | wc -l)" -eq 123
           python3 godot-fps/tools/render_model_previews.py
           test -s godot-fps/assets/models/generated/previews/index.html
           test -s godot-fps/assets/models/generated/previews/BT-SR12.svg
           test -s godot-fps/assets/models/generated/previews/ATT-optic_thermal.svg
-          test "$(find godot-fps/assets/models/generated/previews -maxdepth 1 -name "*.svg" -type f | wc -l)" -eq 145
-          grep -q "145 моделей" godot-fps/assets/models/generated/previews/index.html
+          test -s godot-fps/assets/models/generated/previews/BT-XR01.svg
+          test -s godot-fps/assets/models/generated/previews/BT-XR02.svg
+          test -s godot-fps/assets/models/generated/previews/BT-XR03.svg
+          test "$(find godot-fps/assets/models/generated/previews -maxdepth 1 -name "*.svg" -type f | wc -l)" -eq 148
+          grep -q "148 моделей" godot-fps/assets/models/generated/previews/index.html
           test "$(find godot-fps/assets/models/generated/attachments -name '*.glb' | wc -l)" -eq 25
           python3 - <<'PY'
           import json
           p='godot-fps/assets/models/generated/manifest.json'
           m=json.load(open(p,encoding='utf-8'))
-          assert m['weapons']==120 and m['attachments']==25 and m['total']==145
+          assert m['weapons']==120 and m['attachments']==25 and m['prototypes']==3 and m['total']==148
           PY
       - name: Normalize CC0 GLB files for Godot 4.4
         shell: bash

@@ -5,6 +5,7 @@ signal xp_changed(level: int,xp: int,season_xp: int)
 signal contract_completed(contract_id: String)
 signal reward_claimed(reward_id: String)
 const SAVE_PATH := "user://black_tide_progression.json"
+const Economy = preload("res://scripts/core/EconomyBalance.gd")
 const CONTRACTS := [
     {"id":"rifle_20","title":"Уничтожить 20 противников","target":20,"reward":450,"kind":"kills"},
     {"id":"headshots_5","title":"Сделать 5 попаданий в голову","target":5,"reward":350,"kind":"headshots"},
@@ -91,7 +92,7 @@ func get_kd() -> float:
 func get_win_rate() -> float:
     return 100.0*float(stats.wins)/maxf(1.0,float(stats.wins+stats.losses))
 func _xp_for_next_level() -> int:
-    return 500+level*125
+    return Economy.xp_next(level)
 func save_progress() -> void:
     _save()
 func load_progress() -> void:
@@ -103,8 +104,9 @@ func load_progress() -> void:
     var parsed = JSON.parse_string(file.get_as_text())
     if parsed is Dictionary:
         wallet.merge(parsed.get("wallet",{}),true)
-        level = int(parsed.get("level",level))
-        xp = int(parsed.get("xp",xp))
+        level = clampi(int(parsed.get("level",level)),1,500)
+        xp = maxi(0,int(parsed.get("xp",xp)))
+        xp = mini(xp,Economy.xp_next(level)-1)
         season_xp = int(parsed.get("season_xp",season_xp))
         stats.merge(parsed.get("stats",{}),true)
         contract_progress.merge(parsed.get("contract_progress",{}),true)

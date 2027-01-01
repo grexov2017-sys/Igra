@@ -65,6 +65,17 @@ func _run() -> void:
         push_error("FFA leaderboard did not display individual player standings")
         quit(1)
         return
+    for player_id in ["alpha", "bravo", "charlie", "delta"]:
+        manager.record_player_elimination(player_id, "blue", "rifle", player_id == "delta")
+    var kill_feed := hud.find_child("KillFeed", true, false) as Label
+    if kill_feed == null or not kill_feed.text.contains("delta") or kill_feed.text.contains("alpha"):
+        push_error("Combat kill feed must retain exactly the three latest eliminations")
+        quit(1)
+        return
+    if not kill_feed.text.contains("HEADSHOT"):
+        push_error("Combat kill feed did not show a confirmed headshot")
+        quit(1)
+        return
     manager.mode = "team_deathmatch"
     hud._update_mode_leaderboard()
     if leaderboard.visible:

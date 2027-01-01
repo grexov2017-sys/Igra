@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Validate every generated BLACK TIDE GLB PBR reference and external texture."""
+from __future__ import annotations
+
+import json
+import struct
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODELS = ROOT / "assets/models/generated"
+TEXTURES = MODELS / "textures"
+
+
+def read_glb(path: Path) -> dict:
+    raw = path.read_bytes()
+    if len(raw) < 20 or raw[:4] != b"glTF":
+        raise ValueError(f"{path}: invalid GLB header")
+    version, total = struct.unpack_from("<II", raw, 4)
+    if version != 2 or total != len(raw):
+        raise ValueError(f"{path}: invalid GLB version or declared length")
+    json_length, chunk_type = struct.unpack_from("<I4s", raw, 12)
+    if chunk_type != b"JSON":
+        raise ValueError(f"{path}: JSON chunk missing")
+    return json.loads(raw[20:20 + json_length])
+
+
+def texture_source(doc: dict, texture_index: int, path: Path, label: str) -> None:
+    textures = doc.get("textures", [])
+    images = doc.get("images", [])
+    if not 0 <= texture_index < len(textures):
+        raise ValueError(f"{path}: {label} texture index {texture_index} is invalid")
+    source = textures[texture_index].get("source")
+    if not isinstance(source, int) or not 0 <= source < len(images):
+        raise ValueError(f"{path}: {label} image source is invalid")
+    uri = images[source].get("uri", "")
+    if not uri:
+        raise ValueError(f"{path}: {label} image URI missing")
+    image_path = (path.parent / uri).resolve()
+    if not image_path.is_file():
+        raise ValueError(f"{path}: missing {label} image {uri}")
+    raw = image_path.read_bytes()
+    if raw[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or len(raw) < 24:
+        raise ValueError(f"{path}: invalid PNG {uri}")
+    width, height = struct.unpack_from(">II", raw, 16)
+    if (width, height) != (512, 512):
+        raise ValueError(f"{path}: {uri} is {width}x{height}, expected 512x512")
+
+
+def validate(path: Path) -> None:
+    doc = read_glb(path)
+    materials = doc.get("materials", [])
+    if len(materials) != 4:
+        raise ValueError(f"{path}: expected four original PBR materials, got {len(materials)}")
+    for material in materials:
+        name = material.get("name", "<unnamed>")
+        pbr = material.get("pbrMetallicRoughness", {})
+        slots = (
+            ("albedo", pbr.get("baseColorTexture")),
+            ("normal", material.get("normalTexture")),
+            ("metallic-roughness", pbr.get("metallicRoughnessTexture")),
+            ("occlusion", material.get("occlusionTexture")),
+        )
+        for label, slot in slots:
+            if not isinstance(slot, dict) or "index" not in slot:
+                raise ValueError(f"{path}: {name} has no {label} texture")
+            texture_source(doc, int(slot["index"]), path, f"{name}/{label}")
+
+
+def main() -> None:
+    manifest = json.loads((MODELS / "manifest.json").read_text(encoding="utf-8"))
+    paths = sorted(MODELS.glob("BT-*.glb")) + sorted((MODELS / "attachments").glob("*.glb"))
+    expected = int(manifest.get("total", 0))
+    if expected != 148 or len(paths) != expected:
+        raise ValueError(f"Expected {expected}/148 generated GLBs, found {len(paths)}")
+    for path in paths:
+        validate(path)
+    print(f"BLACK TIDE PBR GLB VALIDATION PASSED: {len(paths)} models, 4 PBR materials each, all texture files resolved")
+    
+
+if __name__ == "__main__":
+    main()

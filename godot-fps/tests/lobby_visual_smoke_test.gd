@@ -61,6 +61,11 @@ func _run() -> void:
         push_error("3D operator is missing from the lobby")
         quit(1)
         return
+    var weapon_mount := lobby.find_child("LobbyWeaponMount", true, false) as BoneAttachment3D
+    if weapon_mount == null or weapon_mount.bone_name != "right_hand" or lobby.lobby_weapon == null or lobby.lobby_weapon.get_parent() != weapon_mount:
+        push_error("Lobby weapon must be mounted to the operator's animated right-hand bone")
+        quit(1)
+        return
     if absf(wrapf(operator.rotation.y - PI, -PI, PI)) > 0.1:
         push_error("Operator is not facing the lobby camera")
         quit(1)

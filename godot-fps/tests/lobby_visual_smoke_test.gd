@@ -116,6 +116,13 @@ func _run() -> void:
         push_error("Tactical map preview did not switch to the selected location")
         quit(1)
         return
+    location_map_button.pressed.emit()
+    await process_frame
+    if not map_dialog.visible:
+        push_error("Location map button did not open the selected location's tactical map")
+        quit(1)
+        return
+    map_dialog.hide()
     lobby.selected_map_id = "harbor"
     lobby._refresh_map_preview()
     if lobby.battle_hint_label == null:

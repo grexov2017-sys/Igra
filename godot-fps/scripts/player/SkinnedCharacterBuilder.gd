@@ -133,11 +133,11 @@ static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primar
             var p10 := center + Vector3(radius.x*sin(v1)*cos(u0), radius.y*cos(v1), radius.z*sin(v1)*sin(u0))
             var p11 := center + Vector3(radius.x*sin(v1)*cos(u1), radius.y*cos(v1), radius.z*sin(v1)*sin(u1))
             _vertex(st,p00,center,radius,primary,secondary,blend)
-            _vertex(st,p10,center,radius,primary,secondary,blend)
             _vertex(st,p11,center,radius,primary,secondary,blend)
-            _vertex(st,p00,primary,secondary,blend,material)
-            _vertex(st,p11,primary,secondary,blend,material)
+            _vertex(st,p10,center,radius,primary,secondary,blend)
+            _vertex(st,p00,center,radius,primary,secondary,blend)
             _vertex(st,p01,center,radius,primary,secondary,blend)
+            _vertex(st,p11,center,radius,primary,secondary,blend)
 
 static func _vertex(st: SurfaceTool, p: Vector3, center: Vector3, radius: Vector3, a: int, b: int, blend: float) -> void:
     var normal := Vector3((p.x-center.x)/(radius.x*radius.x),(p.y-center.y)/(radius.y*radius.y),(p.z-center.z)/(radius.z*radius.z)).normalized()

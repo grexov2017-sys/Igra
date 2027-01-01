@@ -179,9 +179,8 @@ func _build() -> void:
     _hold_button(movement_pad, "▼", func(): _set_movement_direction("down", true), func(): _set_movement_direction("down", false))
     _spacer(movement_pad, Vector2(58, 48))
 
-    var fire_button := _floating_button("FIRE", func(): player.fire(), 0.91, 0.82, Vector2(68, 68))
+    var fire_button := _floating_button("FIRE", Callable(), 0.91, 0.82, Vector2(68, 68), false)
     fire_button.name = "FireButton"
-    fire_button.pressed.disconnect(fire_button.pressed.get_connections()[0].callable) if fire_button.pressed.get_connections().size() > 0 else null
     fire_button.button_down.connect(_begin_fire)
     fire_button.button_up.connect(_end_fire)
     fire_button.add_theme_font_size_override("font_size", 16)
@@ -290,7 +289,7 @@ func _spacer(parent: GridContainer, dimensions: Vector2) -> void:
     spacer.custom_minimum_size = dimensions
     parent.add_child(spacer)
 
-func _floating_button(caption: String, action: Callable, anchor_x: float, anchor_y: float, dimensions: Vector2) -> Button:
+func _floating_button(caption: String, action: Callable, anchor_x: float, anchor_y: float, dimensions: Vector2, connect_pressed := true) -> Button:
     var button := Button.new()
     button.text = caption
     button.anchor_left = anchor_x
@@ -305,7 +304,8 @@ func _floating_button(caption: String, action: Callable, anchor_x: float, anchor
     button.expand_icon = true
     button.add_theme_constant_override("icon_max_width", 28)
     _style_button(button)
-    button.pressed.connect(action)
+    if connect_pressed:
+        button.pressed.connect(action)
     add_child(button)
     return button
 

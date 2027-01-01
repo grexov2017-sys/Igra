@@ -71,6 +71,12 @@ def validate(path: Path) -> None:
         else:
             required_parts = {"Receiver_SidePlate_L", "Receiver_SidePlate_R", "Receiver_T25_L_00", "EjectionPort_Recess", "FireSelector_Lever", "Grip_Checkering_L"}
         missing = sorted(required_parts - node_names)
+        # Grip checkering is deliberately emitted as separate left/right tactile ribs,
+        # not as a single coarse node. Validate the actual generated rib family.
+        if "Grip_Checkering_L" in missing and any(name.startswith("Grip_Checkering_L_") for name in node_names):
+            missing.remove("Grip_Checkering_L")
+        if "Grip_Checkering_R" in missing and any(name.startswith("Grip_Checkering_R_") for name in node_names):
+            missing.remove("Grip_Checkering_R")
         if missing:
             raise ValueError(f"{path}: missing authored weapon construction details: {missing}")
 

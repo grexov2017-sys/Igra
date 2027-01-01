@@ -168,6 +168,56 @@ def weapon_asset(wid,category,index):
         g.add_empty(node)
     g.build(OUT / (wid + ".glb"))
 
+def prototype_asset(wid, archetype):
+    """Build three original high-detail BLACK TIDE experimental weapon prototypes."""
+    seed = int.from_bytes(hashlib.sha256(wid.encode()).digest()[:4], "little")
+    g = GLB(seed)
+    if archetype == "rail":
+        # TRITON — long magnetic accelerator with insulated twin rails.
+        g.add_box("Triton_MainReceiver", (0, 0, -.18), (.34, .30, .76), 0, .035)
+        g.add_box("Triton_UpperSpine", (0, .19, -.22), (.16, .12, 1.10), 2)
+        g.add_box("Triton_LeftRail", (-.14, .12, -.77), (.055, .10, 1.12), 0)
+        g.add_box("Triton_RightRail", (.14, .12, -.77), (.055, .10, 1.12), 0)
+        for i in range(7):
+            z = -.30 - i * .145
+            g.add_cylinder("Triton_InductionCoil_%02d" % i, (0, .22, z), .105, .045, 3 if i % 3 == 0 else 2, 28)
+        g.add_box("Triton_CapacitorPack", (0, -.20, -.04), (.28, .22, .38), 1)
+        g.add_box("Triton_ChargeGlass", (.18, -.07, -.03), (.012, .12, .23), 3)
+        g.add_cylinder("Triton_MuzzleCrown", (0, .12, -1.34), .16, .11, 3, 32)
+        g.add_box("Triton_BipodHinge", (0, -.27, -.55), (.22, .08, .20), 0)
+        g.add_empty("FX_TritonMuzzle"); g.add_empty("FX_TritonCharge"); g.add_empty("FX_TritonImpact")
+    elif archetype == "stealth":
+        # WRAITH — suppressed compact carbine with shrouded emitter and side battery.
+        g.add_box("Wraith_Receiver", (0, 0, -.12), (.30, .26, .72), 1, .035)
+        g.add_box("Wraith_UpperShroud", (0, .16, -.46), (.22, .13, .82), 0)
+        g.add_cylinder("Wraith_IntegralSuppressor", (0, .04, -1.00), .105, .52, 1, 32)
+        for i in range(5):
+            g.add_cylinder("Wraith_SuppressorPort_%02d" % i, (0, .04, -.80-i*.075), .112, .018, 2, 32)
+        g.add_box("Wraith_SideBattery", (.20, -.02, -.18), (.13, .20, .34), 2)
+        g.add_box("Wraith_StatusStrip", (.272, .02, -.17), (.012, .055, .24), 3)
+        g.add_box("Wraith_Grip", (0, -.28, .04), (.16, .31, .19), 1)
+        g.add_cylinder("Wraith_EmitterLens", (0, .06, -1.29), .075, .035, 2, 28)
+        g.add_empty("FX_WraithMuzzle"); g.add_empty("FX_WraithCloak"); g.add_empty("FX_WraithImpact")
+    elif archetype == "rotary":
+        # TEMPEST — rotary shock cannon with exposed induction drum and cooling cage.
+        g.add_box("Tempest_MainBody", (0, 0, -.08), (.40, .34, .58), 0, .035)
+        g.add_cylinder("Tempest_RotorHub", (0, .02, -.57), .17, .24, 2, 32)
+        for i in range(6):
+            a = math.tau * i / 6
+            x, y = math.cos(a) * .19, .02 + math.sin(a) * .19
+            g.add_cylinder("Tempest_EmitterBarrel_%02d" % i, (x, y, -1.03), .065, .92, 0, 20)
+            g.add_cylinder("Tempest_InductionRing_%02d" % i, (x, y, -.70), .078, .035, 3, 20)
+        g.add_cylinder("Tempest_FrontShroud", (0, .02, -1.48), .29, .16, 1, 36)
+        g.add_box("Tempest_CoolantTank", (.27, -.08, -.12), (.18, .24, .38), 2)
+        g.add_box("Tempest_HeatSink", (-.25, .02, -.18), (.12, .28, .42), 0)
+        g.add_empty("FX_TempestMuzzle"); g.add_empty("FX_TempestArc"); g.add_empty("FX_TempestImpact")
+    else:
+        raise ValueError("Unknown prototype archetype: " + archetype)
+    for node in ("bolt", "magazine", "trigger", "charm_anchor"):
+        g.add_empty(node)
+    g.build(OUT / (wid + ".glb"))
+
+
 def attachment_asset(kind,name,index):
     g=GLB(int.from_bytes(hashlib.sha256((kind+name).encode()).digest()[:4], "little"))
     if kind=="optic":
@@ -199,10 +249,14 @@ def main():
         for i,wid in enumerate(ids,1):
             weapon_asset(wid,cat,i)
             total+=1
+    prototypes = {"BT-XR01": "rail", "BT-XR02": "stealth", "BT-XR03": "rotary"}
+    for wid, archetype in prototypes.items():
+        prototype_asset(wid, archetype)
+        total += 1
     for kind,names in ATTACHMENTS.items():
         for i,name in enumerate(names):
             attachment_asset(kind,name,i);total+=1
-    manifest={"generator":"BLACK TIDE WeaponForge GLB","format":"glTF 2.0 binary","weapons":sum(map(len,WEAPONS.values())),"attachments":sum(map(len,ATTACHMENTS.values())),"total":total,"weapon_ids":[x for v in WEAPONS.values() for x in v],"attachment_ids":[k+"_"+n for k,v in ATTACHMENTS.items() for n in v]}
+    manifest={"generator":"BLACK TIDE WeaponForge GLB","format":"glTF 2.0 binary","weapons":sum(map(len,WEAPONS.values())),"attachments":sum(map(len,ATTACHMENTS.values())),"prototypes":3,"total":total,"weapon_ids":[x for v in WEAPONS.values() for x in v],"attachment_ids":[k+"_"+n for k,v in ATTACHMENTS.items() for n in v]}
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
-    print("BLACK TIDE GLB GENERATION PASSED: %d models (%d weapons, %d attachments)"%(total,manifest["weapons"],manifest["attachments"]))
+    print("BLACK TIDE GLB GENERATION PASSED: %d models (%d weapons, %d attachments, %d prototypes)"%(total,manifest["weapons"],manifest["attachments"],manifest["prototypes"]))
 if __name__=="__main__":main()

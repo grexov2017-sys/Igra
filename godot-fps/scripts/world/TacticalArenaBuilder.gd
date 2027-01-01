@@ -335,6 +335,25 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool)
     mat.albedo_color = color
     mat.roughness = 0.78
     mat.metallic = 0.12
+    var surface_role := label.to_lower()
+    # Distinct PBR response for coated steel, glass, concrete, rubberized cover and wayfinding.
+    if surface_role.contains("glass") or surface_role.contains("window") or surface_role.contains("glazing"):
+        mat.roughness = 0.16
+        mat.metallic = 0.34
+        mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        mat.albedo_color.a = 0.72
+    elif surface_role.contains("rail") or surface_role.contains("pipe") or surface_role.contains("crane") or surface_role.contains("track"):
+        mat.roughness = 0.32
+        mat.metallic = 0.82
+    elif surface_role.contains("sandbag") or surface_role.contains("cover") or surface_role.contains("ground") or surface_role.contains("road"):
+        mat.roughness = 0.94
+        mat.metallic = 0.02
+    elif surface_role.contains("mark") or surface_role.contains("beacon") or surface_role.contains("shield"):
+        mat.roughness = 0.38
+        mat.metallic = 0.28
+        mat.emission_enabled = true
+        mat.emission = color
+        mat.emission_energy_multiplier = 0.22
     mat.uv1_triplanar = true
     mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
     if node is MeshInstance3D:

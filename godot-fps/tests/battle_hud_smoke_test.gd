@@ -93,7 +93,7 @@ func _run() -> void:
     for player_id in ["alpha", "bravo", "charlie", "delta"]:
         manager.record_player_elimination(player_id, "blue", "rifle", player_id == "delta")
     var kill_feed := hud.find_child("KillFeed", true, false) as Label
-    if kill_feed == null or not kill_feed.text.contains("delta") or kill_feed.text.contains("alpha"):
+    if kill_feed == null or not kill_feed.text.contains("DELTA") or kill_feed.text.contains("ALPHA"):
         push_error("Combat kill feed must retain exactly the three latest eliminations")
         quit(1)
         return

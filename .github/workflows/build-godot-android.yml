@@ -84,8 +84,17 @@ jobs:
                   assert len(doc.get("images", [])) >= 12, f"{path}: expected baked PBR image maps"
                   textures = doc.get("textures", [])
                   images = doc.get("images", [])
+                  bin_length, bin_kind = struct.unpack_from("<I4s", raw, 20 + length)
+                  assert bin_kind == b"BIN\\x00", f"{path}: missing binary image chunk"
+                  bin_start = 20 + length + 8
                   for image in images:
                       assert "bufferView" in image or "uri" in image, f"{path}: image has no embedded or external source"
+                      if "bufferView" in image:
+                          view = doc["bufferViews"][image["bufferView"]]
+                          image_bytes = raw[bin_start + view.get("byteOffset", 0):bin_start + view.get("byteOffset", 0) + view["byteLength"]]
+                          assert image_bytes[:8] == bytes((137, 80, 78, 71, 13, 10, 26, 10)), f"{path}: invalid embedded PNG"
+                          width, height = struct.unpack_from(">II", image_bytes, 16)
+                          assert (width, height) == (512, 512), f"{path}: expected 512x512 PBR maps, got {width}x{height}"
                   for texture in textures:
                       assert 0 <= texture.get("source", -1) < len(images), f"{path}: invalid texture source"
                   for material in doc["materials"]:

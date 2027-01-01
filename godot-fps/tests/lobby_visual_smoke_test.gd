@@ -31,13 +31,13 @@ func _run() -> void:
         return
 
     var face_key := lobby.find_child("OperatorFaceKeyLight", true, false) as OmniLight3D
-    var world_environment := lobby.find_child("WorldEnvironment", true, false) as WorldEnvironment
+    var lobby_environment: Environment = viewport.world_3d.environment
     if face_key == null or face_key.light_energy <= 0.0:
         push_error("Warm operator face key light is missing")
         quit(1)
         return
-    if world_environment == null or world_environment.environment.tonemap_mode != Environment.TONE_MAPPER_ACES:
-        push_error("Cinematic lobby must use ACES tone mapping")
+    if lobby_environment == null or lobby_environment.tonemap_mode != Environment.TONE_MAPPER_ACES:
+        push_error("Cinematic lobby must use ACES tone mapping on its SubViewport World3D")
         quit(1)
         return
 

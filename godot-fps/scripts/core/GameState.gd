@@ -53,6 +53,15 @@ func add_match_rewards(_base_credits: int, base_xp: int, _credit_mult: float, xp
     contracts["matches"] = int(contracts.get("matches",0))+1
     progression_changed.emit()
     save_profile()
+func set_equipped_loadout(loadout: Dictionary) -> void:
+    for slot in ["weapon","mask","glove","outfit","vest"]:
+        var item_id := str(loadout.get(slot,"")).strip_edges()
+        if not item_id.is_empty():
+            equipped_loadout[slot] = item_id
+    equipped_weapon_id = str(equipped_loadout.get("weapon",equipped_weapon_id))
+    save_profile()
+    inventory_changed.emit()
+
 func set_equipped_item(slot: String, item_id: String) -> void:
     if slot.is_empty() or item_id.is_empty():
         return

@@ -24,25 +24,18 @@ def material(name, color, rough=0.55, metallic=0.0, sss=0.0):
     if "Subsurface Radius" in p.inputs: p.inputs["Subsurface Radius"].default_value=(1.0,0.42,0.22)
     return m
 
-def apply_skin_pbr(mat, tint):
+def apply_skin_pbr(mat, code):
     root = Path(__file__).resolve().parents[1] / "assets" / "models" / "generated" / "characters" / "textures"
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
     bsdf = nodes.get("Principled BSDF")
-    for filename, socket in [("skin_pore_albedo_2k.png", "Base Color"), ("skin_roughness_2k.png", "Roughness")]:
+    albedo_filename = "skin_" + code.lower() + "_albedo_2k.png"
+    for filename, socket in [(albedo_filename, "Base Color"), ("skin_roughness_2k.png", "Roughness")]:
         image = bpy.data.images.load(str(root / filename), check_existing=True)
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = image
         tex.label = filename
-        if socket == "Base Color":
-            multiply = nodes.new("ShaderNodeMixRGB")
-            multiply.blend_type = "MULTIPLY"
-            multiply.inputs[0].default_value = 1.0
-            multiply.inputs[2].default_value = tint
-            links.new(tex.outputs["Color"], multiply.inputs[1])
-            links.new(multiply.outputs["Color"], bsdf.inputs[socket])
-        else:
-            links.new(tex.outputs["Color"], bsdf.inputs[socket])
+        links.new(tex.outputs["Color"], bsdf.inputs[socket])
     normal_image = bpy.data.images.load(str(root / "skin_pore_normal_2k.png"), check_existing=True)
     normal_image.colorspace_settings.name = "Non-Color"
     tex = nodes.new("ShaderNodeTexImage")
@@ -72,7 +65,7 @@ def bevel_cube(name, loc, scale, mat, bevel=0.04):
 def build(code, display, iris_color, skin_color, hair_style, beard):
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     skin=material(code+"_Skin_Pores",skin_color,0.48,0.0,0.22)
-    apply_skin_pbr(skin, skin_color)
+    apply_skin_pbr(skin, code)
     lip=material(code+"_Lips",(0.32,0.12,0.10,1),0.38,0,0.18)
     dark=material(code+"_Cavities",(0.045,0.025,0.022,1),0.8)
     hair=material(code+"_Hair",(0.035,0.028,0.024,1),0.72)

@@ -79,7 +79,7 @@ func _run() -> void:
         for finger_name in ["left_index_1", "left_index_2", "left_index_3", "right_thumb_1", "right_pinky_3"]:
             var finger_bone := skeleton.find_bone(finger_name)
             _check(finger_bone >= 0, "Operator glove rig is missing articulated finger bone: " + finger_name)
-            var parts := finger_name.split("_")
+            var parts: PackedStringArray = finger_name.split("_")
             var finger_attachment_name := "Glove_%s_%s_Phalanx_%sAttachment" % [parts[0], parts[1], parts[2]]
             var finger_attachment := skeleton.find_child(finger_attachment_name, true, false) as BoneAttachment3D
             _check(finger_attachment != null, "Operator glove is missing a weighted phalanx attachment: " + finger_name)

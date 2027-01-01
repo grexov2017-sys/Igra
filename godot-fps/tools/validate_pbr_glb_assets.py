@@ -39,7 +39,7 @@ def texture_source(doc: dict, texture_index: int, path: Path, label: str) -> Non
     if not image_path.is_file():
         raise ValueError(f"{path}: missing {label} image {uri}")
     raw = image_path.read_bytes()
-    if raw[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or len(raw) < 24:
+    if raw[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)) or len(raw) < 24:
         raise ValueError(f"{path}: invalid PNG {uri}")
     width, height = struct.unpack_from(">II", raw, 16)
     if (width, height) != (512, 512):

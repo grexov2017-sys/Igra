@@ -69,7 +69,7 @@ class GLB:
         half=[max(0.0005,float(v)*.5) for v in size]
         radius=min(min(half)*.22, .018 if bevel is None else max(0.0,float(bevel)))
         cx,cy,cz=center
-        if radius < 0.0001:
+        if bevel is None and radius < 0.0001:
             radius=min(half)*.015
         steps=4
         faces=[

@@ -1,0 +1,61 @@
+extends SceneTree
+
+const Builder = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
+const REQUIRED_SHAPES := ["Blink_L","Blink_R","Brow_Frown","Brow_Raise","Eye_Squint","Mouth_Open","Jaw_Drop","Viseme_A","Viseme_O","Viseme_E","Snarl_Combat","Smirk_Lobby"]
+var failures := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _check(ok: bool, message: String) -> void:
+    if not ok:
+        failures += 1
+        push_error("BLACK TIDE FACIAL CHARACTER CHECK FAILED: " + message)
+
+func _run() -> void:
+    for archetype in range(4):
+        var operator := Builder.build(archetype)
+        root.add_child(operator)
+        await process_frame
+        var name := str(operator.get_meta("archetype", ""))
+        _check(not bool(operator.get_meta("facial_asset_missing", true)), name + " must load its authored Blender face")
+        _check(int(operator.get_meta("facial_blend_shapes", 0)) == 12, name + " must declare all twelve facial morph targets")
+        var face := operator.find_child("AuthoredFacialAnatomy_*", true, false)
+        if face == null:
+            var children := operator.find_children("AuthoredFacialAnatomy_*", "Node3D", true, false)
+            if not children.is_empty(): face = children[0]
+        _check(face != null, name + " facial GLB instance must be attached to the head bone")
+        var controller := operator.find_child("FacialExpressionController", true, false)
+        _check(controller != null and controller.has_method("set_expression") and controller.has_method("set_viseme"), name + " must have live facial controller")
+        var found: Dictionary = {}
+        var eye_count := 0
+        if face != null:
+            var meshes: Array[Node] = []
+            _collect_meshes(face, meshes)
+            for item in meshes:
+                var mesh_instance := item as MeshInstance3D
+                if mesh_instance.mesh != null:
+                    for shape_index in range(mesh_instance.mesh.get_blend_shape_count()):
+                        found[mesh_instance.mesh.get_blend_shape_name(shape_index)] = true
+                if str(mesh_instance.name).begins_with("EyeWhite_"):
+                    eye_count += 1
+            for shape_name in REQUIRED_SHAPES:
+                _check(found.has(shape_name), name + " missing facial morph target " + shape_name)
+        _check(eye_count >= 2, name + " must include separate layered eye whites")
+        if controller != null:
+            controller.call("set_expression", "Brow_Frown", 0.6)
+            controller.call("set_viseme", "Viseme_A", 0.7)
+            controller.call("set_combat_state", true, true, false)
+            await process_frame
+        operator.queue_free()
+    if failures > 0:
+        quit(1)
+        return
+    print("BLACK TIDE FOUR AAA FACIAL RIG TESTS PASSED: 4 operators, 12 blend shapes each, eye layers and live expression controller")
+    quit(0)
+
+func _collect_meshes(node: Node, output: Array[Node]) -> void:
+    if node is MeshInstance3D:
+        output.append(node)
+    for child in node.get_children():
+        _collect_meshes(child, output)

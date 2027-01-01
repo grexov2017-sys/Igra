@@ -31,7 +31,7 @@ func _run() -> void:
     var fallback_buildings := 0
     var fallback_roads := 0
     for child in fallback.get_children():
-        if child.name == "ApartmentBlock" and child is StaticBody3D:
+        if str(child.name).begins_with("ApartmentBlock") and child is StaticBody3D:
             fallback_buildings += 1
         if str(child.name).begins_with("Balt") or str(child.name).begins_with("Siren") or str(child.name).begins_with("Truz"):
             fallback_roads += 1

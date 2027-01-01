@@ -74,6 +74,8 @@ static func _style_button(button: Button) -> void:
     var pressed := normal.duplicate() as StyleBoxFlat
     pressed.bg_color = Color(0.12,0.16,0.18,0.98)
     pressed.border_color = AMBER
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width", 28)
     button.add_theme_stylebox_override("normal",normal)
     button.add_theme_stylebox_override("hover",hover)
     button.add_theme_stylebox_override("pressed",pressed)

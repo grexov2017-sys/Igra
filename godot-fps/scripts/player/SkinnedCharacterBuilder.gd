@@ -64,6 +64,19 @@ static func build(style_index: int = 0) -> Node3D:
     _ellipsoid(armor_tool, Vector3(0,1.35,-0.025), Vector3(0.31,0.23,0.19), 3, 2, 0.18)
     _ellipsoid(skin_tool, Vector3(0,1.68,0), Vector3(0.105,0.16,0.11), 4, 3, 0.18)
     _ellipsoid(skin_tool, Vector3(0,1.86,0), Vector3(0.15,0.19,0.14), 5, 4, 0.2)
+    # Secondary facial anatomy volumes: jaw, cheek planes, brow and ears.
+    _ellipsoid(skin_tool, Vector3(0,1.755,-0.052), Vector3(0.112,0.105,0.105), 5, 4, 0.28)
+    for side in [-1.0, 1.0]:
+        _ellipsoid(skin_tool, Vector3(side*0.095,1.865,-0.035), Vector3(0.058,0.085,0.082), 5, 4, 0.22)
+        _ellipsoid(skin_tool, Vector3(side*0.142,1.855,0.005), Vector3(0.028,0.052,0.038), 5, 4, 0.2)
+        _ellipsoid(skin_tool, Vector3(side*0.061,1.91,-0.105), Vector3(0.052,0.035,0.032), 5, 4, 0.18)
+        _ellipsoid(skin_tool, Vector3(side*0.038,1.79,-0.112), Vector3(0.045,0.035,0.035), 5, 4, 0.18)
+    _ellipsoid(skin_tool, Vector3(0,1.835,-0.125), Vector3(0.028,0.045,0.045), 5, 4, 0.15)
+    _ellipsoid(skin_tool, Vector3(0,1.795,-0.132), Vector3(0.045,0.018,0.025), 5, 4, 0.18)
+    # Clavicle and neck tendon transitions improve the exposed anatomy silhouette.
+    for side in [-1.0, 1.0]:
+        _ellipsoid(skin_tool, Vector3(side*0.105,1.69,0.005), Vector3(0.105,0.035,0.045), 4, 3, 0.24)
+        _ellipsoid(skin_tool, Vector3(side*0.035,1.72,-0.045), Vector3(0.026,0.075,0.03), 4, 3, 0.2)
     for side in [-1.0, 1.0]:
         var left: bool = side < 0.0
         var upper := 6 if left else 9

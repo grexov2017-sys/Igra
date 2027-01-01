@@ -83,6 +83,9 @@ jobs:
           strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "EjectionPort_Cover"
           strings godot-fps/assets/models/generated/BT-AR01.glb | grep -q "FireSelector_Lever"
           strings godot-fps/assets/models/generated/BT-SR12.glb | grep -q "Grip_TexturePanel"
+          strings godot-fps/assets/models/generated/attachments/optic_thermal.glb | grep -q "Optic_RetainingRing"
+          strings godot-fps/assets/models/generated/attachments/muzzle_monolithic_suppressor.glb | grep -q "Muzzle_LockRing"
+          strings godot-fps/assets/models/generated/attachments/magazine_extended_45_60.glb | grep -q "Magazine_WitnessMark"
           python3 godot-fps/tools/generate_pbr_textures.py
           test -s godot-fps/assets/models/generated/textures/manifest.json
           test "$(find godot-fps/assets/models/generated/textures -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 16

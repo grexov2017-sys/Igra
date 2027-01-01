@@ -107,6 +107,10 @@ func _run() -> void:
             push_error("Factory runtime LOD1 scene was not instantiated")
             quit(1)
             return
+        if _find_named_node(authored_interior, "Wall_Service_Panel_Frame") == null or _find_named_node(authored_interior, "Fire_Suppression_Cylinder") == null or _find_named_node(authored_interior, "Bay_Identification_Plate") == null:
+            push_error("Factory authored interior is missing the new service-wall and safety dressing")
+            quit(1)
+            return
         if _count_collision_bodies(factory) < 1 or _count_valid_collision_shapes(factory) < 1:
             push_error("Factory collision GLB did not produce valid runtime StaticBody3D collision shapes")
             quit(1)

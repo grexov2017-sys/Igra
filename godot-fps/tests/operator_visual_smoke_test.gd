@@ -92,6 +92,10 @@ func _run() -> void:
     root.add_child(weapon)
     var artistic_weapon := ArtisticWeapons.build(weapon_data)
     root.add_child(artistic_weapon)
+    var authored_weapon_path := "res://assets/models/generated/BT-AR01.glb"
+    _check(ResourceLoader.exists(authored_weapon_path), "Generated hero weapon GLB must exist before visual tests")
+    _check(bool(artistic_weapon.get_meta("authored_pbr", false)), "Weapon preview must load the original generated PBR GLB, not only the primitive fallback")
+    _check(str(artistic_weapon.get_meta("authored_glb", "")) == authored_weapon_path, "Weapon preview must expose the exact authored GLB source")
     var laser_beam := artistic_weapon.find_child("LaserSightBeam", true, false) as MeshInstance3D
     _check(laser_beam == null or not laser_beam.visible, "Laser sight beam must stay hidden unless the attachment is equipped")
     _check(artistic_weapon.find_child("WeaponCharm3D", true, false) == null, "Unequipped weapon must not spawn decorative charms")

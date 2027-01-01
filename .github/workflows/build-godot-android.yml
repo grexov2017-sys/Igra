@@ -337,6 +337,16 @@ jobs:
           fi
           grep -q "BLACK TIDE BOOT: MAIN_SCENE_LOADED" "$RUNNER_TEMP/godot-startup-smoke.log"
           grep -q "BLACK TIDE MAIN READY" "$RUNNER_TEMP/godot-startup-smoke.log"
+      - name: Run automated full UI button and tab click regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/ui_full_click_regression_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-ui-full-click-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-ui-full-click-test.log"; then
+            echo "BLACK TIDE full UI click regression reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE FULL UI CLICK REGRESSION PASSED" "$RUNNER_TEMP/godot-ui-full-click-test.log"
       - name: Run cinematic lobby visual structure regression test
         shell: bash
         run: |

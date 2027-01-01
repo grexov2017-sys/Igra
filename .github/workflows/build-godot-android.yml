@@ -82,11 +82,16 @@ jobs:
               assert sum(1 for node in doc["nodes"] if "mesh" in node) >= minimum_meshes, f"{path}: insufficient mesh geometry"
               if path.name == "black_tide_industrial_interior.glb":
                   assert len(doc.get("images", [])) >= 12, f"{path}: expected baked PBR image maps"
+                  textures = doc.get("textures", [])
+                  images = doc.get("images", [])
+                  for image in images:
+                      assert "bufferView" in image or "uri" in image, f"{path}: image has no embedded or external source"
+                  for texture in textures:
+                      assert 0 <= texture.get("source", -1) < len(images), f"{path}: invalid texture source"
                   for material in doc["materials"]:
                       pbr = material.get("pbrMetallicRoughness", {})
-                      assert "baseColorTexture" in pbr, f"{path}: missing albedo texture"
-                      assert "metallicRoughnessTexture" in pbr, f"{path}: missing packed metallic/roughness texture"
-                      assert "normalTexture" in material, f"{path}: missing normal texture"
+                      for slot in (pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"), material.get("normalTexture")):
+                          assert slot and 0 <= slot.get("index", -1) < len(textures), f"{path}: broken PBR texture slot"
               print(f"Validated {path.name}: {len(doc['nodes'])} nodes, {len(doc['materials'])} materials, {len(doc.get('images', []))} images")
           PY
       - name: Download original and CC0 assets

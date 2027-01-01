@@ -19,6 +19,21 @@ func _run() -> void:
     player.name = "Player"
     game_root.add_child(player)
 
+    var first_person_rig := Node3D.new()
+    var rig_mesh := MeshInstance3D.new()
+    rig_mesh.mesh = BoxMesh.new()
+    first_person_rig.add_child(rig_mesh)
+    player.add_child(first_person_rig)
+    player.isolate_first_person_viewmodel(first_person_rig)
+    if player.camera.cull_mask != 1 or rig_mesh.layers != 2:
+        push_error("Local third-person operator must be excluded from FPS camera while remaining on remote render layer")
+        quit(1)
+        return
+    if player.weapon.get_parent() != player.camera:
+        push_error("First-person weapon viewmodel must remain attached to the active camera")
+        quit(1)
+        return
+
     var manager := MatchScript.new()
     manager.name = "GameManager"
     game_root.add_child(manager)

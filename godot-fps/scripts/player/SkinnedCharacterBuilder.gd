@@ -78,7 +78,15 @@ static func build(style_index: int = 0) -> Node3D:
     root.set_meta("bone_count", skeleton.get_bone_count())
     return root
 
-static func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float, material: Material) -> void:
+
+static func _attach_gear(skeleton: Skeleton3D, bone_name: String, mesh_node: MeshInstance3D, local_position: Vector3) -> void:
+    var attachment := BoneAttachment3D.new()
+    attachment.name = mesh_node.name + "Attachment"
+    attachment.bone_name = bone_name
+    skeleton.add_child(attachment)
+    mesh_node.position = local_position
+    attachment.add_child(mesh_node)
+\nstatic func _ellipsoid(st: SurfaceTool, center: Vector3, radius: Vector3, primary: int, secondary: int, blend: float, material: Material) -> void:
     var rings := 10
     var segments := 16
     for ring in range(rings):
@@ -143,3 +151,55 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
     var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), ArtDirection.shader_material(accent,0.55,0.32), 0.004)
     stripe.position = Vector3(0,-0.01,-0.21)
     chest_anchor.add_child(stripe)
+
+    var webbing := MeshGen.material_for("skin_webbing",Color("#101b20"),0.16,0.86)
+    var polymer := MeshGen.material_for("skin_hard_polymer",Color("#080f14"),0.42,0.44)
+    var fabric_edge := MeshGen.material_for("skin_fabric_edge",Color("#344039"),0.05,0.92)
+    var steel := MeshGen.material_for("skin_operator_steel",Color("#303c43"),0.88,0.28)
+    # Front carrier: individually modelled magazine pouches, buckles and radio.
+    for index in range(4):
+        var pouch := MeshGen.beveled_block(Vector3(0.095,0.13,0.075),polymer,0.014)
+        pouch.name = "MagazinePouch_%02d" % index
+        pouch.position = Vector3(-0.17+float(index)*0.113,-0.29,-0.205)
+        chest_anchor.add_child(pouch)
+        var flap := MeshGen.beveled_block(Vector3(0.083,0.032,0.012),fabric_edge,0.005)
+        flap.position = pouch.position + Vector3(0,0.061,-0.043)
+        chest_anchor.add_child(flap)
+        var buckle := MeshGen.beveled_block(Vector3(0.024,0.018,0.012),steel,0.003)
+        buckle.position = pouch.position + Vector3(0,0.065,-0.052)
+        chest_anchor.add_child(buckle)
+    var radio := MeshGen.beveled_block(Vector3(0.09,0.18,0.065),polymer,0.012)
+    radio.name = "ShoulderRadio"
+    radio.position = Vector3(-0.28,-0.06,-0.08)
+    chest_anchor.add_child(radio)
+    var antenna := MeshGen.beveled_block(Vector3(0.012,0.16,0.012),steel,0.003)
+    antenna.position = Vector3(-0.29,0.12,-0.08)
+    chest_anchor.add_child(antenna)
+    var utility_backpack := MeshGen.beveled_block(Vector3(0.38,0.52,0.19),fabric_edge,0.045)
+    utility_backpack.name = "FieldBackpack"
+    utility_backpack.position = Vector3(0,-0.12,0.17)
+    chest_anchor.add_child(utility_backpack)
+    for side in [-1.0,1.0]:
+        var harness := MeshGen.beveled_block(Vector3(0.055,0.38,0.025),webbing,0.01)
+        harness.position = Vector3(side*0.19,-0.08,-0.17)
+        harness.rotation.z = side*deg_to_rad(-8)
+        chest_anchor.add_child(harness)
+        var shoulder := MeshGen.beveled_block(Vector3(0.22,0.17,0.24),polymer,0.035)
+        shoulder.name = "BallisticShoulder_%s" % str(side)
+        _attach_gear(skeleton,"left_upper_arm" if side < 0 else "right_upper_arm",shoulder,Vector3(side*0.01,0.13,-0.005))
+        var elbow := MeshGen.beveled_block(Vector3(0.15,0.14,0.17),polymer,0.025)
+        _attach_gear(skeleton,"left_forearm" if side < 0 else "right_forearm",elbow,Vector3(0,-0.12,-0.01))
+        var knee := MeshGen.beveled_block(Vector3(0.19,0.18,0.09),polymer,0.03)
+        knee.name = "ArticulatedKneePad"
+        _attach_gear(skeleton,"left_shin" if side < 0 else "right_shin",knee,Vector3(0,0.14,-0.085))
+        var boot_guard := MeshGen.beveled_block(Vector3(0.17,0.07,0.23),steel,0.018)
+        _attach_gear(skeleton,"left_boot" if side < 0 else "right_boot",boot_guard,Vector3(0,0.015,-0.02))
+        var thigh_pouch := MeshGen.beveled_block(Vector3(0.13,0.18,0.075),fabric_edge,0.018)
+        _attach_gear(skeleton,"left_thigh" if side < 0 else "right_thigh",thigh_pouch,Vector3(0.07,-0.02,-0.095))
+        var headset := MeshGen.beveled_block(Vector3(0.075,0.11,0.12),polymer,0.018)
+        _attach_gear(skeleton,"head","CommsEarCup_%s" % str(side),headset,Vector3(side*0.15,-0.015,0.005))
+    var belt_buckle := MeshGen.beveled_block(Vector3(0.12,0.065,0.035),steel,0.01)
+    _attach_gear(skeleton,"pelvis","BeltBuckle",belt_buckle,Vector3(0,-0.02,-0.17))
+    for side in [-1.0,1.0]:
+        var belt_cell := MeshGen.beveled_block(Vector3(0.12,0.13,0.1),polymer,0.015)
+        _attach_gear(skeleton,"pelvis","UtilityCell_%s" % str(side),belt_cell,Vector3(side*0.28,0.08,-0.02))

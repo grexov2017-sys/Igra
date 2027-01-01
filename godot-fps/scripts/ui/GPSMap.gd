@@ -117,10 +117,12 @@ func _draw() -> void:
             var x=size.x*float(i+1)/6.0
             draw_line(Vector2(x,0),Vector2(x,size.y),Color(0.18,0.28,0.27),1)
             draw_line(Vector2(0,x),Vector2(size.x,x),Color(0.18,0.28,0.27),1)
-    for street in street_labels:
-        var at: Vector2=_to_screen(street.point)
-        if at.x>8 and at.x<size.x-8 and at.y>16 and at.y<size.y-8:
-            draw_string(ThemeDB.fallback_font,at,str(street.name),HORIZONTAL_ALIGNMENT_CENTER,-1,10,Color(0.86,0.9,0.84))
+    # Dense street labels are only useful on the expanded GPS map.
+    if full_screen:
+        for street in street_labels:
+            var at: Vector2=_to_screen(street.point)
+            if at.x>24 and at.x<size.x-24 and at.y>28 and at.y<size.y-24:
+                draw_string(ThemeDB.fallback_font,at,str(street.name),HORIZONTAL_ALIGNMENT_CENTER,-1,13,Color(0.86,0.9,0.84))
     for address in address_records:
         if address.label==selected_address:
             draw_circle(_to_screen(address.point),6,Color(1.0,0.78,0.16))

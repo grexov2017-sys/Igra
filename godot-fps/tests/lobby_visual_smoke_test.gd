@@ -31,7 +31,12 @@ func _run() -> void:
         return
 
     var face_key := lobby.find_child("OperatorFaceKeyLight", true, false) as OmniLight3D
-    var lobby_environment: Environment = viewport.world_3d.environment
+    var world_environment := viewport.find_child("WorldEnvironment", true, false) as WorldEnvironment
+    if world_environment == null or world_environment.environment == null:
+        push_error("Lobby viewport has no configured WorldEnvironment")
+        quit(1)
+        return
+    var lobby_environment: Environment = world_environment.environment
     if face_key == null or face_key.light_energy <= 0.0:
         push_error("Warm operator face key light is missing")
         quit(1)

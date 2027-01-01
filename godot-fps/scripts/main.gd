@@ -147,9 +147,7 @@ func _ready() -> void:
     operator_model.name="OperatorCustomizer"
     player.add_child(operator_model)
     # Keep the third-person rig available to remote/killcam cameras, but out of the local FPS camera.
-    if is_instance_valid(player.camera):
-        player.camera.cull_mask = 1
-    _set_operator_visual_layer(operator_model)
+    player.isolate_first_person_viewmodel(operator_model)
     player.position=Vector3(0,2,8)
     add_child(player)
     blueprints.attach_stickers(player.weapon)
@@ -442,15 +440,6 @@ func _add_bomb_site(site: String,at: Vector3) -> void:
     label.text="SITE "+site
     label.position=at+Vector3(0,1.2,0)
     add_child(label)
-func _set_operator_visual_layer(operator_root: Node) -> void:
-    var pending: Array[Node] = [operator_root]
-    while not pending.is_empty():
-        var current: Node = pending.pop_back()
-        if current is VisualInstance3D:
-            (current as VisualInstance3D).layers = 2
-        for child in current.get_children():
-            pending.append(child)
-
 func _environment() -> void:
     var world=WorldEnvironment.new()
     var env=Environment.new()

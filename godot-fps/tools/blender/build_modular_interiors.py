@@ -70,7 +70,12 @@ def room_shell(c, prefix, width, depth, height, wall):
     cube(c,prefix+"_Floor",(0,0,0),(width,0.24,depth),CONCRETE,0.08)
     cube(c,prefix+"_Ceiling",(0,height,0),(width,0.22,depth),wall,0.06)
     cube(c,prefix+"_Wall_North",(0,height/2,-depth/2),(width,height,0.22),wall,0.05)
-    cube(c,prefix+"_Wall_South",(0,height/2,depth/2),(width,height,0.22),wall,0.05)
+    # A full-height south-wall doorway keeps each interior physically enterable.
+    cube(c,prefix+"_Wall_South_Left",(-width/4-0.78,height/2,depth/2),(width/2-1.56,height,0.22),wall,0.05)
+    cube(c,prefix+"_Wall_South_Right",(width/4+0.78,height/2,depth/2),(width/2-1.56,height,0.22),wall,0.05)
+    cube(c,prefix+"_Wall_South_Header",(0,height-0.48,depth/2),(3.12,0.96,0.22),wall,0.05)
+    cube(c,prefix+"_Door_Jamb_Left",(-1.56,1.15,depth/2),(0.14,2.3,0.28),ALUMINUM,0.025)
+    cube(c,prefix+"_Door_Jamb_Right",(1.56,1.15,depth/2),(0.14,2.3,0.28),ALUMINUM,0.025)
     cube(c,prefix+"_Wall_West",(-width/2,height/2,0),(0.22,height,depth),wall,0.05)
     cube(c,prefix+"_Wall_East",(width/2,height/2,0),(0.22,height,depth),wall,0.05)
     for x in (-width/2+0.35,width/2-0.35):

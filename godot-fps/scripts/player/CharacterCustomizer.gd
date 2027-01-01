@@ -11,6 +11,7 @@ var model: Node3D
 var render_root: Node3D
 var external_model=false
 var selected_outfit_id := "tactical_default"
+var face_mask_removed := false
 func _ready() -> void:
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     model=loader.instantiate_model_or_fallback("operator") if loader else Node3D.new()
@@ -115,8 +116,6 @@ func apply_costume(outfit_id: String) -> void:
     RigBuilder.apply_costume(skeleton,str(outfit.get("id","holiday_knit")))
     model.set_meta("equipped_costume",str(outfit.get("id","holiday_knit")))
     model.set_meta("equipped_costume_name",str(outfit.get("name","Костюм")))
-
-var face_mask_removed := false
 
 func toggle_face_mask() -> bool:
     if not is_instance_valid(model):

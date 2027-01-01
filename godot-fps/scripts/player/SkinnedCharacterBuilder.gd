@@ -169,6 +169,23 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
     carrier.name = "IntegratedPlateCarrier"
     carrier.position = Vector3(0,-0.21,-0.19)
     chest_anchor.add_child(carrier)
+    # Segmented ceramic strike-face inserts and floating edge rails.
+    var plate_face := MeshGen.material_for("skin_ceramic_strike_face",Color("#26343A"),0.78,0.31)
+    var plate_edge := MeshGen.material_for("skin_plate_edge",Color("#111A20"),0.82,0.39)
+    for plate_index in range(3):
+        var plate_x := -0.145 + float(plate_index) * 0.145
+        var strike_plate := MeshGen.beveled_block(Vector3(0.132,0.245,0.035),plate_face,0.022)
+        strike_plate.name = "SegmentedStrikePlate_%02d" % plate_index
+        strike_plate.position = Vector3(plate_x,-0.205,-0.265)
+        chest_anchor.add_child(strike_plate)
+        var edge_rail := MeshGen.beveled_block(Vector3(0.012,0.225,0.012),plate_edge,0.003)
+        edge_rail.name = "StrikePlateEdgeRail_%02d" % plate_index
+        edge_rail.position = Vector3(plate_x+0.061,-0.205,-0.287)
+        chest_anchor.add_child(edge_rail)
+    var trauma_pad := MeshGen.beveled_block(Vector3(0.115,0.075,0.025),webbing if false else armor,0.012)
+    trauma_pad.name = "LowerCarrierTraumaPad"
+    trauma_pad.position = Vector3(0,-0.405,-0.24)
+    chest_anchor.add_child(trauma_pad)
     for side in [-1.0,1.0]:
         var pouch := MeshGen.beveled_block(Vector3(0.1,0.13,0.08), armor, 0.015)
         pouch.position = Vector3(side*0.25,-0.1,-0.18)

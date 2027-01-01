@@ -30,10 +30,29 @@ class GLB:
     def __init__(self, seed):
         self.rng=random.Random(seed); self.nodes=[]; self.meshes=[]; self.materials=[]
         self.views=[]; self.accessors=[]; self.binary=bytearray()
-        self.materials=[{"name":"BT_BlackenedSteel","pbrMetallicRoughness":{"baseColorFactor":[.20,.27,.31,1],"metallicFactor":.82,"roughnessFactor":.31}},
-                        {"name":"BT_CompositePolymer","pbrMetallicRoughness":{"baseColorFactor":[.055,.085,.11,1],"metallicFactor":.12,"roughnessFactor":.68}},
-                        {"name":"BT_TideCerakote","pbrMetallicRoughness":{"baseColorFactor":[.12,.36,.38,1],"metallicFactor":.55,"roughnessFactor":.29}},
-                        {"name":"BT_AmberMarkings","pbrMetallicRoughness":{"baseColorFactor":[.63,.40,.16,1],"metallicFactor":.48,"roughnessFactor":.35}}]
+        material_specs=[
+            ("BT_BlackenedSteel","blackened_steel",[.20,.27,.31,1],.82,.31),
+            ("BT_CompositePolymer","composite_polymer",[.055,.085,.11,1],.12,.68),
+            ("BT_TideCerakote","tide_cerakote",[.12,.36,.38,1],.55,.29),
+            ("BT_AmberMarkings","amber_markings",[.63,.40,.16,1],.48,.35)]
+        self.images=[]; self.textures=[]; self.samplers=[{"magFilter":9729,"minFilter":9987,"wrapS":10497,"wrapT":10497}]
+        self.materials=[]
+        for material_name,texture_name,color,metallic,roughness in material_specs:
+            base=len(self.images)
+            for suffix in ("albedo","normal","metallic_roughness"):
+                filename=texture_name+"_"+suffix+".png"
+                uri=Path(os.path.relpath(OUT/"textures"/filename,OUT)).as_posix()
+                self.images.append({"name":material_name+"_"+suffix,"uri":uri,"mimeType":"image/png"})
+                self.textures.append({"sampler":0,"source":len(self.images)-1})
+            self.materials.append({
+                "name":material_name,
+                "pbrMetallicRoughness":{
+                    "baseColorFactor":color,"baseColorTexture":{"index":base},
+                    "metallicFactor":metallic,"roughnessFactor":roughness,
+                    "metallicRoughnessTexture":{"index":base+2}},
+                "normalTexture":{"index":base+1,"scale":0.7},
+                "occlusionTexture":{"index":base+2,"strength":0.35}
+            })
     def _accessor(self, data, component, typ, count, target, minv=None, maxv=None):
         while len(self.binary)%4: self.binary.append(0)
         offset=len(self.binary); self.binary.extend(data)
@@ -80,7 +99,7 @@ class GLB:
         i=len(self.nodes); self.nodes.append({"name":name,"translation":list(translation)}); return i
     def build(self,path):
         while len(self.binary)%4:self.binary.append(0)
-        gltf={"asset":{"version":"2.0","generator":"BLACK TIDE WeaponForge 1.0"},"scene":0,"scenes":[{"nodes":list(range(len(self.nodes)))}],"nodes":self.nodes,"meshes":self.meshes,"materials":self.materials,"buffers":[{"byteLength":len(self.binary)}],"bufferViews":self.views,"accessors":self.accessors}
+        gltf={"asset":{"version":"2.0","generator":"BLACK TIDE WeaponForge 1.1 PBR"},"scene":0,"scenes":[{"nodes":list(range(len(self.nodes)))}],"nodes":self.nodes,"meshes":self.meshes,"materials":self.materials,"images":self.images,"textures":self.textures,"samplers":self.samplers,"buffers":[{"byteLength":len(self.binary)}],"bufferViews":self.views,"accessors":self.accessors}
         js=json.dumps(gltf,separators=(",",":"),ensure_ascii=False).encode()
         while len(js)%4: js+=b" "
         binchunk=bytes(self.binary)

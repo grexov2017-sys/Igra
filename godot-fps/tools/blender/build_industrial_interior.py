@@ -356,6 +356,34 @@ def main():
             raise RuntimeError(f"Interior export is missing or unexpectedly small: {destination}")
         print(f"BLACK TIDE INTERIOR {col.name} EXPORTED: {destination} ({destination.stat().st_size} bytes)")
 
+    preview = OUT.with_name("interior-preview.html")
+    preview.write_text("""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACK TIDE — Industrial Interior Preview</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111a;color:#eaf2f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px}h1{color:#e6b96f;letter-spacing:.07em;font-size:clamp(20px,4vw,30px)}
+p{color:#a9bdc7}.viewer{height:min(76vh,780px);min-height:420px;border:1px solid #315064;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29495a,#0b1924 70%)}
+model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:#e4b66b}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button{background:#102a38;color:#eaf2f4;border:1px solid #397887;border-radius:8px;padding:12px 16px;font-weight:650;min-height:44px}
+button[aria-pressed=true]{background:#1b5260;border-color:#5cd5dc}
+small{color:#8da5b2}
+</style></head><body><main><h1>BLACK TIDE / INDUSTRIAL INTERIOR</h1>
+<p>Оригинальный Blender-authored интерьер · image-based PBR · реальные hard-surface детали.</p>
+<div class="controls"><button data-model="black_tide_industrial_interior.glb" aria-pressed="true">LOD 0 · Детали</button><button data-model="black_tide_industrial_interior_lod1.glb" aria-pressed="false">LOD 1 · Дальний план</button><button data-model="black_tide_industrial_interior_collision.glb" aria-pressed="false">Collision proxies</button></div>
+<div class="viewer"><model-viewer id="model" src="black_tide_industrial_interior.glb" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="10deg" shadow-intensity="1.2" shadow-softness=".85" exposure="1.15" environment-image="neutral" tone-mapping="commerce" camera-orbit="35deg 68deg auto"></model-viewer></div>
+<p><small>Управление: вращение и масштабирование мышью или касанием. LOD0/LOD1 и collision доступны как отдельные GLB.</small></p>
+</main><script>
+const model=document.querySelector("#model");
+document.querySelectorAll("button[data-model]").forEach(button=>button.addEventListener("click",()=>{
+model.src=button.dataset.model;
+document.querySelectorAll("button[data-model]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+}));
+</script></body></html>""", encoding="utf-8")
+    print(f"BLACK TIDE INTERIOR PREVIEW GENERATED: {preview}")
+
 
 if __name__ == "__main__":
     main()

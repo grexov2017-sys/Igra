@@ -122,18 +122,19 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     sub=head.modifiers.new("Sculpture smoothing","SUBSURF"); sub.levels=2; sub.render_levels=2
     # Brow ridges, nose bridge/tip, cheek pads, jaw/chin, ears and neck tendons.
     for side in (-1,1):
-        uv_sphere(code+"_Brow_"+str(side),(side*.058,-.105,.151),(.060,.026,.023),skin,32,16)
-        uv_sphere(code+"_Cheek_"+str(side),(side*.095,-.080,-.005),(.058,.045,.055),skin)
-        uv_sphere(code+"_Ear_"+str(side),(side*.151,0,.045),(.026,.045,.065),skin)
-        uv_sphere(code+"_EyeWhite_"+str(side),(side*.058,-.111,.083),(.039,.022,.027),white)
-        uv_sphere(code+"_Iris_"+str(side),(side*.058,-.132,.083),(.018,.009,.019),iris)
-        uv_sphere(code+"_Pupil_"+str(side),(side*.058,-.139,.083),(.008,.005,.011),pupil)
-        uv_sphere(code+"_Cornea_"+str(side),(side*.058,-.144,.083),(.020,.006,.022),cornea)
-        uv_sphere(code+"_Tearline_"+str(side),(side*.058,-.133,.057),(.032,.006,.004),lip,24,12)
+        side_label = "L" if side < 0 else "R"
+        uv_sphere(code+"_Brow_"+side_label,(side*.058,-.105,.151),(.060,.026,.023),skin,32,16)
+        uv_sphere(code+"_Cheek_"+side_label,(side*.095,-.080,-.005),(.058,.045,.055),skin)
+        uv_sphere(code+"_Ear_"+side_label,(side*.151,0,.045),(.026,.045,.065),skin)
+        uv_sphere(code+"_EyeWhite_"+side_label,(side*.058,-.111,.083),(.039,.022,.027),white)
+        uv_sphere(code+"_Iris_"+side_label,(side*.058,-.132,.083),(.018,.009,.019),iris)
+        uv_sphere(code+"_Pupil_"+side_label,(side*.058,-.139,.083),(.008,.005,.011),pupil)
+        uv_sphere(code+"_Cornea_"+side_label,(side*.058,-.144,.083),(.020,.006,.022),cornea)
+        uv_sphere(code+"_Tearline_"+side_label,(side*.058,-.133,.057),(.032,.006,.004),lip,24,12)
         # Brow/eyelid accents and sternocleidomastoid tendons.
-        uv_sphere(code+"_UpperLid_"+str(side),(side*.058,-.132,.109),(.039,.008,.009),skin)
-        uv_sphere(code+"_NeckTendon_"+str(side),(side*.055,-.035,-.205),(.018,.025,.105),skin)
-        uv_sphere(code+"_Clavicle_"+str(side),(side*.085,-.055,-.205),(.09,.025,.022),skin)
+        uv_sphere(code+"_UpperLid_"+side_label,(side*.058,-.132,.109),(.039,.008,.009),skin)
+        uv_sphere(code+"_NeckTendon_"+side_label,(side*.055,-.035,-.205),(.018,.025,.105),skin)
+        uv_sphere(code+"_Clavicle_"+side_label,(side*.085,-.055,-.205),(.09,.025,.022),skin)
     uv_sphere(code+"_NoseBridge",(0,-.116,.025),(.027,.043,.075),skin)
     uv_sphere(code+"_NoseTip",(0,-.139,-.026),(.035,.035,.026),skin)
     for side in (-1,1): uv_sphere(code+"_Nostril_"+str(side),(side*.022,-.137,-.043),(.012,.008,.008),dark,20,12)

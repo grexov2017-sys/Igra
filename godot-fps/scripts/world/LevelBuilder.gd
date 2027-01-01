@@ -485,7 +485,7 @@ func _build_module_collisions_recursive(parent: Node) -> void:
         if child is MeshInstance3D and child.mesh != null:
             var body := StaticBody3D.new()
             body.name = "%s_CollisionBody" % child.name
-            body.transform = child.transform
+            body.transform = Transform3D.IDENTITY
             var shape_node := CollisionShape3D.new()
             shape_node.shape = child.mesh.create_trimesh_shape()
             if shape_node.shape != null:

@@ -137,7 +137,7 @@ jobs:
           import struct
           from pathlib import Path
           root = Path("godot-fps/assets/models/generated/characters/textures")
-          for name in ["skin_pore_albedo_2k.png", "skin_pore_normal_2k.png", "skin_roughness_2k.png"]:
+          for name in ["skin_vector_albedo_2k.png", "skin_ghost_albedo_2k.png", "skin_falcon_albedo_2k.png", "skin_bastion_albedo_2k.png", "skin_pore_normal_2k.png", "skin_roughness_2k.png"]:
               raw = (root / name).read_bytes()
               assert raw[:8] == bytes((137,80,78,71,13,10,26,10)), name
               assert struct.unpack_from(">II", raw, 16) == (2048,2048), name

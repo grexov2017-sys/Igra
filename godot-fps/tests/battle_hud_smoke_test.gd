@@ -142,6 +142,14 @@ func _run() -> void:
         return
     player.look_delta = Vector2.ZERO
 
+    hud.fire_held = true
+    hud._set_movement_direction("up", true)
+    hud._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+    if hud.fire_held or player.move_input != Vector2.ZERO:
+        push_error("Mobile fire and movement inputs must release when the app loses focus")
+        quit(1)
+        return
+
     hud._open_operations()
     await process_frame
     if not is_instance_valid(hud.operations_dialog):

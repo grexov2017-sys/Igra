@@ -32,6 +32,8 @@ def apply_skin_pbr(mat, code):
     albedo_filename = "skin_" + code.lower() + "_albedo_2k.png"
     for filename, socket in [(albedo_filename, "Base Color"), ("skin_roughness_2k.png", "Roughness")]:
         image = bpy.data.images.load(str(root / filename), check_existing=True)
+        if socket == "Roughness":
+            image.colorspace_settings.name = "Non-Color"
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = image
         tex.label = filename

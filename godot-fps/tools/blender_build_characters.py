@@ -92,6 +92,25 @@ def build(code, display, iris_color, skin_color, hair_style, beard):
     bmesh.ops.smooth_vert(sculpt, verts=list(sculpt.verts), factor=0.18, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     sculpt.to_mesh(head.data)
     sculpt.free()
+    # Parametric sculpt pass: eye sockets, brow shelf, cheekbones, nose bridge,
+    # nasal tip, philtrum, muzzle and chin are formed directly into the skull surface.
+    for vertex in head.data.vertices:
+        x, y, z = vertex.co
+        front = max(0.0, min(1.0, -y / 0.125))
+        def gaussian(cx, cz, sx, sz):
+            return math.exp(-(((x-cx)/sx)**2 + ((z-cz)/sz)**2) * 1.7)
+        displacement = 0.0
+        for side in (-1.0, 1.0):
+            displacement += 0.014 * gaussian(side*0.058, 0.003, 0.047, 0.030)  # orbital recess
+            displacement -= 0.012 * gaussian(side*0.058, 0.072, 0.055, 0.020) # brow ridge
+            displacement -= 0.010 * gaussian(side*0.092, -0.065, 0.052, 0.040) # cheek plane
+            displacement += 0.004 * gaussian(side*0.075, -0.125, 0.018, 0.045) # nasolabial fold
+        displacement -= 0.020 * gaussian(0.0, -0.055, 0.022, 0.085) # nose bridge
+        displacement -= 0.026 * gaussian(0.0, -0.115, 0.034, 0.030) # nasal tip
+        displacement -= 0.010 * gaussian(0.0, -0.165, 0.050, 0.020) # upper lip support
+        displacement -= 0.008 * gaussian(0.0, -0.215, 0.060, 0.025) # chin plane
+        vertex.co.y += displacement * front
+    head.data.update()
     # Shape-key targets with localized vertex displacement; exported as glTF morph targets.
     head.shape_key_add(name="Basis")
     for key, fn in [

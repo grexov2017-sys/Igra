@@ -87,6 +87,7 @@ func apply_catalog_loadout(mask_index: int, vest_index: int, glove_index: int) -
     mask_node.name = "SelectedMask"
     mask_node.position = Vector3(0,1.78,-0.2)
     mask_node.scale = Vector3.ONE*0.8
+    mask_node.visible = not face_mask_removed
     render_root.add_child(mask_node)
     var vest_material := MeshGen.material_for("selected_vest_%d" % posmod(vest_index,8),Color(0.08+float(posmod(vest_index,4))*0.025,0.12,0.1),0.48,0.62)
     var vest := MeshGen.beveled_block(Vector3(0.52,0.5,0.15),vest_material,0.04)

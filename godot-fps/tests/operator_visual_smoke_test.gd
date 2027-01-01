@@ -47,6 +47,7 @@ func _run() -> void:
     if rig_animator != null:
         rig_animator.call("set_motion_state", "run")
         rig_animator.call("trigger_recoil", 0.18)
+        rig_animator.call("trigger_reload")
         await process_frame
         _check(str(rig_animator.get("motion_state")) == "reload", "Reload animation must take control after a running state")
         _check(float(rig_animator.get("recoil_amount")) > 0.0, "Firing recoil must be represented by the procedural rig animator")

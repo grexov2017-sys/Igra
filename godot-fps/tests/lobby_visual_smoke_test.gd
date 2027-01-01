@@ -47,6 +47,18 @@ func _run() -> void:
         push_error("Compact navigation is missing one or more primary sections")
         quit(1)
         return
+    if lobby.find_child("PlayerIdentityCard", true, false) == null:
+        push_error("Lobby player identity and progression card is missing")
+        quit(1)
+        return
+    if lobby.find_child("MissionIntelCard", true, false) == null:
+        push_error("Lobby mission briefing panel is missing")
+        quit(1)
+        return
+    if lobby.battle_hint_label == null:
+        push_error("Lobby squad readiness status is not connected")
+        quit(1)
+        return
     if lobby.selected_map_id != "harbor" or lobby.selected_mode != "team_deathmatch":
         push_error("First-play defaults must use a fast arena and an accessible team mode")
         quit(1)

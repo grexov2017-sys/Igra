@@ -20,6 +20,9 @@ func _run() -> void:
         var name := str(operator.get_meta("archetype", ""))
         _check(not bool(operator.get_meta("facial_asset_missing", true)), name + " must load its authored Blender face")
         _check(int(operator.get_meta("facial_blend_shapes", 0)) == 12, name + " must declare all twelve facial morph targets")
+        var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
+        _check(skeleton != null and skeleton.find_bone("Eye_L") >= 0 and skeleton.find_bone("Eye_R") >= 0, name + " must have independent left/right eye bones")
+        _check(skeleton != null and skeleton.find_bone("left_index_1") >= 0 and skeleton.find_bone("right_pinky_3") >= 0, name + " must expose articulated finger phalanx chains")
         var face := operator.find_child("AuthoredFacialAnatomy_*", true, false)
         if face == null:
             var children := operator.find_children("AuthoredFacialAnatomy_*", "Node3D", true, false)
@@ -41,6 +44,14 @@ func _run() -> void:
                     eye_count += 1
             for shape_name in REQUIRED_SHAPES:
                 _check(found.has(shape_name), name + " missing facial morph target " + shape_name)
+            var skin_sss_found := false
+            for item in meshes:
+                var mesh_instance := item as MeshInstance3D
+                for surface in range(mesh_instance.mesh.get_surface_count()):
+                    var skin_material := mesh_instance.get_active_material(surface) as StandardMaterial3D
+                    if skin_material != null and skin_material.subsurf_scatter_enabled:
+                        skin_sss_found = skin_material.subsurf_scatter_strength >= 0.44 and skin_material.subsurf_scatter_strength <= 0.46 and skin_material.subsurf_scatter_skin_mode
+            _check(skin_sss_found, name + " skin material must enable skin-mode SSS at 0.45 strength")
         _check(eye_count >= 2, name + " must include separate layered eye whites")
         if controller != null:
             controller.call("set_expression", "Brow_Frown", 0.6)

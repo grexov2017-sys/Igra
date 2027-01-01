@@ -22,6 +22,8 @@ var message: Label
 var wallet: Label
 var speed_label: Label
 var leaderboard_label: Label
+var kill_feed_label: Label
+var kill_feed_entries: Array[String] = []
 var vehicle_controls: HBoxContainer
 var operations_dialog: AcceptDialog
 var gps: BlackTideGPS
@@ -44,6 +46,8 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     ThemeHelper.apply_to_screen(self)
     player.weapon.connect("ammo_changed",_ammo)
     manager.score_changed.connect(_score)
+    if manager.has_signal("elimination_feed"):
+        manager.elimination_feed.connect(_add_kill_feed_entry)
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
     manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
     manager.match_finished.connect(_on_match_finished)
@@ -111,6 +115,20 @@ func _build() -> void:
     message.add_theme_font_size_override("font_size", 15)
     message.add_theme_color_override("font_color", Color("#25c7d9"))
     add_child(message)
+
+    _add_hud_panel("KillFeedPanel", Vector2(0.315, 0.175), Vector2(0.685, 0.345), Color(0.018, 0.045, 0.065, 0.62))
+    kill_feed_label = Label.new()
+    kill_feed_label.name = "KillFeed"
+    kill_feed_label.anchor_left = 0.325
+    kill_feed_label.anchor_right = 0.675
+    kill_feed_label.anchor_top = 0.185
+    kill_feed_label.anchor_bottom = 0.335
+    kill_feed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    kill_feed_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+    kill_feed_label.add_theme_font_size_override("font_size", 12)
+    kill_feed_label.add_theme_color_override("font_color", Color("#edf5f7"))
+    kill_feed_label.text = "БОЕВАЯ ЛЕНТА  /  ОЖИДАНИЕ КОНТАКТА"
+    add_child(kill_feed_label)
 
     speed_label = Label.new()
     speed_label.anchor_left = 0.40
@@ -295,6 +313,15 @@ func _process(_delta: float) -> void:
     vehicles.set_controls(gas,steer,braking,horn)
     horn=false
     _update_mode_leaderboard()
+
+func _add_kill_feed_entry(killer_id: String, team: String, weapon_class: String, headshot: bool) -> void:
+    var killer := "ВЫ" if killer_id == "local_player" else killer_id.left(12).to_upper()
+    var side := "BLUE" if team == "blue" else "RED"
+    var result := "HEADSHOT" if headshot else "ELIMINATION"
+    kill_feed_entries.push_front("%s  /  %s  /  %s  /  %s" % [killer, weapon_class.to_upper(), result, side])
+    while kill_feed_entries.size() > 3:
+        kill_feed_entries.pop_back()
+    kill_feed_label.text = "БОЕВАЯ ЛЕНТА\n" + "\n".join(kill_feed_entries)
 
 func _update_mode_leaderboard() -> void:
     if not is_instance_valid(leaderboard_label) or not is_instance_valid(manager):

@@ -321,7 +321,25 @@ func _build_scene() -> void:
     viewport.add_child(stage)
 
     _box(stage, "StageFloor", Vector3(0, -0.18, 0), Vector3(34, 0.36, 28), Color("#26343b"), 0.88, 0.22)
-    # Open stage preserves a clear silhouette around the full-height operator.
+    # Original BLACK TIDE operations hangar: layered structural depth behind the operator.
+    _box(stage,"HangarRearWall",Vector3(0,4.0,-10.0),Vector3(23,8.0,0.42),Color("#142631"),0.88,0.34)
+    _box(stage,"HangarUpperTruss",Vector3(0,7.75,-9.55),Vector3(24,0.42,0.72),Color("#263b45"),0.62,0.48)
+    _box(stage,"HangarLowerRail",Vector3(0,0.85,-9.55),Vector3(22,0.22,0.48),Color("#263b45"),0.72,0.4)
+    for side in [-1.0,1.0]:
+        _box(stage,"HangarPillar_%s" % str(side),Vector3(side*8.6,4.0,-9.55),Vector3(0.62,7.8,0.72),Color("#263a43"),0.56,0.62)
+        _box(stage,"HangarSideBrace_%s" % str(side),Vector3(side*6.8,5.9,-9.55),Vector3(3.2,0.16,0.2),Color("#344a53"),0.48,0.68)
+        _box(stage,"HangarLightStrip_%s" % str(side),Vector3(side*6.5,5.1,-9.29),Vector3(0.075,3.2,0.04),CYAN,0.32,0.18,true)
+    for bay in range(3):
+        var bay_x := -4.8 + float(bay)*4.8
+        _box(stage,"HangarBayPanel_%02d" % bay,Vector3(bay_x,4.25,-9.76),Vector3(4.35,5.7,0.055),Color("#1b303a"),0.48,0.56)
+        _box(stage,"HangarBayGlass_%02d" % bay,Vector3(bay_x,4.45,-9.70),Vector3(3.5,3.65,0.045),Color("#244451"),0.24,0.52)
+        _box(stage,"HangarBayHeader_%02d" % bay,Vector3(bay_x,6.45,-9.60),Vector3(3.7,0.11,0.07),AMBER,0.36,0.3,true)
+    for beam in range(5):
+        var beam_x := -8.0 + float(beam)*4.0
+        _box(stage,"CeilingCrossBeam_%02d" % beam,Vector3(beam_x,7.1,-4.8),Vector3(0.18,0.22,8.8),Color("#30434b"),0.62,0.58)
+    for fixture in range(3):
+        var fixture_x := -5.0 + float(fixture)*5.0
+        _box(stage,"CeilingPractical_%02d" % fixture,Vector3(fixture_x,6.8,-3.5),Vector3(1.6,0.07,0.34),Color("#b9dce0"),0.3,0.08,true)
 
     _box(stage, "StageFrontEdge", Vector3(0, 0.04, 7.0), Vector3(18, 0.035, 0.06), Color("#526b76"), 0.4, 0.25)
 

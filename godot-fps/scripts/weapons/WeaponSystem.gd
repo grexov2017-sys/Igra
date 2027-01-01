@@ -4,6 +4,7 @@ const CombatMath = preload("res://scripts/core/CombatMath.gd")
 const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const WeaponBuilder = preload("res://scripts/weapons/WeaponForge120.gd")
 const ItemProgression = preload("res://scripts/equipment/ItemProgression.gd")
+const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 signal ammo_changed(current: int,reserve: int)
 signal kill_confirmed(target: Node3D, hitbox: String)
 signal weapon_fired(origin: Vector3, direction: Vector3)
@@ -53,6 +54,13 @@ func _ready() -> void:
     flash.position.z=-0.78
     add_child(flash)
     ammo_changed.emit(ammo,reserve)
+    var game_state := get_node_or_null("/root/BlackTideGameState")
+    if is_instance_valid(game_state):
+        var saved_id := str(game_state.get("equipped_weapon_id"))
+        if not saved_id.is_empty() and saved_id != weapon_id:
+            var saved_data := WeaponCatalog.get_weapon(saved_id)
+            if not saved_data.is_empty():
+                equip_catalog_weapon(saved_data)
 func _process(delta: float) -> void:
     cooldown=maxf(0,cooldown-delta)
     if is_instance_valid(flash): flash.light_energy=move_toward(flash.light_energy,0,delta*80)

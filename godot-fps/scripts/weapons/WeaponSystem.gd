@@ -173,6 +173,37 @@ func reload() -> void:
     reloading=false
     ammo_changed.emit(ammo,reserve)
 
+func equip_catalog_weapon(data: Dictionary) -> bool:
+    if data.is_empty():
+        return false
+    var next_id := str(data.get("id","")).strip_edges()
+    var category := str(data.get("category","assault")).to_lower()
+    if next_id.is_empty() or category not in ["assault","smg","lmg","shotgun","sniper","sidearm","blade"]:
+        return false
+    weapon_id = next_id
+    weapon_type = category
+    weapon_base_damage = float(data.get("damage",26.0))
+    weapon_rpm = float(data.get("rpm",545.0))
+    magazine_size = maxi(1,int(data.get("magazine",30)))
+    if mastery:
+        magazine_size = maxi(1,int(round(float(magazine_size)*(1.0+float(mastery.get_modifier("ammo_capacity"))))))
+    ammo = magazine_size
+    reserve = 0 if category == "blade" else (magazine_size * 4 if category in ["assault","smg","sidearm"] else magazine_size * 3)
+    reloading = false
+    cooldown = 0.0
+    if is_instance_valid(imported_model):
+        imported_model.queue_free()
+        imported_model = null
+    if is_instance_valid(procedural_model):
+        procedural_model.queue_free()
+        procedural_model = null
+    var builder := WeaponBuilder
+    procedural_model = builder.build(data,0)
+    procedural_model.name = "Equipped_" + next_id.replace("-","_")
+    add_child(procedural_model)
+    ammo_changed.emit(ammo,reserve)
+    return true
+
 func toggle_weapon() -> void:
     weapon_type="sniper" if weapon_type=="assault" else "assault"
     weapon_id = "BT-SR01" if weapon_type=="sniper" else "BT-AR01"

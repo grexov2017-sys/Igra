@@ -32,6 +32,22 @@ static func build(style_index: int = 0) -> Node3D:
         if int(d[1]) >= 0:
             skeleton.set_bone_parent(index, int(d[1]))
         skeleton.set_bone_rest(index, Transform3D(Basis.IDENTITY, d[2]))
+    for eye in [["Eye_L", Vector3(-0.058,0.083,-0.11)], ["Eye_R", Vector3(0.058,0.083,-0.11)]]:
+        var eye_index := skeleton.get_bone_count()
+        skeleton.add_bone(str(eye[0]))
+        skeleton.set_bone_parent(eye_index, 5)
+        skeleton.set_bone_rest(eye_index, Transform3D(Basis.IDENTITY, eye[1]))
+    for side in ["left", "right"]:
+        var hand_bone := 8 if side == "left" else 11
+        for finger in ["thumb", "index", "middle", "ring", "pinky"]:
+            var parent_bone := hand_bone
+            for phalanx in range(1, 4):
+                var finger_index := skeleton.get_bone_count()
+                skeleton.add_bone("%s_%s_%d" % [side, finger, phalanx])
+                skeleton.set_bone_parent(finger_index, parent_bone)
+                var spread := -0.035 if finger in ["thumb", "index"] else (0.035 if finger in ["ring", "pinky"] else 0.0)
+                skeleton.set_bone_rest(finger_index, Transform3D(Basis.IDENTITY, Vector3(spread, -0.025, -0.018)))
+                parent_bone = finger_index
     var fabric := MeshGen.material_for("skin_fabric_" + str(style.name), style.fabric, 0.08, 0.84)
     var armor := MeshGen.material_for("skin_armor_" + str(style.name), style.armor, 0.72, 0.38)
     var skin := MeshGen.material_for("skin_head", Color("#75513D"), 0.0, 0.9)

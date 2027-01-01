@@ -294,6 +294,7 @@ func _build_scene() -> void:
     studio.add_child(viewport)
 
     var world := WorldEnvironment.new()
+    world.name = "LobbyWorldEnvironment"
     var env := Environment.new()
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
@@ -389,6 +390,7 @@ func _build_scene() -> void:
     stage.add_child(ring)
 
     var key_light := SpotLight3D.new()
+    key_light.name = "KeyLight"
     key_light.position = Vector3(-4.2, 8.5, 3.0)
     key_light.light_color = Color("#d8f3ff")
     key_light.light_energy = 5.2
@@ -400,6 +402,7 @@ func _build_scene() -> void:
     key_light.basis = Basis.looking_at(Vector3(0, 1.0, 0) - key_light.position, Vector3.UP)
 
     var rim_light := SpotLight3D.new()
+    rim_light.name = "RimLight"
     rim_light.position = Vector3(4.5, 6.8, -5.0)
     rim_light.light_color = CYAN
     rim_light.light_energy = 4.2
@@ -410,7 +413,7 @@ func _build_scene() -> void:
     rim_light.basis = Basis.looking_at(Vector3(0, 1.3, 0) - rim_light.position, Vector3.UP)
 
     var face_key_light := OmniLight3D.new()
-    face_key_light.name = "OperatorFaceKeyLight"
+    face_key_light.name = "FaceKeyLight"
     face_key_light.position = Vector3(-1.35, 2.45, 1.85)
     face_key_light.light_color = Color("#ffd0a0")
     face_key_light.light_energy = 1.65

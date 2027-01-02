@@ -1,8 +1,8 @@
 extends Control
+class_name BlackTideWeaponInspector3D
 
 signal close_requested
 signal gear_inspection_requested(kind: String)
-class_name BlackTideWeaponInspector3D
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 signal weapon_selected(weapon_id: String)
 signal equip_requested(weapon_id: String)

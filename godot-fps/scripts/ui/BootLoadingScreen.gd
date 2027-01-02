@@ -142,7 +142,7 @@ func _build_world() -> void:
     key.spot_range = 22.0
     key.spot_angle = 52.0
     add_child(key)
-    key.look_at(Vector3(0, 1.0, 0))
+    key.basis = Basis.looking_at((Vector3(0, 1.0, 0) - key.position).normalized(), Vector3.UP)
 
     var rim := SpotLight3D.new()
     rim.position = Vector3(4.5, 6.8, -5.0)
@@ -151,7 +151,7 @@ func _build_world() -> void:
     rim.spot_range = 18.0
     rim.spot_angle = 48.0
     add_child(rim)
-    rim.look_at(Vector3(0, 1.2, 0))
+    rim.basis = Basis.looking_at((Vector3(0, 1.2, 0) - rim.position).normalized(), Vector3.UP)
 
     var warm := OmniLight3D.new()
     warm.position = Vector3(8, 3, 3)
@@ -165,7 +165,7 @@ func _build_world() -> void:
     camera.fov = 40.0
     camera.current = true
     add_child(camera)
-    camera.look_at(Vector3(0, 1.1, -0.2))
+    camera.basis = Basis.looking_at((Vector3(0, 1.1, -0.2) - camera.position).normalized(), Vector3.UP)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-34, -28, 0)

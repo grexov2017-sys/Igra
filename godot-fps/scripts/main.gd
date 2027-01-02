@@ -503,33 +503,40 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             _spawn_battle_entities(lobby.selected_mode)
             get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(true)
             get_node("GameManager").start_match(lobby.selected_mode,lobby.selected_map_id)
         "arsenal":
             get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(false)
             hud._open_arsenal()
             ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "mastery":
             get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(false)
             hud._open_mastery()
             ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "glory":
             get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(false)
             hud._open_glory()
             ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "settings":
             get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(false)
             hud._open_settings()
             ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
         "series":
+            get_node("Lobby3D").visible = false
             hud.visible = true
+            hud.set_combat_hud_visible(false)
             hud._open_killstreaks()
             ArtDirectionScript.style_ui(hud)
             ArtDirectionScript.style_ui(hud)
@@ -550,6 +557,9 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                 meta_menu = MetaScreens.new()
                 meta_menu.name = "ProfileAndOperationsMenu"
                 add_child(meta_menu)
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud.set_combat_hud_visible(false)
             meta_menu.open_page("equipment" if section == "equipment" else ("store" if section == "store" else section))
             ArtDirectionScript.style_ui(meta_menu)
             ArtDirectionScript.style_ui(meta_menu)

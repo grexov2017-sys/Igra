@@ -480,13 +480,16 @@ func _add_operation_action(parent: GridContainer, caption: String, action: Calla
     )
     parent.add_child(button)
 func _open_settings() -> void:
+    close_menu_panels()
     settings_menu.open_for(player)
 func _open_mastery() -> void:
+    close_menu_panels()
     if mastery_menu == null:
         mastery_menu = MasteryMenuScript.new()
         add_child(mastery_menu)
     mastery_menu.open_menu()
 func _open_glory() -> void:
+    close_menu_panels()
     if glory_menu == null:
         glory_menu = GloryMenuScript.new()
         add_child(glory_menu)
@@ -529,8 +532,23 @@ func _upgrade_inspected_weapon(weapon_id: String) -> void:
         var reason := str(result.get("reason","unknown"))
         message.text = "МАКСИМАЛЬНЫЙ УРОВЕНЬ" if reason == "max_level" else ("НЕДОСТАТОЧНО КРЕДИТОВ" if reason == "insufficient_credits" else "УЛУЧШЕНИЕ НЕДОСТУПНО")
 
+func close_menu_panels() -> void:
+    if is_instance_valid(inspector):
+        inspector.visible = false
+    if is_instance_valid(weapon_picker):
+        weapon_picker.visible = false
+    if is_instance_valid(settings_menu):
+        settings_menu.visible = false
+    if is_instance_valid(mastery_menu):
+        mastery_menu.visible = false
+    if is_instance_valid(glory_menu):
+        glory_menu.visible = false
+    if is_instance_valid(operations_dialog):
+        operations_dialog.hide()
+
 func _open_arsenal() -> void:
-    var opening = not inspector.visible
+    close_menu_panels()
+    var opening = true
     inspector.visible = opening
     weapon_picker.visible = opening
     if opening:
@@ -606,6 +624,7 @@ func _case() -> void:
     message.text = "CASE: %s  |  +%d CREDITS  +%d GOLD" % [str(reward.get("rarity","?")).to_upper(),int(reward.get("credits",0)),int(reward.get("gold",0))]
 
 func _open_killstreaks() -> void:
+    close_menu_panels()
     var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
     if streaks == null:
         return

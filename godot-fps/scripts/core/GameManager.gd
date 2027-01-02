@@ -301,7 +301,8 @@ func _equip_knife_loadouts() -> void:
     if is_instance_valid(player) and is_instance_valid(player.get("weapon")) and not blade.is_empty():
         player.weapon.call("equip_catalog_weapon", blade)
     for bot in get_tree().get_nodes_in_group("black_tide_bots"):
-        bot.set_meta("knife_fight", true)
+        if bot.has_method("set_knife_mode"):
+            bot.call("set_knife_mode", true)
 
 func can_use_firearms() -> bool:
     return mode != "knife_fight"

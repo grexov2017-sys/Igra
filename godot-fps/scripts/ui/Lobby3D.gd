@@ -348,8 +348,10 @@ func _refresh_mission_intel() -> void:
             mission_objective_label.text = "ЗАДАЧА: ПОВЫШАТЬ УРОВЕНЬ ОРУЖИЯ ЗА УСТРАНЕНИЯ И ДОЙТИ ДО ФИНАЛЬНОГО ЭТАПА."
         "sniper_duel":
             mission_objective_label.text = "ЗАДАЧА: ПОБЕДИТЬ В СЕРИИ СНАЙПЕРСКИХ ПРОТИВОСТОЯНИЙ."
-        "training":
-            mission_objective_label.text = "ТРЕНИРОВКА: ОСВОЙТЕ ПЕРЕМЕЩЕНИЕ, СТРЕЛЬБУ И ЭКИПИРОВКУ."
+        "knife_fight":
+            mission_objective_label.text = "ТОЛЬКО НОЖИ: 30 ФРАГОВ ДО ПОБЕДЫ, СКОРОСТЬ +12%."
+        "shlyuz_extraction":
+            mission_objective_label.text = "СОБИРАЙТЕ ДОБЫЧУ И УДЕРЖИВАЙТЕ ЗОНУ ЭВАКУАЦИИ 10 СЕКУНД."
         _:
             mission_objective_label.text = "ЗАДАЧА: УСТРАНИТЬ ПРОТИВНИКА И ОБЕСПЕЧИТЬ ПРЕВОСХОДСТВО ОТРЯДА."
 

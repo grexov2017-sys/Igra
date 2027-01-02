@@ -219,6 +219,8 @@ func _build() -> void:
     add_child(inspector)
     inspector.equip_requested.connect(_equip_inspected_weapon)
     inspector.upgrade_requested.connect(_upgrade_inspected_weapon)
+    inspector.close_requested.connect(_close_arsenal)
+    inspector.gear_inspection_requested.connect(_open_gear_inspection)
     weapon_picker = OptionButton.new()
     weapon_picker.anchor_left = 0.28
     weapon_picker.anchor_right = 0.72
@@ -550,10 +552,29 @@ func _open_arsenal() -> void:
     close_menu_panels()
     var opening = true
     inspector.visible = opening
-    weapon_picker.visible = opening
+    weapon_picker.visible = false
     if opening:
         var selected_index := clampi(weapon_picker.selected, 0, maxi(0, weapon_picker.item_count - 1))
         inspector.show_weapon(str(weapon_picker.get_item_metadata(selected_index)))
+
+
+func _close_arsenal() -> void:
+    if is_instance_valid(inspector):
+        inspector.visible = false
+    var lobby := get_node_or_null("/root/BlackTide/Lobby3D")
+    if is_instance_valid(lobby):
+        lobby.visible = true
+    set_combat_hud_visible(false)
+
+func _open_gear_inspection(kind: String) -> void:
+    if is_instance_valid(inspector):
+        inspector.visible = false
+    var lobby := get_node_or_null("/root/BlackTide/Lobby3D")
+    if is_instance_valid(lobby):
+        lobby.visible = true
+        if lobby.has_method("_focus_gear"):
+            lobby.call("_focus_gear", kind)
+    set_combat_hud_visible(false)
 
 func _equip_inspected_weapon(weapon_id: String) -> void:
     if not is_instance_valid(player) or not is_instance_valid(player.weapon):

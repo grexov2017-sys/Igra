@@ -13,7 +13,12 @@ func _initialize() -> void:
     var balance = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapons_balance_manifest.json"))
     assert(typeof(balance) == TYPE_DICTIONARY and balance.get("weapons", []).size() == 120, "weapon balance manifest must contain 120 entries")
     var balance_ids := {}
+    var authored_weapon_names := {}
     for weapon in balance.weapons:
+        var weapon_name := str(weapon.get("name", ""))
+        assert(weapon_name.begins_with("BT-") and weapon_name.contains("«") and weapon_name.contains("»"), "weapon display name must use an original BLACK TIDE codename")
+        assert(not authored_weapon_names.has(weapon_name), "weapon display codenames must be unique")
+        authored_weapon_names[weapon_name] = true
         var weapon_id := str(weapon.get("id", ""))
         assert(not weapon_id.is_empty() and not balance_ids.has(weapon_id), "weapon ids must be non-empty and unique")
         balance_ids[weapon_id] = true
@@ -28,6 +33,7 @@ func _initialize() -> void:
         else:
             assert(magazine >= 1 and magazine <= 100, "firearm magazine outside supported bounds: " + weapon_id)
     assert(balance_ids.size() == 120)
+    assert(authored_weapon_names.size() == 120, "all 120 weapon names must be unique original BLACK TIDE codenames")
     var maps = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_geometry_manifest.json"))
     assert(typeof(maps) == TYPE_DICTIONARY and maps.get("maps", []).size() == 21)
     var map_ids := {}

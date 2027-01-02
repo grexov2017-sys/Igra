@@ -65,6 +65,11 @@ var mission_map_brief_label: Label
 var more_dialog: AcceptDialog
 var map_preview_dialog: AcceptDialog
 var map_preview_body: RichTextLabel
+var mode_screen: Control
+var mode_cards: Array[Button] = []
+var map_cards: Array[Button] = []
+var selected_mode_label: Label
+var selected_map_label: Label
 
 func _ready() -> void:
     layer = 80
@@ -635,45 +640,52 @@ func _build_ui() -> void:
     card_content.add_theme_constant_override("separation", 5)
     operator_card.add_child(card_content)
     var nav_title := Label.new()
-    nav_title.text = "ОПЕРАЦИОННЫЙ ШТАБ"
-    nav_title.add_theme_font_size_override("font_size", 11)
+    nav_title.text = "СНАРЯЖЕНИЕ  /  ОРУЖЕЙНАЯ"
+    nav_title.add_theme_font_size_override("font_size", 15)
     nav_title.add_theme_color_override("font_color", CYAN)
     card_content.add_child(nav_title)
-    var nav_entries := [
-        ["ОПЕРАТОР", "equipment"], ["АРСЕНАЛ", "arsenal"],
-        ["МАСТЕРСТВО", "mastery"], ["ПУТЬ К СЛАВЕ", "glory"], ["МАГАЗИН", "store"]
-    ]
-    for entry in nav_entries:
-        var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
-        tab_button.name = "Navigation_" + str(entry[1])
-        tab_button.custom_minimum_size = Vector2(0, 38)
-        tab_button.add_theme_font_size_override("font_size", 11)
-        tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))
-        card_content.add_child(tab_button)
+    var weapon_slots := [["ОСНОВНОЕ","rifle"],["ВТОРОЕ","pistol"],["ЛЁГКОЕ","grenade"],["НОЖИ","blade"]]
+    for slot in weapon_slots:
+        var slot_button := _button("▣  " + str(slot[0]) + "\n" + str(weapons[weapon_index].get("name","BT-AR01")), "LOADOUT_SLOT", false)
+        slot_button.name = "LoadoutSlot_" + str(slot[1])
+        slot_button.custom_minimum_size = Vector2(0, 58)
+        slot_button.add_theme_font_size_override("font_size", 12)
+        slot_button.pressed.connect(func(): section_selected.emit("arsenal"))
+        card_content.add_child(slot_button)
     var loadout_title := Label.new()
-    loadout_title.text = "АКТИВНЫЙ КОМПЛЕКТ"
-    loadout_title.add_theme_font_size_override("font_size", 10)
+    loadout_title.text = "ОБЛИК ОПЕРАТИВНИКА"
+    loadout_title.add_theme_font_size_override("font_size", 12)
     loadout_title.add_theme_color_override("font_color", AMBER)
     card_content.add_child(loadout_title)
     info = Label.new()
     info.name = "SelectedLoadoutInfo"
-    info.text = "BT-AR01  /  ШТУРМОВАЯ ВИНТОВКА"
+    info.text = "BT-AR01  /  ТАКТИЧЕСКИЙ КОМПЛЕКТ"
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    info.add_theme_font_size_override("font_size", 11)
+    info.add_theme_font_size_override("font_size", 12)
     info.add_theme_color_override("font_color", WHITE)
     card_content.add_child(info)
     var loadout_row := GridContainer.new()
     loadout_row.columns = 2
-    loadout_row.add_theme_constant_override("h_separation", 4)
-    loadout_row.add_theme_constant_override("v_separation", 4)
+    loadout_row.add_theme_constant_override("h_separation", 5)
+    loadout_row.add_theme_constant_override("v_separation", 5)
     card_content.add_child(loadout_row)
-    _cycle_button(loadout_row, "МАСКА", "mask")
+    _cycle_button(loadout_row, "ГОЛОВА", "mask")
     _cycle_button(loadout_row, "БРОНЯ", "vest")
     _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
-    _cycle_button(loadout_row, "ОРУЖИЕ", "weapon")
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
-    _cycle_button(loadout_row, "ЛИЦО / МАСКА", "face_mask")
-    _cycle_button(loadout_row, "ЭМОЦИЯ", "face_emotion")
+    for kit_index in range(3):
+        var kit_button := _button("КОМПЛЕКТ " + str(kit_index + 1), "KIT", kit_index == 0)
+        kit_button.custom_minimum_size = Vector2(0, 38)
+        kit_button.pressed.connect(_select_kit.bind(kit_index))
+        card_content.add_child(kit_button)
+    var nav_row := HBoxContainer.new()
+    card_content.add_child(nav_row)
+    for entry in [["АРСЕНАЛ","arsenal"],["МАСТЕРСТВО","mastery"],["ПРОФИЛЬ","profile"]]:
+        var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
+        tab_button.custom_minimum_size = Vector2(0, 38)
+        tab_button.add_theme_font_size_override("font_size", 10)
+        tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))
+        nav_row.add_child(tab_button)
 
     var battle_panel := PanelContainer.new()
     battle_panel.anchor_left = 0.72
@@ -700,7 +712,7 @@ func _build_ui() -> void:
     battle_button.name = "BattleButton"
     battle_button.custom_minimum_size = Vector2(0, 68)
     battle_button.add_theme_font_size_override("font_size", 23)
-    battle_button.pressed.connect(func(): section_selected.emit("battle"))
+    battle_button.pressed.connect(_open_mode_selection)
     battle_content.add_child(battle_button)
 
     var rotate_hint := Label.new()
@@ -714,6 +726,170 @@ func _build_ui() -> void:
     rotate_hint.add_theme_color_override("font_color", MUTED)
     rotate_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(rotate_hint)
+    _build_right_loadout()
+    _build_mode_selection_screen()
+
+
+func _build_right_loadout() -> void:
+    var panel := PanelContainer.new()
+    panel.name = "RightLoadoutPanel"
+    panel.anchor_left = 0.72
+    panel.anchor_top = 0.17
+    panel.anchor_right = 0.965
+    panel.anchor_bottom = 0.70
+    panel.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.94), Color("#426273"), 12))
+    add_child(panel)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 8)
+    panel.add_child(column)
+    var title := Label.new()
+    title.text = "БОЕВАЯ ЭКИПИРОВКА"
+    title.add_theme_font_size_override("font_size", 17)
+    title.add_theme_color_override("font_color", CYAN)
+    column.add_child(title)
+    for entry in [["СПЕЦИАЛИЗАЦИЯ","МЕДИК / ПОДДЕРЖКА"],["ГОЛОВА","ШЛЕМ BT-04"],["БРОНЕЖИЛЕТ","МОДУЛЬНЫЙ BT-V2"],["ПЕРЧАТКИ","УСИЛЕННЫЕ BT-G1"]]:
+        var row := _button(str(entry[0]) + "\n" + str(entry[1]), "GEAR_SLOT", false)
+        row.custom_minimum_size = Vector2(0, 48)
+        row.add_theme_font_size_override("font_size", 12)
+        row.pressed.connect(func(): section_selected.emit("arsenal"))
+        column.add_child(row)
+    var consumables := Label.new()
+    consumables.text = "РАСХОДНИКИ  /  03"
+    consumables.add_theme_font_size_override("font_size", 12)
+    consumables.add_theme_color_override("font_color", AMBER)
+    column.add_child(consumables)
+    var utility_row := HBoxContainer.new()
+    utility_row.add_theme_constant_override("separation", 5)
+    column.add_child(utility_row)
+    for item in ["ОСКОЛОЧНАЯ","ДЫМОВАЯ","МЕД-СТИМ"]:
+        var utility := _button(item, "UTILITY", false)
+        utility.custom_minimum_size = Vector2(0, 42)
+        utility.add_theme_font_size_override("font_size", 10)
+        utility_row.add_child(utility)
+
+func _select_kit(index: int) -> void:
+    if index < 0 or index > 2:
+        return
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if state != null:
+        state.set_meta("active_loadout_slot", index)
+    _refresh_loadout()
+
+func _build_mode_selection_screen() -> void:
+    mode_screen = Control.new()
+    mode_screen.name = "BattleModeSelection"
+    mode_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    mode_screen.visible = false
+    mode_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+    var backdrop := ColorRect.new()
+    backdrop.color = Color(0.018, 0.035, 0.052, 0.985)
+    backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    mode_screen.add_child(backdrop)
+    var root := VBoxContainer.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.add_theme_constant_override("separation", 12)
+    root.add_theme_constant_override("margin_left", 30)
+    root.add_theme_constant_override("margin_right", 30)
+    root.add_theme_constant_override("margin_top", 22)
+    root.add_theme_constant_override("margin_bottom", 20)
+    mode_screen.add_child(root)
+    var header := HBoxContainer.new()
+    root.add_child(header)
+    var back := _button("← НАЗАД", "BACK", false)
+    back.custom_minimum_size = Vector2(150, 48)
+    back.pressed.connect(func(): mode_screen.visible = false)
+    header.add_child(back)
+    var heading := Label.new()
+    heading.text = "РЕЖИМЫ БОЯ  /  ВЫБОР ОПЕРАЦИИ"
+    heading.add_theme_font_size_override("font_size", 26)
+    heading.add_theme_color_override("font_color", WHITE)
+    heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    header.add_child(heading)
+    selected_mode_label = Label.new()
+    selected_mode_label.text = "КОМАНДНЫЙ БОЙ  •  5 × 5"
+    selected_mode_label.add_theme_font_size_override("font_size", 17)
+    selected_mode_label.add_theme_color_override("font_color", AMBER)
+    header.add_child(selected_mode_label)
+    var mode_scroll := ScrollContainer.new()
+    mode_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    mode_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    mode_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    root.add_child(mode_scroll)
+    var mode_row := HBoxContainer.new()
+    mode_row.add_theme_constant_override("separation", 12)
+    mode_scroll.add_child(mode_row)
+    var modes := [
+        ["team_deathmatch","КОМАНДНЫЙ БОЙ","12 МИН","Удерживайте темп и превосходство отряда."],
+        ["capture","ЗАХВАТ ТОЧЕК","15 МИН","Захватывайте и удерживайте зоны."],
+        ["free_for_all","ПРОТИВ ВСЕХ","10 МИН","Каждый оператор сам за себя."],
+        ["hardcore","НА НОЖАХ","08 МИН","Ближний бой и точное перемещение."],
+        ["arms_race","ГОНКА ВООРУЖЕНИЙ","12 МИН","Продвигайтесь по цепочке вооружения."],
+        ["training","ГОНКА СО ВРЕМЕНЕМ","05 МИН","Выполните серию задач на время."],
+        ["demolition","БОМБА","18 МИН","Установите или обезвредьте устройство."],
+        ["capture","ЭВАКУАЦИЯ ШЛЮЗ","16 МИН","Удерживайте маршрут эвакуации на Шлюзе."]
+    ]
+    for entry in modes:
+        var card := _button("◈\n" + str(entry[1]) + "\n5 × 5\n" + str(entry[2]) + "\n" + str(entry[3]), "MODE_CARD", false)
+        card.custom_minimum_size = Vector2(245, 270)
+        card.add_theme_font_size_override("font_size", 14)
+        card.pressed.connect(_select_battle_mode.bind(str(entry[0]), str(entry[1])))
+        mode_row.add_child(card)
+        mode_cards.append(card)
+    var map_header := Label.new()
+    map_header.text = "ТАКТИЧЕСКАЯ КАРТА  /  21 ЛОКАЦИЯ"
+    map_header.add_theme_font_size_override("font_size", 18)
+    map_header.add_theme_color_override("font_color", CYAN)
+    root.add_child(map_header)
+    var map_scroll := ScrollContainer.new()
+    map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    map_scroll.custom_minimum_size.y = 112
+    root.add_child(map_scroll)
+    var map_row := HBoxContainer.new()
+    map_row.add_theme_constant_override("separation", 8)
+    map_scroll.add_child(map_row)
+    for map_info in MapCatalog.all_maps():
+        var map_button := _button("▧  " + str(map_info.name), "MAP_CARD", str(map_info.id) == selected_map_id)
+        map_button.custom_minimum_size = Vector2(190, 86)
+        map_button.add_theme_font_size_override("font_size", 12)
+        map_button.pressed.connect(_select_battle_map.bind(str(map_info.id), str(map_info.name)))
+        map_row.add_child(map_button)
+        map_cards.append(map_button)
+    var footer := HBoxContainer.new()
+    footer.alignment = BoxContainer.ALIGNMENT_END
+    root.add_child(footer)
+    selected_map_label = Label.new()
+    selected_map_label.text = "ЛОКАЦИЯ: " + selected_map_id.to_upper()
+    selected_map_label.add_theme_font_size_override("font_size", 16)
+    selected_map_label.add_theme_color_override("font_color", MUTED)
+    selected_map_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    footer.add_child(selected_map_label)
+    var start := _button("В БОЙ!", "BATTLE", true)
+    start.custom_minimum_size = Vector2(250, 62)
+    start.add_theme_font_size_override("font_size", 24)
+    start.pressed.connect(_start_selected_battle)
+    footer.add_child(start)
+    add_child(mode_screen)
+
+func _open_mode_selection() -> void:
+    mode_screen.visible = true
+    mode_screen.move_to_front()
+
+func _select_battle_mode(mode_id: String, title: String) -> void:
+    selected_mode = mode_id
+    selected_mode_label.text = title + "  •  5 × 5"
+    _refresh_mission_intel()
+
+func _select_battle_map(map_id: String, title: String) -> void:
+    selected_map_id = map_id
+    selected_map_label.text = "ЛОКАЦИЯ: " + title.to_upper()
+    _refresh_mission_intel()
+    _refresh_map_preview()
+
+func _start_selected_battle() -> void:
+    mode_screen.visible = false
+    section_selected.emit("battle")
 
 func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()

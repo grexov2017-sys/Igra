@@ -555,6 +555,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE GRENADE / SMOKE / C4 REGRESSION TESTS PASSED" "$RUNNER_TEMP/godot-grenade-c4.log"
+      - name: Run match search and pre-round loadout UI regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/match_flow_screens_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-match-flow-ui.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-match-flow-ui.log"; then
+            echo "BLACK TIDE match flow UI test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE MATCH SEARCH AND PRE-ROUND UI TESTS PASSED" "$RUNNER_TEMP/godot-match-flow-ui.log"
       - name: Run offline bot match regression tests
         shell: bash
         run: |

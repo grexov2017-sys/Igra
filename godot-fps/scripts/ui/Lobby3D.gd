@@ -14,6 +14,7 @@ const OperatorCustomizer = preload("res://scripts/player/CharacterCustomizer.gd"
 const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
 const TacticalMapPreview = preload("res://scripts/ui/LocationTacticalMapPreview.gd")
 const HangarSetDressing = preload("res://scripts/world/HangarSetDressing.gd")
+const MatchFlowScreens = preload("res://scripts/ui/MatchFlowScreens.gd")
 
 const INK := Color("#07111b")
 const PANEL := Color("#0b1b29")
@@ -967,7 +968,17 @@ func _refresh_selected_map_intel() -> void:
 
 func _start_selected_battle() -> void:
     mode_screen.visible = false
-    section_selected.emit("battle")
+    var flow := MatchFlowScreens.new()
+    flow.name = "BLACK_TIDE_MatchFlow"
+    flow.round_ready.connect(func(): section_selected.emit("battle"))
+    flow.cancelled.connect(func(): mode_screen.visible = true)
+    add_child(flow)
+    var weapon_name := "BT-01"
+    var weapon_data: Dictionary = {}
+    if weapon_index >= 0 and weapon_index < weapons.size():
+        weapon_data = weapons[weapon_index].duplicate(true)
+        weapon_name = str(weapon_data.get("name", weapon_data.get("id", "BT-01")))
+    flow.begin(selected_map_id, weapon_name, weapon_data)
 
 func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()

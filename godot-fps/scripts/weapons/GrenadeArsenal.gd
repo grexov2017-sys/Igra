@@ -12,6 +12,9 @@ func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     effect_runtime = get_node_or_null("/root/BlackTide/ItemEffectRuntime")
 func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: float = 12.0) -> Node3D:
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_grenades")):
+        return null
     var body := RigidBody3D.new()
     body.name = kind.replace(" ","_")
     body.mass = 0.45

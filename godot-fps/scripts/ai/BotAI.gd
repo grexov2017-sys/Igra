@@ -44,6 +44,7 @@ func _ready() -> void:
     agent.path_desired_distance = 1.2
     agent.target_desired_distance = 1.5
     add_child(agent)
+    add_to_group("black_tide_bots")
     target = get_node_or_null("/root/BlackTide/Player")
 
 func _physics_process(delta: float) -> void:
@@ -55,10 +56,14 @@ func _physics_process(delta: float) -> void:
         return
     if _process_capture_objective(delta):
         return
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    var knife_mode := is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight"
     if is_instance_valid(target):
         var distance = global_position.distance_to(target.global_position)
         if distance < 30.0:
-            if distance > 10.0 and patrol_clock <= 0.0:
+            if knife_mode and distance <= 2.2 and fire_clock <= 0.0:
+                _knife_attack()
+            elif distance > (2.2 if knife_mode else 10.0) and patrol_clock <= 0.0:
                 _choose_cover_or_flank()
             elif distance <= 10.0:
                 velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
@@ -72,7 +77,7 @@ func _physics_process(delta: float) -> void:
         velocity.y -= 18.0 * delta
     var next = agent.get_next_path_position()
     var navigation_finished := agent.is_navigation_finished() or agent.is_target_reached()
-    var movement_multiplier := 1.0
+    var movement_multiplier := 1.12 if knife_mode else 1.0
     if Time.get_ticks_msec() < int(get_meta("cryo_slow_until",0)):
         movement_multiplier = float(get_meta("movement_speed_multiplier",0.65))
     if navigation_finished:
@@ -168,7 +173,16 @@ func _choose_cover_or_flank() -> void:
     agent.target_position = global_position + offset
     patrol_clock = rng.randf_range(2.0, 3.5)
 
+func _knife_attack() -> void:
+    fire_clock = 0.8
+    if is_instance_valid(target) and target.has_method("apply_damage") and global_position.distance_to(target.global_position) <= 2.5:
+        target.call("apply_damage", 28.0)
+
 func _shoot() -> void:
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight":
+        _knife_attack()
+        return
     fire_clock = fire_interval
     if Time.get_ticks_msec() < int(get_meta("flash_blind_until",0)):
         return

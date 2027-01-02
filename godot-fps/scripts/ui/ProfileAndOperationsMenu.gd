@@ -575,20 +575,8 @@ func _open_gear_inspection_studio() -> void:
     studio.name = "GearInspectionStudio3D"
     add_child(studio)
 
-func _open_gear_inspection_studio() -> void:
-    var studio_script = preload("res://scripts/ui/GearInspectionStudio3D.gd")
-    var studio := studio_script.new()
-    studio.name = "GearInspectionStudio3D"
-    add_child(studio)
-
 func _equipment_page() -> void:
     _section("ЭКИПИРОВКА ОПЕРАТОРА")
-    var studio_button := Button.new()
-    studio_button.name = "OpenGearInspectionStudio"
-    studio_button.text = "ОТКРЫТЬ 3D-СТУДИЮ СНАРЯЖЕНИЯ"
-    studio_button.custom_minimum_size = Vector2(0, 58)
-    studio_button.pressed.connect(_open_gear_inspection_studio)
-    body.add_child(studio_button)
     var studio_button := Button.new()
     studio_button.name = "OpenGearInspectionStudio"
     studio_button.text = "ОТКРЫТЬ 3D-СТУДИЮ СНАРЯЖЕНИЯ"

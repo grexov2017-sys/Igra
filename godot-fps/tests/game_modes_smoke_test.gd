@@ -27,6 +27,12 @@ func _run() -> void:
     if not _test_demolition_action_state():
         quit(1)
         return
+    if not _test_knife_fight_rules():
+        quit(1)
+        return
+    if not _test_shlyuz_extraction_inventory():
+        quit(1)
+        return
     print("BLACK TIDE GAME MODE RULES TESTS PASSED")
     quit(0)
 
@@ -135,6 +141,41 @@ func _test_hardcore_and_training() -> bool:
         push_error("Training target elimination affected match score")
         return false
     training.queue_free()
+    return true
+
+func _test_knife_fight_rules() -> bool:
+    var manager := _new_match("knife_fight")
+    if manager.can_use_firearms() or manager.can_use_grenades():
+        push_error("Knife Fight did not disable firearms and grenades")
+        return false
+    if not is_equal_approx(manager.get_movement_multiplier(), 1.12):
+        push_error("Knife Fight speed multiplier is not +12 percent")
+        return false
+    var respawns := 0
+    manager.instant_respawn_requested.connect(func(_id): respawns += 1)
+    manager.record_player_elimination("fighter", "blue", "rifle")
+    if manager.team_a != 0:
+        push_error("Knife Fight accepted a firearm elimination")
+        return false
+    manager.record_player_elimination("fighter", "blue", "blade")
+    if manager.team_a != 1 or respawns != 1:
+        push_error("Knife Fight did not score a melee elimination and request instant respawn")
+        return false
+    manager.queue_free()
+    return true
+
+func _test_shlyuz_extraction_inventory() -> bool:
+    var manager := _new_match("shlyuz_extraction")
+    manager.add_extraction_loot("local_player", 175, "RaidLoot_01")
+    var inventory := manager.get_extraction_inventory("local_player")
+    if int(inventory.credits) != 175 or (inventory.items as Array).size() != 1:
+        push_error("Extraction loot was not added to the player's carried inventory")
+        return false
+    var dropped := manager.drop_extraction_loot("local_player", Vector3.ZERO)
+    if int(dropped.credits) != 175 or int(manager.get_extraction_inventory("local_player").credits) != 0:
+        push_error("Player death did not clear carried extraction loot")
+        return false
+    manager.queue_free()
     return true
 
 func _test_demolition_action_state() -> bool:

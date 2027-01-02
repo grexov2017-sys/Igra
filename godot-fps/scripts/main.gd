@@ -659,7 +659,9 @@ func _on_player_eliminated(player: BlackTidePlayer) -> void:
     var online_session := is_instance_valid(multiplayer_client) and bool(multiplayer_client.get("connected")) and bool(multiplayer_client.get("joined")) and not str(multiplayer_client.get("match_uuid")).is_empty()
     if match_node and not online_session:
         match_node.record_elimination("red")
-    await get_tree().create_timer(4.0).timeout
+    var match_rules := get_node_or_null("GameManager")
+    var respawn_delay := 0.05 if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight" else 4.0
+    await get_tree().create_timer(respawn_delay).timeout
     if not is_instance_valid(player) or not is_instance_valid(match_node):
         return
     if bool(match_node.get("match_resolved")):

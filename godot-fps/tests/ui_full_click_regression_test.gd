@@ -83,14 +83,26 @@ func _run() -> void:
         return
     settings_button.pressed.emit()
     await process_frame
+    await process_frame
     var settings_menu := root.find_child("SettingsMenu", true, false)
+    if settings_menu == null and combat_hud != null:
+        settings_menu = combat_hud.get("settings_menu") as Node
     var settings_tabs: TabContainer = null
     if settings_menu != null:
-        settings_tabs = settings_menu.find_child("TabContainer", true, false) as TabContainer
+        settings_tabs = settings_menu.get("tabs") as TabContainer
     if settings_tabs == null or settings_tabs.get_tab_count() != 4:
-        push_error("Settings screen must expose four readable control, media, language and account tabs")
+        push_error("Settings screen must expose four readable control, media, language and account tabs; menu=%s tabs=%s count=%d" % [str(settings_menu), str(settings_tabs), settings_tabs.get_tab_count() if settings_tabs != null else -1])
         quit(1)
         return
+    var expected_settings_tabs := ["УПРАВЛЕНИЕ", "МЕДИА", "ЯЗЫК", "УЧЕТНАЯ ЗАПИСЬ"]
+    for tab_index in range(expected_settings_tabs.size()):
+        var actual_tab := settings_tabs.get_child(tab_index)
+        if actual_tab == null or actual_tab.name != expected_settings_tabs[tab_index]:
+            push_error("Settings tab %d must be %s, got %s" % [tab_index, expected_settings_tabs[tab_index], actual_tab.name if actual_tab != null else "missing"])
+            quit(1)
+            return
+        settings_tabs.current_tab = tab_index
+        await process_frame
     if settings_menu.has_method("close_menu"):
         settings_menu.call("close_menu")
     var mastery_nav := root.find_child("Navigation_mastery", true, false) as Button

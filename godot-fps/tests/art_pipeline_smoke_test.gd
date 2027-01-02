@@ -14,10 +14,10 @@ const MeshGen = preload("res://scripts/world/DetailedMeshGenerator.gd")
 const PerformanceMonitor = preload("res://scripts/core/MobilePerformanceMonitor.gd")
 const Ragdoll = preload("res://scripts/player/RagdollController.gd")
 
+var _test_failed := false
+
 func _initialize() -> void:
     call_deferred("_run")
-
-var _test_failed := false
 
 func _run() -> void:
     await _run_checks()

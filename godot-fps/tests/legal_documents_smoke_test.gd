@@ -40,7 +40,10 @@ func _run() -> void:
         "user://black_tide_battlepass.cfg",
         "user://supabase_session.cfg",
         "clear_cloud_session",
-        "Серверная учётная запись и облачные данные сохранены"
+        "Серверная учётная запись и облачные данные сохранены",
+        '["30", "60", "120"]',
+        "DisplayServer.screen_get_refresh_rate",
+        "never promise 120 FPS on a 60 Hz panel"
     ]
     for expected in required_settings_text:
         if not settings_source.contains(expected):

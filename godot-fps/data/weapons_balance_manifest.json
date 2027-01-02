@@ -5,7 +5,7 @@
   "weapons": [
     {
       "id": "BT-AR01",
-      "name": "M4A1 «Вектор»",
+      "name": "BT-AR01 «Вектор»",
       "category": "assault",
       "damage": 36,
       "rpm": 563,
@@ -17,7 +17,7 @@
     },
     {
       "id": "BT-AR02",
-      "name": "AK-12 «Шторм»",
+      "name": "BT-AR02 «Шторм»",
       "category": "assault",
       "damage": 38,
       "rpm": 464,
@@ -29,7 +29,7 @@
     },
     {
       "id": "BT-AR03",
-      "name": "HK416 «Молот»",
+      "name": "BT-AR03 «Молот»",
       "category": "assault",
       "damage": 40,
       "rpm": 945,
@@ -41,7 +41,7 @@
     },
     {
       "id": "BT-AR04",
-      "name": "FN SCAR-L «Буря»",
+      "name": "BT-AR04 «Буря»",
       "category": "assault",
       "damage": 42,
       "rpm": 846,
@@ -53,7 +53,7 @@
     },
     {
       "id": "BT-AR05",
-      "name": "SIG MCX «Гранит»",
+      "name": "BT-AR05 «Гранит»",
       "category": "assault",
       "damage": 44,
       "rpm": 747,
@@ -65,7 +65,7 @@
     },
     {
       "id": "BT-AR06",
-      "name": "CZ BREN 2 «Кобра»",
+      "name": "BT-AR06 «Кобра»",
       "category": "assault",
       "damage": 46,
       "rpm": 648,
@@ -77,7 +77,7 @@
     },
     {
       "id": "BT-AR07",
-      "name": "Steyr AUG «Фантом»",
+      "name": "BT-AR07 «Фантом»",
       "category": "assault",
       "damage": 48,
       "rpm": 549,
@@ -89,7 +89,7 @@
     },
     {
       "id": "BT-AR08",
-      "name": "IWI Tavor X95 «Титан»",
+      "name": "BT-AR08 «Титан»",
       "category": "assault",
       "damage": 50,
       "rpm": 450,
@@ -113,7 +113,7 @@
     },
     {
       "id": "BT-AR10",
-      "name": "QBZ-191 «Кварц»",
+      "name": "BT-AR10 «Кварц»",
       "category": "assault",
       "damage": 54,
       "rpm": 832,
@@ -245,7 +245,7 @@
     },
     {
       "id": "BT-SMG01",
-      "name": "MP5 «Оса»",
+      "name": "BT-SMG01 «Шершень»",
       "category": "smg",
       "damage": 28,
       "rpm": 664,
@@ -257,7 +257,7 @@
     },
     {
       "id": "BT-SMG02",
-      "name": "UMP45 «Вихрь»",
+      "name": "BT-SMG02 «Рой»",
       "category": "smg",
       "damage": 30,
       "rpm": 565,
@@ -269,7 +269,7 @@
     },
     {
       "id": "BT-SMG03",
-      "name": "Kriss Vector «Шершень»",
+      "name": "BT-SMG03 «Скат»",
       "category": "smg",
       "damage": 32,
       "rpm": 466,
@@ -281,7 +281,7 @@
     },
     {
       "id": "BT-SMG04",
-      "name": "PP-19 Vityaz «Стриж»",
+      "name": "BT-SMG04 «Пульсар»",
       "category": "smg",
       "damage": 34,
       "rpm": 947,
@@ -293,7 +293,7 @@
     },
     {
       "id": "BT-SMG05",
-      "name": "P90 «Раптор»",
+      "name": "BT-SMG05 «Искра»",
       "category": "smg",
       "damage": 36,
       "rpm": 848,
@@ -305,7 +305,7 @@
     },
     {
       "id": "BT-SMG06",
-      "name": "BT-SMG06 «Рой»",
+      "name": "BT-SMG06 «Клык»",
       "category": "smg",
       "damage": 38,
       "rpm": 749,
@@ -317,7 +317,7 @@
     },
     {
       "id": "BT-SMG07",
-      "name": "BT-SMG07 «Таран»",
+      "name": "BT-SMG07 «Раптор»",
       "category": "smg",
       "damage": 40,
       "rpm": 650,
@@ -329,7 +329,7 @@
     },
     {
       "id": "BT-SMG08",
-      "name": "BT-SMG08 «Игла»",
+      "name": "BT-SMG08 «Мираж»",
       "category": "smg",
       "damage": 42,
       "rpm": 551,
@@ -341,7 +341,7 @@
     },
     {
       "id": "BT-SMG09",
-      "name": "BT-SMG09 «Буран»",
+      "name": "BT-SMG09 «Норд»",
       "category": "smg",
       "damage": 44,
       "rpm": 452,
@@ -353,7 +353,7 @@
     },
     {
       "id": "BT-SMG10",
-      "name": "BT-SMG10 «Молния»",
+      "name": "BT-SMG10 «Каскад»",
       "category": "smg",
       "damage": 46,
       "rpm": 933,
@@ -365,7 +365,7 @@
     },
     {
       "id": "BT-SMG11",
-      "name": "BT-SMG11 «Скорпион»",
+      "name": "BT-SMG11 «Блиц»",
       "category": "smg",
       "damage": 48,
       "rpm": 834,
@@ -377,7 +377,7 @@
     },
     {
       "id": "BT-SMG12",
-      "name": "BT-SMG12 «Коготь»",
+      "name": "BT-SMG12 «Кобальт»",
       "category": "smg",
       "damage": 50,
       "rpm": 735,
@@ -389,7 +389,7 @@
     },
     {
       "id": "BT-SMG13",
-      "name": "BT-SMG13 «Шёпот»",
+      "name": "BT-SMG13 «Метеор»",
       "category": "smg",
       "damage": 52,
       "rpm": 636,
@@ -401,7 +401,7 @@
     },
     {
       "id": "BT-SMG14",
-      "name": "BT-SMG14 «Рысь»",
+      "name": "BT-SMG14 «Рубеж»",
       "category": "smg",
       "damage": 54,
       "rpm": 537,
@@ -413,7 +413,7 @@
     },
     {
       "id": "BT-SMG15",
-      "name": "BT-SMG15 «Вереск»",
+      "name": "BT-SMG15 «Форсаж»",
       "category": "smg",
       "damage": 56,
       "rpm": 438,
@@ -425,7 +425,7 @@
     },
     {
       "id": "BT-SMG16",
-      "name": "BT-SMG16 «Зубр»",
+      "name": "BT-SMG16 «Эхо»",
       "category": "smg",
       "damage": 58,
       "rpm": 919,
@@ -437,7 +437,7 @@
     },
     {
       "id": "BT-SMG17",
-      "name": "BT-SMG17 «Лиса»",
+      "name": "BT-SMG17 «Сигнал»",
       "category": "smg",
       "damage": 25,
       "rpm": 820,
@@ -449,7 +449,7 @@
     },
     {
       "id": "BT-SMG18",
-      "name": "BT-SMG18 «Стилет»",
+      "name": "BT-SMG18 «Торнадо»",
       "category": "smg",
       "damage": 27,
       "rpm": 721,
@@ -461,7 +461,7 @@
     },
     {
       "id": "BT-SMG19",
-      "name": "BT-SMG19 «Тайфун»",
+      "name": "BT-SMG19 «Оникс»",
       "category": "smg",
       "damage": 29,
       "rpm": 622,
@@ -473,7 +473,7 @@
     },
     {
       "id": "BT-SMG20",
-      "name": "BT-SMG20 «Призрак»",
+      "name": "BT-SMG20 «Поток»",
       "category": "smg",
       "damage": 31,
       "rpm": 523,
@@ -485,7 +485,7 @@
     },
     {
       "id": "BT-MG01",
-      "name": "FN Minimi «Шквал»",
+      "name": "BT-MG01 «Гром»",
       "category": "lmg",
       "damage": 55,
       "rpm": 765,
@@ -497,7 +497,7 @@
     },
     {
       "id": "BT-MG02",
-      "name": "PKP Pecheneg «Тайфун»",
+      "name": "BT-MG02 «Шквал»",
       "category": "lmg",
       "damage": 57,
       "rpm": 666,
@@ -509,7 +509,7 @@
     },
     {
       "id": "BT-MG03",
-      "name": "M249 «Гром»",
+      "name": "BT-MG03 «Оплот»",
       "category": "lmg",
       "damage": 59,
       "rpm": 567,
@@ -521,7 +521,7 @@
     },
     {
       "id": "BT-MG04",
-      "name": "BT-MG04 «Вулкан»",
+      "name": "BT-MG04 «Бастион»",
       "category": "lmg",
       "damage": 26,
       "rpm": 468,
@@ -533,7 +533,7 @@
     },
     {
       "id": "BT-MG05",
-      "name": "BT-MG05 «Печенег»",
+      "name": "BT-MG05 «Вулкан»",
       "category": "lmg",
       "damage": 28,
       "rpm": 949,
@@ -545,7 +545,7 @@
     },
     {
       "id": "BT-MG06",
-      "name": "BT-MG06 «Гром»",
+      "name": "BT-MG06 «Север»",
       "category": "lmg",
       "damage": 30,
       "rpm": 850,
@@ -557,7 +557,7 @@
     },
     {
       "id": "BT-MG07",
-      "name": "BT-MG07 «Лавина»",
+      "name": "BT-MG07 «Карат»",
       "category": "lmg",
       "damage": 32,
       "rpm": 751,
@@ -569,7 +569,7 @@
     },
     {
       "id": "BT-MG08",
-      "name": "BT-MG08 «Крепость»",
+      "name": "BT-MG08 «Панцирь»",
       "category": "lmg",
       "damage": 34,
       "rpm": 652,
@@ -581,7 +581,7 @@
     },
     {
       "id": "BT-MG09",
-      "name": "BT-MG09 «Дракон»",
+      "name": "BT-MG09 «Таран»",
       "category": "lmg",
       "damage": 36,
       "rpm": 553,
@@ -593,7 +593,7 @@
     },
     {
       "id": "BT-MG10",
-      "name": "BT-MG10 «Шквал»",
+      "name": "BT-MG10 «Циклон»",
       "category": "lmg",
       "damage": 38,
       "rpm": 454,
@@ -605,7 +605,7 @@
     },
     {
       "id": "BT-MG11",
-      "name": "BT-MG11 «Стена»",
+      "name": "BT-MG11 «Арсенал»",
       "category": "lmg",
       "damage": 40,
       "rpm": 935,
@@ -617,7 +617,7 @@
     },
     {
       "id": "BT-MG12",
-      "name": "BT-MG12 «Титан»",
+      "name": "BT-MG12 «Дозор»",
       "category": "lmg",
       "damage": 42,
       "rpm": 836,
@@ -629,7 +629,7 @@
     },
     {
       "id": "BT-MG13",
-      "name": "BT-MG13 «Молот»",
+      "name": "BT-MG13 «Крепость»",
       "category": "lmg",
       "damage": 44,
       "rpm": 737,
@@ -641,7 +641,7 @@
     },
     {
       "id": "BT-MG14",
-      "name": "BT-MG14 «Град»",
+      "name": "BT-MG14 «Маяк»",
       "category": "lmg",
       "damage": 46,
       "rpm": 638,
@@ -653,7 +653,7 @@
     },
     {
       "id": "BT-MG15",
-      "name": "BT-MG15 «Атлант»",
+      "name": "BT-MG15 «Предел»",
       "category": "lmg",
       "damage": 48,
       "rpm": 539,
@@ -665,7 +665,7 @@
     },
     {
       "id": "BT-MG16",
-      "name": "BT-MG16 «Легион»",
+      "name": "BT-MG16 «Факел»",
       "category": "lmg",
       "damage": 50,
       "rpm": 440,
@@ -677,7 +677,7 @@
     },
     {
       "id": "BT-MG17",
-      "name": "BT-MG17 «Зенит»",
+      "name": "BT-MG17 «Барьер»",
       "category": "lmg",
       "damage": 52,
       "rpm": 921,
@@ -689,7 +689,7 @@
     },
     {
       "id": "BT-MG18",
-      "name": "BT-MG18 «Клин»",
+      "name": "BT-MG18 «Резонанс»",
       "category": "lmg",
       "damage": 54,
       "rpm": 822,
@@ -701,7 +701,7 @@
     },
     {
       "id": "BT-MG19",
-      "name": "BT-MG19 «Смерч»",
+      "name": "BT-MG19 «Стрежень»",
       "category": "lmg",
       "damage": 56,
       "rpm": 723,
@@ -713,7 +713,7 @@
     },
     {
       "id": "BT-MG20",
-      "name": "BT-MG20 «Омега»",
+      "name": "BT-MG20 «Прометей»",
       "category": "lmg",
       "damage": 58,
       "rpm": 624,
@@ -725,7 +725,7 @@
     },
     {
       "id": "BT-SG01",
-      "name": "Benelli M4 «Кувалда»",
+      "name": "BT-SG01 «Разлом»",
       "category": "shotgun",
       "damage": 102,
       "rpm": 866,
@@ -737,7 +737,7 @@
     },
     {
       "id": "BT-SG02",
-      "name": "Remington 870 «Таран»",
+      "name": "BT-SG02 «Громила»",
       "category": "shotgun",
       "damage": 94,
       "rpm": 767,
@@ -749,7 +749,7 @@
     },
     {
       "id": "BT-SG03",
-      "name": "BT-SG03 «Каратель»",
+      "name": "BT-SG03 «Дробь»",
       "category": "shotgun",
       "damage": 86,
       "rpm": 668,
@@ -761,7 +761,7 @@
     },
     {
       "id": "BT-SG04",
-      "name": "BT-SG04 «Обрез»",
+      "name": "BT-SG04 «Шип»",
       "category": "shotgun",
       "damage": 78,
       "rpm": 569,
@@ -773,7 +773,7 @@
     },
     {
       "id": "BT-SG05",
-      "name": "BT-SG05 «Шторм»",
+      "name": "BT-SG05 «Тесак»",
       "category": "shotgun",
       "damage": 70,
       "rpm": 470,
@@ -785,7 +785,7 @@
     },
     {
       "id": "BT-SG06",
-      "name": "BT-SG06 «Медведь»",
+      "name": "BT-SG06 «Буревестник»",
       "category": "shotgun",
       "damage": 107,
       "rpm": 951,
@@ -797,7 +797,7 @@
     },
     {
       "id": "BT-SG07",
-      "name": "BT-SG07 «Ястреб»",
+      "name": "BT-SG07 «Пепел»",
       "category": "shotgun",
       "damage": 99,
       "rpm": 852,
@@ -809,7 +809,7 @@
     },
     {
       "id": "BT-SG08",
-      "name": "BT-SG08 «Дуплет»",
+      "name": "BT-SG08 «Порыв»",
       "category": "shotgun",
       "damage": 91,
       "rpm": 753,
@@ -821,7 +821,7 @@
     },
     {
       "id": "BT-SG09",
-      "name": "BT-SG09 «Барабан»",
+      "name": "BT-SG09 «Жало»",
       "category": "shotgun",
       "damage": 83,
       "rpm": 654,
@@ -833,7 +833,7 @@
     },
     {
       "id": "BT-SG10",
-      "name": "BT-SG10 «Вихрь»",
+      "name": "BT-SG10 «Каратель»",
       "category": "shotgun",
       "damage": 75,
       "rpm": 555,
@@ -845,7 +845,7 @@
     },
     {
       "id": "BT-SG11",
-      "name": "BT-SG11 «Молот»",
+      "name": "BT-SG11 «Ворон»",
       "category": "shotgun",
       "damage": 112,
       "rpm": 456,
@@ -857,7 +857,7 @@
     },
     {
       "id": "BT-SG12",
-      "name": "BT-SG12 «Клык»",
+      "name": "BT-SG12 «Рык»",
       "category": "shotgun",
       "damage": 104,
       "rpm": 937,
@@ -869,7 +869,7 @@
     },
     {
       "id": "BT-SG13",
-      "name": "BT-SG13 «Кабан»",
+      "name": "BT-SG13 «Трещина»",
       "category": "shotgun",
       "damage": 96,
       "rpm": 838,
@@ -881,7 +881,7 @@
     },
     {
       "id": "BT-SG14",
-      "name": "BT-SG14 «Охотник»",
+      "name": "BT-SG14 «Скол»",
       "category": "shotgun",
       "damage": 88,
       "rpm": 739,
@@ -893,7 +893,7 @@
     },
     {
       "id": "BT-SG15",
-      "name": "BT-SG15 «Двойной»",
+      "name": "BT-SG15 «Ураган»",
       "category": "shotgun",
       "damage": 80,
       "rpm": 640,
@@ -905,7 +905,7 @@
     },
     {
       "id": "BT-SG16",
-      "name": "BT-SG16 «Кулак»",
+      "name": "BT-SG16 «Кремень»",
       "category": "shotgun",
       "damage": 72,
       "rpm": 541,
@@ -917,7 +917,7 @@
     },
     {
       "id": "BT-SG17",
-      "name": "BT-SG17 «Дробилка»",
+      "name": "BT-SG17 «Заслон»",
       "category": "shotgun",
       "damage": 109,
       "rpm": 442,
@@ -929,7 +929,7 @@
     },
     {
       "id": "BT-SG18",
-      "name": "BT-SG18 «Вспышка»",
+      "name": "BT-SG18 «Грань»",
       "category": "shotgun",
       "damage": 101,
       "rpm": 923,
@@ -941,7 +941,7 @@
     },
     {
       "id": "BT-SG19",
-      "name": "BT-SG19 «Взломщик»",
+      "name": "BT-SG19 «Сокрушитель»",
       "category": "shotgun",
       "damage": 93,
       "rpm": 824,
@@ -953,7 +953,7 @@
     },
     {
       "id": "BT-SG20",
-      "name": "BT-SG20 «Цербер»",
+      "name": "BT-SG20 «Перехват»",
       "category": "shotgun",
       "damage": 85,
       "rpm": 725,
@@ -965,7 +965,7 @@
     },
     {
       "id": "BT-SR01",
-      "name": "AWM «Полярис»",
+      "name": "BT-SR01 «Призрак»",
       "category": "sniper",
       "damage": 96,
       "rpm": 967,
@@ -977,7 +977,7 @@
     },
     {
       "id": "BT-SR02",
-      "name": "Barrett M82 «Колосс»",
+      "name": "BT-SR02 «Сокол»",
       "category": "sniper",
       "damage": 98,
       "rpm": 868,
@@ -989,7 +989,7 @@
     },
     {
       "id": "BT-SR03",
-      "name": "SVD «Рубеж»",
+      "name": "BT-SR03 «Орион»",
       "category": "sniper",
       "damage": 100,
       "rpm": 769,
@@ -1001,7 +1001,7 @@
     },
     {
       "id": "BT-SR04",
-      "name": "BT-SR04 «Горизонт»",
+      "name": "BT-SR04 «Вега»",
       "category": "sniper",
       "damage": 102,
       "rpm": 670,
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "BT-SR05",
-      "name": "BT-SR05 «Калибр»",
+      "name": "BT-SR05 «Полюс»",
       "category": "sniper",
       "damage": 104,
       "rpm": 571,
@@ -1025,7 +1025,7 @@
     },
     {
       "id": "BT-SR06",
-      "name": "BT-SR06 «Тайга»",
+      "name": "BT-SR06 «Атлас»",
       "category": "sniper",
       "damage": 106,
       "rpm": 472,
@@ -1037,7 +1037,7 @@
     },
     {
       "id": "BT-SR07",
-      "name": "BT-SR07 «Стрела»",
+      "name": "BT-SR07 «Комета»",
       "category": "sniper",
       "damage": 108,
       "rpm": 953,
@@ -1049,7 +1049,7 @@
     },
     {
       "id": "BT-SR08",
-      "name": "BT-SR08 «Точность»",
+      "name": "BT-SR08 «Страж»",
       "category": "sniper",
       "damage": 110,
       "rpm": 854,
@@ -1061,7 +1061,7 @@
     },
     {
       "id": "BT-SR09",
-      "name": "BT-SR09 «Кувалда»",
+      "name": "BT-SR09 «Горизонт»",
       "category": "sniper",
       "damage": 112,
       "rpm": 755,
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "BT-SR10",
-      "name": "BT-SR10 «Выхлоп»",
+      "name": "BT-SR10 «Ледокол»",
       "category": "sniper",
       "damage": 114,
       "rpm": 656,
@@ -1085,7 +1085,7 @@
     },
     {
       "id": "BT-SR11",
-      "name": "BT-SR11 «Громовержец»",
+      "name": "BT-SR11 «Фокус»",
       "category": "sniper",
       "damage": 116,
       "rpm": 557,
@@ -1097,7 +1097,7 @@
     },
     {
       "id": "BT-SR12",
-      "name": "BT-SR12 «Ледник»",
+      "name": "BT-SR12 «Спектр»",
       "category": "sniper",
       "damage": 83,
       "rpm": 458,
@@ -1109,7 +1109,7 @@
     },
     {
       "id": "BT-SR13",
-      "name": "BT-SR13 «Север»",
+      "name": "BT-SR13 «Наблюдатель»",
       "category": "sniper",
       "damage": 85,
       "rpm": 939,
@@ -1121,7 +1121,7 @@
     },
     {
       "id": "BT-SR14",
-      "name": "BT-SR14 «Кобра»",
+      "name": "BT-SR14 «Маяк»",
       "category": "sniper",
       "damage": 87,
       "rpm": 840,
@@ -1133,7 +1133,7 @@
     },
     {
       "id": "BT-SR15",
-      "name": "BT-SR15 «Ветеран»",
+      "name": "BT-SR15 «Зенит»",
       "category": "sniper",
       "damage": 89,
       "rpm": 741,
@@ -1145,7 +1145,7 @@
     },
     {
       "id": "BT-SR16",
-      "name": "BT-SR16 «Сибирь»",
+      "name": "BT-SR16 «Пик»",
       "category": "sniper",
       "damage": 91,
       "rpm": 642,
@@ -1157,7 +1157,7 @@
     },
     {
       "id": "BT-SR17",
-      "name": "BT-SR17 «Антиматерия»",
+      "name": "BT-SR17 «Сумрак»",
       "category": "sniper",
       "damage": 93,
       "rpm": 543,
@@ -1169,7 +1169,7 @@
     },
     {
       "id": "BT-SR18",
-      "name": "BT-SR18 «Следопыт»",
+      "name": "BT-SR18 «Дозорный»",
       "category": "sniper",
       "damage": 95,
       "rpm": 444,
@@ -1181,7 +1181,7 @@
     },
     {
       "id": "BT-SR19",
-      "name": "BT-SR19 «Зенит»",
+      "name": "BT-SR19 «Точность»",
       "category": "sniper",
       "damage": 97,
       "rpm": 925,
@@ -1193,7 +1193,7 @@
     },
     {
       "id": "BT-SR20",
-      "name": "BT-SR20 «Импульс»",
+      "name": "BT-SR20 «Рубеж»",
       "category": "sniper",
       "damage": 99,
       "rpm": 826,
@@ -1205,7 +1205,7 @@
     },
     {
       "id": "BT-PT01",
-      "name": "Glock 17 «Искра»",
+      "name": "BT-PT01 «Искра»",
       "category": "sidearm",
       "damage": 31,
       "rpm": 488,
@@ -1217,7 +1217,7 @@
     },
     {
       "id": "BT-PT02",
-      "name": "SIG Sauer P320 «Страж»",
+      "name": "BT-PT02 «Сигма»",
       "category": "sidearm",
       "damage": 33,
       "rpm": 969,
@@ -1229,7 +1229,7 @@
     },
     {
       "id": "BT-PT03",
-      "name": "BT-PT03 «Оса»",
+      "name": "BT-PT03 «Точка»",
       "category": "sidearm",
       "damage": 35,
       "rpm": 870,
@@ -1241,7 +1241,7 @@
     },
     {
       "id": "BT-PT04",
-      "name": "BT-PT04 «Шёпот»",
+      "name": "BT-PT04 «Ритм»",
       "category": "sidearm",
       "damage": 37,
       "rpm": 771,
@@ -1253,7 +1253,7 @@
     },
     {
       "id": "BT-PT05",
-      "name": "BT-PT05 «Классика»",
+      "name": "BT-PT05 «Факел»",
       "category": "sidearm",
       "damage": 39,
       "rpm": 672,
@@ -1265,7 +1265,7 @@
     },
     {
       "id": "BT-PT06",
-      "name": "BT-PT06 «Страж»",
+      "name": "BT-PT06 «Квант»",
       "category": "sidearm",
       "damage": 41,
       "rpm": 573,
@@ -1277,7 +1277,7 @@
     },
     {
       "id": "BT-PT07",
-      "name": "BT-PT07 «Магнум»",
+      "name": "BT-PT07 «Эхо»",
       "category": "sidearm",
       "damage": 43,
       "rpm": 474,
@@ -1289,7 +1289,7 @@
     },
     {
       "id": "BT-PT08",
-      "name": "BT-PT08 «Игла»",
+      "name": "BT-PT08 «Шанс»",
       "category": "sidearm",
       "damage": 45,
       "rpm": 955,
@@ -1301,7 +1301,7 @@
     },
     {
       "id": "BT-PT09",
-      "name": "BT-PT09 «Лебедь»",
+      "name": "BT-PT09 «Грань»",
       "category": "sidearm",
       "damage": 47,
       "rpm": 856,
@@ -1313,7 +1313,7 @@
     },
     {
       "id": "BT-PT10",
-      "name": "BT-PT10 «Сокол»",
+      "name": "BT-PT10 «Пульс»",
       "category": "sidearm",
       "damage": 49,
       "rpm": 757,
@@ -1325,7 +1325,7 @@
     },
     {
       "id": "BT-BL01",
-      "name": "BT-BL01 «Кромка»",
+      "name": "BT-BL01 «Клык»",
       "category": "blade",
       "damage": 113,
       "rpm": 589,
@@ -1337,7 +1337,7 @@
     },
     {
       "id": "BT-BL02",
-      "name": "BT-BL02 «Кунай»",
+      "name": "BT-BL02 «Серп»",
       "category": "blade",
       "damage": 90,
       "rpm": 490,
@@ -1349,7 +1349,7 @@
     },
     {
       "id": "BT-BL03",
-      "name": "BT-BL03 «Самурай»",
+      "name": "BT-BL03 «Осколок»",
       "category": "blade",
       "damage": 97,
       "rpm": 971,
@@ -1361,7 +1361,7 @@
     },
     {
       "id": "BT-BL04",
-      "name": "BT-BL04 «Коготь»",
+      "name": "BT-BL04 «Резец»",
       "category": "blade",
       "damage": 104,
       "rpm": 872,
@@ -1373,7 +1373,7 @@
     },
     {
       "id": "BT-BL05",
-      "name": "BT-BL05 «Мираж»",
+      "name": "BT-BL05 «Шип»",
       "category": "blade",
       "damage": 111,
       "rpm": 773,
@@ -1385,7 +1385,7 @@
     },
     {
       "id": "BT-BL06",
-      "name": "BT-BL06 «Викинг»",
+      "name": "BT-BL06 «Кромка»",
       "category": "blade",
       "damage": 118,
       "rpm": 674,
@@ -1397,7 +1397,7 @@
     },
     {
       "id": "BT-BL07",
-      "name": "BT-BL07 «Джунгли»",
+      "name": "BT-BL07 «Коготь»",
       "category": "blade",
       "damage": 95,
       "rpm": 575,
@@ -1409,7 +1409,7 @@
     },
     {
       "id": "BT-BL08",
-      "name": "BT-BL08 «Жало»",
+      "name": "BT-BL08 «Тень»",
       "category": "blade",
       "damage": 102,
       "rpm": 476,
@@ -1421,7 +1421,7 @@
     },
     {
       "id": "BT-BL09",
-      "name": "BT-BL09 «Прорыв»",
+      "name": "BT-BL09 «Скол»",
       "category": "blade",
       "damage": 109,
       "rpm": 957,
@@ -1433,7 +1433,7 @@
     },
     {
       "id": "BT-BL10",
-      "name": "BT-BL10 «Вектор»",
+      "name": "BT-BL10 «Фантом»",
       "category": "blade",
       "damage": 116,
       "rpm": 858,

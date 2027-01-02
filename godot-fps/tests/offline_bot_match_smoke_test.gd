@@ -33,7 +33,7 @@ func _run() -> void:
         push_error("Offline Demolition bots must navigate to a site and start a validated plant action")
         quit(1)
         return
-    if not bot_source.contains('str(match_manager.get("bomb_state")) == "idle"') or not bot_source.contains('_shoot()') or not match_source.contains('_finish_round(completed_team)'):
+    if not bot_source.contains('var bomb_state := str(match_manager.get("bomb_state"))') or not bot_source.contains('if bomb_state == "idle" and bot_role == "attacker":') or not bot_source.contains('elif bomb_state == "planted" and bot_role == "defender":') or not bot_source.contains('_shoot()') or not match_source.contains('_finish_round(completed_team)'):
         push_error("Offline Demolition bots must plant and then defend the planted bomb")
         quit(1)
         return

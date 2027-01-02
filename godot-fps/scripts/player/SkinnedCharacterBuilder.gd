@@ -112,7 +112,7 @@ static func build(style_index: int = 0) -> Node3D:
     _add_skinned_surface(root, "OperatorFabricMesh", fabric_tool.commit(), skin_resource)
     _add_skinned_surface(root, "OperatorArmorMesh", armor_tool.commit(), skin_resource)
     _add_skinned_surface(root, "OperatorAnatomyMesh", skin_tool.commit(), skin_resource)
-    _detail(root, skeleton, armor, style.accent)
+    _detail(root, skeleton, armor, style.accent, str(style.name))
     _attach_authored_face(root, skeleton, str(style.name))
     _apply_mobile_operator_material_contract(root)
     var animator := Animator.new()
@@ -188,7 +188,7 @@ static func _vertex(st: SurfaceTool, p: Vector3, center: Vector3, radius: Vector
     st.set_uv(Vector2(p.x*2.0,p.y*2.0))
     st.add_vertex(p)
 
-static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent: Color) -> void:
+static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent: Color, archetype_name: String) -> void:
     var chest_anchor := BoneAttachment3D.new()
     chest_anchor.name = "WeightedChestGear"
     chest_anchor.bone_name = "chest"
@@ -243,7 +243,7 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
     visor.name = "TacticalVisor"
     visor.position = Vector3(0,0.02,-0.13)
     head_anchor.add_child(visor)
-    var stripe_material := MeshGen.material_for("skin_carrier_accent_" + str(style.name), accent, 0.55, 0.32)
+    var stripe_material := MeshGen.material_for("skin_carrier_accent_" + archetype_name, accent, 0.55, 0.32)
     stripe_material.emission_enabled = true
     stripe_material.emission = accent
     stripe_material.emission_energy_multiplier = 0.22

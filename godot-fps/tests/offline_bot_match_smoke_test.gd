@@ -49,7 +49,7 @@ func _run() -> void:
         push_error("Extraction bots must navigate loot and evacuation zone")
         quit(1)
         return
-    var online_bot_guard := 'bool(network_manager.get("connected")) and bool(network_manager.get("joined"))'
+    var online_bot_guard := 'is_instance_valid(network_manager) and bool(network_manager.get("connected")) and bool(network_manager.get("joined")) and not str(network_manager.get("match_uuid")).is_empty()'
     if bot_source.split(online_bot_guard).size() - 1 < 2:
         push_error("Offline bot objectives must not override authoritative online match state")
         quit(1)

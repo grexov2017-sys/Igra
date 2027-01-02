@@ -310,6 +310,11 @@ func _spawn_destructible_map_props() -> void:
         system.register_object(body,str(spec.kind),float(spec.hp))
 
 func _spawn_battle_entities(mode_id: String) -> void:
+    if mode_id == "shlyuz_extraction" and not is_instance_valid(raid_system):
+        var extraction_raid: Node3D = Raid.new()
+        extraction_raid.name = "ShlyuzOpenWorld"
+        add_child(extraction_raid)
+        raid_system = extraction_raid
     for child in get_children():
         if child.name.begins_with("Bot_") or child.name.begins_with("BombSite_") or child.name == "CapturePoint" or child.name == "CapturePointLabel" or child.name == "OfflineCaptureTimer":
             child.queue_free()

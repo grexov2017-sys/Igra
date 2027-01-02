@@ -72,11 +72,12 @@ func _process(delta: float) -> void:
     cooldown=maxf(0,cooldown-delta)
     if is_instance_valid(flash): flash.light_energy=move_toward(flash.light_energy,0,delta*80)
 func fire() -> void:
-    if cooldown>0 or ammo<=0 or reloading:
+    if cooldown>0 or (ammo<=0 and weapon_type != "blade") or reloading:
         if ammo<=0: reload()
         return
     cooldown=0.82 if weapon_type=="sniper" else (0.065 if weapon_type=="minigun" else 60.0/maxf(120.0,weapon_rpm))
-    ammo-=1
+    if weapon_type != "blade":
+        ammo-=1
     _animate_weapon_mechanism(false)
     ammo_changed.emit(ammo,reserve)
     if is_instance_valid(flash): flash.light_energy=4

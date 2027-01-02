@@ -36,9 +36,24 @@ func _run() -> void:
         await process_frame
     var profile_nav := root.find_child("Navigation_profile", true, false) as Button
     if profile_nav == null:
-        push_error("BLACK TIDE loadout hub is missing its profile navigation action")
+        push_error("BLACK TIDE loadout hub is missing its operator navigation action")
         quit(1)
         return
+    var required_navigation := [
+        "Navigation_profile",
+        "Navigation_arsenal",
+        "Navigation_equipment",
+        "Navigation_mastery",
+        "Navigation_glory",
+        "Navigation_store",
+        "Navigation_settings"
+    ]
+    for navigation_id in required_navigation:
+        var navigation_button := root.find_child(navigation_id, true, false) as Button
+        if navigation_button == null or navigation_button.text.is_empty():
+            push_error("BLACK TIDE operational hub is missing ordered navigation: " + navigation_id)
+            quit(1)
+            return
     profile_nav.pressed.emit()
     await process_frame
     var profile_menu := root.find_child("ProfileAndOperationsMenu", true, false)

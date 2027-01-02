@@ -313,12 +313,20 @@ func show_weapon(weapon_id: String) -> void:
                 weapon_model = candidate
             elif is_instance_valid(candidate):
                 candidate.queue_free()
+    if not is_instance_valid(weapon_model):
+        weapon_model = _procedural_weapon()
     if weapon_model.get_node_or_null("Socket_Optic") == null:
         AttachmentBuilder.install_default_socket_metadata(weapon_model, category, absi(hash(weapon_id)))
-    pivot.add_child(weapon_model)
+    # AssetLoader may return an instantiated scene with an existing owner. Reparent
+    # it explicitly so the inspector always owns one live model under its 3D pivot.
+    var current_parent := weapon_model.get_parent()
+    if is_instance_valid(current_parent) and current_parent != pivot:
+        current_parent.remove_child(weapon_model)
+    if weapon_model.get_parent() != pivot:
+        pivot.add_child(weapon_model)
     _frame_weapon_model()
     _apply_installed_attachments()
-    pivot.rotation = Vector3(pitch, yaw, 0)
+    pivot.rotation = Vector3(pitch, yaw, 0.0)
     _focus_attachment_slot(selected_attachment_slot)
     title_label.text = str(data.get("name", weapon_id))
     stats_label.text = "УРОН %d   ТЕМП %d RPM   ТОЧНОСТЬ %d   МАГАЗИН %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("magazine", 0))]

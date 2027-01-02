@@ -114,6 +114,8 @@ func fire() -> void:
     var query=PhysicsRayQueryParameters3D.create(start,start+aim_direction.normalized()*150)
     query.exclude=[camera.get_parent().get_parent()]
     query.collide_with_areas = true
+    var max_range := 2.4 if weapon_type == "blade" else 150.0
+    query.to = start + aim_direction.normalized() * max_range
     var hit=camera.get_world_3d().direct_space_state.intersect_ray(query)
     if hit:
         var impact_node := hit.collider as Node
@@ -128,7 +130,7 @@ func fire() -> void:
     elif hit and hit.collider is Node and hit.collider.has_method("apply_damage"):
         var target := hit.collider as Node3D
         var was_alive := bool(target.get("alive"))
-        var base_damage: float = weapon_base_damage if weapon_type != "minigun" else 42.0
+        var base_damage: float = 42.0 if weapon_type == "blade" else (weapon_base_damage if weapon_type != "minigun" else 42.0)
         var hitbox: String = str(target.get_meta("hitbox","chest"))
         var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
         var distance_m: float = start.distance_to(hit.position)

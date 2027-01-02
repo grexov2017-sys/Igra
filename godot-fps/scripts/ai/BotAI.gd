@@ -2,6 +2,7 @@ extends CharacterBody3D
 class_name BlackTideBot
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const CombatMath = preload("res://scripts/core/CombatMath.gd")
+const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 
 signal eliminated(bot: Node3D)
 
@@ -15,6 +16,7 @@ var fire_clock = 0.0
 var patrol_clock = 0.0
 var alive = true
 var rng = RandomNumberGenerator.new()
+var melee_weapon_model: Node3D
 
 func _ready() -> void:
     rng.randomize()
@@ -46,6 +48,9 @@ func _ready() -> void:
     add_child(agent)
     add_to_group("black_tide_bots")
     target = get_node_or_null("/root/BlackTide/Player")
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight":
+        set_knife_mode(true)
 
 func _physics_process(delta: float) -> void:
     if not alive:
@@ -172,6 +177,19 @@ func _choose_cover_or_flank() -> void:
     var offset = Vector3(rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-9.0, 9.0))
     agent.target_position = global_position + offset
     patrol_clock = rng.randf_range(2.0, 3.5)
+
+func set_knife_mode(enabled: bool) -> void:
+    if enabled:
+        if is_instance_valid(melee_weapon_model):
+            return
+        melee_weapon_model = WeaponBuilder.build({"id":"BT-BL01","category":"blade"},0)
+        melee_weapon_model.name = "IssuedKnife_BT_BL01"
+        melee_weapon_model.scale = Vector3.ONE * 0.42
+        melee_weapon_model.position = Vector3(0.34,1.05,-0.28)
+        add_child(melee_weapon_model)
+    elif is_instance_valid(melee_weapon_model):
+        melee_weapon_model.queue_free()
+        melee_weapon_model = null
 
 func _knife_attack() -> void:
     fire_clock = 0.8

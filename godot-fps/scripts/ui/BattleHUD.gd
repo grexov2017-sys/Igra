@@ -47,6 +47,7 @@ var knife_mode_label: Label
 var post_match_panel: PanelContainer
 var match_reward_credits := 0
 var match_reward_xp := 0
+var combat_hud_active := false
 var match_stats_baseline: Dictionary = {}
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
@@ -301,6 +302,7 @@ func _build() -> void:
     _button(vehicle_controls, "СИГНАЛ", func(): horn = true)
 
 func set_combat_hud_visible(active: bool) -> void:
+    combat_hud_active = active
     # Menu screens reuse this CanvasLayer for the arsenal inspector and utility panels.
     # Only combat controls are toggled here; menu-owned panels remain available.
     for node_name in [
@@ -411,11 +413,11 @@ func _process(_delta: float) -> void:
 func _update_special_mode_hud() -> void:
     if not is_instance_valid(manager):
         return
-    extraction_panel.visible = manager.mode == "shlyuz_extraction"
-    knife_mode_label.visible = manager.mode == "knife_fight"
-    ammo_label.visible = not knife_mode_label.visible
+    extraction_panel.visible = combat_hud_active and manager.mode == "shlyuz_extraction"
+    knife_mode_label.visible = combat_hud_active and manager.mode == "knife_fight"
+    ammo_label.visible = combat_hud_active and not knife_mode_label.visible
     var ammo_panel := get_node_or_null("AmmoPanel")
-    if is_instance_valid(ammo_panel): ammo_panel.visible = not knife_mode_label.visible
+    if is_instance_valid(ammo_panel): ammo_panel.visible = combat_hud_active and not knife_mode_label.visible
     var reload_button := get_node_or_null("ReloadButton")
     var grenade_button := get_node_or_null("GrenadeButton")
     if manager.mode == "knife_fight":
@@ -431,11 +433,11 @@ func _update_special_mode_hud() -> void:
         var distance := player.global_position.distance_to(manager.extraction_zone_position) if is_instance_valid(player) else 0.0
         extraction_zone_label.text = "ЗОНА ЭВАКУАЦИИ / %d м" % roundi(distance)
         extraction_hold_bar.value = 10.0 - manager.extraction_hold_seconds if manager.extraction_active else 0.0
-        if is_instance_valid(reload_button): reload_button.visible = true
-        if is_instance_valid(grenade_button): grenade_button.visible = true
+        if is_instance_valid(reload_button): reload_button.visible = combat_hud_active
+        if is_instance_valid(grenade_button): grenade_button.visible = combat_hud_active
     else:
-        if is_instance_valid(reload_button): reload_button.visible = true
-        if is_instance_valid(grenade_button): grenade_button.visible = true
+        if is_instance_valid(reload_button): reload_button.visible = combat_hud_active
+        if is_instance_valid(grenade_button): grenade_button.visible = combat_hud_active
 
 func _on_loot_inventory_changed(player_id: String, inventory: Dictionary) -> void:
     if player_id != "local_player":

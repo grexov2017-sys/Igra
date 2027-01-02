@@ -126,6 +126,7 @@ func _build() -> void:
     row.add_child(title_label)
     stats_label = Label.new()
     stats_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    stats_label.add_theme_font_size_override("font_size", 13)
     row.add_child(stats_label)
     var zoom_out := Button.new()
     zoom_out.text = "−"
@@ -227,10 +228,24 @@ func _refresh_carousel() -> void:
             continue
         var item_id := str(item.get("id",""))
         var card := Button.new()
-        card.text = "★  " + str(item.get("name",item_id)) + "\n" + str(item.get("rarity","FIELD")).to_upper() + "  •  " + str(item.get("price",0)) + " CR"
+        var rarity := str(item.get("rarity","Обычное"))
+        card.text = _rarity_star_text(rarity) + "  " + str(item.get("name",item_id)) + "\n" + rarity.to_upper() + "  •  " + str(item.get("price",item.get("cost","—"))) + " CR"
         card.custom_minimum_size = Vector2(190, 54)
         card.pressed.connect(show_weapon.bind(item_id))
         carousel_row.add_child(card)
+
+func _rarity_star_text(rarity: String) -> String:
+    var count := 1
+    match rarity.to_lower():
+        "rare", "редкое":
+            count = 2
+        "epic", "эпическое":
+            count = 3
+        "legendary", "легендарное":
+            count = 4
+        "mythic", "мифическое":
+            count = 5
+    return "★".repeat(count) + "☆".repeat(5 - count)
 
 func show_weapon(weapon_id: String) -> void:
     var data: Dictionary = Catalog.get_weapon(weapon_id)
@@ -259,7 +274,7 @@ func show_weapon(weapon_id: String) -> void:
     _frame_weapon_model()
     pivot.rotation = Vector3(pitch, yaw, 0)
     title_label.text = str(data.get("name", weapon_id))
-    stats_label.text = "УРОН %d   RPM %d   ТОЧНОСТЬ %d   МОБИЛЬНОСТЬ %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("mobility", 0))]
+    stats_label.text = "УРОН %d   ТЕМП %d RPM   ТОЧНОСТЬ %d   МАГАЗИН %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("magazine", 0))]
     ThemeHelper.apply_rarity_card(rarity_panel, str(data.get("rarity", "Обычное")))
     weapon_selected.emit(weapon_id)
 

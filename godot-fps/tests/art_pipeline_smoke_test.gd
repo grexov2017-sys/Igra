@@ -40,10 +40,10 @@ func _run() -> void:
 	quit(1 if _test_failed else 0)
 
 func _run_checks() -> void:
-	var cover := _track_node(PropKit.build_cover_wall())
-	var doorway := _track_node(PropKit.build_doorway())
-	var console := _track_node(PropKit.build_interior_console())
-	var pipe := _track_node(PropKit.build_pipe_run())
+	var cover = _track_node(PropKit.build_cover_wall())
+	var doorway = _track_node(PropKit.build_doorway())
+	var console = _track_node(PropKit.build_interior_console())
+	var pipe = _track_node(PropKit.build_pipe_run())
 	if cover.get_child_count() < 5 or doorway.get_child_count() < 4 or console.get_child_count() < 5 or pipe.get_child_count() < 3:
 		push_error("Tactical architectural kit is incomplete")
 		_test_failed = true
@@ -62,7 +62,7 @@ func _run_checks() -> void:
 		push_error("Mobile viewport classification is incorrect")
 		_test_failed = true
 		return
-	var operator := _track_node(RigBuilder.build_operator(2))
+	var operator = _track_node(RigBuilder.build_operator(2))
 	root.add_child(operator)
 	var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
 	var skinned_mesh := operator.find_child("DeformingOperatorMesh", true, false) as MeshInstance3D
@@ -98,7 +98,7 @@ func _run_checks() -> void:
 		push_error("Operator reload animation did not pose the forearm")
 		_test_failed = true
 		return
-	var ragdoll := _track_node(Ragdoll.new())
+	var ragdoll = _track_node(Ragdoll.new())
 	root.add_child(ragdoll)
 	if not ragdoll.setup(skeleton) or ragdoll.physical_bones.size() < 17:
 		push_error("Physical ragdoll did not build from the operator skeleton")
@@ -114,7 +114,7 @@ func _run_checks() -> void:
 		var impulse_operator: Node3D = _track_node(RigBuilder.build_operator(2))
 		root.add_child(impulse_operator)
 		var impulse_skeleton := impulse_operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
-		var impulse_ragdoll := _track_node(Ragdoll.new())
+		var impulse_ragdoll = _track_node(Ragdoll.new())
 		impulse_operator.add_child(impulse_ragdoll)
 		if not impulse_ragdoll.setup(impulse_skeleton):
 			push_error("Ragdoll physics fixture failed to initialize for " + str(impulse_case.name))
@@ -126,9 +126,9 @@ func _run_checks() -> void:
 			await physics_frame
 			impulse_ragdoll.enforce_safety_envelope()
 		for physical in impulse_ragdoll.physical_bones:
-			var distance := physical.global_position.distance_to(impulse_skeleton.global_position)
-			var linear_speed := physical.linear_velocity.length()
-			var angular_speed := physical.angular_velocity.length()
+			var distance: float = physical.global_position.distance_to(impulse_skeleton.global_position)
+			var linear_speed: float = physical.linear_velocity.length()
+			var angular_speed: float = physical.angular_velocity.length()
 			if not physical.global_position.is_finite() or not physical.linear_velocity.is_finite() or not physical.angular_velocity.is_finite():
 				push_error("Ragdoll produced non-finite state for " + str(impulse_case.name))
 				_test_failed = true
@@ -162,7 +162,7 @@ func _run_checks() -> void:
 			_test_failed = true
 			return
 	for archetype in range(4):
-		var variant_operator := _track_node(RigBuilder.build_operator(archetype))
+		var variant_operator = _track_node(RigBuilder.build_operator(archetype))
 		if not bool(variant_operator.get_meta("skinned_mesh", false)):
 			push_error("A playable operator archetype is missing weighted skinning")
 			_test_failed = true
@@ -175,7 +175,7 @@ func _run_checks() -> void:
 		return
 	var signatures: Dictionary = {}
 	for weapon_data in all_weapons:
-		var forged := _track_node(WeaponBuilder.build(weapon_data, 3))
+		var forged = _track_node(WeaponBuilder.build(weapon_data, 3))
 		var signature := str(forged.get_meta("unique_silhouette_signature", ""))
 		if signature.is_empty() or signatures.has(signature) or not forged.has_meta("attachment_socket_transforms"):
 			push_error("Weapon forge produced a duplicate or incomplete model: " + str(weapon_data.get("id", "")))
@@ -183,25 +183,25 @@ func _run_checks() -> void:
 			return
 		signatures[signature] = true
 		forged.free()
-	var weapon := _track_node(WeaponBuilder.build(all_weapons[0], 3))
+	var weapon = _track_node(WeaponBuilder.build(all_weapons[0], 3))
 	var attachment_families := {"optic": 8, "muzzle": 6, "underbarrel": 6, "magazine": 5}
 	for family in attachment_families:
 		for model_index in range(attachment_families[family]):
-			var attachment := _track_node(AttachmentBuilder.build_attachment(str(family), model_index))
+			var attachment = _track_node(AttachmentBuilder.build_attachment(str(family), model_index))
 			if str(attachment.get_meta("attachment_variant_name", "")).is_empty() or attachment.find_children("*", "MeshInstance3D", true, false).is_empty():
 				push_error("Attachment model variant is incomplete: " + str(family) + "/" + str(model_index))
 				_test_failed = true
 				return
 			attachment.free()
-	var optic := _track_node(AttachmentBuilder.build_attachment("optic", 7))
-	var muzzle := _track_node(AttachmentBuilder.build_attachment("muzzle", 4))
+	var optic = _track_node(AttachmentBuilder.build_attachment("optic", 7))
+	var muzzle = _track_node(AttachmentBuilder.build_attachment("muzzle", 4))
 	if weapon.get_child_count() < 12 or not weapon.has_meta("attachment_slots") or not weapon.has_meta("unique_silhouette") or optic.get_child_count() < 3 or muzzle.get_child_count() < 2:
 		push_error("Weapon class-specific art and modular attachment pipeline is incomplete")
 		_test_failed = true
 		return
 	optic.free()
 	muzzle.free()
-	var fx := _track_node(CombatFX.new())
+	var fx = _track_node(CombatFX.new())
 	root.add_child(fx)
 	fx.spawn_impact(Vector3.ZERO, Vector3.UP, "metal")
 	fx.spawn_dust(Vector3.ONE)
@@ -212,16 +212,16 @@ func _run_checks() -> void:
 		push_error("Combat FX pipeline did not create persistent impact and casing effects")
 		_test_failed = true
 		return
-	var interior := _track_node(Interiors.new())
+	var interior = _track_node(Interiors.new())
 	root.add_child(interior)
 	interior.build_sector(Vector3.ZERO, "TEST")
 	if interior.find_child("BreakableWindow", true, false) == null or interior.find_child("DestructibleCrate", true, false) == null:
 		push_error("Interior glass / cover props are missing")
 		_test_failed = true
 		return
-	var destruction := _track_node(Destructible.new())
+	var destruction = _track_node(Destructible.new())
 	root.add_child(destruction)
-	var target := _track_node(Node3D.new())
+	var target = _track_node(Node3D.new())
 	root.add_child(target)
 	target.position = Vector3(3,0,0)
 	destruction.register_object(target, "cover", 10.0)
@@ -229,7 +229,7 @@ func _run_checks() -> void:
 		push_error("Destructible damage and break pipeline did not resolve")
 		_test_failed = true
 		return
-	var guard := _track_node(PerformanceGuard.new())
+	var guard = _track_node(PerformanceGuard.new())
 	root.add_child(guard)
 	guard._adapt(30.0)
 	if guard.render_scale > 0.8 or guard.particle_budget > 0.5:

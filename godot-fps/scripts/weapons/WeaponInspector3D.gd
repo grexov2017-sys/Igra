@@ -7,9 +7,9 @@ signal upgrade_requested(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 var selected_id := "bt_ar01"
-var yaw := 0.0
+var yaw := PI * 0.5
 var pitch := -0.12
-var camera_distance := 3.2
+var camera_distance := 4.1
 var viewport: SubViewport
 var pivot: Node3D
 var camera: Camera3D
@@ -43,23 +43,57 @@ func _build() -> void:
     var world := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.025,0.04,0.065)
+    env.background_color = Color("#18232d")
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.42,0.49,0.58)
-    env.ambient_light_energy = 0.55
+    env.ambient_light_color = Color("#a9c2d0")
+    env.ambient_light_energy = 0.82
     env.tonemap_mode = Environment.TONE_MAPPER_ACES
+    env.tonemap_exposure = 1.08
+    env.glow_enabled = true
+    env.glow_intensity = 0.16
+    env.glow_strength = 0.62
     world.environment = env
     viewport.add_child(world)
     pivot = Node3D.new()
     viewport.add_child(pivot)
     camera = Camera3D.new()
-    camera.position = Vector3(0,0.2,camera_distance)
+    camera.position = Vector3(0,0.15,camera_distance)
+    camera.fov = 38.0
     camera.current = true
     pivot.add_child(camera)
     var key := DirectionalLight3D.new()
     key.rotation_degrees = Vector3(-35,-28,0)
-    key.light_energy = 1.5
+    key.light_energy = 2.35
+    key.shadow_enabled = true
     viewport.add_child(key)
+    var rim := DirectionalLight3D.new()
+    rim.name = "WeaponRimLight"
+    rim.rotation_degrees = Vector3(-18, 145, 0)
+    rim.light_color = Color("#36c8e4")
+    rim.light_energy = 1.65
+    viewport.add_child(rim)
+    var warm := OmniLight3D.new()
+    warm.name = "WeaponWarmFill"
+    warm.position = Vector3(2.2, -0.2, -1.0)
+    warm.light_color = Color("#f0a45b")
+    warm.light_energy = 1.15
+    warm.omni_range = 5.5
+    viewport.add_child(warm)
+    var stage_floor := MeshInstance3D.new()
+    stage_floor.name = "WeaponInspectionStage"
+    var stage_mesh := CylinderMesh.new()
+    stage_mesh.top_radius = 1.85
+    stage_mesh.bottom_radius = 1.95
+    stage_mesh.height = 0.12
+    stage_mesh.radial_segments = 64
+    stage_floor.mesh = stage_mesh
+    stage_floor.position = Vector3(0, -1.05, 0)
+    var stage_material := StandardMaterial3D.new()
+    stage_material.albedo_color = Color("#26343d")
+    stage_material.metallic = 0.72
+    stage_material.roughness = 0.28
+    stage_floor.material_override = stage_material
+    viewport.add_child(stage_floor)
     var fill := OmniLight3D.new()
     fill.position = Vector3(-2,1.2,1.5)
     fill.light_energy = 0.8
@@ -137,12 +171,52 @@ func show_weapon(weapon_id: String) -> void:
                 weapon_model = candidate
             elif is_instance_valid(candidate):
                 candidate.queue_free()
-    weapon_model.scale = Vector3.ONE * 0.72
     pivot.add_child(weapon_model)
+    _frame_weapon_model()
+    pivot.rotation = Vector3(pitch, yaw, 0)
     title_label.text = str(data.get("name", weapon_id))
     stats_label.text = "УРОН %d   RPM %d   ТОЧНОСТЬ %d   МОБИЛЬНОСТЬ %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("mobility", 0))]
     ThemeHelper.apply_rarity_card(rarity_panel, str(data.get("rarity", "Обычное")))
     weapon_selected.emit(weapon_id)
+
+
+func _frame_weapon_model() -> void:
+    if not is_instance_valid(weapon_model):
+        return
+    var corners: Array[Vector3] = []
+    _collect_weapon_bounds(weapon_model, Transform3D.IDENTITY, corners)
+    if corners.is_empty():
+        weapon_model.scale = Vector3.ONE
+        return
+    var bounds := AABB(corners[0], Vector3.ZERO)
+    for point in corners:
+        bounds = bounds.expand(point)
+    var longitudinal_span := maxf(bounds.size.z, maxf(bounds.size.x, bounds.size.y))
+    if longitudinal_span <= 0.001:
+        return
+    weapon_model.position = -bounds.get_center()
+    weapon_model.scale = Vector3.ONE * (2.75 / longitudinal_span)
+    camera_distance = 4.15
+    camera.position = Vector3(0, 0.12, camera_distance)
+
+func _collect_weapon_bounds(node: Node3D, parent_transform: Transform3D, points: Array[Vector3]) -> void:
+    var current_transform := parent_transform * node.transform
+    if node is MeshInstance3D:
+        var mesh_node := node as MeshInstance3D
+        if mesh_node.mesh != null:
+            var local_bounds := mesh_node.mesh.get_aabb()
+            for x_sign in [-1.0, 1.0]:
+                for y_sign in [-1.0, 1.0]:
+                    for z_sign in [-1.0, 1.0]:
+                        var corner := local_bounds.position + Vector3(
+                            local_bounds.size.x if x_sign > 0.0 else 0.0,
+                            local_bounds.size.y if y_sign > 0.0 else 0.0,
+                            local_bounds.size.z if z_sign > 0.0 else 0.0
+                        )
+                        points.append(current_transform * corner)
+    for child in node.get_children():
+        if child is Node3D:
+            _collect_weapon_bounds(child as Node3D, current_transform, points)
 
 func _procedural_weapon() -> Node3D:
     var root := Node3D.new()

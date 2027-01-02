@@ -18,6 +18,22 @@ func _run() -> void:
     var instance := scene.instantiate()
     root.add_child(instance)
     await create_timer(8.0).timeout
+    var loadout_kit_two := root.find_child("LoadoutKit_2", true, false) as Button
+    var game_state := root.find_child("BlackTideGameState", true, false)
+    if loadout_kit_two == null or game_state == null:
+        push_error("Three persistent loadout presets are not connected to the lobby")
+        quit(1)
+        return
+    loadout_kit_two.pressed.emit()
+    await process_frame
+    if int(game_state.get("active_loadout_index")) != 1:
+        push_error("Selecting loadout kit 2 did not persist its active preset")
+        quit(1)
+        return
+    var loadout_kit_one := root.find_child("LoadoutKit_1", true, false) as Button
+    if loadout_kit_one != null:
+        loadout_kit_one.pressed.emit()
+        await process_frame
     var profile_nav := root.find_child("Navigation_profile", true, false) as Button
     if profile_nav == null:
         push_error("BLACK TIDE loadout hub is missing its profile navigation action")

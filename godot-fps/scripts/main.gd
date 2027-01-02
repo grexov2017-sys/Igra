@@ -474,6 +474,8 @@ func _environment() -> void:
     add_child(sun)
 
 func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby) -> void:
+    if is_instance_valid(meta_menu):
+        meta_menu.visible = false
     match section:
         "battle":
             match_kills = 0
@@ -560,6 +562,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             get_node("Lobby3D").visible = false
             hud.visible = true
             hud.set_combat_hud_visible(false)
+            hud.close_menu_panels()
             meta_menu.open_page("equipment" if section == "equipment" else ("store" if section == "store" else section))
             ArtDirectionScript.style_ui(meta_menu)
             ArtDirectionScript.style_ui(meta_menu)

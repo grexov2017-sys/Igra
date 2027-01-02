@@ -74,20 +74,20 @@ func _run() -> void:
     var weapon_line := prep_screen.find_child("Loadout_weapon", true, false) as Label
     var secondary_line := prep_screen.find_child("Loadout_secondary", true, false) as Label
     var vest_line := prep_screen.find_child("Loadout_vest", true, false) as Label
-    if not _expect(weapon_line != null and weapon_line.text == "Основное: Вектор", "Preset 1 primary weapon was not loaded"):
+    if not _expect(weapon_line != null and weapon_line.text == "Основное: BT-AR01 «Вектор»", "Preset 1 primary weapon was not loaded"):
         return
-    if not _expect(secondary_line != null and secondary_line.text == "Второе: BT-PT01", "Preset 1 secondary weapon was not loaded"):
+    if not _expect(secondary_line != null and secondary_line.text == "Второе: BT-PT01 «Искра»", "Preset 1 secondary weapon was not loaded"):
         return
 
     flow._select_kit(1)
     if not _expect(flow.selected_kit == 1 and int(game_state.get("active_loadout_index")) == 1, "Preset 2 selection did not update GameState"):
         return
-    if not _expect(weapon_line.text == "Основное: Шершень", "Preset 2 primary weapon did not refresh"):
+    if not _expect(weapon_line.text == "Основное: BT-SMG01 «Шершень»", "Preset 2 primary weapon did not refresh"):
         return
     flow._select_kit(2)
     if not _expect(flow.selected_kit == 2 and int(game_state.get("active_loadout_index")) == 2, "Preset 3 selection did not update GameState"):
         return
-    if not _expect(weapon_line.text == "Основное: Призрак", "Preset 3 primary weapon did not refresh"):
+    if not _expect(weapon_line.text == "Основное: BT-SR01 «Призрак»", "Preset 3 primary weapon did not refresh"):
         return
 
     flow._process(3.1)

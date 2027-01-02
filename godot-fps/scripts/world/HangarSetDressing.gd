@@ -143,7 +143,7 @@ static func _tactical_displays(parent: Node3D) -> void:
         _box(parent, "OperationsDisplayGlass_%02d" % index, Vector3(x, 4.35, -8.84), Vector3(2.12, 1.32, 0.035), screen)
         for line in range(4):
             _box(parent, "OperationsDisplayTrace_%02d_%02d" % [index, line], Vector3(x - 0.62 + float(line) * 0.34, 4.1 + float(line % 2) * 0.22, -8.80), Vector3(0.24, 0.025, 0.018), data)
-        _box(parent, "OperationsDisplayHeader_%02d" % index, Vector3(x, 4.91, -8.79), Vector3(1.7, 0.035, 0.018), AMBER)
+        _box(parent, "OperationsDisplayHeader_%02d" % index, Vector3(x, 4.91, -8.79), Vector3(1.7, 0.035, 0.018), _mat(AMBER, 0.15, 0.42))
 
 static func _overhead_rig(parent: Node3D) -> void:
     var steel := _mat(Color("#263a43"), 0.82, 0.38)

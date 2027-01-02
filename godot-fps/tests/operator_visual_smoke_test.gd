@@ -23,6 +23,19 @@ func _count_meshes(node: Node) -> int:
         count += _count_meshes(child)
     return count
 
+func _validate_operator_materials(node: Node, label: String) -> void:
+    if node is MeshInstance3D:
+        var mesh_node := node as MeshInstance3D
+        var material: Material = mesh_node.material_override
+        if material == null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0:
+            material = mesh_node.mesh.surface_get_material(0)
+        if material != null:
+            _check(material is StandardMaterial3D, label + " contains a non-StandardMaterial3D surface")
+            if material is StandardMaterial3D:
+                _check((material as StandardMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED, label + " contains a single-sided operator material")
+    for child in node.get_children():
+        _validate_operator_materials(child, label)
+
 func _validate_skin_surface(mesh_node: MeshInstance3D, skeleton: Skeleton3D, label: String) -> void:
     _check(mesh_node != null and mesh_node.mesh is ArrayMesh, label + " must be an ArrayMesh")
     if mesh_node == null or not (mesh_node.mesh is ArrayMesh):
@@ -103,6 +116,7 @@ func _run() -> void:
             for surface_name in ["OperatorFabricMesh", "OperatorArmorMesh", "OperatorAnatomyMesh"]:
                 var archetype_surface := archetype.find_child(surface_name, true, false) as MeshInstance3D
                 _validate_skin_surface(archetype_surface, archetype_skeleton, str(archetype.get_meta("archetype", "operator")) + "/" + surface_name)
+        _validate_operator_materials(archetype, str(archetype.get_meta("archetype", "operator")))
         if archetype_index != 0:
             archetype.queue_free()
     var rig_animator := skinned_operator.find_child("OperatorRigAnimator", true, false)

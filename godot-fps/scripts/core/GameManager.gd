@@ -370,7 +370,6 @@ func _tick_extraction_hold(delta: float) -> void:
         var state := get_node_or_null("/root/BlackTideGameState")
         if is_instance_valid(state):
             state.call("add_currency", "credits", int(inventory.credits) + 500)
-            state.call("add_match_rewards", 0, 100 + int(inventory.credits), 1.0, 1.0)
         extraction_carried_credits.erase("local_player")
         extraction_carried_items.erase("local_player")
         extraction_active = false

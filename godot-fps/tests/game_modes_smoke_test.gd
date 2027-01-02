@@ -69,10 +69,12 @@ func _test_free_for_all() -> bool:
     if manager._winner_from_individual_scores({"player_a": 4, "player_b": 4}) != "draw":
         push_error("FFA tied score did not produce a draw")
         return false
+    var resolved_winner := ""
+    manager.match_finished.connect(func(winner: String, _rounds_a: int, _rounds_b: int): resolved_winner = winner)
     for index in range(29):
         manager.record_player_elimination("player_a", "blue")
-    if not manager.match_resolved or manager.mode != "free_for_all":
-        push_error("FFA did not resolve at 30 personal eliminations")
+    if not manager.match_resolved or resolved_winner != "player_a":
+        push_error("FFA did not resolve with the leading player at 30 personal eliminations")
         return false
     manager.queue_free()
     return true

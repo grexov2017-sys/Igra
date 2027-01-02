@@ -173,6 +173,7 @@ func _run() -> void:
         push_error("Knife fight HUD indicator is missing")
         quit(1)
         return
+    combat_hud.call("set_combat_hud_visible", true)
     match_manager.set("mode", "shlyuz_extraction")
     combat_hud.call("_update_special_mode_hud")
     if not (combat_hud.find_child("ExtractionHUD", true, false) as Control).visible:
@@ -198,6 +199,10 @@ func _run() -> void:
         quit(1)
         return
     combat_hud.call("_show_post_match_summary", "blue", false)
+    if (combat_hud.find_child("ExtractionHUD", true, false) as Control).visible:
+        push_error("Combat-only extraction HUD remained visible over post-match/menu UI")
+        quit(1)
+        return
     var summary := combat_hud.find_child("PostMatchSummary", true, false)
     if summary == null or summary.find_child("PostMatchOutcome", true, false) == null or summary.find_child("PostMatchRewards", true, false) == null:
         push_error("Post-match summary is missing outcome or rewards")

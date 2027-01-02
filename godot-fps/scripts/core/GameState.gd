@@ -14,8 +14,8 @@ var equipped_weapon_id := "BT-AR01"
 var equipped_loadout: Dictionary = {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"}
 var loadout_presets: Array[Dictionary] = [
     {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"},
-    {"weapon":"BT-SMG01","mask":"mask_default","glove":"glove_02","outfit":"recon_default","vest":"vest_02"},
-    {"weapon":"BT-SR01","mask":"mask_default","glove":"glove_03","outfit":"heavy_default","vest":"vest_03"}
+    {"weapon":"BT-SMG01","mask":"mask_default","glove":"glove_02","outfit":"tactical_default","vest":"vest_02"},
+    {"weapon":"BT-SR01","mask":"mask_default","glove":"glove_03","outfit":"tactical_default","vest":"vest_03"}
 ]
 var active_loadout_index := 0
 var contracts: Dictionary = {"wins":0,"kills":0,"matches":0}
@@ -88,6 +88,8 @@ func set_equipped_item(slot: String, item_id: String) -> void:
     equipped_loadout[slot] = item_id
     if slot == "weapon":
         equipped_weapon_id = item_id
+    if active_loadout_index >= 0 and active_loadout_index < loadout_presets.size():
+        loadout_presets[active_loadout_index] = equipped_loadout.duplicate(true)
     save_profile()
     inventory_changed.emit()
 

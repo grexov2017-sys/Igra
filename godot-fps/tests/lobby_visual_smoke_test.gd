@@ -115,6 +115,13 @@ func _run() -> void:
         push_error("Battle mode selector must contain eight modes and all 21 maps, and start hidden")
         quit(1)
         return
+    var mode_card_text := ""
+    for mode_card in lobby.mode_cards:
+        mode_card_text += mode_card.text + "\n"
+    if not mode_card_text.contains("НА НОЖАХ") or not mode_card_text.contains("ЭВАКУАЦИЯ ШЛЮЗ"):
+        push_error("Battle selector is missing the implemented Knife Fight or Shlyuz Extraction mode")
+        quit(1)
+        return
     var map_intel := lobby.find_child("SelectedMapIntel", true, false) as Label
     var legacy_brief_panel := lobby.find_child("MissionIntelCard", true, false) as Control
     if map_intel == null or map_intel.text.is_empty() or legacy_brief_panel == null or legacy_brief_panel.visible:

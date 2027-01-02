@@ -5,6 +5,7 @@ const Weapons = preload("res://scripts/weapons/WeaponCatalog.gd")
 const Skinned = preload("res://scripts/player/SkinnedCharacterBuilder.gd")
 const Customizer = preload("res://scripts/player/CharacterCustomizer.gd")
 const ArtisticWeapons = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
+const WeaponInspector = preload("res://scripts/weapons/WeaponInspector3D.gd")
 
 var failures := 0
 
@@ -133,6 +134,16 @@ func _run() -> void:
     _check(artistic_weapon.find_child("StickerSlot_1", true, false) == null, "Unequipped weapon must not spawn decorative stickers")
     _check(_count_meshes(weapon) >= 20, "Hero rifle must contain detailed receiver, barrel, rail, optic, magazine and controls")
     _check(str(weapon.get_meta("weapon_id", "")) == "BT-AR01", "Weapon preview must preserve stable catalog identity")
+    var inspector := WeaponInspector.new()
+    inspector.name = "WeaponInspectorVisualRegression"
+    root.add_child(inspector)
+    await process_frame
+    _check(inspector.find_child("WeaponRimLight", true, false) != null, "Weapon inspector must provide dedicated cyan rim lighting")
+    _check(inspector.find_child("WeaponInspectionStage", true, false) != null, "Weapon inspector must provide a visible studio presentation stage")
+    _check(inspector.weapon_model != null and inspector.weapon_model.get_parent() == inspector.pivot, "Weapon inspector must attach the selected model to its live 3D pivot")
+    _check(inspector.pivot != null and absf(inspector.pivot.rotation.y) > 1.0, "Weapon inspector must show the weapon broadside instead of pointing down the camera")
+    _check(inspector.camera != null and inspector.camera.fov <= 40.0, "Weapon inspector camera must frame a readable hero weapon")
+    inspector.queue_free()
     var skinned_mesh_count := _count_meshes(skinned_operator)
     operator.queue_free()
     skinned_operator.queue_free()

@@ -114,6 +114,7 @@ static func build(style_index: int = 0) -> Node3D:
     _add_skinned_surface(root, "OperatorAnatomyMesh", skin_tool.commit(), skin_resource)
     _detail(root, skeleton, armor, style.accent)
     _attach_authored_face(root, skeleton, str(style.name))
+    _apply_mobile_operator_material_contract(root)
     var animator := Animator.new()
     animator.name = "OperatorRigAnimator"
     root.add_child(animator)
@@ -125,6 +126,23 @@ static func build(style_index: int = 0) -> Node3D:
     root.set_meta("bone_count", skeleton.get_bone_count())
     return root
 
+
+
+static func _apply_mobile_operator_material_contract(node: Node) -> void:
+    if node is MeshInstance3D:
+        var mesh_node := node as MeshInstance3D
+        if mesh_node.material_override is StandardMaterial3D:
+            (mesh_node.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+        if mesh_node.mesh is ArrayMesh:
+            var mesh := mesh_node.mesh as ArrayMesh
+            for surface_index in range(mesh.get_surface_count()):
+                var surface_material := mesh_node.get_surface_override_material(surface_index)
+                if surface_material == null:
+                    surface_material = mesh.surface_get_material(surface_index)
+                if surface_material is StandardMaterial3D:
+                    (surface_material as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+    for child in node.get_children():
+        _apply_mobile_operator_material_contract(child)
 
 static func _attach_gear(skeleton: Skeleton3D, bone_name: String, mesh_node: MeshInstance3D, local_position: Vector3) -> void:
     var attachment := BoneAttachment3D.new()

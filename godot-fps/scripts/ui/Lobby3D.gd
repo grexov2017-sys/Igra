@@ -706,14 +706,16 @@ func _build_ui() -> void:
     _cycle_button(loadout_row, "БРОНЯ", "vest")
     _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
-    var kit_row := HBoxContainer.new()
-    kit_row.add_theme_constant_override("separation", 5)
+    var kit_row := GridContainer.new()
+    kit_row.columns = 5
+    kit_row.add_theme_constant_override("h_separation", 4)
     card_content.add_child(kit_row)
-    for kit_index in range(3):
-        var kit_button := _button("КОМПЛЕКТ " + str(kit_index + 1), "KIT", kit_index == 0)
+    for kit_index in range(5):
+        var kit_button := _button(str(kit_index + 1), "KIT", kit_index == 0)
         kit_button.name = "LoadoutKit_" + str(kit_index + 1)
-        kit_button.custom_minimum_size = Vector2(0, 32)
-        kit_button.add_theme_font_size_override("font_size", 10)
+        kit_button.tooltip_text = "КОМПЛЕКТ " + str(kit_index + 1)
+        kit_button.custom_minimum_size = Vector2(42, 32)
+        kit_button.add_theme_font_size_override("font_size", 11)
         kit_button.pressed.connect(_select_kit.bind(kit_index))
         kit_row.add_child(kit_button)
     var nav_title_bar := Label.new()

@@ -100,7 +100,7 @@ func open_menu() -> void:
     var header := HBoxContainer.new()
     root.add_child(header)
     var title := Label.new()
-    title.text = "BLACK TIDE  /  БОЕВОЙ ПРОПУСК  /  СЕЗОН 01"
+    title.text = "BLACK TIDE  /  ЗИМНИЙ ШТУРМ • ЛЕДЯНОЙ ШТУРМ"
     title.add_theme_font_size_override("font_size", 26)
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     header.add_child(title)

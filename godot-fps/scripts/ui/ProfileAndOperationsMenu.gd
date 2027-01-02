@@ -5,6 +5,8 @@ const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 var panel: PanelContainer
 var body: VBoxContainer
 var active_page := "profile"
+var selected_card_rarity := "common"
+var selected_bank_tab := "overview"
 
 func _ready() -> void:
     layer = 95
@@ -90,6 +92,8 @@ func _refresh() -> void:
         "events": _events_page()
         "friends": _friends_page()
         "equipment": _equipment_page()
+        "cards": _cards_page()
+        "medals": _medals_page()
         "store": _store_page()
         _: _profile_page()
     _style_descendants(body)
@@ -216,13 +220,18 @@ func _profile_page() -> void:
     var medals := Button.new()
     medals.text = "ОРДЕНА"
     medals.custom_minimum_size = Vector2(180, 52)
-    medals.pressed.connect(func(): open_page("contracts"))
+    medals.pressed.connect(func(): open_page("medals"))
     actions.add_child(medals)
     var achievements := Button.new()
     achievements.text = "ДОСТИЖЕНИЯ"
     achievements.custom_minimum_size = Vector2(210, 52)
     achievements.pressed.connect(func(): open_page("events"))
     actions.add_child(achievements)
+    var business_card_button := Button.new()
+    business_card_button.text = "ВИЗИТКА"
+    business_card_button.custom_minimum_size = Vector2(180, 52)
+    business_card_button.pressed.connect(func(): open_page("cards"))
+    actions.add_child(business_card_button)
     if state:
         _label("CREDITS %d  •  GOLD %d" % [int(state.credits), int(state.gold)], 15)
 
@@ -511,43 +520,197 @@ func _equipment_page() -> void:
         _label("   " + str(item), 13)
     _label("Выбор визуальной экипировки доступен в 3D-лобби. Серверная синхронизация инвентаря не подключена.", 13)
 
+func _cards_page() -> void:
+    _section("ОПЕРАТИВНАЯ ВИЗИТКА")
+    var state := get_node_or_null("/root/BlackTideGameState")
+    var selected_id := str(state.equipped_loadout.get("business_card", "bt_card_recruit")) if is_instance_valid(state) else "bt_card_recruit"
+    var rarity_tabs := HBoxContainer.new()
+    rarity_tabs.add_theme_constant_override("separation", 8)
+    body.add_child(rarity_tabs)
+    var rarities := [
+        ["common", "ОБЫЧНЫЕ"],
+        ["rare", "РЕДКИЕ"],
+        ["epic", "ЭПИЧЕСКИЕ"],
+        ["legendary", "ЛЕГЕНДАРНЫЕ"]
+    ]
+    for rarity in rarities:
+        var tab := Button.new()
+        tab.text = str(rarity[1])
+        tab.toggle_mode = true
+        tab.button_pressed = selected_card_rarity == str(rarity[0])
+        tab.pressed.connect(_select_card_rarity.bind(str(rarity[0])))
+        rarity_tabs.add_child(tab)
+    var catalog := {
+        "common": [
+            {"id":"bt_card_recruit","name":"РЕКРУТ","description":"Стандартная карточка оперативника"},
+            {"id":"bt_card_patrol","name":"ПАТРУЛЬ","description":"Сдержанный полевой профиль"}
+        ],
+        "rare": [
+            {"id":"bt_card_vanguard","name":"АВАНГАРД","description":"Отличительный знак передовой группы"},
+            {"id":"bt_card_sentinel","name":"ЧАСОВОЙ","description":"Профиль защитника сектора"}
+        ],
+        "epic": [
+            {"id":"bt_card_phantom","name":"ФАНТОМ","description":"Элитная карточка скрытного бойца"},
+            {"id":"bt_card_warden","name":"СТРАЖ","description":"Знак ветерана обороны"}
+        ],
+        "legendary": [
+            {"id":"bt_card_icebreaker","name":"ЛЕДОКОЛ","description":"Сезонная карточка BLACK TIDE"},
+            {"id":"bt_card_blacktide","name":"BLACK TIDE","description":"Легендарная эмблема оперативного корпуса"}
+        ]
+    }
+    for card_data in catalog.get(selected_card_rarity, []):
+        var card := PanelContainer.new()
+        card.custom_minimum_size = Vector2(0, 94)
+        var card_body := VBoxContainer.new()
+        card.add_child(card_body)
+        var name_label := Label.new()
+        name_label.text = str(card_data.name) + ("  •  ЭКИПИРОВАНА" if selected_id == str(card_data.id) else "")
+        name_label.add_theme_font_size_override("font_size", 18)
+        card_body.add_child(name_label)
+        card_body.add_child(_make_card_description(str(card_data.description)))
+        var equip := Button.new()
+        equip.text = "ВЫБРАТЬ ВИЗИТКУ" if selected_id != str(card_data.id) else "АКТИВНАЯ ВИЗИТКА"
+        equip.disabled = selected_id == str(card_data.id)
+        equip.pressed.connect(_equip_business_card.bind(state, str(card_data.id)))
+        card_body.add_child(equip)
+        body.add_child(card)
+
+func _make_card_description(value: String) -> Label:
+    var label := Label.new()
+    label.text = value
+    label.add_theme_color_override("font_color", Color("#9bb0bd"))
+    return label
+
+func _select_card_rarity(rarity: String) -> void:
+    selected_card_rarity = rarity
+    _refresh()
+
+func _equip_business_card(state: Node, card_id: String) -> void:
+    if is_instance_valid(state):
+        state.call("set_equipped_item", "business_card", card_id)
+    _refresh()
+
+func _medals_page() -> void:
+    _section("ОРДЕНА И МЕДАЛИ  /  СЛОТ 1 И СЛОТ 2")
+    var progression := _progression()
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if progression == null or not is_instance_valid(state):
+        _label("Система наград пока недоступна.")
+        return
+    var stats: Dictionary = progression.stats
+    var earned: Array[Dictionary] = []
+    var candidates := [
+        {"id":"first_blood","name":"ПЕРВАЯ КРОВЬ","requirement":"1 устранение","unlocked":int(stats.get("kills",0)) >= 1},
+        {"id":"headhunter","name":"ОХОТНИК ЗА ГОЛОВАМИ","requirement":"10 попаданий в голову","unlocked":int(stats.get("headshots",0)) >= 10},
+        {"id":"squad_support","name":"ПОДДЕРЖКА ОТРЯДА","requirement":"5 ассистов","unlocked":int(stats.get("assists",0)) >= 5},
+        {"id":"dominator","name":"ДОМИНАТОР","requirement":"1 доминация","unlocked":int(stats.get("dominations",0)) >= 1},
+        {"id":"veteran","name":"ВЕТЕРАН","requirement":"10 завершённых матчей","unlocked":int(stats.get("matches_played",0)) >= 10},
+        {"id":"champion","name":"ЧЕМПИОН","requirement":"5 побед","unlocked":int(stats.get("wins",0)) >= 5}
+    ]
+    for medal in candidates:
+        if bool(medal.unlocked):
+            earned.append(medal)
+    if earned.is_empty():
+        _label("Медали открываются за боевые достижения. Начните с первой подтверждённой ликвидации.", 14)
+    for slot_index in range(2):
+        var slot_key := "medal_slot_" + str(slot_index + 1)
+        var row := VBoxContainer.new()
+        body.add_child(row)
+        _label("СЛОТ " + str(slot_index + 1), 18)
+        var selector := OptionButton.new()
+        selector.add_item("БЕЗ МЕДАЛИ")
+        selector.set_item_metadata(0, "")
+        for medal_index in range(earned.size()):
+            selector.add_item(str(earned[medal_index].name))
+            selector.set_item_metadata(medal_index + 1, str(earned[medal_index].id))
+        var equipped_id := str(state.equipped_loadout.get(slot_key, ""))
+        for option_index in range(selector.item_count):
+            if str(selector.get_item_metadata(option_index)) == equipped_id:
+                selector.select(option_index)
+                break
+        selector.item_selected.connect(func(option_index: int):
+            state.call("set_equipped_item", slot_key, str(selector.get_item_metadata(option_index)))
+        )
+        row.add_child(selector)
+    _label("Выбранные медали сохраняются в профиле и отображаются в оперативной визитке.", 13)
+
+func _bank_select_tab(tab_id: String) -> void:
+    selected_bank_tab = tab_id
+    _refresh()
+
 func _store_page() -> void:
-    _section("БАНК И КЕЙСЫ")
+    _section("БАНК BLACK TIDE")
     var store := _store()
     if store == null:
-        _label("Магазин недоступен.")
+        _label("Банк недоступен.")
         return
     var progression := _progression()
     var wallet: Dictionary = progression.wallet if progression else {}
-    _label("CREDITS  %d     GOLD  %d" % [int(store.credits), int(store.gold)], 20)
-    _label("КЛЮЧИ  %d     ЖЕТОНЫ СОБЫТИЙ  %d" % [int(wallet.get("case_keys", 0)), int(wallet.get("event_tokens", 0))], 16)
-    _section("ПОПОЛНЕНИЕ GOLD")
-    for pack in [["gold_100","100 GOLD"],["gold_550","550 GOLD"],["gold_1200","1200 GOLD"],["gold_3000","3000 GOLD"]]:
-        var gold_button := Button.new()
-        gold_button.text = "КУПИТЬ "+str(pack[1])+" • "+str(pack[0])
-        gold_button.pressed.connect(func(): _buy_gold(store,str(pack[0]),gold_button))
-        body.add_child(gold_button)
-    _section("КЕЙСЫ")
+    var tabs := GridContainer.new()
+    tabs.columns = 3
+    tabs.add_theme_constant_override("h_separation", 7)
+    tabs.add_theme_constant_override("v_separation", 7)
+    body.add_child(tabs)
+    for tab in [["overview","ОБЗОР"],["credits","CREDITS"],["gold","GOLD"],["keys","КЛЮЧИ"],["tokens","ЖЕТОНЫ"],["history","ИСТОРИЯ"]]:
+        var button := Button.new()
+        button.text = str(tab[1])
+        button.toggle_mode = true
+        button.button_pressed = selected_bank_tab == str(tab[0])
+        button.pressed.connect(_bank_select_tab.bind(str(tab[0])))
+        tabs.add_child(button)
+    match selected_bank_tab:
+        "overview":
+            _label("CREDITS  %d     GOLD  %d" % [int(store.credits), int(store.gold)], 22)
+            _label("КЛЮЧИ  %d     ЖЕТОНЫ СОБЫТИЙ  %d" % [int(wallet.get("case_keys", 0)), int(wallet.get("event_tokens", 0))], 16)
+            _label("Единый кошелёк оперативника. Все списания проходят через очередь подтверждения сервера.", 13)
+            var card_id := str(get_node_or_null("/root/BlackTideGameState").equipped_loadout.get("business_card", "bt_card_recruit")) if is_instance_valid(get_node_or_null("/root/BlackTideGameState")) else "bt_card_recruit"
+            _label("АКТИВНАЯ ВИЗИТКА  •  " + card_id.to_upper(), 13)
+        "credits":
+            _section("БАЛАНС CREDITS  •  %d" % int(store.credits))
+            _label("Credits используются для покупки кейсов и предметов каталога.", 14)
+            _build_bank_cases(store)
+        "gold":
+            _section("БАЛАНС GOLD  •  %d" % int(store.gold))
+            for pack in [["gold_100","100 GOLD"],["gold_550","550 GOLD"],["gold_1200","1200 GOLD"],["gold_3000","3000 GOLD"]]:
+                var gold_button := Button.new()
+                gold_button.text = "ПОПОЛНИТЬ  "+str(pack[1])+" • "+str(pack[0])
+                gold_button.pressed.connect(func(): _buy_gold(store,str(pack[0]),gold_button))
+                body.add_child(gold_button)
+        "keys":
+            _section("КЛЮЧИ КЕЙСОВ  •  %d" % int(wallet.get("case_keys", 0)))
+            _label("Ключи выдаются за сезонные задачи и награды. Открытие кейсов за Credits доступно ниже.", 13)
+            _build_bank_cases(store)
+        "tokens":
+            _section("ЖЕТОНЫ СОБЫТИЙ  •  %d" % int(wallet.get("event_tokens", 0)))
+            _label("Зимний штурм / Ледяной штурм: сезонные жетоны используются для получения тематических наград.", 14)
+            var event_button := Button.new()
+            event_button.text = "ОТКРЫТЬ СОБЫТИЯ И ПРОПУСК"
+            event_button.pressed.connect(func(): open_page("events"))
+            body.add_child(event_button)
+        "history":
+            _section("ПОСЛЕДНИЕ ОПЕРАЦИИ")
+            var state := get_node_or_null("/root/BlackTideGameState")
+            var history: Array = state.get("wallet_history") if is_instance_valid(state) else []
+            if history.is_empty():
+                _label("Операций пока нет. Покупки и списания появятся здесь.", 13)
+            else:
+                for index in range(history.size() - 1, maxi(-1, history.size() - 21), -1):
+                    var entry: Dictionary = history[index]
+                    _label("%s  •  %s  •  %s %d  •  %s" % [str(entry.get("created_at","")),str(entry.get("currency","")).to_upper(), "+" if int(entry.get("amount",0)) > 0 else "", int(entry.get("amount",0)),str(entry.get("reason",""))], 12)
+        _:
+            selected_bank_tab = "overview"
+            _refresh()
+
+func _build_bank_cases(store: Node) -> void:
     var case_rarities := ["Обычное","Редкое","Эпическое","Легендарное","Мифическое"]
-    for case_index in range(5):
-        var item: Array = [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]][case_index]
+    var cases := [["ПОЛЕВОЙ",250],["ТАКТИЧЕСКИЙ",500],["ЭЛИТНЫЙ",900],["ОПЕРАТИВНИК",1500],["ЛЕГЕНДАРНЫЙ",2500]]
+    for case_index in range(cases.size()):
+        var item: Array = cases[case_index]
         var case_button := Button.new()
         ThemeHelper.apply_rarity_card(case_button, case_rarities[case_index])
         case_button.text = "%s  •  %d CREDITS" % [str(item[0]), int(item[1])]
         case_button.pressed.connect(_open_case.bind(store, int(item[1]), case_button, str(item[0])))
         body.add_child(case_button)
-    _section("СПЕЦПРЕДЛОЖЕНИЯ")
-    var item_button := Button.new()
-    item_button.text = "КОСМЕТИЧЕСКИЙ НАБОР BT-01  •  900 CREDITS"
-    item_button.pressed.connect(func():
-        if store.purchase("cosmetic_bundle_bt01", 900):
-            item_button.text = "НАБОР ДОБАВЛЕН В ИНВЕНТАРЬ"
-            item_button.disabled = true
-        else:
-            item_button.text = "ПОКУПКА НЕДОСТУПНА"
-    )
-    body.add_child(item_button)
-    _label("Покупки через нативные магазины требуют установленного Android-плагина и серверной проверки чека. Debug-сборка использует тестовый sandbox.",13)
 
 func _open_case(store: Node, cost: int, button: Button, case_name: String) -> void:
     var result: Dictionary = store.open_case(cost)

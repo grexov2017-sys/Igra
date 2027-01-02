@@ -45,7 +45,7 @@ func begin(map_id: String, weapon_name: String, weapon_data: Dictionary = {}) ->
     selected_kit = 0
     var game_state := get_node_or_null("/root/BlackTideGameState")
     if is_instance_valid(game_state):
-        selected_kit = clampi(int(game_state.get("active_loadout_index")), 0, 2)
+        selected_kit = clampi(int(game_state.get("active_loadout_index")), 0, 4)
         var initial_preset: Variant = game_state.call("get_loadout_preset", selected_kit)
         if initial_preset is Dictionary:
             current_loadout = initial_preset.duplicate(true)
@@ -69,11 +69,11 @@ func _process(delta: float) -> void:
     if is_instance_valid(camera):
         if map_stage:
             camera.position = Vector3(80.0 + sin(elapsed * 0.12) * 28.0, 82.0 + sin(elapsed * 0.2) * 3.0, 112.0)
-            _orient_camera(Vector3.ZERO)
+            camera.look_at(Vector3.ZERO, Vector3.UP)
         else:
             camera.position.x = sin(elapsed * 0.12) * 0.7
             camera.position.y = 3.2 + sin(elapsed * 0.2) * 0.12
-            _orient_camera(Vector3(0, 0.8, 0))
+            camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
     if phase == "search" and is_instance_valid(search_label):
         search_label.text = "ПОИСК МАТЧА  %02d:%02d" % [int(int(elapsed) / 60), int(elapsed) % 60]
         if phase_elapsed >= 5.0:
@@ -172,15 +172,7 @@ func _build_world(for_map: bool) -> void:
     camera.position = Vector3(0, 3.2, 12) if not for_map else Vector3(80, 82, 112)
     camera.fov = 48
     stage.add_child(camera)
-    _orient_camera(Vector3.ZERO if for_map else Vector3(0, 0.8, 0))
-
-func _orient_camera(target: Vector3) -> void:
-    if not is_instance_valid(camera):
-        return
-    var direction := target - camera.position
-    if direction.length_squared() <= 0.0001:
-        return
-    camera.basis = Basis.looking_at(direction.normalized(), Vector3.UP)
+    camera.look_at(Vector3.ZERO if for_map else Vector3(0, 0.8, 0), Vector3.UP)
 
 func _make_box(parent: Node3D, node_name: String, pos: Vector3, dimensions: Vector3, color: Color) -> void:
     var mesh_instance := MeshInstance3D.new()
@@ -245,21 +237,30 @@ func _build_search_screen() -> void:
     var contract := _panel(search_root, "DailyContractCard", 0.025, 0.28, 0.245, 0.66)
     var contract_col := VBoxContainer.new()
     contract.add_child(contract_col)
-    contract_col.add_child(_label("ЕЖЕДНЕВНЫЙ КОНТРАКТ", 14, CYAN))
-    contract_col.add_child(_label("Зачистить сектор", 18, WHITE))
-    contract_col.add_child(_label("Устраните 3 противников", 12, MUTED))
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    var active_contract: Dictionary = {}
+    if is_instance_valid(progression):
+        var available_contracts: Array[Dictionary] = progression.get_contracts()
+        if not available_contracts.is_empty():
+            active_contract = available_contracts[0]
+    var contract_title := str(active_contract.get("title", "Уничтожить 20 противников"))
+    var contract_target := maxi(1, int(active_contract.get("target", 20)))
+    var contract_progress := clampi(int(active_contract.get("progress", 0)), 0, contract_target)
+    contract_col.add_child(_label("АКТИВНЫЙ КОНТРАКТ", 14, CYAN))
+    contract_col.add_child(_label(contract_title, 18, WHITE))
+    contract_col.add_child(_label("Награда: %d CREDITS" % int(active_contract.get("reward", 450)), 12, MUTED))
     var progress := ProgressBar.new()
-    progress.max_value = 3
-    progress.value = 0
+    progress.max_value = contract_target
+    progress.value = contract_progress
     progress.show_percentage = false
     contract_col.add_child(progress)
-    contract_col.add_child(_label("0 / 3", 16, AMBER))
+    contract_col.add_child(_label("%d / %d" % [contract_progress, contract_target], 16, AMBER))
     var leaders := _panel(search_root, "DailyLeadersCard", 0.755, 0.22, 0.975, 0.72)
     var leader_col := VBoxContainer.new()
     leaders.add_child(leader_col)
     leader_col.add_child(_label("ЛУЧШИЕ ИГРОКИ ДНЯ", 15, CYAN))
-    for row in ["УСТРАНЕНИЯ     01  RAVEN-07","ХЭДШОТЫ          01  KESTREL","ЗАХВАТЫ           01  NOMAD","ПОМОЩЬ             01  VECTOR"]:
-        leader_col.add_child(_label(row, 12, WHITE))
+    leader_col.add_child(_label("ЗАГРУЗКА РЕЙТИНГА…", 12, MUTED))
+    call_deferred("_load_daily_leaders", leader_col)
     var status := _label("Идёт подбор игроков согласно вашей лиге", 16, WHITE)
     status.anchor_left = 0.25
     status.anchor_top = 0.88
@@ -274,6 +275,29 @@ func _build_search_screen() -> void:
     weapon_caption.anchor_bottom = 0.2
     weapon_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     search_root.add_child(weapon_caption)
+
+func _load_daily_leaders(parent: VBoxContainer) -> void:
+    var clans := get_node_or_null("/root/BlackTide/ClanAndLeaderboardSystem")
+    if not is_instance_valid(clans) or not clans.has_method("fetch_daily_leaderboard_cloud"):
+        return
+    var rows: Array[Dictionary] = await clans.fetch_daily_leaderboard_cloud()
+    if not is_instance_valid(parent):
+        return
+    for child in parent.get_children():
+        if child is Label and (child as Label).text != "ЛУЧШИЕ ИГРОКИ ДНЯ":
+            child.queue_free()
+    if rows.is_empty():
+        parent.add_child(_label("Сегодня ещё нет подтверждённых результатов", 12, MUTED))
+        return
+    var rank := 1
+    for row in rows:
+        if rank > 4:
+            break
+        var nickname := str(row.get("display_name", row.get("player_id", "ОПЕРАТОР")))
+        var kills := int(row.get("kills", 0))
+        var wins := int(row.get("wins", 0))
+        parent.add_child(_label("%02d  %s  •  %d УСТР.  •  %d ПОБЕД" % [rank, nickname, kills, wins], 12, WHITE))
+        rank += 1
 
 func _build_prep_screen() -> void:
     prep_root = Control.new()
@@ -296,7 +320,7 @@ func _build_prep_screen() -> void:
     var kits := _panel(prep_root, "KitSelector", 0.02, 0.81, 0.34, 0.97)
     var kit_row := HBoxContainer.new()
     kits.add_child(kit_row)
-    for index in range(3):
+    for index in range(5):
         var button := Button.new()
         button.text = "КОМПЛЕКТ %d" % (index + 1)
         button.toggle_mode = true

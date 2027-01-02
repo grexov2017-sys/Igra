@@ -15,7 +15,9 @@ var equipped_loadout: Dictionary = {"weapon":"BT-AR01","secondary":"BT-PT01","th
 var loadout_presets: Array[Dictionary] = [
     {"weapon":"BT-AR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL01","specialization":"assault","helmet":"mask_default","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01","consumables":"stim_pack","grenades":2,"stimulants":1},
     {"weapon":"BT-SMG01","secondary":"BT-PT01","throwable":"M18 White","knife":"BT-BL01","specialization":"recon","helmet":"mask_default","mask":"mask_default","glove":"glove_02","outfit":"tactical_default","vest":"vest_02","consumables":"adrenaline","grenades":1,"stimulants":2},
-    {"weapon":"BT-SR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL02","specialization":"marksman","helmet":"mask_default","mask":"mask_default","glove":"glove_03","outfit":"tactical_default","vest":"vest_03","consumables":"medkit","grenades":1,"stimulants":1}
+    {"weapon":"BT-SR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL02","specialization":"marksman","helmet":"mask_default","mask":"mask_default","glove":"glove_03","outfit":"tactical_default","vest":"vest_03","consumables":"medkit","grenades":1,"stimulants":1},
+    {"weapon":"BT-MG01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL01","specialization":"support","helmet":"mask_default","mask":"mask_default","glove":"glove_04","outfit":"tactical_default","vest":"vest_04","consumables":"medkit","grenades":2,"stimulants":0},
+    {"weapon":"BT-SG01","secondary":"BT-PT01","throwable":"M18 White","knife":"BT-BL02","specialization":"breacher","helmet":"mask_default","mask":"mask_default","glove":"glove_05","outfit":"tactical_default","vest":"vest_05","consumables":"stim_pack","grenades":1,"stimulants":2}
 ]
 var active_loadout_index := 0
 var contracts: Dictionary = {"wins":0,"kills":0,"matches":0}
@@ -30,6 +32,7 @@ var wallet_request: HTTPRequest
 var reward_request: HTTPRequest
 var reward_inflight_match_id := ""
 var wallet_queue: Array[Dictionary] = []
+var wallet_history: Array[Dictionary] = []
 var wallet_inflight := false
 var wallet_queue_path := "user://wallet_pending.json"
 func _ready() -> void:
@@ -125,6 +128,7 @@ func save_profile() -> void:
     var cfg := ConfigFile.new()
     cfg.set_value("wallet","credits",credits)
     cfg.set_value("wallet","gold",gold)
+    cfg.set_value("wallet","history",wallet_history)
     cfg.set_value("progress","xp",xp)
     cfg.set_value("progress","battle_pass_level",battle_pass_level)
     cfg.set_value("progress","contracts",contracts)
@@ -140,19 +144,20 @@ func load_profile() -> void:
     if cfg.load(profile_path)!=OK: return
     credits=int(cfg.get_value("wallet","credits",1200))
     gold=int(cfg.get_value("wallet","gold",50))
+    wallet_history.assign(cfg.get_value("wallet","history",[]))
     xp=int(cfg.get_value("progress","xp",0))
     battle_pass_level=int(cfg.get_value("progress","battle_pass_level",1))
     contracts=cfg.get_value("progress","contracts",contracts)
     inventory=cfg.get_value("inventory","items",inventory)
     equipped_loadout=cfg.get_value("loadout","equipped",equipped_loadout)
     equipped_weapon_id=str(cfg.get_value("loadout","weapon_id",equipped_loadout.get("weapon","BT-AR01")))
-    active_loadout_index = clampi(int(cfg.get_value("loadout","active_index",0)),0,2)
+    active_loadout_index = clampi(int(cfg.get_value("loadout","active_index",0)),0,4)
     var saved_presets: Variant = cfg.get_value("loadout","presets",[])
-    if saved_presets is Array and saved_presets.size() == 3:
-        loadout_presets.clear()
-        for preset in saved_presets:
+    if saved_presets is Array:
+        for index in range(mini(saved_presets.size(), loadout_presets.size())):
+            var preset: Variant = saved_presets[index]
             if preset is Dictionary:
-                loadout_presets.append(_normalized_loadout(preset))
+                loadout_presets[index] = _normalized_loadout(preset)
     equipped_loadout = _normalized_loadout(equipped_loadout)
     equipped_weapon_id = str(equipped_loadout.get("weapon", equipped_weapon_id))
 
@@ -239,6 +244,11 @@ func apply_wallet_delta(kind: String, amount: int, reason: String, reference_id:
     currency_changed.emit(credits, gold)
     var entry := {"tx_id":tx_id,"currency":kind,"amount":amount,"reason":reason,"reference_id":reference_id}
     wallet_queue.append(entry)
+    var history_entry := entry.duplicate(true)
+    history_entry["created_at"] = Time.get_datetime_string_from_system(true)
+    wallet_history.append(history_entry)
+    while wallet_history.size() > 50:
+        wallet_history.pop_front()
     save_profile()
     _save_wallet_queue()
     _flush_wallet_queue()

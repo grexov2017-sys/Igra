@@ -74,6 +74,9 @@ func start_match(mode_id: String, map_id: String) -> void:
     match_resolved = false
     player_scores.clear()
     player_weapon_levels.clear()
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression and progression.has_method("begin_match"):
+        progression.call("begin_match", map)
     extraction_hold_seconds = 0.0
     extraction_active = false
     extraction_carried_credits.clear()
@@ -294,6 +297,13 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
     if maxi(team_a, team_b) >= target_score:
         _finish_match("blue" if team_a > team_b else "red")
 
+func _record_progression_elimination(player_id: String, weapon_class: String, headshot: bool) -> void:
+    if player_id != "local_player":
+        return
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression and progression.has_method("record_kill"):
+        progression.call("record_kill", weapon_class, headshot, false)
+
 func get_damage_multiplier() -> float:
     return hardcore_damage_multiplier if mode == "hardcore" else 1.0
 
@@ -442,4 +452,8 @@ func _finish_match(winner: String) -> void:
     match_resolved = true
     clock.stop()
     match_finished.emit(winner, rounds_a, rounds_b)
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if progression and progression.has_method("award_match"):
+        var local_won := winner == "blue" or winner == "local_player"
+        progression.call("award_match", progression.call("get_current_match_kills"), local_won, {"map": map, "mode": mode, "score": maxi(team_a, team_b)})
     mode = "training"

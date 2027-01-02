@@ -84,7 +84,7 @@ func _refresh() -> void:
         child.queue_free()
     match active_page:
         "profile": _profile_page()
-        "stats": _profile_page()
+        "stats": _stats_page()
         "rating": _rating_page()
         "contracts": _contracts_page()
         "events": _events_page()
@@ -157,6 +157,7 @@ func _profile_page() -> void:
     var kd := float(kills) / maxf(1.0, float(deaths))
     var wl := float(wins) / maxf(1.0, float(losses))
     var banner := PanelContainer.new()
+    banner.name = "ProfileIdentityBanner"
     banner.custom_minimum_size = Vector2(0, 112)
     var banner_style := StyleBoxFlat.new()
     banner_style.bg_color = Color("#102b3b")
@@ -224,6 +225,69 @@ func _profile_page() -> void:
     actions.add_child(achievements)
     if state:
         _label("CREDITS %d  •  GOLD %d" % [int(state.credits), int(state.gold)], 15)
+
+func _stats_page() -> void:
+    var progression := _progression()
+    if progression == null:
+        _label("Боевая аналитика пока недоступна.")
+        return
+    var stats: Dictionary = progression.get("stats")
+    var header := Label.new()
+    header.name = "StatisticsPageHeader"
+    header.text = "БОЕВАЯ АНАЛИТИКА  /  BLACK TIDE"
+    header.add_theme_font_size_override("font_size", 23)
+    header.add_theme_color_override("font_color", Color("#25c7d9"))
+    body.add_child(header)
+    var kills := int(stats.get("kills", 0))
+    var deaths := int(stats.get("deaths", 0))
+    var wins := int(stats.get("wins", 0))
+    var losses := int(stats.get("losses", 0))
+    var matches := int(stats.get("matches_played", wins + losses))
+    var grid := GridContainer.new()
+    grid.name = "StatisticsMetricGrid"
+    grid.columns = 3
+    grid.add_theme_constant_override("h_separation", 10)
+    grid.add_theme_constant_override("v_separation", 10)
+    body.add_child(grid)
+    _profile_metric(grid, "УБИЙСТВА", str(kills), "Всего устранений")
+    _profile_metric(grid, "СМЕРТИ", str(deaths), "Потери оператора")
+    _profile_metric(grid, "K/D", "%.2f" % (float(kills) / maxf(1.0, float(deaths))), "Соотношение")
+    _profile_metric(grid, "ПОБЕДЫ", str(wins), "Завершённые матчи")
+    _profile_metric(grid, "ПОРАЖЕНИЯ", str(losses), "Завершённые матчи")
+    _profile_metric(grid, "ВИНРЕЙТ", "%.1f%%" % (100.0 * float(wins) / maxf(1.0, float(matches))), "Доля побед")
+    _profile_metric(grid, "ХЕДШОТЫ", str(stats.get("headshots", 0)), "Попадания в голову")
+    _profile_metric(grid, "АССИСТЫ", str(stats.get("assists", 0)), "Помощь отряду")
+    _profile_metric(grid, "ДОМИНАЦИИ", str(stats.get("dominations", 0)), "Серии превосходства")
+    _profile_metric(grid, "САМОУБИЙСТВА", str(stats.get("suicides", 0)), "Учтённые случаи")
+    _profile_metric(grid, "ЛУЧШИЙ СЧЁТ", str(stats.get("best_score", 0)), "Личный рекорд")
+    _profile_metric(grid, "МАКС. УБИЙСТВ", str(stats.get("max_kills", 0)), "За один матч")
+    var played := int(stats.get("play_time_seconds", 0))
+    _section("ВРЕМЯ В ИГРЕ  •  %d ч %02d мин" % [played / 3600, (played % 3600) / 60])
+    _section("УБИЙСТВА ПО КЛАССАМ ОРУЖИЯ")
+    var weapon_kills: Dictionary = stats.get("weapon_kills", {})
+    if weapon_kills.is_empty():
+        _label("Данные появятся после первых подтверждённых устранений.")
+    else:
+        var weapon_keys: Array = weapon_kills.keys()
+        weapon_keys.sort()
+        for weapon_key in weapon_keys:
+            _label("%s  •  %d" % [str(weapon_key).to_upper(), int(weapon_kills[weapon_key])], 15)
+    _section("ЛЮБИМЫЕ КАРТЫ")
+    var favorite_maps: Dictionary = stats.get("favorite_maps", {})
+    if favorite_maps.is_empty():
+        _label("Пока нет завершённых матчей.")
+    else:
+        var map_keys: Array = favorite_maps.keys()
+        map_keys.sort_custom(func(a, b): return int(favorite_maps[a]) > int(favorite_maps[b]))
+        for map_key in map_keys:
+            _label("%s  •  %d матч(ей)" % [str(map_key).to_upper(), int(favorite_maps[map_key])], 15)
+    _section("ИСТОРИЯ ПОСЛЕДНИХ МАТЧЕЙ")
+    var history: Array = stats.get("match_history", [])
+    if history.is_empty():
+        _label("История будет заполняться после завершения матчей.")
+    else:
+        for entry in history.slice(0, 12):
+            _label("%s  •  %s  •  %d убийств  •  счёт %d" % [str(entry.get("result", "—")), str(entry.get("map", "—")).to_upper(), int(entry.get("kills", 0)), int(entry.get("score", 0))], 14)
 
 func _profile_metric(parent: Control, heading: String, value: String, note: String) -> void:
     var card := PanelContainer.new()

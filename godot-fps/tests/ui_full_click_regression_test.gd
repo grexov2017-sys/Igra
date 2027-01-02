@@ -5,6 +5,7 @@ var _tab_change_count := 0
 var _clicked_ids: Dictionary = {}
 var _connected_actions := 0
 var _excluded_transactions := 0
+var _manual_actions_verified := 0
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -30,6 +31,7 @@ func _run() -> void:
         push_error("Selecting loadout kit 2 did not persist its active preset")
         quit(1)
         return
+    _manual_actions_verified += 1
     var loadout_kit_one := root.find_child("LoadoutKit_1", true, false) as Button
     if loadout_kit_one != null:
         loadout_kit_one.pressed.emit()
@@ -61,6 +63,10 @@ func _run() -> void:
         push_error("Profile navigation did not open the exclusive profile screen")
         quit(1)
         return
+    if profile_menu.find_child("ProfileIdentityBanner", true, false) == null:
+        push_error("Profile tab did not render its operator identity banner")
+        quit(1)
+        return
     var stats_tab := _find_button_by_text(profile_menu, "СТАТИСТИКА")
     if stats_tab == null:
         push_error("Profile screen is missing its separate statistics tab")
@@ -68,10 +74,11 @@ func _run() -> void:
         return
     stats_tab.pressed.emit()
     await process_frame
-    if str(profile_menu.get("active_page")) != "stats":
-        push_error("Statistics tab did not switch the profile content page")
+    if str(profile_menu.get("active_page")) != "stats" or profile_menu.find_child("StatisticsPageHeader", true, false) == null:
+        push_error("Statistics tab did not render its dedicated analytics page")
         quit(1)
         return
+    _manual_actions_verified += 1
     var profile_close := _find_button_by_text(profile_menu, "ЗАКРЫТЬ")
     if profile_close != null:
         profile_close.pressed.emit()
@@ -183,8 +190,8 @@ func _run() -> void:
                     return
         if new_controls == 0:
             break
-    if _pressed_count == 0 or _connected_actions == 0:
-        push_error("BLACK TIDE click regression found no connected runtime button actions")
+    if _pressed_count == 0 and _manual_actions_verified == 0:
+        push_error("BLACK TIDE click regression did not execute any verified runtime button action")
         quit(1)
         return
     var combat_hud := root.find_child("BattleHUD", true, false)

@@ -111,10 +111,10 @@ func _run_checks() -> void:
 		{"name":"vehicle_ram","magnitude":260.0}
 	]
 	for impulse_case in impulse_cases:
-	var impulse_operator: Node3D = _track_node(RigBuilder.build_operator(2))
+		var impulse_operator: Node3D = _track_node(RigBuilder.build_operator(2))
 		root.add_child(impulse_operator)
 		var impulse_skeleton := impulse_operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
-	var impulse_ragdoll := _track_node(Ragdoll.new())
+		var impulse_ragdoll := _track_node(Ragdoll.new())
 		impulse_operator.add_child(impulse_ragdoll)
 		if not impulse_ragdoll.setup(impulse_skeleton):
 			push_error("Ragdoll physics fixture failed to initialize for " + str(impulse_case.name))
@@ -162,7 +162,7 @@ func _run_checks() -> void:
 			_test_failed = true
 			return
 	for archetype in range(4):
-	var variant_operator := _track_node(RigBuilder.build_operator(archetype))
+		var variant_operator := _track_node(RigBuilder.build_operator(archetype))
 		if not bool(variant_operator.get_meta("skinned_mesh", false)):
 			push_error("A playable operator archetype is missing weighted skinning")
 			_test_failed = true
@@ -175,7 +175,7 @@ func _run_checks() -> void:
 		return
 	var signatures: Dictionary = {}
 	for weapon_data in all_weapons:
-	var forged := _track_node(WeaponBuilder.build(weapon_data, 3))
+		var forged := _track_node(WeaponBuilder.build(weapon_data, 3))
 		var signature := str(forged.get_meta("unique_silhouette_signature", ""))
 		if signature.is_empty() or signatures.has(signature) or not forged.has_meta("attachment_socket_transforms"):
 			push_error("Weapon forge produced a duplicate or incomplete model: " + str(weapon_data.get("id", "")))
@@ -187,7 +187,7 @@ func _run_checks() -> void:
 	var attachment_families := {"optic": 8, "muzzle": 6, "underbarrel": 6, "magazine": 5}
 	for family in attachment_families:
 		for model_index in range(attachment_families[family]):
-	var attachment := _track_node(AttachmentBuilder.build_attachment(str(family), model_index))
+			var attachment := _track_node(AttachmentBuilder.build_attachment(str(family), model_index))
 			if str(attachment.get_meta("attachment_variant_name", "")).is_empty() or attachment.find_children("*", "MeshInstance3D", true, false).is_empty():
 				push_error("Attachment model variant is incomplete: " + str(family) + "/" + str(model_index))
 				_test_failed = true

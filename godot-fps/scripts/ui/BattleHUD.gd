@@ -245,6 +245,25 @@ func _build() -> void:
     _hold_button(vehicle_controls, "РУЛЬ ▶", func(): steer = 1.0, func(): steer = 0.0)
     _button(vehicle_controls, "СИГНАЛ", func(): horn = true)
 
+func set_combat_hud_visible(active: bool) -> void:
+    # Menu screens reuse this CanvasLayer for the arsenal inspector and utility panels.
+    # Only combat controls are toggled here; menu-owned panels remain available.
+    for node_name in [
+        "ScorePanel", "WalletPanel", "AmmoPanel", "VitalsPanel", "MatchScore",
+        "AmmoCounter", "HealthArmor", "HealthBar", "ArmorBar", "CombatMessage",
+        "KillFeedPanel", "KillFeed", "SpeedLabel", "ModeLeaderboard", "MovementPad",
+        "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton",
+        "SwapWeaponButton", "GrenadeButton", "GPSButton", "TacticalGPS", "OperationsButton"
+    ]:
+        var combat_node := find_child(node_name, true, false) as CanvasItem
+        if combat_node != null:
+            combat_node.visible = active
+    if is_instance_valid(vehicle_controls):
+        vehicle_controls.visible = active and vehicles != null and vehicles.is_driving()
+    if not active:
+        fire_held = false
+        _clear_movement_directions()
+
 func _add_hud_panel(panel_name: String, top_left: Vector2, bottom_right: Vector2, color: Color) -> void:
     var panel := Panel.new()
     panel.name = panel_name

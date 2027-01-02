@@ -671,9 +671,9 @@ func _show_post_match_summary(winner: String, extraction_success: bool) -> void:
     body.add_child(rewards)
     var progress := ProgressBar.new()
     progress.name = "PostMatchBattlePassProgress"
-    progress.max_value = 100.0
-    var state := get_node_or_null("/root/BlackTideGameState")
-    progress.value = float(int(state.get("xp")) % 100) if is_instance_valid(state) else 0.0
+    progress.max_value = 1000.0
+    var battle_pass_state := get_node_or_null("/root/BlackTide/BattlePassMenu")
+    progress.value = float(int(battle_pass_state.get("xp")) % 1000) if is_instance_valid(battle_pass_state) else 0.0
     body.add_child(progress)
     var actions := HBoxContainer.new()
     actions.alignment = BoxContainer.ALIGNMENT_CENTER

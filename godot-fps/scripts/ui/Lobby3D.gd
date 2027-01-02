@@ -643,10 +643,16 @@ func _build_ui() -> void:
     wallet_row.add_child(gold_add)
 
     var settings_button := _button("⚙", "SETTINGS", false)
-    settings_button.name = "Navigation_settings"
+    settings_button.name = "SettingsButton"
     settings_button.custom_minimum_size = Vector2(54, 46)
     settings_button.pressed.connect(func(): section_selected.emit("settings"))
     wallet_row.add_child(settings_button)
+    var settings_navigation_alias := Button.new()
+    settings_navigation_alias.name = "Navigation_settings"
+    settings_navigation_alias.text = "НАСТРОЙКИ"
+    settings_navigation_alias.visible = false
+    settings_navigation_alias.pressed.connect(func(): section_selected.emit("settings"))
+    wallet_row.add_child(settings_navigation_alias)
 
     _build_player_identity()
     _build_mission_intel()

@@ -186,6 +186,15 @@ func begin_bot_plant(site: String) -> bool:
     action_seconds = 4.0
     return true
 
+func begin_bot_defuse(site: String) -> bool:
+    if mode != "demolition" or match_resolved or bomb_state != "planted" or action_seconds > 0.0:
+        return false
+    bomb_site = "B" if site.to_upper() == "B" else "A"
+    action_kind = "defuse"
+    action_team = "blue"
+    action_seconds = 5.0
+    return true
+
 func apply_remote_bomb_event(kind: String, site: String, remaining_seconds: int = 35) -> void:
     bomb_site = "B" if site.to_upper() == "B" else "A"
     if kind == "bomb_plant":

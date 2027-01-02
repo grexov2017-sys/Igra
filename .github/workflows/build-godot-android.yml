@@ -420,6 +420,36 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE MOBILE BATTLE HUD TESTS PASSED" "$RUNNER_TEMP/godot-battle-hud-test.log"
+      - name: Run tactical bot AI and demolition objective regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/bot_tactical_ai_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-bot-tactical-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-bot-tactical-test.log"; then
+            echo "BLACK TIDE tactical bot AI test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE BOT TACTICAL AI TESTS PASSED" "$RUNNER_TEMP/godot-bot-tactical-test.log"
+      - name: Run killcam replay and camera restore regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/killcam_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-killcam-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-killcam-test.log"; then
+            echo "BLACK TIDE killcam replay test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE KILLCAM REPLAY TESTS PASSED" "$RUNNER_TEMP/godot-killcam-test.log"
+      - name: Run daily combat leaderboard UI regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/daily_combat_leaderboard_ui_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-daily-leaderboard-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-daily-leaderboard-test.log"; then
+            echo "BLACK TIDE daily combat leaderboard test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE DAILY COMBAT LEADERBOARD UI TESTS PASSED" "$RUNNER_TEMP/godot-daily-leaderboard-test.log"
       - name: Run original art and combat FX pipeline tests
         shell: bash
         run: |

@@ -291,21 +291,43 @@ func _load_daily_leaders(parent: VBoxContainer) -> void:
     var rows: Array[Dictionary] = await clans.fetch_daily_leaderboard_cloud()
     if not is_instance_valid(parent):
         return
+    _render_daily_leaders(parent, rows)
+
+func _render_daily_leaders(parent: VBoxContainer, rows: Array[Dictionary]) -> void:
     for child in parent.get_children():
         if child is Label and (child as Label).text != "ЛУЧШИЕ ИГРОКИ ДНЯ":
             child.queue_free()
     if rows.is_empty():
         parent.add_child(_label("Сегодня ещё нет подтверждённых результатов", 12, MUTED))
         return
-    var rank := 1
-    for row in rows:
-        if rank > 4:
-            break
-        var nickname := str(row.get("display_name", row.get("player_id", "ОПЕРАТОР")))
-        var kills := int(row.get("kills", 0))
-        var wins := int(row.get("wins", 0))
-        parent.add_child(_label("%02d  %s  •  %d УСТР.  •  %d ПОБЕД" % [rank, nickname, kills, wins], 12, WHITE))
-        rank += 1
+    var categories := [
+        {"key":"kills","title":"УСТРАНЕНИЯ"},
+        {"key":"headshots","title":"ХЕДШОТЫ"},
+        {"key":"dominations","title":"ДОМИНАЦИИ"},
+        {"key":"assists","title":"ПОМОЩЬ"}
+    ]
+    for category in categories:
+        var ranked: Array[Dictionary] = []
+        for row in rows:
+            if row is Dictionary:
+                ranked.append(row)
+        var metric_key := str(category.get("key", "kills"))
+        ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+            return int(a.get(metric_key, 0)) > int(b.get(metric_key, 0))
+        )
+        parent.add_child(_label(str(category.get("title", "")).to_upper(), 11, AMBER))
+        var shown := 0
+        for row in ranked:
+            var score := int(row.get(metric_key, 0))
+            if score <= 0:
+                continue
+            var nickname := str(row.get("display_name", row.get("player_id", "ОПЕРАТОР")))
+            parent.add_child(_label("%02d  %s  •  %d" % [shown + 1, nickname, score], 11, WHITE))
+            shown += 1
+            if shown >= 3:
+                break
+        if shown == 0:
+            parent.add_child(_label("Пока нет результатов", 10, MUTED))
 
 func _build_prep_screen() -> void:
     prep_root = Control.new()

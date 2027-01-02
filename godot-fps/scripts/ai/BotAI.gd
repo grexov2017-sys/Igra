@@ -17,6 +17,9 @@ var patrol_clock = 0.0
 var alive = true
 var rng = RandomNumberGenerator.new()
 var melee_weapon_model: Node3D
+var tactical_grenade_clock := 7.0
+var frag_grenades_left := 1
+var smoke_grenades_left := 1
 
 func _ready() -> void:
     rng.randomize()
@@ -57,6 +60,7 @@ func _physics_process(delta: float) -> void:
         return
     patrol_clock -= delta
     fire_clock -= delta
+    _try_tactical_grenade(delta)
     if _process_extraction_objective(delta):
         return
     if _process_demolition_objective(delta):
@@ -70,7 +74,7 @@ func _physics_process(delta: float) -> void:
         if knife_mode and distance < 30.0:
             var pursuit_direction := target.global_position - global_position
             pursuit_direction.y = 0.0
-            look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+            _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
             if distance <= 2.2:
                 velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
                 velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
@@ -85,7 +89,7 @@ func _physics_process(delta: float) -> void:
             elif distance <= 10.0:
                 velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
                 velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
-                look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+                _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
                 if fire_clock <= 0.0:
                     _shoot()
         elif patrol_clock <= 0.0:
@@ -105,7 +109,7 @@ func _physics_process(delta: float) -> void:
                 var direct_direction := pursuit.normalized()
                 velocity.x = direct_direction.x * 3.2 * movement_multiplier
                 velocity.z = direct_direction.z * 3.2 * movement_multiplier
-                look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+                _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
             else:
                 velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
                 velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
@@ -116,7 +120,7 @@ func _physics_process(delta: float) -> void:
         var direction = global_position.direction_to(next)
         velocity.x = direction.x * 3.2 * movement_multiplier
         velocity.z = direction.z * 3.2 * movement_multiplier
-        look_at(Vector3(next.x, global_position.y, next.z), Vector3.UP)
+        _face_toward(Vector3(next.x, global_position.y, next.z))
     move_and_slide()
 
 func _process_capture_objective(delta: float) -> bool:
@@ -135,12 +139,12 @@ func _process_capture_objective(delta: float) -> bool:
         direction.y = 0.0
         velocity.x = direction.x * 3.2
         velocity.z = direction.z * 3.2
-        look_at(Vector3(point_position.x, global_position.y, point_position.z), Vector3.UP)
+        _face_toward(Vector3(point_position.x, global_position.y, point_position.z))
     else:
         velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
         velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
         if is_instance_valid(target) and global_position.distance_to(target.global_position) <= 12.0 and fire_clock <= 0.0:
-            look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+            _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
             _shoot()
     if not is_on_floor():
         velocity.y -= 18.0 * delta
@@ -158,14 +162,18 @@ func _process_demolition_objective(delta: float) -> bool:
     var site_position := Vector3(-32, 0, -16) if site == "A" else Vector3(32, 0, -16)
     agent.target_position = site_position
     var distance := global_position.distance_to(site_position)
+    var bomb_state := str(match_manager.get("bomb_state"))
+    var bot_role := str(get_meta("bot_role", "attacker"))
     if distance <= 6.0:
-        if str(match_manager.get("bomb_state")) == "idle":
+        if bomb_state == "idle" and bot_role == "attacker":
             match_manager.call("begin_bot_plant", site)
+        elif bomb_state == "planted" and bot_role == "defender":
+            match_manager.call("begin_bot_defuse", site)
         else:
             velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
             velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
             if is_instance_valid(target) and global_position.distance_to(target.global_position) <= 12.0 and fire_clock <= 0.0:
-                look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+                _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
                 _shoot()
     else:
         var direction := global_position.direction_to(agent.get_next_path_position())
@@ -174,7 +182,7 @@ func _process_demolition_objective(delta: float) -> bool:
         direction.y = 0.0
         velocity.x = direction.x * 3.0
         velocity.z = direction.z * 3.0
-        look_at(Vector3(site_position.x, global_position.y, site_position.z), Vector3.UP)
+        _face_toward(Vector3(site_position.x, global_position.y, site_position.z))
     if not is_on_floor():
         velocity.y -= 18.0 * delta
     move_and_slide()
@@ -243,7 +251,7 @@ func _process_extraction_objective(delta: float) -> bool:
     velocity.x = direction.x * 3.0
     velocity.z = direction.z * 3.0
     if is_instance_valid(target) and global_position.distance_to(target.global_position) < 14.0 and fire_clock <= 0.0:
-        look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+        _face_toward(Vector3(target.global_position.x, global_position.y, target.global_position.z))
         _shoot()
     if not is_on_floor():
         velocity.y -= 18.0 * delta
@@ -267,6 +275,41 @@ func _knife_attack() -> void:
     fire_clock = 0.8
     if is_instance_valid(target) and target.has_method("apply_damage") and global_position.distance_to(target.global_position) <= 2.5:
         target.call("apply_damage", 28.0)
+
+func _face_toward(point: Vector3) -> void:
+    if not is_inside_tree():
+        return
+    var flat_target := Vector3(point.x, global_position.y, point.z)
+    if flat_target.distance_squared_to(global_position) > 0.0001:
+        look_at(flat_target, Vector3.UP)
+
+func _try_tactical_grenade(delta: float) -> void:
+    tactical_grenade_clock -= delta
+    if tactical_grenade_clock > 0.0 or not is_instance_valid(target):
+        return
+    var distance := global_position.distance_to(target.global_position)
+    if distance < 5.0 or distance > 22.0:
+        tactical_grenade_clock = 2.0
+        return
+    var arsenal := get_node_or_null("/root/BlackTide/GrenadeArsenal")
+    if not is_instance_valid(arsenal) or not arsenal.has_method("throw_item"):
+        tactical_grenade_clock = 4.0
+        return
+    var grenade_kind := ""
+    if smoke_grenades_left > 0 and distance >= 12.0 and not _is_smoke_obscured(global_position + Vector3.UP, target.global_position + Vector3.UP):
+        grenade_kind = "M18 White"
+        smoke_grenades_left -= 1
+    elif frag_grenades_left > 0 and distance <= 17.0:
+        grenade_kind = "M67-T"
+        frag_grenades_left -= 1
+    if grenade_kind.is_empty():
+        tactical_grenade_clock = 5.0
+        return
+    var launch_origin := global_position + Vector3.UP * 1.25
+    var launch_direction := target.global_position - launch_origin
+    launch_direction.y = clampf(launch_direction.length() * 0.12, 1.2, 3.2)
+    arsenal.call("throw_item", grenade_kind, launch_origin, launch_direction.normalized(), 11.5)
+    tactical_grenade_clock = rng.randf_range(14.0, 20.0)
 
 func _is_smoke_obscured(origin: Vector3, destination: Vector3) -> bool:
     var segment: Vector3 = destination - origin

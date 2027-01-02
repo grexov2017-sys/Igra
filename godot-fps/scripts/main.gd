@@ -324,6 +324,7 @@ func _spawn_battle_entities(mode_id: String) -> void:
         for index in range(4):
             var bot: Node = Bot.new()
             bot.name = "Bot_%02d" % index
+            bot.set_meta("bot_role", "defender" if index % 2 == 1 else "attacker")
             bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
             bot.eliminated.connect(_on_bot_eliminated)
             add_child(bot)
@@ -369,6 +370,7 @@ func _on_demolition_round_finished(_winner: String, _rounds_a: int, _rounds_b: i
             continue
         var bot: Node = Bot.new()
         bot.name = bot_name
+        bot.set_meta("bot_role", "defender" if index % 2 == 1 else "attacker")
         bot.position = Vector3(-28 + index * 18, 1, -22 - (index % 2) * 12)
         bot.eliminated.connect(_on_bot_eliminated)
         add_child(bot)

@@ -203,8 +203,13 @@ func toggle_ads() -> void:
     if is_instance_valid(weapon):
         weapon.set("base_camera_fov", configured_fov)
         if weapon.has_method("set_aiming"):
-            # WeaponSystem owns the single camera tween and resolves the installed optic.
+            # Resolve the installed optic in WeaponSystem, then apply the final FOV
+            # directly to the player camera as well as the weapon's camera reference.
             weapon.call("set_aiming", ads)
+            if is_instance_valid(camera):
+                var optic_modifiers: Variant = weapon.get("attachment_modifiers")
+                var optic_fov := float(optic_modifiers.get("zoom_fov", 0.0)) if optic_modifiers is Dictionary else 0.0
+                camera.fov = optic_fov if ads and optic_fov > 0.0 else target_fov
             return
     if is_instance_valid(camera):
         create_tween().tween_property(camera, "fov", target_fov, 0.16)

@@ -422,8 +422,9 @@ func set_aiming(enabled: bool) -> void:
         var target_fov: float = base_camera_fov
         if enabled:
             target_fov = zoom_fov if zoom_fov > 0.0 else base_camera_fov * 0.62
-        var tween: Tween = create_tween()
-        tween.tween_property(camera, "fov", target_fov, 0.16)
+        # Apply the authoritative optic FOV synchronously. A delayed tween can be
+        # interrupted by menu/HUD camera updates and leave ADS at an intermediate zoom.
+        camera.fov = clampf(target_fov, 1.0, 179.0)
 
 func set_ammo_type(ammo_type: String) -> bool:
     if ammo_type not in ["standard", "hollow_point", "armor_piercing", "subsonic"]:

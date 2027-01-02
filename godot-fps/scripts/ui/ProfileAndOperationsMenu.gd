@@ -469,6 +469,11 @@ func _friends_page() -> void:
     invite_button.text = "ПРИГЛАСИТЬ ДРУГА В ТЕКУЩУЮ КОМНАТУ"
     invite_button.pressed.connect(func(): _invite_friend(clans,friend_input.text,invite_button))
     body.add_child(invite_button)
+    var squad_battle := Button.new()
+    squad_battle.name = "ClanSquadBattle5v5"
+    squad_battle.text = "БОЙ ОТРЯДОМ  /  СОЗДАТЬ ЛОББИ 5×5"
+    squad_battle.pressed.connect(func(): _create_squad_battle(clans, squad_battle))
+    body.add_child(squad_battle)
     _section("КЛАНОВЫЕ ЧЕРТЕЖИ")
     if clans.clan.is_empty():
         _label("Вступите в клан, чтобы создавать запросы и жертвовать чертежи.", 13)
@@ -887,6 +892,35 @@ func _invite_friend(clans: Node, player_id_value: String, button: Button) -> voi
     var room_code_value := str(multiplayer_node.get("room_code")) if multiplayer_node else ""
     var ok: bool = await clans.invite_to_squad_cloud(player_id_value.strip_edges(),room_code_value)
     button.text = "ПРИГЛАШЕНИЕ ОТПРАВЛЕНО" if ok else "НУЖНА ПРИНЯТАЯ ДРУЖБА И АКТИВНАЯ КОМНАТА"
+
+func _create_squad_battle(clans: Node, button: Button) -> void:
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if not is_instance_valid(multiplayer_node) or not clans.has_method("fetch_friends_cloud"):
+        button.text = "ОТРЯД НЕДОСТУПЕН: НЕТ СЕТЕВОЙ СЕССИИ"
+        return
+    var room_code_value := "BT" + str(Time.get_ticks_usec()).right(6)
+    button.disabled = true
+    button.text = "СОЗДАНИЕ ЛОББИ 5×5…"
+    await multiplayer_node.call("create_5v5", room_code_value, "shlyuz", "team_deathmatch")
+    if str(multiplayer_node.get("match_uuid")).is_empty():
+        button.disabled = false
+        button.text = "НЕ УДАЛОСЬ СОЗДАТЬ ЛОББИ"
+        return
+    var friends: Array[Dictionary] = await clans.fetch_friends_cloud()
+    var own_id := str(clans.get("cloud_user_id"))
+    var invited := 0
+    for friend in friends:
+        if str(friend.get("status", "")) != "accepted":
+            continue
+        var friend_id := str(friend.get("requester_id", "")) if str(friend.get("addressee_id", "")) == own_id else str(friend.get("addressee_id", ""))
+        if friend_id.is_empty() or friend_id == own_id:
+            continue
+        if await clans.invite_to_squad_cloud(friend_id, room_code_value):
+            invited += 1
+        if invited >= 4:
+            break
+    button.disabled = false
+    button.text = "ЛОББИ 5×5  •  %s  •  ПРИГЛАШЕНО %d/4" % [room_code_value, invited]
 
 func _load_friend_inbox(clans: Node) -> void:
     var friends: Array[Dictionary] = await clans.fetch_friends_cloud()

@@ -225,8 +225,8 @@ func _run() -> void:
         push_error("Mobile ADS button did not toggle PlayerController.ads")
         quit(1)
         return
-    if absf(player.camera.fov - 12.0) > 0.1 or absf(installed_zoom - 12.0) > 0.1:
-        push_error("Mobile ADS did not apply installed 8x optic zoom: camera_fov=%.2f weapon_fov=%.2f attachment_zoom=%.2f" % [player.camera.fov, float(player.weapon.camera.fov), installed_zoom])
+    if absf(player.camera.fov - 12.0) > 0.1 or absf(float(player.weapon.camera.fov) - 12.0) > 0.1 or absf(installed_zoom - 12.0) > 0.1:
+        push_error("Mobile ADS did not apply installed 8x optic zoom to both camera references: camera_fov=%.2f weapon_fov=%.2f attachment_zoom=%.2f" % [player.camera.fov, float(player.weapon.camera.fov), installed_zoom])
         quit(1)
         return
     aim_control.pressed.emit()

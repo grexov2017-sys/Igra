@@ -183,8 +183,8 @@ func add_friend_cloud(player_id_value: String) -> bool:
 func fetch_daily_leaderboard_cloud() -> Array[Dictionary]:
     if cloud_user_id.is_empty() or cloud_token.is_empty():
         return []
-    var since := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) - 86400, true)
-    var rows: Variant = await _cloud_request("/rest/v1/black_tide_leaderboard?select=player_id,display_name,cups,wins,kills,updated_at&updated_at=gte."+since.uri_encode()+"&order=kills.desc,cups.desc,wins.desc&limit=10")
+    var utc_day := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()), true).left(10)
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_daily_combat_leaderboard?select=player_id,display_name,kills,headshots,assists,dominations&day=eq."+utc_day.uri_encode()+"&order=kills.desc,headshots.desc&limit=100")
     var result: Array[Dictionary] = []
     if rows is Array:
         for row in rows:

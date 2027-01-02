@@ -629,6 +629,8 @@ func _open_killstreaks() -> void:
     if streaks == null:
         return
     var dialog := AcceptDialog.new()
+    operations_dialog = dialog
+    dialog.exclusive = true
     dialog.title = "ВЫБОР 3 БОЕВЫХ СЕРИЙ"
     dialog.min_size = Vector2i(560,560)
     var panel := VBoxContainer.new()

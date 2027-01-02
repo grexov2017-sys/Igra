@@ -214,6 +214,7 @@ func _ready() -> void:
     lobby.name = "Lobby3D"
     add_child(lobby)
     lobby.section_selected.connect(_on_lobby_section.bind(hud,lobby))
+    hud.replay_requested.connect(func(): _on_lobby_section("battle",hud,lobby))
     print("BLACK TIDE MAIN READY")
 func _load_map(map_id: String) -> void:
     current_map_id = map_id if MapCatalog.is_valid_map(map_id) else "shlyuz"

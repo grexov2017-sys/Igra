@@ -617,6 +617,14 @@ func _build_ui() -> void:
     wallet_label.add_theme_color_override("font_color", WHITE)
     wallet_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     wallet_row.add_child(wallet_label)
+    var credits_add := _button("+", "CREDITS", false)
+    credits_add.custom_minimum_size = Vector2(38, 42)
+    credits_add.pressed.connect(func(): section_selected.emit("store"))
+    wallet_row.add_child(credits_add)
+    var gold_add := _button("+", "GOLD", false)
+    gold_add.custom_minimum_size = Vector2(38, 42)
+    gold_add.pressed.connect(func(): section_selected.emit("store"))
+    wallet_row.add_child(gold_add)
 
     var settings_button := _button("⚙", "SETTINGS", false)
     settings_button.custom_minimum_size = Vector2(54, 46)
@@ -748,12 +756,21 @@ func _build_right_loadout() -> void:
     title.add_theme_font_size_override("font_size", 17)
     title.add_theme_color_override("font_color", CYAN)
     column.add_child(title)
-    for entry in [["СПЕЦИАЛИЗАЦИЯ","МЕДИК / ПОДДЕРЖКА"],["ГОЛОВА","ШЛЕМ BT-04"],["БРОНЕЖИЛЕТ","МОДУЛЬНЫЙ BT-V2"],["ПЕРЧАТКИ","УСИЛЕННЫЕ BT-G1"]]:
+    var gear_entries := [["СПЕЦИАЛИЗАЦИЯ","МЕДИК / ПОДДЕРЖКА","mastery"],["ГОЛОВА","ШЛЕМ BT-04","mask"],["БРОНЕЖИЛЕТ","МОДУЛЬНЫЙ BT-V2","vest"],["ПЕРЧАТКИ","УСИЛЕННЫЕ BT-G1","glove"]]
+    for entry in gear_entries:
         var row := _button(str(entry[0]) + "\n" + str(entry[1]), "GEAR_SLOT", false)
         row.custom_minimum_size = Vector2(0, 48)
         row.add_theme_font_size_override("font_size", 12)
-        row.pressed.connect(func(): section_selected.emit("arsenal"))
+        var target := str(entry[2])
+        if target == "mastery":
+            row.pressed.connect(func(): section_selected.emit("mastery"))
+        else:
+            row.pressed.connect(_focus_gear.bind(target))
         column.add_child(row)
+    var reset_view := _button("ОБЗОР ОПЕРАТИВНИКА", "GEAR_RESET", false)
+    reset_view.custom_minimum_size = Vector2(0, 40)
+    reset_view.pressed.connect(_focus_gear.bind("full"))
+    column.add_child(reset_view)
     var consumables := Label.new()
     consumables.text = "РАСХОДНИКИ  /  03"
     consumables.add_theme_font_size_override("font_size", 12)

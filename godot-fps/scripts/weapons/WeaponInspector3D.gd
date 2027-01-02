@@ -172,6 +172,7 @@ func _build() -> void:
     top_bar.add_child(category_bar)
     for entry in [["primary","ОСНОВНОЕ ОРУЖИЕ"],["sidearm","ПИСТОЛЕТЫ"],["armor","БРОНЯ"],["gloves","ПЕРЧАТКИ"]]:
         var category_button := Button.new()
+        category_button.name = "Category_" + str(entry[0])
         category_button.text = str(entry[1])
         category_button.custom_minimum_size = Vector2(150, 48)
         category_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

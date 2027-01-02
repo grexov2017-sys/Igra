@@ -173,6 +173,21 @@ func _run() -> void:
         push_error("Lobby weapon selector does not respond")
         quit(1)
         return
+    lobby._focus_gear("vest")
+    if lobby.inspection_mode != "armor" or lobby.camera_tween == null:
+        push_error("Armor selection did not activate the close-up 3D inspection camera")
+        quit(1)
+        return
+    lobby._focus_gear("glove")
+    if lobby.inspection_mode != "gloves" or lobby.camera_focus_target == Vector3.ZERO:
+        push_error("Glove selection did not focus the operator's articulated hands")
+        quit(1)
+        return
+    lobby._focus_gear("full")
+    if lobby.inspection_mode != "full":
+        push_error("Full-body operator camera reset is unavailable")
+        quit(1)
+        return
 
     print("BLACK TIDE CINEMATIC LOBBY VISUAL STRUCTURE TESTS PASSED")
     game_root.queue_free()

@@ -776,8 +776,8 @@ func _store_page() -> void:
                 body.add_child(gold_button)
         "keys":
             _section("КЛЮЧИ КЕЙСОВ  •  %d" % int(wallet.get("case_keys", 0)))
-            var state := get_node_or_null("/root/BlackTideGameState")
-            var blueprint_items: Array = state.inventory.get("blueprints", []) if is_instance_valid(state) else []
+            var key_state := get_node_or_null("/root/BlackTideGameState")
+            var blueprint_items: Array = key_state.inventory.get("blueprints", []) if is_instance_valid(key_state) else []
             var blueprint_count := 0
             for blueprint in blueprint_items:
                 if blueprint is Dictionary and str(blueprint.get("id","")) == "bt_blueprint_season01":
@@ -794,8 +794,8 @@ func _store_page() -> void:
             body.add_child(event_button)
         "history":
             _section("ПОСЛЕДНИЕ ОПЕРАЦИИ")
-            var state := get_node_or_null("/root/BlackTideGameState")
-            var history: Array = state.get("wallet_history") if is_instance_valid(state) else []
+            var history_state := get_node_or_null("/root/BlackTideGameState")
+            var history: Array = history_state.get("wallet_history") if is_instance_valid(history_state) else []
             if history.is_empty():
                 _label("Локальных операций пока нет.", 13)
             else:

@@ -39,6 +39,7 @@ static func build(style_index: int = 0) -> Node3D:
         skeleton.set_bone_parent(eye_index, 5)
         skeleton.set_bone_rest(eye_index, Transform3D(Basis.IDENTITY, eye[1]))
     var glove_armor := MeshGen.material_for("skin_glove_phalanx", Color("#111a20"), 0.46, 0.48)
+    glove_armor.cull_mode = BaseMaterial3D.CULL_DISABLED
     for side in ["left", "right"]:
         var hand_bone := 8 if side == "left" else 11
         for finger in ["thumb", "index", "middle", "ring", "pinky"]:
@@ -215,11 +216,21 @@ static func _detail(root: Node3D, skeleton: Skeleton3D, armor: Material, accent:
     helmet.name = "ModularHelmet"
     helmet.position = Vector3(0,0.17,0.01)
     head_anchor.add_child(helmet)
-    var visor := MeshGen.beveled_block(Vector3(0.26,0.055,0.025), ArtDirection.material(Color("#2EC4B6"),0.48,0.16,true), 0.012)
+    var visor_material := MeshGen.material_for("skin_tactical_visor", Color("#2EC4B6"), 0.48, 0.16)
+    visor_material.emission_enabled = true
+    visor_material.emission = Color("#2EC4B6")
+    visor_material.emission_energy_multiplier = 0.38
+    visor_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var visor := MeshGen.beveled_block(Vector3(0.26,0.055,0.025), visor_material, 0.012)
     visor.name = "TacticalVisor"
     visor.position = Vector3(0,0.02,-0.13)
     head_anchor.add_child(visor)
-    var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), ArtDirection.shader_material(accent,0.55,0.32), 0.004)
+    var stripe_material := MeshGen.material_for("skin_carrier_accent_" + str(style.name), accent, 0.55, 0.32)
+    stripe_material.emission_enabled = true
+    stripe_material.emission = accent
+    stripe_material.emission_energy_multiplier = 0.22
+    stripe_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var stripe := MeshGen.beveled_block(Vector3(0.34,0.025,0.02), stripe_material, 0.004)
     stripe.position = Vector3(0,-0.01,-0.21)
     chest_anchor.add_child(stripe)
 

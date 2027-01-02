@@ -488,6 +488,7 @@ func _open_mastery() -> void:
     close_menu_panels()
     if mastery_menu == null:
         mastery_menu = MasteryMenuScript.new()
+        mastery_menu.name = "MasteryMenu"
         add_child(mastery_menu)
     mastery_menu.open_menu()
 func _open_glory() -> void:

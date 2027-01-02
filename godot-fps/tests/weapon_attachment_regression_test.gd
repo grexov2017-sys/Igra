@@ -28,6 +28,8 @@ func _run() -> void:
         _check(model.get_node_or_null(socket_name) != null, "Missing 3D attachment socket: " + socket_name)
     var optic := AttachmentBuilder.mount_attachment(model, "optic", 2)
     _check(is_instance_valid(optic), "3D optic model did not mount")
+    var laser := AttachmentBuilder.mount_attachment(model, "underbarrel", 2)
+    _check(is_instance_valid(laser), "3D laser module did not mount")
     var stock := AttachmentBuilder.mount_attachment(model, "stock", 1)
     _check(is_instance_valid(stock), "3D stock model did not mount")
     var ammo := AttachmentBuilder.mount_attachment(model, "ammo", 2)

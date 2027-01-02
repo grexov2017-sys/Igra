@@ -296,7 +296,8 @@ func show_weapon(weapon_id: String) -> void:
     selected_id = weapon_id
     if is_instance_valid(weapon_model):
         weapon_model.queue_free()
-    weapon_model = WeaponBuilder.build(data, int(data.get("skin_index", 0)))
+    var inspection_skin := int(installed_attachment_ids.get("camouflage", data.get("skin_index", 0)))
+    weapon_model = WeaponBuilder.build(data, inspection_skin)
     var category := str(data.get("category", ""))
     var external_kind := ""
     if category == "assault":

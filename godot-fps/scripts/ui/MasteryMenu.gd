@@ -59,6 +59,7 @@ func _build() -> void:
     for tab in SystemScript.TABS.keys():
         var tab_name := str(tab)
         var tab_button := Button.new()
+        tab_button.name = "MasteryTab_" + tab_name
         tab_button.text = tab_name
         tab_button.custom_minimum_size = Vector2(150, 48)
         tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

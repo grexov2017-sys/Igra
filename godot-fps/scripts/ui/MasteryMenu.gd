@@ -50,6 +50,7 @@ func _build() -> void:
     title.add_theme_font_size_override("font_size", 22)
     header.add_child(title)
     var close := Button.new()
+    close.pressed.connect(_play_tactical_ui_audio)
     close.text = "ЗАКРЫТЬ"
     close.pressed.connect(func(): visible = false)
     header.add_child(close)
@@ -59,6 +60,7 @@ func _build() -> void:
     for tab in SystemScript.TABS.keys():
         var tab_name := str(tab)
         var tab_button := Button.new()
+        tab_button.pressed.connect(_play_tactical_ui_audio)
         tab_button.name = "MasteryTab_" + tab_name
         tab_button.text = tab_name
         tab_button.custom_minimum_size = Vector2(150, 48)
@@ -106,6 +108,7 @@ func _refresh() -> void:
         var row := HBoxContainer.new()
         list.add_child(row)
         var select := Button.new()
+        select.pressed.connect(_play_tactical_ui_audio)
         select.text = "%s   %s" % [str(perk[1]), "★".repeat(level) + "☆".repeat(5 - level)]
         select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         select.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -144,6 +147,7 @@ func _refresh_detail(perks: Array) -> void:
     description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     detail.add_child(description)
     var upgrade := Button.new()
+    upgrade.pressed.connect(_play_tactical_ui_audio)
     upgrade.text = "УЛУЧШИТЬ"
     upgrade.custom_minimum_size.y = 58
     upgrade.disabled = level >= 5 or int(system.points) < level + 1
@@ -174,3 +178,8 @@ func _select_tab(tab_name: String) -> void:
 func _select_perk(index: int) -> void:
     selected_index = index
     _refresh()
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 560.0, 0.08)

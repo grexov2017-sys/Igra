@@ -65,10 +65,20 @@ func _physics_process(delta: float) -> void:
     var knife_mode := is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight"
     if is_instance_valid(target):
         var distance = global_position.distance_to(target.global_position)
-        if distance < 30.0:
-            if knife_mode and distance <= 2.2 and fire_clock <= 0.0:
-                _knife_attack()
-            elif distance > (2.2 if knife_mode else 10.0) and patrol_clock <= 0.0:
+        if knife_mode and distance < 30.0:
+            var pursuit_direction := target.global_position - global_position
+            pursuit_direction.y = 0.0
+            look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+            if distance <= 2.2:
+                velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
+                velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
+                if fire_clock <= 0.0:
+                    _knife_attack()
+            else:
+                velocity.x = pursuit_direction.normalized().x * 3.2 * 1.12
+                velocity.z = pursuit_direction.normalized().z * 3.2 * 1.12
+        elif distance < 30.0:
+            if distance > 10.0 and patrol_clock <= 0.0:
                 _choose_cover_or_flank()
             elif distance <= 10.0:
                 velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)

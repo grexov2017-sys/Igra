@@ -219,8 +219,14 @@ func _run() -> void:
     var aim_control := hud.find_child("AimButton", true, false) as Button
     aim_control.pressed.emit()
     await create_timer(0.2).timeout
-    if not player.ads or absf(player.camera.fov - 12.0) > 0.1:
-        push_error("Mobile ADS did not apply the installed 8x optic zoom")
+    var installed_zoom := float(player.weapon.get("attachment_modifiers").get("zoom_fov", 0.0))
+    print("ADS regression debug: ads=%s camera_fov=%.2f weapon_fov=%.2f installed=%s" % [str(player.ads), player.camera.fov, float(player.weapon.camera.fov), str(player.weapon.get("equipped_attachments"))])
+    if not player.ads:
+        push_error("Mobile ADS button did not toggle PlayerController.ads")
+        quit(1)
+        return
+    if absf(player.camera.fov - 12.0) > 0.1 or absf(installed_zoom - 12.0) > 0.1:
+        push_error("Mobile ADS did not apply installed 8x optic zoom: camera_fov=%.2f weapon_fov=%.2f attachment_zoom=%.2f" % [player.camera.fov, float(player.weapon.camera.fov), installed_zoom])
         quit(1)
         return
     aim_control.pressed.emit()

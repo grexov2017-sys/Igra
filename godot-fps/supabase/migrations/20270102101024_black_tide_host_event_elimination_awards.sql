@@ -1,5 +1,5 @@
--- Keep host-authoritative elimination awards in the repository migration history.
--- The live database already applied this version; this file makes clean deploys reproducible.
+-- Add server-authoritative assists and domination to the legacy bt_host_event path.
+-- A transaction-local marker prevents double-counting requests handled by bt_match_command.
 CREATE OR REPLACE FUNCTION private.bt_capture_host_event_damage()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -58,9 +58,7 @@ BEGIN
     RETURN NEW;
 END;
 $function$;
-
 REVOKE ALL ON FUNCTION private.bt_capture_host_event_damage() FROM PUBLIC, anon, authenticated;
-
 DROP TRIGGER IF EXISTS bt_capture_host_event_damage ON public.black_tide_match_players;
 CREATE TRIGGER bt_capture_host_event_damage
 AFTER UPDATE OF health ON public.black_tide_match_players
@@ -119,6 +117,5 @@ BEGIN
     RETURN v_response;
 END;
 $function$;
-
 REVOKE ALL ON FUNCTION public.bt_host_event(uuid, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.bt_host_event(uuid, jsonb) TO authenticated;

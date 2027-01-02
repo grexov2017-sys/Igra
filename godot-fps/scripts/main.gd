@@ -845,11 +845,7 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                 if not affected_value is Dictionary:
                     continue
                 var affected_id := str(affected_value.get("user_id",""))
-                if bool(affected_value.get("killed",false)) and uid == local_uid:
-                    match_kills += 1
-                    var grenade_match_node := get_node_or_null("GameManager")
-                    if grenade_match_node:
-                        grenade_match_node.record_player_elimination(uid,str(result.get("attacker_team","")),"grenade",false)
+                if bool(affected_value.get("killed",false)):
                     var grenade_progression := get_node_or_null("ProgressionSystem")
                     if grenade_progression:
                         var grenade_assists: Array = affected_value.get("assist_ids", [])
@@ -857,8 +853,13 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                             grenade_progression.record_assist()
                         if uid == local_uid and bool(affected_value.get("domination", false)):
                             grenade_progression.record_dominance()
-                        if affected_id == uid:
+                        if affected_id == local_uid and uid == local_uid:
                             grenade_progression.record_event("suicides")
+                    if uid == local_uid:
+                        match_kills += 1
+                        var grenade_match_node := get_node_or_null("GameManager")
+                        if grenade_match_node:
+                            grenade_match_node.record_player_elimination(uid,str(result.get("attacker_team","")),"grenade",false)
                 var effect_kind := str(affected_value.get("effect",""))
                 var effect_until := float(affected_value.get("until",0.0))
                 var effect_remaining_ms := maxi(0,roundi((effect_until-Time.get_unix_time_from_system())*1000.0))

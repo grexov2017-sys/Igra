@@ -506,6 +506,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE SHLYUZ THIRD-PERSON VEHICLE AND GPS TESTS PASSED" "$RUNNER_TEMP/godot-shlyuz-vehicle-gps.log"
+      - name: Run five-loadout and match-search regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/five_loadout_match_search_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-five-loadout-search.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-five-loadout-search.log"; then
+            echo "BLACK TIDE five-loadout and match-search regression test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE FIVE LOADOUT AND MATCH SEARCH TESTS PASSED" "$RUNNER_TEMP/godot-five-loadout-search.log"
       - name: Run vehicle kinetic collision and destruction tests
         shell: bash
         run: |

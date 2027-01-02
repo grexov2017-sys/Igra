@@ -141,8 +141,8 @@ func _build_world() -> void:
     key.light_energy = 7.0
     key.spot_range = 22.0
     key.spot_angle = 52.0
-    key.look_at(Vector3(0, 1.0, 0))
     add_child(key)
+    key.look_at(Vector3(0, 1.0, 0))
 
     var rim := SpotLight3D.new()
     rim.position = Vector3(4.5, 6.8, -5.0)
@@ -150,8 +150,8 @@ func _build_world() -> void:
     rim.light_energy = 8.0
     rim.spot_range = 18.0
     rim.spot_angle = 48.0
-    rim.look_at(Vector3(0, 1.2, 0))
     add_child(rim)
+    rim.look_at(Vector3(0, 1.2, 0))
 
     var warm := OmniLight3D.new()
     warm.position = Vector3(8, 3, 3)

@@ -330,6 +330,7 @@ func _build_prep_screen() -> void:
     kits.add_child(kit_row)
     for index in range(5):
         var button := Button.new()
+        button.name = "PrepLoadoutKit_" + str(index + 1)
         button.text = "КОМПЛЕКТ %d" % (index + 1)
         button.toggle_mode = true
         button.button_pressed = index == selected_kit

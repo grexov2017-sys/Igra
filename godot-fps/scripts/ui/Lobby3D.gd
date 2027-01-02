@@ -652,9 +652,17 @@ func _build_ui() -> void:
     nav_title.add_theme_font_size_override("font_size", 15)
     nav_title.add_theme_color_override("font_color", CYAN)
     card_content.add_child(nav_title)
-    var weapon_slots := [["ОСНОВНОЕ","rifle"],["ВТОРОЕ","pistol"],["ЛЁГКОЕ","grenade"],["НОЖИ","blade"]]
+    var weapon_slots := [
+        ["ОСНОВНОЕ","rifle","BT-AR01","ШТУРМОВАЯ ВИНТОВКА"],
+        ["ВТОРОЕ","pistol","BT-PT01","ПИСТОЛЕТ"],
+        ["ЛЁГКОЕ","grenade","BT-SMG01","СПЕЦИАЛЬНОЕ СНАРЯЖЕНИЕ"],
+        ["НОЖИ","blade","BT-BL01","ХОЛОДНОЕ ОРУЖИЕ"]
+    ]
     for slot in weapon_slots:
-        var slot_button := _button("▣  " + str(slot[0]) + "\n" + str(weapons[weapon_index].get("name","BT-AR01")), "LOADOUT_SLOT", false)
+        var slot_data: Dictionary = WeaponCatalog.get_weapon(str(slot[2]))
+        var slot_name := str(slot_data.get("name", slot[2]))
+        var slot_rarity := str(slot_data.get("rarity","Обычное"))
+        var slot_button := _button("▣  " + str(slot[0]) + "\n" + slot_name + "\n" + str(slot[3]) + "  " + _rarity_stars(slot_rarity), "LOADOUT_SLOT", false)
         slot_button.name = "LoadoutSlot_" + str(slot[1])
         slot_button.custom_minimum_size = Vector2(0, 58)
         slot_button.add_theme_font_size_override("font_size", 12)
@@ -788,6 +796,19 @@ func _build_right_loadout() -> void:
         utility.custom_minimum_size = Vector2(0, 42)
         utility.add_theme_font_size_override("font_size", 10)
         utility_row.add_child(utility)
+
+func _rarity_stars(rarity: String) -> String:
+    var count := 1
+    match rarity.to_lower():
+        "rare", "редкое":
+            count = 2
+        "epic", "эпическое":
+            count = 3
+        "legendary", "легендарное":
+            count = 4
+        "mythic", "мифическое":
+            count = 5
+    return "★".repeat(count) + "☆".repeat(5 - count)
 
 func _select_kit(index: int) -> void:
     if index < 0 or index > 2:

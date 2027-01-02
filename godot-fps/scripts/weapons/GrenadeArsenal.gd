@@ -7,10 +7,15 @@ var planted_charges: Array[Node3D] = []
 var active_projectiles: Array[Node3D] = []
 var upgrade_manager: Node
 var effect_runtime: Node
+var smoke_clouds: Array[Area3D] = []
 
 func _ready() -> void:
     upgrade_manager = get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     effect_runtime = get_node_or_null("/root/BlackTide/ItemEffectRuntime")
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
+        detonate_c4()
+
 func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: float = 12.0) -> Node3D:
     var match_rules := get_node_or_null("/root/BlackTide/GameManager")
     if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_grenades")):
@@ -53,7 +58,10 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.set_meta("item_upgrade_profile",item_profile)
     active_projectiles.append(body)
     if kind == "C4":
-        body.body_entered.connect(func(_other): body.freeze = true)
+        body.body_entered.connect(func(_other):
+            body.freeze = true
+            body.linear_velocity = Vector3.ZERO
+            body.angular_velocity = Vector3.ZERO)
         body.set_meta("sticky_charge",true)
         planted_charges.append(body)
     elif kind == "Claymore":
@@ -128,6 +136,8 @@ func _detonate(body: Node3D,kind: String) -> void:
     if not online_session and kind in ["M18 White","Red Smoke","Blue Smoke","Green Smoke","Yellow Smoke","Tear Gas","Cryo","Thermite"]:
         var area := Area3D.new()
         area.set_meta("grenade_kind",kind)
+        area.add_to_group("vision_smoke")
+        area.set_meta("vision_blocker", true)
         area.set_meta("item_upgrade_profile",item_profile)
         area.set_meta("effect_radius",5.0+radius_bonus)
         var shape_node := CollisionShape3D.new()
@@ -137,6 +147,8 @@ func _detonate(body: Node3D,kind: String) -> void:
         area.add_child(shape_node)
         get_tree().current_scene.add_child(area)
         area.global_position = at
+        if kind in ["M18 White", "Red Smoke", "Blue Smoke", "Green Smoke", "Yellow Smoke"]:
+            smoke_clouds.append(area)
         var area_duration := (15.0 if kind == "M18 White" else 6.0)*duration_multiplier
         if kind == "Cryo" or kind == "Tear Gas":
             _apply_grenade_control_effect(at,5.0+radius_bonus,kind,area_duration,item_profile)

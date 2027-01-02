@@ -20,6 +20,8 @@ func _run() -> void:
     var duplicate: Dictionary = await menu.claim(1, false)
     _check(not bool(duplicate.get("ok", false)), "A tier reward must not be claimable twice")
     _check(menu.has_method("_sync_cloud_pass"), "Cloud Battle Pass snapshot integration is missing")
+    _check(menu.has_method("open_menu"), "Full-screen Battle Pass screen entry point is missing")
+    _check(menu.get("active_dialog") == null, "Battle Pass should not instantiate AcceptDialog")
     _check(menu.has_method("_on_claim_challenge_pressed"), "Season challenge claim integration is missing")
     _check(menu.has_method("_apply_cloud_wallet"), "Authoritative wallet reconciliation is missing")
     menu.queue_free()

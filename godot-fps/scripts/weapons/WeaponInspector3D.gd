@@ -25,6 +25,10 @@ var rarity_panel: PanelContainer
 var category_bar: HBoxContainer
 var carousel_row: HBoxContainer
 var selected_category := "primary"
+var selected_attachment_slot := "optic"
+var attachment_info: VBoxContainer
+var attachment_slots: HBoxContainer
+var charm_model: Node3D
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
@@ -182,6 +186,36 @@ func _build() -> void:
         category_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         category_button.pressed.connect(_select_category.bind(str(entry[0])))
         category_bar.add_child(category_button)
+    attachment_slots = HBoxContainer.new()
+    attachment_slots.anchor_left = 0.12
+    attachment_slots.anchor_top = 0.115
+    attachment_slots.anchor_right = 0.985
+    attachment_slots.anchor_bottom = 0.19
+    attachment_slots.add_theme_constant_override("separation", 7)
+    add_child(attachment_slots)
+    var slot_data := [
+        ["optic", "ПРИЦЕЛ"], ["muzzle", "ДУЛО"], ["magazine", "МАГАЗИН"],
+        ["ammo", "ПАТРОНЫ"], ["underbarrel", "ПРИКЛАД / РУКОЯТЬ"],
+        ["skin", "ОКРАСКА"], ["charm", "БРЕЛОК"]
+    ]
+    for slot in slot_data:
+        var slot_button := Button.new()
+        slot_button.name = "AttachmentSlot_" + str(slot[0])
+        slot_button.text = str(slot[1])
+        slot_button.custom_minimum_size = Vector2(112, 54)
+        slot_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        slot_button.pressed.connect(_select_attachment_slot.bind(str(slot[0])))
+        attachment_slots.add_child(slot_button)
+    var detail_panel := PanelContainer.new()
+    detail_panel.anchor_left = 0.735
+    detail_panel.anchor_top = 0.225
+    detail_panel.anchor_right = 0.985
+    detail_panel.anchor_bottom = 0.765
+    add_child(detail_panel)
+    attachment_info = VBoxContainer.new()
+    attachment_info.add_theme_constant_override("separation", 10)
+    detail_panel.add_child(attachment_info)
+    _select_attachment_slot("optic")
     var carousel := PanelContainer.new()
     carousel.anchor_left = 0.015
     carousel.anchor_top = 0.79
@@ -281,6 +315,88 @@ func show_weapon(weapon_id: String) -> void:
     ThemeHelper.apply_rarity_card(rarity_panel, str(data.get("rarity", "Обычное")))
     weapon_selected.emit(weapon_id)
 
+
+func _select_attachment_slot(slot: String) -> void:
+    selected_attachment_slot = slot
+    if not is_instance_valid(attachment_info):
+        return
+    for child in attachment_info.get_children():
+        child.queue_free()
+    var title := Label.new()
+    title.text = "ОБВЕСЫ / " + slot.to_upper()
+    title.add_theme_font_size_override("font_size", 20)
+    attachment_info.add_child(title)
+    var names := {
+        "optic": ["Без предмета", "Коллиматор 1X", "Призма 2X", "Тактический 4X", "Снайперский 8X"],
+        "muzzle": ["Без предмета", "Пламегаситель BLACK TIDE", "Глушитель «Тихий шторм»", "Дульный тормоз"],
+        "magazine": ["Без предмета", "Стандартный магазин", "Увеличенный магазин +15", "Барабанный магазин +30"],
+        "ammo": ["Стандартные", "Экспансивные", "Бронебойные", "Дозвуковые"],
+        "underbarrel": ["Без предмета", "Вертикальная рукоять", "Угловой упор", "ЛЦУ AN/PEQ"],
+        "skin": ["Без окраски", "Графит", "Арктика", "Пустыня"],
+        "charm": ["Без брелока", "Жетон BLACK TIDE", "Миниатюра «Фантом»"]
+    }
+    var choices: Array = names.get(slot, ["Без предмета"])
+    for choice_index in range(choices.size()):
+        var choice_button := Button.new()
+        choice_button.text = str(choices[choice_index])
+        choice_button.custom_minimum_size.y = 42
+        choice_button.pressed.connect(_choose_attachment.bind(slot, choice_index))
+        attachment_info.add_child(choice_button)
+    if slot == "charm":
+        _focus_charm()
+    else:
+        _remove_charm()
+
+func _choose_attachment(slot: String, choice_index: int) -> void:
+    var title := Label.new()
+    if choice_index == 0:
+        title.text = "БЕЗ ПРЕДМЕТА"
+    else:
+        title.text = "УСТАНОВЛЕНО · " + slot.to_upper()
+    attachment_info.add_child(title)
+    if slot == "optic":
+        camera.fov = [75.0, 60.0, 42.0, 24.0, 12.0][mini(choice_index, 4)]
+    if slot == "charm":
+        _focus_charm()
+
+func _focus_charm() -> void:
+    if is_instance_valid(charm_model):
+        charm_model.queue_free()
+    charm_model = Node3D.new()
+    charm_model.name = "BlackTideWeaponCharm"
+    var ring := MeshInstance3D.new()
+    var ring_mesh := TorusMesh.new()
+    ring_mesh.inner_radius = 0.035
+    ring_mesh.outer_radius = 0.055
+    ring.mesh = ring_mesh
+    var metal := StandardMaterial3D.new()
+    metal.albedo_color = Color(0.72, 0.78, 0.82)
+    metal.metallic = 0.9
+    metal.roughness = 0.2
+    ring.material_override = metal
+    charm_model.add_child(ring)
+    var token := MeshInstance3D.new()
+    var token_mesh := SphereMesh.new()
+    token_mesh.radius = 0.12
+    token_mesh.height = 0.24
+    token.mesh = token_mesh
+    token.position.y = -0.16
+    var token_material := StandardMaterial3D.new()
+    token_material.albedo_color = Color(0.08, 0.68, 0.48)
+    token_material.metallic = 0.72
+    token.material_override = token_material
+    charm_model.add_child(token)
+    weapon_model.add_child(charm_model)
+    var tween := create_tween()
+    tween.tween_property(camera, "position:z", 1.65, 0.32)
+
+func _remove_charm() -> void:
+    if is_instance_valid(charm_model):
+        charm_model.queue_free()
+        charm_model = null
+    if is_instance_valid(camera):
+        var tween := create_tween()
+        tween.tween_property(camera, "position:z", 4.15, 0.25)
 
 func _frame_weapon_model() -> void:
     if not is_instance_valid(weapon_model):

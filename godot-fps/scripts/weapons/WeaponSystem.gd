@@ -27,12 +27,19 @@ var equipped_glove_id := "glove_01"
 var weapon_base_damage := 26.0
 var weapon_rpm := 545.0
 var rng := RandomNumberGenerator.new()
+var equipped_attachments: Dictionary = {}
+var selected_ammo_type: String = "standard"
+var aiming: bool = false
+var base_camera_fov: float = 75.0
+var attachment_modifiers: Dictionary = {"damage":0.0,"recoil":0.0,"accuracy":0.0,"magazine":0.0,"reload":0.0,"sound":1.0,"flash":1.0,"zoom_fov":0.0,"hip_spread":0.0}
 func _ready() -> void:
     camera=get_parent() as Camera3D
     mastery=get_node_or_null("/root/BlackTide/MasterySystem")
     upgrade_manager=get_node_or_null("/root/BlackTide/ItemUpgradeManager")
     effect_runtime=get_node_or_null("/root/BlackTide/ItemEffectRuntime")
     rng.randomize()
+    if is_instance_valid(camera):
+        base_camera_fov = camera.fov
     var loader=get_node_or_null("/root/BlackTide/AssetLoader") as BlackTideAssetLoader
     if loader:
         var imported=loader.instantiate_model_or_fallback("assault_rifle")
@@ -80,7 +87,7 @@ func fire() -> void:
         ammo-=1
     _animate_weapon_mechanism(false)
     ammo_changed.emit(ammo,reserve)
-    if is_instance_valid(flash): flash.light_energy=4
+    if is_instance_valid(flash): flash.light_energy = 4.0 * float(attachment_modifiers.get("flash", 1.0))
     var recoil_strength := 0.09
     match weapon_type:
         "sniper": recoil_strength = 0.22
@@ -89,6 +96,7 @@ func fire() -> void:
         "smg": recoil_strength = 0.055
         "sidearm": recoil_strength = 0.12
         "blade": recoil_strength = 0.025
+    recoil_strength *= clampf(1.0 + float(attachment_modifiers.get("recoil", 0.0)) / 100.0, 0.35, 1.5)
     var recoil := create_tween()
     recoil.set_parallel(true)
     recoil.tween_property(self,"position:y",-0.28+recoil_strength*0.65,0.035)
@@ -106,7 +114,9 @@ func fire() -> void:
     var temporary_aim_bonus := float(operator.get_meta("gear_accuracy_bonus",0.0)) if is_instance_valid(operator) else 0.0
     var equipped_aim_bonus := float(operator.get_meta("equipment_accuracy_bonus",0.0)) if is_instance_valid(operator) else 0.0
     var accuracy_bonus := float(item_stats.get("accuracy_pct",0.0)) + float(glove_stats.get("accuracy_pct",0.0)) + temporary_aim_bonus + equipped_aim_bonus - float(item_stats.get("tradeoff_accuracy_pct",0.0)) - float(glove_stats.get("tradeoff_accuracy_pct",0.0))
-    var spread := maxf(0.0008,0.0045*(1.0-clampf(accuracy_bonus/100.0,0.0,0.75)))
+    var spread := maxf(0.0008,0.0045*(1.0-clampf((accuracy_bonus + float(attachment_modifiers.get("accuracy", 0.0)))/100.0,0.0,0.75)))
+    if not aiming:
+        spread *= clampf(1.0 - float(attachment_modifiers.get("hip_spread", 0.0)) / 100.0, 0.45, 1.0)
     var aim_direction := -camera.global_transform.basis.z + camera.global_transform.basis.x*rng.randf_range(-spread,spread) + camera.global_transform.basis.y*rng.randf_range(-spread,spread)
     weapon_fired.emit(start, aim_direction.normalized())
     var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
@@ -132,10 +142,12 @@ func fire() -> void:
         var target := hit.collider as Node3D
         var was_alive := bool(target.get("alive"))
         var base_damage: float = 42.0 if weapon_type == "blade" else (weapon_base_damage if weapon_type != "minigun" else 42.0)
+        base_damage *= maxf(0.1, 1.0 + float(attachment_modifiers.get("damage", 0.0)) / 100.0)
+        base_damage *= float(_ammo_profile().get("damage_multiplier", 1.0))
         var hitbox: String = str(target.get_meta("hitbox","chest"))
         var mastery_bonus: float = float(mastery.get_modifier("assault_damage")) if mastery and weapon_type=="assault" else 0.0
         var distance_m: float = start.distance_to(hit.position)
-        var armor_mitigation: float = float(target.get_meta("armor_mitigation",0.0))
+        var armor_mitigation: float = maxf(0.0, float(target.get_meta("armor_mitigation",0.0)) - float(_ammo_profile().get("armor_penetration", 0.0)))
         var item_damage_bonus := float(item_stats.get("damage_pct",0.0))
         var damage: float = CombatMath.calculate_damage(base_damage,hitbox,distance_m,35.0,150.0,1.0,mastery_bonus + item_damage_bonus/100.0,armor_mitigation)
         var match_manager := get_node_or_null("/root/BlackTide/GameManager")
@@ -149,7 +161,7 @@ func fire() -> void:
         if was_alive and not bool(target.get("alive")):
             kill_confirmed.emit(target, hitbox)
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
-    if audio: audio.play_weapon_shot(start,false)
+    if audio: audio.play_weapon_shot(start, float(attachment_modifiers.get("sound", 1.0)) < 0.7)
 func reload() -> void:
     if reloading or ammo==magazine_size or reserve<=0: return
     reloading=true
@@ -176,6 +188,7 @@ func reload() -> void:
         "lmg": reload_base = 1.8
         "smg": reload_base = 0.95
         "sidearm": reload_base = 0.9
+    reload_bonus = clampf(reload_bonus + float(attachment_modifiers.get("reload", 0.0)) / 100.0, 0.0, 0.75)
     var reload_duration := reload_base*(1.0-reload_bonus)
     var reload_animation := create_tween()
     reload_animation.tween_property(self,"position:y",-0.43,reload_duration*0.16)
@@ -205,6 +218,8 @@ func equip_catalog_weapon(data: Dictionary) -> bool:
     weapon_base_damage = float(data.get("damage",26.0))
     weapon_rpm = float(data.get("rpm",545.0))
     magazine_size = maxi(1,int(data.get("magazine",30)))
+    _recalculate_attachment_modifiers()
+    magazine_size = maxi(1, magazine_size + int(attachment_modifiers.get("magazine", 0.0)))
     if mastery:
         magazine_size = maxi(1,int(round(float(magazine_size)*(1.0+float(mastery.get_modifier("ammo_capacity"))))))
     ammo = magazine_size
@@ -284,6 +299,87 @@ func equip_attachment(kind: String, model_index: int) -> bool:
         return false
     var mounted := WeaponBuilder.Attachments.mount_attachment(procedural_model, kind, model_index)
     return is_instance_valid(mounted)
+
+
+func equip_attachment_id(attachment_id: String) -> bool:
+    var found: Dictionary = {}
+    for entry in WeaponCatalog.attachments():
+        if str(entry.get("id", "")) == attachment_id:
+            found = entry
+            break
+    if found.is_empty():
+        return false
+    equipped_attachments[str(found.get("kind", ""))] = found.duplicate(true)
+    _recalculate_attachment_modifiers()
+    if str(found.get("kind", "")) == "magazine":
+        var base_data: Dictionary = WeaponCatalog.get_weapon(weapon_id)
+        var old_capacity: int = magazine_size
+        magazine_size = maxi(1, int(base_data.get("magazine", old_capacity)) + int(attachment_modifiers.get("magazine", 0.0)))
+        ammo = mini(magazine_size, ammo + maxi(0, magazine_size - old_capacity))
+        ammo_changed.emit(ammo, reserve)
+    return true
+
+func clear_attachment_slot(slot: String) -> void:
+    equipped_attachments.erase(slot)
+    _recalculate_attachment_modifiers()
+
+func _recalculate_attachment_modifiers() -> void:
+    attachment_modifiers = {"damage":0.0,"recoil":0.0,"accuracy":0.0,"magazine":0.0,"reload":0.0,"sound":1.0,"flash":1.0,"zoom_fov":0.0,"hip_spread":0.0}
+    for value in equipped_attachments.values():
+        if not (value is Dictionary):
+            continue
+        var item: Dictionary = value
+        attachment_modifiers["damage"] = float(attachment_modifiers["damage"]) + float(item.get("damage_delta", 0.0))
+        attachment_modifiers["recoil"] = float(attachment_modifiers["recoil"]) + float(item.get("recoil_delta", 0.0))
+        attachment_modifiers["accuracy"] = float(attachment_modifiers["accuracy"]) + float(item.get("accuracy_delta", 0.0))
+        attachment_modifiers["magazine"] = float(attachment_modifiers["magazine"]) + float(item.get("magazine_delta", 0.0))
+        var item_id: String = str(item.get("id", ""))
+        if item_id.contains("suppressor"):
+            attachment_modifiers["sound"] = 0.35
+            attachment_modifiers["flash"] = 0.0
+        elif item_id.contains("flash_hider"):
+            attachment_modifiers["flash"] = 0.15
+        if item_id.contains("laser"):
+            attachment_modifiers["hip_spread"] = 18.0
+        if item_id.contains("optic_prism_2x"):
+            attachment_modifiers["zoom_fov"] = 42.0
+        elif item_id.contains("optic_tactical_4x"):
+            attachment_modifiers["zoom_fov"] = 24.0
+        elif item_id.contains("optic_sniper_8x"):
+            attachment_modifiers["zoom_fov"] = 12.0
+        elif item_id.begins_with("optic_"):
+            attachment_modifiers["zoom_fov"] = 60.0
+        if str(item.get("kind", "")) == "magazine" and item_id.contains("extended"):
+            attachment_modifiers["reload"] = -8.0
+        elif str(item.get("kind", "")) == "magazine" and item_id.contains("drum"):
+            attachment_modifiers["reload"] = -15.0
+    if is_instance_valid(camera) and not aiming:
+        camera.fov = base_camera_fov
+
+func set_aiming(enabled: bool) -> void:
+    aiming = enabled
+    var zoom_fov: float = float(attachment_modifiers.get("zoom_fov", 0.0))
+    if is_instance_valid(camera):
+        var target_fov: float = zoom_fov if enabled and zoom_fov > 0.0 else base_camera_fov
+        var tween: Tween = create_tween()
+        tween.tween_property(camera, "fov", target_fov, 0.16)
+
+func set_ammo_type(ammo_type: String) -> bool:
+    if ammo_type not in ["standard", "hollow_point", "armor_piercing", "subsonic"]:
+        return false
+    selected_ammo_type = ammo_type
+    return true
+
+func _ammo_profile() -> Dictionary:
+    match selected_ammo_type:
+        "hollow_point":
+            return {"damage_multiplier": 1.18, "armor_penetration": -0.08}
+        "armor_piercing":
+            return {"damage_multiplier": 0.94, "armor_penetration": 0.28}
+        "subsonic":
+            return {"damage_multiplier": 0.88, "armor_penetration": 0.0}
+        _:
+            return {"damage_multiplier": 1.0, "armor_penetration": 0.0}
 
 func _animate_weapon_mechanism(is_reload: bool) -> void:
     if not is_instance_valid(procedural_model):

@@ -268,6 +268,22 @@ func _knife_attack() -> void:
     if is_instance_valid(target) and target.has_method("apply_damage") and global_position.distance_to(target.global_position) <= 2.5:
         target.call("apply_damage", 28.0)
 
+func _is_smoke_obscured(origin: Vector3, destination: Vector3) -> bool:
+    var segment: Vector3 = destination - origin
+    var length_sq: float = segment.length_squared()
+    if length_sq <= 0.0001:
+        return false
+    for cloud in get_tree().get_nodes_in_group("vision_smoke"):
+        if not is_instance_valid(cloud) or not (cloud is Node3D):
+            continue
+        var center: Vector3 = (cloud as Node3D).global_position
+        var t: float = clampf((center - origin).dot(segment) / length_sq, 0.0, 1.0)
+        var closest: Vector3 = origin + segment * t
+        var radius: float = float(cloud.get_meta("effect_radius", 5.0))
+        if closest.distance_to(center) <= radius:
+            return true
+    return false
+
 func _shoot() -> void:
     var match_rules := get_node_or_null("/root/BlackTide/GameManager")
     if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight":
@@ -280,6 +296,8 @@ func _shoot() -> void:
         return
     var origin = global_position + Vector3.UP * 1.45
     var end = target.global_position + Vector3.UP
+    if _is_smoke_obscured(origin, end):
+        return
     var query = PhysicsRayQueryParameters3D.create(origin, end)
     var hit = get_world_3d().direct_space_state.intersect_ray(query)
     if hit and hit.collider == target:

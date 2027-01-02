@@ -63,6 +63,7 @@ func _build() -> void:
         tab_button.pressed.connect(_play_tactical_ui_audio)
         tab_button.name = "MasteryTab_" + tab_name
         tab_button.text = tab_name
+        tab_button.add_theme_color_override("font_color", _accent_for_tab(tab_name))
         tab_button.custom_minimum_size = Vector2(150, 48)
         tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         tab_button.pressed.connect(_select_tab.bind(tab_name))
@@ -110,13 +111,15 @@ func _refresh() -> void:
         var select := Button.new()
         select.pressed.connect(_play_tactical_ui_audio)
         select.text = "%s   %s" % [str(perk[1]), "★".repeat(level) + "☆".repeat(5 - level)]
+        select.add_theme_color_override("font_color", _accent_for_tab(selected_tab))
         select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         select.alignment = HORIZONTAL_ALIGNMENT_LEFT
         select.add_theme_font_size_override("font_size", 15)
         select.pressed.connect(_select_perk.bind(i))
         row.add_child(select)
         var state := Label.new()
-        state.text = "MAX" if level >= 5 else "УР. %d  /  ЦЕНА %d" % [level, level + 1]
+        state.text = "MAX" if level >= 5 else ("⬆ %d ОЧКОВ" % (level + 1) if int(system.points) >= level + 1 else "ЦЕНА %d" % (level + 1))
+        state.add_theme_color_override("font_color", Color(0.35, 0.9, 0.55) if level >= 5 else _accent_for_tab(selected_tab))
         row.add_child(state)
     _refresh_detail(perks)
 
@@ -141,6 +144,12 @@ func _refresh_detail(perks: Array) -> void:
     var multiplier := 100.0 if unit == "%" else 1.0
     detail.add_child(_detail_label("ТЕКУЩИЙ БОНУС  •  %s%.1f%s" % ["+" if current_value > 0 else "", current_value * multiplier, unit]))
     detail.add_child(_detail_label("СЛЕДУЮЩИЙ УРОВЕНЬ  •  %s%.1f%s" % ["+" if next_value > 0 else "", next_value * multiplier, unit]))
+    var progress := ProgressBar.new()
+    progress.max_value = maxf(0.01, amount * 5.0 * multiplier)
+    progress.value = current_value * multiplier
+    progress.custom_minimum_size.y = 18
+    detail.add_child(progress)
+    detail.add_child(_detail_label("ПРОГРЕСС БОНУСА  •  %.1f%% / %.1f%%" % [current_value * multiplier, amount * 5.0 * multiplier]))
     detail.add_child(_detail_label("Цена улучшения: %d очк. мастерства" % (level + 1)))
     var description := Label.new()
     description.text = "Каждый уровень увеличивает параметр на %.2f. Максимум — 5 уровней. Улучшение сохраняется локально." % amount
@@ -148,7 +157,7 @@ func _refresh_detail(perks: Array) -> void:
     detail.add_child(description)
     var upgrade := Button.new()
     upgrade.pressed.connect(_play_tactical_ui_audio)
-    upgrade.text = "УЛУЧШИТЬ"
+    upgrade.text = "★ МАКС. РАНГ" if level >= 5 else "УЛУЧШИТЬ"
     upgrade.custom_minimum_size.y = 58
     upgrade.disabled = level >= 5 or int(system.points) < level + 1
     upgrade.pressed.connect(func():
@@ -160,6 +169,21 @@ func _refresh_detail(perks: Array) -> void:
         var max_label := Label.new()
         max_label.text = "НАВЫК ДОСТИГ МАКСИМАЛЬНОГО УРОВНЯ"
         detail.add_child(max_label)
+
+func _accent_for_tab(tab_name: String) -> Color:
+    match tab_name:
+        "АТАКА":
+            return Color(1.0, 0.28, 0.24)
+        "УСИЛЕНИЕ":
+            return Color(0.28, 0.62, 1.0)
+        "ЗДОРОВЬЕ":
+            return Color(0.28, 0.88, 0.48)
+        "МЕТКОСТЬ":
+            return Color(0.72, 0.42, 1.0)
+        "ЗАЩИТА":
+            return Color(1.0, 0.68, 0.22)
+        _:
+            return Color(0.8, 0.9, 1.0)
 
 func _detail_label(value: String) -> Label:
     var label := Label.new()

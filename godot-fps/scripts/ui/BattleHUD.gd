@@ -132,6 +132,7 @@ func _build() -> void:
     add_child(kill_feed_label)
 
     speed_label = Label.new()
+    speed_label.name = "SpeedLabel"
     speed_label.anchor_left = 0.40
     speed_label.anchor_right = 0.60
     speed_label.anchor_top = 0.91

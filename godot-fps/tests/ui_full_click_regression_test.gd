@@ -76,6 +76,36 @@ func _run() -> void:
         push_error("Settings screen must expose four readable control, media, language and account tabs")
         quit(1)
         return
+    if settings_menu.has_method("close_menu"):
+        settings_menu.call("close_menu")
+    var mastery_nav := root.find_child("Navigation_mastery", true, false) as Button
+    if mastery_nav == null:
+        push_error("Loadout hub is missing mastery navigation")
+        quit(1)
+        return
+    mastery_nav.pressed.emit()
+    await process_frame
+    var mastery_menu := root.find_child("MasteryMenu", true, false)
+    if mastery_menu == null or not (mastery_menu as CanvasLayer).visible:
+        push_error("Mastery navigation did not open its dedicated screen")
+        quit(1)
+        return
+    for tab_name in ["АТАКА","УСИЛЕНИЕ","ЗДОРОВЬЕ","МЕТКОСТЬ","ЗАЩИТА"]:
+        if mastery_menu.find_child("MasteryTab_" + tab_name, true, false) == null:
+            push_error("Mastery screen is missing category tab: " + tab_name)
+            quit(1)
+            return
+    var defense_tab := mastery_menu.find_child("MasteryTab_ЗАЩИТА", true, false) as Button
+    defense_tab.pressed.emit()
+    await process_frame
+    if str(mastery_menu.get("selected_tab")) != "ЗАЩИТА":
+        push_error("Mastery category tab did not switch the perk grid")
+        quit(1)
+        return
+    var mastery_close := _find_button_by_text(mastery_menu, "ЗАКРЫТЬ")
+    if mastery_close != null:
+        mastery_close.pressed.emit()
+    await process_frame
     var total_tabs := 0
     for pass_index in range(24):
         var controls: Array[Node] = []

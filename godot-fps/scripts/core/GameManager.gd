@@ -253,6 +253,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
         if weapon_class.to_lower() not in ["blade", "melee", "knife"]:
             return
         elimination_feed.emit(player_id, team, "blade", headshot)
+        _record_progression_elimination(player_id, "blade", headshot)
         if team == "red":
             team_b += 1
         else:
@@ -265,6 +266,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
         return
     if mode == "free_for_all":
         elimination_feed.emit(player_id, team, weapon_class, headshot)
+        _record_progression_elimination(player_id, weapon_class, headshot)
         player_scores[player_id] = int(player_scores.get(player_id, 0)) + 1
         player_score_changed.emit(player_scores.duplicate(true))
         if int(player_scores[player_id]) >= FFA_SCORE_LIMIT:
@@ -277,6 +279,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
         if current_level == ARMS_RACE_LEVELS - 1 and weapon_class.to_lower() not in ["blade", "melee"]:
             return
         elimination_feed.emit(player_id, team, weapon_class, headshot)
+        _record_progression_elimination(player_id, weapon_class, headshot)
         var next_level := current_level + 1
         player_weapon_levels[player_id] = next_level
         if next_level < ARMS_RACE_LEVELS:
@@ -288,6 +291,7 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
     if mode == "sniper_duel" and weapon_class.to_lower() not in ["sniper", "sniper_rifle"]:
         return
     elimination_feed.emit(player_id, team, weapon_class, headshot)
+    _record_progression_elimination(player_id, weapon_class, headshot)
     if team == "red":
         team_b += 1
     else:
@@ -298,7 +302,13 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
         _finish_match("blue" if team_a > team_b else "red")
 
 func _record_progression_elimination(player_id: String, weapon_class: String, headshot: bool) -> void:
-    if player_id != "local_player":
+    var local_player_id := "local_player"
+    var multiplayer_node := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if is_instance_valid(multiplayer_node):
+        var cloud_player_id := str(multiplayer_node.get("player_id"))
+        if not cloud_player_id.is_empty():
+            local_player_id = cloud_player_id
+    if player_id != "local_player" and player_id != local_player_id:
         return
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression and progression.has_method("record_kill"):
@@ -455,5 +465,6 @@ func _finish_match(winner: String) -> void:
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression and progression.has_method("award_match"):
         var local_won := winner == "blue" or winner == "local_player"
-        progression.call("award_match", progression.call("get_current_match_kills"), local_won, {"map": map, "mode": mode, "score": maxi(team_a, team_b)})
+        var final_score := int(player_weapon_levels.get("local_player", 0)) if mode == "arms_race" else (int(player_scores.get("local_player", 0)) if mode == "free_for_all" else maxi(team_a, team_b))
+        progression.call("award_match", progression.call("get_current_match_kills"), local_won, {"map": map, "mode": mode, "score": final_score})
     mode = "training"

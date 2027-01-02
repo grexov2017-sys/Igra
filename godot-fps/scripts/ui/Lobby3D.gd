@@ -92,7 +92,7 @@ func _process(_delta: float) -> void:
     _refresh_wallet()
     _refresh_player_identity()
     _refresh_mission_intel()
-    if inspection_mode != "full" and is_instance_valid(lobby_camera):
+    if inspection_mode != "full" and is_instance_valid(lobby_camera) and lobby_camera.is_inside_tree():
         lobby_camera.look_at(camera_focus_target, Vector3.UP)
 
 func _build_player_identity() -> void:
@@ -393,7 +393,8 @@ func _build_scene() -> void:
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     env.ambient_light_energy = 0.48
-    env.ssao_enabled = true
+    # SSAO is unsupported by the Mobile renderer used for Android builds.
+    env.ssao_enabled = false
     env.ssao_radius = 2.0
     env.ssao_intensity = 1.25
     env.ssao_power = 1.35
@@ -722,8 +723,7 @@ func _build_ui() -> void:
         ["ЭКИПИРОВКА", "equipment"],
         ["МАСТЕРСТВО", "mastery"],
         ["ПУТЬ К СЛАВЕ", "glory"],
-        ["МАГАЗИН", "store"],
-        ["НАСТРОЙКИ", "settings"]
+        ["МАГАЗИН", "store"]
     ]
     for entry in navigation_entries:
         var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
@@ -1195,7 +1195,8 @@ func _focus_gear(kind: String) -> void:
     camera_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     camera_tween.tween_property(lobby_camera, "position", camera_focus_target + world_offset, 0.48)
     camera_tween.tween_property(lobby_camera, "fov", target_fov, 0.48)
-    lobby_camera.look_at(camera_focus_target, Vector3.UP)
+    if lobby_camera.is_inside_tree():
+        lobby_camera.look_at(camera_focus_target, Vector3.UP)
 
 func _cycle_loadout(kind: String) -> void:
     match kind:

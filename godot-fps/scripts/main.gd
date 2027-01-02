@@ -846,12 +846,14 @@ func _on_multiplayer_event(event: Dictionary) -> void:
                     continue
                 var affected_id := str(affected_value.get("user_id",""))
                 if bool(affected_value.get("killed",false)) and uid == local_uid:
+                    match_kills += 1
                     var grenade_match_node := get_node_or_null("GameManager")
                     if grenade_match_node:
                         grenade_match_node.record_player_elimination(uid,str(result.get("attacker_team","")),"grenade",false)
-                    var grenade_progression := get_node_or_null("ProgressionSystem")
-                    if grenade_progression:
-                        grenade_progression.record_event("kills")
+                    if affected_id == uid:
+                        var grenade_progression := get_node_or_null("ProgressionSystem")
+                        if grenade_progression:
+                            grenade_progression.record_event("suicides")
                 var effect_kind := str(affected_value.get("effect",""))
                 var effect_until := float(affected_value.get("until",0.0))
                 var effect_remaining_ms := maxi(0,roundi((effect_until-Time.get_unix_time_from_system())*1000.0))
@@ -893,11 +895,15 @@ func _on_multiplayer_event(event: Dictionary) -> void:
             var authoritative_attacker_id := str(result.get("attacker_id",""))
             if authoritative_attacker_id == local_uid:
                 match_kills += 1
-                var progression_node := get_node_or_null("ProgressionSystem")
-                if progression_node:
-                    progression_node.record_event("kills")
-                    if str(result.get("hitbox","chest")) == "head":
-                        progression_node.record_event("headshots")
+            var progression_node := get_node_or_null("ProgressionSystem")
+            if progression_node:
+                if authoritative_attacker_id == target_id and target_id == local_uid:
+                    progression_node.record_event("suicides")
+                var assist_ids: Array = result.get("assist_ids", [])
+                if assist_ids.has(local_uid):
+                    progression_node.record_assist()
+                if bool(result.get("domination", false)):
+                    progression_node.record_dominance()
             var match_node := get_node_or_null("GameManager")
             if match_node:
                 var attacker_team := str(result.get("attacker_team",""))

@@ -390,6 +390,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE FULL UI CLICK REGRESSION PASSED" "$RUNNER_TEMP/godot-ui-full-click-test.log"
+      - name: Run persistent combat analytics regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/progression_analytics_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-progression-analytics.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-progression-analytics.log"; then
+            echo "BLACK TIDE progression analytics test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE PROGRESSION ANALYTICS PERSISTENCE TESTS PASSED" "$RUNNER_TEMP/godot-progression-analytics.log"
       - name: Run cinematic lobby visual structure regression test
         shell: bash
         run: |

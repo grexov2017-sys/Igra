@@ -15,7 +15,7 @@ func _run() -> void:
         push_error("Training mode must not spawn combat bots")
         quit(1)
         return
-    if not main_source.contains('bot.eliminated.connect(_on_bot_eliminated)') or not main_source.contains('func _respawn_bot_after_delay(bot_name: String, respawn_position: Vector3) -> void:') or not main_source.contains('await get_tree().create_timer(5.0).timeout'):
+    if not main_source.contains('bot.eliminated.connect(_on_bot_eliminated)') or not main_source.contains('func _respawn_bot_after_delay(bot_name: String, respawn_position: Vector3) -> void:') or not main_source.contains('var bot_respawn_delay := 0.05 if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight" else 5.0') or not main_source.contains('await get_tree().create_timer(bot_respawn_delay).timeout'):
         push_error("Offline combat bots must respawn after elimination during an active match")
         quit(1)
         return

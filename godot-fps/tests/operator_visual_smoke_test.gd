@@ -203,6 +203,12 @@ func _run() -> void:
     _check(inspector.weapon_model != null and inspector.weapon_model.get_parent() == inspector.pivot, "Weapon inspector must attach the selected model to its live 3D pivot")
     _check(inspector.pivot != null and absf(inspector.pivot.rotation.y) > 1.0, "Weapon inspector must show the weapon broadside instead of pointing down the camera")
     _check(inspector.camera != null and inspector.camera.fov <= 40.0, "Weapon inspector camera must frame a readable hero weapon")
+    for slot_name in ["optic", "muzzle", "laser", "magazine", "ammo", "stock", "camouflage", "charm"]:
+        _check(inspector.find_child("AttachmentSlot_" + slot_name, true, false) != null, "Weapon inspector is missing the 8-slot attachment studio tab: " + slot_name)
+    inspector.call("_choose_attachment", "optic", 4)
+    var optic_socket := inspector.weapon_model.get_node_or_null("Socket_Optic") as Node3D
+    var mounted_optic: Node3D = inspector.mounted_attachment_nodes.get("optic") as Node3D
+    _check(is_instance_valid(optic_socket) and is_instance_valid(mounted_optic) and mounted_optic.get_parent() == optic_socket, "Selecting the 8x optic must mount its real 3D model on the weapon socket")
     inspector.queue_free()
     var skinned_mesh_count := _count_meshes(skinned_operator)
     operator.queue_free()

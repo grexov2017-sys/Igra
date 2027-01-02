@@ -92,8 +92,18 @@ func _process(_delta: float) -> void:
     _refresh_wallet()
     _refresh_player_identity()
     _refresh_mission_intel()
-    if inspection_mode != "full" and is_instance_valid(lobby_camera) and lobby_camera.is_inside_tree():
-        lobby_camera.look_at(camera_focus_target, Vector3.UP)
+    if inspection_mode != "full":
+        _orient_lobby_camera()
+
+func _orient_lobby_camera() -> void:
+    if not is_instance_valid(lobby_camera) or not lobby_camera.is_inside_tree():
+        return
+    var direction := camera_focus_target - lobby_camera.global_position
+    if direction.length_squared() <= 0.0001:
+        return
+    var camera_transform := lobby_camera.global_transform
+    camera_transform.basis = Basis.looking_at(direction.normalized(), Vector3.UP)
+    lobby_camera.global_transform = camera_transform
 
 func _build_player_identity() -> void:
     var card := PanelContainer.new()
@@ -633,7 +643,7 @@ func _build_ui() -> void:
     wallet_row.add_child(gold_add)
 
     var settings_button := _button("⚙", "SETTINGS", false)
-    settings_button.name = "SettingsButton"
+    settings_button.name = "Navigation_settings"
     settings_button.custom_minimum_size = Vector2(54, 46)
     settings_button.pressed.connect(func(): section_selected.emit("settings"))
     wallet_row.add_child(settings_button)
@@ -1195,8 +1205,7 @@ func _focus_gear(kind: String) -> void:
     camera_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     camera_tween.tween_property(lobby_camera, "position", camera_focus_target + world_offset, 0.48)
     camera_tween.tween_property(lobby_camera, "fov", target_fov, 0.48)
-    if lobby_camera.is_inside_tree():
-        lobby_camera.look_at(camera_focus_target, Vector3.UP)
+    _orient_lobby_camera()
 
 func _cycle_loadout(kind: String) -> void:
     match kind:

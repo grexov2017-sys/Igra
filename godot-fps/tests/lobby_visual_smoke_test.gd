@@ -183,8 +183,10 @@ func _run() -> void:
         push_error("Location tactical map must remain hidden until the location-row map button is pressed")
         quit(1)
         return
-    if lobby.find_child("Navigation_equipment", true, false) == null or lobby.find_child("Navigation_settings", true, false) != null:
-        push_error("Operator navigation still contains duplicate or misplaced menu actions")
+    var primary_navigation := lobby.find_child("PrimaryNavigation", true, false) as GridContainer
+    var settings_navigation := lobby.find_child("Navigation_settings", true, false) as Button
+    if lobby.find_child("Navigation_equipment", true, false) == null or primary_navigation == null or settings_navigation == null or settings_navigation.get_parent() == primary_navigation:
+        push_error("Operator navigation must keep Settings outside the six primary navigation actions")
         quit(1)
         return
     lobby.selected_map_id = "bunker"

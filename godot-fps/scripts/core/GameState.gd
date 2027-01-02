@@ -254,11 +254,13 @@ func _on_match_reward_response(_result: int, code: int, _headers: PackedStringAr
         credits = maxi(0, int(result.get("credits", credits)))
         gold = maxi(0, int(result.get("gold", gold)))
         currency_changed.emit(credits, gold)
-        var progression := get_tree().current_scene.find_child("ProgressionSystem",true,false) if get_tree().current_scene else null
+        var current_scene: Node = get_tree().current_scene
+        var progression: Node = current_scene.find_child("ProgressionSystem",true,false) if current_scene != null else null
         if progression and progression.has_method("apply_authoritative_wallet"):
             progression.call("apply_authoritative_wallet",credits,gold)
         else:
-            var store := get_tree().current_scene.find_child("StoreSystem",true,false) if get_tree().current_scene else null
+            var active_scene: Node = get_tree().current_scene
+            var store: Node = active_scene.find_child("StoreSystem",true,false) if active_scene != null else null
             if store:
                 store.set("credits",credits)
                 store.set("gold",gold)

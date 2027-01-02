@@ -641,7 +641,7 @@ func _build_ui() -> void:
     operator_card.anchor_right = 0.0
     operator_card.anchor_bottom = 0.96
     operator_card.offset_left = 20
-    operator_card.offset_right = 240
+    operator_card.offset_right = 285
     operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.88), Color(0.12, 0.36, 0.45, 0.72), 10))
     add_child(operator_card)
     var card_content := VBoxContainer.new()
@@ -681,11 +681,15 @@ func _build_ui() -> void:
     _cycle_button(loadout_row, "БРОНЯ", "vest")
     _cycle_button(loadout_row, "ПЕРЧАТКИ", "glove")
     _cycle_button(loadout_row, "КОСТЮМ", "outfit")
+    var kit_row := HBoxContainer.new()
+    kit_row.add_theme_constant_override("separation", 5)
+    card_content.add_child(kit_row)
     for kit_index in range(3):
         var kit_button := _button("КОМПЛЕКТ " + str(kit_index + 1), "KIT", kit_index == 0)
-        kit_button.custom_minimum_size = Vector2(0, 38)
+        kit_button.custom_minimum_size = Vector2(0, 40)
+        kit_button.add_theme_font_size_override("font_size", 10)
         kit_button.pressed.connect(_select_kit.bind(kit_index))
-        card_content.add_child(kit_button)
+        kit_row.add_child(kit_button)
     var nav_row := HBoxContainer.new()
     card_content.add_child(nav_row)
     for entry in [["ОПЕРАТИВНИК","equipment"],["АРСЕНАЛ","arsenal"],["МАСТЕРСТВО","mastery"],["ПРОФИЛЬ","profile"]]:

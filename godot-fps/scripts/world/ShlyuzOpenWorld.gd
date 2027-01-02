@@ -16,6 +16,10 @@ func _ready() -> void:
     _make_extraction()
 func _spawn_loot() -> void:
     var buildings := get_tree().get_nodes_in_group("shlyuz_buildings")
+    if buildings.is_empty():
+        for index in range(10):
+            _spawn_arena_loot(index, Vector3(float((index % 5) * 12 - 24), 0.5, float((index / 5) * 18 - 9)))
+        return
     for i in range(mini(12,buildings.size())):
         var building := buildings[i] as Node3D
         if building == null: continue
@@ -45,6 +49,29 @@ func _spawn_loot() -> void:
         add_child(crate)
         crate.add_to_group("raid_loot")
         crate.set_meta("loot_credits",randi_range(80,240))
+func _spawn_arena_loot(index: int, at: Vector3) -> void:
+    var crate := StaticBody3D.new()
+    crate.name = "RaidArenaLoot_%02d" % index
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.8,0.6,0.6)
+    mesh.mesh = box
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.22,0.28,0.3)
+    material.metallic = 0.7
+    material.roughness = 0.45
+    mesh.material_override = material
+    crate.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = box.size
+    collision.shape = shape
+    crate.add_child(collision)
+    crate.position = at
+    crate.set_meta("loot_credits", randi_range(80,240))
+    add_child(crate)
+    crate.add_to_group("raid_loot")
+
 func search_loot(crate: Node) -> void:
     if searching or crate == null or not crate.is_in_group("raid_loot"): return
     searching = true

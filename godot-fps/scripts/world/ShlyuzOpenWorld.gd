@@ -53,15 +53,24 @@ func search_loot(crate: Node) -> void:
     await timer.timeout
     if is_instance_valid(crate):
         var reward := int(crate.get_meta("loot_credits",100))
-        loot_credits += reward
-        loot_items.append(crate.name)
+        var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+        if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "shlyuz_extraction":
+            match_rules.call("add_extraction_loot", "local_player", reward, crate.name)
+        else:
+            loot_credits += reward
+            loot_items.append(crate.name)
         loot_search_completed.emit(crate,reward)
         crate.queue_free()
     searching = false
 func collect_loot(crate: Node) -> bool:
     if crate == null or not crate.is_in_group("raid_loot"): return false
-    loot_credits += int(crate.get_meta("loot_credits",100))
-    loot_items.append(crate.name)
+    var reward := int(crate.get_meta("loot_credits",100))
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "shlyuz_extraction":
+        match_rules.call("add_extraction_loot", "local_player", reward, crate.name)
+    else:
+        loot_credits += reward
+        loot_items.append(crate.name)
     crate.queue_free()
     return true
 func _make_extraction() -> void:
@@ -101,7 +110,48 @@ func _make_extraction() -> void:
     helicopter.add_child(rotor)
     var rotor_tween := helicopter.create_tween().set_loops()
     rotor_tween.tween_property(rotor,"rotation:y",TAU,0.12)
+func spawn_dropped_loot(at: Vector3, inventory: Dictionary) -> void:
+    var crate := StaticBody3D.new()
+    crate.name = "DroppedRaidLoot"
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.65,0.45,0.65)
+    mesh.mesh = box
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.72,0.48,0.16)
+    material.metallic = 0.45
+    mesh.material_override = material
+    crate.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = box.size
+    collision.shape = shape
+    crate.add_child(collision)
+    crate.global_position = at + Vector3.UP * 0.35
+    crate.set_meta("loot_credits", int(inventory.get("credits",0)))
+    crate.set_meta("loot_items", inventory.get("items",[]))
+    add_child(crate)
+    crate.add_to_group("raid_loot")
+
 func begin_extraction() -> void:
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "shlyuz_extraction":
+        if extracting or not match_rules.call("begin_extraction_hold", "local_player"):
+            return
+        extracting = true
+        extraction_started.emit(10)
+        var approach := create_tween()
+        approach.tween_property(helicopter,"position",Vector3(0,3,0),3.0)
+        match_rules.extraction_state_changed.connect(func(state: String, _left: int):
+            if state == "complete":
+                extraction_complete.emit({"credits": 500, "items": []})
+                extracting = false
+            elif state == "interrupted":
+                extracting = false
+                var retreat := create_tween()
+                retreat.tween_property(helicopter,"position",Vector3(0,14,0),2.0)
+        )
+        return
     if extracting: return
     extracting = true
     extraction_started.emit(15)

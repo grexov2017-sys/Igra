@@ -174,7 +174,7 @@ func _footsteps(delta: float,moving: float) -> void:
         if audio: audio.play_footstep(global_position,surface)
 func fire() -> void:
     var match_rules := get_node_or_null("/root/BlackTide/GameManager")
-    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_firearms")):
+    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_firearms")) and str(weapon.get("weapon_type")) != "blade":
         return
     if is_eliminated:
         return

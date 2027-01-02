@@ -469,6 +469,17 @@ func _build_scene() -> void:
     stage.add_child(rim_light)
     rim_light.basis = Basis.looking_at(Vector3(0, 1.3, 0) - rim_light.position, Vector3.UP)
 
+    var warm_rim_light := SpotLight3D.new()
+    warm_rim_light.name = "WarmRimLight"
+    warm_rim_light.position = Vector3(-4.8, 5.4, -3.2)
+    warm_rim_light.light_color = Color("#ffb35c")
+    warm_rim_light.light_energy = 3.1
+    warm_rim_light.spot_range = 15.0
+    warm_rim_light.spot_angle = 38.0
+    warm_rim_light.shadow_enabled = false
+    stage.add_child(warm_rim_light)
+    warm_rim_light.basis = Basis.looking_at(Vector3(0, 1.35, 0) - warm_rim_light.position, Vector3.UP)
+
     var face_key_light := OmniLight3D.new()
     face_key_light.name = "FaceKeyLight"
     face_key_light.position = Vector3(-1.35, 2.45, 1.85)

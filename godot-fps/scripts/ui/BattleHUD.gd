@@ -509,6 +509,7 @@ func _clear_movement_directions() -> void:
 func _button(parent: Container, label: String, action: Callable) -> Button:
     var button := Button.new()
     button.text = label
+    button.pressed.connect(_play_tactical_ui_audio)
     button.custom_minimum_size = Vector2(58, 48)
     _style_button(button)
     button.pressed.connect(action)
@@ -918,3 +919,8 @@ func _inspect_weapon() -> void:
     var cosmetics := get_node_or_null("/root/BlackTide/Blueprints")
     if cosmetics:
         cosmetics.inspect_weapon(player.weapon)
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 510.0, 0.065)

@@ -53,7 +53,9 @@ func _run() -> void:
     settings_button.pressed.emit()
     await process_frame
     var settings_menu := root.find_child("SettingsMenu", true, false)
-    var settings_tabs := settings_menu.find_child("TabContainer", true, false) as TabContainer if settings_menu != null else null
+    var settings_tabs: TabContainer = null
+    if settings_menu != null:
+        settings_tabs = settings_menu.find_child("TabContainer", true, false) as TabContainer
     if settings_tabs == null or settings_tabs.get_tab_count() != 4:
         push_error("Settings screen must expose four readable control, media, language and account tabs")
         quit(1)

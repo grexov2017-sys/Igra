@@ -982,6 +982,7 @@ func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
 
 func _button(caption: String, _role: String, primary: bool) -> Button:
     var button := Button.new()
+    button.pressed.connect(_play_tactical_ui_audio)
     button.text = caption
     button.expand_icon = true
     button.add_theme_constant_override("icon_max_width", 28)
@@ -1272,3 +1273,8 @@ func _refresh_wallet() -> void:
         wallet_label.text = "CREDITS  %s       GOLD  %s" % [str(store.get("credits")), str(store.get("gold"))]
     else:
         wallet_label.text = "CREDITS  0       GOLD  0"
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 480.0, 0.075)

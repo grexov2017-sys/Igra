@@ -145,11 +145,13 @@ func _build() -> void:
     optic8.pressed.connect(func(): camera_distance = 1.2; camera.position.z = camera_distance)
     row.add_child(optic8)
     var equip_button := Button.new()
+    equip_button.pressed.connect(_play_tactical_ui_audio)
     equip_button.name = "EquipInspectedWeapon"
     equip_button.text = "ЭКИПИРОВАТЬ"
     equip_button.pressed.connect(func(): equip_requested.emit(selected_id))
     row.add_child(equip_button)
     var upgrade_button := Button.new()
+    upgrade_button.pressed.connect(_play_tactical_ui_audio)
     upgrade_button.name = "UpgradeInspectedWeapon"
     upgrade_button.text = "УЛУЧШИТЬ"
     upgrade_button.pressed.connect(func(): upgrade_requested.emit(selected_id))
@@ -173,6 +175,7 @@ func _build() -> void:
     top_bar.add_child(category_bar)
     for entry in [["primary","ОСНОВНОЕ ОРУЖИЕ"],["sidearm","ПИСТОЛЕТЫ"],["armor","БРОНЯ"],["gloves","ПЕРЧАТКИ"]]:
         var category_button := Button.new()
+        category_button.pressed.connect(_play_tactical_ui_audio)
         category_button.name = "Category_" + str(entry[0])
         category_button.text = str(entry[1])
         category_button.custom_minimum_size = Vector2(150, 48)
@@ -378,3 +381,8 @@ func _on_viewport_input(event: InputEvent) -> void:
 func _zoom(amount: float) -> void:
     camera_distance = clampf(camera_distance+amount,1.2,6.0)
     camera.position.z = camera_distance
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 520.0, 0.07)

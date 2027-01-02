@@ -212,6 +212,14 @@ func _run() -> void:
         push_error("Post-match summary is missing replay or hangar navigation")
         quit(1)
         return
+    var hangar_button := summary.find_child("ReturnToHangarButton", true, false) as Button
+    hangar_button.pressed.emit()
+    await process_frame
+    var lobby_after_match := root.find_child("Lobby3D", true, false) as CanvasLayer
+    if lobby_after_match == null or not lobby_after_match.visible or (combat_hud as CanvasLayer).visible:
+        push_error("Post-match hangar action did not restore the 3D hangar and hide combat HUD")
+        quit(1)
+        return
     print("BLACK TIDE FULL UI CLICK REGRESSION PASSED: %d button presses, %d connected actions, %d tab slots, %d protected purchase controls" % [_pressed_count, _connected_actions, total_tabs, _excluded_transactions])
     if is_instance_valid(instance):
         instance.queue_free()

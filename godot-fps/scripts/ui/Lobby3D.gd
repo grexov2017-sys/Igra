@@ -631,7 +631,7 @@ func _build_ui() -> void:
     operator_card.anchor_left = 0.0
     operator_card.anchor_top = 0.17
     operator_card.anchor_right = 0.0
-    operator_card.anchor_bottom = 0.82
+    operator_card.anchor_bottom = 0.96
     operator_card.offset_left = 20
     operator_card.offset_right = 240
     operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.88), Color(0.12, 0.36, 0.45, 0.72), 10))
@@ -680,8 +680,9 @@ func _build_ui() -> void:
         card_content.add_child(kit_button)
     var nav_row := HBoxContainer.new()
     card_content.add_child(nav_row)
-    for entry in [["АРСЕНАЛ","arsenal"],["МАСТЕРСТВО","mastery"],["ПРОФИЛЬ","profile"]]:
+    for entry in [["ОПЕРАТИВНИК","equipment"],["АРСЕНАЛ","arsenal"],["МАСТЕРСТВО","mastery"],["ПРОФИЛЬ","profile"]]:
         var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
+        tab_button.name = "Navigation_" + str(entry[1])
         tab_button.custom_minimum_size = Vector2(0, 38)
         tab_button.add_theme_font_size_override("font_size", 10)
         tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))

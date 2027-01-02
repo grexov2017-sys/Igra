@@ -115,6 +115,12 @@ func _run() -> void:
         push_error("Battle mode selector must contain eight modes and all 21 maps, and start hidden")
         quit(1)
         return
+    var map_intel := lobby.find_child("SelectedMapIntel", true, false) as Label
+    var legacy_brief_panel := lobby.find_child("MissionIntelCard", true, false) as Control
+    if map_intel == null or map_intel.text.is_empty() or legacy_brief_panel == null or legacy_brief_panel.visible:
+        push_error("Mission intelligence must live in the dedicated mode selector, not overlap the loadout hub")
+        quit(1)
+        return
     battle_button.pressed.emit()
     await process_frame
     if not mode_screen.visible:

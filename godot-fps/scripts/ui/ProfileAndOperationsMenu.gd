@@ -48,6 +48,7 @@ func _build_shell() -> void:
     title.add_theme_font_size_override("font_size", 22)
     header.add_child(title)
     var close := Button.new()
+    close.pressed.connect(_play_tactical_ui_audio)
     close.text = "ЗАКРЫТЬ"
     close.pressed.connect(func(): visible = false)
     header.add_child(close)
@@ -59,6 +60,7 @@ func _build_shell() -> void:
     for entry in [["profile","ПРОФИЛЬ"],["stats","СТАТИСТИКА"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
         var button := Button.new()
         button.text = entry[1]
+        button.pressed.connect(_play_tactical_ui_audio)
         button.pressed.connect(open_page.bind(str(entry[0])))
         tabs.add_child(button)
     var scroll := ScrollContainer.new()
@@ -586,3 +588,8 @@ func _buy_gold(store: Node, sku: String, button: Button) -> void:
     else:
         button.text = "НЕ ЗАЧИСЛЕНО • "+str(result.get("reason","ПРОВЕРКА НЕ ПРОЙДЕНА"))
         button.disabled = false
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 470.0, 0.07)

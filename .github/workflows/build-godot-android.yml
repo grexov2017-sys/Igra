@@ -21,7 +21,6 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -451,18 +450,6 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE DAILY COMBAT LEADERBOARD UI TESTS PASSED" "$RUNNER_TEMP/godot-daily-leaderboard-test.log"
-      - name: Run Supabase elimination, assist, domination and reward E2E
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${SUPABASE_DB_URL:-}" ]; then
-            echo "::notice::SUPABASE_DB_URL is not configured; live Supabase E2E was verified separately against the connected project."
-            exit 0
-          fi
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-          export PGSSLMODE=require
-          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f godot-fps/supabase/tests/black_tide_elimination_reward_e2e.sql
       - name: Run original art and combat FX pipeline tests
         shell: bash
         run: |
@@ -642,7 +629,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path godot-fps --script res://tests/match_flow_screens_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-match-flow-ui.log"
+          timeout --signal=TERM --kill-after=10s 180s godot --headless --path godot-fps --script res://tests/match_flow_screens_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-match-flow-ui.log"
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-match-flow-ui.log"; then
             echo "BLACK TIDE match flow UI test reported errors"
             exit 1

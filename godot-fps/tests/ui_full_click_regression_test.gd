@@ -85,8 +85,9 @@ func _run() -> void:
     await process_frame
     await process_frame
     var settings_menu := root.find_child("SettingsMenu", true, false)
-    if settings_menu == null and combat_hud != null:
-        settings_menu = combat_hud.get("settings_menu") as Node
+    var settings_hud := root.find_child("BattleHUD", true, false)
+    if settings_menu == null and settings_hud != null:
+        settings_menu = settings_hud.get("settings_menu") as Node
     var settings_tabs: TabContainer = null
     if settings_menu != null:
         settings_tabs = settings_menu.get("tabs") as TabContainer

@@ -107,6 +107,8 @@ func _particle_burst(amount: int, lifetime: float, speed: float, material: Mater
     mesh.material = material
     particles.draw_pass_1 = mesh
     particles.emitting = true
+    # Add particles before assigning global transforms or calling Node3D look_at().
+    add_child(particles)
     return particles
 
 func _particle_material(min_speed: float, max_speed: float) -> ParticleProcessMaterial:
@@ -133,7 +135,8 @@ func _make_material(color: Color, metallic: float, roughness: float, glow: bool 
     return material
 
 func _schedule_free(node: Node, seconds: float) -> void:
-    add_child(node)
+    if node.get_parent() != self:
+        add_child(node)
     get_tree().create_timer(seconds).timeout.connect(node.queue_free)
 
 func _play_impact_sound(surface: String) -> void:

@@ -10,7 +10,7 @@ signal upgrade_requested(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
 const AttachmentBuilder = preload("res://scripts/weapons/AttachmentBuilder.gd")
-var selected_id := "bt_ar01"
+var selected_id := "BT-AR01"
 var yaw := PI * 0.5
 var pitch := -0.12
 var camera_distance := 4.1

@@ -9,6 +9,7 @@ DECLARE
         gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid()
     ];
     v_match uuid := gen_random_uuid();
+    v_first_kill_event_id uuid;
     v_attacker uuid := v_users[1];
     v_assistant uuid := v_users[2];
     v_victim uuid := v_users[3];
@@ -18,8 +19,10 @@ DECLARE
     v_assists jsonb;
     v_domination boolean;
     v_daily_kills integer;
+    v_daily_headshots integer;
     v_daily_dominations integer;
     v_daily_assists integer;
+    v_assist_damage numeric;
     v_index integer;
     v_player uuid;
 BEGIN
@@ -35,14 +38,15 @@ BEGIN
 
     FOR v_index IN 1..10 LOOP
         v_player := v_users[v_index];
-        INSERT INTO public.black_tide_match_players (match_id, user_id, team, position, position_initialized)
+        INSERT INTO public.black_tide_match_players (match_id, user_id, team, position, rotation, position_initialized)
         VALUES (
             v_match, v_player,
             CASE WHEN v_index IN (1, 2, 4, 5, 6) THEN 'blue' ELSE 'red' END,
-            CASE WHEN v_index = 1 THEN '[0,1,0]'::jsonb
-                 WHEN v_index = 2 THEN '[1,1,0]'::jsonb
-                 WHEN v_index = 3 THEN '[0,1,4]'::jsonb
-                 ELSE jsonb_build_array(20 + v_index, 1, 20) END,
+            CASE WHEN v_index = 1 THEN '[0,0,0]'::jsonb
+                 WHEN v_index = 2 THEN '[2,0,0]'::jsonb
+                 WHEN v_index = 3 THEN '[0,0,-4]'::jsonb
+                 ELSE jsonb_build_array(20 + v_index, 0, 20) END,
+            CASE WHEN v_index = 2 THEN '[-0.089,0.46365,0]'::jsonb ELSE '[0,0,0]'::jsonb END,
             true
         );
     END LOOP;
@@ -54,16 +58,36 @@ BEGIN
     UPDATE public.black_tide_match_players SET health=50, armor=0
      WHERE match_id=v_match AND user_id=v_victim;
     PERFORM set_config('request.jwt.claim.sub', v_assistant::text, true);
-    PERFORM public.bt_host_event(v_match, jsonb_build_object('kind','shot','player_id',v_assistant::text));
-    PERFORM public.bt_host_event(v_match, jsonb_build_object('kind','hit','player_id',v_assistant::text,'attacker_id',v_assistant::text,'target_id',v_victim::text,'hitbox','chest'));
+    PERFORM public.bt_match_command(v_match, gen_random_uuid(), 1, jsonb_build_object('kind','shot','player_id',v_assistant::text));
+    PERFORM pg_sleep(0.15);
+    PERFORM public.bt_match_command(v_match, gen_random_uuid(), 2, jsonb_build_object('kind','hit','player_id',v_assistant::text));
+    SELECT coalesce(sum(damage), 0) INTO v_assist_damage
+      FROM private.black_tide_damage_contributions
+     WHERE match_id=v_match AND victim_id=v_victim AND attacker_id=v_assistant;
+    IF v_assist_damage < 15 THEN
+        RAISE EXCEPTION 'E2E failed: helper command did not persist enough contribution damage: %', v_assist_damage;
+    END IF;
+    -- The whole rollback-safe test runs in one SQL transaction, so NOW() is constant.
+    -- Age the helper command rows to model their earlier committed RPC transactions.
+    UPDATE public.black_tide_match_commands
+       SET created_at = '2000-01-01T00:00:00Z'
+     WHERE match_id=v_match AND user_id=v_assistant;
     PERFORM pg_sleep(0.15);
 
     -- First confirmed elimination must include the teammate as an assist.
     PERFORM set_config('request.jwt.claim.sub', v_attacker::text, true);
-    PERFORM public.bt_host_event(v_match, jsonb_build_object('kind','shot','player_id',v_attacker::text));
-    v_response := public.bt_host_event(v_match, jsonb_build_object('kind','hit','player_id',v_attacker::text,'attacker_id',v_attacker::text,'target_id',v_victim::text,'hitbox','chest'));
-    v_assists := coalesce(v_response->'assist_ids','[]'::jsonb);
-    IF NOT (v_assists ? v_assistant::text) THEN
+    PERFORM public.bt_match_command(v_match, gen_random_uuid(), 1, jsonb_build_object('kind','shot','player_id',v_attacker::text));
+    PERFORM pg_sleep(0.15);
+    v_first_kill_event_id := gen_random_uuid();
+    v_response := public.bt_match_command(v_match, v_first_kill_event_id, 2, jsonb_build_object('kind','hit','player_id',v_attacker::text));
+    SELECT assist_ids INTO v_assists
+      FROM private.black_tide_elimination_awards
+     WHERE match_id=v_match AND victim_id=v_victim AND killer_id=v_attacker
+     ORDER BY created_at DESC LIMIT 1;
+    IF NOT coalesce((v_response->>'killed')::boolean,false) OR coalesce(v_response->>'hitbox','') <> 'head' THEN
+        RAISE EXCEPTION 'E2E failed: authoritative match command did not register a headshot elimination: %', v_response;
+    END IF;
+    IF NOT (coalesce(v_assists, '[]'::jsonb) ? v_assistant::text) THEN
         RAISE EXCEPTION 'E2E failed: assist_ids did not include contributing teammate: %', v_response;
     END IF;
 
@@ -72,25 +96,28 @@ BEGIN
         UPDATE public.black_tide_match_players SET health=30, armor=0
          WHERE match_id=v_match AND user_id=v_victim;
         PERFORM pg_sleep(0.15);
-        PERFORM public.bt_host_event(v_match, jsonb_build_object('kind','shot','player_id',v_attacker::text));
-        v_response := public.bt_host_event(v_match, jsonb_build_object('kind','hit','player_id',v_attacker::text,'attacker_id',v_attacker::text,'target_id',v_victim::text,'hitbox','chest'));
+        PERFORM public.bt_match_command(v_match, gen_random_uuid(), v_index * 2 - 1, jsonb_build_object('kind','shot','player_id',v_attacker::text));
+        PERFORM pg_sleep(0.15);
+        v_response := public.bt_match_command(v_match, gen_random_uuid(), v_index * 2, jsonb_build_object('kind','hit','player_id',v_attacker::text));
     END LOOP;
 
+    -- Replaying the same client event must not increment daily headshots twice.
+    v_response := public.bt_match_command(v_match, v_first_kill_event_id, 2, jsonb_build_object('kind','hit','player_id',v_attacker::text));
     SELECT count(*), coalesce(bool_or(domination),false)
       INTO v_award_count, v_domination
       FROM private.black_tide_elimination_awards
      WHERE match_id=v_match AND victim_id=v_victim AND killer_id=v_attacker;
-    IF v_award_count <> 3 OR NOT v_domination OR NOT coalesce((v_response->>'domination')::boolean,false) THEN
+    IF v_award_count <> 3 OR NOT v_domination THEN
         RAISE EXCEPTION 'E2E failed: 3-kill domination not recorded; rows=%, domination=%, response=%', v_award_count, v_domination, v_response;
     END IF;
 
-    SELECT kills, dominations INTO v_daily_kills, v_daily_dominations
+    SELECT kills, headshots, dominations INTO v_daily_kills, v_daily_headshots, v_daily_dominations
       FROM public.black_tide_daily_combat_leaderboard
      WHERE day=timezone('utc', clock_timestamp())::date AND user_id=v_attacker;
     SELECT assists INTO v_daily_assists
       FROM public.black_tide_daily_combat_leaderboard
      WHERE day=timezone('utc', clock_timestamp())::date AND user_id=v_assistant;
-    IF v_daily_kills <> 3 OR v_daily_dominations <> 1 OR v_daily_assists <> 1 THEN
+    IF v_daily_kills <> 3 OR v_daily_headshots <> 3 OR v_daily_dominations <> 1 OR v_daily_assists <> 1 THEN
         RAISE EXCEPTION 'E2E failed: daily combat leaderboard did not persist kills/assists/domination: killer=%, assists=%', row_to_json((SELECT x FROM public.black_tide_daily_combat_leaderboard x WHERE day=timezone('utc', clock_timestamp())::date AND user_id=v_attacker)), v_daily_assists;
     END IF;
 

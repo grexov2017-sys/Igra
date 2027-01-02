@@ -22,6 +22,7 @@ const ARMS_RACE_LEVELS := 12
 const ARMS_RACE_WEAPONS := ["BT-AR01","BT-SMG01","BT-SG01","BT-MG01","BT-SR01","BT-PT01","BT-AR02","BT-SMG02","BT-SG02","BT-MG02","BT-SR02","BT-BL01"]
 const CAPTURE_SCORE_LIMIT := 100
 const CAPTURE_SCORE_PER_SECOND := 1.0
+const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
 
 var mode := "team_deathmatch"
 var map := "shlyuz"
@@ -94,6 +95,8 @@ func start_match(mode_id: String, map_id: String) -> void:
     if mode == "shlyuz_extraction":
         var raid := get_node_or_null("/root/BlackTide/ShlyuzOpenWorld")
         extraction_zone_position = raid.global_position if is_instance_valid(raid) else Vector3.ZERO
+    if mode == "knife_fight":
+        _equip_knife_loadouts()
     var radio := get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio:
         radio.announce("match_start")
@@ -291,6 +294,14 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
 
 func get_damage_multiplier() -> float:
     return hardcore_damage_multiplier if mode == "hardcore" else 1.0
+
+func _equip_knife_loadouts() -> void:
+    var blade: Dictionary = WeaponCatalogScript.get_weapon("BT-BL01")
+    var player := get_node_or_null("/root/BlackTide/Player")
+    if is_instance_valid(player) and is_instance_valid(player.get("weapon")) and not blade.is_empty():
+        player.weapon.call("equip_catalog_weapon", blade)
+    for bot in get_tree().get_nodes_in_group("black_tide_bots"):
+        bot.set_meta("knife_fight", true)
 
 func can_use_firearms() -> bool:
     return mode != "knife_fight"

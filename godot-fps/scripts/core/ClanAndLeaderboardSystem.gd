@@ -204,6 +204,15 @@ func fetch_top100() -> Array[Dictionary]:
             save_local()
     return leaderboard.duplicate(true)
 
+func fetch_wallet_transactions_cloud() -> Array[Dictionary]:
+    var rows: Variant = await _cloud_request("/rest/v1/black_tide_transactions?select=tx_id,kind,delta_credits,delta_gold,created_at&order=created_at.desc&limit=20")
+    var result: Array[Dictionary] = []
+    if rows is Array:
+        for row in rows:
+            if row is Dictionary:
+                result.append(row)
+    return result
+
 func fetch_clan_blueprint_snapshot() -> Dictionary:
     var result: Variant = await _cloud_request("/rest/v1/rpc/bt_clan_blueprint_snapshot", HTTPClient.METHOD_POST, {})
     return result if result is Dictionary else {}

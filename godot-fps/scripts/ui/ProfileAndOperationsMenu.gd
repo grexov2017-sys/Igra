@@ -569,8 +569,32 @@ func _send_clan_chat(clans: Node, input: LineEdit) -> void:
     else:
         _label("Сообщение не отправлено. Проверьте членство в клане и сеть.")
 
+func _open_gear_inspection_studio() -> void:
+    var studio_script = preload("res://scripts/ui/GearInspectionStudio3D.gd")
+    var studio := studio_script.new()
+    studio.name = "GearInspectionStudio3D"
+    add_child(studio)
+
+func _open_gear_inspection_studio() -> void:
+    var studio_script = preload("res://scripts/ui/GearInspectionStudio3D.gd")
+    var studio := studio_script.new()
+    studio.name = "GearInspectionStudio3D"
+    add_child(studio)
+
 func _equipment_page() -> void:
     _section("ЭКИПИРОВКА ОПЕРАТОРА")
+    var studio_button := Button.new()
+    studio_button.name = "OpenGearInspectionStudio"
+    studio_button.text = "ОТКРЫТЬ 3D-СТУДИЮ СНАРЯЖЕНИЯ"
+    studio_button.custom_minimum_size = Vector2(0, 58)
+    studio_button.pressed.connect(_open_gear_inspection_studio)
+    body.add_child(studio_button)
+    var studio_button := Button.new()
+    studio_button.name = "OpenGearInspectionStudio"
+    studio_button.text = "ОТКРЫТЬ 3D-СТУДИЮ СНАРЯЖЕНИЯ"
+    studio_button.custom_minimum_size = Vector2(0, 58)
+    studio_button.pressed.connect(_open_gear_inspection_studio)
+    body.add_child(studio_button)
     var store := _store()
     if store == null:
         _label("Инвентарь недоступен.")
@@ -596,6 +620,7 @@ func _cards_page() -> void:
     ]
     for rarity in rarities:
         var tab := Button.new()
+        tab.name = "BusinessCardRarity_" + str(rarity[0])
         tab.text = str(rarity[1])
         tab.toggle_mode = true
         tab.button_pressed = selected_card_rarity == str(rarity[0])
@@ -679,6 +704,7 @@ func _medals_page() -> void:
         body.add_child(row)
         _label("СЛОТ " + str(slot_index + 1), 18)
         var selector := OptionButton.new()
+        selector.name = "MedalSlot_" + str(slot_index + 1)
         selector.add_item("БЕЗ МЕДАЛИ")
         selector.set_item_metadata(0, "")
         for medal_index in range(earned.size()):
@@ -694,6 +720,28 @@ func _medals_page() -> void:
         )
         row.add_child(selector)
     _label("Выбранные медали сохраняются в профиле и отображаются в оперативной визитке.", 13)
+
+func _load_wallet_history() -> void:
+    var clans := get_node_or_null("/root/BlackTide/ClanAndLeaderboardSystem")
+    if not is_instance_valid(clans):
+        _label("Серверный журнал недоступен.", 13)
+        return
+    var rows: Array[Dictionary] = await clans.fetch_wallet_transactions_cloud()
+    _section("ПОДТВЕРЖДЁННЫЙ СЕРВЕРНЫЙ ЖУРНАЛ")
+    if rows.is_empty():
+        _label("Подтверждённых транзакций пока нет.", 13)
+        return
+    for entry in rows:
+        var credits_delta := int(entry.get("delta_credits",0))
+        var gold_delta := int(entry.get("delta_gold",0))
+        _label("%s  •  %s  •  CREDITS %s%d  •  GOLD %s%d" % [
+            str(entry.get("created_at","")),
+            str(entry.get("kind","")).to_upper(),
+            "+" if credits_delta > 0 else "",
+            credits_delta,
+            "+" if gold_delta > 0 else "",
+            gold_delta
+        ], 12)
 
 func _bank_select_tab(tab_id: String) -> void:
     selected_bank_tab = tab_id
@@ -714,6 +762,7 @@ func _store_page() -> void:
     body.add_child(tabs)
     for tab in [["overview","ОБЗОР"],["credits","CREDITS"],["gold","GOLD"],["keys","КЛЮЧИ"],["tokens","ЖЕТОНЫ"],["history","ИСТОРИЯ"]]:
         var button := Button.new()
+        button.name = "BankTab_" + str(tab[0])
         button.text = str(tab[1])
         button.toggle_mode = true
         button.button_pressed = selected_bank_tab == str(tab[0])
@@ -739,6 +788,13 @@ func _store_page() -> void:
                 body.add_child(gold_button)
         "keys":
             _section("КЛЮЧИ КЕЙСОВ  •  %d" % int(wallet.get("case_keys", 0)))
+            var state := get_node_or_null("/root/BlackTideGameState")
+            var blueprint_items: Array = state.inventory.get("blueprints", []) if is_instance_valid(state) else []
+            var blueprint_count := 0
+            for blueprint in blueprint_items:
+                if blueprint is Dictionary and str(blueprint.get("id","")) == "bt_blueprint_season01":
+                    blueprint_count += int(blueprint.get("quantity",1))
+            _label("ЧЕРТЕЖИ СЕЗОНА 01  •  %d" % blueprint_count, 14)
             _label("Ключи выдаются за сезонные задачи и награды. Открытие кейсов за Credits доступно ниже.", 13)
             _build_bank_cases(store)
         "tokens":
@@ -753,11 +809,15 @@ func _store_page() -> void:
             var state := get_node_or_null("/root/BlackTideGameState")
             var history: Array = state.get("wallet_history") if is_instance_valid(state) else []
             if history.is_empty():
-                _label("Операций пока нет. Покупки и списания появятся здесь.", 13)
+                _label("Локальных операций пока нет.", 13)
             else:
                 for index in range(history.size() - 1, maxi(-1, history.size() - 21), -1):
                     var entry: Dictionary = history[index]
                     _label("%s  •  %s  •  %s %d  •  %s" % [str(entry.get("created_at","")),str(entry.get("currency","")).to_upper(), "+" if int(entry.get("amount",0)) > 0 else "", int(entry.get("amount",0)),str(entry.get("reason",""))], 12)
+            var server_history_button := Button.new()
+            server_history_button.text = "ЗАГРУЗИТЬ ПОДТВЕРЖДЁННУЮ ИСТОРИЮ С СЕРВЕРА"
+            server_history_button.pressed.connect(_load_wallet_history)
+            body.add_child(server_history_button)
         _:
             selected_bank_tab = "overview"
             _refresh()

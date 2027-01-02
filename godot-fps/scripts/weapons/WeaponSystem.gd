@@ -406,7 +406,9 @@ func set_aiming(enabled: bool) -> void:
     aiming = enabled
     var zoom_fov: float = float(attachment_modifiers.get("zoom_fov", 0.0))
     if is_instance_valid(camera):
-        var target_fov: float = zoom_fov if enabled and zoom_fov > 0.0 else base_camera_fov
+        var target_fov: float = base_camera_fov
+        if enabled:
+            target_fov = zoom_fov if zoom_fov > 0.0 else base_camera_fov * 0.62
         var tween: Tween = create_tween()
         tween.tween_property(camera, "fov", target_fov, 0.16)
 

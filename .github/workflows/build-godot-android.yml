@@ -496,6 +496,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE LEGAL DOCUMENTS AND SETTINGS TESTS PASSED" "$RUNNER_TEMP/godot-legal-documents-test.log"
+      - name: Run Shlyuz third-person vehicle and GPS regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/shlyuz_vehicle_gps_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-shlyuz-vehicle-gps.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-shlyuz-vehicle-gps.log"; then
+            echo "BLACK TIDE Shlyuz vehicle/GPS regression test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE SHLYUZ THIRD-PERSON VEHICLE AND GPS TESTS PASSED" "$RUNNER_TEMP/godot-shlyuz-vehicle-gps.log"
       - name: Run vehicle kinetic collision and destruction tests
         shell: bash
         run: |
@@ -555,6 +565,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE WEAPON ATTACHMENT REGRESSION TESTS PASSED" "$RUNNER_TEMP/godot-weapon-attachments.log"
+      - name: Run 3D gear inspection studio smoke tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/gear_inspection_studio_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-gear-inspection-studio.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-gear-inspection-studio.log"; then
+            echo "BLACK TIDE 3D gear inspection studio test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE 3D GEAR INSPECTION STUDIO TESTS PASSED" "$RUNNER_TEMP/godot-gear-inspection-studio.log"
       - name: Run grenade smoke and remote C4 regression tests
         shell: bash
         run: |

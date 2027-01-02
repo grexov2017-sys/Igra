@@ -79,6 +79,48 @@ func _run() -> void:
         quit(1)
         return
     _manual_actions_verified += 1
+    profile_menu.call("open_page", "equipment")
+    await process_frame
+    var gear_studio_button := profile_menu.find_child("OpenGearInspectionStudio", true, false) as Button
+    if gear_studio_button == null:
+        push_error("Equipment page is missing its interactive 3D gear studio entry")
+        quit(1)
+        return
+    gear_studio_button.pressed.emit()
+    await process_frame
+    var gear_studio := profile_menu.find_child("GearInspectionStudio3D", true, false)
+    if gear_studio == null:
+        push_error("Equipment page did not open the 3D inspection studio")
+        quit(1)
+        return
+    var gear_studio_close := _find_button_by_text(gear_studio, "ЗАКРЫТЬ")
+    if gear_studio_close == null:
+        push_error("3D gear studio is missing its close action")
+        quit(1)
+        return
+    gear_studio_close.pressed.emit()
+    await process_frame
+    profile_menu.call("open_page", "cards")
+    await process_frame
+    for rarity in ["common", "rare", "epic", "legendary"]:
+        if profile_menu.find_child("BusinessCardRarity_" + rarity, true, false) == null:
+            push_error("Business card screen is missing rarity tab: " + rarity)
+            quit(1)
+            return
+    profile_menu.call("open_page", "medals")
+    await process_frame
+    for slot_index in range(1, 3):
+        if profile_menu.find_child("MedalSlot_" + str(slot_index), true, false) == null:
+            push_error("Medal screen is missing slot " + str(slot_index))
+            quit(1)
+            return
+    profile_menu.call("open_page", "store")
+    await process_frame
+    for bank_tab in ["overview", "credits", "gold", "keys", "tokens", "history"]:
+        if profile_menu.find_child("BankTab_" + bank_tab, true, false) == null:
+            push_error("Bank screen is missing tab: " + bank_tab)
+            quit(1)
+            return
     var profile_close := _find_button_by_text(profile_menu, "ЗАКРЫТЬ")
     if profile_close != null:
         profile_close.pressed.emit()

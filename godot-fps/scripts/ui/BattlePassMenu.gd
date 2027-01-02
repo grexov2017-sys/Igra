@@ -13,10 +13,20 @@ const SAVE_PATH := "user://black_tide_battlepass.cfg"
 func _ready() -> void:
     store = get_node_or_null("/root/BlackTide/StoreSystem") as BlackTideStore
     for level in range(1,51):
-        tiers.append({"level":level,"xp":(level-1)*1000,"free":"Награда %02d" % level,"premium":"Премиум награда %02d" % level})
+        var free_reward := "Чертёж сезона 01" if level == 35 else "Награда %02d" % level
+        tiers.append({"level":level,"xp":(level-1)*1000,"free":free_reward,"premium":"Премиум награда %02d" % level})
     _load_pass()
     if _has_authenticated_cloud_session():
         call_deferred("_sync_cloud_pass")
+func _mirror_blueprint_to_local_inventory() -> void:
+    var state := get_node_or_null("/root/BlackTideGameState")
+    if not is_instance_valid(state):
+        return
+    var blueprints: Array = state.inventory.get("blueprints", [])
+    blueprints.append({"id":"bt_blueprint_season01","quantity":1})
+    state.inventory["blueprints"] = blueprints
+    state.save_profile()
+
 func add_match_xp(amount: int) -> void:
     if _has_authenticated_cloud_session():
         return
@@ -58,6 +68,8 @@ func claim(level_id: int, premium_track: bool = false) -> Dictionary:
         var key := level_id*10+(1 if premium_track else 0)
         if not claimed.has(key):
             claimed.append(key)
+        if level_id == 35 and not premium_track:
+            _mirror_blueprint_to_local_inventory()
         _apply_cloud_wallet(response.get("wallet",{}))
         _save_pass()
         var reward_text := str(tiers[level_id-1].premium if premium_track else tiers[level_id-1].free)
@@ -73,6 +85,8 @@ func claim(level_id: int, premium_track: bool = false) -> Dictionary:
         else:
             store.credits += level_id * 50
         store.save_local()
+    if level_id == 35 and not premium_track:
+        _mirror_blueprint_to_local_inventory()
     _save_pass()
     var reward_text := str(tiers[level_id-1].premium if premium_track else tiers[level_id-1].free)
     return {"ok":true,"reward":reward_text,"credits":0 if premium_track else level_id*50,"gold":level_id*2 if premium_track else 0}

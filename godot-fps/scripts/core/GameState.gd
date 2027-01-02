@@ -9,7 +9,7 @@ var credits := 1200
 var gold := 50
 var xp := 0
 var battle_pass_level := 1
-var inventory: Dictionary = {"weapons":["BT-AR01"],"masks":[],"gloves":[],"skins":[],"cases":[]}
+var inventory: Dictionary = {"weapons":["BT-AR01"],"masks":[],"gloves":[],"skins":[],"cases":[],"blueprints":[]}
 var equipped_weapon_id := "BT-AR01"
 var equipped_loadout: Dictionary = {"weapon":"BT-AR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL01","specialization":"assault","helmet":"mask_default","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01","consumables":"stim_pack","grenades":2,"stimulants":1}
 var loadout_presets: Array[Dictionary] = [
@@ -151,6 +151,8 @@ func load_profile() -> void:
     battle_pass_level=int(cfg.get_value("progress","battle_pass_level",1))
     contracts=cfg.get_value("progress","contracts",contracts)
     inventory=cfg.get_value("inventory","items",inventory)
+    if not inventory.has("blueprints"):
+        inventory["blueprints"] = []
     equipped_loadout=cfg.get_value("loadout","equipped",equipped_loadout)
     equipped_weapon_id=str(cfg.get_value("loadout","weapon_id",equipped_loadout.get("weapon","BT-AR01")))
     active_loadout_index = clampi(int(cfg.get_value("loadout","active_index",0)),0,4)

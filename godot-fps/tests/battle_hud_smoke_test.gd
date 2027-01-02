@@ -53,6 +53,21 @@ func _run() -> void:
     hud.setup(player, manager, store, vehicles)
     await process_frame
 
+    hud.set_combat_hud_visible(false)
+    for menu_hidden_name in ["MatchScore", "AmmoCounter", "HealthArmor", "FireButton", "AimButton", "MovementPad", "TacticalGPS", "OperationsButton"]:
+        var hidden_control := hud.find_child(menu_hidden_name, true, false) as CanvasItem
+        if hidden_control == null or hidden_control.visible:
+            push_error("Combat-only HUD element remained visible in menu mode: " + menu_hidden_name)
+            quit(1)
+            return
+    hud.set_combat_hud_visible(true)
+    for battle_visible_name in ["MatchScore", "AmmoCounter", "HealthArmor", "FireButton", "AimButton", "MovementPad", "TacticalGPS", "OperationsButton"]:
+        var battle_control := hud.find_child(battle_visible_name, true, false) as CanvasItem
+        if battle_control == null or not battle_control.visible:
+            push_error("Combat HUD element did not restore for active battle: " + battle_visible_name)
+            quit(1)
+            return
+
     var inspector := hud.find_child("WeaponInspector3D",true,false)
     if inspector == null or inspector.find_child("EquipInspectedWeapon",true,false) == null or inspector.find_child("UpgradeInspectedWeapon",true,false) == null:
         push_error("Arsenal inspector is missing equip or upgrade actions")

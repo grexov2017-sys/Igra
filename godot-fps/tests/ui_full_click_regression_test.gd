@@ -179,6 +179,18 @@ func _run() -> void:
         push_error("Extraction HUD did not activate for extraction mode")
         quit(1)
         return
+    match_manager.call("add_extraction_loot", "local_player", 240, "RegressionLoot")
+    var loot_label := combat_hud.find_child("ExtractionLoot", true, false) as Label
+    if loot_label == null or not loot_label.text.contains("240 CR") or not loot_label.text.contains("1 ПРЕДМЕТОВ"):
+        push_error("Extraction HUD did not reflect carried loot and Credits")
+        quit(1)
+        return
+    combat_hud.call("_on_extraction_state_changed", "holding", 5)
+    var hold_progress := combat_hud.find_child("ExtractionHoldProgress", true, false) as ProgressBar
+    if hold_progress == null or hold_progress.value < 4.9:
+        push_error("Extraction HUD did not render the ten-second hold progress")
+        quit(1)
+        return
     match_manager.set("mode", "knife_fight")
     combat_hud.call("_update_special_mode_hud")
     if not (combat_hud.find_child("KnifeFightStatus", true, false) as Control).visible:

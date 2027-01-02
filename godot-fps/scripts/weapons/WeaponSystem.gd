@@ -405,6 +405,19 @@ func _recalculate_attachment_modifiers() -> void:
 func set_aiming(enabled: bool) -> void:
     aiming = enabled
     var zoom_fov: float = float(attachment_modifiers.get("zoom_fov", 0.0))
+    if enabled and zoom_fov <= 0.0:
+        var optic: Dictionary = equipped_attachments.get("optic", {})
+        var optic_id := str(optic.get("id", ""))
+        if optic_id.contains("8x"):
+            zoom_fov = 12.0
+        elif optic_id.contains("4x"):
+            zoom_fov = 24.0
+        elif optic_id.contains("2x"):
+            zoom_fov = 42.0
+        elif optic_id.contains("thermal"):
+            zoom_fov = 35.0
+        elif optic_id.contains("variable"):
+            zoom_fov = 30.0
     if is_instance_valid(camera):
         var target_fov: float = base_camera_fov
         if enabled:

@@ -202,22 +202,10 @@ func toggle_ads() -> void:
     var target_fov := configured_fov * 0.62 if ads else configured_fov
     if is_instance_valid(weapon):
         weapon.set("base_camera_fov", configured_fov)
-        var modifiers: Dictionary = weapon.get("attachment_modifiers")
-        var optic_zoom := float(modifiers.get("zoom_fov", 0.0))
-        if ads and optic_zoom <= 0.0:
-            var installed: Dictionary = weapon.get("equipped_attachments")
-            var optic: Dictionary = installed.get("optic", {})
-            var optic_id := str(optic.get("id", ""))
-            if optic_id.contains("8x"):
-                optic_zoom = 12.0
-            elif optic_id.contains("4x"):
-                optic_zoom = 24.0
-            elif optic_id.contains("2x"):
-                optic_zoom = 42.0
-        if ads and optic_zoom > 0.0:
-            target_fov = optic_zoom
         if weapon.has_method("set_aiming"):
+            # WeaponSystem owns the single camera tween and resolves the installed optic.
             weapon.call("set_aiming", ads)
+            return
     if is_instance_valid(camera):
         create_tween().tween_property(camera, "fov", target_fov, 0.16)
 func toggle_crouch() -> void:

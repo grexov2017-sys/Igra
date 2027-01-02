@@ -239,7 +239,7 @@ func set_capture_state(owner: String, progress: float, contested: bool = false) 
 
 func record_elimination(team: String) -> void:
     var player_id := "local_player" if team != "red" else "local_opponent"
-    record_player_elimination(player_id, team, "rifle")
+    record_player_elimination(player_id, team, "blade" if mode == "knife_fight" else "rifle")
 
 func record_player_elimination(player_id: String, team: String, weapon_class: String = "rifle", headshot: bool = false) -> void:
     if match_resolved or mode in ["demolition", "training", "shlyuz_extraction"] or player_id.strip_edges().is_empty():

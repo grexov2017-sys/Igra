@@ -164,6 +164,7 @@ func _label(parent: Control, text_value: String) -> void:
 
 func _button(parent: Control, text_value: String, action: Callable) -> Button:
     var button := Button.new()
+    button.pressed.connect(_play_tactical_ui_audio)
     button.text = BlackTideLocalization.translate_text(text_value)
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
@@ -181,6 +182,7 @@ func _toggle(parent: Control, caption: String, key: String, string_value: bool, 
     _label(parent, caption)
     var current = config.get_value("control", key, false if not string_value else "hold")
     var button := Button.new()
+    button.pressed.connect(_play_tactical_ui_audio)
     button.custom_minimum_size = Vector2(0, 42)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.08, 0.15, 0.21, 0.94)
@@ -444,3 +446,8 @@ func _delete_local_account_data() -> void:
     config.clear()
     _load_settings()
     _notice("Локальные данные этого устройства удалены. Серверная учётная запись и облачные данные сохранены; для их удаления напишите grexov2017@gmail.com.")
+
+func _play_tactical_ui_audio() -> void:
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio):
+        audio.call("play_ui_tone", 430.0, 0.065)

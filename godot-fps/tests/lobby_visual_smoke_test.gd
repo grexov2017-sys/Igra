@@ -67,6 +67,14 @@ func _run() -> void:
         push_error("Cinematic lobby must use ACES tone mapping on its SubViewport World3D")
         quit(1)
         return
+    if not lobby_environment.fog_enabled or not lobby_environment.glow_enabled:
+        push_error("BLACK TIDE hangar must keep its authored fog and emissive glow atmosphere")
+        quit(1)
+        return
+    if lobby_environment.fog_density <= 0.0 or lobby_environment.glow_intensity <= 0.0:
+        push_error("BLACK TIDE hangar fog and glow must have non-zero visual intensity")
+        quit(1)
+        return
 
     var operator := lobby.find_child("LobbyOperatorCustomizer", true, false) as Node3D
     if operator == null:

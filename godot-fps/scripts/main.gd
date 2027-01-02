@@ -478,6 +478,7 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
         meta_menu.visible = false
     match section:
         "battle":
+            hud.close_menu_panels()
             match_kills = 0
             var player := get_node_or_null("Player") as BlackTidePlayer
             if is_instance_valid(player):
@@ -544,6 +545,9 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             ArtDirectionScript.style_ui(hud)
         "upgrades":
             get_node("Lobby3D").visible = false
+            hud.visible = false
+            hud.set_combat_hud_visible(false)
+            hud.close_menu_panels()
             var upgrade_menu_script = preload("res://scripts/ui/ItemUpgradeMenu.gd")
             var upgrade_menu = upgrade_menu_script.new()
             upgrade_menu.name = "ItemUpgradeMenu"
@@ -567,6 +571,10 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
             ArtDirectionScript.style_ui(meta_menu)
             ArtDirectionScript.style_ui(meta_menu)
         "battlepass":
+            get_node("Lobby3D").visible = false
+            hud.visible = true
+            hud.set_combat_hud_visible(false)
+            hud.close_menu_panels()
             var battle_pass_menu := get_node_or_null("BattlePassMenu")
             if battle_pass_menu:
                 battle_pass_menu.open_menu()

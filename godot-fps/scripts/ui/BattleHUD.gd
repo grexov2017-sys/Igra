@@ -38,6 +38,14 @@ var weapon_picker: OptionButton
 var settings_menu: CanvasLayer
 var mastery_menu: CanvasLayer
 var glory_menu: CanvasLayer
+var extraction_panel: PanelContainer
+var extraction_loot_label: Label
+var extraction_zone_label: Label
+var extraction_hold_bar: ProgressBar
+var knife_mode_label: Label
+var post_match_panel: PanelContainer
+var match_reward_credits := 0
+var match_reward_xp := 0
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
@@ -52,6 +60,8 @@ func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVe
     manager.time_changed.connect(func(_seconds): _score(manager.rounds_a if manager.mode=="demolition" else manager.team_a,manager.rounds_b if manager.mode=="demolition" else manager.team_b))
     manager.bomb_state_changed.connect(func(state,seconds): message.text="BOMB "+state.to_upper()+" "+str(seconds))
     manager.match_finished.connect(_on_match_finished)
+    manager.loot_inventory_changed.connect(_on_loot_inventory_changed)
+    manager.extraction_state_changed.connect(_on_extraction_state_changed)
     var streak_system := get_node_or_null("/root/BlackTide/KillstreakSystem")
     if streak_system:
         streak_system.tactical_scan.connect(func(positions: Array[Vector3]): gps.set_enemy_positions(positions))
@@ -63,6 +73,43 @@ func _build() -> void:
     _add_hud_panel("WalletPanel", Vector2(0.015, 0.012), Vector2(0.245, 0.082), Color(0.018, 0.045, 0.065, 0.72))
     _add_hud_panel("AmmoPanel", Vector2(0.79, 0.105), Vector2(0.985, 0.205), Color(0.018, 0.045, 0.065, 0.72))
     _add_hud_panel("VitalsPanel", Vector2(0.015, 0.555), Vector2(0.255, 0.685), Color(0.018, 0.045, 0.065, 0.78))
+    extraction_panel = PanelContainer.new()
+    extraction_panel.name = "ExtractionHUD"
+    extraction_panel.anchor_left = 0.30
+    extraction_panel.anchor_right = 0.70
+    extraction_panel.anchor_top = 0.72
+    extraction_panel.anchor_bottom = 0.88
+    extraction_panel.visible = false
+    add_child(extraction_panel)
+    var extraction_box := VBoxContainer.new()
+    extraction_box.add_theme_constant_override("separation", 5)
+    extraction_panel.add_child(extraction_box)
+    extraction_loot_label = Label.new()
+    extraction_loot_label.name = "ExtractionLoot"
+    extraction_loot_label.text = "ДОБЫЧА / 0 ПРЕДМЕТОВ / 0 CR"
+    extraction_box.add_child(extraction_loot_label)
+    extraction_zone_label = Label.new()
+    extraction_zone_label.name = "ExtractionZoneDistance"
+    extraction_zone_label.text = "ЗОНА ЭВАКУАЦИИ / — м"
+    extraction_box.add_child(extraction_zone_label)
+    extraction_hold_bar = ProgressBar.new()
+    extraction_hold_bar.name = "ExtractionHoldProgress"
+    extraction_hold_bar.max_value = 10.0
+    extraction_hold_bar.custom_minimum_size.y = 25
+    extraction_hold_bar.show_percentage = false
+    extraction_box.add_child(extraction_hold_bar)
+    knife_mode_label = Label.new()
+    knife_mode_label.name = "KnifeFightStatus"
+    knife_mode_label.anchor_left = 0.73
+    knife_mode_label.anchor_right = 0.985
+    knife_mode_label.anchor_top = 0.12
+    knife_mode_label.anchor_bottom = 0.205
+    knife_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    knife_mode_label.add_theme_font_size_override("font_size", 21)
+    knife_mode_label.add_theme_color_override("font_color", Color("#f3a544"))
+    knife_mode_label.visible = false
+    add_child(knife_mode_label)
+
     score_label = Label.new()
     score_label.name = "MatchScore"
     score_label.anchor_left = 0.34
@@ -351,6 +398,53 @@ func _process(_delta: float) -> void:
     vehicles.set_controls(gas,steer,braking,horn)
     horn=false
     _update_mode_leaderboard()
+    _update_special_mode_hud()
+
+func _update_special_mode_hud() -> void:
+    if not is_instance_valid(manager):
+        return
+    extraction_panel.visible = manager.mode == "shlyuz_extraction"
+    knife_mode_label.visible = manager.mode == "knife_fight"
+    ammo_label.visible = not knife_mode_label.visible
+    var reload_button := get_node_or_null("ReloadButton")
+    var grenade_button := get_node_or_null("GrenadeButton")
+    if manager.mode == "knife_fight":
+        if is_instance_valid(reload_button): reload_button.visible = false
+        if is_instance_valid(grenade_button): grenade_button.visible = false
+        var standings: Array[Dictionary] = manager.get_player_standings()
+        var leader_score := int(standings[0].get("score", 0)) if not standings.is_empty() else manager.team_a
+        knife_mode_label.text = "НОЖ / ЛИДЕР %02d / 30" % leader_score
+    elif manager.mode == "shlyuz_extraction":
+        var inventory: Dictionary = manager.get_extraction_inventory("local_player")
+        var carried: Array = inventory.get("items", [])
+        extraction_loot_label.text = "ДОБЫЧА / %d ПРЕДМЕТОВ / %d CR" % [carried.size(), int(inventory.get("credits", 0))]
+        var distance := player.global_position.distance_to(manager.extraction_zone_position) if is_instance_valid(player) else 0.0
+        extraction_zone_label.text = "ЗОНА ЭВАКУАЦИИ / %d м" % roundi(distance)
+        extraction_hold_bar.value = 10.0 - manager.extraction_hold_seconds if manager.extraction_active else 0.0
+        if is_instance_valid(reload_button): reload_button.visible = true
+        if is_instance_valid(grenade_button): grenade_button.visible = true
+    else:
+        if is_instance_valid(reload_button): reload_button.visible = true
+        if is_instance_valid(grenade_button): grenade_button.visible = true
+
+func _on_loot_inventory_changed(player_id: String, inventory: Dictionary) -> void:
+    if player_id != "local_player":
+        return
+    var items: Array = inventory.get("items", [])
+    message.text = "ДОБЫЧА ПОДОБРАНА +%d CR / ПРЕДМЕТОВ: %d" % [int(inventory.get("credits",0)), items.size()]
+    var audio := get_node_or_null("/root/BlackTide/AudioManager")
+    if is_instance_valid(audio): audio.call("play_ui_tone", 620.0, 0.11)
+
+func _on_extraction_state_changed(state: String, seconds_left: int) -> void:
+    if state == "holding":
+        message.text = "УДЕРЖИВАЙТЕ ЗОНУ / %02d СЕК" % seconds_left
+        extraction_hold_bar.value = 10.0 - float(seconds_left)
+    elif state == "interrupted":
+        message.text = "ЭВАКУАЦИЯ ПРЕРВАНА"
+        extraction_hold_bar.value = 0.0
+    elif state == "complete":
+        message.text = "ВЕРТОЛЁТ УСПЕШНО ЭВАКУИРОВАЛ ГРУЗ"
+        extraction_hold_bar.value = 10.0
 
 func _add_kill_feed_entry(killer_id: String, team: String, weapon_class: String, headshot: bool) -> void:
     var killer := "ВЫ" if killer_id == "local_player" else killer_id.left(12).to_upper()

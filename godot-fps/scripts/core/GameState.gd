@@ -12,6 +12,12 @@ var battle_pass_level := 1
 var inventory: Dictionary = {"weapons":["BT-AR01"],"masks":[],"gloves":[],"skins":[],"cases":[]}
 var equipped_weapon_id := "BT-AR01"
 var equipped_loadout: Dictionary = {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"}
+var loadout_presets: Array[Dictionary] = [
+    {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"},
+    {"weapon":"BT-SMG01","mask":"mask_default","glove":"glove_02","outfit":"recon_default","vest":"vest_02"},
+    {"weapon":"BT-SR01","mask":"mask_default","glove":"glove_03","outfit":"heavy_default","vest":"vest_03"}
+]
+var active_loadout_index := 0
 var contracts: Dictionary = {"wins":0,"kills":0,"matches":0}
 var profile_path := "user://black_tide_profile.cfg"
 var cloud_request: HTTPRequest
@@ -59,8 +65,22 @@ func set_equipped_loadout(loadout: Dictionary) -> void:
         if not item_id.is_empty():
             equipped_loadout[slot] = item_id
     equipped_weapon_id = str(equipped_loadout.get("weapon",equipped_weapon_id))
+    if active_loadout_index >= 0 and active_loadout_index < loadout_presets.size():
+        loadout_presets[active_loadout_index] = equipped_loadout.duplicate(true)
     save_profile()
     inventory_changed.emit()
+
+func select_loadout(index: int) -> bool:
+    if index < 0 or index >= loadout_presets.size():
+        return false
+    if active_loadout_index >= 0 and active_loadout_index < loadout_presets.size():
+        loadout_presets[active_loadout_index] = equipped_loadout.duplicate(true)
+    active_loadout_index = index
+    equipped_loadout = loadout_presets[index].duplicate(true)
+    equipped_weapon_id = str(equipped_loadout.get("weapon","BT-AR01"))
+    save_profile()
+    inventory_changed.emit()
+    return true
 
 func set_equipped_item(slot: String, item_id: String) -> void:
     if slot.is_empty() or item_id.is_empty():
@@ -87,6 +107,8 @@ func save_profile() -> void:
     cfg.set_value("inventory","items",inventory)
     cfg.set_value("loadout","equipped",equipped_loadout)
     cfg.set_value("loadout","weapon_id",equipped_weapon_id)
+    cfg.set_value("loadout","presets",loadout_presets)
+    cfg.set_value("loadout","active_index",active_loadout_index)
     cfg.save(profile_path)
     sync_cloud()
 func load_profile() -> void:
@@ -100,6 +122,13 @@ func load_profile() -> void:
     inventory=cfg.get_value("inventory","items",inventory)
     equipped_loadout=cfg.get_value("loadout","equipped",equipped_loadout)
     equipped_weapon_id=str(cfg.get_value("loadout","weapon_id",equipped_loadout.get("weapon","BT-AR01")))
+    active_loadout_index = clampi(int(cfg.get_value("loadout","active_index",0)),0,2)
+    var saved_presets: Variant = cfg.get_value("loadout","presets",[])
+    if saved_presets is Array and saved_presets.size() == 3:
+        loadout_presets.clear()
+        for preset in saved_presets:
+            if preset is Dictionary:
+                loadout_presets.append(preset.duplicate(true))
 
 func configure_cloud_session(url: String, publishable_key: String, access_token: String, user_id: String) -> void:
     cloud_url = url.trim_suffix("/")

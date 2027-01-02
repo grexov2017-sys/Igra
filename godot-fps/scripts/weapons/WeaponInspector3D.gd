@@ -1,4 +1,7 @@
 extends Control
+
+signal close_requested
+signal gear_inspection_requested(kind: String)
 class_name BlackTideWeaponInspector3D
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 signal weapon_selected(weapon_id: String)
@@ -19,6 +22,9 @@ var weapon_model: Node3D
 var title_label: Label
 var stats_label: Label
 var rarity_panel: PanelContainer
+var category_bar: HBoxContainer
+var carousel_row: HBoxContainer
+var selected_category := "primary"
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
@@ -32,7 +38,7 @@ func _build() -> void:
     var studio := SubViewportContainer.new()
     studio.anchor_right = 1.0
     studio.anchor_bottom = 1.0
-    studio.offset_bottom = -92
+    studio.offset_bottom = -150
     studio.stretch = true
     add_child(studio)
     viewport = SubViewport.new()
@@ -148,6 +154,83 @@ func _build() -> void:
     upgrade_button.pressed.connect(func(): upgrade_requested.emit(selected_id))
     row.add_child(upgrade_button)
     studio.gui_input.connect(_on_viewport_input)
+    var top_bar := HBoxContainer.new()
+    top_bar.anchor_left = 0.015
+    top_bar.anchor_top = 0.015
+    top_bar.anchor_right = 0.985
+    top_bar.anchor_bottom = 0.105
+    top_bar.add_theme_constant_override("separation", 8)
+    add_child(top_bar)
+    var back := Button.new()
+    back.text = "← НАЗАД"
+    back.custom_minimum_size = Vector2(130, 48)
+    back.pressed.connect(func(): close_requested.emit())
+    top_bar.add_child(back)
+    category_bar = HBoxContainer.new()
+    category_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    category_bar.add_theme_constant_override("separation", 6)
+    top_bar.add_child(category_bar)
+    for entry in [["primary","ОСНОВНОЕ ОРУЖИЕ"],["sidearm","ПИСТОЛЕТЫ"],["armor","БРОНЯ"],["gloves","ПЕРЧАТКИ"]]:
+        var category_button := Button.new()
+        category_button.text = str(entry[1])
+        category_button.custom_minimum_size = Vector2(150, 48)
+        category_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        category_button.pressed.connect(_select_category.bind(str(entry[0])))
+        category_bar.add_child(category_button)
+    var carousel := PanelContainer.new()
+    carousel.anchor_left = 0.015
+    carousel.anchor_top = 0.835
+    carousel.anchor_right = 0.985
+    carousel.anchor_bottom = 0.91
+    add_child(carousel)
+    var carousel_scroll := ScrollContainer.new()
+    carousel_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    carousel_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    carousel.add_child(carousel_scroll)
+    carousel_row = HBoxContainer.new()
+    carousel_row.add_theme_constant_override("separation", 7)
+    carousel_scroll.add_child(carousel_row)
+    _refresh_carousel()
+
+func _select_category(category: String) -> void:
+    selected_category = category
+    if category == "armor":
+        gear_inspection_requested.emit("vest")
+        return
+    if category == "gloves":
+        gear_inspection_requested.emit("glove")
+        return
+    _refresh_carousel()
+    var all_weapons: Array[Dictionary] = Catalog.all()
+    for item in all_weapons:
+        var item_category := str(item.get("category",""))
+        if category == "sidearm" and item_category == "sidearm":
+            show_weapon(str(item.get("id","")))
+            return
+        if category == "primary" and item_category in ["assault","smg","lmg","shotgun","sniper"]:
+            show_weapon(str(item.get("id","")))
+            return
+
+func _refresh_carousel() -> void:
+    if not is_instance_valid(carousel_row):
+        return
+    for child in carousel_row.get_children():
+        child.queue_free()
+    for item in Catalog.all():
+        var item_category := str(item.get("category",""))
+        if selected_category == "primary" and item_category not in ["assault","smg","lmg","shotgun","sniper"]:
+            continue
+        if selected_category == "sidearm" and item_category != "sidearm":
+            continue
+        if selected_category in ["armor","gloves"]:
+            continue
+        var item_id := str(item.get("id",""))
+        var card := Button.new()
+        card.text = "★  " + str(item.get("name",item_id)) + "\n" + str(item.get("rarity","FIELD")).to_upper() + "  •  " + str(item.get("price",0)) + " CR"
+        card.custom_minimum_size = Vector2(190, 54)
+        card.pressed.connect(show_weapon.bind(item_id))
+        carousel_row.add_child(card)
+
 func show_weapon(weapon_id: String) -> void:
     var data: Dictionary = Catalog.get_weapon(weapon_id)
     if data.is_empty():

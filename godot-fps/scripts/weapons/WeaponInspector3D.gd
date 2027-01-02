@@ -347,7 +347,9 @@ func _select_attachment_slot(slot: String) -> void:
         choice_button.custom_minimum_size = Vector2(180, 46)
         choice_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         choice_button.pressed.connect(_choose_attachment.bind(slot, choice_index))
-        choice_button.text += "  ·  " + ("АКТИВНО" if int(installed_attachment_ids.get(slot, 0)) == choice_index and choice_index > 0 else ("БЕЗ ПРЕДМЕТА" if choice_index == 0 else "УСТАНОВИТЬ"))
+        var is_selected := int(installed_attachment_ids.get(slot, -1)) == choice_index and (choice_index > 0 or slot == "ammo")
+        var state_label := "АКТИВНО" if is_selected else ("СТАНДАРТ" if slot == "ammo" and choice_index == 0 else ("БЕЗ ПРЕДМЕТА" if choice_index == 0 else "УСТАНОВИТЬ"))
+        choice_button.text += "  ·  " + state_label
         attachment_info.add_child(choice_button)
     if slot == "charm":
         _focus_charm()
@@ -373,8 +375,9 @@ func _refresh_attachment_carousel(slot: String, choices: Array) -> void:
         child.queue_free()
     for i in range(choices.size()):
         var card := Button.new()
-        var active: bool = int(installed_attachment_ids.get(slot, 0)) == i and i > 0
-        card.text = str(choices[i]) + "\n" + ("АКТИВНО" if active else ("БЕЗ ПРЕДМЕТА" if i == 0 else "%d CR" % (250 + i * 175)))
+        var active: bool = int(installed_attachment_ids.get(slot, -1)) == i and (i > 0 or slot == "ammo")
+        var state_label := "АКТИВНО" if active else ("СТАНДАРТ" if slot == "ammo" and i == 0 else ("БЕЗ ПРЕДМЕТА" if i == 0 else "%d CR" % (250 + i * 175)))
+        card.text = str(choices[i]) + "\n" + state_label
         card.custom_minimum_size = Vector2(210, 58)
         card.pressed.connect(_choose_attachment.bind(slot, i))
         carousel_row.add_child(card)
@@ -451,7 +454,7 @@ func _mount_inspected_attachment(slot: String, choice_index: int) -> void:
         mounted_attachment_nodes.erase(slot)
         return
     var kind := "underbarrel" if slot == "laser" else slot
-    var model_index := choice_index if slot == "ammo" else choice_index - 1
+    var model_index := _attachment_model_index(slot, choice_index)
     var mounted := AttachmentBuilder.mount_attachment(weapon_model, kind, maxi(0, model_index))
     if is_instance_valid(mounted):
         mounted_attachment_nodes[slot] = mounted
@@ -462,6 +465,21 @@ func _apply_installed_attachments() -> void:
             var index := int(installed_attachment_ids[slot])
             if index > 0 or slot == "ammo":
                 _mount_inspected_attachment(slot, index)
+
+func _attachment_model_index(slot: String, choice_index: int) -> int:
+    if slot == "ammo":
+        return choice_index
+    var model_indices := {
+        "optic": [-1, 1, 3, 4, 6],
+        "muzzle": [-1, 1, 4, 2],
+        "laser": [-1, 4, 3, 2],
+        "magazine": [-1, 0, 3, 4],
+        "stock": [-1, 1, 3, 2]
+    }
+    var options: Array = model_indices.get(slot, [])
+    if choice_index < 0 or choice_index >= options.size():
+        return maxi(0, choice_index - 1)
+    return int(options[choice_index])
 
 func _focus_attachment_slot(slot: String) -> void:
     if not is_instance_valid(camera):

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -27,6 +27,13 @@ jobs:
         with:
           path: godot-fps/.asset-cache
           key: black-tide-cc0-assets-v2-${{ runner.os }}
+      - name: Cache imported Godot resources
+        uses: actions/cache@v4
+        with:
+          path: godot-fps/.godot
+          key: black-tide-godot-imports-v1-${{ runner.os }}-${{ hashFiles('godot-fps/project.godot', 'godot-fps/tools/**/*.py', 'godot-fps/scripts/**/*.py', 'godot-fps/assets/**/*.glb', 'godot-fps/assets/**/*.png') }}
+          restore-keys: |
+            black-tide-godot-imports-v1-${{ runner.os }}-
       - name: Install Godot 4.4.1 and export templates
         shell: bash
         run: |

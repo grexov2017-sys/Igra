@@ -53,15 +53,17 @@ func _build() -> void:
     close.text = "ЗАКРЫТЬ"
     close.pressed.connect(func(): visible = false)
     header.add_child(close)
-    tab_picker = OptionButton.new()
+    var tab_bar := HBoxContainer.new()
+    tab_bar.add_theme_constant_override("separation", 8)
+    root.add_child(tab_bar)
     for tab in SystemScript.TABS.keys():
-        tab_picker.add_item(str(tab))
-    tab_picker.item_selected.connect(func(index: int):
-        selected_tab = str(SystemScript.TABS.keys()[index])
-        selected_index = 0
-        _refresh()
-    )
-    root.add_child(tab_picker)
+        var tab_name := str(tab)
+        var tab_button := Button.new()
+        tab_button.text = tab_name
+        tab_button.custom_minimum_size = Vector2(150, 48)
+        tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        tab_button.pressed.connect(_select_tab.bind(tab_name))
+        tab_bar.add_child(tab_button)
     var columns := HBoxContainer.new()
     columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
     root.add_child(columns)
@@ -110,7 +112,7 @@ func _refresh() -> void:
         select.pressed.connect(_select_perk.bind(i))
         row.add_child(select)
         var state := Label.new()
-        state.text = "MAX" if level >= 5 else "%d/5" % level
+        state.text = "MAX" if level >= 5 else "УР. %d  /  ЦЕНА %d" % [level, level + 1]
         row.add_child(state)
     _refresh_detail(perks)
 
@@ -160,6 +162,13 @@ func _detail_label(value: String) -> Label:
     label.add_theme_font_size_override("font_size", 17)
     return label
 
+
+func _select_tab(tab_name: String) -> void:
+    if not SystemScript.TABS.has(tab_name):
+        return
+    selected_tab = tab_name
+    selected_index = 0
+    _refresh()
 
 func _select_perk(index: int) -> void:
     selected_index = index

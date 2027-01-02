@@ -263,8 +263,9 @@ func _build() -> void:
     fire_button.button_down.connect(_begin_fire)
     fire_button.button_up.connect(_end_fire)
     fire_button.add_theme_font_size_override("font_size", 16)
-    var aim_button := _floating_button("ADS", func(): player.toggle_ads(), 0.80, 0.80, Vector2(68, 68))
+    var aim_button := _floating_button("ADS", Callable(), 0.80, 0.80, Vector2(68, 68), false)
     aim_button.name = "AimButton"
+    aim_button.pressed.connect(_on_ads_button_pressed)
     var reload_button := _floating_button("↻", func(): player.reload(), 0.80, 0.92, Vector2(62, 62))
     reload_button.name = "ReloadButton"
     var jump_button := _floating_button("JUMP", func(): player.jump(), 0.92, 0.68, Vector2(62, 62))
@@ -519,6 +520,10 @@ func _spacer(parent: GridContainer, dimensions: Vector2) -> void:
     var spacer := Control.new()
     spacer.custom_minimum_size = dimensions
     parent.add_child(spacer)
+
+func _on_ads_button_pressed() -> void:
+    if is_instance_valid(player):
+        player.toggle_ads()
 
 func _floating_button(caption: String, action: Callable, anchor_x: float, anchor_y: float, dimensions: Vector2, connect_pressed := true) -> Button:
     var button := Button.new()

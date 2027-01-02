@@ -374,7 +374,9 @@ func _on_bot_eliminated(bot: Node3D) -> void:
     _respawn_bot_after_delay(bot_name, respawn_position)
 
 func _respawn_bot_after_delay(bot_name: String, respawn_position: Vector3) -> void:
-    await get_tree().create_timer(5.0).timeout
+    var match_rules := get_node_or_null("GameManager")
+    var bot_respawn_delay := 0.05 if is_instance_valid(match_rules) and str(match_rules.get("mode")) == "knife_fight" else 5.0
+    await get_tree().create_timer(bot_respawn_delay).timeout
     if not is_inside_tree():
         return
     var match_manager := get_node_or_null("GameManager")

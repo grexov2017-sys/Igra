@@ -374,7 +374,7 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path godot-fps --quit-after 900 2>&1 | tee "$RUNNER_TEMP/godot-startup-smoke.log"
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-startup-smoke.log"; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found|ERROR: Node not inside tree" "$RUNNER_TEMP/godot-startup-smoke.log"; then
             echo "BLACK TIDE startup runtime reported errors"
             exit 1
           fi

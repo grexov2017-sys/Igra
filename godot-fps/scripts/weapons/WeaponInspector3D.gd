@@ -179,9 +179,9 @@ func _build() -> void:
         category_bar.add_child(category_button)
     var carousel := PanelContainer.new()
     carousel.anchor_left = 0.015
-    carousel.anchor_top = 0.835
+    carousel.anchor_top = 0.79
     carousel.anchor_right = 0.985
-    carousel.anchor_bottom = 0.91
+    carousel.anchor_bottom = 0.87
     add_child(carousel)
     var carousel_scroll := ScrollContainer.new()
     carousel_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO

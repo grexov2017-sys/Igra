@@ -144,18 +144,108 @@ func _profile_page() -> void:
     var deaths := int(stats.get("deaths", 0))
     var wins := int(stats.get("wins", 0))
     var losses := int(stats.get("losses", 0))
+    var headshots := int(stats.get("headshots", 0))
+    var assists := int(stats.get("assists", 0))
+    var matches := wins + losses
     var kd := float(kills) / maxf(1.0, float(deaths))
     var wl := float(wins) / maxf(1.0, float(losses))
-    _section("ОПЕРАТОР  /  BT-01")
-    _label("Профиль: локальный гость  •  ID: " + _player_id())
-    _label("Уровень %d  •  XP %d  •  Лига: РЕКРУТ" % [int(progression.level), int(progression.xp)])
-    _label("K/D %.2f  •  W/L %.2f  •  Победы %d  •  Поражения %d" % [kd, wl, wins, losses])
-    _label("Убийства %d  •  Смерти %d  •  Хэдшоты %d  •  Матчи %d" % [kills, deaths, int(stats.get("headshots", 0)), wins + losses])
+    var banner := PanelContainer.new()
+    banner.custom_minimum_size = Vector2(0, 112)
+    var banner_style := StyleBoxFlat.new()
+    banner_style.bg_color = Color("#102b3b")
+    banner_style.border_color = Color("#25c7d9")
+    banner_style.set_border_width_all(2)
+    banner_style.set_corner_radius_all(14)
+    banner.add_theme_stylebox_override("panel", banner_style)
+    body.add_child(banner)
+    var identity := HBoxContainer.new()
+    identity.add_theme_constant_override("separation", 18)
+    banner.add_child(identity)
+    var avatar := Label.new()
+    avatar.text = "BT"
+    avatar.custom_minimum_size = Vector2(92, 82)
+    avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    avatar.add_theme_font_size_override("font_size", 34)
+    avatar.add_theme_color_override("font_color", Color("#f3a544"))
+    identity.add_child(avatar)
+    var identity_text := VBoxContainer.new()
+    identity_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    identity.add_child(identity_text)
+    var nickname := Label.new()
+    nickname.text = "ОПЕРАТОР  /  BLACK TIDE"
+    nickname.add_theme_font_size_override("font_size", 23)
+    identity_text.add_child(nickname)
+    var id_label := Label.new()
+    id_label.text = "PLAYER ID  " + _player_id() + "  •  ЛИГА РЕКРУТ"
+    id_label.add_theme_font_size_override("font_size", 15)
+    id_label.add_theme_color_override("font_color", Color("#25c7d9"))
+    identity_text.add_child(id_label)
+    var level_label := Label.new()
+    level_label.text = "УРОВЕНЬ %d  •  XP %d  •  ВИТРИНА ОРУЖИЯ: BT-AR01" % [int(progression.level), int(progression.xp)]
+    level_label.add_theme_font_size_override("font_size", 15)
+    identity_text.add_child(level_label)
+    var ratios := HBoxContainer.new()
+    ratios.add_theme_constant_override("separation", 12)
+    body.add_child(ratios)
+    _profile_metric(ratios, "K/D", "%.2f" % kd, "УСТРАНЕНИЯ / ПОТЕРИ")
+    _profile_metric(ratios, "W/L", "%.2f" % wl, "ПОБЕДЫ / ПОРАЖЕНИЯ")
+    var stats_title := Label.new()
+    stats_title.text = "БОЕВАЯ СТАТИСТИКА"
+    stats_title.add_theme_font_size_override("font_size", 20)
+    stats_title.add_theme_color_override("font_color", Color("#25c7d9"))
+    body.add_child(stats_title)
+    var grid := GridContainer.new()
+    grid.columns = 4
+    grid.add_theme_constant_override("h_separation", 10)
+    grid.add_theme_constant_override("v_separation", 10)
+    body.add_child(grid)
+    for metric in [["ВСЕГО БОЁВ",str(matches)],["ПОБЕДЫ",str(wins)],["ПОРАЖЕНИЯ",str(losses)],["УБИЙСТВА",str(kills)],["В ГОЛОВУ",str(headshots)],["АССИСТЫ",str(assists)],["ЛУЧШИЙ СЧЁТ",str(int(stats.get("best_score",0)))],["МАКС. УБИЙСТВ",str(int(stats.get("max_kills",0)))]]:
+        _profile_metric(grid, str(metric[0]), str(metric[1]), "BLACK TIDE")
+    var actions := HBoxContainer.new()
+    actions.add_theme_constant_override("separation", 12)
+    body.add_child(actions)
+    var medals := Button.new()
+    medals.text = "ОРДЕНА"
+    medals.custom_minimum_size = Vector2(180, 52)
+    medals.pressed.connect(func(): open_page("contracts"))
+    actions.add_child(medals)
+    var achievements := Button.new()
+    achievements.text = "ДОСТИЖЕНИЯ"
+    achievements.custom_minimum_size = Vector2(210, 52)
+    achievements.pressed.connect(func(): open_page("events"))
+    actions.add_child(achievements)
     if state:
-        _label("Кредиты %d  •  GOLD %d" % [int(state.credits), int(state.gold)])
-    _section("ОРДЕНА И ДОСТИЖЕНИЯ")
-    _label("Первые шаги  •  Победитель  •  Меткий стрелок — будут отмечаться по фактическим событиям матча.")
-    _label("Профиль и матчевая экономика сохраняются локально; облачный рейтинг обновляется после подтверждённых матчей.",13)
+        _label("CREDITS %d  •  GOLD %d" % [int(state.credits), int(state.gold)], 15)
+
+func _profile_metric(parent: Control, heading: String, value: String, note: String) -> void:
+    var card := PanelContainer.new()
+    card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color("#0d2231")
+    style.border_color = Color("#28596b")
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(10)
+    card.add_theme_stylebox_override("panel", style)
+    parent.add_child(card)
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 3)
+    card.add_child(content)
+    var title := Label.new()
+    title.text = heading
+    title.add_theme_font_size_override("font_size", 13)
+    title.add_theme_color_override("font_color", Color("#25c7d9"))
+    content.add_child(title)
+    var number := Label.new()
+    number.text = value
+    number.add_theme_font_size_override("font_size", 25)
+    number.add_theme_color_override("font_color", Color("#edf5f7"))
+    content.add_child(number)
+    var detail := Label.new()
+    detail.text = note
+    detail.add_theme_font_size_override("font_size", 10)
+    detail.add_theme_color_override("font_color", Color("#9bb0bd"))
+    content.add_child(detail)
 
 func _rating_page() -> void:
     _section("ГЛОБАЛЬНЫЙ РЕЙТИНГ • TOP 100")

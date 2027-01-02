@@ -695,6 +695,7 @@ func _build_ui() -> void:
     card_content.add_child(kit_row)
     for kit_index in range(3):
         var kit_button := _button("КОМПЛЕКТ " + str(kit_index + 1), "KIT", kit_index == 0)
+        kit_button.name = "LoadoutKit_" + str(kit_index + 1)
         kit_button.custom_minimum_size = Vector2(0, 40)
         kit_button.add_theme_font_size_override("font_size", 10)
         kit_button.pressed.connect(_select_kit.bind(kit_index))

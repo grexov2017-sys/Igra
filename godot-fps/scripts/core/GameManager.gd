@@ -10,8 +10,11 @@ signal bomb_state_changed(state: String, seconds: int)
 signal objective_changed(owner: String, progress: float)
 signal round_finished(winner: String, rounds_a: int, rounds_b: int)
 signal match_finished(winner: String, rounds_a: int, rounds_b: int)
+signal instant_respawn_requested(player_id: String)
+signal extraction_state_changed(state: String, seconds_left: int)
+signal loot_inventory_changed(player_id: String, inventory: Dictionary)
 
-const MODES := ["team_deathmatch", "demolition", "free_for_all", "capture", "arms_race", "sniper_duel", "hardcore", "training"]
+const MODES := ["team_deathmatch", "demolition", "free_for_all", "capture", "arms_race", "sniper_duel", "knife_fight", "shlyuz_extraction", "hardcore", "training"]
 const MAPS := ["shlyuz", "harbor", "desert", "snow", "rooftops", "factory", "night_dock", "range", "bunker", "oil_rig", "monastery", "station", "jungle", "dam", "cyber_lab", "old_town", "airport", "chemical", "stadium", "sawmill", "citadel"]
 const TEAM_SCORE_LIMIT := 50
 const FFA_SCORE_LIMIT := 30
@@ -42,6 +45,14 @@ var capture_owner := "neutral"
 var capture_progress := 0.0
 var capture_contested := false
 var hardcore_damage_multiplier := 1.65
+const KNIFE_SPEED_MULTIPLIER := 1.12
+const KNIFE_SCORE_LIMIT := 30
+const EXTRACTION_HOLD_SECONDS := 10.0
+var extraction_hold_seconds := 0.0
+var extraction_active := false
+var extraction_zone_position := Vector3.ZERO
+var extraction_carried_credits: Dictionary = {}
+var extraction_carried_items: Dictionary = {}
 
 func _ready() -> void:
     clock = Timer.new()
@@ -52,7 +63,7 @@ func _ready() -> void:
 func start_match(mode_id: String, map_id: String) -> void:
     mode = mode_id if MODES.has(mode_id) else "training"
     map = map_id if MAPS.has(map_id) else "shlyuz"
-    seconds = 90 if mode == "demolition" else (180 if mode == "training" else 300)
+    seconds = 90 if mode == "demolition" else (180 if mode == "training" else (420 if mode == "shlyuz_extraction" else 300))
     team_a = 0
     team_b = 0
     rounds_a = 0
@@ -61,6 +72,10 @@ func start_match(mode_id: String, map_id: String) -> void:
     match_resolved = false
     player_scores.clear()
     player_weapon_levels.clear()
+    extraction_hold_seconds = 0.0
+    extraction_active = false
+    extraction_carried_credits.clear()
+    extraction_carried_items.clear()
     capture_owner = "neutral"
     capture_progress = 0.0
     capture_contested = false
@@ -76,11 +91,17 @@ func start_match(mode_id: String, map_id: String) -> void:
         _start_round()
     elif mode != "training":
         clock.start()
+    if mode == "shlyuz_extraction":
+        var raid := get_node_or_null("/root/BlackTide/ShlyuzOpenWorld")
+        extraction_zone_position = raid.global_position if is_instance_valid(raid) else Vector3.ZERO
     var radio := get_node_or_null("/root/BlackTide/RadioVoiceManager")
     if radio:
         radio.announce("match_start")
 
 func _process(delta: float) -> void:
+    if mode == "shlyuz_extraction" and not match_resolved:
+        _tick_extraction_hold(delta)
+        return
     if mode != "demolition" or match_resolved:
         return
     if action_seconds > 0.0:
@@ -218,7 +239,21 @@ func record_elimination(team: String) -> void:
     record_player_elimination(player_id, team, "rifle")
 
 func record_player_elimination(player_id: String, team: String, weapon_class: String = "rifle", headshot: bool = false) -> void:
-    if match_resolved or mode in ["demolition", "training"] or player_id.strip_edges().is_empty():
+    if match_resolved or mode in ["demolition", "training", "shlyuz_extraction"] or player_id.strip_edges().is_empty():
+        return
+    if mode == "knife_fight":
+        if weapon_class.to_lower() not in ["blade", "melee", "knife"]:
+            return
+        elimination_feed.emit(player_id, team, "blade", headshot)
+        if team == "red":
+            team_b += 1
+        else:
+            team_a += 1
+        score_changed.emit(team_a, team_b)
+        if maxi(team_a, team_b) >= KNIFE_SCORE_LIMIT:
+            _finish_match("blue" if team_a > team_b else "red")
+        else:
+            instant_respawn_requested.emit(player_id)
         return
     if mode == "free_for_all":
         elimination_feed.emit(player_id, team, weapon_class, headshot)
@@ -256,6 +291,74 @@ func record_player_elimination(player_id: String, team: String, weapon_class: St
 
 func get_damage_multiplier() -> float:
     return hardcore_damage_multiplier if mode == "hardcore" else 1.0
+
+func can_use_firearms() -> bool:
+    return mode != "knife_fight"
+
+func can_use_grenades() -> bool:
+    return mode != "knife_fight"
+
+func get_movement_multiplier() -> float:
+    return KNIFE_SPEED_MULTIPLIER if mode == "knife_fight" else 1.0
+
+func add_extraction_loot(player_id: String, credits_amount: int, item_id: String = "") -> void:
+    if mode != "shlyuz_extraction" or player_id.is_empty():
+        return
+    extraction_carried_credits[player_id] = int(extraction_carried_credits.get(player_id, 0)) + maxi(0, credits_amount)
+    var items: Array = extraction_carried_items.get(player_id, [])
+    if not item_id.is_empty():
+        items.append(item_id)
+    extraction_carried_items[player_id] = items
+    loot_inventory_changed.emit(player_id, {"credits": extraction_carried_credits[player_id], "items": items.duplicate()})
+
+func get_extraction_inventory(player_id: String) -> Dictionary:
+    var items: Array = extraction_carried_items.get(player_id, [])
+    return {"credits": int(extraction_carried_credits.get(player_id, 0)), "items": items.duplicate()}
+
+func drop_extraction_loot(player_id: String, at: Vector3) -> Dictionary:
+    var dropped := get_extraction_inventory(player_id)
+    extraction_carried_credits.erase(player_id)
+    extraction_carried_items.erase(player_id)
+    loot_inventory_changed.emit(player_id, {"credits": 0, "items": []})
+    var raid := get_node_or_null("/root/BlackTide/ShlyuzOpenWorld")
+    if is_instance_valid(raid) and raid.has_method("spawn_dropped_loot"):
+        raid.call("spawn_dropped_loot", at, dropped)
+    return dropped
+
+func begin_extraction_hold(player_id: String) -> bool:
+    if mode != "shlyuz_extraction" or match_resolved or extraction_active:
+        return false
+    var inventory := get_extraction_inventory(player_id)
+    if int(inventory.credits) <= 0 and (inventory.items as Array).is_empty():
+        return false
+    extraction_active = true
+    extraction_hold_seconds = EXTRACTION_HOLD_SECONDS
+    extraction_state_changed.emit("holding", int(ceil(extraction_hold_seconds)))
+    return true
+
+func _tick_extraction_hold(delta: float) -> void:
+    if not extraction_active:
+        return
+    var player := get_node_or_null("/root/BlackTide/Player")
+    if not is_instance_valid(player) or player.global_position.distance_to(extraction_zone_position) > 4.5:
+        extraction_active = false
+        extraction_hold_seconds = 0.0
+        extraction_state_changed.emit("interrupted", 0)
+        return
+    extraction_hold_seconds = maxf(0.0, extraction_hold_seconds - delta)
+    extraction_state_changed.emit("holding", int(ceil(extraction_hold_seconds)))
+    if extraction_hold_seconds <= 0.0:
+        var inventory := get_extraction_inventory("local_player")
+        var state := get_node_or_null("/root/BlackTideGameState")
+        if is_instance_valid(state):
+            state.call("add_currency", "credits", int(inventory.credits) + 500)
+            state.set("xp", int(state.get("xp")) + 250)
+            state.call("save_profile")
+        extraction_carried_credits.erase("local_player")
+        extraction_carried_items.erase("local_player")
+        extraction_active = false
+        extraction_state_changed.emit("complete", 0)
+        _finish_match("blue")
 
 func get_player_standings() -> Array[Dictionary]:
     var source: Dictionary = player_weapon_levels if mode == "arms_race" else player_scores

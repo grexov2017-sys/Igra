@@ -73,6 +73,15 @@ func _run() -> void:
         push_error("Arsenal inspector is missing equip or upgrade actions")
         quit(1)
         return
+    for category_name in ["Category_primary", "Category_sidearm", "Category_armor", "Category_gloves"]:
+        if inspector.find_child(category_name, true, false) == null:
+            push_error("Arsenal inspector is missing category: " + category_name)
+            quit(1)
+            return
+    if inspector.find_child("WeaponInspectionStage", true, false) == null or inspector.find_child("EquipInspectedWeapon", true, false) == null:
+        push_error("Arsenal 3D studio or its live equipment action is missing")
+        quit(1)
+        return
     var original_weapon_id := str(player.weapon.get("weapon_id"))
     var test_weapon := WeaponCatalog.get_weapon("BT-AR02")
     if test_weapon.is_empty() or not bool(player.weapon.call("equip_catalog_weapon",test_weapon)):

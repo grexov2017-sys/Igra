@@ -469,11 +469,72 @@ func _friends_page() -> void:
     invite_button.text = "ПРИГЛАСИТЬ ДРУГА В ТЕКУЩУЮ КОМНАТУ"
     invite_button.pressed.connect(func(): _invite_friend(clans,friend_input.text,invite_button))
     body.add_child(invite_button)
+    _section("КЛАНОВЫЕ ЧЕРТЕЖИ")
+    if clans.clan.is_empty():
+        _label("Вступите в клан, чтобы создавать запросы и жертвовать чертежи.", 13)
+    else:
+        _label("НУЖНЫ ЧЕРТЕЖИ!  •  ЧЕРТЁЖ СЕЗОНА 01", 16)
+        var blueprint_quantity := SpinBox.new()
+        blueprint_quantity.min_value = 1
+        blueprint_quantity.max_value = 10
+        blueprint_quantity.value = 1
+        body.add_child(blueprint_quantity)
+        var request_blueprint := Button.new()
+        request_blueprint.text = "НУЖНЫ ЧЕРТЕЖИ!"
+        request_blueprint.pressed.connect(func(): _request_clan_blueprint(clans, int(blueprint_quantity.value)))
+        body.add_child(request_blueprint)
+        var refresh_blueprints := Button.new()
+        refresh_blueprints.text = "ОБНОВИТЬ ЗАПРОСЫ И СВОЙ ЗАПАС"
+        refresh_blueprints.pressed.connect(func(): _load_clan_blueprints(clans))
+        body.add_child(refresh_blueprints)
     var inbox_button := Button.new()
     inbox_button.text = "ОБНОВИТЬ ЗАПРОСЫ И ПРИГЛАШЕНИЯ"
     inbox_button.pressed.connect(func(): _load_friend_inbox(clans))
     body.add_child(inbox_button)
     _label("Дружба и приглашения сохраняются в Supabase; доступ к отряду проверяется по принятой дружбе.",13)
+
+func _request_clan_blueprint(clans: Node, quantity: int) -> void:
+    var ok: bool = await clans.request_clan_blueprint_cloud("bt_blueprint_season01", quantity)
+    if not ok:
+        _label("Запрос не создан: нужен активный клан и подключение к серверу.", 13)
+        return
+    await _load_clan_blueprints(clans)
+
+func _load_clan_blueprints(clans: Node) -> void:
+    var snapshot: Dictionary = await clans.fetch_clan_blueprint_snapshot()
+    if not bool(snapshot.get("ok", false)):
+        _label("Не удалось загрузить склад чертежей.", 13)
+        return
+    _refresh()
+    _section("НУЖНЫ ЧЕРТЕЖИ!  /  СКЛАД КЛАНА")
+    var inventory: Array = snapshot.get("inventory", [])
+    var owned_quantity := 0
+    for item in inventory:
+        if item is Dictionary and str(item.get("blueprint_id", "")) == "bt_blueprint_season01":
+            owned_quantity = int(item.get("quantity", 0))
+    _label("ЧЕРТЁЖЕЙ СЕЗОНА 01 НА ВАШЕМ СЧЁТУ: %d" % owned_quantity, 14)
+    var requests: Array = snapshot.get("requests", [])
+    if requests.is_empty():
+        _label("Открытых запросов пока нет.", 13)
+        return
+    for request in requests:
+        if not request is Dictionary:
+            continue
+        var remaining := maxi(0, int(request.get("quantity_requested", 0)) - int(request.get("quantity_fulfilled", 0)))
+        var requester := str(request.get("requester_id", "ОПЕРАТОР"))
+        var own_request := requester == str(clans.get("cloud_user_id"))
+        var donate := Button.new()
+        donate.text = "ЗАПРОС  •  %s  •  ОСТАЛОСЬ %d  •  ПОЖЕРТВОВАТЬ 1" % [requester.left(8), remaining]
+        donate.disabled = own_request or owned_quantity <= 0 or remaining <= 0
+        donate.pressed.connect(_donate_clan_blueprint.bind(clans, str(request.get("id", "")), 1))
+        body.add_child(donate)
+
+func _donate_clan_blueprint(clans: Node, request_id: String, quantity: int) -> void:
+    var ok: bool = await clans.donate_clan_blueprint_cloud(request_id, quantity)
+    if not ok:
+        _label("Пожертвование не выполнено: проверьте запас чертежей и доступность запроса.", 13)
+        return
+    await _load_clan_blueprints(clans)
 
 func _create_clan(clans: Node, clan_name: String, clan_tag: String, emblem_id: String) -> void:
     var ok: bool = await clans.create_clan_cloud(clan_name.strip_edges(),clan_tag.strip_edges(),emblem_id.strip_edges())

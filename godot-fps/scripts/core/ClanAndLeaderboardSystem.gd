@@ -204,6 +204,24 @@ func fetch_top100() -> Array[Dictionary]:
             save_local()
     return leaderboard.duplicate(true)
 
+func fetch_clan_blueprint_snapshot() -> Dictionary:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_clan_blueprint_snapshot", HTTPClient.METHOD_POST, {})
+    return result if result is Dictionary else {}
+
+func request_clan_blueprint_cloud(blueprint_id: String, quantity: int) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_clan_request_blueprint", HTTPClient.METHOD_POST, {
+        "p_blueprint_id": blueprint_id,
+        "p_quantity": quantity
+    })
+    return result is Dictionary and bool(result.get("ok", false))
+
+func donate_clan_blueprint_cloud(request_id: String, quantity: int) -> bool:
+    var result: Variant = await _cloud_request("/rest/v1/rpc/bt_clan_donate_blueprint", HTTPClient.METHOD_POST, {
+        "p_request_id": request_id,
+        "p_quantity": quantity
+    })
+    return result is Dictionary and bool(result.get("ok", false))
+
 func send_clan_message(message: String) -> bool:
     var clan_id := str(clan.get("id",""))
     var clean := message.strip_edges()

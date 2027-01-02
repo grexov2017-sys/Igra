@@ -144,7 +144,9 @@ func load_profile() -> void:
     if cfg.load(profile_path)!=OK: return
     credits=int(cfg.get_value("wallet","credits",1200))
     gold=int(cfg.get_value("wallet","gold",50))
-    wallet_history.assign(cfg.get_value("wallet","history",[]))
+    var saved_history: Variant = cfg.get_value("wallet","history",[])
+    if saved_history is Array:
+        wallet_history.assign(saved_history)
     xp=int(cfg.get_value("progress","xp",0))
     battle_pass_level=int(cfg.get_value("progress","battle_pass_level",1))
     contracts=cfg.get_value("progress","contracts",contracts)

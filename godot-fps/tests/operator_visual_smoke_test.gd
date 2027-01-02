@@ -74,7 +74,7 @@ func _run() -> void:
                 attachment_count += 1
         _check(attachment_count >= 15, "Armor, headset, backpack and utility gear must attach to articulated bones")
         _check(attachment_count >= 30, "Operator rig must include layered garment reinforcements, boot construction and helmet hardware")
-        for gear_name in ["HelmetNightVisionMountAttachment", "GloveKnuckleGuard_-1.0Attachment", "TreadedBootOutsole_-1.0Attachment", "SleeveElbowReinforcement_-1.0Attachment", "UnitPatch_-1.0Attachment"]:
+        for gear_name in ["HelmetNightVisionMountAttachment", "GloveKnuckleGuard_-1Attachment", "GloveKnuckleGuard_1Attachment", "TreadedBootOutsole_-1Attachment", "TreadedBootOutsole_1Attachment", "SleeveElbowReinforcement_-1Attachment", "SleeveElbowReinforcement_1Attachment", "UnitPatch_-1Attachment", "UnitPatch_1Attachment"]:
             _check(skeleton.find_child(gear_name, true, false) != null, "Missing authored articulated equipment detail: " + gear_name)
         for finger_name in ["left_index_1", "left_index_2", "left_index_3", "right_thumb_1", "right_pinky_3"]:
             var finger_bone := skeleton.find_bone(finger_name)

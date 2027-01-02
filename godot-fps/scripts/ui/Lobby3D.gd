@@ -34,6 +34,9 @@ var weapon_index := 0
 var vest_index := 0
 var outfit_index := 0
 var face_emotion_index := 0
+var inspection_mode := "full"
+var camera_focus_target := Vector3(0, 1.12, 0)
+var camera_tween: Tween
 var last_face_expression := "Smirk_Lobby"
 var viewport: SubViewport
 var operator: Node3D
@@ -82,6 +85,8 @@ func _process(_delta: float) -> void:
     _refresh_wallet()
     _refresh_player_identity()
     _refresh_mission_intel()
+    if inspection_mode != "full" and is_instance_valid(lobby_camera):
+        lobby_camera.look_at(camera_focus_target, Vector3.UP)
 
 func _build_player_identity() -> void:
     var card := PanelContainer.new()
@@ -858,6 +863,40 @@ func _apply_operator_yaw() -> void:
     if is_instance_valid(operator):
         operator.rotation.y = yaw
 
+func _focus_gear(kind: String) -> void:
+    if not is_instance_valid(customizer) or not is_instance_valid(lobby_camera):
+        return
+    var local_target := Vector3(0, 1.12, 0)
+    var local_offset := Vector3(0.15, 1.43, 8.7)
+    var target_fov := 39.0
+    match kind:
+        "vest":
+            inspection_mode = "armor"
+            local_target = Vector3(0.0, 1.34, -0.18)
+            local_offset = Vector3(0.0, 0.22, 3.35)
+            target_fov = 29.0
+        "glove":
+            inspection_mode = "gloves"
+            local_target = Vector3(0.43, 0.96, -0.24)
+            local_offset = Vector3(0.0, 0.08, 2.25)
+            target_fov = 25.0
+        "mask":
+            inspection_mode = "head"
+            local_target = Vector3(0.0, 1.91, -0.1)
+            local_offset = Vector3(0.0, 0.12, 2.65)
+            target_fov = 28.0
+        _:
+            inspection_mode = "full"
+    camera_focus_target = customizer.to_global(local_target)
+    var world_offset: Vector3 = customizer.global_transform.basis * local_offset
+    if is_instance_valid(camera_tween):
+        camera_tween.kill()
+    camera_tween = create_tween().set_parallel(true)
+    camera_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    camera_tween.tween_property(lobby_camera, "position", camera_focus_target + world_offset, 0.48)
+    camera_tween.tween_property(lobby_camera, "fov", target_fov, 0.48)
+    lobby_camera.look_at(camera_focus_target, Vector3.UP)
+
 func _cycle_loadout(kind: String) -> void:
     match kind:
         "mask":
@@ -880,6 +919,10 @@ func _cycle_loadout(kind: String) -> void:
                 customizer.call("set_facial_expression", last_face_expression, 0.72)
                 face_emotion_index = posmod(face_emotion_index + 1, expressions.size())
     _refresh_loadout()
+    if kind in ["vest", "glove", "mask"]:
+        _focus_gear(kind)
+    elif kind in ["weapon", "outfit"]:
+        _focus_gear("full")
     if is_instance_valid(info) and kind == "face_mask":
         var mask_removed := bool(customizer.get("face_mask_removed")) if is_instance_valid(customizer) else false
         info.text = "ЛИЦО ОТКРЫТО  /  МАСКА СНЯТА" if mask_removed else "ТАКТИЧЕСКАЯ МАСКА НАДЕТА"

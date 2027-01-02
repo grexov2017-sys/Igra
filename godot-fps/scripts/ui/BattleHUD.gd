@@ -46,9 +46,13 @@ var knife_mode_label: Label
 var post_match_panel: PanelContainer
 var match_reward_credits := 0
 var match_reward_xp := 0
+var match_stats_baseline: Dictionary = {}
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
+    var progression_at_start := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    if is_instance_valid(progression_at_start):
+        match_stats_baseline = (progression_at_start.get("stats") as Dictionary).duplicate(true)
     store=s
     vehicles=v
     _build()
@@ -596,9 +600,6 @@ func _on_match_finished(winner: String, _a: int, _b: int) -> void:
     var extraction_success := manager.mode == "shlyuz_extraction" and winner == "blue"
     var won := winner == "blue" or winner == "local_player"
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
-    if progression:
-        progression.record_event("wins" if won else "losses")
-        progression.add_match_xp(100 if won else 35)
     var battle_pass := get_node_or_null("/root/BlackTide/BattlePassMenu")
     if battle_pass:
         battle_pass.add_match_xp(100 if won else 35)
@@ -642,15 +643,16 @@ func _show_post_match_summary(winner: String, extraction_success: bool) -> void:
     body.add_child(outcome)
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     var stats: Dictionary = progression.get("stats") if is_instance_valid(progression) else {}
-    var kills := int(stats.get("kills", 0))
-    var deaths := int(stats.get("deaths", 0))
+    var kills := maxi(0, int(stats.get("kills", 0)) - int(match_stats_baseline.get("kills", 0)))
+    var deaths := maxi(0, int(stats.get("deaths", 0)) - int(match_stats_baseline.get("deaths", 0)))
+    var headshots := maxi(0, int(stats.get("headshots", 0)) - int(match_stats_baseline.get("headshots", 0)))
     var kd := float(kills) / maxf(1.0, float(deaths))
     var carried := manager.get_extraction_inventory("local_player")
     var items: Array = carried.get("items", [])
     var details := Label.new()
     details.name = "PostMatchStats"
     details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    details.text = "УБИЙСТВА %d   СМЕРТИ %d   K/D %.2f\nВ ГОЛОВУ %d   ВЫНЕСЕНО %d ПРЕДМ. / %d CR" % [kills,deaths,kd,int(stats.get("headshots",0)),items.size(),int(carried.get("credits",0))]
+    details.text = "УБИЙСТВА %d   СМЕРТИ %d   K/D %.2f\nВ ГОЛОВУ %d   ВЫНЕСЕНО %d ПРЕДМ. / %d CR" % [kills,deaths,kd,headshots,items.size(),int(carried.get("credits",0))]
     body.add_child(details)
     var rewards := Label.new()
     rewards.name = "PostMatchRewards"

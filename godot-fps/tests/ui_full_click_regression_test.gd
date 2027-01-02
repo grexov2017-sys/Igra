@@ -159,6 +159,42 @@ func _run() -> void:
         push_error("BLACK TIDE click regression found no connected runtime button actions")
         quit(1)
         return
+    var combat_hud := root.find_child("BattleHUD", true, false)
+    var match_manager := root.find_child("GameManager", true, false)
+    if combat_hud == null or match_manager == null:
+        push_error("Combat HUD or match manager is missing from the boot scene")
+        quit(1)
+        return
+    if combat_hud.find_child("ExtractionHUD", true, false) == null or combat_hud.find_child("ExtractionHoldProgress", true, false) == null:
+        push_error("Extraction HUD is missing carried-loot or ten-second progress widgets")
+        quit(1)
+        return
+    if combat_hud.find_child("KnifeFightStatus", true, false) == null:
+        push_error("Knife fight HUD indicator is missing")
+        quit(1)
+        return
+    match_manager.set("mode", "shlyuz_extraction")
+    combat_hud.call("_update_special_mode_hud")
+    if not (combat_hud.find_child("ExtractionHUD", true, false) as Control).visible:
+        push_error("Extraction HUD did not activate for extraction mode")
+        quit(1)
+        return
+    match_manager.set("mode", "knife_fight")
+    combat_hud.call("_update_special_mode_hud")
+    if not (combat_hud.find_child("KnifeFightStatus", true, false) as Control).visible:
+        push_error("Knife fight indicator did not activate for knife mode")
+        quit(1)
+        return
+    combat_hud.call("_show_post_match_summary", "blue", false)
+    var summary := combat_hud.find_child("PostMatchSummary", true, false)
+    if summary == null or summary.find_child("PostMatchOutcome", true, false) == null or summary.find_child("PostMatchRewards", true, false) == null:
+        push_error("Post-match summary is missing outcome or rewards")
+        quit(1)
+        return
+    if summary.find_child("PlayAgainButton", true, false) == null or summary.find_child("ReturnToHangarButton", true, false) == null:
+        push_error("Post-match summary is missing replay or hangar navigation")
+        quit(1)
+        return
     print("BLACK TIDE FULL UI CLICK REGRESSION PASSED: %d button presses, %d connected actions, %d tab slots, %d protected purchase controls" % [_pressed_count, _connected_actions, total_tabs, _excluded_transactions])
     if is_instance_valid(instance):
         instance.queue_free()

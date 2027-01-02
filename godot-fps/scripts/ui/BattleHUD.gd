@@ -547,6 +547,9 @@ func close_menu_panels() -> void:
         glory_menu.visible = false
     if is_instance_valid(operations_dialog):
         operations_dialog.hide()
+    var battle_pass := get_node_or_null("/root/BlackTide/BattlePassMenu")
+    if is_instance_valid(battle_pass) and battle_pass.has_method("close_menu"):
+        battle_pass.call("close_menu")
 
 func _open_arsenal() -> void:
     close_menu_panels()

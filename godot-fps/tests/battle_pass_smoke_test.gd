@@ -14,6 +14,8 @@ func _run() -> void:
     menu.challenges.clear()
     menu.add_match_xp(2000)
     _check(menu.level() == 3, "Battle Pass XP should advance two tiers")
+    var tiers: Array = menu.get("tiers")
+    _check(tiers.size() >= 35 and str(tiers[34].get("free","")) == "Чертёж сезона 01", "Winter/Ice Assault pass must expose the season blueprint at free tier 35")
     var reward: Dictionary = await menu.claim(1, false)
     _check(bool(reward.get("ok", false)), "Unlocked free reward should be claimable")
     _check(menu.claimed.has(10), "Claimed free reward should be recorded")

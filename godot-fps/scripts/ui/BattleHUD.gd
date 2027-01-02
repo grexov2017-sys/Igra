@@ -621,7 +621,8 @@ func _on_match_finished(winner: String, _a: int, _b: int) -> void:
         var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
         var kill_count: int = int(streaks.kills) if streaks else 0
         match_reward_credits = Economy.credits_for_match(kill_count,0,0,won,credit_mult)
-        match_reward_xp = roundi((100 if won else 35) * xp_mult)
+        var extraction_bonus_xp := int(manager.extraction_secured_inventory.get("credits", 0)) if extraction_success else 0
+        match_reward_xp = roundi((100 if won else 35) * xp_mult) + extraction_bonus_xp
         state.add_match_rewards(match_reward_credits,match_reward_xp,1.0,1.0)
         if won: state.contracts["wins"] = int(state.contracts.get("wins",0))+1
         state.save_profile()

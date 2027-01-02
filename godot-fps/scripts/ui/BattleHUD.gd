@@ -307,14 +307,17 @@ func set_combat_hud_visible(active: bool) -> void:
         "AmmoCounter", "HealthArmor", "HealthBar", "ArmorBar", "CombatMessage",
         "KillFeedPanel", "KillFeed", "SpeedLabel", "ModeLeaderboard", "MovementPad",
         "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton",
-        "SwapWeaponButton", "GrenadeButton", "GPSButton", "TacticalGPS", "OperationsButton"
+        "SwapWeaponButton", "GrenadeButton", "GPSButton", "TacticalGPS", "OperationsButton",
+        "ExtractionHUD", "KnifeFightStatus"
     ]:
         var combat_node := find_child(node_name, true, false) as CanvasItem
         if combat_node != null:
             combat_node.visible = active
     if is_instance_valid(vehicle_controls):
         vehicle_controls.visible = active and vehicles != null and vehicles.is_driving()
-    if not active:
+    if active:
+        _update_special_mode_hud()
+    else:
         fire_held = false
         _clear_movement_directions()
 
@@ -410,6 +413,8 @@ func _update_special_mode_hud() -> void:
     extraction_panel.visible = manager.mode == "shlyuz_extraction"
     knife_mode_label.visible = manager.mode == "knife_fight"
     ammo_label.visible = not knife_mode_label.visible
+    var ammo_panel := get_node_or_null("AmmoPanel")
+    if is_instance_valid(ammo_panel): ammo_panel.visible = not knife_mode_label.visible
     var reload_button := get_node_or_null("ReloadButton")
     var grenade_button := get_node_or_null("GrenadeButton")
     if manager.mode == "knife_fight":

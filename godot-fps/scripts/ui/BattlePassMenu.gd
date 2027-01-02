@@ -8,6 +8,7 @@ var billing := Billing.new()
 var store: BlackTideStore
 var tiers: Array[Dictionary] = []
 var challenges: Array[Dictionary] = []
+var active_dialog: AcceptDialog
 const SAVE_PATH := "user://black_tide_battlepass.cfg"
 func _ready() -> void:
     store = get_node_or_null("/root/BlackTide/StoreSystem") as BlackTideStore
@@ -76,7 +77,10 @@ func claim(level_id: int, premium_track: bool = false) -> Dictionary:
     var reward_text := str(tiers[level_id-1].premium if premium_track else tiers[level_id-1].free)
     return {"ok":true,"reward":reward_text,"credits":0 if premium_track else level_id*50,"gold":level_id*2 if premium_track else 0}
 func open_menu() -> void:
+    if is_instance_valid(active_dialog):
+        active_dialog.queue_free()
     var dialog := AcceptDialog.new()
+    active_dialog = dialog
     dialog.title = "БОЕВОЙ ПРОПУСК / СЕЗОН 01"
     dialog.min_size = Vector2i(640,620)
     var column := VBoxContainer.new()
@@ -138,6 +142,12 @@ func open_menu() -> void:
     dialog.popup_centered()
 
 
+
+func close_menu() -> void:
+    if is_instance_valid(active_dialog):
+        active_dialog.hide()
+        active_dialog.queue_free()
+        active_dialog = null
 
 func _on_unlock_premium_pressed(info: Label, premium_button: Button) -> void:
     if await unlock_premium():

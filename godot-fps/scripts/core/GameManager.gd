@@ -54,6 +54,7 @@ var extraction_active := false
 var extraction_zone_position := Vector3.ZERO
 var extraction_carried_credits: Dictionary = {}
 var extraction_carried_items: Dictionary = {}
+var extraction_secured_inventory: Dictionary = {"credits":0,"items":[]}
 
 func _ready() -> void:
     clock = Timer.new()
@@ -77,6 +78,7 @@ func start_match(mode_id: String, map_id: String) -> void:
     extraction_active = false
     extraction_carried_credits.clear()
     extraction_carried_items.clear()
+    extraction_secured_inventory = {"credits":0,"items":[]}
     capture_owner = "neutral"
     capture_progress = 0.0
     capture_contested = false
@@ -324,6 +326,8 @@ func add_extraction_loot(player_id: String, credits_amount: int, item_id: String
     loot_inventory_changed.emit(player_id, {"credits": extraction_carried_credits[player_id], "items": items.duplicate()})
 
 func get_extraction_inventory(player_id: String) -> Dictionary:
+    if match_resolved and player_id == "local_player" and not extraction_secured_inventory.is_empty():
+        return extraction_secured_inventory.duplicate(true)
     var items: Array = extraction_carried_items.get(player_id, [])
     return {"credits": int(extraction_carried_credits.get(player_id, 0)), "items": items.duplicate()}
 
@@ -362,6 +366,7 @@ func _tick_extraction_hold(delta: float) -> void:
     extraction_state_changed.emit("holding", int(ceil(extraction_hold_seconds)))
     if extraction_hold_seconds <= 0.0:
         var inventory := get_extraction_inventory("local_player")
+        extraction_secured_inventory = inventory.duplicate(true)
         var state := get_node_or_null("/root/BlackTideGameState")
         if is_instance_valid(state):
             state.call("add_currency", "credits", int(inventory.credits) + 500)

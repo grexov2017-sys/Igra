@@ -119,7 +119,7 @@ func _build_controls_tab() -> void:
 func _build_media_tab() -> void:
     var page := _page("МЕДИА")
     _choice(page, "Качество графики", "quality", ["low", "medium", "high", "ultra"], ["НИЗКОЕ", "СРЕДНЕЕ", "ВЫСОКОЕ", "УЛЬТРА"])
-    _choice(page, "Частота кадров", "fps", ["30", "60"], ["30 FPS", "60 FPS"])
+    _choice(page, "Частота кадров", "fps", ["30", "60", "120"], ["30 FPS", "60 FPS", "120 FPS"])
     _slider(page, "Угол обзора FOV", "fov", 50, 95, 78)
     _slider(page, "Музыка", "music", 0, 100, 80)
     _slider(page, "Эффекты", "sfx", 0, 100, 85)
@@ -244,7 +244,12 @@ func _set_choice(key: String, value) -> void:
     if key == "fov" and is_instance_valid(player): player.camera.fov = float(value)
 
 func _apply_settings() -> void:
-    Engine.max_fps = int(config.get_value("media", "fps", 60))
+    var requested_fps := int(config.get_value("media", "fps", 60))
+    var display_refresh := DisplayServer.screen_get_refresh_rate()
+    # Respect the display's real refresh capability; never promise 120 FPS on a 60 Hz panel.
+    if display_refresh > 0.0:
+        requested_fps = mini(requested_fps, int(floor(display_refresh)))
+    Engine.max_fps = maxi(30, requested_fps)
     var quality := str(config.get_value("media", "quality", "high"))
     var scale: float = float({"low":0.65,"medium":0.8,"high":1.0,"ultra":1.05}.get(quality,1.0))
     _apply_viewport_profile(get_tree().root, quality, scale)

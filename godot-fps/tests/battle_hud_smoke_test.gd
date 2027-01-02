@@ -56,7 +56,7 @@ func _run() -> void:
     game_root.add_child(vehicles)
     vehicles.setup(player)
 
-    var hud := HUDScript.new()
+    var hud: CanvasLayer = HUDScript.new()
     hud.name = "BattleHUD"
     game_root.add_child(hud)
     hud.setup(player, manager, store, vehicles)
@@ -77,7 +77,7 @@ func _run() -> void:
             quit(1)
             return
 
-    var inspector := hud.find_child("WeaponInspector3D",true,false)
+    var inspector: Node = hud.find_child("WeaponInspector3D",true,false)
     if inspector == null or inspector.find_child("EquipInspectedWeapon",true,false) == null or inspector.find_child("UpgradeInspectedWeapon",true,false) == null:
         push_error("Arsenal inspector is missing equip or upgrade actions")
         quit(1)
@@ -239,7 +239,7 @@ func _run() -> void:
         quit(1)
         return
 
-    var crosshair := hud.find_child("CrosshairWidget", true, false)
+    var crosshair: Node = hud.find_child("CrosshairWidget", true, false)
     if crosshair == null:
         push_error("Configurable combat crosshair is missing")
         quit(1)

@@ -118,6 +118,9 @@ func _physics_process(delta: float) -> void:
     head.rotation.x=clampf(head.rotation.x-look_delta.y*0.0022*look_sensitivity,deg_to_rad(-82),deg_to_rad(82))
     look_delta=Vector2.ZERO
     var speed=3.0 if crouched else 5.2
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules):
+        speed *= float(match_rules.call("get_movement_multiplier"))
     var mastery = get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery: speed *= 1.0 + float(mastery.get_modifier("run_speed"))
     speed *= 1.0 + gear_effect_speed_bonus + equipment_mobility_bonus
@@ -170,6 +173,9 @@ func _footsteps(delta: float,moving: float) -> void:
         var audio=get_node_or_null("/root/BlackTide/AudioManager")
         if audio: audio.play_footstep(global_position,surface)
 func fire() -> void:
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_firearms")):
+        return
     if is_eliminated:
         return
     var operator_animator := find_child("OperatorRigAnimator",true,false)
@@ -194,6 +200,9 @@ func toggle_crouch() -> void:
     crouched=not crouched
     head.position.y=1.12 if crouched else 1.58
 func throw_grenade() -> void:
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_grenades")):
+        return
     var audio=get_node_or_null("/root/BlackTide/AudioManager")
     if audio: audio.play_ui_tone(180,0.12)
 func _setup_ragdoll() -> void:

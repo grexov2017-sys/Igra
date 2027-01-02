@@ -41,6 +41,14 @@ func _run() -> void:
         push_error("Offline Capture bots must contest and hold the control zone")
         quit(1)
         return
+    if not bot_source.contains("func _choose_cover_or_flank() -> void:") or not bot_source.contains("PhysicsRayQueryParameters3D.create(") or not bot_source.contains("deg_to_rad(rng.randf_range(45.0, 90.0))"):
+        push_error("Bot tactical cover raycasts and 45-90 degree flank selection are missing")
+        quit(1)
+        return
+    if not bot_source.contains("func _process_extraction_objective(delta: float) -> bool:"):
+        push_error("Extraction bots must navigate loot and evacuation zone")
+        quit(1)
+        return
     var online_bot_guard := 'bool(network_manager.get("connected")) and bool(network_manager.get("joined"))'
     if bot_source.split(online_bot_guard).size() - 1 < 2:
         push_error("Offline bot objectives must not override authoritative online match state")

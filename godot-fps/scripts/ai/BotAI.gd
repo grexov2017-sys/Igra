@@ -57,6 +57,8 @@ func _physics_process(delta: float) -> void:
         return
     patrol_clock -= delta
     fire_clock -= delta
+    if _process_extraction_objective(delta):
+        return
     if _process_demolition_objective(delta):
         return
     if _process_capture_objective(delta):
@@ -184,9 +186,69 @@ func _patrol() -> void:
     patrol_clock = rng.randf_range(3.0, 6.0)
 
 func _choose_cover_or_flank() -> void:
-    var offset = Vector3(rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-9.0, 9.0))
-    agent.target_position = global_position + offset
+    if not is_instance_valid(target):
+        _patrol()
+        return
+    var space := get_world_3d().direct_space_state
+    var best_cover := Vector3.ZERO
+    var best_score := INF
+    var away := global_position - target.global_position
+    away.y = 0.0
+    away = away.normalized()
+    for index in range(12):
+        var angle := TAU * float(index) / 12.0
+        var candidate := global_position + Vector3(cos(angle), 0.0, sin(angle)) * 5.5
+        var query := PhysicsRayQueryParameters3D.create(
+            target.global_position + Vector3.UP * 1.25,
+            candidate + Vector3.UP * 1.3
+        )
+        query.exclude = [self, target]
+        var obstruction := space.intersect_ray(query)
+        if obstruction.is_empty():
+            continue
+        var score := candidate.distance_to(global_position) + candidate.distance_to(target.global_position) * 0.08
+        if score < best_score:
+            best_score = score
+            best_cover = candidate
+    if best_score < INF:
+        agent.target_position = best_cover
+    else:
+        var side := -1.0 if rng.randf() < 0.5 else 1.0
+        var flank := away.rotated(Vector3.UP, deg_to_rad(rng.randf_range(45.0, 90.0)) * side)
+        agent.target_position = target.global_position + flank * 8.0
     patrol_clock = rng.randf_range(2.0, 3.5)
+
+func _process_extraction_objective(delta: float) -> bool:
+    var manager := get_node_or_null("/root/BlackTide/GameManager")
+    if not is_instance_valid(manager) or str(manager.get("mode")) != "shlyuz_extraction" or bool(manager.get("match_resolved")):
+        return false
+    var network := get_node_or_null("/root/BlackTide/MultiplayerMatchManager")
+    if is_instance_valid(network) and bool(network.get("connected")) and bool(network.get("joined")) and not str(network.get("match_uuid")).is_empty():
+        return false
+    var nearest_loot: Node3D
+    var nearest_distance := INF
+    for loot in get_tree().get_nodes_in_group("extraction_loot"):
+        if loot is Node3D and is_instance_valid(loot):
+            var distance := global_position.distance_to(loot.global_position)
+            if distance < nearest_distance:
+                nearest_distance = distance
+                nearest_loot = loot
+    var destination: Vector3 = manager.get("extraction_zone_position")
+    if is_instance_valid(nearest_loot) and nearest_distance > 1.8:
+        destination = nearest_loot.global_position
+    agent.target_position = destination
+    var next := agent.get_next_path_position()
+    var direction := global_position.direction_to(next) if not agent.is_navigation_finished() else global_position.direction_to(destination)
+    direction.y = 0.0
+    velocity.x = direction.x * 3.0
+    velocity.z = direction.z * 3.0
+    if is_instance_valid(target) and global_position.distance_to(target.global_position) < 14.0 and fire_clock <= 0.0:
+        look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+        _shoot()
+    if not is_on_floor():
+        velocity.y -= 18.0 * delta
+    move_and_slide()
+    return true
 
 func set_knife_mode(enabled: bool) -> void:
     if enabled:
@@ -233,6 +295,8 @@ func _shoot() -> void:
 func apply_damage(amount: float) -> void:
     if not alive:
         return
+    if is_instance_valid(target):
+        _choose_cover_or_flank()
     var split: Dictionary = CombatMath.split_armor_damage(amount,armor_durability)
     armor_durability = float(split["armor_remaining"])
     health -= float(split["health_damage"])

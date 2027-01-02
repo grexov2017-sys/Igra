@@ -440,6 +440,7 @@ func _on_loot_inventory_changed(player_id: String, inventory: Dictionary) -> voi
     if player_id != "local_player":
         return
     var items: Array = inventory.get("items", [])
+    extraction_loot_label.text = "ДОБЫЧА / %d ПРЕДМЕТОВ / %d CR" % [items.size(), int(inventory.get("credits",0))]
     message.text = "ДОБЫЧА ПОДОБРАНА +%d CR / ПРЕДМЕТОВ: %d" % [int(inventory.get("credits",0)), items.size()]
     var audio := get_node_or_null("/root/BlackTide/AudioManager")
     if is_instance_valid(audio): audio.call("play_ui_tone", 620.0, 0.11)

@@ -121,7 +121,7 @@ func _build_player_identity() -> void:
     row.add_child(details)
     profile_rank_label = Label.new()
     profile_rank_label.text = "RECRUIT  /  УРОВЕНЬ 01"
-    profile_rank_label.add_theme_font_size_override("font_size", 13)
+    profile_rank_label.add_theme_font_size_override("font_size", 15)
     profile_rank_label.add_theme_color_override("font_color", WHITE)
     details.add_child(profile_rank_label)
     profile_xp_bar = ProgressBar.new()
@@ -131,7 +131,7 @@ func _build_player_identity() -> void:
     details.add_child(profile_xp_bar)
     profile_xp_label = Label.new()
     profile_xp_label.text = "0 / 100 XP  •  ПРОФИЛЬ ОПЕРАТОРА"
-    profile_xp_label.add_theme_font_size_override("font_size", 9)
+    profile_xp_label.add_theme_font_size_override("font_size", 12)
     profile_xp_label.add_theme_color_override("font_color", MUTED)
     details.add_child(profile_xp_label)
     var profile_button := _button("ПРОФИЛЬ", "PROFILE", false)
@@ -588,14 +588,14 @@ func _build_ui() -> void:
 
     var subtitle := Label.new()
     subtitle.text = "SPECIAL OPERATIONS  /  SEASON 01"
-    subtitle.add_theme_font_size_override("font_size", 12)
+    subtitle.add_theme_font_size_override("font_size", 14)
     subtitle.add_theme_color_override("font_color", CYAN)
     top_brand.add_child(subtitle)
 
     network_status_label = Label.new()
     network_status_label.name = "NetworkStatus"
     network_status_label.text = "OFFLINE  /  ЛОКАЛЬНЫЙ БОЙ С БОТАМИ"
-    network_status_label.add_theme_font_size_override("font_size", 11)
+    network_status_label.add_theme_font_size_override("font_size", 13)
     network_status_label.add_theme_color_override("font_color", AMBER)
     top_brand.add_child(network_status_label)
 
@@ -746,7 +746,7 @@ func _build_ui() -> void:
     rotate_hint.anchor_right = 0.70
     rotate_hint.anchor_bottom = 0.89
     rotate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    rotate_hint.add_theme_font_size_override("font_size", 10)
+    rotate_hint.add_theme_font_size_override("font_size", 12)
     rotate_hint.add_theme_color_override("font_color", MUTED)
     rotate_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(rotate_hint)
@@ -800,7 +800,7 @@ func _build_right_loadout() -> void:
     for item in ["ОСКОЛОЧНАЯ","ДЫМОВАЯ","МЕД-СТИМ"]:
         var utility := _button(item, "UTILITY", false)
         utility.custom_minimum_size = Vector2(0, 42)
-        utility.add_theme_font_size_override("font_size", 10)
+        utility.add_theme_font_size_override("font_size", 11)
         utility_row.add_child(utility)
 
 func _rarity_stars(rarity: String) -> String:
@@ -1058,7 +1058,7 @@ func _cycle_button(parent: Container, caption: String, kind: String) -> void:
     button.add_theme_constant_override("icon_max_width", 28)
     button.custom_minimum_size = Vector2(0, 34)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.add_theme_font_size_override("font_size", 9)
+    button.add_theme_font_size_override("font_size", 11)
     var style := StyleBoxFlat.new()
     style.bg_color = Color("#132d3d")
     style.border_color = Color("#275d6b")

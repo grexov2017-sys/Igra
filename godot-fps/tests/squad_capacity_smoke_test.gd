@@ -6,7 +6,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
-    var manager: Node = MatchManagerScript.new()
+    var manager = MatchManagerScript.new()
     root.add_child(manager)
 
     manager.snapshot = {"blue": [], "red": [], "phase": "waiting"}
@@ -16,20 +16,21 @@ func _run() -> void:
         return
 
     manager.snapshot["blue"] = [{"player_id":"b1"},{"player_id":"b2"},{"player_id":"b3"}]
-    manager.snapshot["red"] = [{"player_id":"r1"}]
+    var red_members: Array = [{"player_id":"r1"}]
+    manager.snapshot["red"] = red_members
     if manager.team_slots("blue") != 2 or manager.team_slots("red") != 4:
         push_error("Squad capacity must track each team's occupied slots independently")
         quit(1)
         return
 
     for index in range(5):
-        (manager.snapshot["red"] as Array).append({"player_id":"r"+str(index+2)})
+        red_members.append({"player_id":"r"+str(index+2)})
     if manager.team_slots("red") != 0:
         push_error("A full five-player team must not advertise free squad slots")
         quit(1)
         return
 
-    (manager.snapshot["red"] as Array).append({"player_id":"overflow"})
+    red_members.append({"player_id":"overflow"})
     if manager.team_slots("red") != 0:
         push_error("An over-capacity snapshot must clamp free squad slots to zero")
         quit(1)

@@ -102,6 +102,40 @@ func _run() -> void:
         push_error("Primary lobby controls are incomplete")
         quit(1)
         return
+    if lobby.find_child("LoadoutSlot_rifle", true, false) == null or lobby.find_child("LoadoutSlot_pistol", true, false) == null or lobby.find_child("LoadoutSlot_grenade", true, false) == null or lobby.find_child("LoadoutSlot_blade", true, false) == null:
+        push_error("Loadout hub must expose all four primary equipment slots")
+        quit(1)
+        return
+    if lobby.find_child("RightLoadoutPanel", true, false) == null:
+        push_error("Loadout hub is missing its right-side gear and utility column")
+        quit(1)
+        return
+    var mode_screen := lobby.find_child("BattleModeSelection", true, false) as Control
+    if mode_screen == null or lobby.mode_cards.size() != 8 or lobby.map_cards.size() != 21 or mode_screen.visible:
+        push_error("Battle mode selector must contain eight modes and all 21 maps, and start hidden")
+        quit(1)
+        return
+    battle_button.pressed.emit()
+    await process_frame
+    if not mode_screen.visible:
+        push_error("Play button did not open the exclusive battle mode selector")
+        quit(1)
+        return
+    var mode_back := mode_screen.find_child("BACK", true, false) as Button
+    if mode_back != null:
+        mode_back.pressed.emit()
+    else:
+        var back_buttons := mode_screen.find_children("*", "Button", true, false)
+        if back_buttons.is_empty():
+            push_error("Battle mode selector has no return control")
+            quit(1)
+            return
+        (back_buttons[0] as Button).pressed.emit()
+    await process_frame
+    if mode_screen.visible:
+        push_error("Back control did not close the battle mode selector")
+        quit(1)
+        return
     if operator_card.get_child_count() == 0 or lobby.find_child("BottomNavigation", true, false) != null:
         push_error("Edge-aligned compact navigation is missing or legacy bottom navigation remains")
         quit(1)

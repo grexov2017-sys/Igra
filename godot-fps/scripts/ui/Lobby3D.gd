@@ -789,8 +789,15 @@ func _select_kit(index: int) -> void:
     if index < 0 or index > 2:
         return
     var state := get_node_or_null("/root/BlackTideGameState")
-    if state != null:
-        state.set_meta("active_loadout_slot", index)
+    if state != null and state.has_method("select_loadout"):
+        if not bool(state.call("select_loadout", index)):
+            return
+        var saved: Dictionary = state.get("equipped_loadout")
+        weapon_index = _find_catalog_index(weapons, str(saved.get("weapon","BT-AR01")))
+        mask_index = _find_catalog_index(masks, str(saved.get("mask","mask_default")))
+        glove_index = _find_catalog_index(gloves, str(saved.get("glove","glove_01")))
+        outfit_index = _find_catalog_index(outfits, str(saved.get("outfit","tactical_default")))
+        vest_index = _find_catalog_index(vests, str(saved.get("vest","vest_01")))
     _refresh_loadout()
 
 func _build_mode_selection_screen() -> void:

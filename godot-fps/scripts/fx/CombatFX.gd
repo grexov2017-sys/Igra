@@ -21,8 +21,7 @@ func _ready() -> void:
 func spawn_impact(position: Vector3, normal: Vector3 = Vector3.UP, surface: String = "concrete") -> void:
     var effect := _particle_burst(12 if surface == "metal" else 8, 0.42, 0.8 if surface == "metal" else 0.42, _spark_material if surface == "metal" else _impact_material)
     effect.name = "Impact_" + surface
-    effect.global_position = position
-    effect.look_at(position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD)
+    _set_effect_surface_transform(effect, position, normal)
     effect.process_material = _particle_material(1.2, 4.0 if surface == "metal" else 1.8)
     _schedule_free(effect, 1.4)
     _spawn_impact_mark(position, normal, surface)
@@ -164,6 +163,23 @@ func _play_impact_sound(surface: String) -> void:
     playback.push_buffer(samples)
     get_tree().create_timer(0.24).timeout.connect(player.queue_free)
 
+
+func _set_effect_surface_transform(node: Node3D, world_position: Vector3, world_normal: Vector3) -> void:
+    var normal := world_normal.normalized()
+    if normal.length_squared() < 0.0001:
+        normal = Vector3.UP
+    var up := Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD
+    if is_inside_tree():
+        node.global_position = world_position
+        var local_normal := global_basis.inverse() * normal
+        var local_up := global_basis.inverse() * up
+        node.basis = Basis.looking_at(local_normal, local_up)
+    else:
+        # Keep construction safe for off-tree preview/test instances; local
+        # transforms are valid before the parent enters the SceneTree.
+        node.position = world_position
+        node.basis = Basis.looking_at(normal, up)
+
 func _spawn_impact_mark(at: Vector3, normal: Vector3, surface: String) -> void:
     var mark := MeshInstance3D.new()
     mark.name = "PersistentBulletMark"
@@ -176,8 +192,7 @@ func _spawn_impact_mark(at: Vector3, normal: Vector3, surface: String) -> void:
     material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mark.material_override = material
     add_child(mark)
-    mark.global_position = at + normal.normalized()*0.012
-    mark.look_at(mark.global_position + normal, Vector3.UP if absf(normal.dot(Vector3.UP)) < 0.94 else Vector3.FORWARD)
+    _set_effect_surface_transform(mark, at + normal.normalized() * 0.012, normal)
     _impact_marks.append(mark)
     var decal_budget := clampf(float(get_meta("decal_budget", 1.0)), 0.2, 1.0)
     var active_limit := maxi(12, int(round(float(_max_impact_marks) * decal_budget)))

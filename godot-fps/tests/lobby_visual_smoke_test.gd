@@ -21,8 +21,20 @@ func _run() -> void:
         push_error("Lobby viewport is missing")
         quit(1)
         return
-    if lobby.find_child("HangarRearWall",true,false) == null or lobby.find_child("HangarBayGlass_01",true,false) == null or lobby.find_child("CeilingPractical_01",true,false) == null:
-        push_error("Cinematic lobby is missing the layered operations hangar backdrop and practical lights")
+    var authored_hangar_nodes := [
+        "HangarRearWall", "HangarGateLintel", "HangarSlidingDoor_1",
+        "ExteriorFjordWater", "PortCraneTower_02", "LandingLaneMark_1_04",
+        "SupplyCrate_1_2_1", "BLACK_TIDE_ReconDroneCore",
+        "OperationsDisplayGlass_01", "HangarSuspendedLight_02"
+    ]
+    for node_name in authored_hangar_nodes:
+        if lobby.find_child(node_name, true, false) == null:
+            push_error("Authored BLACK TIDE hangar is missing connected scene element: " + node_name)
+            quit(1)
+            return
+    var hangar_stage := lobby.find_child("BLACK_TIDE_Operator_Stage", true, false) as Node3D
+    if hangar_stage == null or hangar_stage.get_child_count() < 100:
+        push_error("BLACK TIDE hangar set dressing did not instantiate its full authored scene")
         quit(1)
         return
     if viewport.get_camera_3d() == null:

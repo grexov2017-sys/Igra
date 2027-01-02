@@ -44,6 +44,7 @@ func _run() -> void:
 
     var key_light := lobby.find_child("KeyLight", true, false) as SpotLight3D
     var rim_light := lobby.find_child("RimLight", true, false) as SpotLight3D
+    var warm_rim_light := lobby.find_child("WarmRimLight", true, false) as SpotLight3D
     var face_key := lobby.find_child("FaceKeyLight", true, false) as OmniLight3D
     var world_environment := viewport.get_node_or_null("LobbyWorldEnvironment") as WorldEnvironment
     if world_environment == null or world_environment.environment == null:
@@ -57,6 +58,10 @@ func _run() -> void:
         return
     if rim_light == null or rim_light.light_energy <= 0.0:
         push_error("Lobby cyan rim light is missing or disabled")
+        quit(1)
+        return
+    if warm_rim_light == null or warm_rim_light.light_energy <= 0.0 or warm_rim_light.light_color.r <= warm_rim_light.light_color.b:
+        push_error("Lobby operator is missing its warm amber silhouette rim light")
         quit(1)
         return
     if face_key == null or face_key.light_energy <= 0.0:

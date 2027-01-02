@@ -652,6 +652,16 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE OFFLINE BOT MATCH TESTS PASSED" "$RUNNER_TEMP/godot-offline-bot-test.log"
+      - name: Run 5v5 squad capacity regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot-fps --script res://tests/squad_capacity_smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-squad-capacity-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index|Node not found" "$RUNNER_TEMP/godot-squad-capacity-test.log"; then
+            echo "BLACK TIDE squad capacity test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE 5V5 SQUAD CAPACITY TESTS PASSED" "$RUNNER_TEMP/godot-squad-capacity-test.log"
       - name: Run all BLACK TIDE game mode rule regression tests
         shell: bash
         run: |
@@ -820,6 +830,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
+          name: black-tide-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy browser test site
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: black-tide-pages-${{ github.run_id }}-${{ github.run_attempt }}

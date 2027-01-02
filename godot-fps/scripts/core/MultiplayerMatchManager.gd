@@ -407,8 +407,12 @@ func publish_killstreak(streak_id: String) -> void:
     publish("killstreak", {"id": streak_id})
 
 func team_slots(team: String) -> int:
-    var members: Array = snapshot.get(team, [])
-    return max(0, MAX_TEAM_SIZE - members.size())
+    if team not in ["blue", "red"]:
+        return 0
+    var members_value: Variant = snapshot.get(team, [])
+    if not members_value is Array:
+        return 0
+    return maxi(0, MAX_TEAM_SIZE - (members_value as Array).size())
 
 func close_room() -> void:
     if connected or socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:

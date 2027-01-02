@@ -55,7 +55,7 @@ func _test_team_deathmatch() -> bool:
     if manager.team_a != 50 or not manager.match_resolved:
         push_error("TDM did not resolve at the score limit")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_free_for_all() -> bool:
@@ -69,14 +69,17 @@ func _test_free_for_all() -> bool:
     if manager._winner_from_individual_scores({"player_a": 4, "player_b": 4}) != "draw":
         push_error("FFA tied score did not produce a draw")
         return false
-    var resolved_winner := ""
-    manager.match_finished.connect(func(winner: String, _rounds_a: int, _rounds_b: int): resolved_winner = winner)
+    var resolved_winners: Array[String] = []
+    manager.match_finished.connect(func(winner: String, _rounds_a: int, _rounds_b: int): resolved_winners.append(winner))
     for index in range(29):
         manager.record_player_elimination("player_a", "blue")
-    if not manager.match_resolved or resolved_winner != "player_a":
+    if int(manager.player_scores.get("player_a", 0)) != 30:
+        push_error("FFA personal score did not reach exactly 30 eliminations")
+        return false
+    if not manager.match_resolved or resolved_winners.size() != 1 or resolved_winners[0] != "player_a":
         push_error("FFA did not resolve with the leading player at 30 personal eliminations")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_arms_race() -> bool:
@@ -94,7 +97,7 @@ func _test_arms_race() -> bool:
     if not manager.match_resolved:
         push_error("Arms Race did not finish with the final melee elimination")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_sniper_duel() -> bool:
@@ -108,7 +111,7 @@ func _test_sniper_duel() -> bool:
     if not manager.match_resolved or manager.team_a != 25:
         push_error("Sniper Duel did not resolve at 25 valid eliminations")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_capture() -> bool:
@@ -128,7 +131,7 @@ func _test_capture() -> bool:
     if manager.team_b != 1:
         push_error("Capture did not award score after red secured the objective")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_hardcore_and_training() -> bool:
@@ -136,13 +139,13 @@ func _test_hardcore_and_training() -> bool:
     if not is_equal_approx(hardcore.get_damage_multiplier(), 1.65):
         push_error("Hardcore damage multiplier is incorrect")
         return false
-    hardcore.queue_free()
+    hardcore.free()
     var training := _new_match("training")
     training.record_player_elimination("target", "blue", "rifle")
     if training.match_resolved or training.team_a != 0:
         push_error("Training target elimination affected match score")
         return false
-    training.queue_free()
+    training.free()
     return true
 
 func _test_knife_fight_rules() -> bool:
@@ -153,17 +156,17 @@ func _test_knife_fight_rules() -> bool:
     if not is_equal_approx(manager.get_movement_multiplier(), 1.12):
         push_error("Knife Fight speed multiplier is not +12 percent")
         return false
-    var respawns := 0
-    manager.instant_respawn_requested.connect(func(_id): respawns += 1)
+    var respawn_requests: Array[String] = []
+    manager.instant_respawn_requested.connect(func(player_id: String): respawn_requests.append(player_id))
     manager.record_player_elimination("fighter", "blue", "rifle")
     if manager.team_a != 0:
         push_error("Knife Fight accepted a firearm elimination")
         return false
     manager.record_player_elimination("fighter", "blue", "blade")
-    if manager.team_a != 1 or respawns != 1:
+    if manager.team_a != 1 or respawn_requests.size() != 1 or respawn_requests[0] != "fighter":
         push_error("Knife Fight did not score a melee elimination and request instant respawn")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_shlyuz_extraction_inventory() -> bool:
@@ -177,7 +180,7 @@ func _test_shlyuz_extraction_inventory() -> bool:
     if int(dropped.credits) != 175 or int(manager.get_extraction_inventory("local_player").credits) != 0:
         push_error("Player death did not clear carried extraction loot")
         return false
-    manager.queue_free()
+    manager.free()
     return true
 
 func _test_demolition_action_state() -> bool:
@@ -198,5 +201,5 @@ func _test_demolition_action_state() -> bool:
     if manager.bomb_state != "round_over" or manager.rounds_a != 1:
         push_error("Demolition defuse action did not win the round")
         return false
-    manager.queue_free()
+    manager.free()
     return true

@@ -122,7 +122,21 @@ func _run() -> void:
         _check(int(weapon_categories.get(category,0))>0,"Every supported weapon category must contain catalog entries")
     _check(Mastery.TABS.size()==5,"Mastery must expose five skill branches")
     _check(Mastery.TABS["АТАКА"].size()==8,"Each mastery branch must contain eight perks")
-    _check(Match.MODES.size()==8,"Eight battle modes must be selectable")
+    var lobby_modes_source := FileAccess.get_file_as_string("res://scripts/ui/Lobby3D.gd")
+    var mode_picker_start := lobby_modes_source.find("func _build_mode_selection_screen")
+    var mode_list_start := lobby_modes_source.find("var modes := [", mode_picker_start)
+    var mode_list_end := lobby_modes_source.find("\n    ]", mode_list_start)
+    var mode_list_source := lobby_modes_source.substr(mode_list_start, mode_list_end - mode_list_start)
+    var expected_battle_modes := ["team_deathmatch","capture","free_for_all","knife_fight","arms_race","sniper_duel","demolition","shlyuz_extraction"]
+    var selectable_mode_count := 0
+    for mode_id in expected_battle_modes:
+        var mode_entry: String = '["' + str(mode_id) + '"'
+        if mode_list_source.contains(mode_entry):
+            selectable_mode_count += 1
+        else:
+            _check(false, "Battle mode is missing from the lobby selector: " + mode_id)
+    _check(selectable_mode_count == 8, "Lobby must expose exactly eight selectable battle modes")
+    _check(Match.MODES.size() == 10 and Match.MODES.has("hardcore") and Match.MODES.has("training"), "Engine must retain the eight battle modes plus hardcore and training rule modes")
     _check(TrainingRange.TARGET_POSITIONS.size() >= 6 and is_equal_approx(TrainingRange.DRILL_DURATION,60.0),"Training range must provide a one-minute drill with six target lanes")
     var manifest_sql := FileAccess.get_file_as_string("res://supabase/migrations/20261231081407_black_tide_canonical_map_destructible_manifest.sql")
     _check(manifest_sql.contains("black_tide_map_destructible_manifest") and manifest_sql.contains("unknown_map_destructible"),"Server must reject destructibles absent from the canonical map manifest")
@@ -153,8 +167,7 @@ func _run() -> void:
     _check(training_target.alive and training_target.visible and is_equal_approx(training_target.health,100.0),"Training targets must reset for repeated practice")
     training_target.free()
     var mode_rules := Match.new()
-    mode_rules.clock = Timer.new()
-    mode_rules.add_child(mode_rules.clock)
+    root.add_child(mode_rules)
     mode_rules.mode = "free_for_all"
     mode_rules.record_player_elimination("alpha", "blue")
     mode_rules.record_player_elimination("bravo", "red")

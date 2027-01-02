@@ -1,5 +1,6 @@
 extends CanvasLayer
 class_name BlackTideHUD
+signal replay_requested
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
 const InspectorScript = preload("res://scripts/weapons/WeaponInspector3D.gd")
@@ -690,8 +691,7 @@ func _show_post_match_summary(winner: String, extraction_success: bool) -> void:
 
 func _replay_match() -> void:
     if is_instance_valid(post_match_panel): post_match_panel.queue_free()
-    manager.start_match(manager.mode, manager.map)
-    set_combat_hud_visible(true)
+    replay_requested.emit())
 
 func _return_to_hangar() -> void:
     if is_instance_valid(post_match_panel): post_match_panel.queue_free()

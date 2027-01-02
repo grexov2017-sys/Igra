@@ -557,6 +557,8 @@ func _open_arsenal() -> void:
     inspector.visible = opening
     weapon_picker.visible = false
     if opening:
+        inspector.set("selected_category", "primary")
+        inspector.call("_refresh_carousel")
         var selected_index := clampi(weapon_picker.selected, 0, maxi(0, weapon_picker.item_count - 1))
         inspector.show_weapon(str(weapon_picker.get_item_metadata(selected_index)))
 

@@ -65,9 +65,25 @@ func _run_checks() -> void:
 	var operator = _track_node(RigBuilder.build_operator(2))
 	root.add_child(operator)
 	var skeleton := operator.find_child("OperatorSkeleton", true, false) as Skeleton3D
-	var skinned_mesh := operator.find_child("DeformingOperatorMesh", true, false) as MeshInstance3D
-	var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0) if skinned_mesh and skinned_mesh.mesh else []
-	if skeleton == null or skeleton.get_bone_count() < 18 or skinned_mesh == null or mesh_arrays.is_empty() or mesh_arrays[Mesh.ARRAY_BONES].is_empty() or mesh_arrays[Mesh.ARRAY_WEIGHTS].is_empty():
+	var skinned_mesh_names := ["OperatorFabricMesh", "OperatorArmorMesh", "OperatorAnatomyMesh"]
+	var weighted_mesh_count := 0
+	var skin_bind_count := 0
+	for mesh_name in skinned_mesh_names:
+		var skinned_mesh := operator.find_child(mesh_name, true, false) as MeshInstance3D
+		if skinned_mesh == null or not skinned_mesh.mesh is ArrayMesh or skinned_mesh.skin == null:
+			continue
+		var mesh_arrays: Array = skinned_mesh.mesh.surface_get_arrays(0)
+		if mesh_arrays.is_empty():
+			continue
+		var bones: PackedInt32Array = mesh_arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = mesh_arrays[Mesh.ARRAY_WEIGHTS]
+		if bones.is_empty() or weights.is_empty() or bones.size() != weights.size():
+			continue
+		if skinned_mesh.skeleton != NodePath("../OperatorSkeleton"):
+			continue
+		weighted_mesh_count += 1
+		skin_bind_count = maxi(skin_bind_count, skinned_mesh.skin.get_bind_count())
+	if skeleton == null or skeleton.get_bone_count() < 18 or weighted_mesh_count != skinned_mesh_names.size() or skin_bind_count < skeleton.get_bone_count() or not bool(operator.get_meta("skinned_mesh", false)):
 		push_error("Operator weighted skin mesh / skeleton data is incomplete")
 		_test_failed = true
 		return

@@ -70,6 +70,7 @@ var mode_cards: Array[Button] = []
 var map_cards: Array[Button] = []
 var selected_mode_label: Label
 var selected_map_label: Label
+var selected_map_intel_label: Label
 
 func _ready() -> void:
     layer = 80
@@ -754,6 +755,9 @@ func _build_ui() -> void:
 
 
 func _build_right_loadout() -> void:
+    var legacy_brief := find_child("MissionIntelCard", true, false) as Control
+    if legacy_brief != null:
+        legacy_brief.visible = false
     var panel := PanelContainer.new()
     panel.name = "RightLoadoutPanel"
     panel.anchor_left = 0.72
@@ -905,6 +909,14 @@ func _build_mode_selection_screen() -> void:
     var map_row := HBoxContainer.new()
     map_row.add_theme_constant_override("separation", 8)
     map_scroll.add_child(map_row)
+    selected_map_intel_label = Label.new()
+    selected_map_intel_label.name = "SelectedMapIntel"
+    selected_map_intel_label.custom_minimum_size.y = 42
+    selected_map_intel_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    selected_map_intel_label.add_theme_font_size_override("font_size", 13)
+    selected_map_intel_label.add_theme_color_override("font_color", MUTED)
+    root.add_child(selected_map_intel_label)
+    _refresh_selected_map_intel()
     for map_info in MapCatalog.all_maps():
         var map_button := _button("▧  " + str(map_info.name), "MAP_CARD", str(map_info.id) == selected_map_id)
         map_button.custom_minimum_size = Vector2(190, 86)
@@ -940,8 +952,15 @@ func _select_battle_mode(mode_id: String, title: String) -> void:
 func _select_battle_map(map_id: String, title: String) -> void:
     selected_map_id = map_id
     selected_map_label.text = "ЛОКАЦИЯ: " + title.to_upper()
+    _refresh_selected_map_intel()
     _refresh_mission_intel()
     _refresh_map_preview()
+
+func _refresh_selected_map_intel() -> void:
+    if not is_instance_valid(selected_map_intel_label):
+        return
+    var intel: Dictionary = MapCatalog.get_intel(selected_map_id)
+    selected_map_intel_label.text = "ОБСТАНОВКА: %s  •  МАРШРУТЫ: %s  •  РИСК: %s" % [str(intel.get("brief","")),str(intel.get("lanes","")),str(intel.get("risk",""))]
 
 func _start_selected_battle() -> void:
     mode_screen.visible = false

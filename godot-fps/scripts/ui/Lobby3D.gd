@@ -235,6 +235,7 @@ func _build_mission_intel() -> void:
     mode_picker.select(0)
     mode_picker.item_selected.connect(func(index: int):
         selected_mode = str(mode_picker.get_item_metadata(index))
+        _play_tactical_ui_audio()
     )
     _style_option(mode_picker)
     content.add_child(mode_picker)
@@ -1069,6 +1070,7 @@ func _cycle_button(parent: Container, caption: String, kind: String) -> void:
     style.set_corner_radius_all(5)
     button.add_theme_stylebox_override("normal", style)
     button.add_theme_color_override("font_color", MUTED)
+    button.pressed.connect(_play_tactical_ui_audio)
     button.pressed.connect(func(): _cycle_loadout(kind))
     parent.add_child(button)
 

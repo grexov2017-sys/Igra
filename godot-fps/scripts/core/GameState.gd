@@ -11,11 +11,11 @@ var xp := 0
 var battle_pass_level := 1
 var inventory: Dictionary = {"weapons":["BT-AR01"],"masks":[],"gloves":[],"skins":[],"cases":[]}
 var equipped_weapon_id := "BT-AR01"
-var equipped_loadout: Dictionary = {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"}
+var equipped_loadout: Dictionary = {"weapon":"BT-AR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL01","specialization":"assault","helmet":"mask_default","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01","consumables":"stim_pack","grenades":2,"stimulants":1}
 var loadout_presets: Array[Dictionary] = [
-    {"weapon":"BT-AR01","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01"},
-    {"weapon":"BT-SMG01","mask":"mask_default","glove":"glove_02","outfit":"tactical_default","vest":"vest_02"},
-    {"weapon":"BT-SR01","mask":"mask_default","glove":"glove_03","outfit":"tactical_default","vest":"vest_03"}
+    {"weapon":"BT-AR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL01","specialization":"assault","helmet":"mask_default","mask":"mask_default","glove":"glove_01","outfit":"tactical_default","vest":"vest_01","consumables":"stim_pack","grenades":2,"stimulants":1},
+    {"weapon":"BT-SMG01","secondary":"BT-PT01","throwable":"M18 White","knife":"BT-BL01","specialization":"recon","helmet":"mask_default","mask":"mask_default","glove":"glove_02","outfit":"tactical_default","vest":"vest_02","consumables":"adrenaline","grenades":1,"stimulants":2},
+    {"weapon":"BT-SR01","secondary":"BT-PT01","throwable":"M67-T","knife":"BT-BL02","specialization":"marksman","helmet":"mask_default","mask":"mask_default","glove":"glove_03","outfit":"tactical_default","vest":"vest_03","consumables":"medkit","grenades":1,"stimulants":1}
 ]
 var active_loadout_index := 0
 var contracts: Dictionary = {"wins":0,"kills":0,"matches":0}
@@ -60,10 +60,15 @@ func add_match_rewards(_base_credits: int, base_xp: int, _credit_mult: float, xp
     progression_changed.emit()
     save_profile()
 func set_equipped_loadout(loadout: Dictionary) -> void:
-    for slot in ["weapon","mask","glove","outfit","vest"]:
-        var item_id := str(loadout.get(slot,"")).strip_edges()
-        if not item_id.is_empty():
-            equipped_loadout[slot] = item_id
+    for slot in ["weapon","secondary","throwable","knife","specialization","helmet","mask","glove","outfit","vest","consumables","grenades","stimulants"]:
+        if not loadout.has(slot):
+            continue
+        if slot in ["grenades", "stimulants"]:
+            equipped_loadout[slot] = maxi(0, int(loadout[slot]))
+        else:
+            var item_id := str(loadout[slot]).strip_edges()
+            if not item_id.is_empty():
+                equipped_loadout[slot] = item_id
     equipped_weapon_id = str(equipped_loadout.get("weapon",equipped_weapon_id))
     if active_loadout_index >= 0 and active_loadout_index < loadout_presets.size():
         loadout_presets[active_loadout_index] = equipped_loadout.duplicate(true)
@@ -76,11 +81,28 @@ func select_loadout(index: int) -> bool:
     if active_loadout_index >= 0 and active_loadout_index < loadout_presets.size():
         loadout_presets[active_loadout_index] = equipped_loadout.duplicate(true)
     active_loadout_index = index
-    equipped_loadout = loadout_presets[index].duplicate(true)
+    equipped_loadout = _normalized_loadout(loadout_presets[index])
     equipped_weapon_id = str(equipped_loadout.get("weapon","BT-AR01"))
     save_profile()
     inventory_changed.emit()
     return true
+
+
+func get_loadout_preset(index: int) -> Dictionary:
+    if index < 0 or index >= loadout_presets.size():
+        return {}
+    return _normalized_loadout(loadout_presets[index])
+
+func _normalized_loadout(source: Dictionary) -> Dictionary:
+    var result := {
+        "weapon":"BT-AR01", "secondary":"BT-PT01", "throwable":"M67-T",
+        "knife":"BT-BL01", "specialization":"assault", "helmet":"mask_default",
+        "mask":"mask_default", "glove":"glove_01", "outfit":"tactical_default",
+        "vest":"vest_01", "consumables":"stim_pack", "grenades":2, "stimulants":1
+    }
+    for key in source.keys():
+        result[key] = source[key]
+    return result
 
 func set_equipped_item(slot: String, item_id: String) -> void:
     if slot.is_empty() or item_id.is_empty():
@@ -130,7 +152,9 @@ func load_profile() -> void:
         loadout_presets.clear()
         for preset in saved_presets:
             if preset is Dictionary:
-                loadout_presets.append(preset.duplicate(true))
+                loadout_presets.append(_normalized_loadout(preset))
+    equipped_loadout = _normalized_loadout(equipped_loadout)
+    equipped_weapon_id = str(equipped_loadout.get("weapon", equipped_weapon_id))
 
 func configure_cloud_session(url: String, publishable_key: String, access_token: String, user_id: String) -> void:
     cloud_url = url.trim_suffix("/")

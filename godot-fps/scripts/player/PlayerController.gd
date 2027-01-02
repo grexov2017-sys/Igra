@@ -194,8 +194,15 @@ func reload() -> void:
 func jump() -> void:
     if is_on_floor(): velocity.y=6
 func toggle_ads() -> void:
-    ads=not ads
-    create_tween().tween_property(camera,"fov",48 if ads else 78,0.16)
+    ads = not ads
+    if is_instance_valid(weapon) and weapon.has_method("set_aiming"):
+        weapon.call("set_aiming", ads)
+    elif is_instance_valid(camera):
+        var configured_fov := 78.0
+        var settings := ConfigFile.new()
+        if settings.load("user://settings.cfg") == OK:
+            configured_fov = float(settings.get_value("media", "fov", 78.0))
+        create_tween().tween_property(camera, "fov", configured_fov * 0.62 if ads else configured_fov, 0.16)
 func toggle_crouch() -> void:
     crouched=not crouched
     head.position.y=1.12 if crouched else 1.58

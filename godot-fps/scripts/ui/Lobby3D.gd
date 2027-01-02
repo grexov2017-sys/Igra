@@ -970,7 +970,11 @@ func _start_selected_battle() -> void:
     mode_screen.visible = false
     var flow := MatchFlowScreens.new()
     flow.name = "BLACK_TIDE_MatchFlow"
-    flow.round_ready.connect(func(): section_selected.emit("battle"))
+    flow.round_ready.connect(func(loadout: Dictionary):
+        var game_state := get_node_or_null("/root/BlackTideGameState")
+        if is_instance_valid(game_state):
+            game_state.call("set_equipped_loadout", loadout)
+        section_selected.emit("battle"))
     flow.cancelled.connect(func(): mode_screen.visible = true)
     add_child(flow)
     var weapon_name := "BT-01"
@@ -1240,6 +1244,7 @@ func _refresh_loadout() -> void:
         state.call("set_equipped_loadout",{
             "weapon":str(weapon.get("id","BT-AR01")),
             "mask":str(mask.get("id","mask_default")),
+            "helmet":str(mask.get("id","mask_default")),
             "glove":str(glove.get("id","glove_01")),
             "outfit":outfit_id,
             "vest":str(vests[vest_index].get("id","vest_01")) if not vests.is_empty() else "vest_01"

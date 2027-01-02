@@ -271,7 +271,15 @@ func _apply_settings() -> void:
         var idx := AudioServer.get_bus_index(pair[0])
         if idx >= 0: AudioServer.set_bus_volume_db(idx,float(pair[1]))
     if is_instance_valid(player):
-        player.camera.fov = float(config.get_value("media","fov",78))
+        var configured_fov := float(config.get_value("media", "fov", 78))
+        player.camera.fov = configured_fov
+        if is_instance_valid(player.weapon):
+            player.weapon.set("base_camera_fov", configured_fov)
+            if player.ads and player.weapon.has_method("set_aiming"):
+                player.weapon.call("set_aiming", true)
+    var hud := get_tree().root.find_child("BattleHUD", true, false)
+    if is_instance_valid(hud) and hud.has_method("apply_crosshair_settings"):
+        hud.call("apply_crosshair_settings")
 
 func _apply_light_profile(node: Node, quality: String) -> void:
     if node is DirectionalLight3D:
@@ -305,25 +313,112 @@ func _apply_viewport_profile(node: Node, quality: String, scale: float) -> void:
         _apply_viewport_profile(child, quality, scale)
 
 func _open_hud_editor() -> void:
-    var popup := AcceptDialog.new()
-    popup.title = "РАСКЛАДКА HUD"
-    popup.dialog_text = "Редактор раскладки подключён как отдельная панель. Перетащите боевые элементы после включения режима редактирования."
-    add_child(popup)
-    popup.popup_centered()
+    var hud := get_tree().root.find_child("BattleHUD", true, false) as BlackTideHUD
+    if not is_instance_valid(hud):
+        _notice("Боевой HUD появится после входа в матч.")
+        return
+    var window := Window.new()
+    window.title = "РАСКЛАДКА HUD / BLACK TIDE"
+    window.size = Vector2i(460, 190)
+    window.min_size = Vector2i(400, 160)
+    window.transient = true
+    window.exclusive = true
+    var content := VBoxContainer.new()
+    content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    content.add_theme_constant_override("separation", 12)
+    content.add_theme_constant_override("margin_left", 16)
+    content.add_theme_constant_override("margin_right", 16)
+    content.add_theme_constant_override("margin_top", 16)
+    content.add_theme_constant_override("margin_bottom", 16)
+    window.add_child(content)
+    var help := Label.new()
+    help.text = "Перетаскивайте подсвеченные элементы HUD пальцем или мышью. Позиции сохраняются автоматически."
+    help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    content.add_child(help)
+    var done := Button.new()
+    done.text = "ГОТОВО / СОХРАНИТЬ"
+    done.custom_minimum_size.y = 46
+    content.add_child(done)
+    done.pressed.connect(func():
+        hud.set_hud_layout_edit_mode(false)
+        window.queue_free())
+    window.close_requested.connect(func():
+        hud.set_hud_layout_edit_mode(false)
+        window.queue_free())
+    add_child(window)
+    window.popup_centered()
+    hud.set_hud_layout_edit_mode(true)
 
 func _open_crosshair_editor() -> void:
-    var popup := ConfirmationDialog.new()
-    popup.title = "ПРИЦЕЛ"
-    popup.dialog_text = "Цвет, размер и толщина прицела сохраняются в user://settings.cfg."
-    add_child(popup)
-    popup.confirmed.connect(func():
-        config.set_value("crosshair","color","#35d9ff")
-        config.set_value("crosshair","size",12)
-        config.set_value("crosshair","thickness",2)
-        config.set_value("crosshair","dot",true)
-        config.set_value("crosshair","dynamic",true)
-        _save())
-    popup.popup_centered()
+    var window := Window.new()
+    window.title = "НАСТРОЙКА ПРИЦЕЛА"
+    window.size = Vector2i(480, 360)
+    window.min_size = Vector2i(420, 320)
+    window.transient = true
+    var content := VBoxContainer.new()
+    content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    content.add_theme_constant_override("separation", 10)
+    content.add_theme_constant_override("margin_left", 16)
+    content.add_theme_constant_override("margin_right", 16)
+    content.add_theme_constant_override("margin_top", 16)
+    content.add_theme_constant_override("margin_bottom", 16)
+    window.add_child(content)
+    var colors := OptionButton.new()
+    colors.add_item("Голубой", 0)
+    colors.add_item("Янтарный", 1)
+    colors.add_item("Белый", 2)
+    colors.add_item("Красный", 3)
+    var saved_color := str(config.get_value("crosshair", "color", "#35d9ff"))
+    var color_values := ["#35d9ff", "#f3a544", "#edf5f7", "#ff5364"]
+    colors.select(maxi(0, color_values.find(saved_color)))
+    content.add_child(_labeled_control("ЦВЕТ", colors))
+    var size_slider := HSlider.new()
+    size_slider.min_value = 4
+    size_slider.max_value = 40
+    size_slider.step = 1
+    size_slider.value = float(config.get_value("crosshair", "size", 12))
+    content.add_child(_labeled_control("РАЗМЕР", size_slider))
+    var thickness_slider := HSlider.new()
+    thickness_slider.min_value = 1
+    thickness_slider.max_value = 8
+    thickness_slider.step = 1
+    thickness_slider.value = float(config.get_value("crosshair", "thickness", 2))
+    content.add_child(_labeled_control("ТОЛЩИНА", thickness_slider))
+    var dot := CheckBox.new()
+    dot.text = "Центральная точка"
+    dot.button_pressed = bool(config.get_value("crosshair", "dot", true))
+    content.add_child(dot)
+    var dynamic := CheckBox.new()
+    dynamic.text = "Динамический прицел"
+    dynamic.button_pressed = bool(config.get_value("crosshair", "dynamic", true))
+    content.add_child(dynamic)
+    var save := Button.new()
+    save.text = "ПРИМЕНИТЬ"
+    save.custom_minimum_size.y = 44
+    content.add_child(save)
+    save.pressed.connect(func():
+        config.set_value("crosshair", "color", color_values[colors.selected])
+        config.set_value("crosshair", "size", int(size_slider.value))
+        config.set_value("crosshair", "thickness", int(thickness_slider.value))
+        config.set_value("crosshair", "dot", dot.button_pressed)
+        config.set_value("crosshair", "dynamic", dynamic.button_pressed)
+        _save()
+        var hud := get_tree().root.find_child("BattleHUD", true, false)
+        if is_instance_valid(hud) and hud.has_method("apply_crosshair_settings"):
+            hud.call("apply_crosshair_settings")
+        window.queue_free())
+    add_child(window)
+    window.popup_centered()
+
+func _labeled_control(caption: String, control: Control) -> HBoxContainer:
+    var row := HBoxContainer.new()
+    var label := Label.new()
+    label.text = caption
+    label.custom_minimum_size.x = 100
+    row.add_child(label)
+    control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(control)
+    return row
 
 func _nickname_dialog() -> void:
     var dialog := AcceptDialog.new()

@@ -2,7 +2,7 @@ extends CanvasLayer
 class_name BlackTideMatchFlowScreens
 
 signal cancelled
-signal round_ready
+signal round_ready(loadout: Dictionary)
 
 const BG := Color("#07131d")
 const PANEL := Color(0.025, 0.075, 0.105, 0.94)
@@ -11,6 +11,12 @@ const AMBER := Color("#f3a544")
 const WHITE := Color("#edf5f7")
 const MUTED := Color("#9bb0bd")
 const WeaponBuilder = preload("res://scripts/weapons/ArtisticWeaponBuilder.gd")
+const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const GearCatalog = preload("res://scripts/equipment/GearCatalog.gd")
+const ArmorCatalog = preload("res://scripts/equipment/ArmorCatalog.gd")
+const OutfitCatalog = preload("res://scripts/equipment/OutfitCatalog.gd")
+const TacticalArenaBuilder = preload("res://scripts/world/TacticalArenaBuilder.gd")
+const LevelBuilder = preload("res://scripts/world/LevelBuilder.gd")
 
 var phase := "idle"
 var elapsed := 0.0
@@ -23,16 +29,28 @@ var search_label: Label
 var countdown_label: Label
 var search_root: Control
 var prep_root: Control
+var world_root: Control
 var viewport: SubViewport
 var camera: Camera3D
 var map_stage := false
 var kit_buttons: Array[Button] = []
 var loadout_labels: Array[Label] = []
+var loadout_label_keys: Array[String] = []
+var current_loadout: Dictionary = {}
 
 func begin(map_id: String, weapon_name: String, weapon_data: Dictionary = {}) -> void:
     selected_map = map_id
     selected_weapon = weapon_name
     selected_weapon_data = weapon_data.duplicate(true)
+    selected_kit = 0
+    var game_state := get_node_or_null("/root/BlackTideGameState")
+    if is_instance_valid(game_state):
+        selected_kit = clampi(int(game_state.get("active_loadout_index")), 0, 2)
+        var initial_preset: Variant = game_state.call("get_loadout_preset", selected_kit)
+        if initial_preset is Dictionary:
+            current_loadout = initial_preset.duplicate(true)
+    else:
+        current_loadout = {"weapon": selected_weapon}
     elapsed = 0.0
     phase_elapsed = 0.0
     phase = "search"
@@ -49,9 +67,13 @@ func _process(delta: float) -> void:
     elapsed += delta
     phase_elapsed += delta
     if is_instance_valid(camera):
-        camera.position.x = sin(elapsed * 0.12) * (0.7 if phase == "search" else 2.4)
-        camera.position.y = 3.2 + sin(elapsed * 0.2) * 0.12
-        camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
+        if map_stage:
+            camera.position = Vector3(80.0 + sin(elapsed * 0.12) * 28.0, 82.0 + sin(elapsed * 0.2) * 3.0, 112.0)
+            camera.look_at(Vector3.ZERO, Vector3.UP)
+        else:
+            camera.position.x = sin(elapsed * 0.12) * 0.7
+            camera.position.y = 3.2 + sin(elapsed * 0.2) * 0.12
+            camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
     if phase == "search" and is_instance_valid(search_label):
         search_label.text = "ПОИСК МАТЧА  %02d:%02d" % [int(int(elapsed) / 60), int(elapsed) % 60]
         if phase_elapsed >= 5.0:
@@ -63,14 +85,22 @@ func _process(delta: float) -> void:
         if phase_elapsed >= 3.0:
             phase = "idle"
             prep_root.visible = false
-            round_ready.emit()
+            var game_state := get_node_or_null("/root/BlackTideGameState")
+            if is_instance_valid(game_state):
+                var equipped_value: Variant = game_state.get("equipped_loadout")
+                if equipped_value is Dictionary:
+                    current_loadout = equipped_value.duplicate(true)
+            round_ready.emit(current_loadout.duplicate(true))
             queue_free()
 
 func _build_world(for_map: bool) -> void:
+    if is_instance_valid(world_root):
+        world_root.queue_free()
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
+    world_root = root
     move_child(root, 0)
     var container := SubViewportContainer.new()
     container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -81,48 +111,39 @@ func _build_world(for_map: bool) -> void:
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     viewport.own_world_3d = true
     container.add_child(viewport)
-    var env_node := WorldEnvironment.new()
-    var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color("#101d27")
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color("#8da9b7")
-    env.ambient_light_energy = 0.65
-    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    env_node.environment = env
-    viewport.add_child(env_node)
+    if not for_map or selected_map == "shlyuz":
+        var env_node := WorldEnvironment.new()
+        var env := Environment.new()
+        env.background_mode = Environment.BG_COLOR
+        env.background_color = Color("#101d27")
+        env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+        env.ambient_light_color = Color("#8da9b7")
+        env.ambient_light_energy = 0.65
+        env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+        env_node.environment = env
+        viewport.add_child(env_node)
     var stage := Node3D.new()
     stage.name = "BLACK_TIDE_MatchFlowStage"
     viewport.add_child(stage)
-    _make_box(stage, "HangarFloor", Vector3(0, -0.25, 0), Vector3(34, 0.5, 24), Color("#26343b"))
-    _make_box(stage, "RearWall", Vector3(0, 4.0, -10), Vector3(34, 8, 0.5), Color("#172a36"))
-    for x in [-12.0, -8.0, 8.0, 12.0]:
-        _make_box(stage, "HangarPillar", Vector3(x, 3.0, -6.0), Vector3(0.55, 6, 0.65), Color("#40515a"))
-        _make_box(stage, "LightStrip", Vector3(x, 6.1, -5.5), Vector3(2.2, 0.08, 0.12), CYAN)
+    map_stage = for_map
     if for_map:
-        var cover_color := Color("#52616a")
-        var accent_color := CYAN
-        match selected_map:
-            "desert":
-                cover_color = Color("#8a6746")
-                accent_color = Color("#f3a544")
-            "snow":
-                cover_color = Color("#879ba7")
-            "jungle":
-                cover_color = Color("#385b43")
-            "night_dock":
-                cover_color = Color("#283c58")
-            "bunker":
-                cover_color = Color("#38434a")
-            "old_town", "monastery", "citadel":
-                cover_color = Color("#6a6255")
-        for index in range(8):
-            var x := float(index % 4) * 4.0 - 6.0
-            var z := -float(index / 4) * 5.0
-            _make_box(stage, "MapCover_%d" % index, Vector3(x, 0.8, z), Vector3(2.2, 1.6, 1.2), cover_color)
-        _make_box(stage, "MapTower", Vector3(0, 2.0, -7.0), Vector3(5, 4, 2), cover_color)
-        _make_box(stage, "MapRouteMarker", Vector3(0, 0.035, 2.0), Vector3(10, 0.05, 0.12), accent_color)
+        var map_builder: Node3D
+        if selected_map == "shlyuz":
+            var shlyuz_preview := LevelBuilder.new()
+            shlyuz_preview.build("shlyuz")
+            map_builder = shlyuz_preview
+        else:
+            var arena_preview := TacticalArenaBuilder.new()
+            arena_preview.build(selected_map)
+            map_builder = arena_preview
+        map_builder.name = "SelectedMapPanorama"
+        stage.add_child(map_builder)
     else:
+        _make_box(stage, "HangarFloor", Vector3(0, -0.25, 0), Vector3(34, 0.5, 24), Color("#26343b"))
+        _make_box(stage, "RearWall", Vector3(0, 4.0, -10), Vector3(34, 8, 0.5), Color("#172a36"))
+        for x in [-12.0, -8.0, 8.0, 12.0]:
+            _make_box(stage, "HangarPillar", Vector3(x, 3.0, -6.0), Vector3(0.55, 6, 0.65), Color("#40515a"))
+            _make_box(stage, "LightStrip", Vector3(x, 6.1, -5.5), Vector3(2.2, 0.08, 0.12), CYAN)
         _make_box(stage, "CaseBase", Vector3(0, 0.45, 0), Vector3(5.4, 0.9, 3.1), Color("#101b22"))
         _make_box(stage, "CaseLid", Vector3(0, 1.35, -1.35), Vector3(5.4, 1.8, 0.3), Color("#253e49"))
         _make_box(stage, "CaseInnerGlow", Vector3(0, 0.95, 0), Vector3(4.5, 0.06, 2.3), Color("#1c6570"))
@@ -148,10 +169,10 @@ func _build_world(for_map: bool) -> void:
     fill.omni_range = 16.0
     stage.add_child(fill)
     camera = Camera3D.new()
-    camera.position = Vector3(0, 3.2, 12 if not for_map else 16)
+    camera.position = Vector3(0, 3.2, 12) if not for_map else Vector3(80, 82, 112)
     camera.fov = 48
     stage.add_child(camera)
-    camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
+    camera.look_at(Vector3.ZERO if for_map else Vector3(0, 0.8, 0), Vector3.UP)
 
 func _make_box(parent: Node3D, node_name: String, pos: Vector3, dimensions: Vector3, color: Color) -> void:
     var mesh_instance := MeshInstance3D.new()
@@ -255,14 +276,15 @@ func _build_prep_screen() -> void:
     var left_col := VBoxContainer.new()
     left.add_child(left_col)
     left_col.add_child(_label("БОЕВОЙ КОМПЛЕКТ", 15, CYAN))
-    for entry in ["Основное: " + selected_weapon, "Второе: BT-9", "Лёгкое: Осколочная", "Ножи: Тактический", "Специализация: Штурм", "Голова: Шлем BT-04"]:
-        left_col.add_child(_label(entry, 12, WHITE))
+    for slot in ["weapon", "secondary", "throwable", "knife", "specialization"]:
+        _add_loadout_line(left_col, slot)
     var right := _panel(prep_root, "RightLoadoutPanel", 0.75, 0.18, 0.98, 0.78)
     var right_col := VBoxContainer.new()
     right.add_child(right_col)
     right_col.add_child(_label("ЗАЩИТА И СНАРЯЖЕНИЕ", 15, CYAN))
-    for entry in ["Бронежилет: BT-V2", "Перчатки: Grip-X", "Гранаты: 2", "Стимуляторы: 1", "Тактический слот: Дым"]:
-        right_col.add_child(_label(entry, 12, WHITE))
+    for slot in ["helmet", "vest", "glove", "consumables", "grenades", "stimulants"]:
+        _add_loadout_line(right_col, slot)
+    _refresh_loadout_panels()
     var kits := _panel(prep_root, "KitSelector", 0.02, 0.81, 0.34, 0.97)
     var kit_row := HBoxContainer.new()
     kits.add_child(kit_row)
@@ -270,7 +292,7 @@ func _build_prep_screen() -> void:
         var button := Button.new()
         button.text = "КОМПЛЕКТ %d" % (index + 1)
         button.toggle_mode = true
-        button.button_pressed = index == 0
+        button.button_pressed = index == selected_kit
         button.pressed.connect(_select_kit.bind(index))
         kit_row.add_child(button)
         kit_buttons.append(button)
@@ -300,8 +322,70 @@ func _show_preparation() -> void:
     prep_root.visible = true
     _build_world(true)
 
+func _add_loadout_line(parent: VBoxContainer, slot: String) -> void:
+    var captions := {
+        "weapon":"Основное", "secondary":"Второе", "throwable":"Лёгкое",
+        "knife":"Ножи", "specialization":"Специализация", "helmet":"Голова",
+        "vest":"Бронежилет", "glove":"Перчатки", "consumables":"Расходники",
+        "grenades":"Гранаты", "stimulants":"Стимуляторы"
+    }
+    var line := _label("", 12, WHITE)
+    line.name = "Loadout_" + slot
+    parent.add_child(line)
+    loadout_labels.append(line)
+    loadout_label_keys.append(slot)
+
+func _refresh_loadout_panels() -> void:
+    for index in range(loadout_labels.size()):
+        var slot := loadout_label_keys[index]
+        var value: Variant = current_loadout.get(slot, "")
+        var display := _resolve_loadout_name(slot, str(value))
+        if slot == "weapon" and display.is_empty():
+            display = selected_weapon
+        if slot == "grenades" or slot == "stimulants":
+            loadout_labels[index].text = "%s: %s" % ["Гранаты" if slot == "grenades" else "Стимуляторы", display]
+        else:
+            var captions := {
+                "weapon":"Основное", "secondary":"Второе", "throwable":"Лёгкое",
+                "knife":"Ножи", "specialization":"Специализация", "helmet":"Голова",
+                "vest":"Бронежилет", "glove":"Перчатки", "consumables":"Расходники"
+            }
+            loadout_labels[index].text = "%s: %s" % [str(captions.get(slot, slot)), display if not display.is_empty() else "Не выбрано"]
+
+
+func _resolve_loadout_name(slot: String, item_id: String) -> String:
+    if item_id.is_empty():
+        return "Не выбрано"
+    var catalog: Array = []
+    match slot:
+        "weapon", "secondary", "knife":
+            catalog = WeaponCatalog.all()
+        "helmet", "mask":
+            catalog = GearCatalog.masks()
+        "glove":
+            catalog = GearCatalog.gloves()
+        "vest":
+            catalog = ArmorCatalog.all()
+        "outfit":
+            catalog = OutfitCatalog.all()
+        _:
+            return item_id.replace("_", " ").to_upper()
+    for entry in catalog:
+        if str(entry.get("id", "")) == item_id:
+            return str(entry.get("name", item_id))
+    return item_id.replace("_", " ").to_upper()
+
 func _select_kit(index: int) -> void:
+    var game_state := get_node_or_null("/root/BlackTideGameState")
+    if is_instance_valid(game_state):
+        var selected: bool = bool(game_state.call("select_loadout", index))
+        if not selected:
+            return
+        var selected_preset: Variant = game_state.call("get_loadout_preset", index)
+        if selected_preset is Dictionary:
+            current_loadout = selected_preset.duplicate(true)
     selected_kit = index
+    _refresh_loadout_panels()
     for i in range(kit_buttons.size()):
         kit_buttons[i].button_pressed = i == index
 

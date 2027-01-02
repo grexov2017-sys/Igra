@@ -23,6 +23,7 @@ const Bot=preload("res://scripts/ai/BotAI.gd")
 const OSM=preload("res://scripts/world/ShlyuzLevelBuilder.gd")
 const Arena=preload("res://scripts/world/TacticalArenaBuilder.gd")
 const MapCatalog=preload("res://scripts/world/MapCatalog.gd")
+const WeaponCatalogScript=preload("res://scripts/weapons/WeaponCatalog.gd")
 const AssetLoader=preload("res://scripts/world/AssetLoader.gd")
 const Customizer=preload("res://scripts/player/CharacterCustomizer.gd")
 const Grenades=preload("res://scripts/weapons/GrenadeArsenal.gd")
@@ -486,6 +487,8 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
         meta_menu.visible = false
     match section:
         "battle":
+            lobby.call("_restore_saved_loadout_indices")
+            lobby.call("_refresh_loadout")
             hud.close_menu_panels()
             match_kills = 0
             var player := get_node_or_null("Player") as BlackTidePlayer
@@ -494,8 +497,26 @@ func _on_lobby_section(section: String, hud: BlackTideHUD, lobby: BlackTideLobby
                     player.set_equipment(str(lobby.masks[lobby.mask_index].get("id","mask_default")),str(lobby.gloves[lobby.glove_index].get("id","glove_01")),str(lobby.outfits[lobby.outfit_index].get("id","tactical_default")),str(lobby.vests[lobby.vest_index].get("id","vest_01")))
                 if player.weapon and not lobby.weapons.is_empty():
                     var selected_weapon: Dictionary = lobby.weapons[lobby.weapon_index]
-                    player.weapon.call("equip_catalog_weapon",selected_weapon)
+                    var game_state := get_node_or_null("/root/BlackTideGameState")
+                    var selected_loadout: Dictionary = {}
+                    if is_instance_valid(game_state):
+                        var selected_loadout_value: Variant = game_state.get("equipped_loadout")
+                        if selected_loadout_value is Dictionary:
+                            selected_loadout = selected_loadout_value.duplicate(true)
+                    var primary_data: Dictionary = WeaponCatalogScript.get_weapon(str(selected_loadout.get("weapon", selected_weapon.get("id", "BT-AR01"))))
+                    var secondary_data: Dictionary = WeaponCatalogScript.get_weapon(str(selected_loadout.get("secondary", "")))
+                    var knife_data: Dictionary = WeaponCatalogScript.get_weapon(str(selected_loadout.get("knife", "")))
+                    if primary_data.is_empty():
+                        primary_data = selected_weapon
+                    if player.weapon.has_method("configure_loadout"):
+                        player.weapon.call("configure_loadout", primary_data, secondary_data, knife_data)
+                    else:
+                        player.weapon.call("equip_catalog_weapon", primary_data)
                     player.weapon.call("set_equipment_glove",str(lobby.gloves[lobby.glove_index].get("id","glove_01")))
+                    player.set_meta("selected_specialization", str(selected_loadout.get("specialization", "assault")))
+                    player.set_meta("selected_consumables", str(selected_loadout.get("consumables", "stim_pack")))
+                    player.set_meta("selected_grenade_count", int(selected_loadout.get("grenades", 2)))
+                    player.set_meta("selected_stimulant_count", int(selected_loadout.get("stimulants", 1)))
                     if is_instance_valid(multiplayer_client):
                         multiplayer_client.call("publish","loadout",{"weapon_id":str(selected_weapon.get("id","BT-AR01")),"skin_id":str(selected_weapon.get("skin_id",""))})
             _load_map(lobby.selected_map_id)

@@ -1,5 +1,26 @@
 extends CanvasLayer
 class_name BlackTideHUD
+
+class BlackTideCrosshairWidget extends Control:
+    var crosshair_color := Color("#35d9ff")
+    var crosshair_size := 12.0
+    var crosshair_thickness := 2.0
+    var dot_enabled := true
+    var dynamic_enabled := true
+    var dynamic_gap_bonus := 0.0
+
+    func _draw() -> void:
+        var center := size * 0.5
+        var gap := maxf(3.0, crosshair_size * 0.48) + (dynamic_gap_bonus if dynamic_enabled else 0.0)
+        var reach := maxf(gap + 3.0, crosshair_size)
+        var line_width := maxf(1.0, crosshair_thickness)
+        draw_line(center + Vector2(-reach, 0), center + Vector2(-gap, 0), crosshair_color, line_width, true)
+        draw_line(center + Vector2(gap, 0), center + Vector2(reach, 0), crosshair_color, line_width, true)
+        draw_line(center + Vector2(0, -reach), center + Vector2(0, -gap), crosshair_color, line_width, true)
+        draw_line(center + Vector2(0, gap), center + Vector2(0, reach), crosshair_color, line_width, true)
+        if dot_enabled:
+            draw_circle(center, maxf(1.0, line_width), crosshair_color)
+
 signal replay_requested
 const ThemeHelper = preload("res://scripts/ui/ThemeHelper.gd")
 const WeaponCatalogScript = preload("res://scripts/weapons/WeaponCatalog.gd")
@@ -49,6 +70,10 @@ var match_reward_credits := 0
 var match_reward_xp := 0
 var combat_hud_active := false
 var match_stats_baseline: Dictionary = {}
+var crosshair_widget: BlackTideCrosshairWidget
+var layout_edit_mode := false
+var layout_handles: Dictionary = {}
+var layout_drag_target: Control
 func setup(p: BlackTidePlayer,m: BlackTideMatch,s: BlackTideStore,v: BlackTideVehicleManager) -> void:
     player=p
     manager=m
@@ -300,6 +325,133 @@ func _build() -> void:
     _hold_button(vehicle_controls, "РУЛЬ ◀", func(): steer = -1.0, func(): steer = 0.0)
     _hold_button(vehicle_controls, "РУЛЬ ▶", func(): steer = 1.0, func(): steer = 0.0)
     _button(vehicle_controls, "СИГНАЛ", func(): horn = true)
+    _create_crosshair_widget()
+    _apply_saved_hud_layout()
+
+
+func _create_crosshair_widget() -> void:
+    crosshair_widget = BlackTideCrosshairWidget.new()
+    crosshair_widget.name = "CrosshairWidget"
+    crosshair_widget.anchor_left = 0.5
+    crosshair_widget.anchor_right = 0.5
+    crosshair_widget.anchor_top = 0.5
+    crosshair_widget.anchor_bottom = 0.5
+    crosshair_widget.offset_left = -24.0
+    crosshair_widget.offset_right = 24.0
+    crosshair_widget.offset_top = -24.0
+    crosshair_widget.offset_bottom = 24.0
+    crosshair_widget.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(crosshair_widget)
+    apply_crosshair_settings()
+
+func apply_crosshair_settings() -> void:
+    if not is_instance_valid(crosshair_widget):
+        return
+    var config := ConfigFile.new()
+    config.load("user://settings.cfg")
+    crosshair_widget.crosshair_color = Color.from_string(str(config.get_value("crosshair", "color", "#35d9ff")), Color("#35d9ff"))
+    crosshair_widget.crosshair_size = clampf(float(config.get_value("crosshair", "size", 12)), 4.0, 40.0)
+    crosshair_widget.crosshair_thickness = clampf(float(config.get_value("crosshair", "thickness", 2)), 1.0, 8.0)
+    crosshair_widget.dot_enabled = bool(config.get_value("crosshair", "dot", true))
+    crosshair_widget.dynamic_enabled = bool(config.get_value("crosshair", "dynamic", true))
+    crosshair_widget.queue_redraw()
+
+func _apply_saved_hud_layout() -> void:
+    var config := ConfigFile.new()
+    if config.load("user://settings.cfg") != OK:
+        return
+    for node_name in ["MovementPad", "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton", "SwapWeaponButton", "GrenadeButton", "GPSButton", "OperationsButton"]:
+        var target := find_child(node_name, true, false) as Control
+        var saved: Variant = config.get_value("hud_layout", node_name, [])
+        if is_instance_valid(target) and saved is Array and saved.size() == 4:
+            target.offset_left = float(saved[0])
+            target.offset_top = float(saved[1])
+            target.offset_right = float(saved[2])
+            target.offset_bottom = float(saved[3])
+
+func set_hud_layout_edit_mode(enabled: bool) -> void:
+    layout_edit_mode = enabled
+    process_mode = Node.PROCESS_MODE_ALWAYS if enabled else Node.PROCESS_MODE_INHERIT
+    if not enabled:
+        layout_drag_target = null
+        for handle in layout_handles.values():
+            if is_instance_valid(handle):
+                (handle as Control).queue_free()
+        layout_handles.clear()
+        return
+    for node_name in ["MovementPad", "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton", "SwapWeaponButton", "GrenadeButton", "GPSButton", "OperationsButton"]:
+        var target := find_child(node_name, true, false) as Control
+        if not is_instance_valid(target) or layout_handles.has(node_name):
+            continue
+        var handle := Panel.new()
+        handle.name = "HUDLayoutHandle_" + node_name
+        handle.mouse_filter = Control.MOUSE_FILTER_STOP
+        var style := StyleBoxFlat.new()
+        style.bg_color = Color(0.08, 0.65, 0.75, 0.28)
+        style.border_color = Color("#f3a544")
+        style.set_border_width_all(2)
+        handle.add_theme_stylebox_override("panel", style)
+        var caption := Label.new()
+        caption.text = "↕ " + node_name
+        caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+        caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        caption.add_theme_color_override("font_color", Color.WHITE)
+        caption.add_theme_font_size_override("font_size", 11)
+        handle.add_child(caption)
+        add_child(handle)
+        handle.gui_input.connect(_on_layout_handle_input.bind(target))
+        layout_handles[node_name] = handle
+        _sync_layout_handle(handle, target)
+
+func _sync_layout_handle(handle: Control, target: Control) -> void:
+    handle.anchor_left = target.anchor_left
+    handle.anchor_top = target.anchor_top
+    handle.anchor_right = target.anchor_right
+    handle.anchor_bottom = target.anchor_bottom
+    handle.offset_left = target.offset_left
+    handle.offset_top = target.offset_top
+    handle.offset_right = target.offset_right
+    handle.offset_bottom = target.offset_bottom
+
+func _on_layout_handle_input(event: InputEvent, target: Control) -> void:
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            layout_drag_target = target
+        elif layout_drag_target == target:
+            layout_drag_target = null
+            _save_hud_layout()
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+        if event.pressed:
+            layout_drag_target = target
+        elif layout_drag_target == target:
+            layout_drag_target = null
+            _save_hud_layout()
+    elif event is InputEventScreenDrag and layout_drag_target == target:
+        _move_layout_target(target, event.relative)
+        var handle := layout_handles.get(target.name) as Control
+        if is_instance_valid(handle):
+            _sync_layout_handle(handle, target)
+    elif event is InputEventMouseMotion and layout_drag_target == target:
+        target.position += event.relative
+        var handle := layout_handles.get(target.name) as Control
+        if is_instance_valid(handle):
+            _sync_layout_handle(handle, target)
+
+func _move_layout_target(target: Control, delta: Vector2) -> void:
+    target.offset_left += delta.x
+    target.offset_right += delta.x
+    target.offset_top += delta.y
+    target.offset_bottom += delta.y
+
+func _save_hud_layout() -> void:
+    var config := ConfigFile.new()
+    config.load("user://settings.cfg")
+    for node_name in ["MovementPad", "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton", "SwapWeaponButton", "GrenadeButton", "GPSButton", "OperationsButton"]:
+        var target := find_child(node_name, true, false) as Control
+        if is_instance_valid(target):
+            config.set_value("hud_layout", node_name, [target.offset_left, target.offset_top, target.offset_right, target.offset_bottom])
+    config.save("user://settings.cfg")
 
 func set_combat_hud_visible(active: bool) -> void:
     combat_hud_active = active
@@ -311,7 +463,7 @@ func set_combat_hud_visible(active: bool) -> void:
         "KillFeedPanel", "KillFeed", "SpeedLabel", "ModeLeaderboard", "MovementPad",
         "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton",
         "SwapWeaponButton", "GrenadeButton", "GPSButton", "TacticalGPS", "OperationsButton",
-        "ExtractionHUD", "KnifeFightStatus"
+        "ExtractionHUD", "KnifeFightStatus", "CrosshairWidget"
     ]:
         var combat_node := find_child(node_name, true, false) as CanvasItem
         if combat_node != null:
@@ -394,6 +546,9 @@ func _notification(what: int) -> void:
         _clear_movement_directions()
 
 func _process(_delta: float) -> void:
+    if is_instance_valid(crosshair_widget) and crosshair_widget.dynamic_enabled and is_instance_valid(player):
+        crosshair_widget.dynamic_gap_bonus = clampf(Vector2(player.velocity.x, player.velocity.z).length() * 0.7 + (2.0 if fire_held else 0.0), 0.0, 9.0)
+        crosshair_widget.queue_redraw()
     if fire_held and is_instance_valid(player) and is_instance_valid(player.weapon):
         if float(player.weapon.get("cooldown")) <= 0.0 and int(player.weapon.get("ammo")) > 0 and not bool(player.weapon.get("reloading")):
             player.fire()
@@ -529,10 +684,23 @@ func _button(parent: Container, label: String, action: Callable) -> Button:
     parent.add_child(button)
     return button
 func _throw_grenade() -> void:
-    var arsenal=get_node_or_null("/root/BlackTide/GrenadeArsenal")
-    if arsenal:
-        arsenal.throw_item("M67-T",player.camera.global_position, -player.camera.global_transform.basis.z, 13.0)
-        message.text="GRENADE OUT"
+    var match_rules := get_node_or_null("/root/BlackTide/GameManager")
+    if is_instance_valid(match_rules) and not bool(match_rules.call("can_use_grenades")):
+        message.text = "GRENADES DISABLED"
+        return
+    var remaining := int(player.get_meta("selected_grenade_count", 2))
+    if remaining <= 0:
+        message.text = "NO GRENADES LEFT"
+        return
+    var arsenal := get_node_or_null("/root/BlackTide/GrenadeArsenal")
+    if is_instance_valid(arsenal):
+        var game_state := get_node_or_null("/root/BlackTideGameState")
+        var loadout: Dictionary = game_state.get("equipped_loadout") if is_instance_valid(game_state) else {}
+        var grenade_id := str(loadout.get("throwable", "M67-T"))
+        var projectile: Variant = arsenal.call("throw_item", grenade_id, player.camera.global_position, -player.camera.global_transform.basis.z, 13.0)
+        if projectile is Node3D:
+            player.set_meta("selected_grenade_count", remaining - 1)
+            message.text = "GRENADE OUT  /  %s  /  %d LEFT" % [grenade_id, remaining - 1]
 func _detonate_c4() -> void:
     var arsenal=get_node_or_null("/root/BlackTide/GrenadeArsenal")
     if arsenal:

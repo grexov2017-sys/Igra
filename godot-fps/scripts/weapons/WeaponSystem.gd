@@ -28,6 +28,10 @@ var weapon_base_damage := 26.0
 var weapon_rpm := 545.0
 var rng := RandomNumberGenerator.new()
 var equipped_attachments: Dictionary = {}
+var primary_weapon_data: Dictionary = {}
+var secondary_weapon_data: Dictionary = {}
+var knife_weapon_data: Dictionary = {}
+var active_loadout_slot := "primary"
 var selected_ammo_type: String = "standard"
 var aiming: bool = false
 var base_camera_fov: float = 75.0
@@ -244,7 +248,30 @@ func equip_catalog_weapon(data: Dictionary) -> bool:
     ammo_changed.emit(ammo,reserve)
     return true
 
+func configure_loadout(primary_data: Dictionary, secondary_data: Dictionary, knife_data: Dictionary = {}) -> bool:
+    if primary_data.is_empty():
+        return false
+    primary_weapon_data = primary_data.duplicate(true)
+    secondary_weapon_data = secondary_data.duplicate(true)
+    knife_weapon_data = knife_data.duplicate(true)
+    active_loadout_slot = "primary"
+    return equip_catalog_weapon(primary_weapon_data)
+
 func toggle_weapon() -> void:
+    if not primary_weapon_data.is_empty() and not secondary_weapon_data.is_empty():
+        var next_slot := "primary"
+        if active_loadout_slot == "primary":
+            next_slot = "secondary"
+        elif active_loadout_slot == "secondary" and not knife_weapon_data.is_empty():
+            next_slot = "knife"
+        var next_data: Dictionary = primary_weapon_data
+        if next_slot == "secondary":
+            next_data = secondary_weapon_data
+        elif next_slot == "knife":
+            next_data = knife_weapon_data
+        if equip_catalog_weapon(next_data):
+            active_loadout_slot = next_slot
+        return
     weapon_type="sniper" if weapon_type=="assault" else "assault"
     weapon_id = "BT-SR01" if weapon_type=="sniper" else "BT-AR01"
     weapon_base_damage = 88.0 if weapon_type=="sniper" else 26.0

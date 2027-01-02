@@ -6,6 +6,8 @@ const StoreScript = preload("res://scripts/store/StoreSystem.gd")
 const VehiclesScript = preload("res://scripts/vehicles/VehicleManager.gd")
 const HUDScript = preload("res://scripts/ui/BattleHUD.gd")
 const WeaponCatalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const GrenadeArsenalScript = preload("res://scripts/weapons/GrenadeArsenal.gd")
+const KillstreakScript = preload("res://scripts/core/KillstreakSystem.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -14,6 +16,13 @@ func _run() -> void:
     var game_root := Node3D.new()
     game_root.name = "BlackTide"
     root.add_child(game_root)
+    current_scene = game_root
+    var grenade_arsenal := GrenadeArsenalScript.new()
+    grenade_arsenal.name = "GrenadeArsenal"
+    game_root.add_child(grenade_arsenal)
+    var killstreak_system := KillstreakScript.new()
+    killstreak_system.name = "KillstreakSystem"
+    game_root.add_child(killstreak_system)
 
     var player := PlayerScript.new()
     player.name = "Player"
@@ -95,6 +104,28 @@ func _run() -> void:
     var original_data := WeaponCatalog.get_weapon(original_weapon_id)
     if not original_data.is_empty():
         player.weapon.call("equip_catalog_weapon",original_data)
+    var primary_data := WeaponCatalog.get_weapon("BT-AR01")
+    var secondary_data := WeaponCatalog.get_weapon("BT-PT01")
+    var knife_data := WeaponCatalog.get_weapon("BT-BL01")
+    if primary_data.is_empty() or secondary_data.is_empty() or knife_data.is_empty() or not bool(player.weapon.call("configure_loadout", primary_data, secondary_data, knife_data)):
+        push_error("Selected primary and secondary kit weapons could not be configured")
+        quit(1)
+        return
+    player.weapon.call("toggle_weapon")
+    if str(player.weapon.get("weapon_id")) != "BT-PT01" or str(player.weapon.get("active_loadout_slot")) != "secondary":
+        push_error("Mobile weapon swap did not equip the selected secondary sidearm")
+        quit(1)
+        return
+    player.weapon.call("toggle_weapon")
+    if str(player.weapon.get("weapon_id")) != "BT-BL01" or str(player.weapon.get("active_loadout_slot")) != "knife":
+        push_error("Mobile weapon swap did not equip the selected knife")
+        quit(1)
+        return
+    player.weapon.call("toggle_weapon")
+    if str(player.weapon.get("weapon_id")) != "BT-AR01" or str(player.weapon.get("active_loadout_slot")) != "primary":
+        push_error("Mobile weapon swap did not restore the selected primary weapon")
+        quit(1)
+        return
 
     for node_name in ["MatchScore", "AmmoCounter", "HealthArmor", "MovementPad", "FireButton", "AimButton", "ReloadButton", "JumpButton", "CrouchButton", "SwapWeaponButton", "GrenadeButton", "OperationsButton", "GPSButton"]:
         if hud.find_child(node_name, true, false) == null:
@@ -181,6 +212,90 @@ func _run() -> void:
         return
     player.look_delta = Vector2.ZERO
 
+    if not bool(player.weapon.call("equip_attachment_id", "optic_sniper_8x")):
+        push_error("Could not install 8x optic for ADS integration test")
+        quit(1)
+        return
+    var aim_control := hud.find_child("AimButton", true, false) as Button
+    aim_control.pressed.emit()
+    await create_timer(0.2).timeout
+    if not player.ads or absf(player.camera.fov - 12.0) > 0.1:
+        push_error("Mobile ADS did not apply the installed 8x optic zoom")
+        quit(1)
+        return
+    aim_control.pressed.emit()
+    await create_timer(0.2).timeout
+    if player.ads:
+        push_error("Mobile ADS toggle did not release zoom")
+        quit(1)
+        return
+    player.weapon.call("clear_attachment_slot", "optic")
+    var reload_control := hud.find_child("ReloadButton", true, false) as Button
+    player.weapon.set("ammo", 5)
+    reload_control.pressed.emit()
+    await process_frame
+    if not bool(player.weapon.get("reloading")):
+        push_error("Mobile reload control did not start a combat reload")
+        quit(1)
+        return
+
+    var crosshair := hud.find_child("CrosshairWidget", true, false)
+    if crosshair == null:
+        push_error("Configurable combat crosshair is missing")
+        quit(1)
+        return
+    var crosshair_config := ConfigFile.new()
+    crosshair_config.set_value("crosshair", "color", "#f3a544")
+    crosshair_config.set_value("crosshair", "size", 19)
+    crosshair_config.set_value("crosshair", "thickness", 3)
+    crosshair_config.set_value("crosshair", "dot", false)
+    crosshair_config.set_value("crosshair", "dynamic", true)
+    crosshair_config.save("user://settings.cfg")
+    hud.apply_crosshair_settings()
+    if crosshair.get("crosshair_color") != Color("#f3a544") or int(crosshair.get("crosshair_size")) != 19 or bool(crosshair.get("dot_enabled")):
+        push_error("Saved crosshair customization was not applied to combat HUD")
+        quit(1)
+        return
+
+    hud.set_hud_layout_edit_mode(true)
+    if hud.layout_handles.size() < 8:
+        push_error("HUD layout editor did not expose movable mobile controls")
+        quit(1)
+        return
+    var fire_before := fire_control.offset_left
+    var drag_start := InputEventMouseButton.new()
+    drag_start.button_index = MOUSE_BUTTON_LEFT
+    drag_start.pressed = true
+    hud._on_layout_handle_input(drag_start, fire_control)
+    var drag_move := InputEventMouseMotion.new()
+    drag_move.relative = Vector2(24.0, 12.0)
+    hud._on_layout_handle_input(drag_move, fire_control)
+    var drag_end := InputEventMouseButton.new()
+    drag_end.button_index = MOUSE_BUTTON_LEFT
+    drag_end.pressed = false
+    hud._on_layout_handle_input(drag_end, fire_control)
+    if is_equal_approx(fire_control.offset_left, fire_before):
+        push_error("HUD layout editor did not move the fire control")
+        quit(1)
+        return
+    var layout_config := ConfigFile.new()
+    if layout_config.load("user://settings.cfg") != OK or not layout_config.has_section_key("hud_layout", "FireButton"):
+        push_error("HUD editor did not persist the custom fire-button position")
+        quit(1)
+        return
+    hud.set_hud_layout_edit_mode(false)
+
+    var game_state := root.get_node_or_null("BlackTideGameState")
+    if is_instance_valid(game_state):
+        game_state.call("set_equipped_loadout", {"throwable":"M67-T"})
+    player.set_meta("selected_grenade_count", 2)
+    hud._throw_grenade()
+    if grenade_arsenal.active_projectiles.size() != 1 or int(player.get_meta("selected_grenade_count", 0)) != 1:
+        push_error("Selected kit grenade was not thrown or its inventory count was not consumed")
+        quit(1)
+        return
+    hud._detonate_c4()
+
     hud.fire_held = true
     hud._set_movement_direction("up", true)
     hud._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -198,6 +313,20 @@ func _run() -> void:
     var operations_grid := hud.operations_dialog.find_child("OperationsGrid", true, false) as GridContainer
     if operations_grid == null or operations_grid.get_child_count() < 16:
         push_error("Secondary actions are not available in the operations menu")
+        quit(1)
+        return
+    var operation_titles := PackedStringArray()
+    for operation in operations_grid.get_children():
+        if operation is Button:
+            operation_titles.append((operation as Button).text)
+    if not operation_titles.has("ДЕТОНИРОВАТЬ C4") or not operation_titles.has("БОЕВЫЕ СЕРИИ"):
+        push_error("C4 remote detonation or killstreak access is missing from mobile operations")
+        quit(1)
+        return
+    hud._open_killstreaks()
+    await process_frame
+    if not is_instance_valid(hud.operations_dialog) or hud.operations_dialog.title != "ВЫБОР 3 БОЕВЫХ СЕРИЙ":
+        push_error("Killstreak selection screen could not be opened from mobile operations")
         quit(1)
         return
 

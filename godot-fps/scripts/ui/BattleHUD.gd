@@ -862,7 +862,7 @@ func _show_post_match_summary(winner: String, extraction_success: bool) -> void:
 
 func _replay_match() -> void:
     if is_instance_valid(post_match_panel): post_match_panel.queue_free()
-    replay_requested.emit())
+    replay_requested.emit()
 
 func _return_to_hangar() -> void:
     if is_instance_valid(post_match_panel): post_match_panel.queue_free()

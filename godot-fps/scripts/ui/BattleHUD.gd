@@ -592,7 +592,8 @@ func _open_glory() -> void:
         add_child(glory_menu)
     glory_menu.open_menu()
 func _on_match_finished(winner: String, _a: int, _b: int) -> void:
-    var won := winner == "blue"
+    var extraction_success := manager.mode == "shlyuz_extraction" and winner == "blue"
+    var won := winner == "blue" or winner == "local_player"
     var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
     if progression:
         progression.record_event("wins" if won else "losses")
@@ -608,12 +609,87 @@ func _on_match_finished(winner: String, _a: int, _b: int) -> void:
         var xp_mult := float(glory.xp_multiplier()) if glory else 1.0
         var streaks := get_node_or_null("/root/BlackTide/KillstreakSystem")
         var kill_count: int = int(streaks.kills) if streaks else 0
-        var match_credits: int = Economy.credits_for_match(kill_count,0,0,won,credit_mult)
-        state.add_match_rewards(match_credits,100 if won else 35,1.0,xp_mult)
+        match_reward_credits = Economy.credits_for_match(kill_count,0,0,won,credit_mult)
+        match_reward_xp = roundi((100 if won else 35) * xp_mult)
+        state.add_match_rewards(match_reward_credits,match_reward_xp,1.0,1.0)
         if won: state.contracts["wins"] = int(state.contracts.get("wins",0))+1
         state.save_profile()
     var mastery := get_node_or_null("/root/BlackTide/MasterySystem")
     if mastery and won: mastery.add_points(1)
+    _show_post_match_summary(winner, extraction_success)
+
+func _show_post_match_summary(winner: String, extraction_success: bool) -> void:
+    if is_instance_valid(post_match_panel):
+        post_match_panel.queue_free()
+    set_combat_hud_visible(false)
+    post_match_panel = PanelContainer.new()
+    post_match_panel.name = "PostMatchSummary"
+    post_match_panel.anchor_left = 0.20
+    post_match_panel.anchor_right = 0.80
+    post_match_panel.anchor_top = 0.14
+    post_match_panel.anchor_bottom = 0.87
+    post_match_panel.z_index = 100
+    add_child(post_match_panel)
+    var body := VBoxContainer.new()
+    body.add_theme_constant_override("separation", 14)
+    post_match_panel.add_child(body)
+    var outcome := Label.new()
+    outcome.name = "PostMatchOutcome"
+    outcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    outcome.add_theme_font_size_override("font_size", 34)
+    outcome.text = "ЭВАКУАЦИЯ УСПЕШНА" if extraction_success else ("ПОБЕДА" if winner in ["blue", "local_player"] else "ПОРАЖЕНИЕ")
+    body.add_child(outcome)
+    var progression := get_node_or_null("/root/BlackTide/ProgressionSystem")
+    var stats: Dictionary = progression.get("stats") if is_instance_valid(progression) else {}
+    var kills := int(stats.get("kills", 0))
+    var deaths := int(stats.get("deaths", 0))
+    var kd := float(kills) / maxf(1.0, float(deaths))
+    var carried := manager.get_extraction_inventory("local_player")
+    var items: Array = carried.get("items", [])
+    var details := Label.new()
+    details.name = "PostMatchStats"
+    details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    details.text = "УБИЙСТВА %d   СМЕРТИ %d   K/D %.2f\nВ ГОЛОВУ %d   ВЫНЕСЕНО %d ПРЕДМ. / %d CR" % [kills,deaths,kd,int(stats.get("headshots",0)),items.size(),int(carried.get("credits",0))]
+    body.add_child(details)
+    var rewards := Label.new()
+    rewards.name = "PostMatchRewards"
+    rewards.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    rewards.text = "НАГРАДА  /  +%d CREDITS   +%d XP   •   БОЕВОЙ ПРОПУСК +%d XP" % [match_reward_credits,match_reward_xp,match_reward_xp]
+    body.add_child(rewards)
+    var progress := ProgressBar.new()
+    progress.name = "PostMatchBattlePassProgress"
+    progress.max_value = 100.0
+    var state := get_node_or_null("/root/BlackTideGameState")
+    progress.value = float(int(state.get("xp")) % 100) if is_instance_valid(state) else 0.0
+    body.add_child(progress)
+    var actions := HBoxContainer.new()
+    actions.alignment = BoxContainer.ALIGNMENT_CENTER
+    actions.add_theme_constant_override("separation", 16)
+    body.add_child(actions)
+    var replay := Button.new()
+    replay.name = "PlayAgainButton"
+    replay.text = "ИГРАТЬ СНОВА"
+    replay.custom_minimum_size = Vector2(220, 58)
+    replay.pressed.connect(_replay_match)
+    actions.add_child(replay)
+    var hangar := Button.new()
+    hangar.name = "ReturnToHangarButton"
+    hangar.text = "В АНГАР"
+    hangar.custom_minimum_size = Vector2(220, 58)
+    hangar.pressed.connect(_return_to_hangar)
+    actions.add_child(hangar)
+
+func _replay_match() -> void:
+    if is_instance_valid(post_match_panel): post_match_panel.queue_free()
+    manager.start_match(manager.mode, manager.map)
+    set_combat_hud_visible(true)
+
+func _return_to_hangar() -> void:
+    if is_instance_valid(post_match_panel): post_match_panel.queue_free()
+    visible = false
+    var lobby := get_node_or_null("/root/BlackTide/Lobby3D")
+    if is_instance_valid(lobby): lobby.visible = true
+    set_combat_hud_visible(false)
 
 func _upgrade_inspected_weapon(weapon_id: String) -> void:
     var upgrade_manager := get_node_or_null("/root/BlackTide/ItemUpgradeManager")

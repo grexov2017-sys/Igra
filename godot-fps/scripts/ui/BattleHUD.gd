@@ -753,6 +753,7 @@ func _close_arsenal() -> void:
     set_combat_hud_visible(false)
 
 func _open_gear_inspection(kind: String) -> void:
+    _play_tactical_ui_audio()
     if is_instance_valid(inspector):
         inspector.visible = false
     var lobby := get_node_or_null("/root/BlackTide/Lobby3D")
@@ -783,6 +784,7 @@ func _equip_inspected_weapon(weapon_id: String) -> void:
                 weapon_picker.select(index)
                 break
     message.text = "ЭКИПИРОВАНО: " + str(data.get("name", weapon_id))
+    _play_tactical_ui_audio()
 func _style_button(button: Button) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.025, 0.075, 0.11, 0.58)

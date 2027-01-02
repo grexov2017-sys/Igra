@@ -651,7 +651,7 @@ func _build_ui() -> void:
     operator_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.052, 0.075, 0.88), Color(0.12, 0.36, 0.45, 0.72), 10))
     add_child(operator_card)
     var card_content := VBoxContainer.new()
-    card_content.add_theme_constant_override("separation", 5)
+    card_content.add_theme_constant_override("separation", 3)
     operator_card.add_child(card_content)
     var nav_title := Label.new()
     nav_title.text = "СНАРЯЖЕНИЕ  /  ОРУЖЕЙНАЯ"
@@ -670,7 +670,7 @@ func _build_ui() -> void:
         var slot_rarity := str(slot_data.get("rarity","Обычное"))
         var slot_button := _button("▣  " + str(slot[0]) + "\n" + slot_name + "\n" + str(slot[3]) + "  " + _rarity_stars(slot_rarity), "LOADOUT_SLOT", false)
         slot_button.name = "LoadoutSlot_" + str(slot[1])
-        slot_button.custom_minimum_size = Vector2(0, 58)
+        slot_button.custom_minimum_size = Vector2(0, 46)
         slot_button.add_theme_font_size_override("font_size", 12)
         slot_button.pressed.connect(func(): section_selected.emit("arsenal"))
         card_content.add_child(slot_button)
@@ -701,19 +701,37 @@ func _build_ui() -> void:
     for kit_index in range(3):
         var kit_button := _button("КОМПЛЕКТ " + str(kit_index + 1), "KIT", kit_index == 0)
         kit_button.name = "LoadoutKit_" + str(kit_index + 1)
-        kit_button.custom_minimum_size = Vector2(0, 40)
+        kit_button.custom_minimum_size = Vector2(0, 32)
         kit_button.add_theme_font_size_override("font_size", 10)
         kit_button.pressed.connect(_select_kit.bind(kit_index))
         kit_row.add_child(kit_button)
-    var nav_row := HBoxContainer.new()
-    card_content.add_child(nav_row)
-    for entry in [["ОПЕРАТИВНИК","equipment"],["АРСЕНАЛ","arsenal"],["МАСТЕРСТВО","mastery"],["ПРОФИЛЬ","profile"]]:
+    var nav_title_bar := Label.new()
+    nav_title_bar.text = "РАЗДЕЛЫ ОПЕРАЦИОННОГО ЦЕНТРА"
+    nav_title_bar.add_theme_font_size_override("font_size", 10)
+    nav_title_bar.add_theme_color_override("font_color", CYAN)
+    card_content.add_child(nav_title_bar)
+    var nav_grid := GridContainer.new()
+    nav_grid.name = "PrimaryNavigation"
+    nav_grid.columns = 2
+    nav_grid.add_theme_constant_override("h_separation", 4)
+    nav_grid.add_theme_constant_override("v_separation", 4)
+    card_content.add_child(nav_grid)
+    var navigation_entries := [
+        ["ОПЕРАТИВНИК", "profile"],
+        ["АРСЕНАЛ", "arsenal"],
+        ["ЭКИПИРОВКА", "equipment"],
+        ["МАСТЕРСТВО", "mastery"],
+        ["ПУТЬ К СЛАВЕ", "glory"],
+        ["МАГАЗИН", "store"],
+        ["НАСТРОЙКИ", "settings"]
+    ]
+    for entry in navigation_entries:
         var tab_button := _button(str(entry[0]), "SIDE_NAV", false)
         tab_button.name = "Navigation_" + str(entry[1])
-        tab_button.custom_minimum_size = Vector2(0, 38)
+        tab_button.custom_minimum_size = Vector2(0, 29)
         tab_button.add_theme_font_size_override("font_size", 10)
         tab_button.pressed.connect(func(): section_selected.emit(str(entry[1])))
-        nav_row.add_child(tab_button)
+        nav_grid.add_child(tab_button)
 
     var battle_panel := PanelContainer.new()
     battle_panel.anchor_left = 0.72
@@ -989,11 +1007,11 @@ func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
     style.bg_color = color
     style.border_color = border
     style.set_border_width_all(1)
-    style.set_corner_radius_all(radius)
-    style.content_margin_left = 14
-    style.content_margin_right = 14
-    style.content_margin_top = 12
-    style.content_margin_bottom = 12
+    style.set_corner_radius_all(mini(radius, 4))
+    style.content_margin_left = 10
+    style.content_margin_right = 10
+    style.content_margin_top = 8
+    style.content_margin_bottom = 8
     return style
 
 func _button(caption: String, _role: String, primary: bool) -> Button:
@@ -1007,13 +1025,13 @@ func _button(caption: String, _role: String, primary: bool) -> Button:
     normal.bg_color = Color(0.055, 0.13, 0.17, 0.84) if primary else Color(0.025, 0.075, 0.11, 0.62)
     normal.border_color = Color(0.96, 0.62, 0.25, 0.96) if primary else Color(0.15, 0.72, 0.82, 0.78)
     normal.set_border_width_all(1)
-    normal.set_corner_radius_all(20)
-    normal.content_margin_left = 15
-    normal.content_margin_right = 15
-    normal.content_margin_top = 10
-    normal.content_margin_bottom = 10
+    normal.set_corner_radius_all(3)
+    normal.content_margin_left = 9
+    normal.content_margin_right = 9
+    normal.content_margin_top = 6
+    normal.content_margin_bottom = 6
     normal.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
-    normal.shadow_size = 5
+    normal.shadow_size = 2
     normal.shadow_offset = Vector2(0, 3)
     var hover := normal.duplicate() as StyleBoxFlat
     hover.bg_color = Color(0.12, 0.23, 0.27, 0.94) if primary else Color(0.04, 0.19, 0.25, 0.9)

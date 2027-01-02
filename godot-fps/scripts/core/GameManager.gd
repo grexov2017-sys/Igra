@@ -340,7 +340,8 @@ func begin_extraction_hold(player_id: String) -> bool:
     if mode != "shlyuz_extraction" or match_resolved or extraction_active:
         return false
     var inventory := get_extraction_inventory(player_id)
-    if int(inventory.credits) <= 0 and (inventory.items as Array).is_empty():
+    var carried_items: Array = inventory.get("items", [])
+    if int(inventory.get("credits", 0)) <= 0 and carried_items.is_empty():
         return false
     extraction_active = true
     extraction_hold_seconds = EXTRACTION_HOLD_SECONDS
@@ -363,8 +364,7 @@ func _tick_extraction_hold(delta: float) -> void:
         var state := get_node_or_null("/root/BlackTideGameState")
         if is_instance_valid(state):
             state.call("add_currency", "credits", int(inventory.credits) + 500)
-            state.set("xp", int(state.get("xp")) + 250)
-            state.call("save_profile")
+            state.call("add_match_rewards", 0, 100 + int(inventory.credits), 1.0, 1.0)
         extraction_carried_credits.erase("local_player")
         extraction_carried_items.erase("local_player")
         extraction_active = false

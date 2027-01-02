@@ -71,7 +71,7 @@ func _test_free_for_all() -> bool:
         return false
     for index in range(29):
         manager.record_player_elimination("player_a", "blue")
-    if not manager.match_resolved or manager.mode != "training":
+    if not manager.match_resolved or manager.mode != "free_for_all":
         push_error("FFA did not resolve at 30 personal eliminations")
         return false
     manager.queue_free()

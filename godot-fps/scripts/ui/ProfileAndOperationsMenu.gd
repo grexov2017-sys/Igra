@@ -52,11 +52,11 @@ func _build_shell() -> void:
     close.pressed.connect(func(): visible = false)
     header.add_child(close)
     var tabs := GridContainer.new()
-    tabs.columns = 3
+    tabs.columns = 4
     tabs.add_theme_constant_override("h_separation", 7)
     tabs.add_theme_constant_override("v_separation", 7)
     root.add_child(tabs)
-    for entry in [["profile","ПРОФИЛЬ"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
+    for entry in [["profile","ПРОФИЛЬ"],["stats","СТАТИСТИКА"],["rating","РЕЙТИНГ"],["contracts","КОНТРАКТЫ"],["events","СОБЫТИЯ"],["friends","ДРУЗЬЯ / КЛАНЫ"],["equipment","ЭКИПИРОВКА"],["store","БАНК / КЕЙСЫ"]]:
         var button := Button.new()
         button.text = entry[1]
         button.pressed.connect(open_page.bind(str(entry[0])))
@@ -78,6 +78,7 @@ func _refresh() -> void:
         child.queue_free()
     match active_page:
         "profile": _profile_page()
+        "stats": _profile_page()
         "rating": _rating_page()
         "contracts": _contracts_page()
         "events": _events_page()
@@ -226,9 +227,14 @@ func _profile_metric(parent: Control, heading: String, value: String, note: Stri
     style.border_color = Color("#28596b")
     style.set_border_width_all(1)
     style.set_corner_radius_all(10)
+    if heading in ["K/D", "W/L"]:
+        card.custom_minimum_size = Vector2(0, 126)
+        style.set_corner_radius_all(64)
     card.add_theme_stylebox_override("panel", style)
     parent.add_child(card)
     var content := VBoxContainer.new()
+    if heading in ["K/D", "W/L"]:
+        content.alignment = BoxContainer.ALIGNMENT_CENTER
     content.add_theme_constant_override("separation", 3)
     card.add_child(content)
     var title := Label.new()

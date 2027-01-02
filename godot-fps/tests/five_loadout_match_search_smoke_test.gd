@@ -19,7 +19,7 @@ func _run() -> void:
         push_error("Match search screen is missing its daily leaderboard card")
         quit(1)
         return
-    var contract_card := flow.search_root.find_child("DailyContractCard", true, false)
+    var contract_card: Node = flow.search_root.find_child("DailyContractCard", true, false)
     var contract_progress_found := false
     for label in contract_card.find_children("*", "Label", true, false):
         if (label as Label).text == "0 / 3":

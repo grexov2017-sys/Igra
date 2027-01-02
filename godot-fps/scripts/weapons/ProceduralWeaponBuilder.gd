@@ -1,8 +1,11 @@
 extends RefCounted
 const Detailed = preload("res://scripts/world/DetailedMeshGenerator.gd")
+const Attachments = preload("res://scripts/weapons/AttachmentBuilder.gd")
 
 static func build(weapon: Dictionary, skin_index: int = 0) -> Node3D:
     var root: Node3D = Detailed.make_weapon(weapon, skin_index)
+    if str(weapon.get("category", "assault")) != "blade":
+        Attachments.install_default_socket_metadata(root, str(weapon.get("category", "assault")), absi(hash(str(weapon.get("id", "BT")))))
     _add_default_attachments(root, weapon, skin_index)
     _add_cosmetic_slots(root, weapon, skin_index)
     return root

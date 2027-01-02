@@ -7,6 +7,8 @@ const OPTICS := ["open_reflex", "tube_red_dot", "holographic", "prism_2x", "tact
 const MUZZLES := ["suppressor_wrap", "flash_hider_slots", "recoil_brake", "booster", "monolithic_suppressor", "crown_flash_hider"]
 const RAILS := ["vertical_grip", "angled_stop", "laser_module", "tactical_light", "anpeq_module", "bipod"]
 const MAGAZINES := ["steel_standard", "polymer_window", "coupled_pair", "extended_45_60", "double_drum"]
+const STOCKS := ["fixed_stock", "adjustable_stock", "precision_stock", "folding_stock"]
+const AMMO_TYPES := ["standard", "hollow_point", "armor_piercing", "subsonic"]
 
 static func install_default_socket_metadata(root: Node3D, category: String, seed: int) -> void:
     var sockets := {
@@ -14,7 +16,8 @@ static func install_default_socket_metadata(root: Node3D, category: String, seed
         "muzzle": Transform3D(Basis.IDENTITY, Vector3(0, 0.02, -0.92)),
         "underbarrel": Transform3D(Basis.IDENTITY, Vector3(0, -0.13, -0.43)),
         "magazine": Transform3D(Basis.IDENTITY, Vector3(0, -0.23, -0.02)),
-        "stock": Transform3D(Basis.IDENTITY, Vector3(0, -0.01, 0.38))
+        "stock": Transform3D(Basis.IDENTITY, Vector3(0, -0.01, 0.38)),
+        "ammo": Transform3D(Basis.IDENTITY, Vector3(0.19, -0.12, -0.04))
     }
     root.set_meta("attachment_socket_transforms", sockets)
     for socket_key in sockets:
@@ -27,7 +30,9 @@ static func install_default_socket_metadata(root: Node3D, category: String, seed
         "optics": OPTICS.duplicate(),
         "muzzles": MUZZLES.duplicate(),
         "underbarrel": RAILS.duplicate(),
-        "magazines": MAGAZINES.duplicate()
+        "magazines": MAGAZINES.duplicate(),
+        "stocks": STOCKS.duplicate(),
+        "ammo": AMMO_TYPES.duplicate()
     })
     root.set_meta("attachment_fit_profile", "%s_%02d" % [category, seed % 12])
 
@@ -90,6 +95,23 @@ static func build_attachment(kind: String, model_index: int = 0) -> Node3D:
                 var window := _box(Vector3(0.014, 0.16, 0.12), lens)
                 window.position = Vector3(0.071, -0.1, 0)
                 root.add_child(window)
+        "stock":
+            var stock_body := _box(Vector3(0.17, 0.16, 0.42 + float(index % 3) * 0.08), polymer)
+            stock_body.position.z = 0.12
+            root.add_child(stock_body)
+            var buttpad := _box(Vector3(0.19, 0.22, 0.045), steel)
+            buttpad.position.z = 0.34 + float(index % 3) * 0.04
+            root.add_child(buttpad)
+            var cheek_riser := _box(Vector3(0.14, 0.045, 0.2), polymer)
+            cheek_riser.position = Vector3(0, 0.1, 0.12)
+            root.add_child(cheek_riser)
+        "ammo":
+            var casing := _cylinder(Vector3.ZERO, 0.024, 0.13, steel)
+            casing.rotation.x = PI * 0.5
+            root.add_child(casing)
+            var tip := _cylinder(Vector3(0, 0, -0.075), 0.012 if model_index == 2 else 0.02, 0.035, lens if model_index == 2 else polymer)
+            tip.rotation.x = PI * 0.5
+            root.add_child(tip)
         _:
             var rail := _box(Vector3(0.12, 0.035, 0.2), steel)
             root.add_child(rail)
@@ -182,7 +204,7 @@ static func _add_variant_detail(root: Node3D, kind: String, model_index: int, st
                 root.add_child(drum)
 
 static func _variant_name(kind: String, index: int) -> String:
-    var names := {"optic": OPTICS, "muzzle": MUZZLES, "underbarrel": RAILS, "magazine": MAGAZINES}
+    var names := {"optic": OPTICS, "muzzle": MUZZLES, "underbarrel": RAILS, "magazine": MAGAZINES, "stock": STOCKS, "ammo": AMMO_TYPES}
     if names.has(kind):
         var options: Array = names[kind]
         return str(options[posmod(index, options.size())])
@@ -212,7 +234,10 @@ static func _cylinder(at: Vector3, radius: float, length: float, material: Mater
 static func mount_attachment(weapon: Node3D, kind: String, model_index: int = 0) -> Node3D:
     if not is_instance_valid(weapon):
         return null
-    var socket_name := "Socket_" + ("Optic" if kind == "optic" else "Muzzle" if kind == "muzzle" else "Underbarrel" if kind == "underbarrel" else "Magazine")
+    var socket_names := {"optic":"Socket_Optic","muzzle":"Socket_Muzzle","underbarrel":"Socket_Underbarrel","magazine":"Socket_Magazine","stock":"Socket_Stock","ammo":"Socket_Ammo"}
+    var socket_name := str(socket_names.get(kind, ""))
+    if socket_name.is_empty():
+        return null
     var socket := weapon.get_node_or_null(socket_name) as Node3D
     if socket == null:
         return null

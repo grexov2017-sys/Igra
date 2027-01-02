@@ -69,11 +69,11 @@ func _process(delta: float) -> void:
     if is_instance_valid(camera):
         if map_stage:
             camera.position = Vector3(80.0 + sin(elapsed * 0.12) * 28.0, 82.0 + sin(elapsed * 0.2) * 3.0, 112.0)
-            camera.look_at(Vector3.ZERO, Vector3.UP)
+            _orient_camera(Vector3.ZERO)
         else:
             camera.position.x = sin(elapsed * 0.12) * 0.7
             camera.position.y = 3.2 + sin(elapsed * 0.2) * 0.12
-            camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
+            _orient_camera(Vector3(0, 0.8, 0))
     if phase == "search" and is_instance_valid(search_label):
         search_label.text = "ПОИСК МАТЧА  %02d:%02d" % [int(int(elapsed) / 60), int(elapsed) % 60]
         if phase_elapsed >= 5.0:
@@ -172,7 +172,15 @@ func _build_world(for_map: bool) -> void:
     camera.position = Vector3(0, 3.2, 12) if not for_map else Vector3(80, 82, 112)
     camera.fov = 48
     stage.add_child(camera)
-    camera.look_at(Vector3.ZERO if for_map else Vector3(0, 0.8, 0), Vector3.UP)
+    _orient_camera(Vector3.ZERO if for_map else Vector3(0, 0.8, 0))
+
+func _orient_camera(target: Vector3) -> void:
+    if not is_instance_valid(camera):
+        return
+    var direction := target - camera.position
+    if direction.length_squared() <= 0.0001:
+        return
+    camera.basis = Basis.looking_at(direction.normalized(), Vector3.UP)
 
 func _make_box(parent: Node3D, node_name: String, pos: Vector3, dimensions: Vector3, color: Color) -> void:
     var mesh_instance := MeshInstance3D.new()

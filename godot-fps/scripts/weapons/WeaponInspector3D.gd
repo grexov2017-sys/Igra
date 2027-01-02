@@ -9,6 +9,7 @@ signal equip_requested(weapon_id: String)
 signal upgrade_requested(weapon_id: String)
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
 const WeaponBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const AttachmentBuilder = preload("res://scripts/weapons/AttachmentBuilder.gd")
 var selected_id := "bt_ar01"
 var yaw := PI * 0.5
 var pitch := -0.12
@@ -30,6 +31,7 @@ var attachment_info: VBoxContainer
 var attachment_slots: HBoxContainer
 var charm_model: Node3D
 var installed_attachment_ids: Dictionary = {}
+var mounted_attachment_nodes: Dictionary = {}
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
@@ -195,9 +197,9 @@ func _build() -> void:
     attachment_slots.add_theme_constant_override("separation", 7)
     add_child(attachment_slots)
     var slot_data := [
-        ["optic", "ПРИЦЕЛ"], ["muzzle", "ДУЛО"], ["magazine", "МАГАЗИН"],
-        ["ammo", "ПАТРОНЫ"], ["underbarrel", "ПРИКЛАД / РУКОЯТЬ"],
-        ["skin", "ОКРАСКА"], ["charm", "БРЕЛОК"]
+        ["optic", "ПРИЦЕЛ"], ["muzzle", "ДУШИТЕЛЬ / ДУЛО"], ["laser", "ЛЦУ"],
+        ["magazine", "МАГАЗИН"], ["ammo", "БОЕПРИПАСЫ"], ["stock", "ПРИКЛАД"],
+        ["camouflage", "КАМУФЛЯЖ"], ["charm", "БРЕЛОК"]
     ]
     for slot in slot_data:
         var slot_button := Button.new()
@@ -310,9 +312,13 @@ func show_weapon(weapon_id: String) -> void:
                 weapon_model = candidate
             elif is_instance_valid(candidate):
                 candidate.queue_free()
+    if weapon_model.get_node_or_null("Socket_Optic") == null:
+        AttachmentBuilder.install_default_socket_metadata(weapon_model, category, absi(hash(weapon_id)))
     pivot.add_child(weapon_model)
     _frame_weapon_model()
+    _apply_installed_attachments()
     pivot.rotation = Vector3(pitch, yaw, 0)
+    _focus_attachment_slot(selected_attachment_slot)
     title_label.text = str(data.get("name", weapon_id))
     stats_label.text = "УРОН %d   ТЕМП %d RPM   ТОЧНОСТЬ %d   МАГАЗИН %d" % [int(data.get("damage", 0)), int(data.get("rpm", 0)), int(data.get("accuracy", 0)), int(data.get("magazine", 0))]
     ThemeHelper.apply_rarity_card(rarity_panel, str(data.get("rarity", "Обычное")))
@@ -329,16 +335,7 @@ func _select_attachment_slot(slot: String) -> void:
     title.text = "ОБВЕСЫ / " + slot.to_upper()
     title.add_theme_font_size_override("font_size", 20)
     attachment_info.add_child(title)
-    var names := {
-        "optic": ["Без предмета", "Коллиматор 1X", "Призма 2X", "Тактический 4X", "Снайперский 8X"],
-        "muzzle": ["Без предмета", "Пламегаситель BLACK TIDE", "Глушитель «Тихий шторм»", "Дульный тормоз"],
-        "magazine": ["Без предмета", "Стандартный магазин", "Увеличенный магазин +15", "Барабанный магазин +30"],
-        "ammo": ["Стандартные", "Экспансивные", "Бронебойные", "Дозвуковые"],
-        "underbarrel": ["Без предмета", "Вертикальная рукоять", "Угловой упор", "ЛЦУ AN/PEQ"],
-        "skin": ["Без окраски", "Графит", "Арктика", "Пустыня"],
-        "charm": ["Без брелока", "Жетон BLACK TIDE", "Миниатюра «Фантом»"]
-    }
-    var choices: Array = names.get(slot, ["Без предмета"])
+    var choices: Array = _attachment_choices(slot)
     var selected_name := Label.new()
     selected_name.text = "BLACK TIDE  ·  ВЫБЕРИТЕ ПРЕДМЕТ"
     selected_name.add_theme_font_size_override("font_size", 17)
@@ -355,6 +352,7 @@ func _select_attachment_slot(slot: String) -> void:
         _focus_charm()
     else:
         _remove_charm()
+        _focus_attachment_slot(slot)
     _refresh_attachment_carousel(slot, choices)
 
 func _style_attachment_slot_button(button: Button, slot: String) -> void:
@@ -386,30 +384,120 @@ func _choose_attachment(slot: String, choice_index: int) -> void:
         if child is Button:
             var button := child as Button
             _style_attachment_slot_button(button, button.name.trim_prefix("AttachmentSlot_"))
+    for child in attachment_info.get_children():
+        child.queue_free()
+    var equipped := choice_index > 0 or slot == "ammo"
+    if slot in ["optic", "muzzle", "laser", "magazine", "ammo", "stock"]:
+        _mount_inspected_attachment(slot, choice_index)
+    elif slot == "camouflage":
+        show_weapon(selected_id)
+    elif slot == "charm":
+        _focus_charm()
     var title := Label.new()
-    if choice_index == 0:
-        title.text = "БЕЗ ПРЕДМЕТА"
-    else:
-        title.text = "УСТАНОВЛЕНО · " + slot.to_upper()
+    title.text = "УСТАНОВЛЕНО · " + slot.to_upper() if equipped else "БАЗОВАЯ КОНФИГУРАЦИЯ"
     attachment_info.add_child(title)
     var rarity := Label.new()
-    rarity.text = "РЕДКОСТЬ  ·  " + ("БАЗОВЫЙ" if choice_index == 0 else ("ЭПИЧЕСКИЙ" if choice_index >= 3 else "РЕДКИЙ"))
-    rarity.add_theme_color_override("font_color", Color(0.38, 0.9, 0.58) if choice_index > 0 else Color(0.65, 0.72, 0.78))
+    rarity.text = "РЕДКОСТЬ  ·  " + ("БАЗОВЫЙ" if not equipped else ("ЭПИЧЕСКИЙ" if choice_index >= 3 else "РЕДКИЙ"))
+    rarity.add_theme_color_override("font_color", Color(0.38, 0.9, 0.58) if equipped else Color(0.65, 0.72, 0.78))
     attachment_info.add_child(rarity)
     var delta := Label.new()
-    delta.text = "ТОЧНОСТЬ  +%d   УРОН  %s   ДИСТАНЦИЯ  +%d   RPM  +%d   ПЕРЕЗАРЯДКА  %s" % [choice_index * 2, "0" if choice_index == 0 else "-2", choice_index, 0, "−8%" if slot == "magazine" and choice_index > 0 else "0%"]
+    delta.text = "ТОЧНОСТЬ  +%d   УРОН  %s   ДИСТАНЦИЯ  +%d   RPM  +%d   ПЕРЕЗАРЯДКА  %s" % [choice_index * 2, "0" if not equipped else "-2", choice_index, 0, "−8%" if slot == "magazine" and equipped else "0%"]
     delta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    delta.add_theme_color_override("font_color", Color(0.3, 0.9, 0.52) if choice_index > 0 else Color(0.75, 0.8, 0.84))
+    delta.add_theme_color_override("font_color", Color(0.3, 0.9, 0.52) if equipped else Color(0.75, 0.8, 0.84))
     attachment_info.add_child(delta)
     var action := Button.new()
-    action.text = "ЭКИПИРОВАНО" if choice_index > 0 else "УСТАНОВИТЬ"
-    action.disabled = choice_index > 0
+    action.text = "ЭКИПИРОВАНО" if equipped else "БАЗОВОЕ"
+    action.disabled = true
     action.custom_minimum_size.y = 48
     attachment_info.add_child(action)
-    if slot == "optic":
-        camera.fov = [75.0, 60.0, 42.0, 24.0, 12.0][mini(choice_index, 4)]
-    if slot == "charm":
-        _focus_charm()
+    _refresh_attachment_carousel(slot, _attachment_choices(slot))
+    if slot != "charm":
+        _focus_attachment_slot(slot)
+
+func _attachment_choices(slot: String) -> Array:
+    var names := {
+        "optic": ["Без предмета", "Коллиматор 1X", "Призма 2X", "Тактический 4X", "Снайперский 8X"],
+        "muzzle": ["Без предмета", "Пламегаситель BLACK TIDE", "Глушитель «Тихий шторм»", "Дульный тормоз"],
+        "laser": ["Без предмета", "ЛЦУ AN/PEQ", "Тактический фонарь", "Лазерный модуль"],
+        "magazine": ["Без предмета", "Стандартный магазин", "Увеличенный магазин +15", "Барабанный магазин +30"],
+        "ammo": ["Стандартные", "Экспансивные", "Бронебойные", "Дозвуковые"],
+        "stock": ["Без предмета", "Телескопический приклад", "Складной приклад", "Прецизионный приклад"],
+        "camouflage": ["Стандартный", "Графит", "Арктика", "Пустыня"],
+        "charm": ["Без брелока", "Жетон BLACK TIDE", "Миниатюра «Фантом»"]
+    }
+    return names.get(slot, ["Без предмета"])
+
+func _attachment_socket(slot: String) -> String:
+    return {
+        "optic": "Socket_Optic",
+        "muzzle": "Socket_Muzzle",
+        "laser": "Socket_Underbarrel",
+        "magazine": "Socket_Magazine",
+        "ammo": "Socket_Ammo",
+        "stock": "Socket_Stock"
+    }.get(slot, "")
+
+func _mount_inspected_attachment(slot: String, choice_index: int) -> void:
+    if not is_instance_valid(weapon_model):
+        return
+    var socket_name := _attachment_socket(slot)
+    var socket := weapon_model.get_node_or_null(socket_name) as Node3D
+    if socket == null:
+        return
+    if slot != "ammo" and choice_index == 0:
+        for child in socket.get_children():
+            child.queue_free()
+        mounted_attachment_nodes.erase(slot)
+        return
+    var kind := "underbarrel" if slot == "laser" else slot
+    var model_index := choice_index if slot == "ammo" else choice_index - 1
+    var mounted := AttachmentBuilder.mount_attachment(weapon_model, kind, maxi(0, model_index))
+    if is_instance_valid(mounted):
+        mounted_attachment_nodes[slot] = mounted
+
+func _apply_installed_attachments() -> void:
+    for slot in ["optic", "muzzle", "laser", "magazine", "ammo", "stock"]:
+        if installed_attachment_ids.has(slot):
+            var index := int(installed_attachment_ids[slot])
+            if index > 0 or slot == "ammo":
+                _mount_inspected_attachment(slot, index)
+
+func _focus_attachment_slot(slot: String) -> void:
+    if not is_instance_valid(camera):
+        return
+    var target := Vector3.ZERO
+    var distance := 2.4
+    match slot:
+        "optic":
+            target = Vector3(0, 0.22, -0.12)
+            distance = 1.65
+        "muzzle":
+            target = Vector3(0, 0.02, -0.92)
+            distance = 1.5
+        "laser":
+            target = Vector3(0, -0.13, -0.43)
+            distance = 1.45
+        "magazine":
+            target = Vector3(0, -0.23, -0.02)
+            distance = 1.45
+        "ammo":
+            target = Vector3(0.19, -0.12, -0.04)
+            distance = 1.15
+        "stock":
+            target = Vector3(0, -0.01, 0.38)
+            distance = 1.55
+        "charm":
+            target = Vector3(0.12, 0.08, -0.1)
+            distance = 1.25
+        _:
+            target = Vector3.ZERO
+            distance = 2.6
+    var camera_target := target + Vector3(0, 0.22, distance)
+    camera.position = camera_target
+    var direction := target - camera.position
+    if direction.length_squared() > 0.0001:
+        camera.basis = Basis.looking_at(direction.normalized(), Vector3.UP)
+    camera.fov = 34.0
 
 func _focus_charm() -> void:
     if is_instance_valid(charm_model):
@@ -440,10 +528,7 @@ func _focus_charm() -> void:
     charm_model.add_child(token)
     charm_model.position = Vector3(0.12, 0.08, -0.1)
     weapon_model.add_child(charm_model)
-    var tween := create_tween()
-    tween.set_trans(Tween.TRANS_CUBIC)
-    tween.set_ease(Tween.EASE_OUT)
-    tween.tween_property(camera, "position", Vector3(0.0, 0.05, 1.25), 0.42)
+    _focus_attachment_slot("charm")
 
 func _remove_charm() -> void:
     if is_instance_valid(charm_model):

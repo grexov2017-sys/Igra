@@ -2,6 +2,8 @@ extends SceneTree
 
 const WeaponScript = preload("res://scripts/weapons/WeaponSystem.gd")
 const Catalog = preload("res://scripts/weapons/WeaponCatalog.gd")
+const ModelBuilder = preload("res://scripts/weapons/ProceduralWeaponBuilder.gd")
+const AttachmentBuilder = preload("res://scripts/weapons/AttachmentBuilder.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -20,6 +22,17 @@ func _run() -> void:
     _check(weapon.set_ammo_type("armor_piercing"), "Armor piercing ammo type rejected")
     _check(not weapon.set_ammo_type("invalid"), "Unknown ammo type should be rejected")
     weapon.free()
+    var weapon_data: Dictionary = Catalog.all()[0]
+    var model: Node3D = ModelBuilder.build(weapon_data)
+    for socket_name in ["Socket_Optic", "Socket_Muzzle", "Socket_Underbarrel", "Socket_Magazine", "Socket_Stock", "Socket_Ammo"]:
+        _check(model.get_node_or_null(socket_name) != null, "Missing 3D attachment socket: " + socket_name)
+    var optic := AttachmentBuilder.mount_attachment(model, "optic", 2)
+    _check(is_instance_valid(optic), "3D optic model did not mount")
+    var stock := AttachmentBuilder.mount_attachment(model, "stock", 1)
+    _check(is_instance_valid(stock), "3D stock model did not mount")
+    var ammo := AttachmentBuilder.mount_attachment(model, "ammo", 2)
+    _check(is_instance_valid(ammo), "3D ammunition model did not mount")
+    model.free()
     print("BLACK TIDE WEAPON ATTACHMENT REGRESSION TESTS PASSED")
     quit(0)
 

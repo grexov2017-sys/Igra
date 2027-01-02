@@ -535,6 +535,26 @@ jobs:
             exit 1
           fi
           grep -q "BLACK TIDE BATTLE PASS AND SEASON CHALLENGE UI TESTS PASSED" "$RUNNER_TEMP/godot-battle-pass-test.log"
+      - name: Run weapon attachment combat regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/weapon_attachment_regression_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-weapon-attachments.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index" "$RUNNER_TEMP/godot-weapon-attachments.log"; then
+            echo "BLACK TIDE weapon attachment regression test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE WEAPON ATTACHMENT REGRESSION TESTS PASSED" "$RUNNER_TEMP/godot-weapon-attachments.log"
+      - name: Run grenade smoke and remote C4 regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path godot-fps --script res://tests/grenade_smoke_c4_regression_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-grenade-c4.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid get index" "$RUNNER_TEMP/godot-grenade-c4.log"; then
+            echo "BLACK TIDE grenade and C4 regression test reported errors"
+            exit 1
+          fi
+          grep -q "BLACK TIDE GRENADE / SMOKE / C4 REGRESSION TESTS PASSED" "$RUNNER_TEMP/godot-grenade-c4.log"
       - name: Run offline bot match regression tests
         shell: bash
         run: |

@@ -29,6 +29,7 @@ var selected_attachment_slot := "optic"
 var attachment_info: VBoxContainer
 var attachment_slots: HBoxContainer
 var charm_model: Node3D
+var installed_attachment_ids: Dictionary = {}
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build()
@@ -202,10 +203,12 @@ func _build() -> void:
         var slot_button := Button.new()
         slot_button.name = "AttachmentSlot_" + str(slot[0])
         slot_button.text = str(slot[1])
-        slot_button.custom_minimum_size = Vector2(112, 54)
+        slot_button.custom_minimum_size = Vector2(70, 70)
+        slot_button.add_theme_font_size_override("font_size", 11)
         slot_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         slot_button.pressed.connect(_select_attachment_slot.bind(str(slot[0])))
         attachment_slots.add_child(slot_button)
+        _style_attachment_slot_button(slot_button, str(slot[0]))
     var detail_panel := PanelContainer.new()
     detail_panel.anchor_left = 0.735
     detail_panel.anchor_top = 0.225
@@ -336,24 +339,73 @@ func _select_attachment_slot(slot: String) -> void:
         "charm": ["Без брелока", "Жетон BLACK TIDE", "Миниатюра «Фантом»"]
     }
     var choices: Array = names.get(slot, ["Без предмета"])
+    var selected_name := Label.new()
+    selected_name.text = "BLACK TIDE  ·  ВЫБЕРИТЕ ПРЕДМЕТ"
+    selected_name.add_theme_font_size_override("font_size", 17)
+    attachment_info.add_child(selected_name)
     for choice_index in range(choices.size()):
         var choice_button := Button.new()
         choice_button.text = str(choices[choice_index])
-        choice_button.custom_minimum_size.y = 42
+        choice_button.custom_minimum_size = Vector2(180, 46)
+        choice_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         choice_button.pressed.connect(_choose_attachment.bind(slot, choice_index))
+        choice_button.text += "  ·  " + ("АКТИВНО" if int(installed_attachment_ids.get(slot, 0)) == choice_index and choice_index > 0 else ("БЕЗ ПРЕДМЕТА" if choice_index == 0 else "УСТАНОВИТЬ"))
         attachment_info.add_child(choice_button)
     if slot == "charm":
         _focus_charm()
     else:
         _remove_charm()
+    _refresh_attachment_carousel(slot, choices)
+
+func _style_attachment_slot_button(button: Button, slot: String) -> void:
+    var active: bool = int(installed_attachment_ids.get(slot, 0)) > 0
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.035, 0.075, 0.095, 0.96)
+    style.border_color = Color(0.18, 0.92, 0.48, 1.0) if active else Color(0.18, 0.32, 0.42, 0.9)
+    style.set_border_width_all(3 if active else 1)
+    style.set_corner_radius_all(8)
+    button.add_theme_stylebox_override("normal", style)
+    button.add_theme_stylebox_override("hover", style)
+
+func _refresh_attachment_carousel(slot: String, choices: Array) -> void:
+    if not is_instance_valid(carousel_row):
+        return
+    for child in carousel_row.get_children():
+        child.queue_free()
+    for i in range(choices.size()):
+        var card := Button.new()
+        var active: bool = int(installed_attachment_ids.get(slot, 0)) == i and i > 0
+        card.text = str(choices[i]) + "\n" + ("АКТИВНО" if active else ("БЕЗ ПРЕДМЕТА" if i == 0 else "%d CR" % (250 + i * 175)))
+        card.custom_minimum_size = Vector2(210, 58)
+        card.pressed.connect(_choose_attachment.bind(slot, i))
+        carousel_row.add_child(card)
 
 func _choose_attachment(slot: String, choice_index: int) -> void:
+    installed_attachment_ids[slot] = choice_index
+    for child in attachment_slots.get_children():
+        if child is Button:
+            var button := child as Button
+            _style_attachment_slot_button(button, button.name.trim_prefix("AttachmentSlot_"))
     var title := Label.new()
     if choice_index == 0:
         title.text = "БЕЗ ПРЕДМЕТА"
     else:
         title.text = "УСТАНОВЛЕНО · " + slot.to_upper()
     attachment_info.add_child(title)
+    var rarity := Label.new()
+    rarity.text = "РЕДКОСТЬ  ·  " + ("БАЗОВЫЙ" if choice_index == 0 else ("ЭПИЧЕСКИЙ" if choice_index >= 3 else "РЕДКИЙ"))
+    rarity.add_theme_color_override("font_color", Color(0.38, 0.9, 0.58) if choice_index > 0 else Color(0.65, 0.72, 0.78))
+    attachment_info.add_child(rarity)
+    var delta := Label.new()
+    delta.text = "ТОЧНОСТЬ  +%d   УРОН  %s   ДИСТАНЦИЯ  +%d   RPM  +%d   ПЕРЕЗАРЯДКА  %s" % [choice_index * 2, "0" if choice_index == 0 else "-2", choice_index, 0, "−8%" if slot == "magazine" and choice_index > 0 else "0%"]
+    delta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    delta.add_theme_color_override("font_color", Color(0.3, 0.9, 0.52) if choice_index > 0 else Color(0.75, 0.8, 0.84))
+    attachment_info.add_child(delta)
+    var action := Button.new()
+    action.text = "ЭКИПИРОВАНО" if choice_index > 0 else "УСТАНОВИТЬ"
+    action.disabled = choice_index > 0
+    action.custom_minimum_size.y = 48
+    attachment_info.add_child(action)
     if slot == "optic":
         camera.fov = [75.0, 60.0, 42.0, 24.0, 12.0][mini(choice_index, 4)]
     if slot == "charm":
@@ -386,9 +438,12 @@ func _focus_charm() -> void:
     token_material.metallic = 0.72
     token.material_override = token_material
     charm_model.add_child(token)
+    charm_model.position = Vector3(0.12, 0.08, -0.1)
     weapon_model.add_child(charm_model)
     var tween := create_tween()
-    tween.tween_property(camera, "position:z", 1.65, 0.32)
+    tween.set_trans(Tween.TRANS_CUBIC)
+    tween.set_ease(Tween.EASE_OUT)
+    tween.tween_property(camera, "position", Vector3(0.0, 0.05, 1.25), 0.42)
 
 func _remove_charm() -> void:
     if is_instance_valid(charm_model):
@@ -396,7 +451,9 @@ func _remove_charm() -> void:
         charm_model = null
     if is_instance_valid(camera):
         var tween := create_tween()
-        tween.tween_property(camera, "position:z", 4.15, 0.25)
+        tween.set_trans(Tween.TRANS_CUBIC)
+        tween.set_ease(Tween.EASE_OUT)
+        tween.tween_property(camera, "position", Vector3(0.0, 0.12, 4.15), 0.3)
 
 func _frame_weapon_model() -> void:
     if not is_instance_valid(weapon_model):

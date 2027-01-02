@@ -25,6 +25,8 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.mass = 0.45
     body.gravity_scale = 1.0
     body.continuous_cd = true
+    body.contact_monitor = kind == "C4"
+    body.max_contacts_reported = 4
     var mesh := MeshInstance3D.new()
     var sphere := SphereMesh.new()
     sphere.radius = 0.12
@@ -58,12 +60,18 @@ func throw_item(kind: String, origin: Vector3, direction: Vector3, strength: flo
     body.set_meta("item_upgrade_profile",item_profile)
     active_projectiles.append(body)
     if kind == "C4":
-        body.body_entered.connect(func(_other):
+        body.body_entered.connect(func(other: Node):
+            if not is_instance_valid(body) or body.get_meta("c4_attached", false):
+                return
             body.freeze = true
             body.linear_velocity = Vector3.ZERO
-            body.angular_velocity = Vector3.ZERO)
+            body.angular_velocity = Vector3.ZERO
+            body.set_meta("c4_attached", true)
+            body.set_meta("remote_ready", true)
+            if other is Node3D:
+                body.set_meta("attached_surface", str(other.name))
+            planted_charges.append(body))
         body.set_meta("sticky_charge",true)
-        planted_charges.append(body)
     elif kind == "Claymore":
         body.freeze = true
         body.set_meta("tripwire",true)
@@ -139,27 +147,66 @@ func _detonate(body: Node3D,kind: String) -> void:
         area.add_to_group("vision_smoke")
         area.set_meta("vision_blocker", true)
         area.set_meta("item_upgrade_profile",item_profile)
-        area.set_meta("effect_radius",5.0+radius_bonus)
+        area.set_meta("effect_radius",6.5+radius_bonus)
         var shape_node := CollisionShape3D.new()
         var shape := SphereShape3D.new()
-        shape.radius = 5.0+radius_bonus
+        shape.radius = 6.5+radius_bonus
         shape_node.shape = shape
         area.add_child(shape_node)
         get_tree().current_scene.add_child(area)
         area.global_position = at
+        var area_duration: float = (15.0 if kind == "M18 White" else 6.0) * duration_multiplier
         if kind in ["M18 White", "Red Smoke", "Blue Smoke", "Green Smoke", "Yellow Smoke"]:
             smoke_clouds.append(area)
-        var area_duration := (15.0 if kind == "M18 White" else 6.0)*duration_multiplier
+            _spawn_dense_smoke_visual(at, _color_for(kind), 6.5 + radius_bonus, area_duration)
         if kind == "Cryo" or kind == "Tear Gas":
             _apply_grenade_control_effect(at,5.0+radius_bonus,kind,area_duration,item_profile)
         get_tree().create_timer(area_duration).timeout.connect(area.queue_free)
     body.queue_free()
-func _damage_nearby(at: Vector3,radius: float,damage: float,item_profile: Dictionary = {}) -> void:
-    for node in get_tree().current_scene.get_children():
-        if node.has_method("apply_damage") and node is Node3D and node.global_position.distance_to(at)<=radius:
-            node.apply_damage(damage)
-            if is_instance_valid(effect_runtime) and not item_profile.is_empty():
-                effect_runtime.call("try_apply",node,item_profile)
+func _damage_nearby(at: Vector3, radius: float, damage: float, item_profile: Dictionary = {}) -> void:
+    var root: Node = get_tree().current_scene
+    if root == null:
+        return
+    for node in root.get_children():
+        if not (node is Node3D) or not node.has_method("apply_damage"):
+            continue
+        var target: Node3D = node as Node3D
+        var distance: float = target.global_position.distance_to(at)
+        if distance > radius:
+            continue
+        var query := PhysicsRayQueryParameters3D.create(at, target.global_position + Vector3.UP * 0.8)
+        query.collide_with_areas = false
+        if target is CollisionObject3D:
+            query.exclude = [(target as CollisionObject3D).get_rid()]
+        var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+        if not hit.is_empty():
+            continue
+        var falloff: float = clampf(1.0 - distance / maxf(radius, 0.01), 0.15, 1.0)
+        target.call("apply_damage", damage * falloff)
+        if is_instance_valid(effect_runtime) and not item_profile.is_empty():
+            effect_runtime.call("try_apply", target, item_profile)
+
+func _spawn_dense_smoke_visual(at: Vector3, tint: Color, radius: float, duration: float) -> void:
+    var cloud := Node3D.new()
+    cloud.name = "DenseVisionSmoke"
+    get_tree().current_scene.add_child(cloud)
+    cloud.global_position = at
+    for i in range(7):
+        var puff := MeshInstance3D.new()
+        var mesh := SphereMesh.new()
+        mesh.radius = radius * (0.48 + float(i % 3) * 0.08)
+        mesh.height = mesh.radius * 1.7
+        puff.mesh = mesh
+        var material := StandardMaterial3D.new()
+        material.albedo_color = Color(tint.r, tint.g, tint.b, 0.72)
+        material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+        puff.material_override = material
+        puff.position = Vector3(cos(float(i) * TAU / 7.0) * radius * 0.32, 0.35 + float(i % 3) * 0.7, sin(float(i) * TAU / 7.0) * radius * 0.32)
+        cloud.add_child(puff)
+    var tween := cloud.create_tween()
+    tween.tween_interval(maxf(1.0, duration))
+    tween.tween_callback(cloud.queue_free)
 
 func _apply_grenade_control_effect(at: Vector3, radius: float, kind: String, duration: float, item_profile: Dictionary) -> void:
     var root := get_tree().current_scene

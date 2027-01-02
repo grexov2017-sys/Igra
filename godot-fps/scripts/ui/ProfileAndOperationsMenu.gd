@@ -26,10 +26,14 @@ func _build_shell() -> void:
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(shade)
     panel = PanelContainer.new()
-    panel.anchor_left = 0.08
-    panel.anchor_top = 0.07
-    panel.anchor_right = 0.92
-    panel.anchor_bottom = 0.93
+    panel.anchor_left = 0.0
+    panel.anchor_top = 0.0
+    panel.anchor_right = 1.0
+    panel.anchor_bottom = 1.0
+    panel.offset_left = 0
+    panel.offset_top = 0
+    panel.offset_right = 0
+    panel.offset_bottom = 0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.025, 0.055, 0.085, 0.98)
     style.border_color = Color(0.12, 0.58, 0.74, 0.95)
@@ -43,7 +47,7 @@ func _build_shell() -> void:
     var header := HBoxContainer.new()
     root.add_child(header)
     var title := Label.new()
-    title.text = "BLACK TIDE  /  ОПЕРАТИВНЫЙ ЦЕНТР"
+    title.text = "BLACK TIDE  /  ЭКСКЛЮЗИВНЫЙ ОПЕРАТИВНЫЙ ЭКРАН"
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     title.add_theme_font_size_override("font_size", 22)
     header.add_child(title)
@@ -487,7 +491,32 @@ func _open_case(store: Node, cost: int, button: Button, case_name: String) -> vo
         button.text = case_name + "  •  НЕДОСТАТОЧНО CREDITS"
         return
     var reward: Dictionary = result.get("reward", {})
-    button.text = "%s  →  %s  +%d CREDITS  +%d GOLD" % [case_name, str(reward.get("rarity", "—")).to_upper(), int(reward.get("credits", 0)), int(reward.get("gold", 0))]
+    var reward_rarity: String = str(reward.get("rarity", "—")).to_upper()
+    var roulette := PanelContainer.new()
+    roulette.custom_minimum_size = Vector2(0, 94)
+    var roulette_style := StyleBoxFlat.new()
+    roulette_style.bg_color = Color("#071827")
+    roulette_style.border_color = Color("#25c7d9")
+    roulette_style.set_border_width_all(2)
+    roulette_style.set_corner_radius_all(12)
+    roulette.add_theme_stylebox_override("panel", roulette_style)
+    body.add_child(roulette)
+    var roulette_label := Label.new()
+    roulette_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    roulette_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    roulette_label.add_theme_font_size_override("font_size", 22)
+    roulette_label.text = "BLACK TIDE CASE ROULETTE  /  " + case_name
+    roulette.add_child(roulette_label)
+    var rarity_steps: Array[String] = ["ОБЫЧНОЕ", "РЕДКОЕ", "ЭПИЧЕСКОЕ", "ЛЕГЕНДАРНОЕ", "МИФИЧЕСКОЕ"]
+    var roulette_tween := create_tween()
+    roulette_tween.tween_method(func(progress: float) -> void:
+        var step_index: int = int(floor(progress * 24.0)) % rarity_steps.size()
+        roulette_label.text = "◀  " + rarity_steps[step_index] + "  ▶"
+    , 0.0, 1.0, 2.0)
+    roulette_tween.tween_callback(func() -> void:
+        roulette_label.text = "★ " + reward_rarity + " ★  /  " + str(reward.get("item", "НАГРАДА"))
+        button.text = "%s  →  %s  +%d CREDITS  +%d GOLD" % [case_name, reward_rarity, int(reward.get("credits", 0)), int(reward.get("gold", 0))]
+    )
 
 
 func _claim_season_task(season: Node, task_id: String) -> void:

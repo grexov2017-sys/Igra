@@ -251,8 +251,8 @@ func _build_search_screen() -> void:
         var available_contracts: Array[Dictionary] = progression.get_contracts()
         if not available_contracts.is_empty():
             active_contract = available_contracts[0]
-    var contract_title := str(active_contract.get("title", "Уничтожить 20 противников"))
-    var contract_target := maxi(1, int(active_contract.get("target", 20)))
+    var contract_title := str(active_contract.get("title", "Уничтожить 3 противников"))
+    var contract_target := maxi(1, int(active_contract.get("target", 3)))
     var contract_progress := clampi(int(active_contract.get("progress", 0)), 0, contract_target)
     contract_col.add_child(_label("АКТИВНЫЙ КОНТРАКТ", 14, CYAN))
     contract_col.add_child(_label(contract_title, 18, WHITE))

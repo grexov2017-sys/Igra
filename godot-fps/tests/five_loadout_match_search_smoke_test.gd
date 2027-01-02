@@ -19,6 +19,16 @@ func _run() -> void:
         push_error("Match search screen is missing its daily leaderboard card")
         quit(1)
         return
+    var contract_card := flow.search_root.find_child("DailyContractCard", true, false)
+    var contract_progress_found := false
+    for label in contract_card.find_children("*", "Label", true, false):
+        if (label as Label).text == "0 / 3":
+            contract_progress_found = true
+            break
+    if not contract_progress_found:
+        push_error("Active match contract must display the requested 0/3 objective progress")
+        quit(1)
+        return
     flow._show_preparation()
     await process_frame
     if not flow.map_stage or flow.viewport == null or flow.viewport.get_camera_3d() == null:

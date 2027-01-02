@@ -23,6 +23,35 @@ func _count_meshes(node: Node) -> int:
         count += _count_meshes(child)
     return count
 
+func _validate_skin_surface(mesh_node: MeshInstance3D, skeleton: Skeleton3D, label: String) -> void:
+    _check(mesh_node != null and mesh_node.mesh is ArrayMesh, label + " must be an ArrayMesh")
+    if mesh_node == null or not (mesh_node.mesh is ArrayMesh):
+        return
+    var mesh := mesh_node.mesh as ArrayMesh
+    if mesh.get_surface_count() != 1:
+        _check(false, label + " must contain exactly one weighted surface")
+        return
+    var arrays: Array = mesh.surface_get_arrays(0)
+    var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+    var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+    _check(not vertices.is_empty() and normals.size() == vertices.size(), label + " must have matching vertices and normals")
+    _check(bones.size() == vertices.size() * 4 and weights.size() == vertices.size() * 4, label + " must have four bone indices and weights per vertex")
+    if bones.size() != vertices.size() * 4 or weights.size() != vertices.size() * 4:
+        return
+    for vertex_index in range(vertices.size()):
+        var weight_sum := 0.0
+        for influence in range(4):
+            var slot := vertex_index * 4 + influence
+            var weight := weights[slot]
+            weight_sum += weight
+            if weight > 0.0001:
+                _check(bones[slot] >= 0 and bones[slot] < skeleton.get_bone_count(), label + " contains an out-of-range bone index")
+        _check(is_finite(weight_sum) and weight_sum > 0.99 and weight_sum < 1.01, label + " contains invalid vertex weights")
+        if vertex_index < normals.size():
+            _check(normals[vertex_index].length_squared() > 0.5, label + " contains a zero-length normal")
+
 func _run() -> void:
     var operator := Detail.make_operator()
     root.add_child(operator)
@@ -59,6 +88,23 @@ func _run() -> void:
         if surface_node != null and surface_node.mesh is ArrayMesh:
             var surface_mesh := surface_node.mesh as ArrayMesh
             _check(surface_mesh.get_surface_count() == 1 and surface_mesh.surface_get_material(0) != null, "Operator surface must retain its own PBR material: " + surface_name)
+            _validate_skin_surface(surface_node, skeleton, surface_name)
+            var surface_material := surface_mesh.surface_get_material(0) as StandardMaterial3D
+            _check(surface_material != null, "Operator skinned surface must use StandardMaterial3D: " + surface_name)
+            if surface_material != null:
+                _check(surface_material.cull_mode == BaseMaterial3D.CULL_DISABLED, "Operator skinned surface must render double-sided on mobile: " + surface_name)
+    for archetype_index in range(4):
+        var archetype: Node3D = skinned_operator if archetype_index == 0 else Skinned.build(archetype_index)
+        if archetype_index != 0:
+            root.add_child(archetype)
+        var archetype_skeleton := archetype.find_child("OperatorSkeleton", true, false) as Skeleton3D
+        _check(archetype_skeleton != null, "All four BLACK TIDE operators must expose a valid skeleton")
+        if archetype_skeleton != null:
+            for surface_name in ["OperatorFabricMesh", "OperatorArmorMesh", "OperatorAnatomyMesh"]:
+                var archetype_surface := archetype.find_child(surface_name, true, false) as MeshInstance3D
+                _validate_skin_surface(archetype_surface, archetype_skeleton, str(archetype.get_meta("archetype", "operator")) + "/" + surface_name)
+        if archetype_index != 0:
+            archetype.queue_free()
     var rig_animator := skinned_operator.find_child("OperatorRigAnimator", true, false)
     _check(rig_animator != null and rig_animator.has_method("set_motion_state") and rig_animator.has_method("trigger_reload"), "Playable operator must expose locomotion and reload animation controls")
     if rig_animator != null:

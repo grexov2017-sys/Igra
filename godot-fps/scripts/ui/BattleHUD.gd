@@ -706,6 +706,7 @@ func _upgrade_inspected_weapon(weapon_id: String) -> void:
         return
     var result: Dictionary = upgrade_manager.call("upgrade",weapon_id,"weapon")
     if bool(result.get("ok",false)):
+        _play_tactical_ui_audio()
         var profile: Dictionary = result.get("profile",{})
         var stats: Dictionary = profile.get("stats",{})
         message.text = "УЛУЧШЕНО ДО УР. %d  ·  УРОН +%.1f%%  ·  ТОЧНОСТЬ +%.1f%%" % [int(result.get("level",1)),float(stats.get("damage_pct",0.0)),float(stats.get("accuracy_pct",0.0))]

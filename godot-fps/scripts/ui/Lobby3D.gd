@@ -627,6 +627,7 @@ func _build_ui() -> void:
     wallet_row.add_child(gold_add)
 
     var settings_button := _button("⚙", "SETTINGS", false)
+    settings_button.name = "SettingsButton"
     settings_button.custom_minimum_size = Vector2(54, 46)
     settings_button.pressed.connect(func(): section_selected.emit("settings"))
     wallet_row.add_child(settings_button)
@@ -837,6 +838,10 @@ func _build_mode_selection_screen() -> void:
     mode_screen.add_child(backdrop)
     var root := VBoxContainer.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.offset_left = 30
+    root.offset_top = 20
+    root.offset_right = -30
+    root.offset_bottom = -20
     root.add_theme_constant_override("separation", 12)
     root.add_theme_constant_override("margin_left", 30)
     root.add_theme_constant_override("margin_right", 30)

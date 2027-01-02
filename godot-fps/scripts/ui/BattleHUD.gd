@@ -1050,7 +1050,8 @@ func _open_killstreaks() -> void:
         if streaks.set_loadout(values[0],values[1],values[2]):
             status.text = "Набор сохранён. Активируйте доступные серии кнопками ниже."
         else:
-            status.text = "Выберите разные киллстрики в трёх слотах.")
+            status.text = "Выберите разные киллстрики в трёх слотах."
+    )
     panel.add_child(save)
     for slot in range(3):
         var activate := Button.new()
@@ -1059,7 +1060,8 @@ func _open_killstreaks() -> void:
         activate.pressed.connect(func():
             if streaks.activate_selected(slot,player):
                 message.text = "АКТИВИРОВАНО: " + str(streaks.selected_streaks[slot])
-                dialog.hide())
+                dialog.hide()
+        )
         panel.add_child(activate)
     add_child(dialog)
     dialog.popup_centered()

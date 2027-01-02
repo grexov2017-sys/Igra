@@ -18,6 +18,46 @@ func _run() -> void:
     var instance := scene.instantiate()
     root.add_child(instance)
     await create_timer(8.0).timeout
+    var profile_nav := root.find_child("Navigation_profile", true, false) as Button
+    if profile_nav == null:
+        push_error("BLACK TIDE loadout hub is missing its profile navigation action")
+        quit(1)
+        return
+    profile_nav.pressed.emit()
+    await process_frame
+    var profile_menu := root.find_child("ProfileAndOperationsMenu", true, false)
+    if profile_menu == null or not (profile_menu as CanvasLayer).visible:
+        push_error("Profile navigation did not open the exclusive profile screen")
+        quit(1)
+        return
+    var stats_tab := _find_button_by_text(profile_menu, "СТАТИСТИКА")
+    if stats_tab == null:
+        push_error("Profile screen is missing its separate statistics tab")
+        quit(1)
+        return
+    stats_tab.pressed.emit()
+    await process_frame
+    if str(profile_menu.get("active_page")) != "stats":
+        push_error("Statistics tab did not switch the profile content page")
+        quit(1)
+        return
+    var profile_close := _find_button_by_text(profile_menu, "ЗАКРЫТЬ")
+    if profile_close != null:
+        profile_close.pressed.emit()
+    await process_frame
+    var settings_button := root.find_child("SettingsButton", true, false) as Button
+    if settings_button == null:
+        push_error("Loadout hub is missing its settings entry")
+        quit(1)
+        return
+    settings_button.pressed.emit()
+    await process_frame
+    var settings_menu := root.find_child("SettingsMenu", true, false)
+    var settings_tabs := settings_menu.find_child("TabContainer", true, false) as TabContainer if settings_menu != null else null
+    if settings_tabs == null or settings_tabs.get_tab_count() != 4:
+        push_error("Settings screen must expose four readable control, media, language and account tabs")
+        quit(1)
+        return
     var total_tabs := 0
     for pass_index in range(24):
         var controls: Array[Node] = []
@@ -76,6 +116,15 @@ func _run() -> void:
         instance.queue_free()
     await process_frame
     quit(0)
+
+func _find_button_by_text(node: Node, target: String) -> Button:
+    for child in node.get_children():
+        if child is Button and (child as Button).text == target:
+            return child as Button
+        var nested := _find_button_by_text(child, target)
+        if nested != null:
+            return nested
+    return null
 
 func _collect_controls(node: Node, output: Array[Node]) -> void:
     if node is BaseButton or node is TabBar:
